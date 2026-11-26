@@ -782,3 +782,50 @@ describe('片段级开关（ClipBase.hidden，不抬版本）', () => {
     expect('hidden' in out.tracks[0]!.clips[0]!).toBe(false);
   });
 });
+
+/**
+ * 字幕源（v24）。数据清洗是**回落不抛错**：一条字幕的字体名 / 颜色写坏，
+ * 后果只是画得不对，不该让整份工程打不开（与 sections / 配色同一条纪律）。
+ */
+describe('字幕源（v24）', () => {
+  const subtitleClip = (source: unknown = {}) => ({
+    kind: 'source', id: 's1', start: 0, end: 1, label: 'x', fadeSec: 0, curves: {},
+    source: { type: 'subtitle', text: 'hello', style: { size: 1e9, color: 'red' }, ...(source as object) },
+    blend: 'normal', opacity: 1,
+    transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 }, fit: 'contain',
+  });
+
+  const withClip = (c: unknown) => {
+    const p = defaultProject('subtitle');
+    p.tracks.push({ kind: 'visual', id: newId(), name: 'V1', enabled: true, clips: [c] } as never);
+    return p;
+  };
+
+  it('坏样式回落成合法值，工程照常打开', () => {
+    const out = validateProject(withClip(subtitleClip()));
+    const src = (out.tracks[0]!.clips[0] as { source: { text: string; style: { size: number; color: string } } }).source;
+    expect(src.text).toBe('hello');
+    expect(src.style.size).toBe(400);
+    expect(src.style.color).toBe('#ffffff');
+  });
+
+  it('文本不是字符串 → 空串（不是抛错）', () => {
+    const out = validateProject(withClip(subtitleClip({ text: 42 })));
+    const src = (out.tracks[0]!.clips[0] as { source: { text: string } }).source;
+    expect(src.text).toBe('');
+  });
+
+  it('主题色引用在打开时被解析成裸 hex', () => {
+    const out = validateProject(withClip(subtitleClip({ style: { color: '@accent1' } })));
+    const src = (out.tracks[0]!.clips[0] as { source: { style: { color: string } } }).source;
+    expect(src.style.color).toMatch(/^#[0-9a-f]{6}$/i);
+  });
+
+  it('v23 工程升上来是恒等迁移（版本变了，数据一字不动）', () => {
+    const p = { ...defaultProject('old'), schemaVersion: 23 } as unknown as Record<string, unknown>;
+    p.tracks = [];
+    const out = migrateProject(JSON.parse(JSON.stringify(p)));
+    expect(out.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(out.tracks).toEqual([]);
+  });
+});

@@ -82,6 +82,7 @@ interface SourceClip extends ClipBase {
     | { type: 'image';    assetId: string }
     | { type: 'algo';     generator: GeneratorId; params: Record<string, unknown> }
     | { type: 'text';     doc: TextDocument }
+    | { type: 'subtitle'; text: string; style: SubtitleStyle }
     | { type: 'solid';    color: string }
   blend: BlendMode
   opacity: number
@@ -136,6 +137,27 @@ interface Section {
   color?: string
 }
 ```
+
+### 字幕源（v24）—— 不是排版文档
+
+字幕是**一行定时文字 + 一套字符样式**（`core/subtitle.ts`），**不存
+`TypographyDocument`**。判据：
+
+- 检查器一列就能放完，**没有子界面**；存一份完整文档会让人（和 agent）以为可以
+  往里加图形 / 分组 / 动画轨道那是文档才有的能力。
+- 一个 SRT 两三百条，文档的 `fonts` / `groups` / `animations` 是每条一份的空数组拷贝。
+- 多选批量改参数要求「参数表完全一致」，字幕的表是常量；文档的参数面不是。
+
+渲染仍走排版管线：`typography/subtitle-doc.ts` 把一行字幕合成一份**单元素文档**，
+`TypographyRuntime` 只在取文档那一步多认一个类型。合成结果**必须缓存**
+（按源对象 + 内容签名 + 渲染尺寸）：`createTextElement` 每次给新 id，而 `docHash`
+把 id 算进哈希 —— 不缓存就是每帧重新光栅化（画面闪烁 + CPU 打满）。
+
+样式里的 px 一律按 **1080 高的参考画布**计（`SUBTITLE_REF_HEIGHT`），渲染时按实际
+高度等比缩放：同一份字幕在 960×540 的预览与 1920×1080 的导出里占的画面比例相同。
+
+**字幕数据坏掉只回落、不抛错**（字体名 / 颜色 / 字号越界都在
+`sanitizeSubtitleStyle` 里钳制）—— 与 `sections` / 配色方案同一条纪律。
 
 ### 片段级开关（`ClipBase.hidden`）
 

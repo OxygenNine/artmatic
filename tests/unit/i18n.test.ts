@@ -27,6 +27,7 @@ import { plugins } from '../../src/i18n/locales/zh-CN/plugins';
 import { grade } from '../../src/i18n/locales/zh-CN/grade';
 import { mod } from '../../src/i18n/locales/zh-CN/mod';
 import { issues } from '../../src/i18n/locales/zh-CN/issues';
+import { subtitle } from '../../src/i18n/locales/zh-CN/subtitle';
 
 const SRC = fileURLToPath(new URL('../../src', import.meta.url));
 
@@ -112,6 +113,7 @@ describe('文案表结构', () => {
     grade,
     mod,
     issues,
+    subtitle,
   } as const;
 
   it('合并结果等于各域之并（没有跨文件重名把别人覆盖掉）', () => {

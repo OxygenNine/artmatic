@@ -401,12 +401,13 @@ export const TOOLS = [
     name: 'artmatic_add_clip',
     kind: 'write',
     description:
-      '加一个片段（一笔撤销）。kind:source 时其余字段按源类型取用；' +
+      '加一个片段（一笔撤销）。kind:source 时其余字段按源类型取用' +
+      '（kind:subtitle 传 text + 可选 subtitleStyle，不传 doc）；' +
       "kind:effect 时用 chain 给特效链（可同时给 defId 简写为单条链）。" +
       'params / 特效参数都会用**出厂默认值**补齐，只给想改的那几个。',
     args: {
       trackId: ID('轨道'),
-      kind: F.string({ required: true, enum: ['algo', 'solid', 'image', 'video', 'text', 'three', 'effect'] }),
+      kind: F.string({ required: true, enum: ['algo', 'solid', 'image', 'video', 'text', 'subtitle', 'three', 'effect'] }),
       start: t({ required: true }),
       end: t({ required: true }),
       id: F.string({ description: '显式 id（重放脚本的前提）。省略则生成。' }),
@@ -418,6 +419,12 @@ export const TOOLS = [
       srcIn: F.number({ description: "kind:'video' 的源内偏移（秒）。" }),
       speed: F.number({ description: "kind:'video' 的倍速。" }),
       doc: F.any({ description: "kind:'text' 的排版文档。" }),
+      text: F.string({ description: "kind:'subtitle' 的字幕文本（可多行，必填）。" }),
+      subtitleStyle: F.any({
+        description:
+          "kind:'subtitle' 的样式局部覆盖：fontFamily / size / weight / color / align / lineHeight / " +
+          'tracking / strokeWidth / strokeColor / shadow。px 以 1080 高的参考画布计。',
+      }),
       ref: F.any({
         description:
           "kind:'three' 的另一种来源：{ plugin, name } —— 用插件提供的 three 程序。" +
@@ -513,7 +520,8 @@ export const TOOLS = [
     name: 'artmatic_set_params',
     kind: 'write',
     description:
-      '改参数。target:source 走源的参数表（algo 的生成器参数 / solid 的颜色 / three 的 params() 声明）；' +
+      '改参数。target:source 走源的参数表（algo 的生成器参数 / solid 的颜色 / three 的 params() 声明 / ' +
+      'subtitle 的 text 与字符样式）；' +
       "target:effect 改特效链第 chainIndex 条 —— params 与 enabled 至少给一个，" +
       'enabled 单独用就是「只关掉这一条做对比」。' +
       'asset 型参数（particles.spriteAsset / emitAsset、fluid.maskAsset、extrude-material.logoAsset，' +

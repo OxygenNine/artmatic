@@ -475,7 +475,9 @@ test('夹角热区一次手势同时调轨道区高度与抽屉宽度', async ({
   await expect(page.getByTestId('tracks-corner-drawer')).toBeVisible();
 
   const tracks = page.locator('.tracks');
-  const drawer = page.locator('aside.drawer');
+  // 右列在 DockStack 重构之后是 `data-testid="drawer"` 的容器（不再是 `aside.drawer`）：
+  // 检查器与右侧插件分节共用同一列，根元素不再是检查器自己那个 aside。
+  const drawer = page.getByTestId('drawer');
   const h0 = (await tracks.boundingBox())!.height;
   const w0 = (await drawer.boundingBox())!.width;
 

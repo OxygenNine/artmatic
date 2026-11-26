@@ -31,6 +31,7 @@ import { plugins } from './plugins';
 import { grade } from './grade';
 import { mod } from './mod';
 import { issues } from './issues';
+import { subtitle } from './subtitle';
 
 export const zhCN = {
   ...common,
@@ -55,4 +56,5 @@ export const zhCN = {
   ...grade,
   ...mod,
   ...issues,
+  ...subtitle,
 } as const;

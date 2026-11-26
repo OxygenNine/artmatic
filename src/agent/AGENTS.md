@@ -292,6 +292,12 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   少了这两处，模型只能靠渲染图反推量级。
 - 文本片段的 `source.doc` 在快照里只给摘要（`ClipTextSummary`），详情走
   `getTypographyDoc` —— 这是 `CONTROL_API_VERSION = 2` 的读形状变更。
+- **字幕（v24）不是排版文档**：`source` 是 `{ type:'subtitle', text, style }`，
+  快照里原样给出 `text` + 样式（一行字幕很小，没有摘要的必要）。创建走
+  `add_clip({ kind:'subtitle', text, subtitleStyle? })`，改值走
+  `set_params({ target:'source' })`（键 = `text` + `SUBTITLE_STYLE_KEYS`）。
+  `features.subtitle` 给出参考画布高度与全部键 / 区间 —— px 是 1080 参考画布上的值，
+  不是输出分辨率（模型最容易猜错的一条）。字幕**没有** `typo_*` 工具。
 - 段落标记（v3）在 `head()` 里给**两份快照**：`sections: { id, name, start, color? }`。
   只给起点（结尾 = 下一段起点），否则 agent 读到的是「视图的算法」而不是数据。
   音频片段另给 `fadeIn` / `fadeOut`（0 不铺开）。

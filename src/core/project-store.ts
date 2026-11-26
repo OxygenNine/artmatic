@@ -1098,6 +1098,51 @@ export class ProjectStore {
     });
   }
 
+  /**
+   * 批量改若干条片段，**一笔撤销**。
+   *
+   * 逐个 `updateClip` 会在撤销栈里留下 N 条记录：用户在多选里拖一下滑杆，
+   * 要按 N 次撤销才回到原样，而且中间那些状态他从没见过（与 `removeClips`
+   * 同一条理由）。事务由 `commit` 的整工程快照天然提供，不需要 beginTx。
+   *
+   * `clipIds` 里的重复 id 会先去重：同一个片段被写两次会让「一次手势」
+   * 变成两次赋值（曲线 / 联动字段上的差别是能看出来的）。
+   */
+  updateClips(clipIds: readonly string[], label: string, fn: (clip: AnyClip) => void): void {
+    const ids = [...new Set(clipIds)];
+    if (!ids.length) return;
+    this.commit(label, () => {
+      for (const id of ids) {
+        const found = this.findClip(id);
+        if (found) fn(found.clip);
+      }
+    });
+  }
+
+  /**
+   * 字幕文件导入：新建一条视觉轨 + 整批字幕片段，**一笔撤销**。
+   *
+   * 轨道插到 `tracks[0]`：z 序里 0 是**最前景**，而字幕必须压在画面上。
+   * （`addTrack` 是 push 到末尾 = 最底层，用它导入会得到一条看不见的字幕轨。）
+   *
+   * `extendTo` > 当前时长时顺带把工程时长撑到那里 —— 否则最后一句字幕落在
+   * 工程末尾之外，时间轴上能看到片段、导出却没有它。
+   */
+  addSubtitleTrack(name: string, clips: readonly SourceClip[], extendTo = 0): string {
+    const id = newId();
+    this.commit(tr('tl.importSubtitle', { name }), (p) => {
+      p.tracks.unshift({
+        kind: 'visual',
+        id,
+        name,
+        enabled: true,
+        clips: [...clips],
+      } as VisualTrack);
+      if (Number.isFinite(extendTo) && extendTo > p.duration) p.duration = extendTo;
+    });
+    return id;
+  }
+
   /* ------------------------------------------------------------ 调制器 */
 
   /** 全部片段（两条轨种都算）。调制器引用扫描与批量清洗共用一处遍历。 */

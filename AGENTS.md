@@ -217,6 +217,7 @@ src/
 ├── audio/         离线 FFT · BPM/offset 估计 · 波形桶 · 播放器
 ├── typography/    TypographyDocument 模型 + 光栅化后端 + 字体注册表 / HarfBuzz 子集化
 │                  + `text-outline.ts`（文字转路径：Range 布局 + 字形轮廓）
+│                  + `subtitle-doc.ts`（字幕源 → 单元素文档：字幕没有自己的渲染路径）
 │                  + `agent-ops.ts`（控制平面用的写入原语，纯函数）
 ├── timeline/      时间轴 UI（Canvas2D 绘制 + DOM 片段）
 ├── exporters/     export-runner（逐帧驱动）+ frame-sink（webcodecs / png-sequence / gif）

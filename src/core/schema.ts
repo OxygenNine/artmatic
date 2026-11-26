@@ -33,6 +33,11 @@ import { isValidCrop } from './image-fx';
 import { sanitizeMaskInputs, type MaskRef } from './mask';
 import { sanitizeAssetParams } from './asset-params';
 import {
+  sanitizeSubtitleStyle,
+  sanitizeSubtitleText,
+  type SubtitleStyle,
+} from './subtitle';
+import {
   modTable,
   sanitizeClipMods,
   sanitizeModulators,
@@ -40,7 +45,7 @@ import {
   type Modulator,
 } from './modulation';
 
-export const SCHEMA_VERSION = 23;
+export const SCHEMA_VERSION = 24;
 
 export type OverlapBehavior = 'push' | 'reject' | 'trim';
 
@@ -264,6 +269,26 @@ export const BLEND_MODES: { id: BlendMode; labelKey: MessageKey }[] = [
 export type AlgoSource = { type: 'algo'; generator: string; params: Record<string, number | string> };
 
 /**
+ * 字幕源（v24）：**一行定时文字 + 一套字符样式**，不是 `TypographyDocument`。
+ *
+ * 为什么单开一个源类型而不是「只含一个元素的排版文档」：
+ *  - 字幕的属性一只手数得过来，检查器一列就能摆完，**没有**子界面；
+ *    存一份完整文档会让人（和 agent）以为可以往里加图形、分组、动画轨道。
+ *  - 一个 SRT 动辄两三百条，文档的 `fonts` / `groups` / `animations` 全是空数组
+ *    的拷贝，工程文件会无谓地大三四倍。
+ *  - 多选批量改参数要求「参数表完全一致」，字幕的参数表是常量，
+ *    而排版文档的参数面（元素 × 属性）不是。
+ *
+ * 渲染走的是同一条排版光栅化管线：`typography/subtitle-doc.ts` 在这里
+ * 把一行字幕合成一份单元素文档，`TypographyRuntime` 只多认一个源类型。
+ */
+export type SubtitleSource = {
+  type: 'subtitle';
+  text: string;
+  style: SubtitleStyle;
+};
+
+/**
  * 片段边界的转场（gl-transitions 的一条）。
  *
  * 同一个类型用在两处（v13 起双侧）：
@@ -360,12 +385,13 @@ export type ThreeSource = {
 export interface SourceClip extends ClipBase {
   kind: 'source';
   source:
-    // 实现 image / algo / solid / text / three 五种；video 只留类型位置。
+    // 实现 image / algo / solid / text / subtitle / three 六种；video 只留类型位置。
     | { type: 'video'; assetId: string; srcIn: number; speed: number }
     | { type: 'image'; assetId: string }
     | ThreeSource
     | AlgoSource
     | { type: 'text'; doc: TypographyDocument }
+    | SubtitleSource
     | { type: 'solid'; color: string };
   blend: BlendMode;
   opacity: number;
@@ -914,6 +940,17 @@ const MIGRATIONS: Record<number, (p: Record<string, unknown>) => Record<string, 
    * 全部批注（以及 agent 据此做的返工）就没了（静默数据丢失）。
    */
   22: (p) => ({ ...p, schemaVersion: 23 }),
+
+  /**
+   * v23 → v24：`SourceClip.source` 新增 `'subtitle'`（字幕片段）。
+   *
+   * **恒等迁移**：新源类型只是多了一种旧版不认识的 `type`，v23 的工程读进来
+   * 天然合法。抬版本号的唯一目的仍然是让「新版存出的工程被旧版打开」走
+   * `versionTooNew` 明确报错 —— 旧版遇到 `'subtitle'` 会把它那一层静默画成
+   * 空白（`SourceManager.resolve` 的 default 分支返回 null），一条字幕轨
+   * 看起来就是「有片段、什么都没有」。那不是可以静默忽略的字段。
+   */
+  23: (p) => ({ ...p, schemaVersion: 24 }),
 };
 
 export function migrateProject(raw: Record<string, unknown>): Project {
@@ -1171,6 +1208,15 @@ function resolveStrayThemeRefs(p: Project, custom: readonly TypographyTheme[]): 
           for (const key of Object.keys(c.source.params)) {
             c.source.params[key] = resolve(c.source.params[key]) as number | string;
           }
+        } else if (c.source.type === 'subtitle') {
+          /* 字幕的取色卡同样会给主题色引用，而它没有排版文档那套主题解析
+             （颜色直接进 CSS）。与纯色 / 算法同一条：打开时解析成裸 hex。
+             `style` 可能是手改过的坏数据，清洗留给 `validateClip`。 */
+          const st = c.source.style as SubtitleStyle | undefined;
+          if (st && typeof st === 'object') {
+            st.color = String(resolve(st.color));
+            st.strokeColor = String(resolve(st.strokeColor));
+          }
         }
       } else if (c.kind === 'effect') {
         for (const inst of c.chain) {
@@ -1321,6 +1367,15 @@ function validateClip(c: AnyClip, trackKind: Track['kind']): void {
             throw new SchemaError(tr('err.schema.typographyBadTextRuns', { id: c.id }));
           }
         }
+      }
+      /*
+       * 字幕源（v24）：**坏值回落，不抛**。文本与样式各自清洗到默认值 ——
+       * 一条字幕的字体名写坏只该让它画成默认字体，不该让整份工程打不开。
+       */
+      if (src?.type === 'subtitle') {
+        const sub = src as unknown as { text?: unknown; style?: unknown };
+        sub.text = sanitizeSubtitleText(sub.text);
+        sub.style = sanitizeSubtitleStyle(sub.style);
       }
       // 转场同样是「形状不对就穿透到渲染期」的那一类，在这里挡住。
       // v13 起两端各一个（入场 / 出场），共用同一套形状校验。

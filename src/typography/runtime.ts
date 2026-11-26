@@ -39,6 +39,19 @@ import type { TypographyTheme } from './theme';
 import type { FontProvider } from './font-provider';
 import type { RasterRequest, TextBackendRegistry } from './rasterizer';
 import { hasRenderTypoHooks } from './hook-registry';
+import { subtitleDocument } from './subtitle-doc';
+
+/**
+ * 片段 → 这一帧要光栅化的文档。
+ *
+ * 排版片段直接给文档；字幕片段按**当前渲染尺寸**现合成一份单元素文档
+ * （见 `subtitle-doc.ts`）。其余源类型返回 null。
+ */
+function docOfClip(clip: SourceClip, w: number, h: number): TypographyDocument | null {
+  if (clip.source.type === 'text') return clip.source.doc;
+  if (clip.source.type === 'subtitle') return subtitleDocument(clip.source, { w, h });
+  return null;
+}
 
 /**
  * 合成器施镜头时最多拆几段（`docs/typography-perf.md` §B2）。
@@ -213,10 +226,11 @@ export class TypographyRuntime {
   /* ------------------------------------------------------------ 同步解析 */
 
   readonly resolve: TextResolver = (clip, t, renderW, renderH) => {
-    if (clip.source.type !== 'text') return null;
+    const composed = docOfClip(clip, renderW, renderH);
+    if (!composed) return null;
     const localSec = t - clip.start;
     // 镜头动画在这一帧的值（没有轨道时原样返回，零成本）。
-    const doc = withCameraAt(clip.source.doc, localSec);
+    const doc = withCameraAt(composed, localSec);
 
     /*
      * 播放期：镜头由合成器施加，每段位图是**不含镜头**的静态图 ——
@@ -631,9 +645,10 @@ export class TypographyRuntime {
     const jobs: Promise<void>[] = [];
     const keys = new Set<string>();
     const bake = (clip: SourceClip): void => {
-      if (clip.source.type !== 'text') return;
+      const composed = docOfClip(clip, this.kit.w, this.kit.h);
+      if (!composed) return;
       const localSec = t - clip.start;
-      const doc = withCameraAt(clip.source.doc, localSec);
+      const doc = withCameraAt(composed, localSec);
       const size = this.rasterSizeFor(clip, doc.size.w, doc.size.h, this.kit.w, this.kit.h);
       const key = this.keyFor(doc, localSec, size.w, size.h);
       if (keys.has(key)) return;
@@ -693,9 +708,10 @@ export class TypographyRuntime {
       for (const clip of track.clips) {
         // 隐藏的片段不参与这一帧，导出也不会光栅化它 —— 不必为它等字体。
         if (clip.hidden) continue;
-        if (clip.kind === 'source' && clip.source.type === 'text') {
-          await this.fonts.ensure(clip.source.doc);
-        }
+        if (clip.kind !== 'source') continue;
+        // 字体与尺寸无关：字幕按参考画布合成一份即可（只需要字族 / 字形）。
+        const doc = docOfClip(clip, 1920, 1080);
+        if (doc) await this.fonts.ensure(doc);
       }
     }
   }

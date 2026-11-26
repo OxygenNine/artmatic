@@ -148,6 +148,9 @@ function sourceView(clip: Extract<AnyClip, { kind: 'source' }>): ClipSourceView 
       return { type: 'algo', generator: src.generator, params: { ...src.params } };
     case 'text':
       return { type: 'text', doc: textSummary(src.doc) };
+    case 'subtitle':
+      // 一行文字，直接给全（schema 已把长度截在 2000 字符）。
+      return { type: 'subtitle', text: src.text, style: { ...src.style } };
     case 'three': {
       /*
        * 内联：代码原样给（`set_three_code` 的入参同形状，读回来能直接改一行再
@@ -398,7 +401,7 @@ export interface ProjectStats {
     source: number;
     effect: number;
     audio: number;
-    /** `SourceClip.source.type` 的分布（video / image / algo / text / three / solid）。 */
+    /** `SourceClip.source.type` 的分布（video / image / algo / text / subtitle / three / solid）。 */
     bySource: CountEntry[];
     /** 最长的 5 个片段，便于「这条工程主要靠什么撑时长」。 */
     longest: { id: string; label: string; seconds: number }[];

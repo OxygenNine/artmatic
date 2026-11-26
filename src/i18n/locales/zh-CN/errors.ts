@@ -154,6 +154,8 @@ export const errors = {
   /* ------------------------------------------------ 拖进来的文件 */
   /* 拖拽才会遇到：一整个文件夹里混着 pdf / txt / zip 是常态。 */
   'err.file.unsupported': '「{name}」不是能读的素材（支持视频 / 图片 / 音频）',
+  'err.subtitle.empty': '「{name}」里没有可用的字幕条目',
+  'err.subtitle.dropOnTimeline': '「{name}」要拖到轨道区才能建字幕轨',
 
   /* ------------------------------------------------ 平台能力 */  
   'err.platform.openDirUnsupported': '这个浏览器不支持打开本地目录（需要 Chrome / Edge）',

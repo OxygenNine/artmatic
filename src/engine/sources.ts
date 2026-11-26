@@ -193,8 +193,10 @@ export class SourceManager {
         return this.assetOffline?.(clip.source.assetId) ? this.offlineTexture() : null;
       }
       case 'text':
+      case 'subtitle':
         // 多传 kit.w / kit.h：光栅化要照着「这一层会被画多大」出图，
         // 而渲染尺寸是 renderer 的状态（预览 ≈960、导出 1920）。
+        // 字幕走同一条排版管线（文档在 `typography/subtitle-doc.ts` 里合成）。
         return this.textResolver?.(clip, t, this.kit.w, this.kit.h) ?? null;
       default:
         return null;

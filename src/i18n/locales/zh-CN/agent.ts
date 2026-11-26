@@ -32,6 +32,10 @@ export const agent = {
   'agent.clip.needGenerator': 'algo 源必须给 generator',
   'agent.clip.needAsset': '{kind} 源必须给 assetId',
   'agent.clip.needDoc': 'text 源必须给 doc',
+  'agent.clip.needText': 'subtitle 源必须给非空 text',
+  'agent.clip.badStyleShape': 'subtitleStyle 必须是一张键值表',
+  'agent.clip.badStyleKeys': 'subtitleStyle 里有未知的键：{keys}',
+  'agent.clip.badStyleValue': '字幕参数 {key} 的值不合法',
   'agent.clip.unknownSource': '未知的源类型 {kind}',
   'agent.clip.badSpanFinite': 'start / end 必须是有限数字（秒）',
   'agent.clip.badSpanStart': '片段起点不能为负',
@@ -102,6 +106,7 @@ export const agent = {
   'agent.what.generator': '生成器 {id}',
   'agent.what.effect': '特效 {id}',
   'agent.what.solid': 'solid 源',
+  'agent.what.subtitle': 'subtitle 源',
 
   /* ------------------------------------------------------- 参数校验 */
   'agent.args.notObject': '{what} 必须是对象',

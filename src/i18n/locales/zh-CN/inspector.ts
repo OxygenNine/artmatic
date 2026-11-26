@@ -9,6 +9,7 @@ export const inspector = {
   /* ------------------------------------------------ 检查器外壳 / 片段类型 */
   'insp.title': '检查器',
   'insp.clipKindSource': '画面片段',
+  'insp.clipKindSubtitle': '字幕片段',
   'insp.clipKindEffect': '特效片段',
   'insp.clipKindAudio': '音频片段',
   'insp.placeholderSelect': '选中一个片段查看属性。',
@@ -279,6 +280,21 @@ export const inspector = {
   /* ------------------------------------------------ 抽屉 */
   'insp.resizeWidth': '调整检查器宽度',
   'insp.collapseDrawer': '收起检查器',
+
+  /* ------------------------------------------------ 多选（批量编辑） */
+  /*
+   * 选中多条片段时检查器换成「共有属性 + 批量参数」。`mixed` 是标签旁那个 ≠
+   * 的 tooltip —— 值不同时不能假装它是同一个值，否则第一次拖动就会把
+   * 别条片段的值一起抹掉而用户不知道。
+   */
+  'insp.multiTitle': '{n} 个片段',
+  'insp.multiMixed': '选中的片段值不同；修改会写入全部',
+  'insp.multiBase': '片段属性',
+  'insp.multiParams': '参数',
+  'insp.multiNoParams': '这些片段的参数表不一致，不能一起改',
+  'insp.multiDelete': '删除这 {n} 个片段',
+  /* 下拉里代表「各片段的值不同」的那一条。选中它不产生任何写入。 */
+  'insp.mixedValue': '混合',
 
   /* ------------------------------------------------ 关键帧控件自产文案（ctl.*） */
   'ctl.keyframeTipDelete': '删除播放头处的关键帧',

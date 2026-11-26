@@ -35,6 +35,15 @@
     ariaLabel?: string;
     /** 变灰且不可操作（滑杆与数字框一起）。语义与原生 `disabled` 一致。 */
     disabled?: boolean;
+    /**
+     * 多选编辑：这一行的值在各选中片段间不一致。
+     *
+     * 只加一个 `≠` 标记、不改控件行为 —— 拖动仍然从显示的值开始改，
+     * 并把新值写给全部片段（与复选框「全为真」的显示策略一致）。
+     */
+    mixed?: boolean;
+    /** `≠` 的 tooltip。 */
+    mixedTip?: string;
     /** 数字框宽度。默认 64（检查器口径），lab 传 62。 */
     numberWidth?: number;
     sliderTestid?: string;
@@ -53,6 +62,8 @@
     tipText,
     ariaLabel = label,
     disabled = false,
+    mixed = false,
+    mixedTip = '',
     numberWidth = 64,
     sliderTestid,
     numberTestid,
@@ -86,4 +97,18 @@
     oninput={oninput}
     onchange={commit}
   />
+  {#if mixed}
+    <!-- 值不一致：只标记，不锁控件（拖动仍从显示值开始、写给全部片段）。 -->
+    <span class="nf-mixed" title={mixedTip} aria-hidden="true" data-testid="mixed-mark">≠</span>
+  {/if}
 </Field>
+
+<style>
+  .nf-mixed {
+    margin-left: var(--sp-1);
+    color: var(--warning);
+    font-size: var(--fs-xs);
+    line-height: 1;
+    cursor: help;
+  }
+</style>

@@ -31,6 +31,7 @@ import {
 } from '../algos/fluid/config';
 import { fluidParams } from '../algos/fluid/params';
 import { MASK_CHANNELS, MAX_MASK_DEPTH } from '../core/mask';
+import { MAX_SUBTITLE_TEXT, SUBTITLE_PARAMS, SUBTITLE_REF_HEIGHT } from '../core/subtitle';
 import { ISSUE_COLORS, ISSUE_DEFAULT_W, ISSUE_MAX_NOTE, ISSUE_MIN_SIZE } from '../core/issues';
 import { EXPR_FUNCS } from '../core/expr';
 import { MAX_MODULATORS, MOD_DEFAULT_GAIN } from '../core/modulation';
@@ -69,7 +70,7 @@ import type {
 /** 允许的 fit / 曲线模式 / 源类型：与 `schema.ts` 的联合类型一一对应。 */
 const FITS: Capabilities['fits'] = ['contain', 'cover', 'stretch'];
 const CURVE_MODES: Capabilities['curveModes'] = ['keyframe', 'impulse', 'follower'];
-const SOURCE_TYPES: Capabilities['sourceTypes'] = ['video', 'image', 'algo', 'text', 'solid'];
+const SOURCE_TYPES: Capabilities['sourceTypes'] = ['video', 'image', 'algo', 'text', 'subtitle', 'solid'];
 
 /* -------------------------------------------------------- 参数表序列化 */
 
@@ -373,6 +374,26 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
         negativeSpeed: 'curve-only',
         keepsClipLength: true,
         shrinksWhenSourceShort: true,
+      },
+      /*
+       * 字幕（v24）。最容易猜错的三条：①它**不是排版文档**（没有 doc、没有
+       * typo_* 工具），一行文字 + 一套字符样式；②px 是 1080 参考画布上的值，
+       * 不是当前输出分辨率；③`text` 也在 set_params 的键表里，但**不在多选
+       * 批量项里**（那是界面的事，这里照实给出全部键）。
+       */
+      subtitle: {
+        sourceType: 'subtitle' as const,
+        refHeight: SUBTITLE_REF_HEIGHT,
+        textMax: MAX_SUBTITLE_TEXT,
+        noSubEditor: true as const,
+        style: SUBTITLE_PARAMS.map((p) => ({
+          key: p.key,
+          type: p.type,
+          ...(p.min !== undefined ? { min: p.min } : {}),
+          ...(p.max !== undefined ? { max: p.max } : {}),
+          ...(p.step !== undefined ? { step: p.step } : {}),
+          ...(p.options ? { options: p.options.map((o) => o.value) } : {}),
+        })),
       },
       /*
        * 外部蒙版（v19）。两条 agent 容易猜错的：①它是**实例级**的，同一片段

@@ -57,6 +57,16 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
   import { tr } from '../i18n/index.svelte';
   import { resolveLabel } from '../i18n/label';
   import { themeById, resolveThemeColor } from '../typography/theme';
+  import {
+    MAX_SUBTITLE_TEXT,
+    SUBTITLE_PARAMS,
+    applySubtitleParam,
+    sanitizeSubtitleText,
+    subtitleLabel,
+    type SubtitleParamDef,
+    type SubtitleStyle,
+  } from '../core/subtitle';
+  import MultiInspector from './inspector/MultiInspector.svelte';
 
   /**
    * 取色入口用的配色方案：**工程级**（`Project.typographyTheme`），含工程
@@ -349,6 +359,53 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
     appState.store.updateClip(clip.id, label, fn);
   }
 
+  /* ------------------------------------------------------------ 字幕 */
+
+  /**
+   * 字幕文本。**顺带维护时间轴上的显示名**：只要标签还是旧文本的第一行
+   * （= 用户没手动改过名），就跟着新文本走；改过名的保持用户的名字。
+   */
+  function setSubtitleText(clip: AnyClip, raw: string): void {
+    const next = sanitizeSubtitleText(raw);
+    upd(clip, tr('insp.editParam'), (c) => {
+      if (c.kind !== 'source' || c.source.type !== 'subtitle') return;
+      const old = subtitleLabel(c.source.text);
+      c.source.text = next;
+      // 清空文本时保留旧名字：让片段在时间轴上变成「source」比留一个旧名更糟。
+      const nextLabel = subtitleLabel(next);
+      if (c.label === old && nextLabel) c.label = nextLabel;
+    });
+  }
+
+  /** 字幕参数（文本之外）。钳制规则与打开工程时的清洗是同一份。 */
+  function setSubtitleParam(clip: AnyClip, key: SubtitleParamDef['key'], value: number | string): void {
+    if (key === 'text') return;
+    upd(clip, tr('insp.editParam'), (c) => {
+      if (c.kind !== 'source' || c.source.type !== 'subtitle') return;
+      applySubtitleParam(c.source.style, key, value);
+    });
+  }
+
+  /** 读一个字幕参数（布尔以 0/1 表示，与参数表的书写口径一致）。 */
+  function subValue(style: SubtitleStyle, key: SubtitleParamDef['key']): number | string {
+    if (key === 'text') return '';
+    const v = style[key];
+    return typeof v === 'boolean' ? (v ? 1 : 0) : v;
+  }
+
+  /** 字幕取色：取色卡给的是主题色引用，字幕颜色直接进 CSS，必须先解析。 */
+  function setSubtitleColor(clip: AnyClip, key: 'color' | 'strokeColor', value: string): void {
+    setSubtitleParam(clip, key, resolveThemeColor(value, inspectorTheme));
+  }
+
+  /** 字体候选：内置 + 本机 + 当前值（选过的字体被删掉时不至于显示空白）。 */
+  const subtitleFontOptions = $derived.by(() => {
+    const set = new Set<string>([...appState.fontFamilies, ...appState.localFontFamilies]);
+    const c = found?.clip;
+    if (c && c.kind === 'source' && c.source.type === 'subtitle') set.add(c.source.style.fontFamily);
+    return [...set].map((f) => ({ value: f, label: f }));
+  });
+
   function keyableProps(clip: AnyClip, key: string) {
     return {
       base: baseOf(clip, key),
@@ -584,11 +641,22 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
 </script>
 
 <div class="inspector">
-  {#if found}
+  {#if appState.selectedClipIds.length > 1}
+    <!-- 多选：共同属性 + 参数表完全一致时的批量参数（见 MultiInspector 的头注释）。 -->
+    <MultiInspector />
+  {:else if found}
     {@const clip = found.clip}
     {@const track = found.track}
     <h3>
-      {tr(clip.kind === 'source' ? 'insp.clipKindSource' : clip.kind === 'effect' ? 'insp.clipKindEffect' : 'insp.clipKindAudio')}
+      {tr(
+        clip.kind === 'source'
+          ? clip.source.type === 'subtitle'
+            ? 'insp.clipKindSubtitle'
+            : 'insp.clipKindSource'
+          : clip.kind === 'effect'
+            ? 'insp.clipKindEffect'
+            : 'insp.clipKindAudio',
+      )}
       <span class="track-name">{track.name}</span>
     </h3>
 
@@ -636,6 +704,82 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
           upd(clip, tr('insp.changeEnd'), (c) => (c.end = Math.min(appState.project.duration, Math.max(v, c.start + 0.05))))}
       />
     </Field>
+
+    {#if clip.kind === 'source' && clip.source.type === 'subtitle'}
+      <!--
+        字幕：文本框 + 字符格式，**全部在这一列里完成**（没有子界面）。
+        顺序刻意是「先内容、再格式」：一条字幕被选中时，十次里有九次是要改字。
+      -->
+      {@const sub = clip.source}
+      <div class="section" data-testid="subtitle-section">
+        <Field label={tr('sub.text')}>
+          <TextField
+            value={sub.text}
+            ariaLabel={tr('sub.text')}
+            multiline
+            maxLength={MAX_SUBTITLE_TEXT}
+            placeholder={tr('sub.placeholder')}
+            testid="subtitle-text"
+            onchange={(v) => setSubtitleText(clip, v)}
+          />
+        </Field>
+        {#each SUBTITLE_PARAMS as p (p.key)}
+          {#if p.key === 'text'}
+            <!-- 文本单独一行（多行输入），不在这里重复 -->
+          {:else if p.type === 'range'}
+            <NumericField
+              label={tr(p.labelKey)}
+              tipText={p.key === 'size' ? tr('sub.sizeTip') : undefined}
+              min={p.min ?? 0}
+              max={p.max ?? 1}
+              step={p.step ?? 0.01}
+              value={Number(subValue(sub.style, p.key))}
+              sliderTestid={`subtitle-param-${p.key}`}
+              numberTestid={`subtitle-param-num-${p.key}`}
+              oninput={(v) => setSubtitleParam(clip, p.key, v)}
+            />
+          {:else if p.type === 'select'}
+            <Field label={tr(p.labelKey)}>
+              <Select
+                value={p.key === 'weight' ? String(sub.style.weight) : String(sub.style.align)}
+                options={(p.options ?? []).map((o) => ({ value: o.value, label: tr(o.labelKey) }))}
+                testid={`subtitle-param-${p.key}`}
+                optionTestidPrefix={`subtitle-param-opt-${p.key}`}
+                onchange={(v) => setSubtitleParam(clip, p.key, v)}
+              />
+            </Field>
+          {:else if p.type === 'font'}
+            <Field label={tr(p.labelKey)}>
+              <Select
+                value={sub.style.fontFamily}
+                options={subtitleFontOptions}
+                testid="subtitle-param-fontFamily"
+                optionTestidPrefix="subtitle-param-opt-fontFamily"
+                onchange={(v) => setSubtitleParam(clip, p.key, v)}
+              />
+            </Field>
+          {:else if p.type === 'color'}
+            <Field label={tr(p.labelKey)}>
+              <ColorField
+                label={tr(p.labelKey)}
+                value={p.key === 'color' ? sub.style.color : sub.style.strokeColor}
+                theme={inspectorTheme}
+                testid={`subtitle-param-${p.key}`}
+                onchange={(v) => setSubtitleColor(clip, p.key === 'color' ? 'color' : 'strokeColor', v)}
+              />
+            </Field>
+          {:else}
+            <Field label={tr(p.labelKey)}>
+              <Checkbox
+                checked={sub.style.shadow}
+                testid={`subtitle-param-${p.key}`}
+                onchange={(v) => setSubtitleParam(clip, p.key, v ? 1 : 0)}
+              />
+            </Field>
+          {/if}
+        {/each}
+      </div>
+    {/if}
 
     {#if clip.kind === 'audio'}
       <!--
@@ -855,7 +999,11 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
         抠图（色键）：引擎的 placement pass 对**任意源**生效，所以所有 source 片段
         都显示这一块。它不是特效片段：只处理这一层自己的 alpha，抠掉之后露出什么
         由 z 序下面的轨道决定。
+
+        字幕不给：它只有字形，抠「绿色」等于把字抠没；而它真正需要的是描边
+        （见上面的字幕参数表）。
       -->
+      {#if clip.source.type !== 'subtitle'}
       <div class="section" data-testid="keying-section">
         <div class="section-head">
           <span class="section-title">{tr('insp.keying')}</span>
@@ -967,6 +1115,7 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
           </Field>
         {/if}
       </div>
+      {/if}
 
       <!--
         裁剪（源边裁切）：**所有可见片段类型**都给（算法 / 排版 / 图片 / 视频 /
@@ -976,7 +1125,11 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
 
         没有启用开关：四条边全 0 就是关闭，多一个开关只会让「关着但字段还在」
         变成又一种要解释的状态。
+
+        字幕也不给：它的文本框已经按画面留过边距，要裁去调文本框尺寸；在一个
+        「检查器里改完所有属性」的功能上再暴露四边裁切只会让人以为那是边距。
       -->
+      {#if clip.source.type !== 'subtitle'}
       <div class="section" data-testid="crop-section">
         <div class="section-head">
           <span class="section-title">{tr('insp.crop')}</span>
@@ -1041,6 +1194,7 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
           />
         </Field>
       </div>
+      {/if}
 
       <!--
         四角调整（透视变形）：引擎对任意源生效，但 UI 只在图片 / 视频上开放 ——
@@ -1315,7 +1469,11 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
 
         每一端是一个独立区块：同一片段可以同时有入场与出场，混在一个区块里会让人
         以为它们是同一条转场的两个字段。
+
+        字幕不给：一整条字幕轨是几十上百个首尾相接的片段，逐个设转场没有意义；
+        连续出现的效果应该来自模板 / 批量复制，而不是在这里配两个转场。
       -->
+      {#if clip.source.type !== 'subtitle'}
       {#each [{ side: 'in' as const }, { side: 'out' as const }] as trSide (trSide.side)}
         {@const side = trSide.side}
         {@const trRef = side === 'out' ? clip.transitionOut : clip.transitionIn}
@@ -1442,6 +1600,7 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
           {/if}
         </div>
       {/each}
+      {/if}
 
       {#if transitionPickerSide}
         <TransitionPickerModal

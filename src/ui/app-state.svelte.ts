@@ -1887,7 +1887,7 @@ class AppState {
       return;
     }
     this.drawerOpen = true;
-    if (clip.kind === 'source') {
+    if (clip.kind === 'source' && clip.source.type !== 'subtitle') {
       this.flash(tr('proj.noEditorYet'));
     }
   }

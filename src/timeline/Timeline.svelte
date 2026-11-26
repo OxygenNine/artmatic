@@ -49,6 +49,7 @@
   import { ASSET_DRAG_MIME, insertAssetClip, poolItemById } from '../ui/media-pool';
   import { defaultParams, getGenerator, listGenerators } from '../algos/registry';
   import { createTextElement, createTypographyDocument } from '../typography/document';
+  import { defaultSubtitleStyle, subtitleLabel } from '../core/subtitle';
   import { canvasPalette } from '../ui/tokens';
   import { reorder } from '../ui/drag-reorder';
   import { theme } from '../ui/theme.svelte';
@@ -784,6 +785,37 @@
   }
 
   /**
+   * 字幕片段（v24）。
+   *
+   * 与排版片段共用同一套光栅化管线，但数据只是一行文字 + 一套字符样式
+   * （`core/subtitle.ts`）：没有子界面，全部属性在检查器里。
+   *
+   * `fit: 'contain'`、变换居中：字幕文档按渲染尺寸合成，1:1 铺满画面，
+   * 文字位置由文档里的文本框决定（底部留边），片段变换整体挪动它。
+   */
+  function addSubtitle(trackId: string, at?: number): void {
+    closeMenus();
+    const start = startFor(at);
+    const text = tr('sub.defaultText');
+    const clip: SourceClip = {
+      kind: 'source',
+      id: newId(),
+      start,
+      end: start + twoBeats(),
+      label: subtitleLabel(text),
+      fadeSec: 0,
+      curves: {},
+      source: { type: 'subtitle', text, style: defaultSubtitleStyle() },
+      blend: 'normal',
+      opacity: 1,
+      transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 },
+      fit: 'contain',
+    };
+    appState.store.addClip(trackId, clip);
+    appState.selectedClipId = clip.id;
+  }
+
+  /**
    * 新建特效片段。
    *
    * 以前这里是「建一个空链」——菜单里没有特效可选，用户得再去检查器里加。
@@ -1050,6 +1082,13 @@
         icon: 'type',
         testid: `${prefix}text`,
         onselect: () => addText(track.id, at),
+      },
+      {
+        id: `${prefix}subtitle`,
+        label: tr('tl.addSubtitle'),
+        icon: 'captions',
+        testid: `${prefix}subtitle`,
+        onselect: () => addSubtitle(track.id, at),
       },
       {
         ...submenu(`${prefix}effect`, tr('tl.addEffect'), effectMenuItems(track.id, at, prefix), 'flask-conical'),

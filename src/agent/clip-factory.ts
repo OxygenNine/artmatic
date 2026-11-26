@@ -15,6 +15,13 @@
 import { defaultTransform, newId } from '../core/schema';
 import type { BlendMode, EffectClip, EffectInstance, SourceClip } from '../core/schema';
 import type { Curve } from '../core/curve';
+import {
+  defaultSubtitleStyle,
+  sanitizeSubtitleStyle,
+  sanitizeSubtitleText,
+  subtitleLabel,
+  type SubtitleStyle,
+} from '../core/subtitle';
 import { tr } from '../i18n/index.svelte';
 import { ControlFailure } from './types';
 
@@ -45,6 +52,9 @@ export interface SourceClipInput {
   speed?: number;
   /** `kind: 'text'`。 */
   doc?: unknown;
+  /** `kind: 'subtitle'`：一行文字 + 字符样式（样式缺省 / 局部覆盖）。 */
+  text?: string;
+  subtitleStyle?: Partial<SubtitleStyle>;
   /** `kind: 'three'`。契约见 `three/code.ts`（控制平面已做过语法检查）。 */
   code?: string;
   /** `kind: 'three'` 的另一种来源：引用插件提供的程序（与 `code` 二选一）。 */
@@ -107,6 +117,20 @@ function sourceOf(input: SourceClipInput): SourceClip['source'] {
       }
       return { type: 'text', doc: input.doc as never };
     }
+    case 'subtitle': {
+      const text = sanitizeSubtitleText(input.text ?? '');
+      if (!text.trim()) {
+        throw new ControlFailure('invalid-argument', tr('agent.clip.needText'));
+      }
+      return {
+        type: 'subtitle',
+        text,
+        // 局部覆盖 merge 在默认值之上，再过一遍清洗：agent 传的
+        // `{ size: 9999 }` 与手改 JSON 走同一套钳制，不会出现
+        // 「工具接受了、打开工程被改成 400」的往返不一致。
+        style: sanitizeSubtitleStyle({ ...defaultSubtitleStyle(), ...(input.subtitleStyle ?? {}) }),
+      };
+    }
     case 'three': {
       // 语法检查与参数校验都在控制平面做（这一层不认识代码契约）。
       const params = input.params ? { params: { ...input.params } } : {};
@@ -133,6 +157,8 @@ function defaultLabel(input: SourceClipInput): string {
       return input.assetId ?? input.kind;
     case 'three':
       return 'three.js';
+    case 'subtitle':
+      return subtitleLabel(input.text ?? '') || 'subtitle';
     default:
       return 'text';
   }

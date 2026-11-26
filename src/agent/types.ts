@@ -27,6 +27,7 @@
 import type { Curve } from '../core/curve';
 import type { MaskRef } from '../core/mask';
 import type { BlendMode } from '../core/schema';
+import type { SubtitleStyle } from '../core/subtitle';
 import type { AlignAxis } from '../typography/geometry';
 import type { UiContextSnapshot } from './context';
 import type { PluginCheckResult } from './plugin-check';
@@ -140,7 +141,7 @@ export interface SkillView {
 
 export type ClipKind = 'source' | 'effect' | 'audio';
 
-export type SourceType = 'video' | 'image' | 'algo' | 'text' | 'solid';
+export type SourceType = 'video' | 'image' | 'algo' | 'text' | 'subtitle' | 'solid';
 
 /**
  * 文本片段的摘要（v2 起 `ClipSourceView` 里给的就是它）。
@@ -185,6 +186,11 @@ export type ClipSourceView =
       ref?: { plugin: string; name: string };
       params?: Record<string, number | string>;
     }
+  /**
+   * 字幕片段：一行文字 + 字符样式。读回的形状与 `set_params` 的写入端同构
+   * （`text` + 样式键），所以「读到什么就能原样写回什么」。
+   */
+  | { type: 'subtitle'; text: string; style: SubtitleStyle }
   | { type: 'solid'; color: string };
 
 export interface EffectInstanceView {
@@ -678,6 +684,26 @@ export interface Capabilities {
       negativeSpeed: 'curve-only';
       keepsClipLength: true;
       shrinksWhenSourceShort: true;
+    };
+    /**
+     * 字幕（v24）。它是**一行文字 + 字符样式**，不是排版文档：没有 doc，
+     * 也没有子界面 —— 全部参数走 `set_params({ target: 'source' })`。
+     * `refHeight` 是样式里 px 的参考画布高度（渲染时按实际高度等比缩放）。
+     */
+    subtitle: {
+      sourceType: 'subtitle';
+      refHeight: number;
+      textMax: number;
+      /** 键 / 类型 / 范围 / 枚举域；`text` 也在表里。 */
+      style: {
+        key: string;
+        type: 'text' | 'font' | 'select' | 'range' | 'color' | 'checkbox';
+        min?: number;
+        max?: number;
+        step?: number;
+        options?: string[];
+      }[];
+      noSubEditor: true;
     };
     /**
      * 外部蒙版（v19）。`set_params({ mask })` 绑到**特效实例**上，每个特效都接受；

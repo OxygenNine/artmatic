@@ -1,0 +1,238 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * 字幕片段（v24）+ 多选批量改参数。
+ *
+ * 两条需求各自最容易坏的地方都在这儿：
+ *  1. **字幕没有子界面**：文本 / 字体 / 字号全在检查器里改；改完必须**画出来**
+ *     （光栅化链 → 纹理 → 合成）。只断言 store 等于没验（见 ui/AGENTS.md
+ *     「界面实时性」那一节）。
+ *  2. **多选批量**只在「参数表完全一致」时可用：字幕 × 2 必须能一起改，
+ *     字幕 + 纯色必须**不**出参数区（否则会显示一张只对其中一条生效的表）。
+ *
+ * 另外覆盖 SRT 拖入：新轨 + 整批片段，且轨道在最前景（否则字幕被画面盖住）。
+ */
+
+interface ClipShape {
+  id: string;
+  source?: { type: string; text?: string; style?: { size: number } };
+  label: string;
+}
+
+interface Snapshot {
+  tracks: { name: string; clips: ClipShape[] }[];
+}
+
+async function bootBlank(page: Page): Promise<void> {
+  await page.goto('/');
+  await page.waitForFunction(() => Boolean((window as never as { __artmatic?: unknown }).__artmatic));
+  await page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: { newProject: (demo?: boolean) => Promise<void> };
+    }).__artmatic;
+    void A.newProject(false);
+  });
+  await page.waitForFunction(() =>
+    Boolean((window as never as { __artmatic?: { appState?: { hasProject: boolean } } }).__artmatic?.appState?.hasProject),
+  );
+  // 空白工程没有轨道：先建一条，否则行菜单与落点都无处可挂。
+  await page.getByTestId('add-visual-track').click();
+}
+
+async function snapshot(page: Page): Promise<Snapshot> {
+  return page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: { store: { project: { tracks: unknown[] } } };
+    }).__artmatic;
+    return { tracks: JSON.parse(JSON.stringify(A.store.project.tracks)) };
+  });
+}
+
+/** 一条字幕：用行菜单建，落在播放头。 */
+async function addSubtitleFromMenu(page: Page): Promise<void> {
+  await page.locator('[data-testid=track-side-row]').last().getByTestId('track-menu').click();
+  await page.getByTestId('add-subtitle').click();
+  await expect(page.getByTestId('subtitle-text')).toBeVisible();
+}
+
+test('字幕：检查器改文本 / 字号，画面真的出现文字', async ({ page }) => {
+  await bootBlank(page);
+
+  await page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: { appState: { playT: number } };
+    }).__artmatic;
+    A.appState.playT = 0;
+  });
+  await addSubtitleFromMenu(page);
+
+  // 空白工程自带 V1 + A1；`add-visual-track` 把新轨 push 到末尾，所以
+  // 菜单建出来的片段落在**最后一条**视觉轨上（不是 tracks[0]）。
+  const lastClips = async () => (await snapshot(page)).tracks.at(-1)!.clips;
+  expect(await lastClips()).toHaveLength(1);
+  expect((await lastClips())[0]!.source!.type).toBe('subtitle');
+
+  // 文本：提交时顺手把时间轴显示名改成第一行。
+  const text = page.getByTestId('subtitle-text');
+  await text.fill('第一行\n第二行');
+  await text.blur();
+  await expect
+    .poll(async () => (await lastClips())[0]!.source!.text)
+    .toBe('第一行\n第二行');
+  expect((await lastClips())[0]!.label).toBe('第一行');
+
+  // 字号：数字框提交后落库。
+  const size = page.getByTestId('subtitle-param-num-size');
+  await size.fill('120');
+  await size.press('Enter');
+  await expect
+    .poll(async () => (await lastClips())[0]!.source!.style!.size)
+    .toBe(120);
+
+  // 画面：白色文字压在黑底上。光栅化是异步的，轮询到出现足够亮像素为止。
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(() => {
+          const A = (window as never as {
+            __artmatic: {
+              renderFrame: (t: number) => void;
+              readPixels: () => { data: number[]; w: number; h: number };
+            };
+          }).__artmatic;
+          A.renderFrame(0.4);
+          const { data } = A.readPixels();
+          let bright = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            if (data[i]! > 200 && data[i + 1]! > 200 && data[i + 2]! > 200) bright += 1;
+          }
+          return bright;
+        }),
+      { timeout: 15_000 },
+    )
+    .toBeGreaterThan(200);
+});
+
+test('多选：两条字幕一起改字号；字幕 + 纯色不显示参数区', async ({ page }) => {
+  await bootBlank(page);
+  await addSubtitleFromMenu(page);
+
+  // 第二条字幕：直接复制第一条（走 store 的同一套建片段路径，不另造数据）。
+  await page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: {
+        store: {
+          findClip: (id: string) => { track: { id: string }; clip: Record<string, unknown> } | null;
+          addClip: (trackId: string, clip: unknown) => void;
+        };
+        appState: { selectedClipIds: string[] };
+      };
+    }).__artmatic;
+    const first = A.appState.selectedClipIds[0]!;
+    const found = A.store.findClip(first)!;
+    const copy = JSON.parse(JSON.stringify(found.clip)) as Record<string, unknown>;
+    copy.id = 'sub-copy';
+    copy.start = 2;
+    copy.end = 3;
+    (copy as { source: { style: { size: number } } }).source.style.size = 40;
+    A.store.addClip(found.track.id, copy);
+    A.appState.selectedClipIds = [first, 'sub-copy'];
+  });
+
+  await expect(page.getByTestId('inspector-multi')).toBeVisible();
+  await expect(page.getByTestId('multi-params')).toBeVisible();
+  // 两条字号不同（64 / 40）⇒ 那一行必须标「值不一致」，否则用户会以为
+  // 输入框里的 64 是两条共同的值。
+  await expect(page.getByTestId('mixed-mark').first()).toBeVisible();
+
+  const size = page.getByTestId('multi-param-num-sub.size');
+  await size.fill('80');
+  await size.press('Enter');
+  await expect
+    .poll(async () => {
+      const s = await snapshot(page);
+      return s.tracks.at(-1)!.clips.map((c) => c.source!.style!.size);
+    })
+    .toEqual([80, 80]);
+  await expect(page.getByTestId('mixed-mark')).toHaveCount(0);
+
+  // 字幕 + 纯色：参数表不一致 ⇒ 不出参数区，但基础属性仍在。
+  await page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: {
+        store: {
+          addClip: (trackId: string, clip: unknown) => void;
+          project: { tracks: { id: string }[] };
+        };
+        appState: { selectedClipIds: string[] };
+      };
+    }).__artmatic;
+    const trackId = A.store.project.tracks[0]!.id;
+    A.store.addClip(trackId, {
+      kind: 'source',
+      id: 'solid-1',
+      start: 4,
+      end: 5,
+      label: 'solid',
+      fadeSec: 0,
+      curves: {},
+      source: { type: 'solid', color: '#112233' },
+      blend: 'normal',
+      opacity: 1,
+      transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 },
+      fit: 'stretch',
+    });
+    A.appState.selectedClipIds = ['solid-1', 'sub-copy'];
+  });
+
+  await expect(page.getByTestId('multi-params-mismatch')).toBeVisible();
+  await expect(page.getByTestId('multi-params')).toHaveCount(0);
+  await expect(page.getByTestId('multi-base')).toBeVisible();
+});
+
+test('拖入 SRT：新建最前景的字幕轨，按文件时间整批建片段', async ({ page }) => {
+  await bootBlank(page);
+
+  await page.evaluate(() => {
+    const srt = [
+      '1',
+      '00:00:01,000 --> 00:00:02,500',
+      'Hello',
+      '',
+      '2',
+      '00:00:03,000 --> 00:00:04,000',
+      'World',
+      '',
+    ].join('\r\n');
+    const file = new File([srt], 'movie.zh.srt', { type: 'text/plain' });
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    const rows = document.querySelector('.rows')!;
+    rows.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    rows.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+  });
+
+  await expect
+    .poll(async () => {
+      const s = await snapshot(page);
+      return { name: s.tracks[0]!.name, n: s.tracks[0]!.clips.length };
+    })
+    .toEqual({ name: 'movie.zh', n: 2 });
+
+  const snap = await snapshot(page);
+  expect(snap.tracks[0]!.clips.map((c) => [c.source!.text, c.label])).toEqual([
+    ['Hello', 'Hello'],
+    ['World', 'World'],
+  ]);
+  // 时间完全按文件：不吸拍、不接在上一段之后。
+  const times = await page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: { store: { project: { tracks: { clips: { start: number; end: number }[] }[] } } };
+    }).__artmatic;
+    return A.store.project.tracks[0]!.clips.map((c) => [c.start, c.end]);
+  });
+  expect(times).toEqual([
+    [1, 2.5],
+    [3, 4],
+  ]);
+});

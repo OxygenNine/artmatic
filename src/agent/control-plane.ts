@@ -54,6 +54,15 @@ import type { Curve } from '../core/curve';
 import { maskRefCreatesCycle, maskRefOf, sanitizeMaskRef, type MaskRef } from '../core/mask';
 import { sanitizeBeatMarks } from '../core/beat-marks';
 import { isIssueColor, normalizeIssueSpan, type IssuePatch } from '../core/issues';
+import {
+  SUBTITLE_PARAMS,
+  SUBTITLE_STYLE_KEYS,
+  applySubtitleParam,
+  readSubtitleParam,
+  sanitizeSubtitleText,
+  subtitleParamDef,
+  type SubtitleParamKey,
+} from '../core/subtitle';
 import { tr } from '../i18n/index.svelte';
 import type { ProjectStore } from '../core/project-store';
 import type { Renderer } from '../engine/renderer';
@@ -1561,13 +1570,39 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     if (!isRecord(input)) {
       throw new ControlFailure('invalid-argument', tr('agent.clip.inputNotObject'));
     }
-    const kinds = ['algo', 'solid', 'image', 'video', 'text', 'three'];
+    const kinds = ['algo', 'solid', 'image', 'video', 'text', 'subtitle', 'three'];
     if (typeof input.kind !== 'string' || !kinds.includes(input.kind)) {
       throw new ControlFailure(
         'invalid-argument',
         tr('agent.clip.badKind', { kinds: kinds.join(' / ') }),
         { validIds: kinds },
       );
+    }
+    if (input.kind === 'subtitle') {
+      /*
+       * 字幕只校验**形状**：文本非空、样式只认参数表里的键。
+       * 值的钳制交给 `clip-factory`（与打开工程时用的同一份 sanitize），
+       * 这里只负责把「打错键名」变成明确报错 —— 不报的话它会被静默忽略，
+       * 而模型会以为样式已经改了。
+       */
+      if (typeof input.text !== 'string' || !input.text.trim()) {
+        throw new ControlFailure('invalid-argument', tr('agent.clip.needText'));
+      }
+      const allowed: string[] = [...SUBTITLE_STYLE_KEYS];
+      if (input.subtitleStyle !== undefined) {
+        if (!isRecord(input.subtitleStyle)) {
+          throw new ControlFailure('invalid-argument', tr('agent.clip.badStyleShape'), { got: input.subtitleStyle });
+        }
+        const bad = Object.keys(input.subtitleStyle).filter((k) => !allowed.includes(k));
+        if (bad.length) {
+          throw new ControlFailure(
+            'invalid-argument',
+            tr('agent.clip.badStyleKeys', { keys: bad.join(', ') }),
+            { validIds: allowed },
+          );
+        }
+      }
+      return input;
     }
     if (input.kind === 'algo') {
       const def = getGenerator(input.generator ?? '');
@@ -2355,6 +2390,38 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           checkAssetParams(given, defs, store.project.assets);
         } else if (clip.source.type === 'solid') {
           checkKnownKeys(given, ['color'], tr('agent.what.solid'));
+        } else if (clip.source.type === 'subtitle') {
+          /*
+           * 字幕：`text` + 字符样式键。值在写入前按参数表校验 ——
+           * `applySubtitleParam` 对坏值是**静默忽略**的（界面入口的兜底），
+           * 而 agent 拿到的回执必须反映「到底写进去了什么」，所以这里先拒。
+           */
+          const allowed = ['text', ...SUBTITLE_STYLE_KEYS];
+          checkKnownKeys(given, allowed, tr('agent.what.subtitle'));
+          for (const [key, value] of Object.entries(given)) {
+            if (key === 'text') {
+              if (typeof value !== 'string' || !value.trim()) {
+                throw new ControlFailure('invalid-argument', tr('agent.clip.needText'));
+              }
+              continue;
+            }
+            const def = subtitleParamDef(key as SubtitleParamKey);
+            if (!def) continue;
+            if (def.type === 'color') {
+              if (typeof value !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(value)) {
+                throw new ControlFailure('invalid-argument', tr('agent.clip.badStyleValue', { key }));
+              }
+            } else if (def.type === 'select') {
+              const ok = (def.options ?? []).some((o) => o.value === String(value));
+              if (!ok) {
+                throw new ControlFailure('invalid-argument', tr('agent.clip.badStyleValue', { key }), {
+                  validIds: (def.options ?? []).map((o) => o.value),
+                });
+              }
+            } else if (def.type === 'range' && typeof value !== 'number') {
+              throw new ControlFailure('invalid-argument', tr('agent.clip.badStyleValue', { key }));
+            }
+          }
         } else if (clip.source.type === 'three') {
           /*
            * three 的参数**不是硬编码表**，而是代码里 `params()` 声明的那几个键。
@@ -2373,12 +2440,21 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           if (c.kind !== 'source') return;
           if (c.source.type === 'algo') Object.assign(c.source.params, given);
           else if (c.source.type === 'solid' && typeof given.color === 'string') c.source.color = given.color;
+          else if (c.source.type === 'subtitle') {
+            for (const [key, value] of Object.entries(given)) {
+              if (key === 'text') c.source.text = sanitizeSubtitleText(value);
+              else applySubtitleParam(c.source.style, key as Exclude<SubtitleParamKey, 'text'>, value);
+            }
+          }
         });
         const after = needSourceClip(store, clipId);
         const values: Record<string, number | string> = {};
         for (const key of Object.keys(given)) {
           if (after.source.type === 'algo') values[key] = after.source.params[key] ?? given[key]!;
           else if (after.source.type === 'solid' && key === 'color') values.color = after.source.color;
+          else if (after.source.type === 'subtitle') {
+            values[key] = readSubtitleParam(after.source.text, after.source.style, key as SubtitleParamKey);
+          }
         }
         return { changed: store.version !== before, values };
       });

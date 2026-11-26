@@ -155,6 +155,7 @@ import Trash from '@lucide/svelte/icons/trash';
 import Triangle from '@lucide/svelte/icons/triangle';
 import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
 import Type from '@lucide/svelte/icons/type';
+import Captions from '@lucide/svelte/icons/captions';
 import Underline from '@lucide/svelte/icons/underline';
 import Ungroup from '@lucide/svelte/icons/ungroup';
 import Upload from '@lucide/svelte/icons/upload';
@@ -202,6 +203,7 @@ export const ICONS = {
   brain: Brain,
   'bring-to-front': BringToFront,
   'case-sensitive': CaseSensitive,
+  captions: Captions,
   check: Check,
   'chevron-down': ChevronDown,
   'chevron-left': ChevronLeft,

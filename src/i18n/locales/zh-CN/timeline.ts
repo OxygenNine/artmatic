@@ -24,6 +24,7 @@ export const timeline = {
   /* ------------------------------------------------ 菜单：新建片段 / 轨道操作 */
   'tl.addSolid': '纯色片段',
   'tl.addText': '排版片段',
+  'tl.addSubtitle': '字幕片段',
   'tl.addEffect': '特效片段',
   'tl.addAlgo': '算法片段',
   /*
@@ -65,6 +66,7 @@ export const timeline = {
   /* 新建出来的片段默认名。 */
   'tl.clipSolid': '纯色',
   'tl.clipText': '排版',
+  'tl.clipSubtitle': '字幕',
   'tl.clipEffect': '特效',
 
   /* ------------------------------------------------ 段落标记（标尺上方 12px 带） */
@@ -130,6 +132,9 @@ export const timeline = {
 
   /* ------------------------------------------------ 撤销标签（core/project-store.ts） */
   'tl.newTrack': '新建{kind}轨道',
+  /* 字幕文件导入（SRT / VTT / LRC）：一次建轨 + 整批片段，一笔撤销。 */
+  'tl.importSubtitle': '导入字幕「{name}」',
+  'tl.importSubtitleDone': '已导入 {n} 条字幕',
   'tl.trackKindVisual': '视觉',
   'tl.trackKindAudio': '音频',
   'tl.enableTrack': '启用轨道',

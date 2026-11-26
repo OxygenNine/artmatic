@@ -22,7 +22,8 @@
  * `PoolItem` 交给它，顺手把片段选中。
  */
 
-import { newId } from '../core/schema';
+import { newId, type SourceClip } from '../core/schema';
+import { defaultSubtitleStyle, decodeSubtitleBytes, parseSubtitle, subtitleFormatOf, subtitleLabel } from '../core/subtitle';
 import { contentOfBlob, contentOfBytes, contentOfPath } from '../project/fingerprint';
 import { platform } from '../platform/index';
 import { adoptFileHandle } from '../project/fs';
@@ -457,6 +458,54 @@ export async function importAudioBlob(
   return out;
 }
 
+/* ------------------------------------------------------------------ 字幕 */
+
+/**
+ * 字幕 / 歌词文件（SRT / VTT / LRC）：**不是素材**，直接变成「一条新轨道 +
+ * 整批字幕片段」。
+ *
+ * 三条与普通素材不同的地方：
+ *  1. 不进素材池、不写素材台账 —— 它没有时长也没有尺寸，只是文本；
+ *  2. 轨道插到最前景（`tracks[0]`），否则字幕会被画面盖住；
+ *  3. 时间**完全由文件决定**，不吸拍、不接在上一段末尾。歌词/字幕是针对
+ *     一段既有画面的，挪半拍就会对不上。
+ *
+ * 只从时间轴的落点进来（`target.trackId` 有值）。拖到媒体池时给一句说明 ——
+ * 「拖进来了但什么都没发生」是最难归因的一种反馈。
+ */
+export async function importSubtitleFile(file: File, target: ImportTarget): Promise<number> {
+  if (target.trackId === undefined) {
+    appState.flash(tr('err.subtitle.dropOnTimeline', { name: file.name }), 'error');
+    return 0;
+  }
+  const parsed = parseSubtitle(file.name, decodeSubtitleBytes(await file.arrayBuffer()));
+  if (!parsed || parsed.cues.length === 0) {
+    appState.flash(tr('err.subtitle.empty', { name: file.name }), 'error');
+    return 0;
+  }
+  const base = file.name.replace(/\.[^.]+$/, '').trim() || tr('tl.clipSubtitle');
+  const clips: SourceClip[] = parsed.cues.map((cue) => ({
+    kind: 'source',
+    id: newId(),
+    start: cue.start,
+    end: cue.end,
+    label: subtitleLabel(cue.text),
+    fadeSec: 0,
+    curves: {},
+    source: { type: 'subtitle', text: cue.text, style: defaultSubtitleStyle() },
+    blend: 'normal',
+    opacity: 1,
+    transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 },
+    fit: 'contain',
+  }));
+  const end = clips.reduce((m, c) => Math.max(m, c.end), 0);
+  appState.store.addSubtitleTrack(base, clips, end);
+  // 选中第一条：用户下一步几乎一定是改字体 / 字号，检查器就在那儿。
+  appState.selectedClipIds = [clips[0]!.id];
+  appState.flash(tr('tl.importSubtitleDone', { n: clips.length }), 'success');
+  return clips.length;
+}
+
 /* ------------------------------------------------------------------ 批量 */
 
 /**
@@ -489,6 +538,15 @@ export async function importFiles(
 
   for (let i = 0; i < files.length; i++) {
     const file = files[i]!;
+    /*
+     * 字幕 / 歌词文件在「认素材类型」之前拦下来：它不是素材，走的是另一条路
+     * （新建一条字幕轨）。混在素材循环里只是因为它同样来自一次拖入 ——
+     * 拖进来一个文件夹、里面夹着一份 .srt 是常态。
+     */
+    if (subtitleFormatOf(file.name)) {
+      if ((await importSubtitleFile(file, target)) > 0) ok += 1;
+      continue;
+    }
     const kind = kindOfFile(file.name, file.type);
     if (!kind) {
       appState.flash(tr('err.file.unsupported', { name: file.name }), 'error');
