@@ -11,6 +11,13 @@
  * 代价是结果变成折线（圆弧被离散成折线）。对一个排版工具的插图来说这是
  * 正确的取舍：**布尔运算的结果本来就是多边形**，用户不会期望它保留弧的精确方程。
  *
+ * ## 带洞路径不是「一组实心多边形」
+ *
+ * 一个 `d` 里可以有多个子路径，它们互相嵌套时构成**洞**（圆环 = 外圈 + 内圈，
+ * 都画成同向）。`polygon-clipping` 的 Ring 数组里只有第一个是外环、其余都是洞，
+ * 所以扁平化之后必须按填充规则把子路径组装成 `Poly`。直接把每个子路径各成一个
+ * `Poly`，洞就成了实心盘：并集把环填满、异或在孔洞区算反（两个都只在结果上看得见）。
+ *
  * ## 归一化
  *
  * 结果元素是 `shape: 'svg'`，路径按 **0..100** authored（见 shapes.ts 的
@@ -30,6 +37,9 @@ export type Poly = Ring[];
 export type MultiPoly = Poly[];
 
 export type BoolOp = 'union' | 'difference' | 'intersection' | 'xor';
+
+/** 子路径的填充规则：决定嵌套的子路径里哪些是洞。与 SVG 的 `fill-rule` 同义。 */
+export type FillRule = 'nonzero' | 'evenodd';
 
 /** 曲线 / 圆弧的离散精度（每段最多/最少采样点数）。 */
 const MIN_SAMPLES = 8;
@@ -119,10 +129,11 @@ export function tokenize(d: string): { cmd: string; args: number[] }[] {
  * 路径 → MultiPolygon。
  *
  * 只做**扁平化**（弧与贝塞尔按弦长分段），不做曲线拟合 —— 布尔运算只需要多边形。
- * 每个闭合子路径成为一个 Poly；子路径的**绕向**原样保留（nonzero 填充要靠它区分洞）。
+ * 子路径按 `fillRule` 组装成「外环 + 洞」：同一块被覆盖区域只产生一个 `Poly`，
+ * 否则洞会被当成实心图形参与运算（见文件头的说明）。
  */
-export function pathToMultiPolygon(d: string): MultiPoly {
-  const multi: MultiPoly = [];
+export function pathToMultiPolygon(d: string, fillRule: FillRule = 'nonzero'): MultiPoly {
+  const rings: Ring[] = [];
   let ring: Ring = [];
   const cur: Cursor = { x: 0, y: 0, cx: 0, cy: 0, qx: 0, qy: 0, cmd: 'M' };
 
@@ -136,7 +147,7 @@ export function pathToMultiPolygon(d: string): MultiPoly {
       const last = ring[ring.length - 1]!;
       if (first[0] === last[0] && first[1] === last[1]) ring.pop();
     }
-    if (ring.length >= 3) multi.push([ring]);
+    if (ring.length >= 3) rings.push(ring);
     ring = [];
   };
 
@@ -250,12 +261,214 @@ export function pathToMultiPolygon(d: string): MultiPoly {
     }
   }
   flush();
-  return multi;
+  return assembleRings(rings, fillRule);
 }
 
 function round4(v: number): number {
   // 四位小数：布尔运算对重复点很敏感，保留太多噪声会让「看似重合」的边判成不重合。
   return Math.round(v * 10_000) / 10_000;
+}
+
+/* ------------------------------------------------------ 子路径 → 外环 + 洞 */
+
+/** 一个环在组装时的全部中间量（面积要算好几遍，缓存下来）。 */
+interface RingMeta {
+  ring: Ring;
+  /** 原始子路径顺序，用来让输出顺序稳定。 */
+  order: number;
+  /** 有向面积（正 = 逆时针）。 */
+  signed: number;
+  area: number;
+  sign: 1 | -1;
+  minX: number;
+  minY: number;
+  maxX: number;
+  maxY: number;
+  /** 环内部的一个点，用于「谁包含我」的判定。 */
+  probe: Pt;
+  parent: number;
+  depth: number;
+  /** nonzero 下「这块区域被绕了几圈」，正负按绕向累加。 */
+  winding: number;
+  filled: boolean;
+  /** 所属 `Poly` 的下标（-1 = 不贡献边界）。 */
+  poly: number;
+}
+
+/** 点是否在环内（射线法，与环的绕向无关）。 */
+function pointInRing(p: Pt, ring: Ring): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i]!;
+    const b = ring[j]!;
+    const crosses = a[1] > p[1] !== b[1] > p[1];
+    if (crosses && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/**
+ * 环内部的一个点。
+ *
+ * 先试质心 —— 凸环（绝大多数图形）一步就中。凹环的质心可能落在外面（星形、
+ * 箭头），这时沿边的内法线挪一小步：`eps` 随环的尺寸缩，且不超过半条边，
+ * 这样细长的环也不会一步跨到外侧。
+ */
+function interiorPoint(ring: Ring): Pt {
+  let signed2 = 0;
+  let cx = 0;
+  let cy = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!;
+    const b = ring[(i + 1) % ring.length]!;
+    const cross = a[0] * b[1] - b[0] * a[1];
+    signed2 += cross;
+    cx += (a[0] + b[0]) * cross;
+    cy += (a[1] + b[1]) * cross;
+  }
+  if (Math.abs(signed2) > 1e-12) {
+    const c: Pt = [cx / (3 * signed2), cy / (3 * signed2)];
+    if (pointInRing(c, ring)) return c;
+  }
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const p of ring) {
+    if (p[0] < minX) minX = p[0];
+    if (p[0] > maxX) maxX = p[0];
+    if (p[1] < minY) minY = p[1];
+    if (p[1] > maxY) maxY = p[1];
+  }
+  const diag = Math.hypot(maxX - minX, maxY - minY) || 1;
+  const sign = signed2 >= 0 ? 1 : -1;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!;
+    const b = ring[(i + 1) % ring.length]!;
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-9) continue;
+    const eps = Math.min(diag * 1e-3, len * 0.25);
+    // 逆时针环的内部在边的左侧，左法线是 (-dy, dx)。
+    const p: Pt = [
+      (a[0] + b[0]) / 2 - (dy / len) * eps * sign,
+      (a[1] + b[1]) / 2 + (dx / len) * eps * sign,
+    ];
+    if (pointInRing(p, ring)) return p;
+  }
+  return ring[0]!;
+}
+
+/**
+ * 统一绕向：外环逆时针、洞顺时针。
+ *
+ * 与 `polygon-clipping` 的输出约定一致，也让 `totalArea` 的「有向面积相加」成立。
+ */
+function oriented(ring: Ring, ccw: boolean): Ring {
+  const isCcw = signedArea(ring) >= 0;
+  return isCcw === ccw ? ring : [...ring].reverse();
+}
+
+/**
+ * 把扁平化出来的子路径组装成 MultiPolygon。
+ *
+ * ## 为什么不能一个子路径一个 Poly
+ *
+ * `Poly = [外环, 洞, 洞…]`。圆环的 `d` 是「外圈 + 内圈」两条同向子路径，
+ * 各成一个 Poly 就等于「实心盘 ∪ 实心盘」—— 内圈直接消失。
+ *
+ * ## 判定
+ *
+ * 1. 包含关系取「面积最小」的那个包含者作直接父（面积必须严格更大，
+ *    这样重合的环不会互相成为父而打转）。
+ * 2. 填充状态：
+ *    - `evenodd`：深度为偶数的环包住的是实心区，奇数的是洞；
+ *    - `nonzero`：祖先（含自己）的绕向和不为零即实心。
+ * 3. 只有「填充状态与父不同」的环才是边界：由虚转实开一个新 Poly，
+ *    由实转虚成为父 Poly 的洞。其余（环中环中环）只继承父的 Poly ——
+ *    不继承的话，实心区里的同向环会多出一块重复面积。
+ */
+function assembleRings(rings: Ring[], fillRule: FillRule): MultiPoly {
+  if (!rings.length) return [];
+
+  const metas: RingMeta[] = rings.map((ring, order) => {
+    const signed = signedArea(ring);
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const p of ring) {
+      if (p[0] < minX) minX = p[0];
+      if (p[0] > maxX) maxX = p[0];
+      if (p[1] < minY) minY = p[1];
+      if (p[1] > maxY) maxY = p[1];
+    }
+    return {
+      ring,
+      order,
+      signed,
+      area: Math.abs(signed),
+      sign: signed >= 0 ? 1 : -1,
+      minX,
+      minY,
+      maxX,
+      maxY,
+      probe: interiorPoint(ring),
+      parent: -1,
+      depth: 0,
+      winding: 0,
+      filled: false,
+      poly: -1,
+    };
+  });
+
+  // 父环一定比子环面积大：按面积降序处理，父的 depth / filled 已经算好。
+  const byArea = [...metas].sort((a, b) => b.area - a.area);
+  for (const m of byArea) {
+    let best = -1;
+    for (const cand of byArea) {
+      if (cand === m || cand.area <= m.area * (1 + 1e-9)) continue;
+      if (cand.minX > m.minX || cand.maxX < m.maxX || cand.minY > m.minY || cand.maxY < m.maxY) {
+        continue;
+      }
+      if (!pointInRing(m.probe, cand.ring)) continue;
+      if (best < 0 || cand.area < metas[best]!.area) best = cand.order;
+    }
+    m.parent = best;
+
+    const parent = best >= 0 ? metas[best]! : null;
+    m.depth = parent ? parent.depth + 1 : 0;
+    m.winding = (parent ? parent.winding : 0) + m.sign;
+    m.filled = fillRule === 'evenodd' ? m.depth % 2 === 0 : m.winding !== 0;
+  }
+
+  const polys: { outer: number; holes: number[] }[] = [];
+  for (const m of byArea) {
+    const parent = m.parent >= 0 ? metas[m.parent]! : null;
+    const parentFilled = parent ? parent.filled : false;
+    if (m.filled && !parentFilled) {
+      m.poly = polys.length;
+      polys.push({ outer: m.order, holes: [] });
+    } else if (!m.filled && parentFilled) {
+      m.poly = parent!.poly;
+      polys[m.poly]!.holes.push(m.order);
+    } else {
+      m.poly = parent ? parent.poly : -1;
+    }
+  }
+
+  return polys.map((p): Poly => {
+    const outer = metas[p.outer]!;
+    const holes = p.holes
+      .map((h) => metas[h]!)
+      .sort((a, b) => a.order - b.order)
+      .map((h) => oriented(h.ring, false));
+    return [oriented(outer.ring, true), ...holes];
+  });
 }
 
 function sampleQuad(
@@ -551,7 +764,10 @@ export function shapeToMultiPolygon(el: ShapeElement): MultiPoly {
     pathUnit: el.pathUnit,
     evenOdd: el.evenOdd,
   });
-  const local = pathToMultiPolygon(geo.d);
+  // 填充规则取 `geo.evenOdd` 而不是 `el.evenOdd`：圆环 / 方框的空心是**图形自带**的
+  // （`shapeGeometry` 给出 `evenOdd: true`），元素上并没有这个字段。只看 `el.evenOdd`
+  // 会把它们按 nonzero 解析 —— 内外圈同向，洞被填实。
+  const local = pathToMultiPolygon(geo.d, geo.evenOdd ? 'evenodd' : 'nonzero');
   // authored 0..100 的图形要先乘回元素尺寸，再平移到文档坐标。
   const kx = geo.scaleFrom100 ? el.frame.w / 100 : 1;
   const ky = geo.scaleFrom100 ? el.frame.h / 100 : 1;

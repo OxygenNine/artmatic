@@ -46,10 +46,12 @@ interface FakeShape {
 
 const api = new Function(
   'THREE',
-  `${CODE}\n;return { traceMask: traceMask, shapesFromLoops: shapesFromLoops, emblemLoops: emblemLoops, polyArea: polyArea };`,
+  `${CODE}\n;return { traceMask: traceMask, shapesFromLoops: shapesFromLoops, shapesFromNormalized: shapesFromNormalized, normalizeLoops: normalizeLoops, emblemLoops: emblemLoops, polyArea: polyArea };`,
 )(fakeTHREE) as {
   traceMask: (mask: Uint8Array, w: number, h: number) => number[][][];
   shapesFromLoops: (THREE: unknown, loops: number[][][]) => FakeShape[];
+  shapesFromNormalized: (THREE: unknown, loops: number[][][]) => FakeShape[];
+  normalizeLoops: (loops: number[][][]) => number[][][];
   emblemLoops: () => number[][][];
   polyArea: (pts: number[][]) => number;
 };
@@ -153,6 +155,28 @@ describe('shapesFromLoops：层序、朝向与归一化', () => {
     expect(minX).toBeCloseTo(-0.5, 6);
     expect(Math.abs(minX + maxX)).toBeLessThan(1e-9);
     expect(Math.abs(minY + maxY)).toBeLessThan(1e-9);
+  });
+});
+
+describe('normalizeLoops：不是幂等的', () => {
+  it('第二遍会把 Y 镜像回去 —— 几何与波纹距离场只许共用一次归一化', () => {
+    const loops = api.traceMask(rectMask(16, 16, { x0: 2, y0: 2, x1: 14, y1: 8 }), 16, 16);
+    const once = api.normalizeLoops(loops);
+    const twice = api.normalizeLoops(once);
+    // 同一组点的 Y 反号（X 不变）：这是「再归一化一次就上下颠倒」的直接证据
+    for (let loop = 0; loop < once.length; loop += 1) {
+      for (let k = 0; k < once[loop]!.length; k += 1) {
+        expect(twice[loop]![k]![0]).toBeCloseTo(once[loop]![k]![0], 9);
+        expect(twice[loop]![k]![1]).toBeCloseTo(-once[loop]![k]![1], 9);
+      }
+    }
+  });
+
+  it('归一化后的折线走 shapesFromNormalized 与走 shapesFromLoops 等价', () => {
+    const loops = api.traceMask(rectMask(16, 16, { x0: 2, y0: 2, x1: 14, y1: 8 }), 16, 16);
+    const a = api.shapesFromLoops(fakeTHREE, loops)[0]!.points.map((p) => [p.x, p.y]);
+    const b = api.shapesFromNormalized(fakeTHREE, api.normalizeLoops(loops))[0]!.points.map((p) => [p.x, p.y]);
+    expect(b).toEqual(a);
   });
 });
 

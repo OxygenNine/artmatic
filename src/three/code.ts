@@ -109,6 +109,14 @@ export interface ThreeParamDef {
    */
   accept?: 'image';
   /**
+   * 条件可见性：返回 false 时检查器不画这一项（值仍在 `ctx.params` 里）。
+   *
+   * 与 `effects/types.ts::ParamBase.visibleWhen` 是同一个机制 —— 检查器直接读它。
+   * 用途只有一种：**跟着另一个选项走的分组参数**（选了「液态金属」才出现的
+   * 波纹 / 流动滑杆）。别用它藏「常用参数」，那等于让人找不到。
+   */
+  visibleWhen?: (values: Record<string, number | string>) => boolean;
+  /**
    * 改这个键要**重建场景**（几何分段数、粒子数这类）。
    *
    * 缺省 false：值只是塞进 `ctx.params`，不重建 —— 拖滑杆时不应该每帧重建
@@ -151,6 +159,11 @@ export function normalizeThreeParams(raw: unknown): ThreeParamDef[] {
     const label = labelText(shortText(it.label, key));
     const rebuild = it.rebuild === true;
     const type = it.type;
+    const visibleWhen = it.visibleWhen as ThreeParamDef['visibleWhen'];
+    /** 五个分支共用：`visibleWhen` 是函数，只在真的是函数时才带出去。 */
+    const push = (d: ThreeParamDef): void => {
+      out.push(typeof visibleWhen === 'function' ? { ...d, visibleWhen } : d);
+    };
 
     if (type === 'range') {
       let min = num(it.min, 0);
@@ -159,7 +172,7 @@ export function normalizeThreeParams(raw: unknown): ThreeParamDef[] {
       if (max - min < 1e-9) max = min + 1;
       const step = Math.abs(num(it.step, (max - min) / 100)) || (max - min) / 100;
       const defaultValue = clamp(num(it.defaultValue, min), min, max);
-      out.push({
+      push({
         key,
         type: 'range',
         label,
@@ -186,14 +199,14 @@ export function normalizeThreeParams(raw: unknown): ThreeParamDef[] {
       if (!opts.length) continue;
       const wanted = shortText(it.defaultValue, opts[0]!.value);
       const defaultValue = opts.some((o) => o.value === wanted) ? wanted : opts[0]!.value;
-      out.push({ key, type: 'select', label, defaultValue, options: opts, rebuild });
+      push({ key, type: 'select', label, defaultValue, options: opts, rebuild });
       seen.add(key);
       continue;
     }
 
     if (type === 'checkbox') {
       const defaultValue = num(it.defaultValue, 0) ? 1 : 0;
-      out.push({ key, type: 'checkbox', label, defaultValue, rebuild });
+      push({ key, type: 'checkbox', label, defaultValue, rebuild });
       seen.add(key);
       continue;
     }
@@ -201,7 +214,7 @@ export function normalizeThreeParams(raw: unknown): ThreeParamDef[] {
     if (type === 'color') {
       const wanted = shortText(it.defaultValue, '#ffffff');
       const defaultValue = HEX_RE.test(wanted) ? wanted.toLowerCase() : '#ffffff';
-      out.push({ key, type: 'color', label, defaultValue, rebuild });
+      push({ key, type: 'color', label, defaultValue, rebuild });
       seen.add(key);
       continue;
     }
@@ -211,7 +224,7 @@ export function normalizeThreeParams(raw: unknown): ThreeParamDef[] {
        * 素材 id 是**不透明字符串**：不校验存在性（那要问工程，`code.ts` 不认识
        * 工程），也不裁剪格式 —— 只挡住超长与空白。空串是合法值（= 未绑）。
        */
-      out.push({ key, type: 'asset', label, defaultValue: shortText(it.defaultValue, ''), accept: 'image', rebuild });
+      push({ key, type: 'asset', label, defaultValue: shortText(it.defaultValue, ''), accept: 'image', rebuild });
       seen.add(key);
     }
   }
@@ -400,7 +413,7 @@ function create(THREE, ctx) {
 - Two shapes are equally valid: a scene graph (meshes + lights + a real camera), or ONE fullscreen quad with a ShaderMaterial and your own GLSL. Raymarched / SDF looks are usually cheaper and sharper as a fullscreen shader — do not build geometry just to fake them.
 - ctx: { width, height, fps, seed, duration, clipId, renderer, params, texture }. width/height change between preview and export sizes — return resize(w, h) if the scene depends on them (the camera aspect is updated for you otherwise).
 - params(): OPTIONAL, and do not add it by reflex. Expose a knob only when a human would want to tweak it and the code cannot know the answer — light intensity / colour, camera framing (distance, field of view, roll), and knobs of a genuinely procedural look (density, warp, palette). Do NOT expose values that the animation itself drives over time, and do not turn every constant into a slider. Zero params is a perfectly good clip.
-  Types: 'range' (min/max/step/defaultValue, numbers), 'select' (options [{value,label}], defaultValue string), 'checkbox' (defaultValue 0|1), 'color' (defaultValue '#rrggbb'), 'asset' (defaultValue is an IMAGE asset id, '' = none). Values arrive in ctx.params (same object each frame, already clamped). Add rebuild: true ONLY when the value changes geometry structure (segment counts, instance counts) — those rebuild the scene on change.
+  Types: 'range' (min/max/step/defaultValue, numbers), 'select' (options [{value,label}], defaultValue string), 'checkbox' (defaultValue 0|1), 'color' (defaultValue '#rrggbb'), 'asset' (defaultValue is an IMAGE asset id, '' = none). Values arrive in ctx.params (same object each frame, already clamped). Add rebuild: true ONLY when the value changes geometry structure (segment counts, instance counts) — those rebuild the scene on change. Add visibleWhen: (v) => v.mode === 'x' when a knob only applies to one option of another param.
 - ctx.texture(assetId): project IMAGE assets as THREE.Texture (video assets return null). Textures are cached per asset and rebuilt when the asset changes; calling it every frame is fine. It returns null until the image is decoded — do not cache the null. Feed it from an 'asset' param: ctx.texture(String(ctx.params.logoAsset ?? '')). The texture's image is the decoded source, so you can draw it to a 2D canvas to trace a silhouette.
 - Nothing on screen? three_status reports drawCalls and filled. drawCalls=0 = nothing drawable in the scene (or all culled); drawCalls>0 with filled=0 = it DID draw but every pixel is transparent or black (camera at/behind the near plane, vertex shader writing w=0, material alpha 0). None of those throw, so check the numbers before rewriting the scene.
 - No imports, no network, no asset loaders beyond ctx.texture, no addons (OrbitControls / GLTFLoader / postprocessing are NOT available). Build geometry and textures procedurally.

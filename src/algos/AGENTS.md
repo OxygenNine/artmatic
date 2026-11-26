@@ -1004,13 +1004,19 @@ pass 链照 PavelDoGreat 的 Stable Fluids 流程重写（见 `CREDITS.md` §2�
 | 半像素内缩 | 追踪走的是像素中心场的 0.5 等值线：整体内缩 0.5 px、直角被切 0.5 px²。归一化之后不可见，但**单像素宽的笔画会被吃掉** —— 别拿它当像素级精确 |
 | 层序 | 按面积降序 + 包含关系定深度，偶数层是实体、奇数层是洞。朝向必须归一化（实体 CCW、洞 CW）：earcut 不在乎，侧壁三角形是照点序生成的，反了就是「从外面看不见侧壁」 |
 | 异步素材 | 几何在 `update()` 里**按纹理身份**重建（`ctx.texture` 缓存命中时返回同一个对象），不是在 `create` 里一次算完 —— 首帧素材常常还没解码完 |
-| 环境贴图 | 程序化等距柱状 canvas（竖直渐变 + 柔光箱）。**必须同时挂在 `material.envMap` 上**，只设 `scene.environment` 的话 `envMapIntensity` 停在 1：`WebGLMaterials.refreshUniformsStandard` 刷新它的条件是 `material.envMap` 非空。滑杆拖到 20 画面不动就是这个坑 |
-| 环境结构 | 默认粗糙度 ≈ 0.1，PMREM 的卷积核有十几度 —— **三像素的白线会被抹平**。反差只能做在「带宽足够」的竖渐变上（实测：写了一条清晰地平线，画面上什么都没有） |
+| 环境贴图 | 程序化等距柱状 canvas（硬边条带 + 两块柔光箱）。**必须同时挂在 `material.envMap` 上**，只设 `scene.environment` 的话 `envMapIntensity` 停在 1：`WebGLMaterials.refreshUniformsStandard` 刷新它的条件是 `material.envMap` 非空。滑杆拖到 20 画面不动就是这个坑 |
+| 环境结构 | **硬边条带**，不是平滑渐变。正面是平面，只反射极窄一条纬度带 —— 渐变写宽了整张脸就是一个颜色（看起来像白塑料，反复踩过）。窄而硬的明暗条 + 法线扰动才读得出「铬」。另：默认粗糙度 ≈ 0.1 时 PMREM 卷积核有十几度，**三像素的白线会被抹平**，条带至少要有 4% 的高度 |
 | 玻璃 | **不用 `transmission`**：深色背景下它只是把背景折进来，读作「深蓝色塑料」（实测两版）。改用半透明白 + 强环境反射 + 双面渲染，名字也就叫「磨砂玻璃」 |
+| 液金 | 三件：可平铺的**法线图**（滚 `offset`；接不上就是一条直线穿过正面）、**沿轮廓的波纹带**（到轮廓的有符号距离烤成 R8 纹理，`onBeforeCompile` 注入，只调亮度不动法线）、**掠射处的彩虹细边**（fresnel × 相位调色）。注入必须给 `customProgramCacheKey`，否则会和没注入过的材质共用 program |
+| 波纹的读法 | 相位是 `sin(距离 × 密度 − t × 速度)`：**密度 15 在 2 单位宽的形状上只有两圈**，看起来像「没波纹」（实测反复怀疑采样坏了）；26 才有三圈半。波谷乘暗 + `pow(ring, 8)` 提亮波脊，才成「波」——只乘暗是一层灰雾。法线图强度要压到 0.3 上下，否则噪声团块会把环盖掉 |
+| 波纹纹理 | 两条坐标纪律：①`DataTexture` 的 **v=0 是 data 第一行**（`flipY` 为 false），世界 +y 要写到**最后**几行，写 `1-y` 会上下颠倒 —— 症状是「面上只有一层发白」而不是明显错位；②几何与纹理必须共用**同一次**归一化。换纹理对象后要同步 `uniforms.uRipple.value`（`onBeforeCompile` 只在编译时抓一次） |
+| 归一化 | `normalizeLoops` **不幂等**：里面有一步 `y → cy − y` 的镜像，作用两次画面就上下颠倒（踩过：`rebuild` 把归一化结果又喂回 `shapesFromLoops`）。几何与波纹距离场共用**同一次**归一化的结果，走 `shapesFromNormalized` |
 | 阴影 | `renderer.shadowMap.enabled` 是**全局**的（共用一台 renderer），开一次不还原。接影地面只在纯色背景时挂出来 —— 透明底上的影子会读成脏污。r187 起 `PCFSoftShadowMap` 已移除，写它会打 warning 并退回 PCF |
 
-守卫：`tests/unit/extrude-trace.test.ts`（`traceMask` / `shapesFromLoops` /
-`emblemLoops` 三个纯函数；面积口径含半像素内缩与切角）。
+守卫：`tests/unit/extrude-trace.test.ts`（`traceMask` / `normalizeLoops` /
+`shapesFromNormalized` / `emblemLoops`；面积口径含半像素内缩与切角，另有一条
+钉住「归一化不幂等」）+ `tests/unit/three-generator.test.ts` 的
+「液金参数只在液金下可见」（`visibleWhen` 一路带到 `ParamDef`）。
 
 ### 3D 格式化 · SDF 版（`extrude-material.ts` + `logo-sdf.ts`，2026-11，已归档）
 

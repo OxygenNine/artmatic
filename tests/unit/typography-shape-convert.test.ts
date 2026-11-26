@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { addShapeElement, addTextElement } from '../../src/typography/agent-ops';
 import { createTypographyDocument, type TypographyDocument } from '../../src/typography/document';
+import { pathToMultiPolygon, totalArea } from '../../src/typography/path-ops';
 import {
   applyBoolean,
   applyDivide,
@@ -75,6 +76,29 @@ describe('布尔运算', () => {
     // 被减数 200×200 在左、减数吃掉右半：结果是左侧 100×200。
     expect(fresh.frame.x).toBeCloseTo(0, 3);
     expect(fresh.frame.w).toBeCloseTo(100, 3);
+  });
+
+  it('圆环参与布尔：环带不被填实，结果也不再继承 evenOdd', () => {
+    const d = doc();
+    const ring = addShapeElement(d, {
+      shape: 'ring',
+      frame: { x: 0, y: 0, w: 200, h: 200 },
+      inner: 40,
+    });
+    const bar = rect(d, 100, 0, 100, 200);
+    const id = applyBoolean(d, [ring.id, bar.id], 'union')!;
+    const fresh = d.elements.find((e) => e.id === id)!;
+    expect(fresh.kind).toBe('shape');
+    if (fresh.kind !== 'shape') return;
+
+    // 结果是 polygon-clipping 的规范绕向，按 nonzero 渲染即可。
+    expect(fresh.evenOdd).toBeUndefined();
+
+    const mp = pathToMultiPolygon(fresh.path!);
+    const scale = (fresh.frame.w * fresh.frame.h) / 10_000;
+    const ringArea = Math.PI * (100 * 100 - 60 * 60);
+    // 环带 ∪ 右半矩形 = 环带 + 矩形 − 环带右半。
+    expect(totalArea(mp) * scale).toBeCloseTo(ringArea + 20_000 - ringArea / 2, -2);
   });
 
   it('交集为空 = 返回 null 且不改文档（不能留下一个空图形）', () => {

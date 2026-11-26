@@ -37,6 +37,7 @@ import type { GeneratorDef } from './types';
 export function threeParamDefs(code: string): ParamDef[] {
   const out: ParamDef[] = [];
   for (const d of readThreeParams(code)) {
+    const before = out.length;
     switch (d.type) {
       case 'range':
         out.push({
@@ -94,6 +95,13 @@ export function threeParamDefs(code: string): ParamDef[] {
         });
         break;
     }
+    /*
+     * 条件可见性原样带过去：检查器读 `ParamDef.visibleWhen`，不认「three 的参数
+     * 少一个字段」。漏了这一句的表现是「选了液态金属，波纹滑杆还是不出来」——
+     * 而代码那边明明声明了。
+     */
+    const added = out[out.length - 1];
+    if (d.visibleWhen && out.length > before && added) added.visibleWhen = d.visibleWhen;
   }
   return out;
 }

@@ -54,6 +54,22 @@ describe('threeParamDefs：代码里的 params() → 注册表协议', () => {
     expect(defs.filter((d) => d.rebuild).map((d) => d.key)).toEqual(['segs']);
   });
 
+  it('visibleWhen 一路带到 ParamDef（跟着另一个选项走的滑杆）', () => {
+    const code = `function params() {
+      return [
+        { key: 'mat', type: 'select', options: [{ value: 'a' }, { value: 'b' }], defaultValue: 'a' },
+        { key: 'k', type: 'range', min: 0, max: 1, visibleWhen: (v) => v.mat === 'b' },
+      ];
+    }`;
+    const defs = threeParamDefs(code);
+    const k = defs[1]!;
+    expect(typeof k.visibleWhen).toBe('function');
+    expect(k.visibleWhen!({ mat: 'a' })).toBe(false);
+    expect(k.visibleWhen!({ mat: 'b' })).toBe(true);
+    // 没有 visibleWhen 的参数不该多出这个字段
+    expect(defs[0]!.visibleWhen).toBeUndefined();
+  });
+
   it('代码里没有 params() 时给空表（不是抛错）', () => {
     expect(threeParamDefs('function create(THREE) { return { scene: null, camera: null }; }')).toEqual([]);
   });
@@ -176,6 +192,17 @@ describe('3D 格式化：three 版接管，SDF 版归档', () => {
   it('旧版仍然是 realtime def（归档不等于停用），且它的 asset 参数还在', () => {
     expect(extrudeMaterialDef.kind).toBe('realtime');
     expect(extrudeMaterialDef.params.some((p) => p.type === 'asset')).toBe(true);
+  });
+
+  it('液金那几条参数只在液金材质下可见', () => {
+    const keys = ['rippleDensity', 'rippleSpeed', 'rippleAmp', 'flowSpeed', 'edgeChroma'];
+    for (const key of keys) {
+      const p = extrudeThreeDef.params.find((x) => x.key === key);
+      expect(p, key).toBeTruthy();
+      expect(p!.visibleWhen!({ material: 'polished' }), key).toBe(false);
+      expect(p!.visibleWhen!({ material: 'liquid' }), key).toBe(true);
+      expect(p!.visibleWhen!({ material: 'liquidSoft' }), key).toBe(true);
+    }
   });
 
   it('能力清单里只有新 id（旧 id 按 id 显式查询仍给得出）', () => {
