@@ -556,6 +556,11 @@ export interface ParamSchema {
   defaultValue: number | string;
   /** 只有 range 能打关键帧（`runtime.evalParams` 只对 range 走曲线）。 */
   curvable: boolean;
+  /**
+   * 会不会被 `randomize_params` 动到。模型据此决定「想换配色就只传 keys」还是
+   * 「整段随机」—— 而「哪些颜色有窗口」它是看不见的，只能靠这一位。
+   */
+  randomizable: boolean;
   min?: number;
   max?: number;
   step?: number;

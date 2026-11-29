@@ -404,6 +404,14 @@ async function dispatch(name, args, extra) {
       return unwrap(await bridge.call('setClipSourceParams', [args.clipId, args.params]));
     }
 
+    case 'artmatic_randomize_params':
+      return unwrap(
+        await bridge.call('randomizeSourceParams', [
+          args.clipId,
+          Array.isArray(args.keys) ? args.keys.map((k) => String(k)) : undefined,
+        ]),
+      );
+
     case 'artmatic_set_generator':
       return unwrap(await bridge.call('setGenerator', [args.clipId, args.generator, args.params]));
 

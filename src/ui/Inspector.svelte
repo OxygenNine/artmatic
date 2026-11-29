@@ -54,6 +54,8 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
   import { defaultTransitionValues, getTransition } from '../effects/transitions/registry';
   import { transitionCut } from '../core/transitions';
   import { visibleParams, type ParamDef, type RangeParam } from '../effects/types';
+import { randomizeValues } from '../core/randomize';
+import { hashSeed, mulberry32 } from '../core/prng';
   import { tr } from '../i18n/index.svelte';
   import { resolveLabel } from '../i18n/label';
   import { themeById, resolveThemeColor } from '../typography/theme';
@@ -267,6 +269,19 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
    * three 片段的参数值。键集合来自代码里的 `params()`（`readThreeParams` 有缓存），
    * 这里只负责把值写进 `source.params` —— 校验在落库路径上由 schema 兜底。
    */
+  /**
+   * 一键随机：规则住在参数表里（`ParamDef.random`），这里只负责抽与落库。
+   * 一笔 `upd` 就是一笔撤销 —— 随机出来的组合要么全要，要么全退。
+   */
+  function randomizeAlgo(clip: AnyClip, def: GeneratorDef): void {
+    const picked = randomizeValues(def.params, mulberry32(hashSeed(Date.now() % 2147483647)));
+    if (!Object.keys(picked).length) return;
+    upd(clip, tr('insp.randomize'), (c) => {
+      if (c.kind !== 'source' || c.source.type !== 'algo') return;
+      c.source.params = { ...(c.source.params ?? {}), ...picked };
+    });
+  }
+
   function setThreeParam(clip: AnyClip, key: string, v: number | string): void {
     upd(clip, tr('insp.editParam'), (c) => {
       if (c.kind === 'source' && c.source.type === 'three') {
@@ -1265,6 +1280,15 @@ import { resolveThreeCode, threeRefOf } from '../three/ref';
           -->
           {#if def?.archived}
             <span class="algo-archived" title={tr('insp.algoArchivedTip')}>{tr('insp.algoArchived')}</span>
+          {/if}
+          {#if def && def.params.length}
+            <Button
+              label={tr('insp.randomize')}
+              icon="sparkles"
+              variant="outline"
+              testid="insp-randomize"
+              onclick={() => randomizeAlgo(clip, def)}
+            />
           {/if}
           <Button
             label={tr('insp.changeAlgo')}

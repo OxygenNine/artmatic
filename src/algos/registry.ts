@@ -71,6 +71,8 @@ import { horizonDef } from './horizon';
 import { extrudeMaterialDef } from './extrude-material';
 // 同一个「3D 格式化」的 three 版：真挤出几何 + PBR（见 three-programs/extrude-three.js）
 import { extrudeThreeDef } from './extrude-three';
+// 3D 隧道的 three 版：拓扑建一次，七个维度由种子驱动（见 three-programs/tunnel/）
+import { tunnelThreeDef } from './tunnel-three';
 // 粒子：gpu-sim 型，内核在 particles/，后续生成器走 createParticleGenerator 复用
 import { particlesDef } from './particles';
 // 流体：gpu-sim 型的第二个使用者，八张 RGBA16F 跑 PavelDoGreat 那套 pass 链
@@ -130,6 +132,8 @@ const DEFS = new Map<string, GeneratorDef>(
     horizonDef,
     // 3D 格式化（three 版）：一张图的轮廓挤出成真几何体，配影棚 PBR 材质。
     extrudeThreeDef,
+    // 3D 隧道（three 版）：固定拓扑 + GPU 形变，七个维度由种子驱动。
+    tunnelThreeDef,
     // 3D 格式化（SDF 版）：已归档 —— 老工程仍在用，新片段请用 extrude-material-three。
     extrudeMaterialDef,
     // 程序化场景家族（angel-echo scenes.js）—— 一个文件，五个 def

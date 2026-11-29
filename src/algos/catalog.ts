@@ -298,6 +298,17 @@ export const ALGO_CATALOG: Record<string, AlgoCatalogEntry> = {
     previewT: 4,
   },
   /*
+   * 3D 隧道（three 版）：与 SDF 版同口径取 `previewT = 8.6` —— 默认 2.6 米/秒
+   * 在 8.6 秒里走 22 米（六个单元），能看出纵深、截面变化与逐节变异。
+   *
+   * 没有 `intRes`：three 生成器按渲染尺寸出图（与 extrude-material-three 同一条）。
+   */
+  'tunnel-3d-three': {
+    descKey: 'algo.desc.tunnel3dThree',
+    group: 'geometry',
+    previewT: 8.6,
+  },
+  /*
    * 3D 格式化（SDF 版，已归档）：`spin` 在缩略图里**关掉**。默认 0.12 圈/秒在
    * t = 4 时转了 173°，拍到的其实是背面 —— 而背面没有面色贴图（原图只贴正面），
    * 所以一眼看去像「贴图没生效」。关掉自转，剩下的 24° 方位 + 16° 俯仰正好是

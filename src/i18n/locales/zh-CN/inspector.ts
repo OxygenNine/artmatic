@@ -163,6 +163,7 @@ export const inspector = {
   /* ------------------------------------------------ 算法生成器选择器 */
   /* 换生成器 = 换一种算法，参数表完全不同，所以旧参数不保留 —— 这一点在面板里明说。 */
   'insp.changeAlgo': '更换算法艺术',
+  'insp.randomize': '随机',
   'insp.algoPickerSearch': '搜索生成器……',
   'insp.algoPickerWarn':
     '更换生成器会使当前的参数和关键帧失效，更换操作可撤销。',

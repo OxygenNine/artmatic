@@ -51,7 +51,31 @@ interface ParamBase {
    * 消费同一份表，只是排布不同。缺省 = 不归组（由界面放进「其它」）。
    */
   group?: string;
+  /**
+   * 「一键随机」的采样规则。缺省按类型推断（见 `core/randomize.ts` 的表）：
+   * range 用自身区间、select 排除 `auto`、checkbox 五成；**color 默认不参与**，
+   * 必须显式给色相窗口 —— 自由随机的 RGB 必然出灾难配色，而那种画面用户
+   * 只会归因于「这个生成器很丑」。
+   *
+   * `false` 是显式退出。用途只有一种：参数自己就是随机源（如 `seed`），
+   * 再给它抽一次等于没抽。
+   */
+  random?: RandomSpec | false;
 }
+
+/**
+ * 随机化规则。**由参数自己声明**，不是宿主写一张「哪些能随机」的表 ——
+ * 后者每加一个参数就要同步一次，漏掉的表现是「随机按钮对这个滑杆无效」。
+ */
+export type RandomSpec =
+  /** `range`：覆盖区间（采样后仍夹回参数自己的 min/max）。 */
+  | { kind: 'range'; min?: number; max?: number }
+  /** `color`：色相 / 饱和 / 明度的窗口。h 是度数，s/l 是 0..1。 */
+  | { kind: 'hsl'; h: [number, number]; s: [number, number]; l: [number, number] }
+  /** `select`：从这组值里挑。 */
+  | { kind: 'options'; values: string[] }
+  /** `checkbox`：为 1 的概率。 */
+  | { kind: 'chance'; p: number };
 
 export interface RangeParam extends ParamBase {
   type: 'range';

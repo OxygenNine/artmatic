@@ -1005,6 +1005,9 @@ export const tunnel3dDef: GeneratorDef = {
   id: 'tunnel-3d',
   nameKey: 'algo.tunnel3d',
   kind: 'realtime',
+  /* 已归档：被 `tunnel-3d-three` 取代（固定拓扑 + 真正交 + PBR + 种子驱动的
+   * 七维搭配）。老工程照常渲染，新工程的选择器里看不到它。 */
+  archived: true,
   fragment: TUNNEL3D_FRAG,
   params: [
     {

@@ -315,6 +315,7 @@ export const WRITE_TARGETS: Record<string, (args: Record<string, unknown>) => st
   split_clip: clipDomain,
   set_clip_props: clipDomain,
   set_params: clipDomain,
+  randomize_params: clipDomain,
   set_generator: clipDomain,
   set_three_code: clipDomain,
   set_curve: clipDomain,

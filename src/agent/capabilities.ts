@@ -40,6 +40,7 @@ import { effectRegistryRevision, getEffect, listEffects } from '../effects/regis
 import { algoRegistryRevision, getGenerator, listGenerators } from '../algos/registry';
 import { listTransitions } from '../effects/transitions/registry';
 import type { ParamDef } from '../effects/types';
+import { isRandomizable } from '../core/randomize';
 import type { ExprFnView } from './types';
 import { resolveLabel } from '../i18n/label';
 import { tr } from '../i18n/index.svelte';
@@ -82,6 +83,7 @@ export function serializeParam(p: ParamDef): ParamSchema {
     type: p.type,
     defaultValue: p.defaultValue,
     curvable: p.type === 'range',
+    randomizable: isRandomizable(p),
   };
   // 分组是展示元数据，但模型要能按组读回参数（全屏编辑器与能力清单同一份表）。
   if (p.group) base.group = p.group;

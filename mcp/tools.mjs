@@ -517,6 +517,20 @@ export const TOOLS = [
     },
   },
   {
+    name: 'artmatic_randomize_params',
+    kind: 'write',
+    description:
+      '一键随机：按参数表里声明的规则重抽一组值，一笔撤销。规则在参数表里而不在这个工具里 —— ' +
+      'range 在自己区间内抽（按 step 吸附）、select 从选项里挑且排除 auto、checkbox 五成、' +
+      'color 只有声明了色相窗口才参与（自由随机 RGB 必然出灾难配色，所以没声明的一律不动）、' +
+      'rebuild:true 的参数永不参与（一次随机会把重几何重建好几遍）。' +
+      'keys 可限定只随机某几个键（例如只换配色）。回执的 values 只含**真的被改到**的键。',
+    args: {
+      clipId: ID('片段'),
+      keys: F.any({ required: false, description: '限定随机的参数键数组，缺省 = 全部可随机项。' }),
+    },
+  },
+  {
     name: 'artmatic_set_params',
     kind: 'write',
     description:

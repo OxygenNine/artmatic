@@ -65,7 +65,7 @@
 都过它）。引用型片段没有自己的代码，`set_three_code` 拒掉；插件停用时
 `PluginHost.threeCode` 返回 null（那是会被执行的 JS，停用就得真停）。
 
-## 六条不变量
+## 七条不变量
 
 1. **`resolve` 同步，拿不到就 null**。`import('three')` 是懒的，首帧一定缺席；
    模块就绪后走 `onReady → store.invalidate()`，下一帧补上。
@@ -82,6 +82,13 @@
    几何体与材质，「让 agent 改十遍」= 十份显存常驻。
 6. **`forget(clipId)` 必须接在关工程 / 删片段那条路上**（`appState.releaseProjectAssets`），
    与 algos / recall / bakeSurface 同一条纪律。
+7. **`render(renderer)` 存在时宿主不再调 `renderer.render`**。这是唯一的自渲染出口，
+   给需要 RenderTarget 后处理链的片段用（HDR → bloom → tonemap）——在 `update()`
+   里渲的 target 会被宿主那一帧的 `render()` 覆盖，所以只有接管整帧这一条路。
+   宿主仍负责两件事：起手 `setRenderTarget(null)`、收手还原 `renderTarget` 与
+   `autoClear`（在 `finally` 里，异常路径也还原）。**片段侧不许碰全局渲染状态**：
+   `toneMapping` / `outputColorSpace` / `shadowMap` / `setPixelRatio` 都是三台消费方
+   共用的。仍要求返回 `scene` / `camera` —— `resize` 与 aspect 兜底要读它们。
 
 ## 试跑（`probe`）
 

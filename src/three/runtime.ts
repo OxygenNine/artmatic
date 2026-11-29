@@ -324,13 +324,24 @@ export function createThreeRuntime(
         inst.err = 'create(THREE, ctx) must return { scene, camera }';
         return inst;
       }
-      const r = ret as { scene?: unknown; camera?: unknown; update?: unknown; resize?: unknown; dispose?: unknown };
+      const r = ret as {
+        scene?: unknown;
+        camera?: unknown;
+        update?: unknown;
+        render?: unknown;
+        resize?: unknown;
+        dispose?: unknown;
+      };
       if (!r.scene || !r.camera) {
         inst.err = 'create(THREE, ctx) must return { scene, camera }';
         return inst;
       }
       if (r.update !== undefined && typeof r.update !== 'function') {
         inst.err = 'update must be a function';
+        return inst;
+      }
+      if (r.render !== undefined && typeof r.render !== 'function') {
+        inst.err = 'render must be a function (called as render(renderer) instead of renderer.render)';
         return inst;
       }
       inst.scene = r.scene;
@@ -410,7 +421,29 @@ export function createThreeRuntime(
       }
     }
     inst.ctrl?.update?.(localSec, localFrame);
-    r.render(inst.scene, inst.camera);
+    /*
+     * 自渲染接管口：`render(renderer)` 存在时整帧交给片段（自建 RenderTarget 的
+     * 后处理链只能这么做 —— 宿主在后面再 `render()` 一次会把结果覆盖掉）。
+     *
+     * 宿主仍然负责两件事：起手把 renderTarget 归零（否则片段画进上一帧遗留的
+     * 目标），收手还原 autoClear 与 renderTarget。**必须还原**：三台消费方共用
+     * 同一台渲染器，留脏状态的表现是同屏其它 three 片段变黑或整个 picture 变暗，
+     * 且不报错。
+     */
+    const prevTarget = r.getRenderTarget();
+    const prevAutoClear = r.autoClear;
+    try {
+      if (typeof inst.ctrl?.render === 'function') {
+        r.setRenderTarget(null);
+        r.autoClear = true;
+        inst.ctrl.render(r);
+      } else {
+        r.render(inst.scene, inst.camera);
+      }
+    } finally {
+      r.autoClear = prevAutoClear;
+      r.setRenderTarget(prevTarget);
+    }
   }
 
   /**

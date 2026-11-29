@@ -51,6 +51,8 @@ import {
   type Track,
 } from '../core/schema';
 import type { Curve } from '../core/curve';
+import { hashSeed, mulberry32 } from '../core/prng';
+import { randomizeValues } from '../core/randomize';
 import { maskRefCreatesCycle, maskRefOf, sanitizeMaskRef, type MaskRef } from '../core/mask';
 import { sanitizeBeatMarks } from '../core/beat-marks';
 import { isIssueColor, normalizeIssueSpan, type IssuePatch } from '../core/issues';
@@ -75,6 +77,7 @@ import { defaultValues, type ParamDef } from '../effects/types';
 import { defaultEffectValues, getEffect } from '../effects/registry';
 import { defaultParams, getGenerator, listGenerators } from '../algos/registry';
 import { labelAfterGeneratorChange } from '../algos/clip-label';
+import { threeParamDefs } from '../algos/three-generator';
 import { encodePattern } from '../algos/pattern-codec';
 import { bitmapFromImageBlob } from '../algos/pattern-image';
 import { gridSizeFromDefs } from '../algos/grid-dims';
@@ -460,6 +463,14 @@ export interface AgentControlPlane {
   setClipSourceParams(
     clipId: string,
     params: Record<string, number | string>,
+  ): Promise<ControlResult<{ changed: boolean; values: Record<string, number | string> }>>;
+  /**
+   * 「一键随机」：按参数表里声明的规则重抽一组值，**一笔撤销**写进工程。
+   * `keys` 限定只随机某几个（「只换配色」），不传 = 全部可随机项。
+   */
+  randomizeSourceParams(
+    clipId: string,
+    keys?: string[],
   ): Promise<ControlResult<{ changed: boolean; values: Record<string, number | string> }>>;
   /**
    * 把媒体池里的一张图片（SVG / PNG）按模拟网格采样成 `pattern` 参数，
@@ -1836,6 +1847,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'splitClip'
     | 'setClipProps'
     | 'setClipSourceParams'
+    | 'randomizeSourceParams'
     | 'seedPatternFromAsset'
     | 'setGenerator'
     | 'setThreeCode'
@@ -2372,6 +2384,64 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
          */
         if (hasSpeed) applied.end = after.end;
         return { changed: store.version !== before, applied };
+      });
+    },
+
+    /**
+     * 「一键随机」：按参数表里声明的规则重抽一组值，**一笔撤销**写进工程。
+     *
+     * 规则住在 `ParamDef.random`（缺省按类型推断，见 `core/randomize.ts`）。
+     * 这里只负责选池子与落库 —— 宿主写一张「哪些能随机」的白名单，每加一个
+     * 参数就要同步一次，漏掉的表现是「按钮对这个滑杆无效」。
+     *
+     * `keys` 可限定只随机某几个键（「只换配色」）。不传 = 全部可随机的项。
+     */
+    async randomizeSourceParams(clipId: string, keys?: string[]) {
+      return run(() => {
+        const store = beforeWrite();
+        const clip = needSourceClip(store, clipId);
+        const defs: ParamDef[] =
+          clip.source.type === 'algo'
+            ? paramsOf(clip.source.generator)
+            : clip.source.type === 'three'
+              ? threeParamDefs(threeCodeOf(clip.source) ?? '')
+              : [];
+        if (clip.source.type !== 'algo' && clip.source.type !== 'three') {
+          throw new ControlFailure(
+            'unsupported',
+            tr('agent.clip.noSourceParams', { type: clip.source.type }),
+          );
+        }
+        if (!defs.length) {
+          throw new ControlFailure('invalid-argument', tr('agent.params.nothingRandomizable'));
+        }
+
+        const wanted = Array.isArray(keys) && keys.length ? new Set(keys) : null;
+        if (wanted) {
+          const unknown = [...wanted].filter((k) => !defs.some((d) => d.key === k));
+          if (unknown.length) {
+            throw new ControlFailure('invalid-argument', tr('agent.three.unknownParam', { key: unknown[0]! }), {
+              validIds: defs.map((d) => d.key),
+            });
+          }
+        }
+        const pool = wanted ? defs.filter((d) => wanted.has(d.key)) : defs;
+
+        /* 种子取墙上时间：这是一次**编辑动作**，不是逐帧求值，所以不涉及
+         * 根 AGENTS §1.2 的「预览与导出一致」。用 `mulberry32` 而不是
+         * `Math.random()` 是为了「同一个种子点两次得到同一组值」可复现。 */
+        const picked = randomizeValues(pool, mulberry32(hashSeed(Date.now() % 2147483647)));
+        if (!Object.keys(picked).length) {
+          throw new ControlFailure('invalid-argument', tr('agent.params.nothingRandomizable'));
+        }
+
+        const before = store.version;
+        store.updateClip(clipId, label('randomize_params'), (c) => {
+          if (c.kind !== 'source') return;
+          if (c.source.type === 'algo') Object.assign(c.source.params, picked);
+          else if (c.source.type === 'three') c.source.params = { ...(c.source.params ?? {}), ...picked };
+        });
+        return { changed: store.version !== before, values: picked };
       });
     },
 

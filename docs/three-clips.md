@@ -98,7 +98,8 @@ three 有自己的 GL 上下文，主链那张纹理在那边用不了，所以�
 Compositor.resolve(clip, t, frame)
   → SourceManager 的 'three' 分支
     → three/runtime.ts::bind(consumer)
-       3. renderer.render(scene, camera)          ← 独立的 WebGL 上下文
+       3. ctrl.render(renderer)                   ← 独立的 WebGL 上下文
+          或 renderer.render(scene, camera)      ← 片段没接管时走这条
        4. texImage2D(canvas) → 该 consumer 的纹理  ← 主上下文里的一次拷贝
 ```
 
@@ -113,6 +114,13 @@ Compositor.resolve(clip, t, frame)
 4. **上传的翻转**沿用 `SourceManager.uploadImage` 的口径（canvas 源受
    `UNPACK_FLIP_Y_WEBGL` 控制，`ImageBitmap` 不受）。`tests/e2e/three.spec.ts`
    的「上红下蓝」钉着它。
+
+第 3 步有两条路。片段返回 `render(renderer)` 时**整帧由它画**，宿主不再调
+`renderer.render(scene, camera)` —— 这是 `RenderTarget` 后处理链唯一的入口：
+在 `update()` 里渲进 target 的画面会被随后那次 `render()` 覆盖，看起来就是
+「后处理没生效」，不报错。宿主仍然起手 `setRenderTarget(null)`、收手在 `finally`
+里还原 `renderTarget` 与 `autoClear`：三台消费方共用同一台渲染器，留脏状态的
+表现是下一个片段画进上一帧的目标（某一块变黑）。
 
 three 的 `import()` 是懒的：工程里没有 three 片段时那 750 KB 不下载。首帧缺席
 （返回 `null`）是正常状态，模块载入完成会走 `onReady → store.invalidate()`。

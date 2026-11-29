@@ -601,6 +601,7 @@ export const agent = {
   'agent.three.badCode': 'three 代码编译失败：{error}',
   'agent.three.notThree': '片段 {id} 的源是 {type}，不是 three 片段',
   'agent.three.noParams': '这段代码没有 params()，没有可设的参数',
+  'agent.params.nothingRandomizable': '这一段没有可随机的参数（颜色需要显式声明色相窗口，重建几何的参数一律不参与）',
   'agent.three.unknownParam': '参数表里没有 {key}',
   'agent.three.noProgram': '插件 {plugin} 没有提供 three 程序 {name}（未安装 / 已停用 / 改过名）',
   'agent.three.badRef': 'ref 要给 { plugin, name } 两段非空字符串',

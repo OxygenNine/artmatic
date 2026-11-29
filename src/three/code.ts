@@ -25,6 +25,7 @@
  */
 
 import { labelText, type Label } from '../i18n/label';
+import type { RandomSpec } from '../effects/types';
 
 /**
  * 代码体积上限（字符数 ≈ UTF-16 码元）。
@@ -123,6 +124,51 @@ export interface ThreeParamDef {
    * 一遍场景（那是「面板一拖就卡」的来源）。
    */
   rebuild?: boolean;
+  /**
+   * 「一键随机」的采样规则。与 `effects/types.ts::ParamBase.random` 同一个字段，
+   * 由 `params()` 里的声明透传过来。
+   */
+  random?: RandomSpec | false;
+}
+
+/**
+ * 读 `params()` 里声明的随机规则。**只认形状**，数值交给 `randomizeValues`
+ * 去夹 —— 在这里把 `h: [30]` 判成非法只会让「随机按钮静默少一个参数」，
+ * 而夹取至少还能得到一组合理的值。
+ */
+function readRandomSpec(raw: unknown): RandomSpec | false | undefined {
+  if (raw === false) return false;
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  if (r.kind === 'range') {
+    const out: RandomSpec = { kind: 'range' };
+    if (typeof r.min === 'number' && Number.isFinite(r.min)) out.min = r.min;
+    if (typeof r.max === 'number' && Number.isFinite(r.max)) out.max = r.max;
+    return out;
+  }
+  if (r.kind === 'hsl') {
+    const pair = (v: unknown): [number, number] | null => {
+      if (!Array.isArray(v) || v.length < 2) return null;
+      const a = Number(v[0]);
+      const b = Number(v[1]);
+      if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+      return a <= b ? [a, b] : [b, a];
+    };
+    const h = pair(r.h);
+    const s = pair(r.s);
+    const l = pair(r.l);
+    if (!h || !s || !l) return undefined;
+    return { kind: 'hsl', h, s, l };
+  }
+  if (r.kind === 'options' && Array.isArray(r.values)) {
+    const values = r.values.filter((v): v is string => typeof v === 'string' && v.length > 0).slice(0, 32);
+    return values.length ? { kind: 'options', values } : undefined;
+  }
+  if (r.kind === 'chance') {
+    const p = Number(r.p);
+    return { kind: 'chance', p: Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : 0.5 };
+  }
+  return undefined;
 }
 
 const HEX_RE = /^#[0-9a-fA-F]{6}$/;
@@ -160,9 +206,11 @@ export function normalizeThreeParams(raw: unknown): ThreeParamDef[] {
     const rebuild = it.rebuild === true;
     const type = it.type;
     const visibleWhen = it.visibleWhen as ThreeParamDef['visibleWhen'];
-    /** 五个分支共用：`visibleWhen` 是函数，只在真的是函数时才带出去。 */
+    const random = readRandomSpec(it.random);
+    /** 五个分支共用：`visibleWhen` 是函数、`random` 是对象时才带出去。 */
     const push = (d: ThreeParamDef): void => {
-      out.push(typeof visibleWhen === 'function' ? { ...d, visibleWhen } : d);
+      const withVis = typeof visibleWhen === 'function' ? { ...d, visibleWhen } : d;
+      out.push(random === undefined ? withVis : { ...withVis, random });
     };
 
     if (type === 'range') {
@@ -388,7 +436,7 @@ export function readThreeParams(code: string): ThreeParamDef[] {
  * 写在这里而不是各写一份：工具表有两个（应用内 / MCP），能力清单还有一个，
  * 三份手写必然漂。改动这里等于同时改了给模型看的说明书。
  */
-export const THREE_CODE_CONTRACT = `A three.js clip is a JavaScript function body that defines create(THREE, ctx) and returns { scene, camera, update?, resize?, dispose? }. It MAY also define params().
+export const THREE_CODE_CONTRACT = `A three.js clip is a JavaScript function body that defines create(THREE, ctx) and returns { scene, camera, update?, render?, resize?, dispose? }. It MAY also define params().
 
 function params() {
   return [
@@ -417,5 +465,6 @@ function create(THREE, ctx) {
 - ctx.texture(assetId): project IMAGE assets as THREE.Texture (video assets return null). Textures are cached per asset and rebuilt when the asset changes; calling it every frame is fine. It returns null until the image is decoded — do not cache the null. Feed it from an 'asset' param: ctx.texture(String(ctx.params.logoAsset ?? '')). The texture's image is the decoded source, so you can draw it to a 2D canvas to trace a silhouette.
 - Nothing on screen? three_status reports drawCalls and filled. drawCalls=0 = nothing drawable in the scene (or all culled); drawCalls>0 with filled=0 = it DID draw but every pixel is transparent or black (camera at/behind the near plane, vertex shader writing w=0, material alpha 0). None of those throw, so check the numbers before rewriting the scene.
 - No imports, no network, no asset loaders beyond ctx.texture, no addons (OrbitControls / GLTFLoader / postprocessing are NOT available). Build geometry and textures procedurally.
-- All three clips share one WebGLRenderer: do not call setPixelRatio / setRenderTarget / setSize on it.
+- render(renderer): OPTIONAL takeover of the whole frame. When present the host does NOT call renderer.render(scene, camera) — draw to the canvas yourself and leave renderer.setRenderTarget(null) behind. This is the only way to run a RenderTarget post chain (HDR -> bloom -> tonemap): a target rendered inside update() gets overwritten by the host's final render. Still return scene and camera (resize and the aspect fallback use them). Do not touch the renderer's global state: no toneMapping / outputColorSpace / shadowMap / setPixelRatio.
+- All three clips share one WebGLRenderer: outside your own render(), do not call setPixelRatio / setRenderTarget / setSize on it.
 - Determinism is not required, but Math.random() will make exports differ from the preview. Derive randomness from ctx.seed.`;

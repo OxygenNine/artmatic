@@ -515,6 +515,12 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
                 ),
           );
 
+        case 'randomize_params': {
+          const raw = args.keys;
+          const keys = Array.isArray(raw) ? raw.map((k) => String(k)) : undefined;
+          return unwrap(await control.randomizeSourceParams(String(args.clipId ?? ''), keys));
+        }
+
         case 'set_generator':
           return unwrap(
             await control.setGenerator(

@@ -102,6 +102,9 @@ export function threeParamDefs(code: string): ParamDef[] {
      */
     const added = out[out.length - 1];
     if (d.visibleWhen && out.length > before && added) added.visibleWhen = d.visibleWhen;
+    /* `random` 与 `visibleWhen` 同一条纪律：代码里声明了，这里必须原样带过去。
+     * 漏掉的表现是「随机按钮从不改这两个颜色」—— 而代码那边明明写着色相窗口。 */
+    if (d.random !== undefined && out.length > before && added) added.random = d.random;
   }
   return out;
 }

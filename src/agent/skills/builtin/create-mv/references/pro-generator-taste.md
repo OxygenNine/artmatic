@@ -9,7 +9,7 @@ has moved for four bars". Read the actual parameters with `get_capabilities` bef
 | Role | Useful families | Direction |
 |---|---|---|
 | Full-screen audio-reactive hero | `scene-ripple`, `scene-field`, `scene-datamosh`, `scene-flow`, `scene-strands` | Use the shared arrangement controls (`density`, `warp`, `tone`) as an authored score, not as unrelated sliders. Read each scene's private controls separately. |
-| Navigable mathematical world | `menger`, `mandelbulb`, `apollonian`, `tunnel-3d`, `scene-3d` | Compose the camera first. Use orbit / travel / rotation to reveal structure; keep a recognisable spatial anchor between shots. |
+| Navigable mathematical world | `menger`, `mandelbulb`, `apollonian`, `tunnel-3d-three`, `scene-3d` | Compose the camera first. Use orbit / travel / rotation to reveal structure; keep a recognisable spatial anchor between shots. |
 | Evolving flat mathematical image | `mandelbrot`, `newton`, `kleinian`, `lyapunov`, `buddhabrot` | Do not leave a fractal as a still. Animate its centre / view / formation parameters where available, and replace the stock palette with project colours. |
 | Emergence / artificial life | `game-of-life`, `langtons-ant`, `reaction-diffusion`, `brians-brain`, `cyclic-ca`, `lenia`, `wireworld`, `lsystem`, `dla` | Use growth, self-organisation or rule-driven change as the meaning. Often stronger inside a composition than as an unexplained full-screen simulation. |
 | Geometry in motion | `kinetic-shapes`, `polyhedron`, `particles`, `fluid` | Choose one motion grammar: radial entrances, orbiting bodies, ballistic particles or fluid advection. Do not stack all four. |

@@ -681,6 +681,27 @@ export const AGENT_TOOLS: ToolSpec[] = [
     writes: true,
   },
   {
+    name: 'randomize_params',
+    description:
+      'Re-roll the parameters an algo / three clip declares as randomizable, in ONE undo step. ' +
+      'The rules live in the parameter table, not in this tool: range draws inside its own min/max ' +
+      '(snapped to step), select draws from its options excluding `auto`, checkbox is 50/50, and ' +
+      'color participates ONLY when it declares an HSL window — free random RGB produces palette ' +
+      'disasters, so an undeclared colour is left alone on purpose. Params with rebuild:true never ' +
+      'participate (one roll would rebuild heavy geometry several times over). ' +
+      '`keys` limits the roll to those keys (use it for "colours only"). Returns `values` with the ' +
+      'stored value of every key it changed; keys it skipped are absent, not zero.',
+    params: [
+      CLIP_ID,
+      p(
+        'keys',
+        'json',
+        'Limit the roll to these parameter keys, e.g. ["tint","glow"]. Omit = every randomizable param.',
+      ),
+    ],
+    writes: true,
+  },
+  {
     name: 'set_generator',
     description:
       "Replace an algo clip's generator (start / end / blend / non-generator curves are kept). " +
