@@ -7,6 +7,7 @@
     "build": "pnpm run gen && astro build",
     "gen": "tsx scripts/gen-tokens.ts && tsx scripts/gen-stats.mjs && node scripts/gen-thumbs.mjs && node scripts/gen-api.mjs && node scripts/check-content.mjs",
     "gen:api": "node scripts/gen-api.mjs",
+    "test": "node --test scripts/*.test.mjs",
     "preview": "astro preview",
     "shots": "node scripts/shots.mjs"
   },

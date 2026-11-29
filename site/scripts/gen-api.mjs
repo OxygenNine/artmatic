@@ -1,22 +1,24 @@
 /**
  * gen-api.mjs — 用 TypeDoc 从 `src/core` 与 `src/agent` 生成 Starlight 能吃下的 Markdown。
  *
- * 跑两次而不是一次：两个模块的入口形态不一样 —— `core/` 是 24 个平铺文件
- * （没有桶文件，也不打算为了文档新建一个：那会掉进 stryker 的变异范围），
- * `agent/` 有两个明确的公共桶。一次跑只能选一种 entryPointStrategy。
+ * 跑三次而不是一次：`core/` 是平铺文件（没有桶文件，也不打算为了文档新建一个），
+ * `agent/` 有两个公共桶，而双入口会让 `agent/index.ts` 与项目首页撞名。
+ * 一次跑只能选一种 entryPointStrategy。
  *
- * 两处与插件默认行为不同的地方，都是实测逼出来的：
- *   1. frontmatter 自己注入 —— Starlight 的 docsSchema 要求每页有 `title`，
- *      而 TypeDoc 以「模块名 + 导出符号」为页名，不可能给 264 个符号补 `@title`。
- *   2. 文件级注释自己补回 —— TypeDoc 把文件当入口时**不会**把开头那段块注释
- *      挂到模块反射上（`module.comment === undefined`，`module.sources` 也是空的），
- *      于是 `time.ts` 开头「负拍为什么落到第 0 小节」整段消失，而这类注释
- *      恰恰是 API 页里最值钱的部分。
+ * frontmatter 自己注入：Starlight 的 docsSchema 要求每页有 `title`。
+ * 文件头在 generateOutputs 之后统一处理（见 scripts/api-heads.mjs）：
+ * 靠页面事件注入会让同一段文件头在一个页面里出现 2–6 次。
  */
-import { Application, ReflectionKind, TSConfigReader, TypeDocReader } from 'typedoc';
+import { Application, TSConfigReader, TypeDocReader } from 'typedoc';
 import { MarkdownPageEvent } from 'typedoc-plugin-markdown';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import {
+  collectHeads,
+  publicHead,
+  stripHeads,
+  insertAfterFrontmatter,
+} from './api-heads.mjs';
 
 /** 相对 `site/` 解析。 */
 const sitePath = (p) => fileURLToPath(new URL(p, new URL('..', import.meta.url)));
@@ -24,35 +26,7 @@ const sitePath = (p) => fileURLToPath(new URL(p, new URL('..', import.meta.url))
 const posix = (p) =>
   typeof p === 'string' ? p.replace(/\\/g, '/') : { ...p, path: p.path.replace(/\\/g, '/') };
 
-/** 源文件开头的块注释，去掉每行的 ` * ` 前缀。 */
-function leadingDoc(file) {
-  let src;
-  try {
-    src = readFileSync(file, 'utf8');
-  } catch {
-    return null;
-  }
-  const match = src.match(/^\s*\/\*\*([\s\S]*?)\*\//);
-  if (!match) return null;
-  const body = match[1]
-    .split('\n')
-    .map((line) => line.replace(/^\s*\*\s?/, '').trimEnd())
-    .join('\n')
-    .trim();
-  return body || null;
-}
-
-/** 插在 frontmatter 之后 —— 放在 `---` 前面会让整个 frontmatter 失效。 */
-function insertAfterFrontmatter(contents, block) {
-  if (!contents.startsWith('---')) return `${block}\n\n${contents}`;
-  const fence = contents.indexOf('\n---', 3);
-  if (fence < 0) return `${block}\n\n${contents}`;
-  const lineEnd = contents.indexOf('\n', fence + 4);
-  if (lineEnd < 0) return `${contents}\n\n${block}`;
-  return `${contents.slice(0, lineEnd + 1)}\n${block}\n${contents.slice(lineEnd + 1)}`;
-}
-
-async function run({ label, title, entryPoints, entryPointStrategy, files = {}, projectFile, intro }) {
+async function run({ label, title, entryPoints, entryPointStrategy }) {
   const app = await Application.bootstrapWithPlugins(
     {
       entryPoints: entryPoints.map(posix),
@@ -90,15 +64,6 @@ async function run({ label, title, entryPoints, entryPointStrategy, files = {}, 
     };
   });
 
-  app.renderer.on(MarkdownPageEvent.END, (page) => {
-    const isProject = page.model.isProject();
-    if (!isProject && page.model.kind !== ReflectionKind.Module) return;
-
-    // 项目首页没有对应文件，摘要只能由调用方给（core/ 没有桶文件）
-    const doc = isProject ? (projectFile ? leadingDoc(projectFile) : intro) : leadingDoc(files[page.model.name]);
-    if (doc) page.contents = insertAfterFrontmatter(page.contents, doc);
-  });
-
   const project = await app.convert();
   if (!project) throw new Error(`TypeDoc 转换失败：${label}`);
   await app.generateOutputs(project);
@@ -106,21 +71,12 @@ async function run({ label, title, entryPoints, entryPointStrategy, files = {}, 
 }
 
 const coreDir = sitePath('../src/core');
-const coreFiles = Object.fromEntries(
-  readdirSync(coreDir)
-    .filter((f) => f.endsWith('.ts'))
-    .map((f) => [f.replace(/\.ts$/, ''), `${coreDir}/${f}`]),
-);
 
 await run({
   label: 'core',
   title: 'core',
   entryPoints: [coreDir],
   entryPointStrategy: 'expand',
-  files: coreFiles,
-  intro:
-    '纯 TS 内核：数据模型、曲线求值、命令栈、片段几何、容量预算、位掩码、颜色。\n' +
-    '不碰 DOM / WebGL，可以单独跑测试 —— 这一层定死之前，不要写时间轴 UI。',
 });
 
 /*
@@ -134,7 +90,6 @@ await run({
   title: '控制面',
   entryPoints: [sitePath('../src/agent/index.ts')],
   entryPointStrategy: 'resolve',
-  projectFile: sitePath('../src/agent/index.ts'),
 });
 
 await run({
@@ -142,5 +97,16 @@ await run({
   title: 'LLM 运行时',
   entryPoints: [sitePath('../src/agent/llm/index.ts')],
   entryPointStrategy: 'resolve',
-  projectFile: sitePath('../src/agent/llm/index.ts'),
 });
+
+/* 三次输出都落盘之后再去重：每页只留一份文件头，且只留模块摘要。 */
+const heads = collectHeads();
+const dropped = [];
+for (const { label, page, doc } of heads) {
+  if (!existsSync(page)) continue;
+  const { text, dropped: sections } = publicHead(doc);
+  writeFileSync(page, insertAfterFrontmatter(stripHeads(readFileSync(page, 'utf8'), [doc]), text));
+  if (sections.length) dropped.push(`${label}  ${sections.join(' / ')}`);
+}
+console.log(`api heads  ${heads.length} 页；移出 ${dropped.length} 页的设计小节`);
+if (dropped.length) console.log(dropped.join('\n'));

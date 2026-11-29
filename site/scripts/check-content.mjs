@@ -7,8 +7,9 @@
  *
  * 所以门槛放在这里：数量对不上就退出码 1。
  */
-import { readdirSync, existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { collectHeads } from './api-heads.mjs';
 
 const dir = (p) => fileURLToPath(new URL(p, new URL('..', import.meta.url)));
 
@@ -36,6 +37,14 @@ for (const [path, min] of EXPECT) {
   }
   const count = countMd(full);
   if (count < min) problems.push(`${path} 只有 ${count} 个 .md，至少应有 ${min} 个`);
+}
+
+/* 每页的文件头只能有一份；注入逻辑靠页面事件时会出现 2–6 份。 */
+for (const { label, page, doc } of collectHeads()) {
+  if (!existsSync(page)) continue;
+  const first = doc.split('\n').find((line) => line.trim());
+  const n = readFileSync(page, 'utf8').split(first).length - 1;
+  if (n !== 1) problems.push(`${label} 的文件头出现 ${n} 次（应为 1）`);
 }
 
 if (problems.length) {
