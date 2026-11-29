@@ -10,16 +10,6 @@
  * | 看 | `renderer.renderFrame` + `readPixels` | 出图只准「临时钉尺寸 + 用完还原」 |
  * | 导 | `runExport` + 三个 `FrameSink` | 与导出面板同一条驱动循环 |
  *
- * ## 四条容易静默坏掉的纪律（方案 §2.4）
- *
- * 1. **写操作一律走 `ProjectStore` 的方法**（`commit` / `beginTx→endTx`）。
- *    裸改的后果不是「看起来不对」，是撤销栈整个错乱 —— agent 的改动用户撤不掉。
- * 2. **读接口不得有副作用**：不推 `playT`、不改 `store.version`、不 `setExportSize`。
- * 3. **出图必须还原尺寸**：`setExportSize` → 渲 → `clearExportSize` + `syncSize`。
- *    忘了还原的表现是「预览停在导出分辨率」，而且不报错（`main.ts:234-235`）。
- * 4. **不新增语义**：本文件里的每个写方法都在 `ProjectStore` 里有唯一对应项
- *    （映射表见方案 §3.3）。「更聪明的打包方法」是活的来源。
- *
  * ## 关于 `t` 的单位
  *
  * **秒**，并且一律吸附到帧栅格（`round(t·fps)/fps`）。理由见 `types.ts` 顶部。
@@ -34,6 +24,18 @@
  * `onChange(label)` 目前无人消费（`ProjectStore` 收到 label 就直接丢掉），所以
  * 这个差异对用户不可见。将来做「撤销历史」面板时若要区分 agent 的改动，
  * 得先把 label 透出来 —— 那是另一件事。
+ *
+ * @remarks
+ *
+ * ## 四条容易静默坏掉的纪律（方案 §2.4）
+ *
+ * 1. **写操作一律走 `ProjectStore` 的方法**（`commit` / `beginTx→endTx`）。
+ *    裸改的后果不是「看起来不对」，是撤销栈整个错乱 —— agent 的改动用户撤不掉。
+ * 2. **读接口不得有副作用**：不推 `playT`、不改 `store.version`、不 `setExportSize`。
+ * 3. **出图必须还原尺寸**：`setExportSize` → 渲 → `clearExportSize` + `syncSize`。
+ *    忘了还原的表现是「预览停在导出分辨率」，而且不报错（`main.ts:234-235`）。
+ * 4. **不新增语义**：本文件里的每个写方法都在 `ProjectStore` 里有唯一对应项
+ *    （映射表见方案 §3.3）。「更聪明的打包方法」是活的来源。
  */
 
 import {

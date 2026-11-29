@@ -1,14 +1,6 @@
 /**
  * speed.ts — 视频片段的**变速**语义：速度曲线 → 素材内时间。
  *
- * ## 为什么需要一层（而不是继续 `srcIn + Δt × speed`）
- *
- * 一旦速度能打关键帧，`mediaT(t) = srcIn + ∫ speed` —— 乘法只对常速成立。
- * 这一层是那条映射的**唯一实现**：取帧器（`engine/video-source.ts`）、导出混流
- * 与预览播放（`core/audio-plan.ts` 的消费方）、trim / 切分（`core/clips.ts`、
- * `core/project-store.ts`）全部对着它。各处自己积一遍的形态是「画面按曲线走、
- * 声音按平均速度走」，对不上但谁也不会去逐帧比对。
- *
  * ## 两条约定
  *
  * 1. **速度曲线存在 `clip.curves.speed`**，基值是 `source.speed`（常速）。
@@ -19,6 +11,16 @@
  *    之后 —— 见 `sourceRangeOf` 与 `ProjectStore.setClipSpeed` 的钳制。
  *
  * 纯函数、无 DOM / WebGL，可单测。
+ *
+ * @remarks
+ *
+ * ## 为什么需要一层（而不是继续 `srcIn + Δt × speed`）
+ *
+ * 一旦速度能打关键帧，`mediaT(t) = srcIn + ∫ speed` —— 乘法只对常速成立。
+ * 这一层是那条映射的**唯一实现**：取帧器（`engine/video-source.ts`）、导出混流
+ * 与预览播放（`core/audio-plan.ts` 的消费方）、trim / 切分（`core/clips.ts`、
+ * `core/project-store.ts`）全部对着它。各处自己积一遍的形态是「画面按曲线走、
+ * 声音按平均速度走」，对不上但谁也不会去逐帧比对。
  */
 
 import { evalCurve, integralCurve, type Curve } from './curve';

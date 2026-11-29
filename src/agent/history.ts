@@ -1,6 +1,15 @@
 /**
  * history.ts — Agent 对话历史的**数据模型**（纯数据 + 纯函数，不碰文件系统）。
  *
+ * ## 上限
+ *
+ * 仍然是 30 会话 / 400 条 / 20k 字（单条）—— 换个存储位置不改变「不能让聊天记录
+ * 无限长大」这条。图片只留说明，**外加 Files API 的 `file_id`**：后者是 40 字节的
+ * 引用，恢复会话时能重新指向同一张截图（模型真的看得见图），而 base64 会把
+ * 工程目录撑成几十 MB。
+ *
+ * @remarks
+ *
  * ## 为什么不在 `project.json` 里
  *
  * 历史曾经是 `Project.agentSessions` 的一部分，代价有三个：
@@ -15,13 +24,6 @@
  * 现在历史住在工程目录的 `agent/sessions/<id>.json`（见 `project/agent-history.ts`）：
  * **一个会话一个文件**。所以一轮对话只重写自己那一个文件；删一个会话是 unlink；
  * 一个文件坏掉只丢那一个会话。工程只记「工程」。
- *
- * ## 上限
- *
- * 仍然是 30 会话 / 400 条 / 20k 字（单条）—— 换个存储位置不改变「不能让聊天记录
- * 无限长大」这条。图片只留说明，**外加 Files API 的 `file_id`**：后者是 40 字节的
- * 引用，恢复会话时能重新指向同一张截图（模型真的看得见图），而 base64 会把
- * 工程目录撑成几十 MB。
  */
 
 export type AgentStoredRole = 'user' | 'assistant' | 'tool' | 'error' | 'reasoning' | 'image';
@@ -182,6 +184,8 @@ export interface ResumedMessage {
  *
  * 相邻同角色合并：丢掉工具卡之后 `assistant / assistant / assistant` 是常态
  * （每次工具往返都是「说一句 → 调工具 → 再说一句」），拼成一条更像真实对话。
+ *
+ * @remarks
  *
  * ## 截图为什么变成一条 user 消息
  *

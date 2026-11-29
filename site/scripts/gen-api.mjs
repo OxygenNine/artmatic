@@ -11,12 +11,13 @@
  */
 import { Application, TSConfigReader, TypeDocReader } from 'typedoc';
 import { MarkdownPageEvent } from 'typedoc-plugin-markdown';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
   collectHeads,
   publicHead,
   stripHeads,
+  demoteHeadings,
   insertAfterFrontmatter,
 } from './api-heads.mjs';
 
@@ -47,6 +48,12 @@ async function run({ label, title, entryPoints, entryPointStrategy }) {
       disableSources: true,
       includeHierarchySummary: false,
       cleanOutputDir: true,
+      // 设计理由写在 @remarks 里：留在代码 / IDE hover，不进 API 页。
+      // excludeTags 会覆盖默认值，所以默认那 7 个要一并列出。
+      excludeTags: [
+        '@override', '@virtual', '@privateRemarks', '@satisfies',
+        '@overload', '@inline', '@inlineType', '@remarks',
+      ],
       /*
        * 入口 program 之外的诊断（`__APP_VERSION__` 与两个第三方 shim）来自
        * ambient .d.ts 没被算进 program，不影响公开签名。真正的类型门禁在根目录的
@@ -99,14 +106,26 @@ await run({
   entryPointStrategy: 'resolve',
 });
 
-/* 三次输出都落盘之后再去重：每页只留一份文件头，且只留模块摘要。 */
+/* 三次输出都落盘之后再去重：每页只留一份文件头，且只留契约内容。 */
+function countRemarks(dir) {
+  let n = 0;
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const p = `${dir}/${entry.name}`;
+    if (entry.isDirectory()) n += countRemarks(p);
+    else if (entry.name.endsWith('.ts')) n += (readFileSync(p, 'utf8').match(/@remarks/g) ?? []).length;
+  }
+  return n;
+}
+
 const heads = collectHeads();
 const dropped = [];
 for (const { label, page, doc } of heads) {
   if (!existsSync(page)) continue;
   const { text, dropped: sections } = publicHead(doc);
-  writeFileSync(page, insertAfterFrontmatter(stripHeads(readFileSync(page, 'utf8'), [doc]), text));
+  const cleaned = demoteHeadings(stripHeads(readFileSync(page, 'utf8'), [doc]));
+  writeFileSync(page, insertAfterFrontmatter(cleaned, text));
   if (sections.length) dropped.push(`${label}  ${sections.join(' / ')}`);
 }
-console.log(`api heads  ${heads.length} 页；移出 ${dropped.length} 页的设计小节`);
+const remarks = countRemarks(sitePath('../src/core')) + countRemarks(sitePath('../src/agent'));
+console.log(`api heads  ${heads.length} 页；${remarks} 处 @remarks 留在代码里，${dropped.length} 页有设计小节`);
 if (dropped.length) console.log(dropped.join('\n'));

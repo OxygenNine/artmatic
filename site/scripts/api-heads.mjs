@@ -28,27 +28,55 @@ export function leadingDoc(file) {
   return body || null;
 }
 
+/** API 页的 `##` 只留给 TypeDoc 自己的结构章节。 */
+export const AUTO_SECTION_RE = /^## (?:Interfaces|Variables|Functions|Type Aliases|Classes|Enumerations|Namespaces|Modules|References)\s*$/;
+
+/** 把 JSDoc 带来的 `##` 小节降级成粗体行；代码块内的 `##` 是示例，不动。 */
+export function demoteHeadings(md) {
+  let inFence = false;
+  return md.split('\n').map((line) => {
+    if (/^\s*```/.test(line)) { inFence = !inFence; return line; }
+    if (!inFence && /^##\s+/.test(line) && !AUTO_SECTION_RE.test(line)) {
+      return `**${line.replace(/^##\s+/, '')}**`;
+    }
+    return line;
+  }).join('\n');
+}
+
+/** 设计理由归 `@remarks`：留在代码 / IDE hover 里，不进 API 页。 */
+export function stripRemarks(doc) {
+  if (!doc) return '';
+  const at = doc.search(/^@remarks\s*$/m);
+  return (at < 0 ? doc : doc.slice(0, at)).trim();
+}
+
 /**
- * API 页只收第一个 `##` 之前的模块摘要。
- * JSDoc 里的 `##` 是设计文档的小节，与 TypeDoc 的结构章节同级会混进目录。
- * 被移出的标题一并返回，由调用方打印。
+ * API 页取 `@remarks` 之前的全部契约内容。
+ * JSDoc 的 `##` 降级成粗体行，否则会与 TypeDoc 的 `## Interfaces` 同级、混进目录。
+ * 被移出的设计小节一并返回，由调用方打印。
  */
 export function publicHead(doc) {
   if (!doc) return { text: '', dropped: [] };
-  const at = doc.search(/^##\s/m);
-  if (at < 0) return { text: doc.trim(), dropped: [] };
+  const at = doc.search(/^@remarks\s*$/m);
+  const design = at < 0 ? '' : doc.slice(at);
+  const text = demoteHeadings(stripRemarks(doc)).trim();
   return {
-    text: doc.slice(0, at).trim(),
-    dropped: [...doc.slice(at).matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim()),
+    text,
+    dropped: [...design.matchAll(/^##\s+(.+)$/gm)].map((m) => m[1].trim()),
   };
 }
 
-/** 删掉页面里所有完整的文件头出现，压掉留下的空行。 */
+/** 删掉页面里所有文件头出现，压掉留下的空行。 */
 export function stripHeads(contents, heads) {
   // TypeDoc 在 Windows 写 CRLF，而 leadingDoc 产出的串是 LF —— 不归一就只剩自己注入的那份能匹配。
   let out = contents.replace(/\r\n/g, '\n');
   for (const head of heads) {
-    if (head) out = out.split(head.replace(/\r\n/g, '\n')).join('');
+    if (!head) continue;
+    const normalized = head.replace(/\r\n/g, '\n');
+    out = out.split(normalized).join('');
+    // TypeDoc 渲染的是 excludeTags 之后的 description（已剥掉 @remarks）。
+    const withoutRemarks = stripRemarks(normalized);
+    if (withoutRemarks !== normalized) out = out.split(withoutRemarks).join('');
   }
   return out.replace(/\n{3,}/g, '\n\n');
 }

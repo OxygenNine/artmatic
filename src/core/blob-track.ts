@@ -5,19 +5,21 @@
  * 平滑/外推。它只吃一块低分辨率像素（探针帧，见 `engine/box-tracker.ts`），
  * 产出归一化坐标下的方框列表，不碰绘制、不碰 GL。
  *
- * ## 为什么不用现成库
- *
- * `OpenCV.js`（Apache-2.0，wasm ≈8MB）与 `jsfeat`（MIT，2013 后停更）、
- * `tracking.js`（BSD，停更）都能做连通域/特征，但没有一个能塞进「一个特效」的
- * 体积与延迟预算，而且它们的输出不是我们要的「稳定 ID + 归一化方框」。
- * 这里的实现约 250 行，全部可单测。
- *
  * ## 确定性
  *
  * 全部随机走 `core/prng.ts`（`hashSeed` / `mulberry32`），种子由调用方按
  * `(工程种子, 实例, 帧号)` 派生。**同一次状态推进永远得到同一结果** ——
  * 追踪状态本身是有状态的（跨帧关联、速度、ID），seek 时的处置见
  * `engine/box-tracker.ts` 的 `reset()`。
+ *
+ * @remarks
+ *
+ * ## 为什么不用现成库
+ *
+ * `OpenCV.js`（Apache-2.0，wasm ≈8MB）与 `jsfeat`（MIT，2013 后停更）、
+ * `tracking.js`（BSD，停更）都能做连通域/特征，但没有一个能塞进「一个特效」的
+ * 体积与延迟预算，而且它们的输出不是我们要的「稳定 ID + 归一化方框」。
+ * 这里的实现约 250 行，全部可单测。
  */
 
 import { hashSeed, mulberry32 } from './prng';
@@ -165,6 +167,8 @@ export interface DetectDiag {
 
 /**
  * 斑点检测：**粗网格上的局部峰 + 向外生长**。
+ *
+ * @remarks
  *
  * ## 为什么不是「显著性阈值 + 连通域」
  *

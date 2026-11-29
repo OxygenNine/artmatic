@@ -4,12 +4,6 @@
  * 这里刻意不 import `session.ts`（运行时在 `subagent-runner.ts`）：
  * `session.ts` 需要 `SessionOptions` 上的子代理钩子类型，反向 import 会成环。
  *
- * ## 为什么没有「查状态」这个工具
- *
- * 工具面只有 spawn / wait / cancel。**没有 list / status / progress**，所以模型
- * 想轮询也没有可调的东西 —— `wait_for_agent` 也不带 timeout 参数（带 timeout
- * 就能把 timeout 当间隔用）。这是「禁止轮询」唯一的机械保证，不靠提示词。
- *
  * ## 写栅栏是声明式 scope，不是锁
  *
  * spawn 时定死 scope，运行期不变。冲突即 `conflict`，**不排队、不重试**：
@@ -18,6 +12,14 @@
  *
  * 父代理的隐式 claim 是「全域减去所有 reservation」—— 所以父也撞栅栏，这才叫
  * 「明确分开」。
+ *
+ * @remarks
+ *
+ * ## 为什么没有「查状态」这个工具
+ *
+ * 工具面只有 spawn / wait / cancel。**没有 list / status / progress**，所以模型
+ * 想轮询也没有可调的东西 —— `wait_for_agent` 也不带 timeout 参数（带 timeout
+ * 就能把 timeout 当间隔用）。这是「禁止轮询」唯一的机械保证，不靠提示词。
  */
 
 import type { ToolOutcome } from './types';

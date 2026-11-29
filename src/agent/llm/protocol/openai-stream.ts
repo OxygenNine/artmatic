@@ -5,6 +5,8 @@
  * `deepseek-request.golden.json` 与现有 E2E 双重钉住）。搬家的唯一目的是让它
  * 能被 vitest 直接喂字符串 —— 本项目的纪律是「不 mock fetch」。
  *
+ * @remarks
+ *
  * ## 两条只有实测才会发现的事
  *
  * 1. **`tool_calls` 是分片到达的**：`delta.tool_calls[i].function.arguments` 是

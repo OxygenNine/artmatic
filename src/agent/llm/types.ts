@@ -1,6 +1,8 @@
 /**
  * llm/types.ts — 模型层的线格式与事件类型。
  *
+ * @remarks
+ *
  * ## 为什么历史消息继续用 OpenAI 形状
  *
  * `WireMessage`（`role` / `content` / `tool_calls` / `tool_call_id`）是**内部表示**，

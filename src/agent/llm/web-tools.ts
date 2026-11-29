@@ -1,6 +1,8 @@
 /**
  * web-tools.ts — 网页搜索与抓取（DeepSeek `/v1/tools/search`、`/v1/tools/fetch`）。
  *
+ * @remarks
+ *
  * ## 为什么要有它
  *
  * 模型的训练数据里没有「这个 WebGL 扩展在这台机器上的行为」「这个 uniform 名

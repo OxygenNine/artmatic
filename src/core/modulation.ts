@@ -6,13 +6,6 @@
  * 「水平运动 + 随机抖动」就是 `curves['transform.x']` 负责走位、
  * `mods['transform.x'] = [{ ref: 'jitter', gain: 40, mode: 'add' }]` 负责抖。
  *
- * ## 为什么必须只有一个入口
- *
- * 曲线原先在四个地方各自求值（`engine/stack.ts`、`algos/runtime.ts`、
- * `effects/runner.ts`、`core/audio-envelope.ts`）。调制如果做成第二套系统，
- * 这四个地方各要多一个分支，而漏掉任意一个的表现都是「某个参数在某个片段上
- * 不动」—— 不报错、只能靠猜。所以所有调用点一律改调 `resolveParam`。
- *
  * ## 槽的语义
  *
  *   add：`v += gain · m`
@@ -24,6 +17,15 @@
  *
  * 求值顺序按数组序（先 add 后 mul 与反过来结果不同）。数组序就是用户在
  * 检查器里看到的顺序，不做归一化。
+ *
+ * @remarks
+ *
+ * ## 为什么必须只有一个入口
+ *
+ * 曲线原先在四个地方各自求值（`engine/stack.ts`、`algos/runtime.ts`、
+ * `effects/runner.ts`、`core/audio-envelope.ts`）。调制如果做成第二套系统，
+ * 这四个地方各要多一个分支，而漏掉任意一个的表现都是「某个参数在某个片段上
+ * 不动」—— 不报错、只能靠猜。所以所有调用点一律改调 `resolveParam`。
  */
 
 import { evalCurve, type Curve } from './curve';

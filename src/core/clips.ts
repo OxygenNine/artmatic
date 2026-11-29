@@ -50,19 +50,21 @@ export function sortSpans<C extends Span>(clips: C[]): C[] {
 
 /**
  * 只取「片段区间」的容器，`Track` 天然满足。放宽成结构类型是为了单测：
- * 验磁吸不该逼着测试造一整条轨（enabled / kind / 完整 clip 联合）。
+ * 测试不必造一整条轨（enabled / kind / 完整 clip 联合）。
  */
 export interface ClipEdgeSource {
   clips: readonly Span[];
 }
 
 /**
- * 所有片段边界的时刻（秒）——磁吸档的候选点（见 `core/time.ts` 的 `magnet`）。
+ * 所有片段边界的时刻（秒）。磁吸的候选点（见 `core/time.ts` 的 `magnet`）。
  *
- * `skip` 排除正在拖的那一个 / 整组：不排除的话「自己原来的边界」永远是最新的候选点，
- * 片段会被粘在原地拖不动 —— 与段落拖动同一个坑（`startSectionDrag`）。
+ * `skip` 排除正在拖的那一个 / 整组。
  *
- * 不排序：消费方是「线性扫最近的」，排序只是白付一次 O(n log n)。
+ * 不排序：消费方是「线性扫最近的」，排序多一次 O(n log n)。
+ *
+ * @remarks
+ * 不排除的话「自己原来的边界」永远是最新的候选点，片段会被粘在原地拖不动 —— 与段落拖动同一个坑（`startSectionDrag`）。
  */
 export function clipEdgeTimes(
   tracks: readonly ClipEdgeSource[],
@@ -205,7 +207,7 @@ function trimAround<C extends Span>(others: C[], clip: C): C[] {
  * 把 id 片段滑到 newStart（保持长度），按 behavior 解决重叠。
  * duration 是工程总长（片段不许越界）。
  *
- * 落点被拒绝时返回**入参数组本身**——调用方靠这个引用判等识别「整次不动」。
+ * 落点被拒绝时返回**入参数组本身**。调用方靠这个引用判等识别「整次不动」。
  */
 export function moveSpan<C extends Span>(
   clips: C[],
@@ -227,9 +229,9 @@ export function moveSpan<C extends Span>(
  * 拖片段的一条边。三种策略：
  *   reject  钳到邻居边界（单边钳制非破坏性，实时生效）
  *   push    把被压到的邻居往同方向顺移，级联顶到工程两端时退回钳制
- *   trim    吃掉被压到的邻居
+ *   trim    裁掉被压到的邻居
  *
- * 与 move 的差别：有一条「锚定边」不动，扫掠时被拖片段自身绝不被推走。
+ * 与 move 的差别：有一条「锚定边」不动，扫掠时被拖片段自身不被推走。
  */
 export function resizeSpan<C extends Span>(
   clips: C[],
@@ -265,11 +267,13 @@ function clampResize<C extends Span>(
 /**
  * 钳到邻居边界（reject 语义，也是 push/trim 顶到边界的退路）。
  *
- * 判「谁在左边」用的是**被拖片段不动的另一条边**，不是被拖的那条：
- * 实时预览期间被拖的边可能已经压在邻居身上了，用动过的边做判据会把
- * 已经重叠的邻居认成「不在这一侧」，于是钳不住。
+ * 判「谁在左边」用的是**被拖片段不动的另一条边**：
  *   edge=start → end 不动，凡 start < end 的都在它的左半边
  *   edge=end   → start 不动，凡 end > start 的都在它的右半边
+ *
+ * @remarks
+ * 实时预览期间被拖的边可能已经压在邻居身上了，用动过的边做判据会把
+ * 已经重叠的邻居认成「不在这一侧」，于是钳不住。
  */
 function clampAgainstNeighbors<C extends Span>(
   clips: C[],
@@ -337,7 +341,7 @@ export function hasOverlap(clips: Span[]): boolean {
 
 /**
  * 片段在 time 的强度：fadeSec 淡入淡出斜坡（移植 openmosh clipFadeWeight）。
- * 渲染侧把它乘进 opacity——GLSL 不需要知道 fade 的存在。
+ * 渲染侧把它乘进 opacity。GLSL 不需要知道 fade 的存在。
  */
 export function fadeWeight(clip: Span, fadeSec: number, time: number): number {
   if (fadeSec <= 0) return 1;
@@ -354,7 +358,7 @@ export function fadeWeight(clip: Span, fadeSec: number, time: number): number {
  * 有「源内偏移」的片段：音频与视频。其余源（纯色 / 算法 / 排版）没有这个概念。
  *
  * 视频的 `speed` 也在这里一起返回：左边界挪动 Δt 秒，素材内的时间要挪
- * `Δt × speed` —— 2 倍速的片段裁掉 1s 画面，对应素材里的 2s。
+ * `Δt × speed`。2 倍速的片段裁掉 1s 画面，对应素材里的 2s。
  */
 export function trimInOf(clip: AnyClip): { srcIn: number; speed: number } | null {
   if (clip.kind === 'audio') return { srcIn: clip.srcIn, speed: 1 };
@@ -378,6 +382,7 @@ export function withTrimIn<C extends AnyClip>(clip: C, srcIn: number): C {
 /**
  * 原地写回源内偏移。
  *
+ * @remarks
  * 拖动期间的实时变更走这条：store 的实时手势**是原地改工程对象的**
  * （见 project-store.ts 的 `liveResizeClip` 注释），造新对象会让
  * `commit` 的快照对比认不出来，进而丢失撤销记录。
@@ -393,16 +398,17 @@ export function setTrimIn(clip: AnyClip, srcIn: number): void {
 /**
  * 左边界**最早**能拖到哪一秒。
  *
- * `srcIn` 不能为负 —— 素材头部没有更多内容了。所以往左拖的上限是「把已经
- * 消耗掉的 srcIn 用完」那一刻。这也正是「裁掉 1 秒之后拖不回来」的正确含义：
- * 素材里确实没有那 1 秒之前的东西。反向拖（往右）不受此限，于是裁剪可逆。
+ * `srcIn` 不能为负。素材头部没有更多内容了。所以往左拖的上限是「把已经
+ * 消耗掉的 srcIn 用完」那一刻。反向拖（往右）不受此限，于是裁剪可逆。
  *
- * 用户点名的交互就是这条：拖片段中部 = 整体平移（不改 srcIn），
- * 拖左边界 = 改长度**并且**改 srcIn，与所有剪辑软件一致。
+ * 拖片段中部 = 整体平移（不改 srcIn），
+ * 拖左边界 = 改长度**并且**改 srcIn。
  *
  * ⚠️ 有**速度曲线**时这里用基值 `speed` 估算，是**保守近似**：曲线在前半段
- * 比基值快时，允许拖到「比素材头部更靠左」的位置，那一小段会呈现首帧
- * （不崩、不越界）。精确下界要解 `∫v ≤ srcIn` 的根，收益不值得 —— 拖动界面
+ * 比基值快时，允许拖到「比素材头部更靠左」的位置，那一小段会呈现首帧。
+ *
+ * @remarks
+ * 精确下界要解 `∫v ≤ srcIn` 的根，收益不值得 —— 拖动界面
  * 每帧都要算一次。
  */
 export function earliestTrimStart(clip: AnyClip): number {
@@ -419,14 +425,15 @@ export function earliestTrimStart(clip: AnyClip): number {
  *   - 起点动、终点不动     → 头部被裁掉或被拉长 → `srcIn += Δ × speed`
  *   - 起点没动             → 无关
  *
- * 一条规则同时覆盖「用户拖左边界」与「`trim` 策略吃掉邻居的头部」，
+ * 一条规则同时覆盖「用户拖左边界」与「`trim` 策略裁掉邻居的头部」，
  * 而不会误伤 `push`（被挤开的片段内容不该变）。
  *
+ * `grid` 只服务速度曲线：有曲线时增量是速度的**积分**，不是 `Δ × speed`
+ * （见 `core/speed.ts`）。缺省 = 常速。
+ *
+ * @remarks
  * 拖动过程中同一片段会被结算很多次，所以这里按**每次的增量**累加，
  * 而不是从某个基准重算 —— 增量的含义是「这一次又裁掉了多少」。
- *
- * `grid` 只服务速度曲线：有曲线时增量是速度的**积分**，不是 `Δ × speed`
- * （见 `core/speed.ts`）。缺省 = 常速，与改造前逐字节相同。
  */
 export function applyTrimIn<C extends AnyClip>(
   oldLane: C[],

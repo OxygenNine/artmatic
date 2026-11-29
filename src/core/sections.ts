@@ -39,8 +39,7 @@ export function sortSections(list: readonly Section[]): Section[] {
  * 清洗磁盘 / 手改 JSON 里的 `sections`。**永不抛**：工程必须打得开。
  *
  * 丢掉的条目：不是对象、`id` 不是非空字符串、`start` 不是有限非负数。
- * `color` 不是 `#rrggbb` 就删掉这个键（回落到默认色），不丢整条 ——
- * 颜色错了不该让用户的段落标记消失。
+ * `color` 不是 `#rrggbb` 就删掉这个键（回落到默认色），不丢整条。
  */
 export function sanitizeSections(raw: unknown): Section[] {
   if (!Array.isArray(raw)) return [];
@@ -57,8 +56,7 @@ export function sanitizeSections(raw: unknown): Section[] {
       start,
     };
     if (typeof r.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(r.color)) section.color = r.color;
-    // 只认这一个字面量：其它值一律当作「用户手标」，丢掉标记 —— 认错的后果是
-    // 一条手标段落被下次分析静默替换掉。
+    // 只认这一个字面量：其它值一律当作「用户手标」，丢掉标记。
     if (r.source === 'auto') section.source = 'auto';
     out.push(section);
   }
@@ -77,7 +75,7 @@ export function sectionAt(sections: readonly Section[], t: number): Section | nu
 /**
  * 某一段的右边界（秒）= 下一段的起点；没有下一段就是工程末尾。
  *
- * 重叠时结果可能 ≤ 起点（下一段起点更早）—— 调用方按「至少给一点可点宽度」处理即可，
+ * 重叠时结果可能 ≤ 起点（下一段起点更早）。调用方按「至少给一点可点宽度」处理即可，
  * 这里不做钳制：那是画法，不是几何。
  */
 export function sectionEnd(sections: readonly Section[], section: Section, projectDuration: number): number {
@@ -90,15 +88,15 @@ export function sectionEnd(sections: readonly Section[], section: Section, proje
 }
 
 /**
- * 吸附的额外素材。**只有磁吸档读 `tracks`** —— 见下面 `snapTimeWithSections` 的注释。
+ * 吸附的额外素材。**只有磁吸模式读 `tracks`**。见下面 `snapTimeWithSections` 的注释。
  */
 export interface SnapExtras {
   /**
-   * 工程轨道。磁吸把片段**边界**当作元素点；其它档位不看它：片段边界在
-   * bar / beat 下也能比网格更近，那会静默改掉既有手感（用户没要这件事）。
+   * 工程轨道。磁吸把片段**边界**当作元素点；其它模式不看它：片段边界在
+   * bar / beat 下也能比网格更近。
    */
   tracks?: readonly ClipEdgeSource[];
-  /** 排除的片段（正在拖的那一个 / 整组）—— 否则「自己原来的边界」把片段粘在原地。 */
+  /** 排除的片段（正在拖的那一个 / 整组）。 */
   skipClipIds?: ReadonlySet<string>;
   /** 像素/秒（`timeline/view-model.ts::pxPerSec`）：磁吸容差的像素 → 秒换算。 */
   pxPerSec?: number;
@@ -109,18 +107,19 @@ export interface SnapExtras {
  *
  * 容差来自 `snapToleranceSec`（半个吸附步长，帧吸附是半帧），所以：
  *   - 节奏模式（bar / beat / half）下，段落边界 / 节奏点只要比网格线更近就抢过来；
- *   - 标准模式（free）步长 0.01 拍，它们几乎不可能赢 —— 与「标准模式吸附默认关」一致；
+ *   - 标准模式（free）步长 0.01 拍，它们几乎不可能赢，与「标准模式吸附默认关」一致；
  *   - 帧吸附下只有落在同一帧里的点才抢。
  *
- * **磁吸档（`mode === 'magnet'`）是另一套规则**：网格完全不参与，候选点只有元素
+ * **磁吸模式（`mode === 'magnet'`）是另一套规则**：网格完全不参与，候选点只有元素
  * （段落起点 / 节奏点 / 片段边界），容差按屏幕像素算（`MAGNET_SNAP_PX`）。它同时
- * 出现在两种形态的下拉里，所以这里不按形态分支 —— 形态只管「列哪几档」。
+ * 出现在两种下拉里，这里不分支。下拉只管「列哪几种模式」。
  *
- * 段落不是「额外的网格」而是**更硬的点**：用户摆段落时就是想说「这里是一个结构分界」，
- * 片段贴上去的意愿比贴到最近的小节线更强。`beatMarks` 同理 —— 它是用户跟着音乐
- * 一个个点出来的真实落点（打点计时），比等距 BPM 网格更可信。
+ * 段落是**更硬的点**。`beatMarks` 同理。它是用户跟着音乐一个个点出来的真实落点
+ * （打点计时），比等距 BPM 网格更可信。
  *
  * 注意 `beatMarks` 只参与吸附，**不参与拍换算**（见 `core/beat-marks.ts`）。
+ *
+ * @remarks 用户摆段落时就是想说「这里是一个结构分界」，片段贴上去的意愿比贴到最近的小节线更强。
  */
 export function snapTimeWithSections(
   t: number,
@@ -159,9 +158,9 @@ export function snapTimeWithSections(
 /**
  * 磁吸：**只**吸元素点，网格一律不吸（落点就是 `t` 原值）。
  *
- * 所有元素共用同一个像素容差：磁吸不区分「段落比节奏点更硬」——用户要的是
- * 「贴着看得见的东西」，而三类点都看得见。同距离时按 段落 → 节奏点 → 片段边界
- * 的顺序（先遍历者赢），与其它档位「段落优先于节奏点」的既有约定一致。
+ * 所有元素共用同一个像素容差：磁吸不区分「段落比节奏点更硬」。三类点都可见。
+ * 同距离时按 段落 → 节奏点 → 片段边界 的顺序（先遍历者赢），与其它模式
+ * 「段落优先于节奏点」的既有约定一致。
  */
 function snapToElements(
   t: number,
@@ -191,9 +190,10 @@ function snapToElements(
 /**
  * 段落默认名：「段落 1」「段落 2」…（避开已有编号，删掉中间几段也不会撞名）。
  *
- * 名字由调用方给（`nameFor(i)`）而不是在这里拼 `base + ' ' + i`：本项目**禁止用
- * 模板字符串拼句子**（翻译时无法重排语序，见 `src/i18n/AGENTS.md`），
- * 所以编号文案必须是 `tr('tl.sectionN', { n })`。
+ * 名字由调用方给（`nameFor(i)`），不在这里拼 `base + ' ' + i`：本项目**禁止用
+ * 模板字符串拼句子**，编号文案必须是 `tr('tl.sectionN', { n })`。
+ *
+ * @remarks 翻译时无法重排语序，见 `src/i18n/AGENTS.md`。
  */
 export function nextSectionName(
   sections: readonly Section[],

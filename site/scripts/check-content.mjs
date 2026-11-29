@@ -9,7 +9,7 @@
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { collectHeads } from './api-heads.mjs';
+import { collectHeads, AUTO_SECTION_RE } from './api-heads.mjs';
 
 const dir = (p) => fileURLToPath(new URL(p, new URL('..', import.meta.url)));
 
@@ -42,9 +42,32 @@ for (const [path, min] of EXPECT) {
 /* 每页的文件头只能有一份；注入逻辑靠页面事件时会出现 2–6 份。 */
 for (const { label, page, doc } of collectHeads()) {
   if (!existsSync(page)) continue;
+  const body = readFileSync(page, 'utf8');
   const first = doc.split('\n').find((line) => line.trim());
-  const n = readFileSync(page, 'utf8').split(first).length - 1;
+  const n = body.split(first).length - 1;
   if (n !== 1) problems.push(`${label} 的文件头出现 ${n} 次（应为 1）`);
+  if (body.includes('@remarks')) problems.push(`${label} 泄漏了 @remarks`);
+}
+
+/* JSDoc 的 ## 已在注入时降级成粗体，API 页的 ## 只该是 TypeDoc 的结构章节。 */
+function strayHeadings(root) {
+  const found = [];
+  for (const entry of readdirSync(root, { withFileTypes: true })) {
+    const p = `${root}/${entry.name}`;
+    if (entry.isDirectory()) {
+      found.push(...strayHeadings(p));
+    } else if (entry.name.endsWith('.md')) {
+      readFileSync(p, 'utf8').split(/\r?\n/).forEach((line, i) => {
+        if (line.startsWith('## ') && !AUTO_SECTION_RE.test(line)) found.push(`${p}:${i + 1} ${line}`);
+      });
+    }
+  }
+  return found;
+}
+const apiRoot = dir('src/content/docs/api');
+if (existsSync(apiRoot)) {
+  const stray = strayHeadings(apiRoot);
+  if (stray.length) problems.push(`API 页还有 ${stray.length} 个 JSDoc 的 ## 标题：\n    - ${stray.slice(0, 8).join('\n    - ')}`);
 }
 
 if (problems.length) {

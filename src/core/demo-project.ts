@@ -18,6 +18,8 @@
  *
  * 音频是程序生成的演示节拍（`audio/demo-audio.ts`，无外部文件依赖）。
  *
+ * @remarks
+ *
  * ## 写这份 demo 的三条自制
  *
  * 1. **参数只写要覆盖的键。** 缺的键在 `algos/runtime.ts` 的 `evalParams` 与
