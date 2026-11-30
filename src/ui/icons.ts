@@ -91,6 +91,7 @@ import Magnet from '@lucide/svelte/icons/magnet';
 import Megaphone from '@lucide/svelte/icons/megaphone';
 import MegaphoneOff from '@lucide/svelte/icons/megaphone-off';
 import Maximize from '@lucide/svelte/icons/maximize';
+import Microscope from '@lucide/svelte/icons/microscope';
 import MessageCircle from '@lucide/svelte/icons/message-circle';
 import MessageCirclePlus from '@lucide/svelte/icons/message-circle-plus';
 import Metronome from '@lucide/svelte/icons/metronome';
@@ -332,6 +333,7 @@ export const ICONS = {
   puzzle: Puzzle,
   'layout-grid': LayoutGrid,
   list: ListIcon,
+  microscope: Microscope,
   x: X,
 } as const;
 

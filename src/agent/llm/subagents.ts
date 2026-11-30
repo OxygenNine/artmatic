@@ -30,8 +30,14 @@ import { AGENT_TOOLS } from '../tools';
 
 /** 同时在跑的子代理上限。 */
 export const MAX_CONCURRENT_SUBAGENTS = 3;
-/** 单个子代理的墙钟上限（毫秒）。到点 abort，已产出的内容照常返回。 */
-export const SUBAGENT_WALL_MS = 120_000;
+/**
+ * 单个子代理的墙钟上限（毫秒）。到点 abort，已产出的内容照常返回。
+ *
+ * 这是**上限**，不是预算。一个 `review` 子代理要渲十几帧图（每帧一次
+ * `prepareFrame` + `readPixels`）再加上 20+ 次模型往返，120 秒必然不够 ——
+ * 表现是「子代理一启动就超时」，而它其实什么都没做错。
+ */
+export const SUBAGENT_WALL_MS = 1_800_000;
 /** 子代理的上下文窗口上限。父窗口更小时取父的。 */
 export const SUBAGENT_CONTEXT_TOKENS = 120_000;
 /** 回给父代理的 summary 字符上限（结果不该把父的上下文再撑爆一次）。 */
@@ -99,6 +105,9 @@ const PRESET_DEFS: Record<SubagentPreset, SubagentPresetDef> = {
       'get_asset_ranges',
       'list_modulators',
       'typo_measure',
+      // 计划与笔记是「这件事的语境」，勘察子代理要能读到它们。
+      'plan_read',
+      'note_read',
     ],
     writeTools: [],
   },
@@ -425,6 +434,7 @@ export const WRITE_TARGETS: Record<string, (args: Record<string, unknown>) => st
   typo_add_element: (a) => typoDomain('typo_add_element', a),
   typo_add_elements: (a) => typoDomain('typo_add_elements', a),
   typo_add_generated_shape: (a) => typoDomain('typo_add_generated_shape', a),
+  typo_add_icons: (a) => typoDomain('typo_add_icons', a),
   typo_update_element: (a) => typoDomain('typo_update_element', a),
   typo_update_elements: (a) => typoDomain('typo_update_elements', a),
   typo_set_animation: (a) => typoDomain('typo_set_animation', a),
@@ -552,6 +562,14 @@ export interface SubagentResult {
   needsDecision: string | null;
   /** 模型没按契约输出（原文被当成 summary）。 */
   unstructured: boolean;
+  /**
+   * 审查子代理的判定（`agent/review.ts` 的任务书里写死了这个键）。
+   *
+   * 只有审查会填它 —— 其它预设不声明这个字段，解析出来是 `undefined`。
+   * 放在同一个契约里而不是新开一种返回形状：`parseSubagentResult` 只认已知键，
+   * 多一种形状就得再写一份解析（两份必然漂）。
+   */
+  verdict?: 'done' | 'partial' | 'broken';
 }
 
 function strArray(v: unknown): string[] {
@@ -586,6 +604,9 @@ export function parseSubagentResult(text: string): SubagentResult {
         summary: summary.slice(0, SUMMARY_MAX_CHARS),
         evidence: strArray(parsed.evidence),
         gaps: strArray(parsed.gaps),
+        ...(parsed.verdict === 'done' || parsed.verdict === 'partial' || parsed.verdict === 'broken'
+          ? { verdict: parsed.verdict }
+          : {}),
         needsDecision:
           typeof parsed.needsDecision === 'string' && parsed.needsDecision.trim()
             ? parsed.needsDecision.trim()
@@ -614,6 +635,23 @@ export interface SpawnRequest {
   canWrite?: boolean;
   /** `wait` = 起完立刻堵住等结果（省一次工具往返）。 */
   mode?: 'async' | 'wait';
+  /**
+   * 一次性只读任务（自动审查用）：**不发事件、不进收件箱**。
+   *
+   * 它的结论由调用方拿走并渲染成一张卡 —— 投给父会话会让「用户的下一句话」
+   * 莫名其妙地带上一段它没要求的审查意见。
+   */
+  detached?: boolean;
+  /** 墙钟覆盖（毫秒）。省略用 `SUBAGENT_WALL_MS`。 */
+  wallMs?: number;
+}
+
+/** 一次性只读任务的返回值（不经过 ToolOutcome / 收件箱）。 */
+export interface DetachedOutcome {
+  result: SubagentResult | null;
+  status: 'ok' | 'error' | 'cancelled' | 'timeout';
+  tokens: number;
+  ms: number;
 }
 
 /** 会话层关心「把排队的结果取走」+「这一轮要不要暴露 spawn 工具」。 */
@@ -636,4 +674,6 @@ export interface SubagentHost extends SubagentInbox {
   spawn(req: SpawnRequest): Promise<ToolOutcome>;
   wait(agentId: string | undefined, signal?: AbortSignal): Promise<ToolOutcome>;
   cancel(agentId: string): Promise<ToolOutcome>;
+  /** 只读的一次性任务（见 `SpawnRequest.detached`）。 */
+  detached?(preset: SubagentPreset, task: string, wallMs?: number): Promise<DetachedOutcome>;
 }

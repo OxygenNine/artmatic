@@ -35,6 +35,7 @@ import { createEffectRunner } from '../effects/runner';
 import { createTransitionRunner } from '../effects/transitions/runner';
 import { createRecallService, type RecallService } from './recall';
 import { createBakeSurface, type BakeSurface } from './bake-surface';
+import { createCaptureSurface, type CaptureSurface } from './capture-surface';
 import { createThreeRuntime, type ThreeRuntime } from '../three/runtime';
 import { threeGeneratorProvider } from './three-source';
 import type { AudioFeatureSource } from '../algos/feature-source';
@@ -134,6 +135,11 @@ export interface RenderCore {
    * 与可见画布、预览那台合成器、主算法运行时全都互不干扰。
    */
   bakeSurface: BakeSurface;
+  /**
+   * Agent 取帧的**离屏面**（`capture-surface.ts`）：任意尺寸出一帧，可见画布
+   * 不动。取帧不再走 `setExportSize`，否则预览会在取帧期间变成一张放大的小图。
+   */
+  capture: CaptureSurface;
 }
 
 export function createRenderCore(
@@ -156,7 +162,8 @@ export function createRenderCore(
    * `engine/stack` + `effects/runner`），正好各需要一份。
    */
   const features = opts.features ?? null;
-  renderer.setMusicSampler(features?.musicAt ? (t: number) => features.musicAt!(t) : null);
+  const musicSampler = features?.musicAt ? (t: number) => features.musicAt!(t) : null;
+  renderer.setMusicSampler(musicSampler);
 
   sources.setAlgoResolver((clip, t, frame) => {
     const p = opts.getProject();
@@ -332,5 +339,18 @@ export function createRenderCore(
     three,
     recall,
     bakeSurface,
+    capture: createCaptureSurface({
+      kit: renderer.kit,
+      // 主链那一份 resolver：与预览看到的是同一批纹理（见 capture-surface 文件头）。
+      resolve: sources.resolve,
+      sources,
+      spectrum: spectrumTextures,
+      glyphs,
+      curves,
+      luts,
+      runEffect,
+      runTransition,
+      music: musicSampler,
+    }),
   };
 }

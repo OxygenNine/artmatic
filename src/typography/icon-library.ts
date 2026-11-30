@@ -1,6 +1,18 @@
 /**
  * icon-library.ts — Lucide 全量图标清单 + 按需加载。
  *
+ * ## 为什么在 `typography/` 而不是 `ui/typography/`
+ *
+ * 排版编辑器（`IconPickerModal`）与 **Agent 控制平面**（`typo_search_icons` /
+ * `typo_add_icons`）要用同一份清单、同一套搜索与同一个转换结果。控制平面不许
+ * import `ui/`（见根 AGENTS §3），所以这两件事必须待在 `typography/` 这一层 ——
+ * 各写一份的形态是「选择器里搜得到、Agent 里搜不到」，而且两边都不会报错。
+ *
+ * 唯一留在 UI 侧的是**选择器本身**（网格、可见性观察、确认按钮）。
+ *
+ * 控制平面那边用 `await import()` 拿本模块：glob 表有一千多条键，静态引入会把
+ * 它拖进主 bundle。
+ *
  * ## 为什么不是 `import { X } from '@lucide/svelte/icons/x'`
  *
  * 项目自己的 UI 图标走 `ui/icons.ts` 的**具名直连**（tree-shaking 友好，
@@ -12,8 +24,7 @@
  *  - **清单是免费的**：glob 的 key 在构建期静态解析成路径字符串数组，
  *    不 eager 就不会打包任何图标内容 —— 搜索索引（名字）是纯字符串；
  *  - **内容是懒加载的**：每个 `modules[path]()` 是一个独立的动态 import，
- *    滚动到哪、搜到哪才加载哪些。网格里的 `<button>` 全部先渲染，
- *    内容由 `IconPickerModal` 的可见性观察按需填。
+ *    滚动到哪、搜到哪才加载哪些。
  *
  * ## 为什么读 `.svelte` 源文件而不是编译产物
  *
@@ -26,7 +37,7 @@
  * 在控制台警告一次。
  */
 
-import { iconNodeToPath, type IconNode } from '../../typography/icon-shapes';
+import { iconNodeToPath, type IconNode } from './icon-shapes';
 
 /** 路径 → 懒加载器。`?raw` + default 导出 = 图标 `.svelte` 的源码文本。 */
 const modules = import.meta.glob('/node_modules/@lucide/svelte/dist/icons/*.svelte', {

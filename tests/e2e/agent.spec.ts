@@ -45,6 +45,9 @@ interface ControlApi {
   readPixels(): Promise<unknown>;
   frameSignature(opt?: unknown): Promise<unknown>;
   snapshotPng(opt?: unknown): Promise<unknown>;
+  renderSequence(opt?: unknown): Promise<unknown>;
+  readAgentMemo(kind: 'note' | 'plan'): Promise<unknown>;
+  writeAgentMemo(kind: 'note' | 'plan', text: string): Promise<unknown>;
   export(opt: unknown): Promise<unknown>;
   exportBase64(opt: unknown): Promise<unknown>;
   exportState(): Promise<unknown>;
@@ -60,6 +63,8 @@ interface ControlApi {
     mode?: string,
   ): Promise<unknown>;
   replaceTypographyDoc(clipId: string | undefined, doc: unknown): Promise<unknown>;
+  searchTypographyIcons(query: string, limit?: number): Promise<unknown>;
+  addTypographyIcons(clipId: string | undefined, input: unknown): Promise<unknown>;
 }
 
 interface Ok<T> {
@@ -653,4 +658,146 @@ test('agent 写自定义 CSS 动画：能写、能原样写回、真会动', asy
   // opacity:0 的那一帧几乎全黑；1.5 秒时已经过了 3/4（0.75 → 白块）。
   expect(result.at0).toBeLessThan(6);
   expect(result.at15).toBeGreaterThan(30);
+});
+
+/**
+ * 图标：搜 Lucide 名字 → 插成图形 → 读回「元素名 = 图标名」→ 一笔撤销。
+ *
+ * 这条**必须跑在构建产物上**：图标清单与 `?raw` 内容是懒加载的独立 chunk
+ * （`icon-library-*.js` + `lucide-icon-*`），单测走的是 dev 的模块图，
+ * 证明不了生产分片也能按名取到。
+ */
+test('图标：typo_search_icons / typo_add_icons 走真实 Lucide 数据', async ({ page }) => {
+  await boot(page);
+
+  const result = await page.evaluate(async () => {
+    const C = (window as never as { __artmatic: { control: ControlApi } }).__artmatic.control;
+    const track = (await C.addTrack('visual', 'ICON')) as Ok<{ trackId: string }>;
+    const clip = (await C.addClip(track.data.trackId, {
+      kind: 'text',
+      start: 0,
+      end: 4,
+    })) as Ok<{ clipId: string }>;
+    const clipId = clip.data.clipId;
+
+    const found = (await C.searchTypographyIcons('arrow up', 5)) as Ok<{ total: number; names: string[] }>;
+    const added = (await C.addTypographyIcons(clipId, { names: ['arrow-up', 'search'] })) as Ok<{
+      elementIds: string[];
+      elements: { name?: string; shape?: string; fill?: unknown }[];
+    }>;
+    const doc = (await C.getTypographyDoc(clipId, 'full')) as Ok<{
+      elements: { name?: string; shape?: string; fill?: unknown }[];
+    }>;
+    // 撤销：整批回到空文档。
+    await C.undo();
+    const after = (await C.getTypographyDoc(clipId, 'ids')) as Ok<{ elements: unknown[] }>;
+
+    return {
+      names: found.data.names,
+      total: found.data.total,
+      ids: added.data.elementIds,
+      namesIn: added.data.elements.map((e) => e.name),
+      shapes: added.data.elements.map((e) => e.shape),
+      fills: added.data.elements.map((e) => e.fill),
+      docNames: doc.data.elements.map((e) => e.name),
+      afterUndo: after.data.elements.length,
+    };
+  });
+
+  expect(result.total).toBeGreaterThan(0);
+  expect(result.names).toContain('arrow-up');
+  expect(result.ids).toHaveLength(2);
+  expect(result.namesIn).toEqual(['arrow-up', 'search']);
+  expect(result.shapes).toEqual(['svg', 'svg']);
+  // 图标是「无填充 + 描边」，不是实心块。
+  expect(result.fills).toEqual([{ kind: 'none' }, { kind: 'none' }]);
+  // 读回形状里名字还在（这就是「哪个图标」的唯一标记）。
+  expect(result.docNames).toEqual(['arrow-up', 'search']);
+  expect(result.afterUndo).toBe(0);
+});
+
+test('取帧不动可见画布：单帧与拼图期间预览缓冲尺寸一个字节都不变', async ({ page }) => {
+  await boot(page);
+
+  const result = await page.evaluate(async () => {
+    const C = (window as never as { __artmatic: { control: ControlApi } }).__artmatic.control;
+    const canvas = document.getElementById('gl') as HTMLCanvasElement | null;
+    if (!canvas) return { error: 'no-preview-canvas' };
+    const before = { w: canvas.width, h: canvas.height };
+
+    /*
+     * 旧实现取帧走 `setExportSize`：它会改 canvas 的 width/height，渲完再改回来。
+     * 「等待结束后再看一眼」抓不到它（那时已经还原了），所以这里观察**属性写入**
+     * —— 这是唯一能在不插入钩子的前提下看见那次改动的办法。
+     */
+    const touched: string[] = [];
+    const mo = new MutationObserver((recs) => {
+      for (const r of recs) touched.push(r.attributeName ?? '');
+    });
+    mo.observe(canvas, { attributes: true, attributeFilter: ['width', 'height'] });
+
+    const one = (await C.snapshotPng({ t: 1, size: { w: 320, h: 180 } })) as { ok?: boolean };
+    const seq = (await C.renderSequence({ from: 0, to: 2, step: 0.4, size: { w: 240, h: 120 } })) as {
+      ok?: boolean;
+    };
+    // 观察者回调是微任务：再等一个宏任务把队列排空。
+    await new Promise((r) => setTimeout(r, 0));
+    for (const r of mo.takeRecords()) touched.push(r.attributeName ?? '');
+    mo.disconnect();
+
+    return {
+      before,
+      after: { w: canvas.width, h: canvas.height },
+      touched: [...new Set(touched)],
+      oneOk: one.ok === true,
+      seqOk: seq.ok === true,
+    };
+  });
+
+  expect(result).not.toHaveProperty('error');
+  expect(result.oneOk).toBe(true);
+  expect(result.seqOk).toBe(true);
+  // 一张属性写入都不许有 —— 有就说明取帧又在征用前台画布了。
+  expect(result.touched).toEqual([]);
+  expect(result.after).toEqual(result.before);
+});
+
+test('计划：写文件 → 抽屉入口 → 弹窗读渲染 / 编辑 → 读回同一份', async ({ page }) => {
+  await boot(page);
+  // 入口在 Agent 抽屉的标题栏里（不是顶栏）：它属于「这个 Agent 的工作」。
+  await page.getByTestId('rail-agent').click();
+  await expect(page.getByTestId('agent-drawer')).toBeVisible();
+
+  await page.evaluate(async () => {
+    const C = (window as never as { __artmatic: { control: ControlApi } }).__artmatic.control;
+    await C.writeAgentMemo('plan', '## Goal\n测试计划\n\n## Checklist\n- [ ] 一步');
+  });
+
+  // 有计划才显示入口：平时点开总是空弹窗的按钮是噪声。
+  const entry = page.getByTestId('agent-plan');
+  await expect(entry).toBeVisible();
+  await entry.click();
+  await expect(page.getByTestId('plan-modal')).toBeVisible();
+
+  // 阅读视图是**渲染过的** markdown：标题不再是 `## Goal` 字面量。
+  const doc = page.getByTestId('plan-doc');
+  await expect(doc).toContainText('测试计划');
+  await expect(doc).not.toContainText('## Goal');
+  await expect(page.getByTestId('plan-progress')).toContainText('0/1');
+
+  const edited = '## Goal\n改过的目标\n\n## Checklist\n- [x] 一步';
+  await page.getByTestId('plan-edit').click();
+  await page.getByTestId('plan-text').fill(edited);
+  await expect(page.getByTestId('plan-progress')).toContainText('1/1');
+  await page.getByTestId('plan-save').click();
+  // 保存后回到阅读视图，内容换成新的
+  await expect(page.getByTestId('plan-doc')).toContainText('改过的目标');
+
+  // 存下去的就是读回来的：中间没有第二份状态。
+  const after = await page.evaluate(async () => {
+    const C = (window as never as { __artmatic: { control: ControlApi } }).__artmatic.control;
+    const r = (await C.readAgentMemo('plan')) as { ok: boolean; data: { text: string } | null };
+    return r.ok ? (r.data?.text ?? null) : null;
+  });
+  expect(after).toBe(edited);
 });

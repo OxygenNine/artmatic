@@ -23,6 +23,8 @@
 │                       小型状态（256 KB 上限、防抖 500 ms、移除插件时连带删），见
 │                       `src/plugins/AGENTS.md`
 ├── agent/sessions/     Agent 对话历史（一个会话 = 一个 <id>.json），见 `agent-history.ts`
+├── agent/project.md    Agent 的长期笔记（进度 / 色板 / 视觉约定 / 坑），见 `agent-memo.ts`
+├── agent/plan.md       当前任务的计划（## 章节 + `- [ ]` 清单），用户可在顶栏弹窗里改
 └── thumbs/             缩略图缓存（可丢弃）：`cover.webp` 是工程封面，删了下次保存再生成
 ```
 
@@ -45,6 +47,9 @@
 - `src/project/layout.ts` 是路径规则的唯一真源。路径一律按**段数组**处理，不拼字符串再拆
   —— FSA 的 `name` 里不允许出现分隔符。`plugins/` 也走这一套
   （`pluginPathSegments` / `safePluginId`），并已加入 `PROJECT_DIRS`。
+- **`agent/*.md` 是过程，不是工程数据**：笔记与计划不进 `project.json`、不进撤销、
+  不进 `.artmatic` 包。用户手改、模型重写都不该让工程变脏（与 `sessions/` 的定位
+  相反 —— 那是要留住的历史，这两份是当前工作用的草稿纸）。
 - **`agent/sessions/` 是工程数据，不是缓存**（与 `plugins/` 同类）：删了就是丢对话
   历史，所以它不在可丢弃清单里。一个会话一个文件是刻意的：
   - 一轮对话只重写自己那个文件（整份重写 = 30 × 400 条摘要跟着每次落盘）；

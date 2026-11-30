@@ -1204,6 +1204,33 @@ export const TOOLS = [
     },
   },
   {
+    name: 'artmatic_typo_search_icons',
+    kind: 'read',
+    description:
+      '按关键词搜内置 Lucide 图标名（kebab-case：arrow-up / search / circle-dot）。多词是 AND，前缀命中排前。' +
+      '返回 { total, names }：total 是命中总数，names 受 limit 截断。空查询从字母序开头列。' +
+      '中文查询返回空 —— 图标名是英文，先把概念翻成英文词（箭头 → arrow）。',
+    args: {
+      query: F.string({ required: true, description: '英文关键词（kebab-case 友好）。' }),
+      limit: F.integer({ description: '最多返回几个（1..100，默认 40）。' }),
+    },
+  },
+  {
+    name: 'artmatic_typo_add_icons',
+    kind: 'write',
+    description:
+      '插入 Lucide 图标（普通图形：无填充 + 圆头描边），一个名字一个元素，一次调用一笔撤销。' +
+      'names 是 typo_search_icons 给出的精确名字；未知名字在改动之前报错并列出。元素名 = 图标名。' +
+      '默认描边宽度 ICON_STROKE_WIDTH（100/12，视觉上与 Lucide 同粗细）、默认强调色，可用 stroke 覆盖。' +
+      '多个名字排成近正方形网格；frame 只在只给一个名字时生效。返回 { elementIds, elements }。',
+    args: {
+      clipId: F.string(),
+      names: F.stringArray({ required: true, description: '图标名数组（= 每个元素的 name）。' }),
+      frame: F.any({ description: '{x,y,w,h,rot}（只对单个图标生效）。' }),
+      stroke: F.any({ description: 'Stroke 对象，覆盖默认描边。' }),
+    },
+  },
+  {
     name: 'artmatic_typo_update_element',
     kind: 'write',
     description:
@@ -1522,7 +1549,8 @@ export const TOOLS = [
     name: 'artmatic_plugin_try',
     kind: 'write',
     description:
-      '校验 + 载入内存 + 真 GL 编译一个单文件插件（**不写盘**）。返回限定 id 与结构化 issue，' +
+      '校验 + 载入内存 + 真 GL 编译一个单文件插件（**不写盘**）。返回限定 id（effects / generators / ' +
+      'hooks / three）与结构化 issue，' +
       '模型据此自修复后再次调用（同一个 id 会热替换草稿）。' +
       '**省略 source** = 用当前草稿（plugin_edit 之后）或磁盘上的已安装文件 —— 小改动不必重发全文。' +
       '**需要用户确认**：试挂会在页面主世界立刻执行源码；不传 confirm 时返回 code=needs-approval。',

@@ -145,6 +145,17 @@ async function dispatch(name, args, extra) {
         ]),
       );
 
+    case 'artmatic_typo_search_icons':
+      return unwrap(await bridge.call('searchTypographyIcons', [args.query, args.limit]));
+
+    case 'artmatic_typo_add_icons':
+      return unwrap(
+        await bridge.call('addTypographyIcons', [
+          args.clipId,
+          { names: args.names ?? [], frame: args.frame, stroke: args.stroke },
+        ]),
+      );
+
     case 'artmatic_typo_update_element':
       return unwrap(await bridge.call('updateTypographyElement', [args.clipId, args.elementId, args.patch]));
 

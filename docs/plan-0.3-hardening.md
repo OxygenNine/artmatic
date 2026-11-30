@@ -388,7 +388,7 @@ audio buffer 在淡变区首尾能量低于中段 —— 走离线混流，不�
 > 2. **体积格式化已经收口在 `core/format.ts`**（`export.ts` 只是兼容别名）；Rail 里
 >    漏网的那份 `fmtBytes` 本轮删掉，全部改用 `formatBytes`。
 > 3. **首屏 preload 实测 4 个，不是 21**：`manualChunks` 的「按字母分片」是
->    `ui/typography/icon-library.ts` 的 `?raw` 懒加载前提（逐图标成 chunk 会顶爆
+>    `typography/icon-library.ts` 的 `?raw` 懒加载前提（逐图标成 chunk 会顶爆
 >    safe-delete 的 500 文件阈值，第二次构建直接失败）。所以**不改规则，只加断言**。
 > 4. **`agent/types.ts` 的 12 个「零引用类型」不是死代码**：它们都是其它公开接口的
 >    字段类型（`ClipView.chain: EffectInstanceView[]` 等），删了会破坏类型图。不改。

@@ -368,7 +368,8 @@ export type SessionEvent =
       /** 预设名（`explore` / `review` / `code`）。 */
       preset?: string;
       task?: string;
-      status?: 'running' | 'ok' | 'error' | 'cancelled';
+      /** `timeout` = 撞墙钟被中止（与用户按停的 `cancelled` 分开，否则看不出为什么停了）。 */
+      status?: 'running' | 'ok' | 'error' | 'cancelled' | 'timeout';
       event?: SessionEvent;
       summary?: string;
       ms?: number;

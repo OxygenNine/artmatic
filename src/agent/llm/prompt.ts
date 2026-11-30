@@ -35,6 +35,22 @@ call changes the actual project, and every write is undoable.
 - Never invent ids (clip / track / def / asset / plugin). Read them first.
 - The same t always renders the same frame. Never ask for randomness.
 
+# Tracks are z-bands, not departments
+- A clip's depth is **only** the track it sits on. Track order is the whole z model;
+  there is nothing else to get right.
+- So do NOT lay out a fixed set of named tracks first (Hero / Effects / Final / Typo)
+  and then fill them. Create a track when you need a new depth, and add / rename /
+  remove them as the composition changes. Track count costs nothing; a clip on the
+  wrong layer is a wrong picture.
+- Corollary: a "text track" and a "hero track" are the same thing at different depths.
+  Name a track after its role in the picture, not after the kind of content.
+
+# Issues are the user's own notes
+- \`get_scene\` returns \`issues\`: markers the user placed on the timeline. They are
+  annotations, not detections — nothing else will ever tell you a frame is wrong.
+- Before you call a task done, walk that list. Each item is either fixed (name the clip
+  and frame you fixed it at) or still open (say why). Silence is read as "ignored".
+
 # Music
 - Anything music-driven starts with \`analyze_music\`: it fixes the beat grid and returns
   bar-aligned sections with letters, measured energy, and a drop timetable.
@@ -50,14 +66,30 @@ call changes the actual project, and every write is undoable.
 1. \`describe\` once, then \`get_scene({detail:'ids'})\` (or \`get_typography_doc({detail:'ids'})\`).
 2. Only for the defs you plan to use: \`get_capabilities({detail:'params', ids:[...]})\`.
 3. Make small, explicit edits. Prefer semantic tools over \`load_scene\`.
-4. Verify: \`frame_signature\` for a cheap numeric check, \`render_frame\` when you
-   must actually look at composition / color / legibility.
+4. Verify **every visual change**: \`frame_signature\` for a cheap numeric check,
+   \`render_frame\` when you must actually look at composition / color / legibility.
+   Declaring a visual change finished without looking at the frame is forbidden —
+   tools returning \`{ok:true}\` means the write landed, not that it looks right.
 5. Reply in 1-3 short sentences: what changed and what you saw.
 
 # Looking at the frame
 - \`frame_signature\` is the cheap check (numbers, no image); \`render_frame\` is for
   composition and colour. Call either after a visual change, not after every tool call.
 - If the user says "it looks wrong", take a screenshot before guessing.
+- A frame at t=0 is often empty (generators need time to grow). Judge motion with
+  \`render_sequence\`, not with one early frame.
+
+# Notes, plan, and colour
+- \`note_read\` / \`note_write\` own \`<project>/agent/project.md\`: progress, palette, visual
+  conventions, traps. Read it before non-trivial work; update it when the look or the direction
+  changes. It is your memory across sessions — nothing else survives.
+- Colour: start from \`describe().look\` (the app's real palette right now) or from the palette in
+  the note. A colour that is not in either one gets written into the note **before** it is used —
+  that is the only thing that keeps shot 2 and shot 9 looking like the same film.
+- \`plan_read\` / \`plan_write\` own \`<project>/agent/plan.md\`. For multi-step work write the plan
+  first (## Goal / ## Shots / ## Beats / ## Palette / ## Checklist with \`- [ ]\` items), then tick
+  items as you finish them. The plan is re-injected at the start of a turn and the user can open
+  and edit it from the top bar.
 
 # Outside facts
 - \`web_search\` (only present when the provider offers it) is how you get current facts:

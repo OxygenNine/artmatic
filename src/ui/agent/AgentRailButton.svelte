@@ -3,7 +3,7 @@
    * AgentRailButton — rail 上的 Agent 入口。
    *
    * 与其它 rail 图标共用 `.ic-btn` 的尺寸 / hover 规则（见 `controls.css`），
-   * 额外承担一条**状态指示**：思考中一个旋转弧、调工具时右上角计数角标、
+   * 额外承担一条**状态指示**：思考/调工具时图标呼吸、运行时右上角计数角标、
    * 等待确认时琥珀色慢脉冲、出错时变 danger。
    *
    * 全部动效是 CSS，`prefers-reduced-motion` 下只保留颜色变化 ——
@@ -69,7 +69,6 @@
   }}
   use:tip={{ text: label }}
 >
-  <span class="ring" aria-hidden="true"></span>
   <span class="glyph"><Icon name="sparkles" size={15} /></span>
   {#if agentState.busy && agentState.toolCalls > 0}
     <span class="badge" data-testid="rail-agent-count">{agentState.toolCalls}</span>
@@ -87,21 +86,17 @@
   .glyph {
     display: inline-flex;
   }
-  /* 状态弧：默认不可见，思考时一段弧绕圈。 */
-  .ring {
-    position: absolute;
-    inset: 4px;
-    border: 1.5px solid transparent;
-    border-radius: 50%;
-    pointer-events: none;
-  }
-  .agent-rail[data-state='thinking'] .ring {
-    border-top-color: var(--accent);
-    border-right-color: var(--accent);
-    animation: agent-spin 1.1s linear infinite;
-  }
+  /*
+   * 呼吸灯而不是旋转弧。
+   *
+   * 旋转弧有一个歧义：它看起来像"正在加载"，而模型想事情可能想三分钟 ——
+   * 用户分不清是它还在跑还是界面卡住了。明暗呼吸只表达一件事：「它还活着」，
+   * 且不占用按钮中央的图形（原来那段弧压在图标上，本来就不好看）。
+   */
+  .agent-rail[data-state='thinking'] .glyph,
   .agent-rail[data-state='tool'] .glyph {
     color: var(--accent);
+    animation: agent-breathe 1.8s ease-in-out infinite;
   }
   .agent-rail[data-state='error'] .glyph {
     color: var(--danger);
@@ -139,9 +134,13 @@
     background: var(--text-muted);
     animation: none;
   }
-  @keyframes agent-spin {
-    to {
-      transform: rotate(360deg);
+  @keyframes agent-breathe {
+    0%,
+    100% {
+      opacity: 0.5;
+    }
+    50% {
+      opacity: 1;
     }
   }
   @keyframes agent-pulse {
@@ -154,13 +153,10 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .agent-rail[data-state='thinking'] .ring,
+    .agent-rail[data-state='thinking'] .glyph,
+    .agent-rail[data-state='tool'] .glyph,
     .dot {
       animation: none;
-    }
-    .agent-rail[data-state='thinking'] .ring {
-      border-color: var(--accent);
-      opacity: 0.5;
     }
   }
 </style>

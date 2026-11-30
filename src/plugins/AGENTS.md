@@ -122,11 +122,19 @@
     写**高于** 4 的版本仍然整份拒收（`bad-api-version`）——那是「用了宿主还没有
     的能力」，半个插件挂上去最难查。
   - **three 代码池（v4）不是第三种 def**：它不进注册表，片段按
-    `source.ref = { plugin, name }` 反查（`PluginHost.threeCode`）。三条纪律：
+    `source.ref = { plugin, name }` 反查（`PluginHost.threeCode`）。四条纪律：
     ①装载时就编译（`bad-shader`），坏代码的表现是「一片空白」，用户没有任何线索；
     ②**停用的插件不提供代码**（那是会被执行的 JS，停用就该真的停）；
     ③引用型片段**没有自己的代码**，`set_three_code` 拒掉 —— 否则「改了插件但这条
-    没变」会变成一个无法解释的现象。
+    没变」会变成一个无法解释的现象；
+    ④**「这个插件有东西吗」这条判据必须算上它**（`host.ts::statusOf`）。它不进
+    注册表，所以 `effectCount` / `generatorCount` 对只带代码池的插件恒为 0；
+    漏算的连锁反应是 `status: 'failed'` → `importBytes` 的 `ok` 为 false（而
+    `issues` 是**空数组**）→ `plugin_install` 拒收、`confirmImport` 不写盘。
+    症状是「插件百分百加载失败且不给任何原因」，而同一段代码写成内联片段照常
+    出图 —— 于是看起来像代码池压根解析不了。回执（`plugin_try` /
+    `plugin_install`）同样**必须**带上代码池的程序名：只带代码池的插件在
+    `effects` / `generators` / `hooks` 上全是空的，模型拿不到名字就只能猜。
   - 钩子只会被**已经装了的插件**提供：它不是给工程文件注入代码的通道。
 
 - **面板 / 动作 / 激活（`apiVersion: 3`）**：

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ICON_NAMES, loadIconPath, searchIcons } from '../../src/ui/typography/icon-library';
+import { ICON_NAMES, loadIconPath, searchIcons } from '../../src/typography/icon-library';
 
 describe('searchIcons', () => {
   const names = ['arrow-up', 'arrow-down-big', 'search', 'file-search-2', 'circle-dot', 'bar-chart-3'];

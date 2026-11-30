@@ -58,6 +58,8 @@ import { randomizeValues } from '../core/randomize';
 import { maskRefCreatesCycle, maskRefOf, sanitizeMaskRef, type MaskRef } from '../core/mask';
 import { sanitizeBeatMarks } from '../core/beat-marks';
 import { isIssueColor, normalizeIssueSpan, type IssuePatch } from '../core/issues';
+import type { CaptureSurface } from '../render/capture-surface';
+import { MAX_SEQUENCE_FRAMES, SHEET_GAP, sheetLayout } from './shot-size';
 import {
   SUBTITLE_PARAMS,
   SUBTITLE_STYLE_KEYS,
@@ -182,6 +184,7 @@ import {
   type TypographyLayoutRequest,
   type TypographyMeasure,
   type UndoState,
+  type AgentMemoKind,
 } from './types';
 import type { UiContextSnapshot } from './context';
 
@@ -240,6 +243,25 @@ function normalizeSize(size: Size): Size {
     w: Math.max(2, Math.round(size.w / 2) * 2),
     h: Math.max(2, Math.round(size.h / 2) * 2),
   };
+}
+
+/**
+ * 取帧尺寸：夹到**工程分辨率**。
+ *
+ * 两条理由，都跟「取帧是一次观察」有关：
+ *  - 比成片更清楚是没有意义的：那些像素不存在，放大只花显存与 base64；
+ *  - `normalizeSize` 不设上限，一个 `{w:7680,h:4320}` 的请求会让离屏面去申请
+ *    一张 132 MB 的目标 —— 模型并不知道自己在申请什么。
+ *
+ * 等比缩到上限之内（不改变画幅），再取偶。
+ */
+function clampShotSize(size: Size, resolution: Size): Size {
+  const n = normalizeSize(size);
+  const capW = Math.max(2, resolution.w);
+  const capH = Math.max(2, resolution.h);
+  if (n.w <= capW && n.h <= capH) return n;
+  const k = Math.min(capW / n.w, capH / n.h);
+  return normalizeSize({ w: n.w * k, h: n.h * k });
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -365,6 +387,18 @@ export interface AgentControlPlane {
   /* 读 */
   getScene(opt?: { t?: number; detail?: SceneDetail }): Promise<ControlResult<SceneSnapshot | SceneIdSnapshot>>;
   getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[] }): Promise<ControlResult<Capabilities>>;
+  /**
+   * 读一份**给模型看的笔记**（`<工程>/agent/project.md` 或 `plan.md`）。
+   *
+   * 与 `getScene` 的区别：那是工程真相，这是过程（进度 / 色板 / 计划）。
+   * 不在工程里 ⇒ 返回 `null`，**不是错误**：还没写过是正常状态。
+   */
+  readAgentMemo(kind: AgentMemoKind): Promise<ControlResult<{ text: string; rev: string } | null>>;
+  /** 写一份笔记。超长**拒绝**（不静默截断），由调用方决定怎么告诉模型。 */
+  writeAgentMemo(
+    kind: AgentMemoKind,
+    text: string,
+  ): Promise<ControlResult<{ rev: string }>>;
   getTypographyCapabilities(): Promise<ControlResult<TypographyCapabilities>>;
   getTypographyDoc(
     clipId: string | undefined,
@@ -752,7 +786,14 @@ export interface AgentControlPlane {
    * 长边上限 1600 px，`scale` 只能在这个上限之内继续下调。
    */
   screenshotUi(opt?: { scale?: number }): Promise<
-    ControlResult<{ bytes: Uint8Array; w: number; h: number; warnings: string[] }>
+    ControlResult<{
+      bytes: Uint8Array;
+      w: number;
+      h: number;
+      warnings: string[];
+      /** 预览缓冲此刻的真实尺寸（见 `ControlContext.captureUi`）。 */
+      preview?: { bufferW: number; bufferH: number; previewScale: number };
+    }>
   >;
   snapshotPng(opt?: {
     t?: number;
@@ -817,6 +858,30 @@ export interface AgentControlPlane {
       stroke?: unknown;
     },
   ): Promise<ControlResult<{ elementId: string; element: TypographyElementView }>>;
+  /**
+   * 按关键词搜 Lucide 图标名（只读，不碰文档）。
+   *
+   * 与编辑器图标选择器共用同一套归一化与排序；`total` 是命中总数，`names` 只截前
+   * `limit` 条 —— 模型据此决定「换个更准的词」还是「就用这几个」。
+   */
+  searchTypographyIcons(
+    query: string,
+    limit?: number,
+  ): Promise<ControlResult<{ total: number; names: string[] }>>;
+  /**
+   * 插入一批 Lucide 图标：`ShapeElement(shape:'svg')`，无填充 + 等比描边，
+   * **一次调用 = 一笔撤销**。元素名就是图标名（`arrow-up` 这样）。
+   *
+   * 名字不存在时**先报错、不改文档**（`unknownIcons` 列出全部错名）。
+   */
+  addTypographyIcons(
+    clipId: string | undefined,
+    input: {
+      names: string[];
+      frame?: { x?: number; y?: number; w?: number; h?: number; rot?: number };
+      stroke?: unknown;
+    },
+  ): Promise<ControlResult<{ elementIds: string[]; elements: TypographyElementView[] }>>;
   updateTypographyElement(
     clipId: string | undefined,
     elementId: string,
@@ -1046,7 +1111,17 @@ export interface AgentControlPlane {
   pluginInstall(
     pluginId: string,
     confirm?: boolean,
-  ): Promise<ControlResult<{ pluginId: string; persisted: boolean; effects: string[]; generators: string[] }>>;
+  ): Promise<
+    ControlResult<{
+      pluginId: string;
+      persisted: boolean;
+      effects: string[];
+      generators: string[];
+      hooks: string[];
+      /** three 代码池的引用（`${pluginId}/${name}`）。 */
+      three: string[];
+    }>
+  >;
   pluginList(): Promise<ControlResult<{ plugins: PluginInfoView[] }>>;
   pluginDiscard(pluginId: string): Promise<ControlResult<{ discarded: boolean; stillInstalled: boolean }>>;
   pluginRemove(pluginId: string): Promise<ControlResult<{ removed: boolean }>>;
@@ -1286,6 +1361,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'getCapabilities'
     | 'getTypographyCapabilities'
     | 'getTypographyDoc'
+    | 'searchTypographyIcons'
     | 'getClip'
     | 'projectStats'
     | 'listProjects'
@@ -1313,6 +1389,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           fps: store?.project.fps ?? 0,
           resolution: store ? { ...store.project.resolution } : { w: 0, h: 0 },
           duration: store?.project.duration ?? 0,
+          ...(ctx.getLook ? { look: ctx.getLook() } : {}),
         };
       });
     },
@@ -1347,6 +1424,11 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         const store = needStore();
         return typo.getDoc(store, typoClipId(clipId), detail ?? 'full');
       });
+    },
+
+    async searchTypographyIcons(query, limit) {
+      // 纯读且不依赖工程（清单是构建期常量），没有 store 也能回答。
+      return run(() => typo.searchIconNames(query, limit));
     },
 
     async help(topic) {
@@ -3973,11 +4055,6 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     }
   }
 
-  /** 一次序列渲染的帧数上限：再多就该用 export 了（这里是给人/模型看节奏的）。 */
-  const MAX_SEQUENCE_FRAMES = 24;
-  /** 拼图单元之间的缝（px），只是为了让相邻帧的边界看得出来。 */
-  const SHEET_GAP = 4;
-
   function clampRegion(r: Region): { x: number; y: number; w: number; h: number } {
     const x = Math.max(0, Math.min(1, Number(r.x) || 0));
     const y = Math.max(0, Math.min(1, Number(r.y) || 0));
@@ -3987,12 +4064,17 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   }
 
   /**
-   * 局部放大：先按比例裁，再**最近邻整数倍放大**到至少 480px 宽。
+   * 局部放大：先按比例裁，再**最近邻整数倍放大**到至少 `REGION_ZOOM_MIN` 宽。
    *
    * 为什么放大而不是只裁：模型的视觉编码器在 200×120 的图上看不出 ASCII / 半调
    * 的细节，而「为看细节把整帧提到 1920」既慢又白付 90% 的 token。裁 + 放大
    * 把像素预算花在真正要判断的那一块上。
+   *
+   * 下限 544 不是随手取的：短边低于它，上游会把图**放大**再编码（见
+   * `shot-size.ts` 的说明），所以再小就没有意义了。
    */
+  const REGION_ZOOM_MIN = 544;
+
   function cropAndZoom(
     frame: { w: number; h: number; rgba: Uint8Array },
     region: Region,
@@ -4007,7 +4089,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       const src = ((y0 + y) * frame.w + x0) * 4;
       cropped.set(frame.rgba.subarray(src, src + cw * 4), y * cw * 4);
     }
-    const factor = Math.max(1, Math.min(8, Math.ceil(480 / Math.max(1, cw))));
+    const factor = Math.max(1, Math.min(8, Math.ceil(REGION_ZOOM_MIN / Math.max(1, cw))));
     if (factor === 1) return { w: cw, h: ch, rgba: cropped };
     const ow = cw * factor;
     const oh = ch * factor;
@@ -4052,7 +4134,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   }
 
   /**
-   * 单帧求值：跳帧对齐 → 等文字层就绪 → 渲染 → 读回。
+   * 单帧求值（**回落到可见画布**那条路）：跳帧对齐 → 等文字层就绪 → 渲染 → 读回。
    *
    * 三件不能省的事：
    *  - `onSeek()`：反馈类（echo）/ sim 类特效的历史是**跨帧状态**，不清历史就等于
@@ -4062,9 +4144,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
    *  - 吸附 t：`round(t·fps)/fps`，否则反馈帧与导出帧不是同一帧。
    *
    * **调用方必须已经在 `withPinnedSize` 窗口里，并且已经持有 `serialView` 那把锁。**
-   * 钉尺寸与串行这两条款在这里都没做，正因为它们是**成批取帧时唯一会被重复付的代价**
-   * （pin 一次 = `syncSize` 量 DOM + 改 canvas 尺寸 = 重建后备缓冲）——
-   * 拼图那条路自己钉一次、走一次队列就够了。见 `renderSequence`。
+   * 只有拿不到离屏面时才走这里（见 `drawAndReadLocked`）——这条路的代价是
+   * **可见画布会被改成截图尺寸**，预览在取帧期间是一张放大的小图。
    */
   async function renderAndReadPinned(
     renderer: Renderer,
@@ -4082,10 +4163,37 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   }
 
   /**
-   * 单帧取图的**唯一对外入口**：先排队，再在一个钉尺寸窗口里渲 + 读回。
+   * 单帧求值（**离屏**那条路）：一张按请求尺寸建的目标，可见画布一个像素不动。
    *
-   * **读必须在钉尺寸的内层**：`syncSize` 会改 canvas 尺寸，而改尺寸会**清空
-   * 帧缓冲** —— 先还原尺寸再 `readPixels` 拿到的是一张黑图（而且不报错）。
+   * 与 `renderAndReadPinned` 的差别只有两条，都是刻意的：
+   *  - `alignState()` 而不是 `onSeek()`：sim 要对齐，但用户正在看的拖尾不该被清；
+   *  - 首帧补渲一次：`prepareFrame` 只等**已入队**的 program，某个 program 第一次
+   *    出现时这一帧会缺那一层（`renderFrameBlocking` 就是为此存在）。
+   */
+  async function renderAndReadOffscreen(
+    renderer: Renderer,
+    project: Project,
+    tRaw: number,
+    size: Size,
+    capture: CaptureSurface,
+  ): Promise<{ t: number; w: number; h: number; rgba: Uint8Array }> {
+    const t = timeOf(frameOf(tRaw, project.fps), project.fps);
+    renderer.alignState();
+    await renderer.prepareFrame(project, t);
+    let frame = capture.renderAndRead(project, t, size, { seek: true });
+    if (capture.pendingCompiles() > 0) {
+      frame = capture.renderAndRead(project, t, size);
+    }
+    lastFrame = frame;
+    return { t, ...frame };
+  }
+
+  /**
+   * 单帧取图的**唯一对外入口**：先排队，再渲 + 读回。
+   *
+   * 有离屏面就走离屏（可见画布不动）；没有才回落到「钉尺寸 → 渲染 → 还原」。
+   * 回落那条路必须**读在钉尺寸的内层**：`syncSize` 会改 canvas 尺寸，而改尺寸会
+   * **清空帧缓冲** —— 先还原尺寸再 `readPixels` 拿到的是一张黑图（而且不报错）。
    */
   function drawAndReadLocked(
     renderer: Renderer,
@@ -4093,6 +4201,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     tRaw: number,
     size: Size,
   ): Promise<{ t: number; w: number; h: number; rgba: Uint8Array }> {
+    const capture = ctx.getCapture?.() ?? null;
+    if (capture) return renderAndReadOffscreen(renderer, project, tRaw, size, capture);
     return withPinnedSize(renderer, project, size, () => renderAndReadPinned(renderer, project, tRaw));
   }
 
@@ -4207,6 +4317,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'screenshotUi'
     | 'renderSequence'
     | 'frameLayers'
+    | 'readAgentMemo'
+    | 'writeAgentMemo'
   > = {
     async renderFrame(opt) {
       return run(async () => {
@@ -4214,7 +4326,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         const store = needStore();
         const renderer = needRenderer();
         const project = isolatedProject(store.project, opt?.only);
-        const size = normalizeSize(opt?.size ?? project.resolution);
+        const size = clampShotSize(opt?.size ?? project.resolution, project.resolution);
         const frame = await drawAndRead(renderer, project, opt?.t ?? ctx.getPlayT(), size);
         return { t: frame.t, w: frame.w, h: frame.h };
       });
@@ -4246,7 +4358,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         const store = needStore();
         const renderer = needRenderer();
         const project = isolatedProject(store.project, opt?.only);
-        const size = normalizeSize(opt?.size ?? signatureSize(project.resolution));
+        const size = clampShotSize(opt?.size ?? signatureSize(project.resolution), project.resolution);
         const frame = await drawAndRead(renderer, project, opt?.t ?? ctx.getPlayT(), size);
         return frameSignatureOf({
           rgba: frame.rgba,
@@ -4265,7 +4377,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         const store = needStore();
         const renderer = needRenderer();
         const project = isolatedProject(store.project, opt?.only);
-        const size = normalizeSize(opt?.size ?? project.resolution);
+        const size = clampShotSize(opt?.size ?? project.resolution, project.resolution);
         const frame = await drawAndRead(renderer, project, opt?.t ?? ctx.getPlayT(), size);
         // 局部放大在**读回之后**做（裁 + 最近邻放大），不需要再渲一遍。
         const shown = opt?.region ? cropAndZoom(frame, opt.region) : frame;
@@ -4320,8 +4432,6 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           const duration = store.project.duration;
           const from = Math.max(0, Math.min(duration, Number(opt?.from ?? 0)));
           const to = Math.max(from + 1 / project.fps, Math.min(duration, Number(opt?.to ?? duration)));
-          const want = Math.round(Number(opt?.cols ?? 3));
-          const cols = Math.max(1, Math.min(6, Number.isFinite(want) ? want : 3));
 
           // 默认 6 帧均匀铺开；给了 step 就按 step（秒）走。
           const rawStep = Number(opt?.step);
@@ -4330,8 +4440,21 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           for (let t = from; t < to - 1e-6 && times.length < MAX_SEQUENCE_FRAMES; t += step) times.push(t);
           if (times.length === 0) times.push(from);
 
-          const cell = normalizeSize(
-            opt?.size ?? { w: 320, h: Math.max(2, Math.round((320 * project.resolution.h) / Math.max(1, project.resolution.w))) },
+          /*
+           * 网格与格宽**一起算**，不是「列数固定、格子由它推出」：
+           * 后者在帧数少时把整张表拉成一长条（3 帧 = 960×180），每格只剩 320 宽。
+           * 见 `shot-size.ts`：同样的 token 预算，2×3 能让每格宽 60%。
+           */
+          const aspect = project.resolution.w / Math.max(1, project.resolution.h);
+          const wantCols = Number(opt?.cols);
+          const layout = sheetLayout(times.length, aspect, {
+            gap: SHEET_GAP,
+            ...(Number.isFinite(wantCols) && wantCols > 0 ? { cols: wantCols } : {}),
+          });
+          const cols = layout.cols;
+          const cell = clampShotSize(
+            opt?.size ?? { w: layout.cellW, h: layout.cellH },
+            project.resolution,
           );
           const rows = Math.ceil(times.length / cols);
           const sheetW = cols * cell.w + (cols - 1) * SHEET_GAP;
@@ -4346,11 +4469,22 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           c2d.font = '11px monospace';
           c2d.textBaseline = 'bottom';
 
-          await withPinnedSize(renderer, project, cell, async () => {
+          /*
+           * 取一格的两种取法：有离屏面就走它（可见画布不动），没有才借画布。
+           * 循环体只写一次 —— 两条路画出来的东西必须是同一份代码，否则
+           * 「主应用里对、headless 里错」这种差异只会靠肉眼发现。
+           */
+          const capture = ctx.getCapture?.() ?? null;
+          const drawCell = async (t: number): Promise<{ t: number; w: number; h: number; rgba: Uint8Array }> =>
+            capture
+              ? renderAndReadOffscreen(renderer, project, t, cell, capture)
+              : renderAndReadPinned(renderer, project, t);
+
+          const loop = async (): Promise<void> => {
             for (const [i, t] of times.entries()) {
               // 用户按「停止」只会 abort 信号：不在这里断，就得渲完 24 格才收工。
               if (signal?.aborted) throw new ControlFailure('cancelled', tr('agent.view.cancelled'));
-              const frame = await renderAndReadPinned(renderer, project, t);
+              const frame = await drawCell(t);
               const shown = opt?.region ? cropAndZoom(frame, opt.region) : frame;
               const x = (i % cols) * (cell.w + SHEET_GAP);
               const y = Math.floor(i / cols) * (cell.h + SHEET_GAP);
@@ -4370,7 +4504,10 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
               // 让出一个宏任务：否则整条链都是微任务，点「停止」的事件根本发不进来。
               if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0));
             }
-          });
+          };
+          // 回落那条路要钉一次尺寸：整批钉一次，不要每格 pin 一次再还原。
+          if (capture) await loop();
+          else await withPinnedSize(renderer, project, cell, loop);
 
           const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
           if (!blob) throw new ControlFailure('internal', tr('agent.view.pngFailed'));
@@ -4384,6 +4521,37 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           };
         }),
       );
+    },
+
+    /**
+     * 笔记 / 计划：**过程**，不是工程数据。
+     *
+     * 没有宿主（headless / MCP）时返回 `unsupported` 而不是空内容：
+     * 「读到空」会让模型以为「这份工程还没写过笔记」，于是重写一份 —— 而真相是
+     * 这条路根本没有存储。两者必须能分开。
+     */
+    async readAgentMemo(kind) {
+      return run(() => {
+        const readMemo = ctx.readAgentMemo;
+        if (!readMemo) throw new ControlFailure('unsupported', tr('agent.memo.noHost'));
+        return readMemo(kind);
+      });
+    },
+
+    async writeAgentMemo(kind, text) {
+      return run(async () => {
+        const writeMemo = ctx.writeAgentMemo;
+        if (!writeMemo) throw new ControlFailure('unsupported', tr('agent.memo.noHost'));
+        const r = await writeMemo(kind, text);
+        if (!r.ok) {
+          throw new ControlFailure(
+            'invalid-argument',
+            tr('agent.memo.tooLong', { limit: r.limit ?? 0 }),
+            { limit: r.limit },
+          );
+        }
+        return { rev: r.rev };
+      });
     },
 
     /** 这一帧参与的图层（`only` 之外的那些不会出现在里面）。 */
@@ -4569,6 +4737,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'addTypographyElement'
     | 'addTypographyElements'
     | 'addGeneratedShape'
+    | 'addTypographyIcons'
     | 'updateTypographyElement'
     | 'updateTypographyElements'
     | 'setTypographyAnimation'
@@ -4655,6 +4824,27 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           throw new ControlFailure('invalid-argument', tr('agent.typo.badGen', { id: String(input?.genId) }));
         }
         return typo.addGenerated(store, typoClipId(clipId), input);
+      });
+    },
+
+    async addTypographyIcons(clipId, input) {
+      /*
+       * 图标路径是异步加载的（`typo.addIcons` 内部 `await` 懒加载 `?raw`）。
+       * `beforeWrite` 必须在第一个 await **之前**跑：加载那几十毫秒里用户在编辑器
+       * 里打的字，否则会被随后的 commit 覆盖掉（与 `beforeWrite` 的同一条理由）。
+       */
+      return run(async () => {
+        const store = beforeWrite();
+        if (!isRecord(input) || !Array.isArray(input.names)) {
+          throw new ControlFailure('invalid-argument', tr('agent.typo.batchEmpty', { what: 'names' }));
+        }
+        const names = (input.names as unknown[]).map((n) => String(n));
+        const frame = isRecord(input.frame) ? (input.frame as { x?: number }) : undefined;
+        return typo.addIcons(store, typoClipId(clipId), {
+          names,
+          ...(frame ? { frame } : {}),
+          ...(input.stroke !== undefined ? { stroke: input.stroke } : {}),
+        });
       });
     },
 

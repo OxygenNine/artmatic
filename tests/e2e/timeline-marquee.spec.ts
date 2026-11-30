@@ -103,6 +103,13 @@ function selectedIds(page: Page): Promise<string[]> {
   ]);
 }
 
+/** 时间轴横向滚动位置（框选期间滚动会改变指针下的内容，见「中途滚动」用例）。 */
+function scrollLeft(page: Page): Promise<number> {
+  return page.evaluate(
+    () => document.querySelector<HTMLElement>('[data-testid=tl-scroll]')?.scrollLeft ?? 0,
+  );
+}
+
 /** 某条轨上的片段几何（`id:start-end`，按工程里的顺序 = 按 start 排序）。 */
 function clipsOfTrack(page: Page, name: string): Promise<string[]> {
   return page.evaluate((n) => {
@@ -172,6 +179,76 @@ test('框选：从空白拖过两个片段，两个都选中', async ({ page }) 
   await expect(page.locator('[data-testid=tl-marquee]')).toHaveCount(0);
   expect(await selectedIds(page)).toEqual(['A', 'B']);
   await expect(page.locator('[data-testid=clip].selected')).toHaveCount(2);
+});
+
+/*
+ * 框与命中的坐标系必须一致（`marquee.ts` 的文件头）。
+ *
+ * 原来框画在内容坐标里、命中却按视口坐标算：拖动中途只要时间轴滚动过（滚轮 /
+ * 触控板），命中就跳到屏幕上同一块位置的另外一批片段 —— 已经框住、已经离开视野
+ * 的那些于是「凭空丢了选中」。
+ */
+test('框选中途滚动时间轴：已经框住的片段不丢', async ({ page }) => {
+  await boot(page);
+  await seed(page);
+  const a = (await page.locator('[data-clip-id="A"]').boundingBox())!;
+  const b = (await page.locator('[data-clip-id="B"]').boundingBox())!;
+  const row = await rowSpanAt(page, 'A');
+
+  await page.mouse.move(a.x - 16, row.y0);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width + 16, row.y1, { steps: 10 });
+  expect(await selectedIds(page)).toEqual(['A', 'B']);
+
+  // 按住不放把时间轴滚走一段：A / B 已经离开了视野
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => scrollLeft(page)).toBeGreaterThan(100);
+  // 继续拖一点就会重算命中（这正是原来丢掉 A / B 的那一下）
+  await page.mouse.move(b.x + b.width + 24, row.y1, { steps: 3 });
+
+  expect(await selectedIds(page)).toEqual(expect.arrayContaining(['A', 'B']));
+  await page.mouse.up();
+  expect(await selectedIds(page)).toEqual(expect.arrayContaining(['A', 'B']));
+});
+
+test('框选拖到右边缘：自动横向滚动，视野外的片段也能框进来', async ({ page }) => {
+  await boot(page);
+  await seed(page);
+  // TEST 轨再放一个远处片段：默认缩放下远超视口右缘（56 px/s × 24s ≈ 1344px）
+  await page.evaluate(() => {
+    const a = (window as never as { __artmatic: AnyA }).__artmatic;
+    const t = a.store.project.tracks.find((x) => x.name === 'TEST')!;
+    a.store.addClip(t.id, {
+      kind: 'source',
+      id: 'FAR',
+      start: 24,
+      end: 25,
+      label: 'FAR',
+      fadeSec: 0,
+      curves: {},
+      source: { type: 'solid', color: '#3a6ea5' },
+      blend: 'normal',
+      opacity: 1,
+      transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 },
+      fit: 'stretch',
+    });
+  });
+  const a = (await page.locator('[data-clip-id="A"]').boundingBox())!;
+  const row = await rowSpanAt(page, 'A');
+  const view = (await page.getByTestId('tl-scroll').boundingBox())!;
+
+  await page.mouse.move(a.x - 16, row.y0);
+  await page.mouse.down();
+  await page.mouse.move(a.x - 8, row.y0 + 6, { steps: 3 });
+  await page.mouse.move(view.x + view.width - 6, row.y1, { steps: 8 });
+
+  // 指针停在右边缘不动，内容自己往前走 —— FAR 被框进来，A 不能因此掉出去
+  await expect
+    .poll(async () => (await selectedIds(page)).includes('FAR'), { timeout: 8000 })
+    .toBe(true);
+  expect(await scrollLeft(page)).toBeGreaterThan(0);
+  await page.mouse.up();
+  expect(await selectedIds(page)).toEqual(expect.arrayContaining(['A', 'FAR']));
 });
 
 test('框选：只框住 B 时 A 不被选中', async ({ page }) => {

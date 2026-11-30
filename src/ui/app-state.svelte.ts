@@ -28,6 +28,7 @@ import { ProjectAudio } from './project-audio';
 import { createRenderCore } from '../render/render-core';
 import type { RecallService } from '../render/recall';
 import type { BakeSurface } from '../render/bake-surface';
+import type { CaptureSurface } from '../render/capture-surface';
 import type { ThreeRuntime } from '../three/runtime';
 // 钉尺寸取材的唯一序列（截图 / 体积采样 / 导出循环共用），见该文件头。
 import { withExportFrame } from '../render/export-frame';
@@ -86,6 +87,14 @@ import {
   removeAgentSession,
   writeAgentSession,
 } from '../project/agent-history';
+import {
+  readAgentMemo as readMemoFile,
+  writeAgentMemo as writeMemoFile,
+  type AgentMemo,
+  type WriteMemoResult,
+} from '../project/agent-memo';
+import { MEMO_MAX_CHARS, memoRev } from '../agent/memo';
+import type { AgentMemoKind } from '../agent/types';
 import { upsertAgentSession, type AgentSessionRecord } from '../agent/history';
 import { DENSITY } from './tokens';
 import { POOL_SORTS, type PoolSort, type PoolView } from './media-pool';
@@ -1539,6 +1548,8 @@ class AppState {
 
     this.activeProjectId = id;
     this.subscribeActive();
+    // 计划是每份工程一份的：切了前台就让顶栏那个图标跟着换（异步，失败当没有）。
+    void this.refreshAgentPlan();
     // 面板状态是**每份工程一份**的：换了前台就让面板层重算一遍。
     this.pluginPanelRevision++;
     // 两份工程的分辨率可能不同，必须重新同步显示尺寸。
@@ -2752,6 +2763,13 @@ class AppState {
    */
   bakeSurface: BakeSurface | null = null;
   /**
+   * Agent 取帧用的**离屏面**（`render/capture-surface.ts`）。
+   *
+   * 任意尺寸出一帧，可见画布不动。没有它时控制平面会回落到老路
+   * （`setExportSize` 改画布尺寸）—— 那条路会让预览在取帧期间变糊。
+   */
+  capture: CaptureSurface | null = null;
+  /**
    * three 片段运行时（实验）。按片段持有场景与纹理，关工程 / 删片段时
    * 必须 `forget(clipId)` —— 与 algos / recall / bakeSurface 同一条纪律。
    */
@@ -2839,6 +2857,54 @@ class AppState {
   /** 按 id 取工程（异步回调里不能用「当前」——用户可能已经切了选项卡）。 */
   private projectById(projectId: string): OpenProject | null {
     return this.projects.find((p) => p.id === projectId) ?? null;
+  }
+
+  /* ------------------------------------------------ Agent 笔记 / 计划（过程） */
+
+  /**
+   * 笔记 / 计划的内存副本。
+   *
+   * **无目录工程只活在这里**（与「工程没保存，内容也只活在内存」同一条约定）。
+   * 有目录时磁盘是真相，这份是写穿缓存 —— 所以读一律先看盘，external 编辑
+   * （用户手改 `plan.md`）不会读到过期值。
+   */
+  private agentMemos = new Map<string, Partial<Record<AgentMemoKind, AgentMemo>>>();
+
+  /**
+   * 当前工程的计划（顶栏图标的可见性与弹窗的初值）。
+   *
+   * `null` = 这份工程还没有计划。**只有存在时才显示顶栏图标** —— 一个平时点开
+   * 总是空弹窗的按钮是纯噪声。
+   */
+  agentPlan: AgentMemo | null = $state(null);
+  /** 计划弹窗是否打开（根级渲染，见 `App.svelte`）。 */
+  planOpen = $state(false);
+  /** 重新读当前工程的计划（切工程 / 写完之后调）。失败当没有，不弹错。 */
+  async refreshAgentPlan(): Promise<void> {
+    this.agentPlan = await this.readAgentMemo('plan').catch(() => null);
+  }
+
+  async readAgentMemo(kind: AgentMemoKind): Promise<AgentMemo | null> {
+    const p = this.activeProject;
+    if (p.dir) {
+      const disk = await readMemoFile(p.dir, kind);
+      if (disk) return disk;
+    }
+    return this.agentMemos.get(this.activeProjectId)?.[kind] ?? null;
+  }
+
+  async writeAgentMemo(kind: AgentMemoKind, text: string): Promise<WriteMemoResult> {
+    const limit = MEMO_MAX_CHARS[kind];
+    if (text.length > limit) return { ok: false, reason: 'too-long', limit };
+    const id = this.activeProjectId;
+    const entry = this.agentMemos.get(id) ?? {};
+    entry[kind] = { text, rev: memoRev(text) };
+    this.agentMemos.set(id, entry);
+    const dir = this.activeProject.dir;
+    if (dir) await writeMemoFile(dir, kind, text);
+    // 顶栏图标与弹窗共用这一份：写完立刻更新，不等下一次切工程。
+    if (kind === 'plan') this.agentPlan = { text, rev: entry[kind]!.rev };
+    return { ok: true, rev: entry[kind]!.rev };
   }
 
   /**
@@ -3024,6 +3090,7 @@ class AppState {
     // 预览缓存的离屏烘焙面：与可见画布、预览合成器、主算法运行时都分开
     // （见 `render/bake-surface.ts`）。换 render core 时跟着换。
     this.bakeSurface = core.bakeSurface;
+    this.capture = core.capture;
     this.three = core.three;
     // 占位图上的文字走 i18n（engine 不 import i18n，由宿主注入）。
     core.sources.setOfflineLabel(tr('pool.offline'));
@@ -3145,6 +3212,9 @@ class AppState {
      */
     this.three?.dispose();
     this.three = null;
+    // 取帧面的目标纹理属于这台 GL 上下文：上下文没了就一起放掉。
+    this.capture?.release();
+    this.capture = null;
     if (loseContext) this.renderer.kit.gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 

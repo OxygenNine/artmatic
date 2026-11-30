@@ -51,11 +51,17 @@
     border-right: 1px solid var(--rail-border);
     overflow: hidden;
   }
+  /*
+   * 内边距不是为了好看：主操作块是滚动容器（`overflow-y:auto` 会让 overflow-x
+   * 的计算值也变成 auto），按钮上那些**出界 2–3px** 的角标 / 状态点会被裁掉。
+   * 留出 3/5px 让它们落在 padding 区里 —— 这是唯一不改变滚动行为又能保住角标的做法。
+   */
   .rail-block {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: var(--sp-2);
+    padding: 3px 5px;
   }
   /*
    * 主操作块：空间不足时**内部滚动**（沿用 `GradeRail` 的做法，滚动条隐藏）。

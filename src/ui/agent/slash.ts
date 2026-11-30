@@ -44,6 +44,18 @@ export const SLASH_COMMANDS: readonly SlashCommand[] = [
     labelKey: 'agent.slash.compact',
     hintKey: 'agent.slash.compactHint',
   },
+  {
+    kind: 'command',
+    id: 'plan',
+    labelKey: 'agent.slash.plan',
+    hintKey: 'agent.slash.planHint',
+  },
+  {
+    kind: 'command',
+    id: 'goal',
+    labelKey: 'agent.slash.goal',
+    hintKey: 'agent.slash.goalHint',
+  },
 ];
 
 /** 菜单的全部条目：命令在前，技能按名字排序（`SKILLS` 已经排过）。 */

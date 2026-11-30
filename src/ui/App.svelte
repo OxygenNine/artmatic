@@ -11,6 +11,7 @@
   import AgentDrawer from './agent/AgentDrawer.svelte';
   import AgentSettingsModal from './agent/AgentSettingsModal.svelte';
   import AgentHistoryModal from './agent/AgentHistoryModal.svelte';
+  import PlanModal from './agent/PlanModal.svelte';
   import { agentState } from './agent/agent-state.svelte';
   import StatusBar from './StatusBar.svelte';
   import Tip from './Tip.svelte';
@@ -808,6 +809,9 @@
       {/if}
       {#if agentState.historyOpen}
         <AgentHistoryModal onclose={() => agentState.closeHistory()} />
+      {/if}
+      {#if appState.planOpen}
+        <PlanModal onclose={() => (appState.planOpen = false)} />
       {/if}
     </div>
   </div>

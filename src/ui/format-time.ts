@@ -19,3 +19,18 @@ export function ago(ts: number): string {
   if (s < 86400) return tr('common.hoursAgo', { n: Math.floor(s / 3600) });
   return tr('common.daysAgo', { n: Math.floor(s / 86400) });
 }
+
+/**
+ * 一段耗时 → `3:07` / `1:02:33`。
+ *
+ * 与 `ago()` 分开：那个读墙钟差，这个只格式化一个时长。子代理卡要显示
+ * 「已用多久」—— 它跑起来之后 `ms` 只有结束时才有，进行中得自己算。
+ */
+export function clock(ms: number): string {
+  const total = Math.max(0, Math.floor((Number.isFinite(ms) ? ms : 0) / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n: number): string => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}

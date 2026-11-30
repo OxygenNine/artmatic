@@ -423,6 +423,8 @@ async function openAt(dir: FsDirHandle, raw: unknown, key?: string): Promise<boo
      * 读失败只影响历史面板（`loadAgentHistory` 自己吞掉单文件错误）。
      */
     await appState.loadAgentHistory(proj.id, dir);
+    // 计划是顶栏图标的可见性来源：跟着工程一起刷新（没有计划 = 不显示图标）。
+    void appState.refreshAgentPlan();
 
     /*
      * 插件在**素材之后、其余收尾之前**挂载。

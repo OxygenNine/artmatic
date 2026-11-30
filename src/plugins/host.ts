@@ -500,11 +500,19 @@ export class PluginHost {
     /*
      * 「有东西」的判据把面板 / 动作 / activate 也算上：只有面板的插件是合法的
      * （它的可见产出就是那个窗口），不能因为特效与生成器都是 0 就打成 failed。
+     *
+     * **`three` 代码池必须一起算**：它不进注册表，所以 `effectCount` /
+     * `generatorCount` 对只带代码池的插件恒为 0；漏算的表现是这条插件被判定成
+     * `failed` —— 而 `importBytes` 的 `ok` 从这个 status 派生，于是「加载失败、
+     * issues 是空数组」，`plugin_install` 拒收、UI 也不写盘。磁盘上的插件文件
+     * 反而是好的，同一段代码写进内联片段也照常出图，所以症状看起来像「插件
+     * 永远解析不了」。
      */
     const defs =
       rec.info.effectCount +
       rec.info.generatorCount +
       rec.info.hookCount +
+      rec.info.three.length +
       rec.info.panels.length +
       rec.info.actions.length;
     if (defs === 0 && !rec.activate) return 'failed';

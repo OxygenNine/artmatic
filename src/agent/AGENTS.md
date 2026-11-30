@@ -365,6 +365,13 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - `typo_replace_doc` 的 `droppedKeys` 是契约的一部分：未知键逐条报出来（
   `elements[2].colour`），静默归一化会让模型照着一份自己以为对的文档继续做。
   同理 `docView` 的 `full` 对缺 `fonts` / `elements` 的旧文档必须兜底（曾经整档崩 `internal`）。
+- **图标（Lucide）**：`typo_search_icons` → `typo_add_icons`，元素名 = 图标名。
+  清单 / 搜索 / 路径转换全在 `typography/icon-library.ts`（与编辑器选择器**同一份**），
+  控制平面 `await import()` 它 —— glob 表一千多条键，静态引入会进主 bundle。
+  **默认描边不能省**：图标路径是一条描边线，`fill:none` + `stroke:null` 会让它彻底
+  不可见（与生成器那条默认相反）。未知名字在改动之前报错并列全部错名，别改成
+  「跳过坏的、插好的」—— 那会留下半批元素而模型以为成功。能力清单在
+  `get_typography_capabilities().icons`（模型只信这张表）。
 
 ## 排版文档脚本（`doc.scripts`）
 
@@ -625,15 +632,44 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
   那个点注入** —— 那等于自动续轮。
 - **禁轮询靠工具面**：只有 spawn / wait / cancel，没有状态查询，`wait_for_agent`
   也不带 timeout 参数。加任何一个「查进度」的入口，这条保证就没了。
-- **渲染尺寸是全局状态机**（`setExportSize` → `prepareFrame` → `clearExportSize`
-  → `syncSize`）。`drawAndRead` / `renderSequence` 已经过 `serialView` 那条链，
-  新增取帧入口必须也过 —— 并发交错的结果是**尺寸错误的图**，不报错。
+  用户可见性是另一回事：抽屉里有「子代理」页签（`SubagentCard` 的第二个视图）。
+- **墙钟 30 分钟**（`SUBAGENT_WALL_MS`）是上限不是预算；到点记 `timeout` 而不是
+  `cancelled` —— 两者在卡片上是不同的话，混用等于让用户看不出为什么停了。
+- **`detached` 的一次性任务**（轮末审查）：`silent` 里的 run 不发事件、不进收件箱，
+  结果由调用方接走。它的 token 记在 `carry` 上，由下一次 `resetUsage()` **结转**到
+  新一轮的账 —— 记进 `spent` 会被抹掉（审查发生在 `turn-end` 之后）。
+- **取帧走离屏面，不许再 resize 可见 canvas**（`render/capture-surface.ts`）。
+  早先每次取图都 `setExportSize` 把画布改成截图尺寸：那几百毫秒里预览是一张被
+  CSS 拉大的小图，而 `ui_screenshot` 正好把这个窗口截下来发给模型。现在
+  `Compositor.render` 从 `dst.w/h` 推导尺寸，`drawAndReadLocked` 优先走离屏、
+  拿不到才回落到 `withPinnedSize`（headless / MCP）。**新增取帧入口必须过
+  `serialView` 那条链** —— 并发交错的结果是**尺寸错误的图**，不报错。
 - **`serialView` 不可重入（这把锁不是可重入锁）**：`viewChain` 记的是「上一次排队
   的整段任务」，在自己的段里再 `serialView` 一次，等的就是自己那段的结果 ⇒ 永久
   挂起。症状是「工具卡一直转、不报错、停止按钮也没反应，之后所有截图都不再返回」。
   已经在锁里的批量取帧（`renderSequence`）要调 `renderAndReadPinned`，并且**整批
   只 `withPinnedSize` 一次**（每格 pin → 还原 = 每格一次 canvas 重建 + 一次 DOM
   量测）。
+
+## 笔记、计划、目标与轮末审查
+
+四样东西共用一条判据：**模型的失败是「忘了」和「局部最优」，不是「不会」**。
+
+- **`<工程>/agent/project.md`（笔记）与 `plan.md`（计划）是过程，不是工程数据**：
+  不进 `project.json`、不进撤销、不进 `.artmatic` 包（`project/agent-memo.ts`）。
+  改它们不该让工程变脏，也不该抬 `SCHEMA_VERSION`。
+- **注入点在 user 消息尾部**（`session.memoText()`），不是系统提示：系统提示是整会话
+  常量，改它等于让全部历史按未命中计费。去重靠**扫标记**（`[project memo — plan, rev X]`）
+  而不是记账 —— 压缩与硬裁剪是唯一会让注入消失的两条路，扫描天然自愈。
+- **计划提醒每 8 步一次**（`PLAN_REMINDER_STEPS`，只在还有 `- [ ]` 时发），位置在
+  工具批 + 截图之后、插话之后。每次注入都是一次前缀断裂，给 3 会让缓存基本失效。
+- **`/goal` 是唯一的自动续轮**，且必须逐轮显式开启（不落偏好）。停不停由
+  `agent/goal.ts::goalVerdict` 判 —— 四条机械判据（次数 / 进展 / 重复阶梯 / 中止），
+  不在循环里散写 `if`。`goal_done` 与 `ask_user` 同一类：**session 直接拦截**，
+  不进 executor（`requires: 'goal'` 让它只在那一轮出现）。
+- **轮末审查是独立上下文的只读子代理**（`agent/review.ts` + runner 的 `detached`）：
+  闸门七条（`shouldReview`），结论只产出一张卡，用户点「继续修」才回到主代理。
+  审查失败**不留红字** —— 它是加分项，不是任务的一部分。
 
 ## 测试
 

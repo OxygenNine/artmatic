@@ -79,8 +79,13 @@ describe('filterSlash', () => {
   });
 
   it('命令的显示名参与匹配（/压缩 要能找到 /compact）', () => {
-    const labelOf = (i: SlashItem): string => (i.kind === 'command' ? '压缩上下文' : '');
+    const labelOf = (i: SlashItem): string => {
+      if (i.kind !== 'command') return '';
+      return i.id === 'compact' ? '压缩上下文' : i.id === 'plan' ? '先出计划' : '';
+    };
     expect(filterSlash(items, '压缩', labelOf).map((i) => i.id)).toEqual(['compact']);
+    // 同一个桩不能把两条命令都算成命中 —— 那会让「前缀优先」这类回归无从发现。
+    expect(filterSlash(items, '计划', labelOf).map((i) => i.id)).toEqual(['plan']);
   });
 
   it('没有命中时返回空数组（调用方据此关掉菜单）', () => {

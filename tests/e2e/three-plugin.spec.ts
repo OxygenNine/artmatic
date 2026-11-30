@@ -31,6 +31,11 @@ type Api = {
       setThreeCode: (id: string, code: string) => Promise<{ ok: boolean; error?: { code: string } }>;
       threeStatus: (id: string) => Promise<{ ok: boolean; data?: { ok: boolean; error: string | null; filled: number }; error?: { code: string } }>;
       getScene: () => Promise<{ data?: { tracks: { clips: { source?: { type?: string; code?: string; ref?: { plugin: string; name: string } } }[] }[] } }>;
+      pluginList: () => Promise<{ data?: { plugins: { id: string; status: string }[] } }>;
+      pluginTry: (input: Record<string, unknown>) => Promise<{
+        ok: boolean;
+        data?: { ok: boolean; status: string; three: string[]; issues: unknown[]; failure: unknown };
+      }>;
     };
     renderFrame: (t: number) => void;
     readPixels: () => { data: number[]; w: number; h: number };
@@ -119,6 +124,17 @@ test('插件提供 three 程序：片段只存引用，改插件画面跟着变'
   await plant(page, poolPlugin('ff0000'));
   await reopen(page);
 
+  /*
+   * 只带 three 代码池的插件是**完整**插件，状态必须是 ok。
+   *
+   * 判据放在这里而不是画面里：代码池不进任何注册表，所以「这个插件到底有
+   * 没有东西」只能靠计数判断。漏算代码池时状态是 `failed` —— 而
+   * `importBytes` 的 `ok` 从它派生，症状是「插件百分百加载失败、issues
+   * 却是空数组」，UI 也不写盘，同一段代码写成内联片段却照常出图。
+   */
+  const listed = await page.evaluate(() => (window as never as Api).__artmatic.control.pluginList());
+  expect(listed.data?.plugins.find((p) => p.id === 'e2e-pool')?.status).toBe('ok');
+
   const added = await page.evaluate(async () => {
     const A = (window as never as Api).__artmatic;
     A.store.commit('e2e: 清空', (p) => {
@@ -195,4 +211,52 @@ test('引用型片段没有自己的代码：set_three_code 被拒，缺失插�
   expect(status.ok).toBe(true);
   expect(status.data?.ok).toBe(false);
   expect(status.data?.error ?? '').toContain('e2e-pool');
+});
+
+/*
+ * Agent 写插件走的就是这条路（`plugin_try` → 回执 → 片段引用）。
+ *
+ * 守两件事，都不报错也都不出图：
+ *   ① **只带代码池的插件不能报失败**。它的 `effects` / `generators` / `hooks`
+ *      全是空的，任何按「条目数」判定插件的实现都会把它当成空插件（症状：
+ *      `ok:false` + 空 issues，模型于是以为源码写错了，去改一份好源码）。
+ *   ② 回执里必须有程序名 —— 否则模型只能猜 `ref.name` 写什么。
+ */
+function agentPoolPlugin(): string {
+  const code = [
+    'function create(THREE, ctx) {',
+    '  const scene = new THREE.Scene();',
+    '  const camera = new THREE.PerspectiveCamera();',
+    '  scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshBasicMaterial()));',
+    '  return { scene, camera };',
+    '}',
+  ].join('\n');
+  return [
+    'export const plugin = {',
+    "  format: 'artmatic-plugin',",
+    '  apiVersion: 4,',
+    "  id: 'e2e-agent-pool',",
+    "  name: 'agent pool',",
+    `  three: [{ name: 'pulse', label: 'Pulse', code: ${JSON.stringify(code)} }],`,
+    '};',
+    '',
+  ].join('\n');
+}
+
+test('Agent 试挂只带 three 代码池的插件：状态是 ok，回执给出程序名', async ({ page }) => {
+  await boot(page);
+  const out = await page.evaluate(
+    (source) =>
+      (window as never as Api).__artmatic.control.pluginTry({
+        id: 'e2e-agent-pool',
+        name: 'agent pool',
+        source,
+        confirm: true,
+      }),
+    agentPoolPlugin(),
+  );
+  expect(out.ok).toBe(true);
+  expect(out.data?.status).toBe('ok');
+  expect(out.data?.three).toEqual(['e2e-agent-pool/pulse']);
+  expect(out.data?.issues).toEqual([]);
 });

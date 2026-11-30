@@ -567,8 +567,16 @@ export class Compositor {
     dst: Target | null = null,
     flipY = false,
   ): void {
-    const w = this.kit.w;
-    const h = this.kit.h;
+    /*
+     * 尺寸由**目标**决定，不是由画布决定。
+     *
+     * 传 `dst` 的调用方要的是「这个尺寸的一帧」，与画布此刻多大无关 ——
+     * 离屏取帧（`render/capture-surface.ts`）靠这一行做到「要 1024 就是 1024」，
+     * 而不用把可见画布改小再改回来（那会把预览瞬间变成一张放大的低分辨率图）。
+     * 传 `null` 时仍是画布尺寸：预览与导出不变。
+     */
+    const w = dst ? dst.w : this.kit.w;
+    const h = dst ? dst.h : this.kit.h;
     const frame = frameOf(t, project.fps);
     const ops = buildStack(project, t, { ...opts, music: this.music });
 
@@ -576,7 +584,7 @@ export class Compositor {
     // 而不是按工程里有没有调色片段（见 core/grade.ts）。
     const plan = gradePlan(ops as readonly GradeScanOp[]);
     const precision = gradePrecision(plan, w, h, mbToBytes(getLimits().gradeTargetMB), this.kit.floatTargets);
-    this.noteGrade(plan, precision);
+    this.noteGrade(plan, precision, w, h);
     this.ensure(w, h, {
       chain: precision.float && plan.chain,
       bound: precision.float && plan.bound,
@@ -1585,7 +1593,7 @@ export class Compositor {
    * 播报的门槛是「原因变了」而不是「这一帧降级了」：逐帧 warn 会把控制台刷爆，
    * 而用户真正的出口在调色面板上那条提示（`insp.gradeNoFloat` / `insp.gradeBudget`）。
    */
-  private noteGrade(plan: GradePlan, precision: GradePrecision): void {
+  private noteGrade(plan: GradePlan, precision: GradePrecision, w = this.kit.w, h = this.kit.h): void {
     this.grade = { plan, precision };
     if (precision.reason === this.gradeWarned) return;
     this.gradeWarned = precision.reason;
@@ -1595,7 +1603,7 @@ export class Compositor {
       );
     } else if (precision.reason === 'over-budget') {
       console.warn(
-        `[grade] 16F 中间缓冲需要 ${Math.round(gradeTargetBytes(plan, this.kit.w, this.kit.h) / (1024 * 1024))} MB，` +
+        `[grade] 16F 中间缓冲需要 ${Math.round(gradeTargetBytes(plan, w, h) / (1024 * 1024))} MB，` +
           `超过预算 ${getLimits().gradeTargetMB} MB，本帧按 8 位精度执行；` +
           '可在 artmatic.capacity.json 里调大 gradeTargetMB。',
       );

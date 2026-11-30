@@ -48,6 +48,12 @@ export interface AgentPrefs {
    * 烧 token（独立上下文窗口），这是给成本敏感的用户留的闸。
    */
   subagents: boolean;
+  /**
+   * 轮末自动审查（`agent/review.ts`）：换一个只读上下文检查「真的做完了吗」。
+   *
+   * 缺省**关**：它每次要渲几帧图 + 一次完整子会话，是用户按需开的东西。
+   */
+  reviewAfterTurn: boolean;
   /** key 只在内存里（不落 localStorage）。 */
   sessionOnly: boolean;
 }
@@ -62,6 +68,7 @@ export function defaultPrefs(): AgentPrefs {
     screenshots: true,
     mediaPoolConfirm: true,
     subagents: true,
+    reviewAfterTurn: false,
     sessionOnly: false,
   };
 }
@@ -182,6 +189,7 @@ export function migratePrefs(raw: unknown): AgentPrefs {
   // 与上面 `mediaPoolConfirm` 的方向相反 —— 那个是安全闸（缺省偏保守），
   // 这个是功能开关（缺省偏可用）。
   out.subagents = typeof raw.subagents === 'boolean' ? raw.subagents : out.subagents;
+  out.reviewAfterTurn = typeof raw.reviewAfterTurn === 'boolean' ? raw.reviewAfterTurn : out.reviewAfterTurn;
   out.sessionOnly = typeof raw.sessionOnly === 'boolean' ? raw.sessionOnly : out.sessionOnly;
 
   // 已经是新结构

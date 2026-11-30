@@ -13,6 +13,7 @@ import type { ControlContext, ControlResult } from '../../src/agent/types';
 import { ProjectStore } from '../../src/core/project-store';
 import { createBlankProject } from '../../src/core/demo-project';
 import type { Project } from '../../src/core/schema';
+import { ICON_STROKE_WIDTH } from '../../src/typography/icon-shapes';
 
 interface Harness {
   store: ProjectStore;
@@ -413,5 +414,95 @@ describe('元素动画', () => {
     );
     const anims = (el.element as { animations?: unknown[] }).animations ?? [];
     expect(anims).toHaveLength(1);
+  });
+});
+
+/**
+ * 图标插入（`typo_search_icons` / `typo_add_icons`）。
+ *
+ * 这里跑到的是**真的 Lucide 数据**（`typography/icon-library.ts` 的 `?raw`
+ * 懒加载在 vitest 里工作）—— 换成替身就等于不测「名字对不对、路径转得出来吗」，
+ * 而那正是模型唯一会踩的两件事。
+ */
+describe('排版图标', () => {
+  it('搜索：多词 AND、空查询从头列、非拉丁字母查询返回空', async () => {
+    const h = harness();
+
+    const hit = await ok(h.cp.searchTypographyIcons('arrow up', 5));
+    expect(hit.total).toBeGreaterThan(0);
+    expect(hit.names.length).toBeLessThanOrEqual(5);
+    // 前缀命中排最前、名字短的在前面 ⇒ 一定含 `arrow-up` 自己。
+    expect(hit.names).toContain('arrow-up');
+
+    const start = await ok(h.cp.searchTypographyIcons('', 3));
+    expect(start.names).toHaveLength(3);
+    expect(start.total).toBeGreaterThan(1000);
+
+    // 中文查询不命中任何 kebab-case 名字 —— 返回全量才是「搜索没反应」的假象。
+    expect((await ok(h.cp.searchTypographyIcons('箭头'))).names).toEqual([]);
+  });
+
+  it('插入：元素名 = 图标名、默认无填充 + 等比描边、一笔撤销', async () => {
+    const h = harness();
+    const clipId = await textClip(h);
+
+    const added = await ok(h.cp.addTypographyIcons(clipId, { names: ['arrow-up', 'search'] }));
+    expect(added.elementIds).toHaveLength(2);
+    expect(added.elements.map((e) => e.name)).toEqual(['arrow-up', 'search']);
+
+    const first = added.elements[0] as unknown as {
+      shape?: string;
+      fill?: unknown;
+      stroke?: { width: number };
+      frame: { x: number; y: number; w: number; h: number };
+      path?: string;
+    };
+    expect(first.shape).toBe('svg');
+    expect(first.fill).toEqual({ kind: 'none' });
+    // 线宽是 24 单位制里的 2 换算到 0..100 盒（100/12）—— 不是字面量 2。
+    expect(first.stroke?.width).toBeCloseTo(ICON_STROKE_WIDTH, 5);
+    expect(first.path).toBeTruthy();
+
+    // 两个图标排成网格，不叠在同一处。
+    const second = added.elements[1] as unknown as { frame: { x: number; y: number } };
+    expect(second.frame.x === first.frame.x && second.frame.y === first.frame.y).toBe(false);
+
+    // 一次调用一笔撤销。
+    await ok(h.cp.undo());
+    const after = await ok(h.cp.getTypographyDoc(clipId, 'ids'));
+    expect(after.elements).toHaveLength(0);
+  });
+
+  it('插入：未知名字在改动之前报错，并把错名全列出来', async () => {
+    const h = harness();
+    const clipId = await textClip(h);
+    const before = JSON.stringify(h.store.project);
+
+    const r = await h.cp.addTypographyIcons(clipId, { names: ['arrow-up', 'not-an-icon'] });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.error.code).toBe('not-found');
+    // 一条合法名字也不许先落地（「先全部加载成功再写」）。
+    expect(JSON.stringify(r.error)).toContain('not-an-icon');
+    expect(JSON.stringify(h.store.project)).toBe(before);
+  });
+
+  it('插入：`frame` 只在单个图标时生效（多个会叠在一起）', async () => {
+    const h = harness();
+    const clipId = await textClip(h);
+
+    const one = await ok(
+      h.cp.addTypographyIcons(clipId, { names: ['star'], frame: { x: 10, y: 20, w: 64, h: 64 } }),
+    );
+    const frame = (one.elements[0] as unknown as { frame: { x: number; y: number; w: number } }).frame;
+    expect([frame.x, frame.y, frame.w]).toEqual([10, 20, 64]);
+
+    const many = await ok(
+      h.cp.addTypographyIcons(clipId, { names: ['star', 'heart'], frame: { x: 10, y: 20, w: 64, h: 64 } }),
+    );
+    const spots = many.elements.map((e) => (e as unknown as { frame: { x: number; y: number; w: number } }).frame);
+    // 多个图标走 iconGridFrames 的居中网格，`frame` 不会被套在每一格上。
+    expect(spots.every((f) => !(f.x === 10 && f.y === 20 && f.w === 64))).toBe(true);
+    expect(spots[0]!.x).not.toBe(spots[1]!.x);
   });
 });

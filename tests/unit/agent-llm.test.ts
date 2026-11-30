@@ -196,8 +196,15 @@ describe('toolsFor（按附加 API 过滤）', () => {
     const none = toolsFor({ search: false, fetch: false }).map((t) => t.name);
     expect(none).not.toContain('web_search');
     expect(none).not.toContain('web_fetch');
-    // 过滤只针对声明了 requires 的工具，别的工具一个都不能少。
-    expect(none.length).toBe(AGENT_TOOLS.length - 2);
+    /*
+     * 过滤只针对声明了 `requires` 的工具，别的工具一个都不能少。
+     * 差集写死而不是 `length - 2`：新增一个带 requires 的工具时，这里必须有人
+     * 明确说「它也该被过滤掉」，而不是数字悄悄对上。
+     */
+    const missing = AGENT_TOOLS.map((t) => t.name)
+      .filter((n) => !none.includes(n))
+      .sort();
+    expect(missing).toEqual(['goal_done', 'web_fetch', 'web_search']);
   });
 
   it('两家能力可以分开（只有 search 没有 fetch）', () => {

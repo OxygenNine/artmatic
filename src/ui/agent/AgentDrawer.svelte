@@ -24,6 +24,7 @@
   import PluginApprovalCard from './PluginApprovalCard.svelte';
   import AskUserCard from './AskUserCard.svelte';
   import ReasoningBlock from './ReasoningBlock.svelte';
+  import ReviewCard from './ReviewCard.svelte';
   import { renderMarkdown } from './markdown';
   import ProviderLogo from './ProviderLogo.svelte';
   import { agentState, type AgentEffort, type QueuedInterjection } from './agent-state.svelte';
@@ -36,6 +37,7 @@
     type SlashToken,
   } from './slash';
   import { contextRefKey } from '../../agent/context';
+  import { PLAN_TURN_REQUEST } from '../../agent/memo';
   import { currencySymbol } from '../../agent/llm/index';
   import { appState } from '../app-state.svelte';
   import { DENSITY } from '../tokens';
@@ -53,6 +55,27 @@
   /** 「新会话」在任务跑到一半时点：先弹确认（会中断这一轮）。 */
   let confirmNewChat = $state(false);
   let menuEl = $state<HTMLDivElement | null>(null);
+
+  /*
+   * 两个视图共用一块区域：对话 / 子代理。
+   *
+   * **不用条件渲染**：`.stream` 上有 `bind:this` 与自动跟随的滚动逻辑，
+   * 卸载再挂载会让 `scroller` 变成 null（跟随逻辑读到 null 就静默失效）。
+   * 与排版三视图同一条做法：换页只 `display:none`。
+   */
+  let tab = $state<'chat' | 'subagents'>('chat');
+  const subs = $derived(agentState.messages.filter((m) => m.role === 'subagent'));
+  const runningSubs = $derived(subs.filter((m) => m.subagent?.status === 'running').length);
+
+  /**
+   * `/plan` 已上膛：下一条消息按「只产出计划」发出去。
+   *
+   * 用一次性标记而不是持久开关：用户要的是「这一句先别动手」，不是「以后都只写
+   * 计划」。发完自动落回普通模式（`send()` 里清）。
+   */
+  let planNext = $state(false);
+  /** `/goal` 已上膛：这一轮做到 `goal_done` 为止。与 plan 分开，两者可叠加。 */
+  let goalNext = $state(false);
 
   /* --------------------------------------------------------- 斜杠菜单 */
 
@@ -105,14 +128,21 @@
   );
 
   function send(): void {
-    const text = input.trim();
-    if (!text && !attachments.length && !agentState.skillRefs.length) return;
+    const typed = input.trim();
+    if (!typed && !attachments.length && !agentState.skillRefs.length) return;
     const images = attachments.map((a) => ({ base64: a.base64, mimeType: a.mimeType }));
+    // 计划那一轮附一句「只出计划」：它必须与用户这句话同一个 user 消息，
+    // 单独发一条会被模型当成两次任务。
+    const text = planNext && typed ? `${PLAN_TURN_REQUEST}\n\n${typed}` : typed;
+    planNext = false;
+    goalNext = false;
     input = '';
     slash = null;
     attachments = [];
     if (textarea) textarea.style.height = '';
-    void agentState.send(text, images);
+    // 说话的人要看回答：在子代理页按发送，视图自动回到对话。
+    tab = 'chat';
+    void agentState.send(text, images, { goal: goalNext });
   }
 
   /** 撤回排队中的插话，接着改（附图一并放回）。 */
@@ -204,6 +234,8 @@
     }
     // 命令是宿主动作，选完立刻执行；技能只是挂到这一条消息上，等用户说需求。
     if (item.kind === 'command' && item.id === 'compact') await agentState.compact();
+    if (item.kind === 'command' && item.id === 'plan') planNext = true;
+    if (item.kind === 'command' && item.id === 'goal') goalNext = true;
   }
 
   /*
@@ -566,6 +598,22 @@
         active={agentState.historyOpen}
         onclick={() => agentState.openHistory()}
       />
+      <!--
+        计划入口：与历史 / 日志 / 设置同一排。**只在有计划时出现** —— 平时点开
+        总是空弹窗的按钮是噪声。入口放在抽屉里而不是顶栏：它属于「这个 Agent
+        的工作」，不属于「这份工程」。
+      -->
+      {#if appState.agentPlan}
+        <IconButton
+          icon="list"
+          label={tr('agent.plan.open')}
+          tipText={tr('agent.plan.openTip')}
+          size="sm"
+          testid="agent-plan"
+          active={appState.planOpen}
+          onclick={() => (appState.planOpen = !appState.planOpen)}
+        />
+      {/if}
       <IconButton
         icon="download"
         label={tr('agent.exportLog')}
@@ -595,8 +643,34 @@
     </span>
   </div>
 
+  <div class="drawer-tabs" role="tablist" aria-label={tr('agent.title')} data-testid="agent-tabs">
+    <button
+      type="button"
+      role="tab"
+      class="drawer-tab"
+      class:active={tab === 'chat'}
+      aria-selected={tab === 'chat'}
+      data-testid="agent-tab-chat"
+      onclick={() => (tab = 'chat')}
+    >{tr('agent.tab.chat')}</button>
+    <button
+      type="button"
+      role="tab"
+      class="drawer-tab"
+      class:active={tab === 'subagents'}
+      aria-selected={tab === 'subagents'}
+      data-testid="agent-tab-subagents"
+      onclick={() => (tab = 'subagents')}
+    >
+      {tr('agent.tab.subagents')}
+      {#if subs.length}<span class="tab-count">{subs.length}</span>{/if}
+      {#if runningSubs > 0}<span class="tab-dot" aria-hidden="true"></span>{/if}
+    </button>
+  </div>
+
   <div
     class="stream"
+    class:hidden={tab !== 'chat'}
     bind:this={scroller}
     data-testid="agent-stream"
     onscroll={onScroll}
@@ -619,7 +693,7 @@
       </div>
     {/if}
 
-    {#each agentState.messages as msg (msg.id)}
+    {#each agentState.messages as msg, i (msg.id)}
       {#if msg.role === 'user'}
         <div class="msg user" data-testid="agent-msg-user">
           {#if msg.images?.length}
@@ -641,7 +715,10 @@
           <div class="text md">{@html renderMarkdown(msg.text)}</div>
         </div>
       {:else if msg.role === 'reasoning'}
-        <ReasoningBlock text={msg.text} />
+        <ReasoningBlock
+          text={msg.text}
+          active={agentState.busy && i === agentState.messages.length - 1}
+        />
       {:else if msg.role === 'tool'}
         <ToolCallCard {msg} />
       {:else if msg.role === 'subagent'}
@@ -672,6 +749,8 @@
         </div>
       {/if}
     {/each}
+
+    <ReviewCard />
 
     <PluginApprovalCard />
 
@@ -715,6 +794,28 @@
           />
         {/if}
       </div>
+    {/if}
+  </div>
+
+  <!--
+    子代理视图：直接复用对话里那张卡（preset / 状态 / 已用时长 / 展开看转录）。
+    这里再写一套行渲染的代价是两处状态文案必然漂移，而用户要的是「同一个东西，
+    换个地方看」。
+  -->
+  <div
+    class="stream sub-stream"
+    class:hidden={tab !== 'subagents'}
+    data-testid="agent-subagent-list"
+    style:padding-bottom={`${composerH + 16}px`}
+  >
+    {#if subs.length === 0}
+      <div class="empty">
+        <div class="empty-title" data-testid="agent-subagents-empty">{tr('agent.subagents.none')}</div>
+      </div>
+    {:else}
+      {#each subs as msg (msg.id)}
+        <SubagentCard {msg} />
+      {/each}
     {/if}
   </div>
 
@@ -898,6 +999,42 @@
         </div>
       {/if}
 
+      {#if goalNext}
+        <div class="ctx-refs" data-testid="agent-goal-mode">
+          <span class="ctx-ref" data-kind="plan">
+            <Icon name="repeat" size={10} />
+            <span class="ctx-ref-name">{tr('agent.goal.mode')}</span>
+            <button
+              type="button"
+              class="ctx-ref-x"
+              aria-label={tr('agent.goal.modeOff')}
+              data-testid="agent-goal-mode-off"
+              onclick={() => (goalNext = false)}
+            >
+              <Icon name="x" size={9} />
+            </button>
+          </span>
+        </div>
+      {/if}
+
+      {#if planNext}
+        <div class="ctx-refs" data-testid="agent-plan-mode">
+          <span class="ctx-ref" data-kind="plan">
+            <Icon name="list" size={10} />
+            <span class="ctx-ref-name">{tr('agent.plan.mode')}</span>
+            <button
+              type="button"
+              class="ctx-ref-x"
+              aria-label={tr('agent.plan.modeOff')}
+              data-testid="agent-plan-mode-off"
+              onclick={() => (planNext = false)}
+            >
+              <Icon name="x" size={9} />
+            </button>
+          </span>
+        </div>
+      {/if}
+
       <textarea
         bind:this={textarea}
         bind:value={input}
@@ -928,6 +1065,15 @@
           size="sm"
           testid="agent-attach"
           onclick={pickFiles}
+        />
+        <IconButton
+          icon="microscope"
+          label={tr('agent.review.toggle')}
+          tipText={tr('agent.review.toggleTip')}
+          size="sm"
+          testid="agent-review-toggle"
+          active={agentState.prefs.reviewAfterTurn}
+          onclick={() => agentState.setPrefs({ reviewAfterTurn: !agentState.prefs.reviewAfterTurn })}
         />
         <button
           type="button"
@@ -1114,6 +1260,58 @@
     align-items: center;
     gap: 2px;
     flex-shrink: 0;
+  }
+
+  .drawer-tabs {
+    display: flex;
+    gap: 2px;
+    flex-shrink: 0;
+    padding: 4px var(--sp-2);
+    border-bottom: 1px solid var(--drawer-border);
+  }
+  .drawer-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    cursor: pointer;
+  }
+  .drawer-tab:hover {
+    color: var(--text-secondary);
+    background: var(--surface-hover);
+  }
+  .drawer-tab.active {
+    color: var(--text-primary);
+    background: var(--surface-2);
+  }
+  .tab-count {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .tab-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: tab-breathe 1.6s ease-in-out infinite;
+  }
+  @keyframes tab-breathe {
+    0%,
+    100% {
+      opacity: 0.35;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  .stream.hidden {
+    display: none;
   }
 
   .stream {

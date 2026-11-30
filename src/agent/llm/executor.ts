@@ -16,6 +16,7 @@
 import type { AgentControlPlane } from '../control-plane';
 import { ControlFailure } from '../types';
 import { AGENT_TOOLS } from '../tools';
+import { shotSize } from '../shot-size';
 import { LlmError, type LlmConfig, type ToolOutcome } from './types';
 import {
   PARENT_OWNER,
@@ -194,8 +195,7 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
     if (!stepSize) {
       const d = await control.describe();
       const res = d.ok ? d.data.resolution : { w: 16, h: 9 };
-      const w = 640;
-      stepSize = { w, h: Math.max(2, Math.round((w * res.h) / Math.max(1, res.w) / 2) * 2) };
+      stepSize = shotSize(res);
     }
     return stepSize;
   }
@@ -362,18 +362,30 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
           };
         }
 
+        case 'note_read':
+          return unwrap(await control.readAgentMemo('note'));
+
+        case 'note_write':
+          return unwrap(await control.writeAgentMemo('note', typeof args.text === 'string' ? args.text : ''));
+
+        case 'plan_read':
+          return unwrap(await control.readAgentMemo('plan'));
+
+        case 'plan_write':
+          return unwrap(await control.writeAgentMemo('plan', typeof args.text === 'string' ? args.text : ''));
+
         case 'ui_screenshot': {
           const r = await control.screenshotUi({
             ...(typeof args.scale === 'number' ? { scale: args.scale } : {}),
           });
           if (!r.ok) return errText(r.error.message, r.error.code, r.error.detail);
-          const { bytes, w, h, warnings } = r.data;
+          const { bytes, w, h, warnings, preview } = r.data;
           return {
             ok: true,
             text: clip(
               JSON.stringify({
                 ok: true,
-                data: { w, h, bytes: bytes.byteLength, ...(warnings.length ? { warnings } : {}) },
+                data: { w, h, bytes: bytes.byteLength, ...(warnings.length ? { warnings } : {}), ...(preview ? { preview } : {}) },
               }),
             ),
             images: [
@@ -903,6 +915,23 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
               ...(args.frame ? { frame: asRecord(args.frame) as never } : {}),
               ...(typeof args.name === 'string' ? { name: args.name } : {}),
               ...(args.fill !== undefined ? { fill: args.fill } : {}),
+              ...(args.stroke !== undefined ? { stroke: args.stroke } : {}),
+            }),
+          );
+
+        case 'typo_search_icons':
+          return unwrap(
+            await control.searchTypographyIcons(
+              String(args.query ?? ''),
+              typeof args.limit === 'number' ? args.limit : undefined,
+            ),
+          );
+
+        case 'typo_add_icons':
+          return unwrap(
+            await control.addTypographyIcons(typeof args.clipId === 'string' ? args.clipId : undefined, {
+              names: Array.isArray(args.names) ? args.names.map(String) : [],
+              ...(args.frame ? { frame: asRecord(args.frame) as never } : {}),
               ...(args.stroke !== undefined ? { stroke: args.stroke } : {}),
             }),
           );

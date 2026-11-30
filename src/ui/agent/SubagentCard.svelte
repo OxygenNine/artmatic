@@ -14,6 +14,7 @@
   import type { AgentMessage } from './agent-state.svelte';
   import { agentState } from './agent-state.svelte';
   import { tr } from '../../i18n/index.svelte';
+  import { clock } from '../format-time';
 
   interface Props {
     msg: AgentMessage;
@@ -41,19 +42,33 @@
   const statusText = $derived(
     status === 'running'
       ? tr('agent.subagent.running')
-      : status === 'cancelled'
-        ? tr('agent.subagent.cancelled')
-        : status === 'error'
-          ? tr('agent.subagent.failed')
-          : tr('agent.subagent.done'),
+      : status === 'timeout'
+        ? tr('agent.subagent.timeout')
+        : status === 'cancelled'
+          ? tr('agent.subagent.cancelled')
+          : status === 'error'
+            ? tr('agent.subagent.failed')
+            : tr('agent.subagent.done'),
   );
+
+  /*
+   * 运行中每秒走一格：`ms` 只有结束时才有，而「已经跑了 19 分钟」正是用户
+   * 此刻唯一需要判断的东西（30 分钟的墙钟摆在那里）。
+   */
+  let now = $state(Date.now());
+  $effect(() => {
+    if (status !== 'running') return;
+    const id = setInterval(() => (now = Date.now()), 1000);
+    return () => clearInterval(id);
+  });
+  const elapsed = $derived(sub?.ms ?? Math.max(0, now - (sub?.startedAt ?? now)));
 </script>
 
 <div
   class="sub-card"
   class:running={status === 'running'}
   class:error={status === 'error'}
-  class:cancelled={status === 'cancelled'}
+  class:cancelled={status === 'cancelled' || status === 'timeout'}
   data-testid="agent-subagent-card"
   data-agent={sub?.agentId}
   data-status={status}
@@ -66,8 +81,8 @@
     {#if sub?.writes}
       <span class="badge">{tr('agent.subagent.writes', { n: sub.writes })}</span>
     {/if}
-    {#if sub?.ms !== undefined}
-      <span class="ms">{(sub.ms / 1000).toFixed(1)}s</span>
+    {#if sub}
+      <span class="ms">{tr('agent.subagent.elapsed', { t: clock(elapsed) })}</span>
     {/if}
     <span class="caret"><Icon name={open ? 'chevron-down' : 'chevron-right'} size={11} /></span>
   </button>

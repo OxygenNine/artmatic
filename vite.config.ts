@@ -146,8 +146,9 @@ export default defineConfig({
       },
       output: {
         /**
-         * 图标选择器的数据（`ui/typography/icon-library.ts` 对 lucide 图标源文件
-         * 的 `?raw` 懒加载）：**按首字母分组**，不要「一个图标一个 chunk」。
+         * 图标清单与内容（`typography/icon-library.ts` 对 lucide 图标源文件
+         * 的 `?raw` 懒加载，图标选择器与 Agent 控制平面共用）：**按首字母分组**，
+         * 不要「一个图标一个 chunk」。
          *
          * 逐图标成 chunk 在功能上没问题（每个 1~2 KB，确实只加载用得上的那几个），
          * 但每次 `vite build` 的 `prepareOutDir` 都要删掉两千个小文件 —— 实测会

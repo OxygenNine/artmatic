@@ -387,8 +387,10 @@ plugin **without resending the whole file**:
 
 1. First version: `artmatic_plugin_try({ id, name, source })` - validates the
    manifest, imports the module and compiles every shader with the **real** GL
-   context. Returns `effects` / `generators` (qualified ids) and a list of issues
-   with `path` and `detail`.
+   context. Returns `effects` / `generators` / `hooks` / `three` (qualified ids;
+   a three entry is `<plugin>/<name>` -> use `{ plugin, name }` in a clip `ref`)
+   and a list of issues with `path` and `detail`. A plugin that ships only a
+   `three` pool is a complete plugin - `status: 'ok'` with everything else empty.
 2. Fix issues in a loop: `plugin_view` → `plugin_grep` → `plugin_edit` →
    `plugin_check`. Then call `plugin_try` with **no `source`**: it applies the
    current draft (or the installed file) and hot-replaces the previous version.

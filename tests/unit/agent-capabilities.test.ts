@@ -135,4 +135,13 @@ describe('getTypographyCapabilities', () => {
     // 参数表本身仍是纯数据（能过 JSON）。
     expect(JSON.parse(JSON.stringify(rings?.params))).toEqual(rings?.params);
   });
+
+  it('图标在能力清单里出现（否则模型连试都不会试）', () => {
+    const caps = getTypographyCapabilities(null);
+    expect(caps.icons.tool).toBe('typo_add_icons');
+    // 名字是英文 kebab-case：搜索工具与「先翻译再用」这条必须写明。
+    expect(caps.icons.search).toContain('typo_search_icons');
+    expect(caps.icons.naming).toContain('NAME');
+    expect(caps.icons.defaults).toContain('none');
+  });
 });

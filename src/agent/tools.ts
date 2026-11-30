@@ -68,7 +68,7 @@ export interface ToolSpec {
    * `subagents` 不是厂商 API，而是**设置开关**：关掉之后 `spawn_agent` 从工具
    * 表里消失，模型看不见就不会尝试。
    */
-  requires?: 'search' | 'fetch' | 'subagents';
+  requires?: 'search' | 'fetch' | 'subagents' | 'goal';
 }
 
 /** 这一轮可用的附加能力（由 session 算出来，见 `toolsFor`）。 */
@@ -77,6 +77,8 @@ export interface ToolAvailability {
   fetch: boolean;
   /** 缺省 = 开（只有显式 `false` 才关）。 */
   subagents?: boolean;
+  /** `/goal` 那一轮才有的工具（`goal_done`）。缺省 = 关。 */
+  goal?: boolean;
 }
 
 /** 按可用能力过滤工具表。同一轮里必须是稳定的（前缀缓存按字节比）。 */
@@ -85,6 +87,7 @@ export function toolsFor(availability: ToolAvailability, all: readonly ToolSpec[
     if (!t.requires) return true;
     // 可选的布尔量：`undefined` 不能等于「关」，否则老调用点会静默丢掉子代理。
     if (t.requires === 'subagents') return availability.subagents !== false;
+    if (t.requires === 'goal') return availability.goal === true;
     return availability[t.requires];
   });
 }
@@ -109,7 +112,12 @@ const ASSET_ID = req('assetId', 'string', 'Asset id (from media_list / get_scene
 const OPT_CLIP_ID = p('clipId', 'string', 'Text clip id. Omit to use the document open in the typography editor.');
 const ELEMENT_ID = req('elementId', 'string', 'Typography element id.');
 const T = p('t', 'number', 'Time in SECONDS (snapped to the frame grid). Omit = current playhead.');
-const SIZE = p('size', 'size', 'Pixel size { w, h }. Omit = project resolution.');
+const SIZE = p(
+  'size',
+  'size',
+  'Pixel size { w, h } of one frame (or of one sheet cell). Omit = auto: long side 1024, ' +
+    'never larger than the project resolution.',
+);
 const ONLY = p(
   'only',
   'json',
@@ -220,7 +228,9 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'is genuinely separate (audit a plugin source file, judge how a render looks, tally the project) ' +
       'and its intermediate output would otherwise flood this conversation. It starts in the background ' +
       'and returns an agentId immediately; its result is delivered to you automatically, or you can ' +
-      'block on wait_for_agent. THERE IS NO PROGRESS OR STATUS TOOL — never poll. Do not spawn a ' +
+      'block on wait_for_agent. It has a 30 minute wall clock (an upper bound, not a budget) — size the ' +
+      'task to fit, and write it as goal + what to inspect (ids) + the exact output you need. ' +
+      'THERE IS NO PROGRESS OR STATUS TOOL — never poll. Do not spawn a ' +
       'subagent for work you can finish in two tool calls, and never delegate a decision the user ' +
       'has to make (ask_user yourself). You remain the only agent that talks to the user.',
     params: [
@@ -248,6 +258,17 @@ export const AGENT_TOOLS: ToolSpec[] = [
     writes: false,
     appOnly: true,
     requires: 'subagents',
+  },
+  {
+    name: 'goal_done',
+    description:
+      'Declare the goal FINISHED. Only present in /goal mode, where the agent keeps going until ' +
+      'this is called. Call it when every checklist item in the plan is ticked and you have looked ' +
+      'at the result — not when you are out of ideas. If you are blocked, use ask_user instead.',
+    params: [],
+    writes: false,
+    appOnly: true,
+    requires: 'goal',
   },
   {
     name: 'wait_for_agent',
@@ -345,7 +366,8 @@ export const AGENT_TOOLS: ToolSpec[] = [
     name: 'render_frame',
     description:
       'Render one frame through the real preview/export path and return it as an image. ' +
-      'Default size 640x360 (cheap). Use it to judge composition and visual quality. ' +
+      'Default size is auto: long side 1024, capped to the project resolution — large enough for ' +
+      'the vision encoder to read detail, small enough to call often. ' +
       'Pass `only` to look at a single track or typography element in isolation. ' +
       'Pass `region` to zoom into a part of the frame. ' +
       'The result also lists `layers` — the tracks/clips that actually composited, which is how ' +
@@ -361,18 +383,60 @@ export const AGENT_TOOLS: ToolSpec[] = [
       '(row-major, each cell labelled with its time). This is how you judge rhythm, beat sync ' +
       'and motion: a single still cannot show whether an accent lands on the beat. ' +
       '`from` / `to` / `step` are SECONDS; default is 6 evenly spaced frames, max 24. ' +
-      'Use a small `size` (e.g. 240x135) — each cell is a thumbnail.',
+      'The sheet grid is chosen automatically (near-square, each cell as wide as the budget allows) — ' +
+      'leave `cols` alone unless you need a specific layout.',
     params: [
       p('from', 'number', 'Start time in seconds (default 0).'),
       p('to', 'number', 'End time in seconds (exclusive; default project duration).'),
       p('step', 'number', 'Spacing in seconds (default: fit ~6 frames into the range).'),
       SIZE,
-      p('cols', 'integer', 'Columns in the sheet (default 3, max 6).'),
+      p('cols', 'integer', 'Force the column count (1-6). Omit = chosen from the frame count and aspect.'),
       ONLY,
       REGION,
     ],
     writes: false,
     slow: true,
+  },
+
+  /* ------------------------------------------------------------ 笔记 / 计划 */
+  {
+    name: 'note_read',
+    description:
+      'Read this project\'s long-term note (`<project>/agent/project.md`): progress, the colour ' +
+      'palette in use, visual conventions, known traps. Written by you, not by the editor. ' +
+      'Returns { text, rev } or null when nothing has been written yet.',
+    params: [],
+    writes: false,
+    appOnly: true,
+  },
+  {
+    name: 'note_write',
+    description:
+      'Overwrite the long-term note (max 2000 chars; longer is rejected). Keep it SHORT — it is ' +
+      're-read at the start of every turn. Sections that pay for themselves: Progress / Palette / ' +
+      'Style / Traps. Update it when the look or the plan changes, not after every edit.',
+    params: [req('text', 'string', 'Full markdown content (replaces the file).')],
+    writes: false,
+    appOnly: true,
+  },
+  {
+    name: 'plan_read',
+    description:
+      'Read the current task plan (`<project>/agent/plan.md`). It is injected at the start of a turn, ' +
+      'so read it again only after editing it or when the conversation has been compacted.',
+    params: [],
+    writes: false,
+    appOnly: true,
+  },
+  {
+    name: 'plan_write',
+    description:
+      'Overwrite the task plan (max 8000 chars). Write ## sections; mark work items as `- [ ]` / ' +
+      '`- [x]` — that checklist is what the periodic reminder counts, and what the user sees in the ' +
+      'plan panel. Tick items as you finish them instead of rewriting the whole plan.',
+    params: [req('text', 'string', 'Full markdown content (replaces the file).')],
+    writes: false,
+    appOnly: true,
   },
 
   {
@@ -1262,6 +1326,40 @@ export const AGENT_TOOLS: ToolSpec[] = [
     writes: true,
   },
   {
+    name: 'typo_search_icons',
+    description:
+      'Search the built-in Lucide icon set (kebab-case names: "arrow-up", "search", "circle-dot"). ' +
+      'Multi-word queries are AND over the name; ranking is prefix hit first, then shorter name, then ' +
+      'alphabetical. Returns { total, names } — `total` counts every hit, `names` is capped by `limit`. ' +
+      'An empty query lists names from the start of the alphabet. Queries without latin letters ' +
+      '(CJK etc.) return EMPTY: the names are English, so translate the concept to an English word ' +
+      'first ("arrow" for an arrow, "trash" for delete).',
+    params: [
+      req('query', 'string', 'English keywords; empty = list from the start.'),
+      p('limit', 'integer', 'Max names to return (1..100, default 40).'),
+    ],
+    writes: false,
+  },
+  {
+    name: 'typo_add_icons',
+    description:
+      'Insert Lucide icons as ordinary shapes (fill none + round stroke), one element per name, ONE call = ' +
+      'ONE undo entry. `names` are exact kebab-case names from typo_search_icons; unknown names are ' +
+      'rejected BEFORE the document changes and the error lists them. Each element is named after its ' +
+      'icon, so get_typography_doc tells you which icon it is. Default look: fill {kind:"none"} + solid ' +
+      'stroke (default accent color) with width ICON_STROKE_WIDTH = 100/12, i.e. visually the same ' +
+      'weight as Lucide; override with `stroke` or later via typo_update_element. Several names are laid ' +
+      'out as a near-square grid in the canvas centre; `frame` applies only when exactly one name is ' +
+      'given. Returns { elementIds, elements } with the stored values.',
+    params: [
+      OPT_CLIP_ID,
+      req('names', 'stringArray', 'Icon names, e.g. ["arrow-up","search"]. One element per name.'),
+      p('frame', 'json', 'Optional { x, y, w, h, rot } in document px (single icon only).'),
+      p('stroke', 'json', 'Optional Stroke object overriding the default one.'),
+    ],
+    writes: true,
+  },
+  {
     name: 'typo_update_element',
     description:
       'Patch one element: name, frame, blend, opacity, visible, locked, text, runs, style, fill, boxFill, ' +
@@ -1674,7 +1772,8 @@ export const AGENT_TOOLS: ToolSpec[] = [
     name: 'plugin_try',
     description:
       'Validate + import + compile a single-file plugin in memory (no disk write). Returns qualified ' +
-      "ids ('<plugin>/<local>') and structured issues. " +
+      "ids ('<plugin>/<local>' — `effects`, `generators`, `hooks` and `three` program refs) and " +
+      'structured issues. ' +
       'OMIT `source` to apply the current draft (after plugin_edit) or the installed file on disk — ' +
       'you do not have to resend the whole file for a small fix. Provide `source` only for the first ' +
       'version of a new plugin. Requires explicit user approval (the source runs in the page ' +

@@ -64,6 +64,7 @@ import {
 } from '../typography/theme';
 import {
   addGeneratedShape,
+  addIconElements,
   addImageElement,
   addShapeElement,
   addTextElement,
@@ -93,6 +94,7 @@ import {
   type CoerceReport,
   type LayoutRequest,
 } from '../typography/agent-ops';
+import type { IconInsert } from '../typography/icon-shapes';
 import { tr } from '../i18n/index.svelte';
 import { ControlFailure, type TextOutlineResult } from './types';
 import { measureDocument, type TypographyMeasure } from './typo-measure';
@@ -429,6 +431,77 @@ export function addGenerated(
   });
   if (!id) throw new ControlFailure('internal', tr('agent.typo.noDoc', { id: clipId }));
   return { elementId: id, element: viewOf(store, clipId, id) };
+}
+
+/** `typo_search_icons` 一次最多回多少名字（再多对模型只是噪声）。 */
+const MAX_ICON_RESULTS = 100;
+
+/**
+ * 按关键词搜图标名。
+ *
+ * **懒加载清单**：`typography/icon-library.ts` 的 glob 表有一千多条键，静态
+ * import 会把它们拖进主 bundle；这里第一次搜索付一次模块加载，之后走模块缓存。
+ *
+ * 与选择器共用 `searchIcons` 的同一套归一化与排序（直连 UI 与 Agent 的答案
+ * 必须一致 —— 各写一份的形态是「手点搜得到、模型搜不到」）。
+ */
+export async function searchIconNames(
+  query: string,
+  limit = 40,
+): Promise<{ total: number; names: string[] }> {
+  const { ICON_NAMES, searchIcons } = await import('../typography/icon-library');
+  const hits = searchIcons(ICON_NAMES, typeof query === 'string' ? query : '');
+  const max = Math.max(1, Math.min(Math.floor(Number(limit)) || 40, MAX_ICON_RESULTS));
+  return { total: hits.length, names: hits.slice(0, max) };
+}
+
+/**
+ * 插入一批 Lucide 图标（`typo_add_icons` 的实现）。
+ *
+ * 图标路径由 `loadIconPath` 懒加载 —— 它必须发生在 `commit` **之前**，
+ * 于是「名字不存在 / 模板解析失败」会在改动之前报出来（`unknownIcons` 逐条列出），
+ * 而不是留下一半元素。**先全部加载成功再落库**，与 `addElements` 同一条纪律。
+ */
+export async function addIcons(
+  store: ProjectStore,
+  clipId: string,
+  input: {
+    names: string[];
+    frame?: { x?: number; y?: number; w?: number; h?: number; rot?: number };
+    stroke?: unknown;
+  },
+): Promise<{ elementIds: string[]; elements: TypographyElementView[] }> {
+  requireDoc(store, clipId);
+  if (!Array.isArray(input.names) || input.names.length === 0) {
+    throw new ControlFailure('invalid-argument', tr('agent.typo.batchEmpty', { what: 'names' }));
+  }
+  if (input.names.length > MAX_BATCH) {
+    throw new ControlFailure('invalid-argument', tr('agent.typo.batchTooLarge', { max: MAX_BATCH }));
+  }
+
+  const { loadIconPath } = await import('../typography/icon-library');
+  const items: IconInsert[] = [];
+  const unknown: string[] = [];
+  for (const name of input.names.map((n) => String(n).trim())) {
+    const d = name ? await loadIconPath(name) : null;
+    if (d) items.push({ name, path: d });
+    else unknown.push(name || '(empty)');
+  }
+  if (unknown.length) {
+    throw new ControlFailure('not-found', tr('agent.typo.badIcon', { names: unknown.join(', ') }), {
+      unknownIcons: unknown,
+      hint: 'search with typo_search_icons (an empty query lists names); names are kebab-case',
+    });
+  }
+
+  const ids: string[] = [];
+  withDoc(store, clipId, 'agent:typo_add_icons', (d) => {
+    ids.push(...addIconElements(d, items, { frame: input.frame, stroke: input.stroke }).map((el) => el.id));
+  });
+  if (ids.length !== items.length) {
+    throw new ControlFailure('internal', tr('agent.typo.noDoc', { id: clipId }));
+  }
+  return { elementIds: ids, elements: ids.map((id) => viewOf(store, clipId, id)) };
 }
 
 export function updateElement(

@@ -67,6 +67,15 @@ import {
 import type { ProviderDef } from '../../agent/llm/index';
 import { resumedMessages, type AgentSessionRecord, type AgentStoredMessage, type ResumedMessage, type StoredFileRef } from '../../agent/history';
 import { contextRefKey, mergeContextRefs, type ContextRef } from '../../agent/context';
+import { planChecklist } from '../../agent/memo';
+import {
+  REVIEW_WALL_MS,
+  parseVerdict,
+  reviewFollowUp,
+  reviewTask,
+  shouldReview,
+} from '../../agent/review';
+import { exportOwner } from '../../exporters/export-gate';
 import {
   PREFS_REV,
   activeApiKey,
@@ -95,6 +104,25 @@ const ALL_EFFORTS: readonly ReasoningEffort[] = ['off', 'low', 'high', 'max'];
 const MAX_SKILL_REFS = 3;
 
 /* ------------------------------------------------------------------ 消息 */
+
+/**
+ * 自动审查的结论（**不是**对话里的一条消息）。
+ *
+ * 单独一份状态而不是 `role:'review'` 消息：它不进历史、不进下一轮上下文，
+ * 而且只该在「这一轮刚结束」时出现一次。放进 messages 就得为它写落盘、
+ * 恢复、裁剪三条规则，收益为零。
+ */
+export interface ReviewState {
+  status: 'running' | 'done' | 'failed';
+  pass: boolean;
+  verdict: 'done' | 'partial' | 'broken';
+  summary: string;
+  defects: string[];
+  /** 这一次审查对应的用户原话（「继续修」要把它带回去）。 */
+  prompt: string;
+  ms?: number;
+  tokens?: number;
+}
 
 export type AgentMessageRole =
   | 'user'
@@ -143,7 +171,9 @@ export interface AgentMessage {
     agentId: string;
     preset: string;
     task: string;
-    status: 'running' | 'ok' | 'error' | 'cancelled';
+    status: 'running' | 'ok' | 'error' | 'cancelled' | 'timeout';
+    /** 墙钟起点（面板要用它算「已用多久」，`ms` 只在结束后才有）。 */
+    startedAt: number;
     /** 流式回答（只留最后一段，中间的工具调用在 `tools` 里）。 */
     text: string;
     tools: AgentMessage[];
@@ -267,6 +297,10 @@ class AgentChannel {
   pendingAsk = $state<PendingAsk | null>(null);
   /** 排队中的插话（本轮的下一次模型调用之前注入）。 */
   queued = $state<QueuedInterjection[]>([]);
+  /** 自动审查的结论（独立上下文的后置验收，见 `agent/review.ts`）。 */
+  review = $state<ReviewState | null>(null);
+  /** 本条任务链上已经自动审过几次（用户新开一句话会重置）。 */
+  reviewChain = 0;
   /** 工具调用计数（rail 图标角标）。 */
   toolCalls = $state(0);
   /** 最近一轮改了几处（面板顶部提示「撤销本轮」）。 */
@@ -385,7 +419,11 @@ class AgentChannel {
 
   /* ------------------------------------------------------------ 对话 */
 
-  async send(text: string, images: { base64: string; mimeType: string }[] = []): Promise<void> {
+  async send(
+    text: string,
+    images: { base64: string; mimeType: string }[] = [],
+    opts: { goal?: boolean; synthetic?: boolean } = {},
+  ): Promise<void> {
     const host = this.host;
     /*
      * 运行期间发的东西是**插话**，不是错误：排队，等 session 在下一次模型调用
@@ -456,7 +494,7 @@ class AgentChannel {
     host.contextRefs = [];
     const skills = host.takeSkillRefs();
     try {
-      await session.send(text, images, refs, skills);
+      await session.send(text, images, refs, skills, opts);
     } finally {
       // clear / 恢复历史之后这一轮已经作废，不能改新一轮的 busy 与指标。
       // 切工程**不**作废（那只是挂起），所以这一支照常收尾 —— 只是写进
@@ -473,6 +511,8 @@ class AgentChannel {
           };
         }
         this.saveSession();
+        // 轮末验收：换一个上下文看「这件事真的做完了吗」（见 `agent/review.ts`）。
+        this.maybeAutoReview(text, session);
       }
     }
 
@@ -742,6 +782,85 @@ class AgentChannel {
     this.messages = next;
   }
 
+  /* ------------------------------------------------------------ 轮末审查 */
+
+  /**
+   * 轮末自动验收：**换一个上下文**看这件事到底做完了没有。
+   *
+   * 主代理的失败形态不是做错，而是局部最优 —— 同一个上下文自评看不出来。
+   * 所以这一步必须是独立上下文（`detached` 子代理：不发事件、不进父的收件箱），
+   * 且只读。结论只产出一张卡，由用户决定要不要继续 —— 不给次级代理指挥权。
+   *
+   * 七条闸（`shouldReview`）之外还有一条沉默原则：**审查失败不留红字**。
+   * 它是加分项，不是任务的一部分；失败就当没审过。
+   */
+  private maybeAutoReview(prompt: string, session: AgentSession): void {
+    const host = this.subagents;
+    if (!host?.detached) return;
+    // 关掉的工程：`dropProject` 会清空消息并停会话。此时再起审查会渲到**别人**
+    // 的工程上（控制平面绑的是当前激活工程），结论也没有面板可以显示。
+    if (this.messages.length === 0) return;
+    const ok = shouldReview({
+      enabled: this.host.prefs.reviewAfterTurn,
+      hadError: session.lastError !== null,
+      writes: this.lastWrites,
+      imagesOk: session.canSeeImages,
+      screenshots: this.host.prefs.screenshots,
+      exporting: exportOwner() !== null,
+      chain: this.reviewChain,
+    });
+    if (!ok) return;
+    this.reviewChain += 1;
+    this.review = {
+      status: 'running',
+      pass: false,
+      verdict: 'partial',
+      summary: '',
+      defects: [],
+      prompt,
+    };
+    void (async () => {
+      try {
+        const [plan, note] = await Promise.all([
+          appState.readAgentMemo('plan'),
+          appState.readAgentMemo('note'),
+        ]);
+        const task = reviewTask({
+          prompt,
+          goal: plan ? planChecklist(plan.text).goal : '',
+          notes: note?.text ?? '',
+        });
+        const out = await host.detached!('review', task, REVIEW_WALL_MS);
+        const verdict = parseVerdict(out.result);
+        this.review = { status: 'done', ...verdict, prompt, ms: out.ms, tokens: out.tokens };
+      } catch {
+        this.review = null;
+      }
+    })();
+  }
+
+  /**
+   * 审查卡上的「继续修」：把**缺陷清单**交回主代理。
+   *
+   * 合成消息（`synthetic`）不弹用户气泡 —— 用户会看到一句自己没说过的话，
+   * 那比不做还糟；由审查卡自己交代来源。
+   */
+  async continueFromReview(): Promise<void> {
+    const r = this.review;
+    if (!r || r.status !== 'done' || r.pass) return;
+    this.review = null;
+    /*
+     * 先记账再发：`send()` 只在**非** synthetic 时重置链条，所以这里加的那一次
+     * 会一直算到用户下次真的说话为止 —— 这正是「一条任务链最多审两次」。
+     */
+    this.reviewChain += 1;
+    await this.send(reviewFollowUp({ prompt: r.prompt, defects: r.defects }), [], { synthetic: true });
+  }
+
+  dismissReview(): void {
+    this.review = null;
+  }
+
   /**
    * 子代理事件 → 一张可折叠的卡。
    *
@@ -761,6 +880,7 @@ class AgentChannel {
           preset: e.preset ?? '',
           task: e.task ?? '',
           status: 'running',
+          startedAt: Date.now(),
           text: '',
           tools: [],
         },
@@ -1209,6 +1329,19 @@ class AgentUiState {
   }
 
   /** 除了当前这份之外，还有别的工程在跑任务吗（rail 上那个「后台有任务」提示用）。 */
+  /** 自动审查的结论（null = 没有 / 已忽略）。 */
+  get review(): ReviewState | null {
+    return this.active.review;
+  }
+
+  async continueFromReview(): Promise<void> {
+    await this.active.continueFromReview();
+  }
+
+  dismissReview(): void {
+    this.active.dismissReview();
+  }
+
   get backgroundTasks(): number {
     let n = 0;
     for (const [id, ch] of this.channels) {
@@ -1504,8 +1637,12 @@ class AgentUiState {
 
   /* ------------------------------------------------------------ 对话转发 */
 
-  async send(text: string, images: { base64: string; mimeType: string }[] = []): Promise<void> {
-    await this.active.send(text, images);
+  async send(
+    text: string,
+    images: { base64: string; mimeType: string }[] = [],
+    opts: { goal?: boolean; synthetic?: boolean } = {},
+  ): Promise<void> {
+    await this.active.send(text, images, opts);
   }
 
   async compact(): Promise<void> {

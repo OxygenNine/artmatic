@@ -15,7 +15,7 @@
   import Modal from '../controls/Modal.svelte';
   import Button from '../controls/Button.svelte';
   import Icon from '../Icon.svelte';
-  import { ICON_NAMES, loadIconPath, searchIcons } from './icon-library';
+  import { ICON_NAMES, loadIconPath, searchIcons } from '../../typography/icon-library';
   import { ICON_STROKE_WIDTH, type IconInsert } from '../../typography/icon-shapes';
   import { tr } from '../../i18n/index.svelte';
 

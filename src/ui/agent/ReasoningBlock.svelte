@@ -2,14 +2,14 @@
   /**
    * ReasoningBlock — 模型的思考过程（`delta.reasoning_content`）。
    *
-   * 生成中默认展开（用户能看见它在干什么），整轮结束自动折叠。
-   * 这是**内部推理**，样式上刻意比回答弱一档（muted + 左侧竖线），
-   * 免得被误读成「已经做完的事」。
+   * 只有**当前这一步**思考时展开；被下一条消息顶掉就收起 —— 一轮里可能有几十步，
+   * 全部展开的话面板会被历史思考占满，而用户要读的是结论。
+   * 用户手动开合过的块不再自动变（`touched`）：那是明确的意图，不是默认值。
    *
    * 正文容器有 `max-height`（推理可以很长，不该把回复挤到屏幕外），所以**必须自己
    * 跟随底部**：文字一直在末尾追加，不跟随的话用户永远只看得见最开头那几行，
    * 还得手动往下拖。跟随用「松手即停」的开关而不是每帧强行贴底 —— 用户往上翻去读
-   * 前面时不能被拽回来。整轮结束后再手动展开则**留在顶部**（那时用户是从头读）。
+   * 前面时不能被拽回来。
    */
   import Icon from '../Icon.svelte';
   import { agentState } from './agent-state.svelte';
@@ -17,25 +17,39 @@
 
   interface Props {
     text: string;
+    /** 这是最后一条消息，且模型还在跑 —— 唯一该自动展开的状态。 */
+    active: boolean;
   }
-  const { text }: Props = $props();
+  const { text, active }: Props = $props();
 
-  let open = $state(agentState.busy);
+  /** 用户手动开合过：之后不再自动跟随 `active`。 */
+  let touched = $state(false);
+  let open = $state(false);
   let textEl = $state<HTMLDivElement | null>(null);
   /** 贴底跟随。用户手动往上翻时置 false，滚回底部再恢复。 */
   let stick = $state(true);
 
-  $effect(() => {
-    if (!agentState.busy) open = false;
+  /*
+   * `pre` 而不是普通 effect：挂载那一刻也要在**首帧之前**决定展开状态，
+   * 否则当前正在思考的那一块会先渲染成折叠的，再跳开。
+   */
+  $effect.pre(() => {
+    if (touched) return;
+    open = active;
   });
 
   $effect(() => {
     // 依赖正文长度与展开状态：折叠时元素不在 DOM 里，展开后要立刻补一次。
     void text.length;
-    if (!open || !agentState.busy) return;
+    if (!open || !active) return;
     const el = textEl;
     if (el && stick) el.scrollTop = el.scrollHeight;
   });
+
+  function toggle(): void {
+    touched = true;
+    open = !open;
+  }
 
   function onScroll(): void {
     const el = textEl;
@@ -45,7 +59,7 @@
 </script>
 
 <div class="reasoning" data-testid="agent-reasoning">
-  <button type="button" class="head" onclick={() => (open = !open)} aria-expanded={open}>
+  <button type="button" class="head" onclick={toggle} aria-expanded={open}>
     <Icon name="brain" size={11} />
     <span class="label">{tr('agent.reasoning')}</span>
     <span class="spacer"></span>

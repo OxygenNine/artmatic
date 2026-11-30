@@ -427,6 +427,33 @@ const controlContext: ControlContext = {
   // （多工程下缓存它必然错，见 AGENTS §5.2 的纪律）。
   getStore: () => (appState.hasProject ? appState.store : null),
   getRenderer: () => (appState.renderer as Renderer | undefined) ?? null,
+  // 取帧的离屏面：有它时 agent 截图不再改可见画布（见 `render/capture-surface.ts`）。
+  getCapture: () => appState.capture,
+  // 给模型看的笔记 / 计划（`<工程>/agent/*.md`）。无目录工程只活在内存里。
+  readAgentMemo: (kind) => appState.readAgentMemo(kind),
+  writeAgentMemo: (kind, text) => appState.writeAgentMemo(kind, text),
+  /*
+   * 界面此刻的调色板。从 CSS 变量求值读，而不是从 `tokens.ts` 的常量表读：
+   * 用户可能切了主题 / 品牌色 / 明暗，模型要看到的是**屏幕上**那一套。
+   */
+  getLook: () => {
+    const cs = getComputedStyle(document.documentElement);
+    const out: Record<string, string> = {};
+    for (const [key, name] of [
+      ['accent', '--accent'],
+      ['background', '--bg'],
+      ['surface', '--surface-1'],
+      ['text', '--text-primary'],
+      ['textMuted', '--text-muted'],
+      ['border', '--border'],
+      ['danger', '--danger'],
+      ['success', '--success'],
+    ] as const) {
+      const v = cs.getPropertyValue(name).trim();
+      if (v) out[key] = v;
+    }
+    return out;
+  },
   /*
    * three 片段试跑（`get_three_status` / 写代码后的回执）。只暴露 `probe`：
    * 控制平面**读**渲染侧，写的是工程数据（`clip.source.code`）。
@@ -510,7 +537,26 @@ const controlContext: ControlContext = {
   }),
   getProjectKey: () => (appState.hasProject ? appState.activeProjectId : null),
   // 界面截图：DOM + snapDOM 只在 ui/ 里做（见 ui/ui-screenshot.ts）。
-  captureUi: (scale) => captureUiScreenshot(scale),
+  captureUi: async (scale) => {
+    const shot = await captureUiScreenshot(scale);
+    /*
+     * 预览区在截图里是**这张缓冲**的画。缓冲比窗口小（降质档 / 窗口很窄）时，
+     * 截图里那块糊不是内容问题 —— 不告诉模型，它会把「预览被放大」当成
+     * 「我做的画面很糊」然后去改参数。
+     */
+    const kit = appState.renderer?.kit;
+    if (!kit) return shot;
+    const preview = {
+      bufferW: kit.w,
+      bufferH: kit.h,
+      previewScale: appState.renderer.getPreviewScale(),
+    };
+    const warnings = [...shot.warnings];
+    if (Math.min(kit.w, kit.h) < 480) {
+      warnings.push(`preview buffer is ${kit.w}x${kit.h}; the preview area in this shot is upscaled`);
+    }
+    return { ...shot, warnings, preview };
+  },
   /*
    * 面板开关。`plugin_ui` 的 open/close 走到这里 —— 面板状态住在
    * `OpenProject.pluginPanels`（`ui/`），控制平面不 import 它。

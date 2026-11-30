@@ -55,6 +55,10 @@ function buildStack(project: Project, t: number): Stack {
 **EffectClip 是 adjustment layer 语义**：只作用于 z 序在它**之下**的所有 SourceClip 的
 合成结果。「调色放最顶层」= 作用于整幅画面；「故障放在两层之间」= 只坏一层。
 
+**帧尺寸的权威是 `dst`，不是画布**：`render(project, t, opts, dst, flipY)` 里
+`w/h` 取自 `dst`（为空才用 `kit.w/h`）。离屏取帧靠这一行做到「要 1024 就是 1024」
+而不必改可见画布 —— 改画布的形态是「预览在取帧期间变成一张放大的小图」，不报错。
+
 ### 片段级开关（`ClipBase.hidden`）
 
 隐藏的片段**不产出任何 op**，也不进绑定链（`boundChainMap` 直接跳过）。转场的

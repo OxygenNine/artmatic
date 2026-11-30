@@ -53,6 +53,15 @@ import type { PluginCheckResult } from './plugin-check';
  */
 export const CONTROL_API_VERSION = 5;
 
+/**
+ * 给模型看的**过程性笔记**（不是工程数据）。
+ *
+ * `note` = `<工程>/agent/project.md`（进度 / 色板 / 视觉约定 / 坑）；
+ * `plan` = `<工程>/agent/plan.md`（当前任务的计划）。
+ * 详解见 `project/agent-memo.ts`。
+ */
+export type AgentMemoKind = 'note' | 'plan';
+
 export type ControlErrorCode =
   /** 参数形状不对 / 越界 / 枚举里没有这个 id。 */
   | 'invalid-argument'
@@ -116,6 +125,14 @@ export interface DescribeInfo {
   resolution: { w: number; h: number };
   /** 秒。 */
   duration: number;
+  /**
+   * 界面此刻的**真实色值**（CSS 变量的求值结果）。
+   *
+   * 给它的理由只有一条：模型在没有色板时会自己发明配色，而「灾难配色」是它最常见的
+   * 产出。这些值不是「建议色板」，是「用户此刻正在看的界面」—— 从它们出发至少不会
+   * 撞色。缺席 = 宿主没有 UI（headless）。
+   */
+  look?: Record<string, string>;
 }
 
 export type SceneDetail = 'ids' | 'full';
@@ -739,6 +756,30 @@ export interface Capabilities {
       renders: false;
       timeline: string;
     };
+    /**
+     * 笔记 / 计划（过程，不是工程数据）。改它不动工程、不进撤销、不进 `.artmatic` 包。
+     * 模型最容易猜错的两条：①它们不是工程字段；②`plan.md` 的 `- [ ]` / `- [x]`
+     * 清单是定时提醒与用户面板唯一认得的形状。
+     */
+    memos: {
+      note: {
+        path: 'agent/project.md';
+        readVia: 'note_read';
+        writeVia: 'note_write';
+        maxChars: number;
+        sections: string[];
+        injected: string;
+      };
+      plan: {
+        path: 'agent/plan.md';
+        readVia: 'plan_read';
+        writeVia: 'plan_write';
+        maxChars: number;
+        checklist: string;
+        editableByUser: true;
+      };
+      affectsProject: false;
+    };
     mask: {
       inputKey: 'mask';
       kinds: ['clip', 'asset', 'none'];
@@ -919,6 +960,24 @@ export interface TypographyCapabilities {
     crop: string;
     /** 图形的图片填充（「裁剪为形状」）。 */
     imageFill: string;
+  };
+  /**
+   * Lucide 图标（`typo_search_icons` / `typo_add_icons`）。
+   *
+   * 名字是 kebab-case 的英文；模型必须靠 `search` 先查再用 —— 图标名不会出现在
+   * 任何别的清单里。
+   */
+  icons: {
+    /** 插入工具名。 */
+    tool: string;
+    /** 搜索工具与它的查询语义（多词 AND / 空查询列全量 / 中文查询返回空）。 */
+    search: string;
+    /** 「元素名 = 图标名」这条约定，以及它是读回图标身份的唯一方式。 */
+    naming: string;
+    /** 默认外观（无填充 + 等比描边）与「不要给实心填充」的理由。 */
+    defaults: string;
+    /** 单图标 / 多图标的落点与 `frame` 的生效条件。 */
+    layout: string;
   };
   /**
    * 元素动画（CSS 动画系统，预览与导出同一条求值路径）。
@@ -1318,7 +1377,23 @@ export interface PluginTryResult {
   generators: string[];
   /** 已进注册表的文档钩子限定 id（`${pluginId}/${localId}`）。 */
   hooks: string[];
+  /**
+   * three 代码池的引用（`${pluginId}/${name}`）。片段用
+   * `ref: { plugin, name }` 指向其中一个。
+   *
+   * 必须回传：代码池不进注册表，所以 `effects` / `generators` / `hooks`
+   * 对只带代码池的插件全是空数组 —— 不说这三个名字，模型就只能去猜。
+   */
+  three: string[];
   issues: PluginIssueView[];
+  /**
+   * 连清单都没读到时的原因（`import-failed` / `timeout` / `not-a-plugin` /
+   * `invalid-manifest` / `read-failed`）。
+   *
+   * 必须回传：这几类的 `issues` 是**空数组**（问题出在模块本身，进不了清单
+   * 校验），不回传的话模型只会收到 `ok:false` + 空原因，然后开始瞎改源码。
+   */
+  failure: { code: string; detail: string } | null;
   /** 有没有跑过真 GL 编译校验。false = 预览还没装配，稍后重试。 */
   verified: boolean;
   /** 归档在草稿区（可安装 / 可丢弃）。 */
@@ -1340,6 +1415,8 @@ export interface PluginInfoView {
    */
   three: { name: string; label: string; desc: string | null }[];
   issues: PluginIssueView[];
+  /** 连清单都没读到时的原因（见 `PluginTryResult.failure`）。 */
+  failure: { code: string; detail: string } | null;
   /** 磁盘上的文件名。null = 只在内存里（还没安装 / 工程没目录）。 */
   fileName: string | null;
   /** 控制平面的草稿区里有没有这份源码。 */
@@ -1548,6 +1625,25 @@ export interface ControlContext {
   /** 渲染门面。预览 canvas 还没挂载时为 null。 */
   getRenderer(): import('../engine/renderer').Renderer | null;
   /**
+   * Agent 取帧的离屏面（`render/capture-surface.ts`）。
+   *
+   * 没有它时取帧回落到 `setExportSize`（改可见画布尺寸）—— 那条路能用，但
+   * 会让预览在取帧期间变成一张放大的小图。headless / MCP 那几条路没有 GL 装配，
+   * 所以它是可选的。
+   */
+  getCapture?(): import('../render/capture-surface').CaptureSurface | null;
+  /**
+   * 给模型看的笔记 / 计划（`<工程>/agent/*.md`）。缺席 = 这条路没有存储，
+   * 工具会返回 `unsupported` 而不是空内容（见 `readAgentMemo` 的实现注释）。
+   */
+  readAgentMemo?(kind: AgentMemoKind): Promise<{ text: string; rev: string } | null>;
+  writeAgentMemo?(
+    kind: AgentMemoKind,
+    text: string,
+  ): Promise<{ ok: true; rev: string } | { ok: false; reason: string; limit?: number }>;
+  /** 界面此刻的真实色值（读 CSS 变量）。headless 时没有。 */
+  getLook?(): Record<string, string>;
+  /**
    * three 片段运行时（`three/runtime.ts`）。没有预览 canvas 时为 null。
    *
    * 只暴露 `probe`：控制平面只读不写它。渲染由合成路径自己发起。
@@ -1676,7 +1772,17 @@ export interface ControlContext {
    * 实现要 DOM + snapDOM，只能住在 `ui/`；控制平面只声明「有这么个能力」。
    * 抛错 = 截不出来（没挂载 / 尺寸为 0），由控制平面翻译成 `ControlFailure`。
    */
-  captureUi?: (scale: number) => Promise<{ bytes: Uint8Array; w: number; h: number; warnings: string[] }>;
+  captureUi?: (scale: number) => Promise<{
+    bytes: Uint8Array;
+    w: number;
+    h: number;
+    warnings: string[];
+    /**
+     * 预览缓冲此刻的真实尺寸。截图里的预览区是这张缓冲放大/缩小后的样子，
+     * 「图糊」既可能是内容问题也可能是降质档 —— 模型得能区分这两种。
+     */
+    preview?: { bufferW: number; bufferH: number; previewScale: number };
+  }>;
 }
 
 /**

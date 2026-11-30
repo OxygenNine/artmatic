@@ -22,7 +22,7 @@
  * 返回 `needs-approval`」，不自己弹框 —— 它不知道界面长什么样。
  */
 
-import { isValidPluginSegment } from '../core/plugin-id';
+import { isValidPluginSegment, pluginDefId } from '../core/plugin-id';
 import { listEffects } from '../effects/registry';
 import { listGenerators } from '../algos/registry';
 import { listTypoHooks } from '../typography/hook-registry';
@@ -82,16 +82,28 @@ function mergeIssues(...lists: PluginIssueView[][]): PluginIssueView[] {
   return out.sort((a, b) => (a.path ?? '').localeCompare(b.path ?? ''));
 }
 
-/** 这个插件注册进注册表的**限定 id**（`${pluginId}/${localId}`）。 */
-function qualifiedIds(pluginId: string): {
+/** 这个插件对外可见的**限定 id**（`${pluginId}/${localId}`）。 */
+function qualifiedIds(
+  pluginId: string,
+  /**
+   * 宿主记录（`host.get(pluginId)`）。three 代码池只能从这里读 —— 它不进
+   * 注册表，片段按 `{ plugin, name }` 反查宿主。
+   *
+   * 必须回传它：只带代码池的插件在 `effects` / `generators` / `hooks` 上
+   * 全是空数组，模型拿不到程序名就只能猜。
+   */
+  info: { three?: { name: string }[] } | null,
+): {
   effects: string[];
   generators: string[];
   hooks: string[];
+  three: string[];
 } {
   return {
     effects: listEffects().filter((e) => e.pluginId === pluginId).map((e) => e.id),
     generators: listGenerators().filter((g) => g.pluginId === pluginId).map((g) => g.id),
     hooks: listTypoHooks().filter((h) => h.pluginId === pluginId).map((h) => h.key),
+    three: (info?.three ?? []).map((t) => pluginDefId(pluginId, t.name)),
   };
 }
 
@@ -108,6 +120,7 @@ function infoOf(host: AgentPluginHost, pluginId: string): PluginInfoView | null 
     hookCount: info.hookCount ?? 0,
     three: info.three ?? [],
     issues: mergeIssues(info.issues),
+    failure: info.failure ?? null,
     fileName: info.fileName,
     draft: false,
   };
@@ -221,7 +234,7 @@ export async function tryPlugin(opts: {
   await host.verifyNow?.(outcome.pluginId);
   const info = host.get(outcome.pluginId);
 
-  const registered = qualifiedIds(outcome.pluginId);
+  const registered = qualifiedIds(outcome.pluginId, info);
   const issues = mergeIssues(outcome.issues, info?.issues ?? []);
   const status = info?.status ?? (outcome.ok ? 'ok' : 'failed');
   const ok = status === 'ok' || status === 'partial';
@@ -247,7 +260,14 @@ export async function tryPlugin(opts: {
     effects: registered.effects,
     generators: registered.generators,
     hooks: registered.hooks,
+    three: registered.three,
     issues,
+    /*
+     * 连清单都没读到的失败（模块语法错误 / 顶层抛错 / 超时）在 `issues` 里
+     * **一条都没有** —— 那些问题出在模块本身，进不了清单校验。不回传它，
+     * 模型收到的就是 `ok:false` + 空数组，然后去改一份不存在的清单字段。
+     */
+    failure: info?.failure ?? null,
     verified: info?.verified ?? false,
     draft: true,
   };
@@ -373,6 +393,8 @@ export interface InstallResult {
   generators: string[];
   /** 已注册的文档钩子限定 id。 */
   hooks: string[];
+  /** three 代码池的引用（`${pluginId}/${name}`），片段按它写 `ref`。 */
+  three: string[];
 }
 
 export async function installPlugin(opts: {
@@ -395,6 +417,8 @@ export async function installPlugin(opts: {
     throw new ControlFailure('unsupported', tr('agent.plugin.blocked', { id: pluginId, status: info?.status ?? 'missing' }), {
       pluginId,
       issues: info?.issues ?? [],
+      // 与 `tryPlugin` 同一个理由：模块级失败在 `issues` 里一条都没有。
+      failure: info?.failure ?? null,
     });
   }
   if (!confirm) {
@@ -417,13 +441,14 @@ export async function installPlugin(opts: {
    */
   if (persisted) host.markPersisted(pluginId, `${pluginId}.js`);
 
-  const registered = qualifiedIds(pluginId);
+  const registered = qualifiedIds(pluginId, info);
   return {
     pluginId,
     persisted,
     effects: registered.effects,
     generators: registered.generators,
     hooks: registered.hooks,
+    three: registered.three,
   };
 }
 

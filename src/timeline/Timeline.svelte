@@ -1324,6 +1324,8 @@
       },
       onSelect: (ids) => appState.setClipSelection(ids),
       onBox: (b) => (marqueeBox = b),
+      // 拖到边缘自动滚：跨视野多选（框住这里、再往右拖）靠它，见 marquee.ts。
+      scrollEl: () => scrollEl,
     });
   }
 

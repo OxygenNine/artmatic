@@ -90,6 +90,15 @@ export const PREVIEW_CACHE_DIR = 'preview';
 
 export const AGENT_DIR = 'agent';
 export const AGENT_SESSIONS_DIR = 'sessions';
+/**
+ * Agent 的**长期笔记**（进度 / 色板 / 视觉约定 / 坑）。
+ *
+ * 与 `project.json` 分开：那是工程真相，这是**过程**。模型重写它不该让工程变脏，
+ * 也不该抬 `SCHEMA_VERSION`；打包 `.artmatic` 时不带它。
+ */
+export const AGENT_NOTE_FILE = 'project.md';
+/** 当前任务的计划。模型写，用户也能在顶栏弹窗里改。 */
+export const AGENT_PLAN_FILE = 'plan.md';
 
 /** 打开/新建工程时要确保存在的目录（按层级顺序）。 */
 export const PROJECT_DIRS: readonly (readonly string[])[] = [
@@ -215,6 +224,11 @@ export function pluginFileName(pluginId: string): string {
  */
 export function agentSessionSegments(sessionId: string): string[] {
   return [AGENT_DIR, AGENT_SESSIONS_DIR, `${safeAssetId(sessionId, 'session')}.json`];
+}
+
+/** `agent/project.md` 或 `agent/plan.md` 的段数组。 */
+export function agentMemoSegments(kind: 'note' | 'plan'): string[] {
+  return [AGENT_DIR, kind === 'plan' ? AGENT_PLAN_FILE : AGENT_NOTE_FILE];
 }
 
 /** 音频分析缓存在 `analysis/audio/` 下的段数组。 */

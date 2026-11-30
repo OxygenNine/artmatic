@@ -40,6 +40,7 @@ import {
   presetSystemPrompt,
   presetTools,
   presetWritable,
+  type DetachedOutcome,
   type SpawnRequest,
   type SubagentHost,
   type SubagentResult,
@@ -66,11 +67,13 @@ interface Run {
   id: string;
   preset: string;
   task: string;
-  status: 'running' | 'ok' | 'error' | 'cancelled';
+  status: 'running' | 'ok' | 'error' | 'cancelled' | 'timeout';
   startedAt: number;
   ms?: number;
   writes: number;
   tokens: number;
+  /** 墙钟到点了。abort 的 reason 认不出来（用户按停也走 abort），只能自己记。 */
+  timedOut: boolean;
   result?: SubagentResult;
   /** 结果还没被 `wait_for_agent` 或收件箱取走。 */
   pending: boolean;
@@ -105,8 +108,20 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
   let seq = 0;
   /** 本轮子代理的 token（父轮 `turn-end` 会把它加上去）。 */
   let spent = { hit: 0, miss: 0, out: 0 };
+  /**
+   * **轮外**花掉的 token（自动审查）。
+   *
+   * 审查在父轮 `turn-end` 之后才跑，直接记进 `spent` 会被下一次 `resetUsage()`
+   * 抹掉 —— 那笔钱就静默消失了。所以记在这里，由下一次 `resetUsage()` **结转到
+   * 新一轮**的账上（用户看到的是「上一轮的结余进了这一轮」）。
+   */
+  let carry = { hit: 0, miss: 0, out: 0 };
+
+  /** 不进面板的那几条（自动审查）：事件全部丢掉，结果由调用方接走。 */
+  const silent = new Set<string>();
 
   function emit(e: SessionEvent): void {
+    if (e.kind === 'subagent' && e.agentId && silent.has(e.agentId)) return;
     opts.onEvent(e);
   }
 
@@ -131,13 +146,11 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
     if (status === 'ok') {
       run.result = parseSubagentResult(text);
     } else {
+      const why = status === 'timeout' ? 'hit the 30 min wall clock' : status === 'cancelled' ? 'cancelled' : 'failed';
       run.result = {
-        summary:
-          status === 'cancelled'
-            ? `cancelled after ${(run.ms / 1000).toFixed(1)}s`
-            : `failed after ${(run.ms / 1000).toFixed(1)}s: ${text.slice(0, 400)}`,
+        summary: `${why} after ${(run.ms / 1000).toFixed(1)}s${text ? `: ${text.slice(0, 400)}` : ''}`,
         evidence: [],
-        gaps: [status === 'cancelled' ? 'the run was cancelled' : 'the run ended with an error'],
+        gaps: [status === 'timeout' ? 'the run was cut off by its wall clock' : 'the run ended early'],
         needsDecision: null,
         unstructured: false,
       };
@@ -265,7 +278,11 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
         const run = runRef;
         if (!run) return;
         run.tokens += t.hit + t.miss + t.out;
-        spent = { hit: spent.hit + t.hit, miss: spent.miss + t.miss, out: spent.out + t.out };
+        if (silent.has(run.id)) {
+          carry = { hit: carry.hit + t.hit, miss: carry.miss + t.miss, out: carry.out + t.out };
+        } else {
+          spent = { hit: spent.hit + t.hit, miss: spent.miss + t.miss, out: spent.out + t.out };
+        }
         opts.onUsage?.(t);
       },
       onEvent: (e) => {
@@ -304,6 +321,7 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
       startedAt: Date.now(),
       writes: 0,
       tokens: 0,
+      timedOut: false,
       pending: false,
       delivered: false,
       session,
@@ -314,17 +332,20 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
     runRef = run;
     runs.set(id, run);
     fence.reserve(id, domains);
+    // 必须在第一发 `phase:'start'` 之前：审查不该在对话里长出一张子代理卡。
+    if (req.detached) silent.add(id);
 
     run.timer = setTimeout(() => {
+      run.timedOut = true;
       run.ctrl.abort();
-    }, SUBAGENT_WALL_MS);
+    }, req.wallMs ?? SUBAGENT_WALL_MS);
 
     run.promise = session
       .send(`${task}${scopeNote}`)
       .then(() => finish(run, 'ok'))
       .catch((e: unknown) => {
         const cancelled = run.ctrl.signal.aborted;
-        finish(run, cancelled ? 'cancelled' : 'error');
+        finish(run, cancelled ? (run.timedOut ? 'timeout' : 'cancelled') : 'error');
         if (!cancelled) {
           emit({
             kind: 'subagent',
@@ -410,14 +431,51 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
     return outcome({ ok: true, agentId, status: run.status });
   }
 
+  /**
+   * 一次性只读任务：等它跑完、把结果直接交回去。
+   *
+   * 复用 `spawn(mode:'wait')` 而不是另写一套：并发上限、墙钟、结果解析、栅栏
+   * 都只有一份实现。差别只有一个 —— 它在 `silent` 里，事件不会进对话。
+   */
+  async function detached(
+    preset: SpawnRequest['preset'],
+    task: string,
+    wallMs?: number,
+  ): Promise<DetachedOutcome> {
+    const before = seq;
+    const out = await spawn({
+      preset,
+      task,
+      mode: 'wait',
+      detached: true,
+      ...(wallMs === undefined ? {} : { wallMs }),
+    });
+    const run = runs.get(`a${before + 1}`);
+    if (!run) {
+      return { result: null, status: out.ok ? 'error' : 'error', tokens: 0, ms: 0 };
+    }
+    return {
+      result: run.result ?? null,
+      status: run.status === 'running' ? 'cancelled' : run.status,
+      tokens: run.tokens,
+      ms: run.ms ?? 0,
+    };
+  }
+
   return {
     available: () => !opts.enabled || opts.enabled(),
     spawn,
     wait,
     cancel,
+    detached,
     usage: () => spent,
+    /*
+     * 结转而不是清零：轮外那笔（审查）记账到**下一轮**，否则它永远不会出现在
+     * 任何一条 `turn-end` 里。
+     */
     resetUsage: () => {
-      spent = { hit: 0, miss: 0, out: 0 };
+      spent = { hit: carry.hit, miss: carry.miss, out: carry.out };
+      carry = { hit: 0, miss: 0, out: 0 };
     },
 
     takeResults(): string[] {

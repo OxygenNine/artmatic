@@ -40,6 +40,21 @@ AlgoRuntime.resolve → RecallProvider(provider) → 独立 Compositor 重渲 �
 回放那台 Compositor 也要接蒙版素材解析器（`comp.maskAsset = sources.resolveAssetImage`）：
 回放帧里同样可能有吃蒙版的特效，漏了的表现是「闪回里那块局部调色变成全图」。
 
+### `capture-surface.ts` —— Agent 取帧的离屏面
+
+第二台 `Compositor` + 自己的一张 `Target`，**共用主 `AlgoRuntime`**（有状态模拟的
+画面是「从 0 推到 t」，另起一台会在每次取帧时重跑一遍）与 `SourceManager`。
+
+- **任意尺寸**：`Compositor.render` 现在从 `dst.w/h` 推导帧尺寸（`dst` 为空才是
+  `kit.w/h`）。取帧因此不必改可见画布 —— 早先那条 `setExportSize` 的路会让预览在
+  取帧期间变成一张放大的小图，而 `ui_screenshot` 会把那一瞬间截下来。
+- **行序**：`flipY = true` 的 passthrough ⇒ 回读已是自上而下，**不要再 `flipRows`**。
+  双重翻转只有人眼能发现。
+- **只清自己那份反馈历史**（`renderAndRead(..., {seek:true})`），用户正在看的拖尾
+  一根都不碰 —— 这也是 `Renderer.alignState()` 存在的原因（对齐 sim，不清历史）。
+- **上限**：请求尺寸夹到工程分辨率（`clampShotSize`）；`Target` 是显存，模型并不知道
+  自己在申请什么。
+
 ### `bake-surface.ts` —— 预览缓存的离屏烘焙面
 
 与 `recall.ts` 同一套隔离手法（第二台 Compositor + 第二台 AlgoRuntime，共用

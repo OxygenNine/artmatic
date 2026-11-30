@@ -359,7 +359,7 @@ const DEV_ONLY_ALLOWED: Record<string, string[]> = {
    * 「全量转换守卫」逐个钉着。真要说出口，用户的反馈是「那一格没有图标」
    * （静默留空），控制台那行只给改代码的人看。
    */
-  'ui/typography/icon-library.ts': [
+  'typography/icon-library.ts': [
     '[artmatic] 图标数据解析失败：${name}（@lucide/svelte 的模板可能变了）',
   ],
   /*
@@ -375,7 +375,7 @@ const DEV_ONLY_ALLOWED: Record<string, string[]> = {
     /* 调色降级的两条：出口是调色面板上的提示条（`insp.gradeNoFloat` /
      * `insp.gradeBudget`），这里是给改代码的人看的「哪台机器、哪个数字」。 */
     '[grade] 本机没有 EXT_color_buffer_float，调色的中间缓冲退回 RGBA8（按 8 位精度执行）',
-    '[grade] 16F 中间缓冲需要 ${Math.round(gradeTargetBytes(plan, this.kit.w, this.kit.h) / (1024 * 1024))} MB，',
+    '[grade] 16F 中间缓冲需要 ${Math.round(gradeTargetBytes(plan, w, h) / (1024 * 1024))} MB，',
     '超过预算 ${getLimits().gradeTargetMB} MB，本帧按 8 位精度执行；',
     '可在 artmatic.capacity.json 里调大 gradeTargetMB。',
   ],

@@ -155,7 +155,11 @@ test('子代理：卡内保留过程、结论回到父代理、token 计入父�
 
   await send(page, '派个人统计一下这个工程的规模');
 
-  const card = page.getByTestId('agent-subagent-card');
+  /*
+   * 卡片在**两个地方**各渲染一次：对话流里（这件事发生过）与子代理页签里
+   * （专门看运行情况）。所以定位必须限定容器 —— 裸 testid 会同时命中两个。
+   */
+  const card = page.locator('[data-testid="agent-stream"] > [data-testid="agent-subagent-card"]');
   await expect(card).toBeVisible({ timeout: 20_000 });
   await expect(card).toHaveAttribute('data-status', 'ok', { timeout: 20_000 });
 
@@ -180,6 +184,18 @@ test('子代理：卡内保留过程、结论回到父代理、token 计入父�
 
   // 两边都真的发过请求（证明子代理确实跑在自己的会话里，不是同一次调用）。
   expect(stub.childCalls()).toBeGreaterThan(0);
+
+  /*
+   * 子代理页签：同一个运行在这里看得到全部细节（状态、结论）。
+   * 它是**同一份数据**的第二个视图 —— 没有第二条状态链就不会出现
+   * 「对话里说还在跑、页签里说已完成」。
+   */
+  await page.getByTestId('agent-tab-subagents').click();
+  const inTab = page.locator('[data-testid="agent-subagent-list"] > [data-testid="agent-subagent-card"]');
+  await expect(inTab).toHaveCount(1);
+  await expect(inTab).toHaveAttribute('data-status', 'ok');
+  await expect(inTab).toContainText(SUMMARY);
+  await page.getByTestId('agent-tab-chat').click();
 
   // 父轮收尾，子代理不再发请求。
   await expect(card).toHaveAttribute('data-status', 'ok');

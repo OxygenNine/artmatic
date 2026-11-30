@@ -35,6 +35,7 @@ import { MAX_SUBTITLE_TEXT, SUBTITLE_PARAMS, SUBTITLE_REF_HEIGHT } from '../core
 import { ISSUE_COLORS, ISSUE_DEFAULT_W, ISSUE_MAX_NOTE, ISSUE_MIN_SIZE } from '../core/issues';
 import { EXPR_FUNCS } from '../core/expr';
 import { MAX_MODULATORS, MOD_DEFAULT_GAIN } from '../core/modulation';
+import { MEMO_MAX_CHARS } from './memo';
 import { EFFECT_CATALOG, structuralTags } from '../effects/catalog';
 import { effectRegistryRevision, getEffect, listEffects } from '../effects/registry';
 import { algoRegistryRevision, getGenerator, listGenerators } from '../algos/registry';
@@ -298,6 +299,30 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
         timeline: 'a coloured line at `start`; dragging it moves the whole span, the end grips change `end`',
       },
       transitions: { sides: ['in', 'out'], transparentSide: true, shadowedBy: 'out' },
+      /*
+       * 笔记 / 计划（过程，不是工程数据）。模型最容易猜错的两条：①它们**不进工程、
+       * 不进撤销、不进 `.artmatic` 包**（改它不算改工程）；②`plan.md` 的 `- [ ]` /
+       * `- [x]` 清单是定时提醒与用户面板唯一认得的形状。
+       */
+      memos: {
+        note: {
+          path: 'agent/project.md',
+          readVia: 'note_read',
+          writeVia: 'note_write',
+          maxChars: MEMO_MAX_CHARS.note,
+          sections: ['Progress', 'Palette', 'Style', 'Traps'],
+          injected: 'at the start of every turn (skipped while an identical revision is still in context)',
+        },
+        plan: {
+          path: 'agent/plan.md',
+          readVia: 'plan_read',
+          writeVia: 'plan_write',
+          maxChars: MEMO_MAX_CHARS.plan,
+          checklist: '- [ ] / - [x] items; the count drives the periodic reminder and the plan panel',
+          editableByUser: true,
+        },
+        affectsProject: false,
+      },
       /*
        * three 片段（实验）。**这段契约是模型唯一的说明书** —— 它没有参数表可看、
        * 没有 UI 面板可参照，写歪了只会得到一块空白。所以整段原样给出去。
@@ -657,6 +682,32 @@ export function getTypographyCapabilities(custom: readonly TypographyTheme[] | n
         'path clips that picture (this is what "crop to shape" produces). While imageFill is set ' +
         'the path `fill` is IGNORED (a solid fill would cover the picture); set `fill` with a ' +
         '`kind` or `imageFill: null` to go back to a normal fill.',
+    },
+    /*
+     * 图标（Lucide）。**必须在能力清单里出现**：模型只信这张表，缺了它就会拿手写
+     * path 去凑图标、或者用文字近似（「画个箭头」）。
+     */
+    icons: {
+      tool: 'typo_add_icons',
+      search:
+        'typo_search_icons({ query }) — English keywords against kebab-case names ("arrow up" hits ' +
+        'arrow-up-big); multi-word is AND; ranking = prefix hit first, then shorter name. An empty ' +
+        'query lists names from the start of the alphabet; queries without latin letters (CJK) ' +
+        'return EMPTY, so translate the concept into English first. Icons from other libraries do ' +
+        'not exist here — only what the search returns can be inserted.',
+      naming:
+        'The element NAME is the icon name ("arrow-up") — that is also how you read back which ' +
+        'icon an element is (get_typography_doc / typo_measure); the shape carries no icon id.',
+      defaults:
+        'Icons arrive as ordinary shape:"svg" elements with fill {kind:"none"} and a solid stroke ' +
+        '(default accent color) at width ICON_STROKE_WIDTH = 100/12 in the 0..100 authored box — ' +
+        'visually the same weight as Lucide. Override with `stroke` at insert time or patch it ' +
+        'later. Do NOT give an icon a solid fill: the path is a stroked outline, filling it merges ' +
+        'all sub-paths into one blob.',
+      layout:
+        'One icon sits centred at 30% of the canvas short side (the shape default). Several icons ' +
+        'are laid out as a near-square grid with one frame each. `frame` on typo_add_icons applies ' +
+        'only when exactly one name is passed.',
     },
     textAligns: ['left', 'center', 'right', 'justify'],
     textVAligns: ['top', 'middle', 'bottom'],

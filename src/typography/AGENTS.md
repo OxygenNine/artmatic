@@ -397,7 +397,10 @@
   `tests/e2e/typography-font.spec.ts` 用它断言**子集 vs 全量逐像素零差异** —— 这是唯一能证明
   「子集化没有改动字形或度量」的测试。光栅化另有 `typoRasterize`（不经过 GPU）。
 - **插入图标 = 插入 `ShapeElement(shape:'svg')`**（`typography/icon-shapes.ts` +
-  `ui/typography/icon-library.ts` + `IconPickerModal.svelte`）。Lucide 的语义
+  `typography/icon-library.ts` + `Agent` 的 `typo_add_icons` + `IconPickerModal.svelte`）。
+  **清单 / 搜索 / 加载都在 `typography/icon-library.ts`**，不放在 `ui/`：Agent 控制平面
+  不许 import `ui/`，各写一份的形态是「选择器里搜得到、Agent 里搜不到」且两边都不报错。
+  控制平面用 `await import()` 拿它（glob 表一千多条键，静态引入会进主 bundle）。Lucide 的语义
   （无填充 + 圆头描边）正好落在 ShapeElement 的表达力里 ⇒ 描边色 / 线宽 / 混合
   这些既有控件插入后立刻可用，也不占素材表。图标 authored 在 24×24 而
   `shape:'svg'` 按 0..100 authored（见 `shapes.ts` 的 `scaleFrom100`），统一乘

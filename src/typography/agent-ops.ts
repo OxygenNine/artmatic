@@ -26,6 +26,7 @@
 import { newId, type Project } from '../core/schema';
 import { coerceKeySettings, coerceQuadCorners } from '../core/image-fx';
 import {
+  DEFAULT_PAINT_A,
   SHAPE_KINDS,
   applyPaintPatch,
   cameraIsIdentity,
@@ -54,6 +55,7 @@ import {
   type TypographyGroup,
 } from './document';
 import { coerceRuns, hasSpanOverrides, plainTextOf, runsFromText } from './rich-text';
+import { ICON_STROKE_WIDTH, iconGridFrames, type IconInsert } from './icon-shapes';
 import {
   coerceImageAdjust,
   coerceImageBorder,
@@ -762,6 +764,47 @@ export function addGeneratedShape(
   el.gen = { id: spec.id, seed, params };
   doc.elements = [...doc.elements, el];
   return el;
+}
+
+/**
+ * 插入一批 Lucide 图标 —— 与编辑器的「插入图标」同一条路
+ * （`ui/typography/actions.ts::addIcons`）：无填充 + 等比描边的 `shape:'svg'`。
+ *
+ * **默认值与 agent 造图形的那条不同**：图标路径本身就是一条描边线，`fill:none`
+ * 加 `stroke:null` 会让它彻底不可见，而模型只会看到「回执说加好了、画面上没有」。
+ * 所以这里给一条默认描边（颜色 = `DEFAULT_PAINT_A`，宽度 = `ICON_STROKE_WIDTH`，
+ * 即 Lucide 24 单位制里线宽 2 的等比换算）。要别的颜色 / 粗细走
+ * `typo_update_element` 的 `stroke`，或者这里直接传 `stroke`。
+ *
+ * 元素名 = 图标名（`arrow-up` 这样）：图层面板里一眼能认出是哪个图标，
+ * 也是「读回来能知道这是哪个图标」的唯一标记（`ShapeElement` 不另存图标 id）。
+ *
+ * 多个图标按 `iconGridFrames` 排成近正方形网格；`frame` 只在插入**一个**时生效
+ * （多个时它会让所有图标叠在同一处，那种结果没人想要）。
+ */
+export function addIconElements(
+  doc: TypographyDocument,
+  items: readonly IconInsert[],
+  opts: { frame?: FramePatch; stroke?: unknown } = {},
+): ShapeElement[] {
+  if (!items.length) return [];
+  const frames = iconGridFrames(doc.size, items.length);
+  const stroke = coerceStroke(
+    opts.stroke,
+    { color: DEFAULT_PAINT_A, width: ICON_STROKE_WIDTH, style: 'solid' },
+  );
+  const els = items.map((item, i) =>
+    createShapeElement(doc.size, 'svg', {
+      name: item.name,
+      frame: frames[i] ?? frames[frames.length - 1]!,
+      path: item.path,
+      fill: { kind: 'none' },
+      stroke,
+    }),
+  );
+  if (opts.frame && els.length === 1) applyFramePatch(els[0]!.frame, opts.frame);
+  doc.elements = [...doc.elements, ...els];
+  return els;
 }
 
 /* --------------------------------------------------------------- 修改 / 删除 */
