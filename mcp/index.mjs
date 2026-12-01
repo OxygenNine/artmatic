@@ -10,6 +10,8 @@
  *   ARTMATIC_PORT=4173                   自己起服务时的端口（默认 4173；那儿已有服务就复用）
  *   ARTMATIC_NO_BUILD=1                  不给自己跑 vite build（服务已在运行时省时间）
  *   ARTMATIC_HEADLESS=0                  起有头浏览器（调试用）
+ *   ARTMATIC_TOOLSET=core,typography     开局公布哪几组工具（默认 `core`；`all` = 全集）。
+ *                                        其余组运行时用 `artmatic_use_toolset` 挂上。
  *
  * ## 它做什么、不做什么（方案 §2.1）
  *
@@ -39,6 +41,13 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 import { Bridge } from './bridge.mjs';
 import { TOOL_BY_NAME, checkFrameRange, checkIdInList, listToolDescriptors, validateArgs } from './tools.mjs';
+import {
+  TOOLSETS,
+  TOOLSET_NAMES,
+  advertisedNames,
+  parseToolsetSpec,
+  toolsInToolset,
+} from './toolsets.mjs';
 
 /** 与内核同源：`package.json` 是版本号唯一真源（`vite.config.ts` 也读它）。 */
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -62,6 +71,19 @@ const errResult = (error) => ({
 });
 
 const log = (msg) => process.stderr.write(`[artmatic-mcp] ${msg}\n`);
+
+/* ---------------------------------------------------------------- 工具集 */
+
+/*
+ * `tools/list` 只公布 `activeToolsets` 里那几组（见 `toolsets.mjs`）：全部 116 个
+ * 描述符约 52 KB JSON，而排版 29 个 + 插件 12 个在剪片时用不到。
+ * `ARTMATIC_TOOLSET=all` 恢复旧行为。
+ */
+const toolsetSpec = parseToolsetSpec(process.env.ARTMATIC_TOOLSET);
+const activeToolsets = new Set(toolsetSpec.active);
+if (toolsetSpec.unknown.length > 0) {
+  log(`ARTMATIC_TOOLSET 里不认识：${toolsetSpec.unknown.join(', ')}（可用：${TOOLSET_NAMES.join(' / ')} / all）`);
+}
 
 /* ------------------------------------------------------------------ 网关 */
 
@@ -93,6 +115,50 @@ async function requireId(value, listName, what) {
 
 async function dispatch(name, args, extra) {
   switch (name) {
+    /* ------------------------------------------------------------ 工具集 */
+    case 'artmatic_toolsets':
+      return okResult({
+        active: [...activeToolsets],
+        advertised: advertisedNames(activeToolsets).size,
+        total: TOOL_BY_NAME.size,
+        sets: TOOLSET_NAMES.map((setName) => ({
+          name: setName,
+          label: TOOLSETS[setName].label,
+          count: toolsInToolset(setName).length,
+          active: activeToolsets.has(setName),
+          tools: toolsInToolset(setName),
+        })),
+      });
+
+    case 'artmatic_use_toolset': {
+      const asked = String(args.name ?? '').trim();
+      const targets = asked === 'all' ? TOOLSET_NAMES : TOOLSETS[asked] ? [asked] : null;
+      if (!targets) {
+        return errResult({
+          code: 'not-found',
+          message: `没有工具集 ${asked}`,
+          detail: { validIds: [...TOOLSET_NAMES, 'all'] },
+        });
+      }
+      const before = advertisedNames(activeToolsets);
+      for (const t of targets) {
+        if (args.on === false) activeToolsets.delete(t);
+        else activeToolsets.add(t);
+      }
+      const after = advertisedNames(activeToolsets);
+      const added = [...after].filter((n) => !before.has(n));
+      const removed = [...before].filter((n) => !after.has(n));
+      // 没变就别发通知：`list_changed` 会让客户端整份重拉工具表，自己也是要钱的。
+      if (added.length || removed.length) await server.sendToolListChanged();
+      return okResult({
+        active: [...activeToolsets],
+        advertised: after.size,
+        added,
+        removed,
+        note: '客户端没刷新工具表就重开一次会话；那之前这些工具也能按名字直接调。',
+      });
+    }
+
     /* ------------------------------------------------------------- 读 */
     case 'artmatic_describe':
       return unwrap(await bridge.call('describe'));
@@ -731,6 +797,19 @@ async function dispatch(name, args, extra) {
       return exportToDisk(args, extra);
 
     /* -------------------------------------------------------- 工程级 */
+    case 'artmatic_new_project':
+      return unwrap(
+        await bridge.call('newProject', [
+          {
+            name: args.name,
+            width: args.width,
+            height: args.height,
+            fps: args.fps,
+            demo: args.demo,
+          },
+        ]),
+      );
+
     case 'artmatic_open_project':
       return unwrap(await bridge.call('openProject', [args.name]));
 
@@ -886,18 +965,23 @@ async function exportToDisk(args, extra) {
 const server = new Server(
   { name: 'artmatic', version: APP_VERSION },
   {
-    capabilities: { tools: {} },
+    capabilities: { tools: { listChanged: true } },
     // 网关的版本在 initialize 的 serverInfo 里带上（与控制平面版本分开演进）。
     instructions:
-      `Artmatic 控制平面网关 v${GATEWAY_VERSION}（控制平面契约 v4）。渲染只在浏览器里发生：` +
+      `Artmatic 控制平面网关 v${GATEWAY_VERSION}。渲染只在浏览器里发生：` +
       '所有工具都是对**页面上那一台编辑器**的操作，没有第二套求值路径。' +
+      '冷启动（新实例 / 没有打开的工程）先调 artmatic_new_project，否则每个写工具都返回 no-project。' +
+      '工具按集公布：`artmatic_toolsets` 看索引，排版 / 插件那两组要先 `artmatic_use_toolset` 挂上。' +
       '先 get_capabilities 拿合法 id；参数表用 detail:"params" 按需展开。' +
       '写插件前先 artmatic_help(topic:"plugin-api")；安装需要用户在页面上确认。' +
       '自循环判断优先用 frame_signature，需要看构图时再用 render_frame。',
   },
 );
 
-server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: listToolDescriptors() }));
+server.setRequestHandler(ListToolsRequestSchema, async () => {
+  const shown = advertisedNames(activeToolsets);
+  return { tools: listToolDescriptors().filter((tool) => shown.has(tool.name)) };
+});
 
 server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
   const name = request.params.name;
@@ -924,4 +1008,4 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 
 await server.connect(new StdioServerTransport());
-log(`就绪（control-plane API v4，网关 v${GATEWAY_VERSION}）。日志走 stderr，stdout 只走协议。`);
+log(`就绪（网关 v${GATEWAY_VERSION}）。日志走 stderr，stdout 只走协议。`);

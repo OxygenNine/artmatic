@@ -225,31 +225,38 @@ export const AGENT_TOOLS: ToolSpec[] = [
     name: 'spawn_agent',
     description:
       'Hand one self-contained job to a subagent that has its OWN context window. Use it when the work ' +
-      'is genuinely separate (audit a plugin source file, judge how a render looks, tally the project) ' +
-      'and its intermediate output would otherwise flood this conversation. It starts in the background ' +
-      'and returns an agentId immediately; its result is delivered to you automatically, or you can ' +
-      'block on wait_for_agent. It has a 30 minute wall clock (an upper bound, not a budget) — size the ' +
-      'task to fit, and write it as goal + what to inspect (ids) + the exact output you need. ' +
+      'is genuinely separate (audit a plugin source file, judge how a render looks, retime a batch of ' +
+      'clips) and its intermediate output would otherwise flood this conversation. It starts in the ' +
+      'background and returns an agentId immediately; its result is delivered to you automatically, or ' +
+      'you can block on wait_for_agent. It has a 30 minute wall clock (an upper bound, not a budget) — ' +
+      'size the task to fit, and write it as goal + what to inspect (ids) + the exact output you need. ' +
+      'All presets can render and SEE frames: task type is your prompt, not the preset. ' +
       'THERE IS NO PROGRESS OR STATUS TOOL — never poll. Do not spawn a ' +
       'subagent for work you can finish in two tool calls, and never delegate a decision the user ' +
       'has to make (ask_user yourself). You remain the only agent that talks to the user.',
     params: [
-      req('preset', 'string', 'explore = read the scene / stats. review = judge rendered frames. code = read plugin source.', {
-        enum: ['explore', 'review', 'code'],
-      }),
+      req(
+        'preset',
+        'string',
+        'Capability tier, not a job type. view = read-only (survey, judge renders, read source). ' +
+          'modify = edit clip content only (no tracks / project / media / plugins). full = your tool ' +
+          'surface minus undo, transactions, export, whole-document replacement, plugin install.',
+        {
+          enum: ['view', 'modify', 'full'],
+        },
+      ),
       req(
         'task',
         'string',
         'Goal + what to inspect (explicit ids / frame times) + the exact output you need. ' +
           '"Check the scene" is useless; "report which tracks are active at t=12.5 and their clip ids" works.',
       ),
-      p('canWrite', 'boolean', 'Let it modify the project. Only the `code` preset supports it. Default false.'),
       p(
         'scope',
         'json',
-        'Required with canWrite: the region it owns, e.g. {"clips":["c12"],"plugins":["p3"]}. ' +
-          'Keys: tracks[], clips[], plugins[], media, structure, project. Nothing outside it can be written, ' +
-          'and while it runs YOU cannot write there either.',
+        'Required for modify / full: the region it owns, e.g. {"clips":["c12"],"modulators":["m1"]}. ' +
+          'Keys: tracks[], clips[], modulators[], plugins[], media, structure, project. Nothing outside it ' +
+          'can be written, and while it runs YOU cannot write there either.',
       ),
       p('mode', 'string', 'async (default, returns at once) | wait (block until it finishes).', {
         enum: ['async', 'wait'],
@@ -450,6 +457,25 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'capture costs roughly 1-2k tokens, so do not take one after every edit.',
     params: [p('scale', 'number', 'Output scale 0.25..2 (default 1). Long side stays <=1600px.')],
     writes: false,
+  },
+
+  /* ---------------------------------------------------------- 工程写 */
+  {
+    name: 'new_project',
+    description:
+      'Create and activate a project. The ONLY write tool that works with no project open: a fresh ' +
+      'instance (MCP / CLI client, or the app right after startup with no project) answers ' +
+      '`no-project` to everything else, including `set_project` and `load_scene`. Pass `demo: true` ' +
+      'to start from the demo stage (six visual tracks + generated music) instead of a blank ' +
+      'timeline — that is what every skill and example assumes.',
+    params: [
+      p('name', 'string', 'Project name. Omit for the default "untitled".'),
+      p('width', 'integer', 'Canvas width in px (default 1920). Must be >= 16 with height.'),
+      p('height', 'integer', 'Canvas height in px (default 1080). Must be >= 16 with width.'),
+      p('fps', 'number', 'Frame rate (default 30, max 240).'),
+      p('demo', 'boolean', 'true = the demo stage (six visual tracks + generated music).'),
+    ],
+    writes: true,
   },
 
   /* ------------------------------------------------------------ 时间轴写 */

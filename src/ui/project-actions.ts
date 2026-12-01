@@ -307,7 +307,7 @@ export interface NewProjectSpec {
  */
 export async function newProject(demo = false, spec: NewProjectSpec = {}): Promise<void> {
   if (appState.projectBusy) return;
-  const store = new ProjectStore(demo ? createDemoProject() : blankFrom(spec));
+  const store = new ProjectStore(withSpec(demo ? createDemoProject() : createBlankProject(), spec));
   appState.adoptProject({
     store,
     savedDocVersion: -1,
@@ -325,9 +325,14 @@ export async function newProject(demo = false, spec: NewProjectSpec = {}): Promi
   appState.flash(demo ? tr('proj.newDemoFlash') : tr('proj.newBlankFlash'));
 }
 
-/** 空白工程 + 弹窗给的初始画幅 / 帧率。非法值一律落回默认（导入的工程包也走这条路）。 */
-function blankFrom(spec: NewProjectSpec): Project {
-  const p = createBlankProject(spec.name?.trim() || undefined);
+/**
+ * 把弹窗给的初始值写进工程本体（空白工程与 demo 都走这条路）。非法值一律落回默认。
+ *
+ * 名字只在给了非空串时才覆盖：demo 自带名字，被一个空串盖成「未命名工程」是倒退。
+ */
+function withSpec(p: Project, spec: NewProjectSpec): Project {
+  const name = spec.name?.trim();
+  if (name) p.name = name;
   const w = Math.round(Number(spec.width ?? 0));
   const h = Math.round(Number(spec.height ?? 0));
   // 16 是 `Project` 校验与设置面板共用的下界（见 `app.customResolution` 旁的 NumberInput）。

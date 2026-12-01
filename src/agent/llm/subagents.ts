@@ -33,20 +33,36 @@ export const MAX_CONCURRENT_SUBAGENTS = 3;
 /**
  * 单个子代理的墙钟上限（毫秒）。到点 abort，已产出的内容照常返回。
  *
- * 这是**上限**，不是预算。一个 `review` 子代理要渲十几帧图（每帧一次
- * `prepareFrame` + `readPixels`）再加上 20+ 次模型往返，120 秒必然不够 ——
- * 表现是「子代理一启动就超时」，而它其实什么都没做错。
+ * 这是**上限**，不是预算。一个子代理要渲十几帧图（每帧一次 `prepareFrame` +
+ * `readPixels`）再加上 20+ 次模型往返，120 秒必然不够 —— 表现是「子代理一启动
+ * 就超时」，而它其实什么都没做错。
  */
 export const SUBAGENT_WALL_MS = 1_800_000;
-/** 子代理的上下文窗口上限。父窗口更小时取父的。 */
-export const SUBAGENT_CONTEXT_TOKENS = 120_000;
+/**
+ * 子代理的上下文窗口上限。父窗口更小时取父的。
+ *
+ * 别为了省钱压这个数：一张图 ≈ 1k token（Files API 口径），一次满负荷的
+ * 修改子代理也就几十张。压到十几万换来的是「它渲到一半被硬裁剪，开始忘掉自己
+ * 刚看过什么」—— 那种失败看起来像模型变笨，不像预算不够。
+ */
+export const SUBAGENT_CONTEXT_TOKENS = 400_000;
 /** 回给父代理的 summary 字符上限（结果不该把父的上下文再撑爆一次）。 */
 export const SUMMARY_MAX_CHARS = 1_200;
 
 /** 父代理在栅栏里的 owner id。 */
 export const PARENT_OWNER = 'parent';
 
-export type SubagentPreset = 'explore' | 'review' | 'code';
+/**
+ * 预设 = **能力档位**，不是任务类型。
+ *
+ * 早先按任务分（`explore` 勘察 / `review` 看画面 / `code` 读源码），代价是
+ * 「勘察」档拿不到渲染工具：它只能读 `frame_signature` 的数值，于是模型为了
+ * 回答「画面现在什么样」反复采样几十次，仍然说不出真正重要的话。任务类型该由
+ * 主代理写在 task 里，能力档位只回答两件事 —— 能不能写、写到多大范围。
+ *
+ * 三个档都带渲染工具：**子代理必须有眼睛**，读源码也要结合画面判断。
+ */
+export type SubagentPreset = 'view' | 'modify' | 'full';
 
 /* --------------------------------------------------------------- 预设 */
 
@@ -59,12 +75,14 @@ export type SubagentPreset = 'explore' | 'review' | 'code';
 export interface SubagentPresetDef {
   /** 只读工具。 */
   tools: readonly string[];
-  /** `canWrite: true` 时额外给的工具。空数组 = 这个预设不支持写。 */
-  writeTools: readonly string[];
+  /** 额外给的写工具。非空 = 这个预设能写。 */
+  writes: readonly string[];
   /** 单轮「模型 → 工具」往返上限。 */
   steps: number;
-  /** 需要模型能读图（`review`）。父模型不收图时 spawn 直接拒。 */
+  /** 需要模型能读图。三个预设都要 —— 看不了画面的子代理只会在数值里打转。 */
   needsImages?: boolean;
+  /** spawn 时必须声明写 scope（能力可以用工具面限制，并发只能靠声明）。 */
+  needsScope?: boolean;
   label: string;
 }
 
@@ -86,100 +104,227 @@ Rules:
 - Do not write prose around the JSON. No markdown fence, no headings.
 - If you run out of steps, return the JSON with what you have and list the rest in "gaps".`;
 
+/**
+ * 只读面。三个预设共用 —— `view` 直接用它，另外两个在它之上加写工具。
+ *
+ * 这一列刻意**不看任务类型**：读场景、看画面、读插件源码、读 three 代码都在这里。
+ * 主代理问什么，它就往哪看。多带的工具只在 schema 里占几百 token，而少一个工具
+ * 的代价是它绕路（用数值猜画面、用 get_scene 猜像素）。
+ */
+const READ_TOOLS = [
+  // 场景与工程
+  'describe',
+  'help',
+  'get_scene',
+  'get_clip',
+  'get_capabilities',
+  'get_typography_capabilities',
+  'get_typography_doc',
+  'undo_state',
+  'project_stats',
+  'media_list',
+  'get_asset_ranges',
+  'list_modulators',
+  'typo_measure',
+  'typo_search_icons',
+  // 眼睛：三档都有，见 SubagentPreset 的说明
+  'frame_signature',
+  'render_frame',
+  'render_sequence',
+  'render_music_map',
+  'ui_screenshot',
+  // 源码与 three
+  'three_status',
+  'three_view',
+  'three_grep',
+  'plugin_list',
+  'plugin_view',
+  'plugin_grep',
+  'plugin_source',
+  'plugin_check',
+  'plugin_ui',
+  // 计划与笔记是「这件事的语境」，只读
+  'plan_read',
+  'note_read',
+] as const;
+
+/**
+ * 片段级写。**结构不动**：不碰轨道、不碰工程设置、不碰素材库与段落。
+ *
+ * `boundClipId` 的判定（`affectDepth` vs 绑定片段）不在这里体现 —— 那是内容
+ * 语义，不是权限。
+ */
+const CLIP_WRITES = [
+  'add_clip',
+  'remove_clip',
+  'move_clip',
+  'resize_clip',
+  'split_clip',
+  'set_clip_props',
+  'set_params',
+  'randomize_params',
+  'set_generator',
+  'set_three_code',
+  'seed_pattern_from_asset',
+  'set_curve',
+  'add_effect',
+  'remove_effect',
+  'reorder_effect',
+  'set_transition',
+  'clear_transition',
+  'add_effect_clip',
+  'bind_modulator',
+  'unbind_modulator',
+  'set_modulator',
+  'remove_modulator',
+  'detach_video_audio',
+  'set_audio_lock',
+  'set_clip_audio',
+  // 排版：改的是片段里的那份文档，属于「片段内容」
+  'typo_add_element',
+  'typo_add_elements',
+  'typo_add_generated_shape',
+  'typo_add_icons',
+  'typo_update_element',
+  'typo_update_elements',
+  'typo_set_animation',
+  'typo_copy_style',
+  'typo_set_scripts',
+  'typo_set_text',
+  'typo_remove_element',
+  'typo_reorder_element',
+  'typo_group',
+  'typo_ungroup',
+  'typo_update_group',
+  'typo_boolean',
+  'typo_divide',
+  'typo_convert_to_path',
+  'typo_set_canvas_size',
+  'typo_set_camera',
+  'typo_set_camera_animation',
+  'typo_layout',
+  'typo_set_background',
+  'typo_set_theme',
+  'typo_replace_doc',
+] as const;
+
+/**
+ * 结构 / 工程 / 素材 / 插件写。只有 `full` 有。
+ *
+ * 撤销 / 事务 / 整文档替换 / 导出 / 需审批的插件动作**不在这里，也不在任何档**：
+ * 它们要么属于父轮，要么需要一个在环里的人。`FULL_SYSTEM` 把这份缺席清单直接念给
+ * 模型听，免得它反复试探一个永远拿不到的工具。
+ */
+const STRUCT_WRITES = [
+  'add_track',
+  'remove_track',
+  'move_track',
+  'set_track',
+  'edit_sections',
+  'edit_issues',
+  'set_beat_marks',
+  'estimate_beat_grid',
+  'analyze_music',
+  'set_project',
+  'set_asset_range',
+  'remove_asset_range',
+  'set_active_range',
+  'rename_asset',
+  'plugin_edit',
+  'plugin_discard',
+  'plugin_remove',
+  'typo_save_theme',
+  'typo_remove_theme',
+] as const;
+
 const PRESET_DEFS: Record<SubagentPreset, SubagentPresetDef> = {
-  explore: {
-    label: 'Explore',
-    steps: 20,
-    tools: [
-      'describe',
-      'help',
-      'get_scene',
-      'get_clip',
-      'get_capabilities',
-      'get_typography_capabilities',
-      'get_typography_doc',
-      'undo_state',
-      'media_list',
-      'project_stats',
-      'frame_signature',
-      'get_asset_ranges',
-      'list_modulators',
-      'typo_measure',
-      // 计划与笔记是「这件事的语境」，勘察子代理要能读到它们。
-      'plan_read',
-      'note_read',
-    ],
-    writeTools: [],
-  },
-  review: {
-    label: 'Visual review',
-    steps: 24,
+  view: {
+    label: 'View',
+    steps: 28,
     needsImages: true,
-    tools: [
-      'get_scene',
-      'get_clip',
-      'get_capabilities',
-      'render_frame',
-      'render_sequence',
-      'frame_signature',
-      'typo_measure',
-    ],
-    writeTools: [],
+    tools: READ_TOOLS,
+    writes: [],
   },
-  code: {
-    label: 'Plugin source',
-    steps: 32,
-    tools: [
-      'describe',
-      'get_capabilities',
-      'plugin_list',
-      'plugin_view',
-      'plugin_grep',
-      'plugin_source',
-      'plugin_check',
-    ],
-    writeTools: ['plugin_edit'],
+  modify: {
+    label: 'Modify',
+    steps: 48,
+    needsImages: true,
+    needsScope: true,
+    tools: READ_TOOLS,
+    writes: CLIP_WRITES,
+  },
+  full: {
+    label: 'Full',
+    steps: 64,
+    needsImages: true,
+    needsScope: true,
+    tools: READ_TOOLS,
+    writes: [...CLIP_WRITES, ...STRUCT_WRITES],
   },
 };
 
-const EXPLORE_SYSTEM = `You survey an Artmatic project and report facts. You cannot modify anything.
-
-${CONTRACT}
-
-How to be useful here: the parent usually needs a SHORT list — which tracks/clips/def ids
-match some condition, and the numbers behind it. Start with get_scene (detail "ids" first)
-or project_stats, then read only the clips you actually need. Never dump a whole scene back.`;
-
-const REVIEW_SYSTEM = `You review the LOOK of rendered frames of an Artmatic project. You cannot modify anything.
+const VIEW_SYSTEM = `You read an Artmatic project and report what is actually there. You cannot modify anything.
 
 ${CONTRACT}
 
 How to be useful here:
-- Render with render_frame / render_sequence before saying anything about the image. At t=0 many
-  generators are empty (they need time to grow) — use render_sequence to see the motion.
-- Judge composition, contrast, legibility and rhythm. Name what is wrong in terms of where it is
-  ("the lower third is dead space", "the text collides with the moving bars"), not in adjectives.
-- If the frame is empty or black, say so and give the likely cause; do not describe a picture
-  you cannot see.`;
+- You have the same eyes as the parent: render_frame / render_sequence return real pictures. LOOK at
+  them. frame_signature is for comparing two frames numerically ("did the parameter do anything?"),
+  never a substitute for seeing the image. If a frame is black or empty, say so and give the cause —
+  do not describe a picture you did not see.
+- Start with the cheapest tool that answers the question (get_scene at detail "ids", project_stats,
+  one frame_signature). Read only the clips the question is about. Never dump a whole scene back.
+- "Why does it look like that" is answered by the source: read the three code (three_view / three_grep)
+  and the plugin source (plugin_view / plugin_source) when the picture does not explain itself.
+- t=0 is often empty — generators need time to grow. Sample several times before judging.
+- Judge by WHERE it is wrong ("the lower third is dead space", "the title collides with the moving
+  bars"), not with adjectives.`;
 
-const CODE_SYSTEM = `You review plugin source code in an Artmatic project. You cannot run or install plugins.
+const MODIFY_SYSTEM = `You edit clips in an Artmatic project. You may only touch the clips named in your scope, and only
+their CONTENT.
 
 ${CONTRACT}
 
-How to be useful here:
-- Read the real source (plugin_view / plugin_source). plugin_check is a static parse: it catches
-  import / export / format problems, NOT GLSL problems.
-- For shaders, check the things that fail silently: a uniform written with the wrong type
-  (uniform1i on a float is INVALID_OPERATION and writes nothing), a uniform declared but never
-  read (the linker drops it, so the slider moves and nothing happens), u_feedback used without
-  the feedback flag.
-- Quote the line you are talking about.`;
+What you can do:
+- Parameters, generators, effects, curves, transitions, audio, and the typography of text clips.
+- Add, move and remove clips that sit on an EXISTING track. Your scope therefore may name tracks —
+  that is a placement target, not permission to restructure the timeline.
+
+What you cannot do (report it as a gap, do not try to work around it):
+- Create, remove, move or rename tracks; change project settings; touch the media library, beat
+  sections or plugins. Those belong to the parent.
+- Anything outside your scope is rejected by the write fence as a conflict. That is not a bug.
+
+Working rules:
+- You have the parent's eyes: render_frame / render_sequence return real pictures. After a meaningful
+  change, look at the frame that matters — not after every single call.
+- Your writes land in the parent's undo step. One call = one logical change; do not batch unrelated
+  edits to "save" anything.`;
+
+const FULL_SYSTEM = `You have the parent's tool surface minus the handful of things that would break it, on one Artmatic
+project.
+
+${CONTRACT}
+
+Not in your list, and not obtainable by asking:
+- spawning other agents, asking the user (there is no human in your loop), undo / redo, transactions;
+- whole-document replacement (load_scene / new_project), export, media file operations,
+  plugin install / try, web search.
+
+Why: undo and transactions belong to the parent's turn; whole-document replacement would invalidate
+the parent's own context; the rest need a human to approve.
+
+Everything else is yours, inside your declared scope. Outside it the write fence rejects you as a
+conflict. Verify with a render before you call anything done.`;
 
 const PRESET_SYSTEM: Record<SubagentPreset, string> = {
-  explore: EXPLORE_SYSTEM,
-  review: REVIEW_SYSTEM,
-  code: CODE_SYSTEM,
+  view: VIEW_SYSTEM,
+  modify: MODIFY_SYSTEM,
+  full: FULL_SYSTEM,
 };
+
+/** 合法预设名，用于拒绝信息（别在三个地方各写一份字符串）。 */
+export const PRESET_NAMES: readonly SubagentPreset[] = ['view', 'modify', 'full'];
 
 export function presetDef(preset: SubagentPreset): SubagentPresetDef {
   return PRESET_DEFS[preset];
@@ -190,32 +335,39 @@ export function presetSystemPrompt(preset: SubagentPreset): string {
 }
 
 export function isPreset(v: unknown): v is SubagentPreset {
-  return v === 'explore' || v === 'review' || v === 'code';
+  return (PRESET_NAMES as readonly unknown[]).includes(v);
 }
 
 /**
  * 预设的工具清单。
  *
- * `canWrite: false` 时把 `writes: true` 的工具一并剔掉 —— 双保险：预设本身
- * 就不该混进写工具，但漏标一个的后果是子代理绕过 scope 直接改工程。
+ * 两条防线：预设里列了但工具表里没有的名字被跳过（改名后不留悬空引用），
+ * 只读预设里混进来的 `writes: true` 工具被剔掉（漏标一个的后果是子代理绕过
+ * scope 直接改工程）。
  */
-export function presetTools(preset: SubagentPreset, canWrite: boolean): ToolSpec[] {
+export function presetTools(preset: SubagentPreset): ToolSpec[] {
   const def = PRESET_DEFS[preset];
-  const names = new Set<string>([...def.tools, ...(canWrite ? def.writeTools : [])]);
+  const writable = presetWritable(preset);
+  const names = new Set<string>([...def.tools, ...def.writes]);
   const byName = new Map(AGENT_TOOLS.map((t) => [t.name, t]));
   const out: ToolSpec[] = [];
   for (const name of names) {
     const spec = byName.get(name);
     if (!spec) continue;
-    if (spec.writes && !canWrite) continue;
+    if (spec.writes && !writable) continue;
     out.push(spec);
   }
   return out;
 }
 
-/** 预设能不能写（`canWrite: true` 但 `writeTools` 为空时要直接拒，别假装能写）。 */
+/** 预设能不能写。写权是**预设的属性**，不是每次 spawn 的参数。 */
 export function presetWritable(preset: SubagentPreset): boolean {
-  return PRESET_DEFS[preset].writeTools.length > 0;
+  return PRESET_DEFS[preset].writes.length > 0;
+}
+
+/** 能不能写 → 就必须声明 scope，否则栅栏对它的每一笔写都会回 `scope`。 */
+export function presetNeedsScope(preset: SubagentPreset): boolean {
+  return PRESET_DEFS[preset].needsScope === true;
 }
 
 /* --------------------------------------------------------------- 写栅栏 */
@@ -233,6 +385,8 @@ export interface SubagentScope {
   tracks?: string[];
   /** 一个片段同时授予 `clip:<id>` 与 `typo:<id>`（文本片段的排版文档挂在片段上）。 */
   clips?: string[];
+  /** 现存的调制器 id。**新建**不在这里 —— 没有 id 的 `set_modulator` 解析不出目标。 */
+  modulators?: string[];
   plugins?: string[];
   media?: boolean;
   structure?: boolean;
@@ -253,6 +407,7 @@ export function claimDomains(scope: SubagentScope | null | undefined): string[] 
     out.add(`clip:${id}`);
     out.add(`typo:${id}`);
   }
+  for (const id of strList(scope.modulators)) out.add(`modulator:${id}`);
   for (const id of strList(scope.plugins)) out.add(`plugin:${id}`);
   if (scope.media) out.add('media');
   if (scope.structure) out.add('structure');
@@ -393,6 +548,8 @@ export const WRITE_TARGETS: Record<string, (args: Record<string, unknown>) => st
    */
   analyze_music: () => ['structure', 'project'],
   load_scene: GLOBAL_ONLY,
+  // 新建工程会换掉整份文档（连 store 都换了），与 load_scene 同级。
+  new_project: GLOBAL_ONLY,
 
   /* ---- 事务 / 撤销：整工程回滚 ---- */
   begin_transaction: GLOBAL_ONLY,
@@ -631,8 +788,8 @@ export function parseSubagentResult(text: string): SubagentResult {
 export interface SpawnRequest {
   preset: SubagentPreset;
   task: string;
+  /** 写 scope。`modify` / `full` 必填，`view` 忽略。 */
   scope?: SubagentScope | null;
-  canWrite?: boolean;
   /** `wait` = 起完立刻堵住等结果（省一次工具往返）。 */
   mode?: 'async' | 'wait';
   /**

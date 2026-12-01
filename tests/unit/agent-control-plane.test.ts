@@ -46,6 +46,7 @@ function harness(
     listProjects: () => [],
     saveProject: async () => false,
     openProject: async () => false,
+    newProject: async () => null,
     cancelPendingGesture: () => {},
     refreshPreview: () => {},
     ...extra,

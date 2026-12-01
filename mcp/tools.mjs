@@ -1106,6 +1106,21 @@ export const TOOLS = [
     },
   },
   {
+    name: 'artmatic_new_project',
+    kind: 'project',
+    description:
+      '新建并激活一份工程。**冷启动时第一个该调的工具**：新起的实例里没有任何工程，' +
+      '其余写工具（含 set_project / load_scene）一律返回 no-project。' +
+      'demo=true 给开箱 demo（六条视觉轨 + 程序生成的音乐），否则一张空白时间轴（V1 + A1）。',
+    args: {
+      name: F.string({ description: '工程名，缺省「未命名工程」。' }),
+      width: F.integer({ description: '画宽（px），缺省 1920；与 height 一起校验 >= 16。' }),
+      height: F.integer({ description: '画高（px），缺省 1080。' }),
+      fps: F.number({ description: '帧率，缺省 30，上限 240。' }),
+      demo: F.boolean({ description: 'true = 开箱 demo 舞台。' }),
+    },
+  },
+  {
     name: 'artmatic_open_project',
     kind: 'project',
     description:
@@ -1679,6 +1694,29 @@ export const TOOLS = [
       pluginId: F.string({ required: true }),
       actionId: F.string({ required: true }),
       args: F.actionArgs(),
+    },
+  },
+
+  /* -------------------------------------------------------- 工具集（永远公布） */
+  {
+    name: 'artmatic_toolsets',
+    kind: 'meta',
+    description:
+      '工具集索引：每组有哪些工具名、现在公布了哪几组、公布 / 总数。' +
+      '默认只公布 core（剪辑 / 渲染 / 导出 / 工程）；排版 29 个与插件 12 个要先挂上。' +
+      '**这里列出的工具都能直接调** —— 公布与否只管它出现在 tools/list 里，不管能不能执行。',
+    args: {},
+  },
+  {
+    name: 'artmatic_use_toolset',
+    kind: 'meta',
+    description:
+      '挂上 / 摘掉一组工具（MCP `notifications/tools/list_changed`）。' +
+      '做排版之前 name:"typography"，调插件之前 name:"plugin"，name:"all" 恢复全集。' +
+      '客户端不刷新工具表时重开一次会话；那之前照样能按名字调用（工具没有被禁用）。',
+    args: {
+      name: F.string({ required: true }),
+      on: F.boolean(),
     },
   },
 ];

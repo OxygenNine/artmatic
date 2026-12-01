@@ -473,6 +473,28 @@ const controlContext: ControlContext = {
   saveProject: () => saveProjectNow(),
   // 给 name 走 OPFS（headless 驱动可用）；不给就弹系统对话框（必须有用户手势）。
   openProject: (name) => (name ? projectDebug.open(name) : openProjectPicker()),
+  /*
+   * 新建工程。null = 没建成：`newProject()` 在 `projectBusy` 时静默返回，所以不能
+   * 靠 `hasProject` 判断 —— 那样会把**上一份**工程当成刚建好的报回去。
+   */
+  newProject: async (spec) => {
+    const before = appState.hasProject ? appState.store.project : null;
+    await newProject(spec.demo === true, {
+      name: spec.name,
+      width: spec.width,
+      height: spec.height,
+      fps: spec.fps,
+    });
+    const after = appState.hasProject ? appState.store.project : null;
+    if (!after || after === before) return null;
+    return {
+      name: after.name,
+      fps: after.fps,
+      resolution: after.resolution,
+      duration: after.duration,
+      tracks: after.tracks.length,
+    };
+  },
   cancelPendingGesture: () => appState.cancelGesture(),
   refreshPreview: () => appState.refreshPreview(),
   /*

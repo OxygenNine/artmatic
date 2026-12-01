@@ -50,8 +50,35 @@ import type { PluginCheckResult } from './plugin-check';
  *
  * v5（2026-11-06）：场景快照多了 `beatMarks`（手动节奏点 / 打点计时），
  * 并新增 `set_beat_marks` 写接口。
+ *
+ * v6（2026-11-30）：新增 `newProject` 写接口。外部客户端（MCP / CLI）冷启动时
+ * 手上没有任何工程，而此前**没有任何方法能建一份** —— 除 `newProject` 之外
+ * 每个写方法都会落在 `no-project` 上。
  */
-export const CONTROL_API_VERSION = 5;
+export const CONTROL_API_VERSION = 6;
+
+/**
+ * 新建工程的初始值。缺省 = `core/demo-project.ts::createBlankProject()`。
+ *
+ * `demo` 给的是开箱 demo（六条视觉轨 + 程序生成的音乐），不是「空白 + 一点示例」：
+ * 外部客户端看不到用户的工程，一份能直接改的舞台比一张白纸有用。
+ */
+export interface NewProjectSpec {
+  name?: string;
+  width?: number;
+  height?: number;
+  fps?: number;
+  demo?: boolean;
+}
+
+/** `newProject` 的回执：只报「建成了什么」，场景本身走 `getScene`。 */
+export interface OpenedProjectBrief {
+  name: string;
+  fps: number;
+  resolution: { w: number; h: number };
+  duration: number;
+  tracks: number;
+}
 
 /**
  * 给模型看的**过程性笔记**（不是工程数据）。
@@ -1672,6 +1699,12 @@ export interface ControlContext {
   saveProject(): Promise<boolean>;
   /** 打开一份工程：给 name 走 OPFS（headless 可用），不给就弹系统对话框（需手势）。 */
   openProject(name?: string): Promise<boolean>;
+  /**
+   * 新建一份工程并激活它（无目录，所以第一次保存仍要用户选位置）。
+   *
+   * 返回 null = 宿主正忙（另一次打开 / 保存还在跑）；抛出 = 建不出来。
+   */
+  newProject(spec: NewProjectSpec): Promise<OpenedProjectBrief | null>;
   /** 编辑器的「取消当前手势」钩子。agent 承接事务前必须调用它。 */
   cancelPendingGesture(): void;
   /** 让界面重新同步（导出 / 出图改过渲染尺寸之后调）。 */

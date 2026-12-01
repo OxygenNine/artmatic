@@ -154,6 +154,8 @@ import {
   type ModulatorView,
   type FrameSignature,
   type OpenProjectView,
+  type NewProjectSpec,
+  type OpenedProjectBrief,
   type PluginCheckView,
   type PluginEditResult,
   type PluginGrepResult,
@@ -831,6 +833,13 @@ export interface AgentControlPlane {
   /* 工程级动作（需要 ui 层的编排，走注入的 ctx） */
   saveProject(): Promise<ControlResult<{ saved: true }>>;
   openProject(name?: string): Promise<ControlResult<{ opened: boolean }>>;
+  /**
+   * 新建并激活一份工程。
+   *
+   * 唯一一个**不需要已有工程**的写方法：外部客户端（MCP / CLI）进来时手上是空的，
+   * 没有它每个写工具都只返回 `no-project`。
+   */
+  newProject(spec?: NewProjectSpec): Promise<ControlResult<OpenedProjectBrief>>;
 
   /* ------------------------------------------------------------- 排版 */
   /**
@@ -4711,7 +4720,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
   /* ----------------------------------------------------- 工程级动作 */
 
-  const projectActions: Pick<AgentControlPlane, 'saveProject' | 'openProject'> = {
+  const projectActions: Pick<AgentControlPlane, 'saveProject' | 'openProject' | 'newProject'> = {
     async saveProject() {
       return run(async () => {
         if (!(await ctx.saveProject())) {
@@ -4726,6 +4735,15 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         ctx.cancelPendingGesture();
         const opened = await ctx.openProject(name);
         return { opened };
+      });
+    },
+
+    async newProject(spec) {
+      return run(async () => {
+        ctx.cancelPendingGesture();
+        const made = await ctx.newProject(spec ?? {});
+        if (!made) throw new ControlFailure('busy', tr('agent.project.busy'));
+        return made;
       });
     },
   };

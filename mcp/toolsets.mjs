@@ -1,0 +1,89 @@
+/**
+ * toolsets.mjs — 工具集：`tools/list` 只公布其中几组。
+ *
+ * ## 为什么要分组
+ *
+ * 全部描述符约 52 KB JSON（中英混排折 1.5–2 万 token），**每个客户端每次请求都
+ * 要付**。114 个里排版占 29、插件占 12，剪片时几乎用不到 —— 默认不公布，要用时
+ * 用 `artmatic_use_toolset` 挂上（MCP 的 `notifications/tools/list_changed`）。
+ *
+ * ## 公布 ≠ 权限
+ *
+ * 没公布的工具**照样能调**。网关不做「公布了才允许执行」的闸门：那会造出
+ * 「模型从索引里读到名字 → 一调报未知工具」的假象，而这类失败看起来像工具坏了。
+ * 公布表只决定上下文里有什么。
+ *
+ * ## 分类判据是名字前缀
+ *
+ * 不属于任何前缀的一律进 `core`，所以新增工具不用改这张表。要守的是划分本身：
+ * `tests/unit/mcp-toolsets.test.ts` 断言每个工具恰好落在一组、且默认公布数在
+ * 客户端的告警线（80）以下。
+ */
+
+import { TOOLS } from './tools.mjs';
+
+export const TOOLSETS = {
+  core: {
+    label: '剪辑 / 渲染 / 导出 / 工程',
+    prefix: null,
+  },
+  typography: {
+    label: '排版编辑器',
+    prefix: 'artmatic_typo_',
+  },
+  plugin: {
+    label: '插件调试与安装',
+    prefix: 'artmatic_plugin_',
+  },
+};
+
+/** 顺序即 `artmatic_toolsets` 与 `all` 的输出顺序。 */
+export const TOOLSET_NAMES = Object.keys(TOOLSETS);
+
+/** 工具集自身的开关（`kind: 'meta'`）**永远公布**，否则第一句就没法开口问。 */
+export const META_TOOL_NAMES = TOOLS.filter((t) => t.kind === 'meta').map((t) => t.name);
+
+/** 某个工具属于哪一组。前缀都不匹配 = `core`。 */
+export function toolsetOf(toolName) {
+  for (const [name, def] of Object.entries(TOOLSETS)) {
+    if (def.prefix && toolName.startsWith(def.prefix)) return name;
+  }
+  return 'core';
+}
+
+/** 某一组里的工具名（不含 meta）。 */
+export function toolsInToolset(name) {
+  return TOOLS.filter((t) => t.kind !== 'meta' && toolsetOf(t.name) === name).map((t) => t.name);
+}
+
+/**
+ * 解析 `ARTMATIC_TOOLSET`：`core` / `core,typography` / `all`。空 = `core`。
+ *
+ * 不认识的名字**不阻断启动**（配置错不该让整个网关起不来），收集起来由调用方
+ * 写进 stderr。
+ */
+export function parseToolsetSpec(raw) {
+  const names = String(raw ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  if (names.length === 0) return { active: ['core'], unknown: [] };
+  if (names.includes('all')) return { active: [...TOOLSET_NAMES], unknown: [] };
+  const active = [];
+  const unknown = [];
+  for (const n of names) {
+    if (TOOLSETS[n]) {
+      if (!active.includes(n)) active.push(n);
+    } else {
+      unknown.push(n);
+    }
+  }
+  return { active: active.length ? active : ['core'], unknown };
+}
+
+/** 当前该公布给客户端的工具名集合（meta 永远在内）。 */
+export function advertisedNames(active) {
+  const out = new Set(META_TOOL_NAMES);
+  for (const s of active) for (const n of toolsInToolset(s)) out.add(n);
+  return out;
+}

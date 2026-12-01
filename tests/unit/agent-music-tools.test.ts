@@ -87,6 +87,7 @@ function harness(buffer: AudioBufferLike | null = twoToneBuffer()): Harness {
     listProjects: () => [],
     saveProject: async () => false,
     openProject: async () => false,
+    newProject: async () => null,
     cancelPendingGesture: () => {},
     refreshPreview: () => {},
   };

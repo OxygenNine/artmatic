@@ -18,6 +18,7 @@ import { ControlFailure } from '../types';
 import { AGENT_TOOLS } from '../tools';
 import { shotSize } from '../shot-size';
 import { LlmError, type LlmConfig, type ToolOutcome } from './types';
+import { supportsImages } from './providers/registry';
 import {
   PARENT_OWNER,
   writeTargetsOf,
@@ -174,6 +175,15 @@ export interface ExecutorDeps {
    */
   llm?: () => LlmConfig;
   /**
+   * 设置里的「截图回传」。**只用于回执**：出图工具在文本里写一句
+   * `image: attached | withheld`。
+   *
+   * 不加这句时，关掉回传的子代理会收到 `{w, h, bytes}` 而**完全不知道**刚渲了
+   * 一张它看不见的图 —— 表现是它反复采样数值、永远说不出画面哪里不对，而面板上
+   * 那张缩略图又让父代理以为它看过。
+   */
+  screenshots?: () => boolean;
+  /**
    * 写栅栏。**父与子共用同一个实例** —— 这是「两个代理不会同时改同一个片段」
    * 唯一成立的前提。省略 = 不隔离（MCP 网关那条路没有父子概念）。
    */
@@ -185,6 +195,17 @@ export interface ExecutorDeps {
 export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDeps = {}): ToolExecutor {
   /** 截图尺寸要跟着工程宽高比走；describe 在一次会话里基本不变，缓存它。 */
   let stepSize: { w: number; h: number } | null = null;
+  /**
+   * 这张图会不会真的进模型上下文。三个条件缺一不可，任何一个不满足，模型只能拿到
+   * 元数据 —— 所以必须**说出来**，而不是让它自己猜。
+   */
+  function imageField(): { image: 'attached' | 'withheld' } {
+    if (deps.screenshots && !deps.screenshots()) return { image: 'withheld' };
+    const cfg = deps.llm?.();
+    // 没有会话（MCP 网关）时不判模型：那边图直接进工具结果。
+    if (cfg && !supportsImages(cfg)) return { image: 'withheld' };
+    return { image: 'attached' };
+  }
   async function snapshotSize(size: unknown): Promise<{ w: number; h: number } | undefined> {
     if (size && typeof size === 'object') {
       const r = asRecord(size);
@@ -230,7 +251,6 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             preset: preset as never,
             task,
             scope: scope as never,
-            canWrite: args.canWrite === true,
             mode: args.mode === 'wait' ? 'wait' : 'async',
           });
         }
@@ -354,6 +374,7 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
                   w: dim.w,
                   h: dim.h,
                   bytes: bytes.byteLength,
+                  ...imageField(),
                   ...(layers.ok ? { layers: layers.data.layers } : {}),
                 },
               }),
@@ -385,7 +406,14 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             text: clip(
               JSON.stringify({
                 ok: true,
-                data: { w, h, bytes: bytes.byteLength, ...(warnings.length ? { warnings } : {}), ...(preview ? { preview } : {}) },
+                data: {
+                  w,
+                  h,
+                  bytes: bytes.byteLength,
+                  ...imageField(),
+                  ...(warnings.length ? { warnings } : {}),
+                  ...(preview ? { preview } : {}),
+                },
               }),
             ),
             images: [
@@ -414,7 +442,16 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             text: clip(
               JSON.stringify({
                 ok: true,
-                data: { times, cols, rows, w, h, bytes: png.byteLength, layout: 'row-major, time label bottom-left of each cell' },
+                data: {
+                  times,
+                  cols,
+                  rows,
+                  w,
+                  h,
+                  bytes: png.byteLength,
+                  ...imageField(),
+                  layout: 'row-major, time label bottom-left of each cell',
+                },
               }),
             ),
             images: [
@@ -426,6 +463,18 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             ],
           };
         }
+
+        /* ---------------------------------------------------------- 工程写 */
+        case 'new_project':
+          return unwrap(
+            await control.newProject({
+              ...(typeof args.name === 'string' ? { name: args.name } : {}),
+              ...(typeof args.width === 'number' ? { width: args.width } : {}),
+              ...(typeof args.height === 'number' ? { height: args.height } : {}),
+              ...(typeof args.fps === 'number' ? { fps: args.fps } : {}),
+              ...(args.demo === true ? { demo: true } : {}),
+            }),
+          );
 
         /* -------------------------------------------------------- 时间轴写 */
         case 'add_track':
@@ -724,7 +773,7 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             text: clip(
               JSON.stringify({
                 ok: true,
-                data: { w, h, bytes: png.byteLength, sections, bars, windowStart, windowEnd },
+                data: { w, h, bytes: png.byteLength, ...imageField(), sections, bars, windowStart, windowEnd },
               }),
             ),
             images: [

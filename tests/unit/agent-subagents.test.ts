@@ -16,7 +16,10 @@ import {
   claimDomains,
   createWriteFence,
   domainsOverlap,
+  isPreset,
   parseSubagentResult,
+  presetDef,
+  presetNeedsScope,
   presetTools,
   presetWritable,
   writeTargetsOf,
@@ -169,6 +172,10 @@ describe('claimDomains', () => {
     expect(domains).toContain('typo:c1');
   });
 
+  it('调制器要单独声明（否则 bind / set 一律撞 scope）', () => {
+    expect(claimDomains({ modulators: ['m1'] })).toEqual(['modulator:m1']);
+  });
+
   it('空 scope → 空集（纯只读）', () => {
     expect(claimDomains(null)).toEqual([]);
     expect(claimDomains({})).toEqual([]);
@@ -184,52 +191,108 @@ describe('claimDomains', () => {
 /* ----------------------------------------------------------------- 预设 */
 
 describe('子代理预设', () => {
+  /**
+   * 三个档**都不许**拿到的东西。分两类：
+   *  - 子代理结构本身（深度固定 1）与需要人在环内的工具；
+   *  - 会拆掉父会话地板的动作（撤销/事务属于父轮、整文档替换会让父的上下文失效、
+   *    导出是单属主动作）。
+   */
   const FORBIDDEN = [
     'spawn_agent',
     'wait_for_agent',
     'cancel_agent',
     'ask_user',
+    'goal_done',
     'plugin_try',
     'plugin_install',
     'plugin_invoke',
     'media_op',
     'load_scene',
+    'new_project',
     'undo',
     'redo',
-    'set_project',
     'begin_transaction',
+    'commit_transaction',
+    'cancel_transaction',
+    'export',
     'web_search',
     'web_fetch',
   ];
 
+  const PRESETS = ['view', 'modify', 'full'] as const;
+
   it('三个预设都不含越权工具', () => {
-    for (const preset of ['explore', 'review', 'code'] as const) {
-      for (const canWrite of [false, true]) {
-        const names = presetTools(preset, canWrite).map((t) => t.name);
-        for (const bad of FORBIDDEN) {
-          expect(names, `${preset} canWrite=${canWrite} must not expose ${bad}`).not.toContain(bad);
-        }
+    for (const preset of PRESETS) {
+      const names = presetTools(preset).map((t) => t.name);
+      for (const bad of FORBIDDEN) {
+        expect(names, `${preset} must not expose ${bad}`).not.toContain(bad);
       }
     }
   });
 
-  it('canWrite=false 时任何写工具都不出现', () => {
-    for (const preset of ['explore', 'review', 'code'] as const) {
-      expect(presetTools(preset, false).filter((t) => t.writes)).toEqual([]);
+  it('只有 view 是只读的', () => {
+    expect(presetTools('view').filter((t) => t.writes)).toEqual([]);
+    expect(presetWritable('view')).toBe(false);
+    expect(presetWritable('modify')).toBe(true);
+    expect(presetWritable('full')).toBe(true);
+  });
+
+  it('三个预设都看得见画面（这是「勘察变成瞎子」那次的教训）', () => {
+    for (const preset of PRESETS) {
+      const names = presetTools(preset).map((t) => t.name);
+      expect(names, preset).toContain('render_frame');
+      expect(names, preset).toContain('render_sequence');
+      expect(presetDef(preset).needsImages, preset).toBe(true);
     }
   });
 
-  it('只有 code 预设支持写', () => {
-    expect(presetWritable('code')).toBe(true);
-    expect(presetWritable('explore')).toBe(false);
-    expect(presetWritable('review')).toBe(false);
-    expect(presetTools('code', true).some((t) => t.name === 'plugin_edit')).toBe(true);
+  it('read 面覆盖场景 / 画面 / 源码，不看任务类型', () => {
+    const names = presetTools('view').map((t) => t.name);
+    for (const n of ['get_scene', 'project_stats', 'plugin_source', 'three_view', 'ui_screenshot']) {
+      expect(names, n).toContain(n);
+    }
   });
 
-  it('review 预设需要模型能读图，且确实带着渲染工具', () => {
-    const names = presetTools('review', false).map((t) => t.name);
-    expect(names).toContain('render_frame');
-    expect(names).toContain('render_sequence');
+  it('modify 不碰轨道 / 工程 / 素材 / 插件', () => {
+    const names = presetTools('modify').map((t) => t.name);
+    for (const n of ['add_track', 'remove_track', 'move_track', 'set_track', 'set_project', 'media_op', 'set_asset_range', 'edit_sections', 'plugin_edit']) {
+      expect(names, n).not.toContain(n);
+    }
+    // 片段级写要在（不然这个档没意义）。
+    for (const n of ['add_clip', 'set_params', 'add_effect', 'typo_set_text']) {
+      expect(names, n).toContain(n);
+    }
+  });
+
+  it('full 拿得到结构写，拿不到撤销与整文档替换', () => {
+    const names = presetTools('full').map((t) => t.name);
+    for (const n of ['add_track', 'set_track', 'set_project', 'edit_sections', 'plugin_edit']) {
+      expect(names, n).toContain(n);
+    }
+    for (const n of ['undo', 'redo', 'load_scene', 'export']) {
+      expect(names, n).not.toContain(n);
+    }
+  });
+
+  it('能写的档必须声明 scope，只读档不用', () => {
+    expect(presetNeedsScope('view')).toBe(false);
+    expect(presetNeedsScope('modify')).toBe(true);
+    expect(presetNeedsScope('full')).toBe(true);
+  });
+
+  it('isPreset 只认三个档', () => {
+    expect(isPreset('view')).toBe(true);
+    expect(isPreset('explore')).toBe(false);
+  });
+
+  it('预设里列的每个名字都真实存在（拼错一个 = 静默少一个工具）', () => {
+    const known = new Set(AGENT_TOOLS.map((t) => t.name));
+    for (const preset of PRESETS) {
+      const def = presetDef(preset);
+      const names = [...def.tools, ...def.writes];
+      const unknown = names.filter((n) => !known.has(n));
+      expect(unknown, `${preset} lists tools that do not exist`).toEqual([]);
+    }
   });
 });
 
@@ -366,7 +429,7 @@ describe('子代理结果的投递', () => {
       return Promise.resolve(stopResult());
     });
 
-    let queued = ['[subagent explore a1] tracks 3-5 are empty'];
+    let queued = ['[subagent view a1] tracks 3-5 are empty'];
     const session = new AgentSession({
       config: CONFIG,
       control: {

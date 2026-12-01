@@ -32,11 +32,11 @@
   const status = $derived(sub?.status ?? 'running');
 
   const presetLabel = $derived(
-    sub?.preset === 'review'
-      ? tr('agent.subagent.presetReview')
-      : sub?.preset === 'code'
-        ? tr('agent.subagent.presetCode')
-        : tr('agent.subagent.presetExplore'),
+    sub?.preset === 'modify'
+      ? tr('agent.subagent.presetModify')
+      : sub?.preset === 'full'
+        ? tr('agent.subagent.presetFull')
+        : tr('agent.subagent.presetView'),
   );
 
   const statusText = $derived(

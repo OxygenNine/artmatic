@@ -178,7 +178,7 @@ E2E 与 `scripts/gen-*-thumbs.mjs` 依赖那些键，动它们等于把仓库里
 
 - **统一返回**：`{ ok: true, data: T } | { ok: false, error: { code: string; message: string; detail?: unknown } }`。
   **不抛异常**（exception 跨传输层会丢类型）。`code` 是稳定的机器可读枚举，`message` 给人看。
-- **版本化**：常量 `CONTROL_API_VERSION`（初始为 1，当前 4 —— 变更史见 §10 / §11）。
+- **版本化**：常量 `CONTROL_API_VERSION`（初始为 1，当前 6 —— 变更史见 §10 起各节）。
   `describe()` 返回 `{ apiVersion, appVersion, schemaVersion }`。网关在握手时校验主版本，
   不匹配就拒绝并给出明确错误。
 - **异步**：全部方法返回 `Promise`（帧渲染、导出、持久化本来就有异步性）。
@@ -421,6 +421,7 @@ MCP 的 `content`（结构化 JSON 或图片块）。写类工具的 `label` 统
 | `artmatic_render_sequence` | `{ from, to, step?, size?, cols?, only?, region? }` | 一张联系表（PNG）+ 每格时间戳 |
 | `artmatic_frame_signature` | `{ t, size?, grid?, only? }` | 数值指纹（**默认给这个**，省上下文）+ `layers` |
 | `artmatic_export` | `{ format, frameRange?, size?, frameStep? }` | 进度通知 + 产物（或落盘路径） |
+| `artmatic_new_project` | `{ name?, width?, height?, fps?, demo? }` | `{ name, fps, resolution, duration, tracks }` |
 | `artmatic_open_project` / `artmatic_save_project` | `{ path? }` | 结果 |
 | `artmatic_compile_all` | — | `{ okCount, total, failures }`（着色器体检，复用现有 `compileAll`） |
 
@@ -432,6 +433,29 @@ MCP 的 `content`（结构化 JSON 或图片块）。写类工具的 `label` 统
 - **一工具一意图**，不要把「读 + 写」塞进同一个工具（否则撤销语义说不清）。
 - **参数用明确枚举**，不要用自由字符串写 `defId`（`getCapabilities` 给出合法集合，网关校验）。
 - **不用「返回整个 project.json」的工具** —— 那是上下文炸弹，且与 `getScene` 重复。
+
+### 4.5 工具集（`tools/list` 只公布一部分）
+
+116 个描述符 ≈ 52 KB JSON（折 1.5–2 万 token），**每个客户端每次请求都付**。
+排版 29 个、插件 12 个在剪片时用不到，所以分成三组，默认只公布 `core`（73 个）：
+
+| 工具集 | 内容 | 归属判据 |
+|---|---|---|
+| `core` | 剪辑 / 渲染 / 导出 / 工程 / 媒体 / 音频分析 | 兜底组：不属于任何前缀的都归它 |
+| `typography` | 排版编辑器 29 个 | 前缀 `artmatic_typo_` |
+| `plugin` | 插件试挂 / 检查 / 安装 12 个 | 前缀 `artmatic_plugin_` |
+
+| 元工具（**永远公布**） | 入参 | 返回 |
+|---|---|---|
+| `artmatic_toolsets` | — | 每组有哪些工具名、当前公布了哪几组、公布 / 总数 |
+| `artmatic_use_toolset` | `{ name, on? }` | 挂上 / 摘掉一组（发 `notifications/tools/list_changed`） |
+
+**公布 ≠ 权限。** 没公布的工具照样能执行，网关不做「公布了才允许调」的闸门 ——
+否则模型从索引里读到名字、一调却报未知工具，失败看起来像工具坏了。
+开局集合用 `ARTMATIC_TOOLSET=core,typography`（或 `all`）定，运行时用元工具改。
+
+`tests/unit/mcp-toolsets.test.ts` 钉住三件事：每个工具恰好落在一组、meta 不进组、
+**默认公布数 < 80**（客户端在这条线上开始提示影响回复质量）。
 
 ---
 
@@ -1146,3 +1170,38 @@ executor.ts   工具名 → 控制平面调用（唯一的应用内映射表）
   `session.compact()` 与 75% 的自动压缩共用 `summarize()`，只跳过阈值；返回值
   `ok / busy / short / failed` 分开显示 —— 「没什么可压」和「压了但没成功」是两件事，
   混成一句会让用户以为上下文塞满了却压不动。
+
+## 14. v6（2026-11-30）：`new_project`
+
+外部客户端（MCP / CLI）冷启动时页面是空的：`describe` 报 `fps: 0`、`resolution: 0×0`，
+`list_projects` 是空数组。此时**每个写方法都走 `beforeWrite()` → `no-project`** ——
+包括 `set_project` 和 `load_scene`，它们同样要求一份已打开的工程。也就是说网关
+能列出 113 个工具，却做不了第一笔改动。
+
+`new_project(spec?)` 是唯一不要求已有工程的方法：建一份 `ProjectStore` 并 adopt，
+返回 `{ name, fps, resolution, duration, tracks }`。`demo: true` 给开箱 demo
+（六条视觉轨 + 程序生成的音乐），否则是空白时间轴（V1 + A1）。
+
+- 初始值在**构造 store 之前**写进工程本体（`ui/project-actions.ts::withSpec`），
+  否则用户/agent 第一次撤销会把画幅退回去。demo 也吃这份 spec —— 此前它只对空白工程生效，
+  `new_project(demo: true, width: 640)` 会静默给出 1920×1080。
+- 子代理**根本调不到** `new_project` / `load_scene`：换的是整份文档，会让父会话手里的
+  store 与上下文一起失效。
+- 建出来的工程 `dir: null`、`savedVersion: -1`，**首次保存仍要用户选目录**
+  （`save_project` 因此会失败，要落盘就用 `export` 给 `outPath`）。
+
+## 15. 工具集（2026-12-01）
+
+网关把 116 个工具分成三组（`mcp/toolsets.mjs`），`tools/list` 默认只公布 `core`
+的 73 个 + 2 个元工具 = 75：
+
+- **起因**：52 KB 描述符（折 1.5–2 万 token）对每个客户端是每请求固定开销；114 个里
+  排版 29 + 插件 12 在剪片时用不到。客户端在 80 个以上开始提示「影响回复质量」。
+- **公布 ≠ 权限**：dispatch 不查公布集，未公布的工具照样能调。闸门只放在列表上，
+  因为「模型读到名字 → 一调报未知工具」会被当成工具坏了。
+- 开局集合由 `ARTMATIC_TOOLSET`（`core` / `core,typography` / `all`）定；运行时用
+  `artmatic_use_toolset` 改，发 `notifications/tools/list_changed`。集合没变时不发通知 ——
+  客户端会整份重拉，那也是有成本的。
+- 归属由**名字前缀**决定，不维护清单：新增工具不用改表，但排版工具必须以
+  `artmatic_typo_` 开头。`tests/unit/mcp-toolsets.test.ts` 钉住划分、meta 不进组、
+  默认公布数 < 80。

@@ -32,6 +32,7 @@ function harness(project: Project = createBlankProject('typo-tools')): Harness {
     listProjects: () => [],
     saveProject: async () => false,
     openProject: async () => false,
+    newProject: async () => null,
     cancelPendingGesture: () => {},
     refreshPreview: () => {},
   };

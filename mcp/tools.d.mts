@@ -34,8 +34,11 @@ export interface FieldSpec {
 
 export interface ToolSpec {
   name: string;
-  /** 只用于文档与统计。 */
-  kind: 'read' | 'write' | 'view' | 'export' | 'project';
+  /**
+   * 只用于文档与统计（`meta` 例外：工具集自身的开关，**永远公布**，
+   * 见 `toolsets.mjs::META_TOOL_NAMES`）。
+   */
+  kind: 'read' | 'write' | 'view' | 'export' | 'project' | 'meta';
   description: string;
   args: Record<string, FieldSpec>;
 }

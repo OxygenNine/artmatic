@@ -76,6 +76,9 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - **每加一个工具，两边都要有**：`src/agent/tools.ts` 与 `mcp/tools.mjs`
   （应用内短名 ↔ `artmatic_` 前缀）。`tests/unit/agent-tools-parity.test.ts`
   断言名字集合与必填参数一致；MCP 独有工具要显式列进允许清单。
+- **网关按工具集公布工具**（`mcp/toolsets.mjs`）：默认只有 `core`，排版 / 插件两组
+  要用 `artmatic_use_toolset` 挂上。归属只看名字前缀 —— 新增排版工具必须以
+  `artmatic_typo_` 开头，否则它会落进 `core`，把默认公布数推向客户端的告警线。
 - `web_search` / `web_fetch` 是 **appOnly**：它们要用页面里那份 API key，网关拿不到。
   还带 `requires: 'search' | 'fetch'` —— 由 `toolsFor(apis)` 按注册表过滤，
   没有该端点的提供商根本看不到这两个工具（声明了它就会调，然后拿到「不支持」）。
@@ -107,6 +110,10 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - **观察必须回显「合成了哪些层」**：`render_frame` / `frame_signature` 的返回里带
   `layers`（由 `buildStack` 的产物算出）。没有它时，「隔离把特效轨藏了」与
   「我改的参数没生效」给出**一模一样**的截图，模型只能靠猜。
+- **出图工具的文本里必须带 `image: attached | withheld`**：图进不进模型上下文取决于
+  「截图回传」开关与模型能力，两处都是静默的。缺这个字段时，模型收到的只有
+  `{w, h, bytes}`，它不知道刚渲了一张自己看不见的图 —— 于是继续采样数值；而面板上
+  那张缩略图又让父代理以为它看过画面。`ExecutorDeps.screenshots` 只用于这句回执。
 - `render_sequence({ from, to, step, size, cols })` 是**节奏自检的入口**：多帧拼成
   一张联系表（时间戳烧在每格底部）。单帧回答不了「这个重音落在拍上没有」。
 - **three 代码的读取**：`get_scene` 只原样带回 ≤16K 字符的内联代码；更大的给
@@ -613,9 +620,24 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
 - **工具白名单闸门必须在 `execute` 之前、也在 `ask_user` 分支之前**。`TOOL_BY_NAME`
   是全集，光靠「schema 里没给」挡不住模型自己编一个名字；而 `ask_user` 与审批重放
   （`media_op` / `plugin_try` / `plugin_install`）**不经过 executor**。
+- **预设 = 能力档位，不是任务类型**：`view`（只读）/ `modify`（只改片段内容）/
+  `full`（父的工具面减掉几样）。任务由主代理写在 `task` 里。早先按任务分
+  （勘察 / 画面审查 / 插件源码）的代价是「勘察」档拿不到渲染工具，模型只能反复采样
+  `frame_signature` 的数值，最后交不出有用的结论 —— **三档都必须带渲染工具**，
+  `needsImages` 也是三档都为真：看不了画面的子代理只会在数字里打转。
+- **写权是预设的属性，不是 spawn 的参数**（旧的 `canWrite` 已删）。`modify` / `full`
+  必须声明 scope：栅栏对没有 reservation 的子代理会拒掉每一笔写（`scope`），
+  开机就拒比让它写一半更容易懂。
+- **只能拿到与父不同、且不拆父地板的写工具**：`modify` 没有轨道 / 工程设置 / 素材 /
+  段落 / 插件；`full` 有这些，但没有 `undo` / `redo` / 事务 / `load_scene` /
+  `new_project` / `export` / 需要人工审批的（`plugin_try`、`plugin_install`、
+  `media_op`）。撤销属于父轮，整文档替换会让父手里的 store 与上下文一起失效。
+- **调制器要单独进 scope**（`modulators: []`）：`bind_modulator` / `set_modulator`
+  的域是 `modulator:<id>`，只给 `clips` 会撞 `scope`。没有 id 的 `set_modulator`
+  （新建）解析不出目标 = 父代理的活。
 - **写栅栏是声明式 scope，不是锁**：spawn 时定死，运行期不变，冲突即 `conflict`，
   **不排队不重试**。父代理的隐式 claim 是「全域减去所有 reservation」，所以父也撞
-  栅栏 —— 这才是「明确分开」。只读子代理 scope 为空、不占位（否则两个 `explore`
+  栅栏 —— 这才是「明确分开」。只读子代理 scope 为空、不占位（否则两个 `view`
   会互斥，并发上限形同虚设）。
 - **新增写工具必须在 `WRITE_TARGETS` 登记域键**（`tests/unit/agent-subagents.test.ts`
   会枚举 `writes: true` 逐个断言）。漏一个走 fail-closed 兜底 `global`，而 `global`
@@ -667,9 +689,9 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
   `agent/goal.ts::goalVerdict` 判 —— 四条机械判据（次数 / 进展 / 重复阶梯 / 中止），
   不在循环里散写 `if`。`goal_done` 与 `ask_user` 同一类：**session 直接拦截**，
   不进 executor（`requires: 'goal'` 让它只在那一轮出现）。
-- **轮末审查是独立上下文的只读子代理**（`agent/review.ts` + runner 的 `detached`）：
-  闸门七条（`shouldReview`），结论只产出一张卡，用户点「继续修」才回到主代理。
-  审查失败**不留红字** —— 它是加分项，不是任务的一部分。
+- **轮末审查是独立上下文的只读子代理**（`agent/review.ts` + runner 的 `detached`，
+  预设固定 `view`）：闸门七条（`shouldReview`），结论只产出一张卡，用户点「继续修」
+  才回到主代理。审查失败**不留红字** —— 它是加分项，不是任务的一部分。
 
 ## 测试
 

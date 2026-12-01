@@ -365,7 +365,7 @@ export type SessionEvent =
       kind: 'subagent';
       phase: 'start' | 'event' | 'end';
       agentId: string;
-      /** 预设名（`explore` / `review` / `code`）。 */
+      /** 预设名（`view` / `modify` / `full`，见 `subagents.ts`）。 */
       preset?: string;
       task?: string;
       /** `timeout` = 撞墙钟被中止（与用户按停的 `cancelled` 分开，否则看不出为什么停了）。 */

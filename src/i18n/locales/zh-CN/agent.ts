@@ -177,6 +177,9 @@ export const agent = {
   'agent.memo.noHost': '这个宿主没有工程目录，笔记与计划不可用',
   'agent.memo.tooLong': '内容太长（上限 {limit} 字符）：先删掉过期的条目再写',
 
+  /* ------------------------------------------------------------ 工程 */
+  'agent.project.busy': '另一个打开 / 保存还没结束，稍后再新建',
+
   /* ------------------------------------------------------------ 导 */
   'agent.export.busy': '已经有一个导出在跑',
   'agent.export.badFormat': '未知格式 {format}',
@@ -520,13 +523,14 @@ export const agent = {
 
   /* ------------------------------------------------------- 工具显示名 */
   'agent.toolName.describe': '读取工程信息',
+  'agent.toolName.newProject': '新建工程',
   'agent.toolName.projectStats': '统计工程规模',
   'agent.toolName.spawnAgent': '派生子代理',
   'agent.toolName.waitForAgent': '等待子代理',
   'agent.toolName.cancelAgent': '取消子代理',
-  'agent.subagent.presetExplore': '勘察',
-  'agent.subagent.presetReview': '画面审查',
-  'agent.subagent.presetCode': '插件源码',
+  'agent.subagent.presetView': '只读',
+  'agent.subagent.presetModify': '改片段',
+  'agent.subagent.presetFull': '完整权限',
   'agent.subagent.running': '运行中',
   'agent.subagent.done': '已完成',
   'agent.subagent.failed': '失败',

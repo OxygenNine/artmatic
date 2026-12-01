@@ -29,6 +29,7 @@ import { createToolExecutor } from './executor';
 import { contextLimitOf, supportsImages } from './providers/registry';
 import {
   MAX_CONCURRENT_SUBAGENTS,
+  PRESET_NAMES,
   SUMMARY_MAX_CHARS,
   SUBAGENT_CONTEXT_TOKENS,
   SUBAGENT_WALL_MS,
@@ -37,6 +38,7 @@ import {
   isPreset,
   parseSubagentResult,
   presetDef,
+  presetNeedsScope,
   presetSystemPrompt,
   presetTools,
   presetWritable,
@@ -196,7 +198,7 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
       return refuse('unsupported', 'Subagents are switched off in the agent settings.');
     }
     if (!isPreset(req.preset)) {
-      return refuse('invalid-argument', 'preset must be one of: explore, review, code.');
+      return refuse('invalid-argument', `preset must be one of: ${PRESET_NAMES.join(', ')}.`);
     }
     const task = req.task.trim();
     if (task.length < 12) {
@@ -206,26 +208,28 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
           'A one-line "check the scene" wastes the subagent\'s whole context.',
       );
     }
-    const canWrite = req.canWrite === true;
-    if (canWrite && !presetWritable(req.preset)) {
-      return refuse(
-        'unsupported',
-        `preset "${req.preset}" is read-only. Only "code" can be spawned with canWrite.`,
-      );
-    }
-    const domains = claimDomains(req.scope);
-    if (canWrite && !domains.length) {
+    const domainList = claimDomains(req.scope);
+    // 写权现在由预设决定，不由 spawn 参数决定 —— 所以「要不要 scope」也是预设的属性。
+    // 缺 scope 时栅栏会拒掉它的每一笔写（`scope`），那比开机就拒更难懂。
+    if (presetNeedsScope(req.preset) && !domainList.length) {
       return refuse(
         'invalid-argument',
-        'canWrite needs a scope: name the tracks / clips / plugins you will touch ' +
-          '(every write outside it is rejected).',
+        `preset "${req.preset}" can write, so it needs a scope: name the tracks / clips / plugins it owns ` +
+          '(every write outside that set is rejected). Use "view" for read-only work.',
       );
     }
+    /*
+     * 只读子代理**不占位**：给它传了 scope 也当没传。占位的唯一意义是「并发时
+     * 谁在写这块地」，而只读的子代理会让父代理在这段时间里也改不了它 —— 那正是
+     * AGENTS 里说的「两个 view 会互斥、并发上限形同虚设」。
+     */
+    const claimed = presetWritable(req.preset) ? domainList : [];
     const def = presetDef(req.preset);
     if (def.needsImages && !supportsImages(opts.config())) {
       return refuse(
         'unsupported',
-        `preset "${req.preset}" reviews pictures, but the current model cannot read images.`,
+        `preset "${req.preset}" looks at rendered frames, but the current model cannot read images. ` +
+          'Switch to a vision model, or do the work yourself with frame_signature.',
       );
     }
     if (running().length >= MAX_CONCURRENT_SUBAGENTS) {
@@ -236,7 +240,7 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
       );
     }
     for (const other of opts.fence.claims()) {
-      if (domainsOverlap(domains, [...other.domains])) {
+      if (domainsOverlap(claimed, [...other.domains])) {
         return refuse(
           'conflict',
           `The scope overlaps a reservation held by ${other.ownerId}. ` +
@@ -253,6 +257,9 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
     const childExec = createToolExecutor(opts.control, {
       llm: () => opts.config(),
       fence,
+      // 出图回执要写 `image: attached|withheld`：子代理最常踩的坑就是
+      // 「渲了图、其实是瞎子」，见 ExecutorDeps.screenshots。
+      ...(opts.screenshots ? { screenshots: opts.screenshots } : {}),
       // 不给 subagents：深度固定为 1（工具白名单也会挡，这里是第二道）。
     });
 
@@ -261,7 +268,7 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
       config,
       control: opts.control,
       execute: childExec,
-      tools: presetTools(req.preset, canWrite),
+      tools: presetTools(req.preset),
       systemPrompt: presetSystemPrompt(req.preset),
       contextLimit: Math.min(contextLimitOf(config), SUBAGENT_CONTEXT_TOKENS),
       tx: false,
@@ -308,8 +315,8 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
 
     ctrl.signal.addEventListener('abort', () => session.stop(), { once: true });
 
-    const scopeNote = domains.length
-      ? `\n\n---\nYou may modify ONLY: ${domains.join(', ')}. ` +
+    const scopeNote = claimed.length
+      ? `\n\n---\nYou may modify ONLY: ${claimed.join(', ')}. ` +
         'Any write outside that set is rejected with a conflict — report it instead of working around it.'
       : '';
 
@@ -331,7 +338,7 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
     };
     runRef = run;
     runs.set(id, run);
-    fence.reserve(id, domains);
+    fence.reserve(id, claimed);
     // 必须在第一发 `phase:'start'` 之前：审查不该在对话里长出一张子代理卡。
     if (req.detached) silent.add(id);
 
@@ -372,7 +379,7 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
       agentId: id,
       status: 'running',
       preset: req.preset,
-      canWrite,
+      writable: presetWritable(req.preset),
       note:
         'It runs in the background. Keep working; its result will be delivered to you automatically, ' +
         'or call wait_for_agent when you actually need it. There is no progress tool — do not poll.',

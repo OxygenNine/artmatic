@@ -44,8 +44,13 @@ const CORS = {
   'access-control-allow-methods': 'POST, OPTIONS',
 };
 
-/** 子代理的系统提示里有这句（见 `subagents.ts` 的 EXPLORE_SYSTEM）。 */
-const CHILD_MARK = 'You survey an Artmatic project';
+/**
+ * 子代理的系统提示里有这句（`subagents.ts` 的 `CONTRACT`）。
+ *
+ * 锚在**共用契约**上而不是某个预设的开场白：换预设名 / 重写档位提示词是最常发生
+ * 的改动，锚在开场白上会让这条分流静默失效（子请求被当成父请求，用父的队列回答）。
+ */
+const CHILD_MARK = 'You are a subagent of Artmatic';
 
 interface Stub {
   calls: () => number;
@@ -132,7 +137,7 @@ test('子代理：卡内保留过程、结论回到父代理、token 计入父�
     page,
     [
       toolCall('call_0', 'spawn_agent', {
-        preset: 'explore',
+        preset: 'view',
         task: 'Report how many tracks and clips this project has, and which tracks are empty.',
       }),
       toolCall('call_1', 'wait_for_agent', {}),

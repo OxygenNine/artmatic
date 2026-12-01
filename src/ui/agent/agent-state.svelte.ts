@@ -396,7 +396,12 @@ class AgentChannel {
       this.session = new AgentSession({
         config: this.host.llmConfig,
         control,
-        execute: createToolExecutor(control, { llm: () => this.host.llmConfig, fence, subagents }),
+        execute: createToolExecutor(control, {
+          llm: () => this.host.llmConfig,
+          fence,
+          subagents,
+          screenshots: () => this.host.prefs.screenshots,
+        }),
         ...(this.resumeWire ? { initialMessages: this.resumeWire } : {}),
         maxSteps: () => this.host.prefs.maxSteps,
         screenshots: () => this.host.prefs.screenshots,
@@ -830,7 +835,7 @@ class AgentChannel {
           goal: plan ? planChecklist(plan.text).goal : '',
           notes: note?.text ?? '',
         });
-        const out = await host.detached!('review', task, REVIEW_WALL_MS);
+        const out = await host.detached!('view', task, REVIEW_WALL_MS);
         const verdict = parseVerdict(out.result);
         this.review = { status: 'done', ...verdict, prompt, ms: out.ms, tokens: out.tokens };
       } catch {

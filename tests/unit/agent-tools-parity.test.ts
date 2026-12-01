@@ -23,6 +23,9 @@ const MCP_ONLY = new Set([
   'artmatic_compile_all',
   'artmatic_open_project',
   'artmatic_save_project',
+  // 工具集只在网关侧有意义：应用内没有「公布哪几组」这回事，schema 直发。
+  'artmatic_toolsets',
+  'artmatic_use_toolset',
 ]);
 
 describe('工具表一致性', () => {
