@@ -415,7 +415,7 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
     复用常驻的 `Preview`）。这条作为通用约定写进 `src/ui/AGENTS.md`。
   - Agent 可达：`set_params` 写全部参数与素材引用，写入前置校验 assetId；
     形状 / 单位 / 预设名在 `getCapabilities().features.particles`。
-  - 架构说明见 `docs/particles.md`。守卫：`tests/unit/particles-*.test.ts`、
+  - 架构说明见官网 `dev/particles`。守卫：`tests/unit/particles-*.test.ts`、
     `tests/e2e/algo-particles.spec.ts`、`tests/e2e/particle-editor.spec.ts`。
   - 未做：**视频帧作动态纹理**（异步取帧与 `seek` 精确性冲突）、
     颜色 / 力场采样贴图。

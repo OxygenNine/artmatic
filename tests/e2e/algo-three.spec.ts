@@ -111,8 +111,15 @@ test('选择器：归档组默认折叠，展开后能选回 SDF 版', async ({ 
   await expect(archive).toHaveAttribute('open', '');
   await expect(archive.getByTestId('algo-picker-item').first()).toBeVisible();
 
-  // 归档的仍然可选（老工程要能换回去），确认后源真的换成 SDF 版
-  await archive.getByTestId('algo-picker-item').first().click();
+  /*
+   * 按 `data-algo-id` 定位，**不用 `.first()`**：归档组里还有别的 SDF 版
+   * （`tunnel-3d`、`extrude-material` 都被 three 版取代并归档），第一张是谁
+   * 由 catalog 顺序决定 —— 拿顺序当契约，换一个生成器就会红，而断言的本意
+   * 是「老工程的 SDF 版还能选回来」，与顺序无关。
+   */
+  const sdfCard = archive.locator('[data-testid=algo-picker-item][data-algo-id="black-hole"]');
+  await expect(sdfCard).toBeVisible();
+  await sdfCard.click();
   await page.getByTestId('algo-picker-confirm').click();
   const gen = await page.evaluate(() => {
     const A = (window as never as {

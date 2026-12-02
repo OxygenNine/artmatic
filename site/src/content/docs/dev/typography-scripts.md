@@ -1,7 +1,9 @@
-# 排版文档脚本（`doc.scripts`）
-
-> 读者：要改 `/src/typography/script/**`、写排版脚本、或写带文档钩子的插件的人。
-> 安装级约束在 `src/typography/AGENTS.md`；插件安全边界在 `src/plugins/AGENTS.md`。
+---
+title: 排版脚本与插件钩子
+description: doc.scripts 的求值顺序、回滚日志、缓存键、三种文档钩子与 Agent 可达面。
+sidebar:
+  order: 11
+---
 
 ## 1. 这是什么
 

@@ -412,7 +412,7 @@ MG 背景型：满屏几何形各按自己的相位出现/消失，进出场方�
 
 第五型生成器。状态在 GPU 状态纹理里，不用 `SimHandle`（纯 CPU 数据 + 8 位量化上传）。
 四型之外的分支在 `runtime.ts::resolve`，记账 / 预算 / 对齐与 `sim` 共用 `stepTo`、
-`planSimStep`、`advanceBudgeted`、`alignSims`、`takeSimLag`。架构说明见 `docs/particles.md`。
+`planSimStep`、`advanceBudgeted`、`alignSims`、`takeSimLag`。架构见官网 `dev/particles`（`site/src/content/docs/dev/particles.md`）。
 
 - **内核只从 `index.ts` 进**：`createParticleGenerator(spec)` 是唯一复用 API。
   后续生成器不要复制 `particles.ts`，也不要自己拼 GLSL。`spec.id` 必须唯一。

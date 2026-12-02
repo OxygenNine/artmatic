@@ -431,14 +431,18 @@ pnpm run site:build  # 产出 site/dist（CI 里由 .github/workflows/pages.yml 
    > （Brian's Brain 恒差 15 字节、沙堆 489 字节，每次数值都一样）。`onSeek()` 不碰 sim、
    > 单测里 `seek ≡ 顺序推进` 逐字节相等 ⇒ 嫌疑固定在渲染层（R8 上传 / tint pass / `outPool`）。
    > 处置：`tests/e2e/algo-sim.spec.ts` 不断这条，确定性交给单测 —— **不等于问题解决了**。
-3. **素材重定位 UI**：`auditLedger` 能检出 `missing` / `changed` 并在「工程」面板列出来，
-   但**只能报告不能修**。缺的动作是「重选这个文件」→ `showOpenFilePicker()` → 比对哈希 →
-   更新台账并回写工程。
+3. **素材重定位缺的是入口，不是能力**：`auditLedger` 能检出 `missing` / `changed`，
+   但「工程」面板那一列**只有报告、没有动作**。能力本身已落地
+   （`ui/project-actions.ts::relinkAsset`：选文件 → 内容指纹比对 → 不匹配报
+   `pool.relinkMismatch`），`MediaPool` 右键也有「重新链接」。缺的是**在报问题的地方
+   给按钮**：用户看到「缺了这个素材」的那一刻，旁边就该有得点。
 4. **打开工程时图片 / 音频仍是全量读进内存的（视频已解决）**：视频在导入 / 打开时
    只留 `File` / 句柄 / 本地路径（linked），保存走 `writeStreamAtomic`。但图片 / 音频
    仍整份读回 —— 它们本来就要整份喂给 `createImageBitmap` / `decodeAudioData`。
    大音频（几百 MB 的 WAV）仍会顶到堆；流式解码不在本轮范围。
-5. **`analysis/` 与 `thumbs/` 只建了目录**，路径规则就位，缓存还没落地。
+5. **`analysis/` 仍是个空目录**：`ANALYSIS_DIR` 在 `project/layout.ts` 有声明、无引用。
+   `thumbs/` 已落地（`refreshProjectCover` 在手动保存时写盘）。要么实现分析缓存，
+   要么把这条声明删掉 —— 一个空目录会让人以为功能已经在跑。
 6. **视频解码在无 GPU / 不支持的容器时没有兜底文案**：失败只记进 `stats().failures` 与
    `console.error`，界面表现为「这一层不出画面」。应当在底栏给一条 `err.video.unreadable`。
 7. **OPFS 的配额**：E2E 跑在 OPFS 上，而 OPFS 受浏览器存储配额约束（用户选的目录不受限）。
@@ -474,6 +478,10 @@ pnpm run site:build  # 产出 site/dist（CI 里由 .github/workflows/pages.yml 
     ④ 平台若把 `family` 只给本地化名字（如「微软雅黑」）而文档里存的是英文名，
      `pickLocalFont` 的 fullName / PostScript 回落能兜住大部分，但兜不住全部；
     ⑤ 第一次查询要枚举整机字体（Windows 实测 3 秒），只是在**一次会话**里付一次。
+
+> 这 15 条的**优先级、成本与「能不能发」的判定**在 `docs/release-0.4.0.md`。
+> 编号是稳定索引（源码注释里按「AGENTS §7 第 N 条」引用），**只改内容不重排**；
+> 关闭的那条要改写成本条现状，不要整条删掉。
 
 ---
 

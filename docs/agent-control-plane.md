@@ -696,7 +696,7 @@ CLI **有位置，但不是「编辑器 CLI」**。定位：**工程文件工具
 | `package.json`：`type: module` / scripts / deps（**无 `engines`**、**无 MCP/WS 依赖**） | `package.json:5` / `:6-14` / `:15-36` |
 | headless 驱动范式 | `scripts/gen-algo-thumbs.mjs:81-139`（端口 4173）、`gen-transition-thumbs.mjs:75-127`（端口 4174） |
 | `process.execPath` 直 spawn、不走 `webServer` | `scripts/e2e.mjs:2-7`、`:12`、`:45/48/52` |
-| `docs/` 现有唯一文件 | `docs/tech-note-html-css-rasterization.md` |
+| `docs/` 的清单与状态 | `docs/README.md` |
 
 **引用时需加限定词的项**：
 
