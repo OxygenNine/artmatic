@@ -338,6 +338,11 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
       播放解码、任何编辑即失效、工程目录 `cache/preview/`、默认开 1 GB、可整体关掉。
 - [x] **T0**：`@zumer/snapdom` 3.4.0 → 3.9.0。只改依赖：单帧 12 → 6 ms（−50%），
       全像素和逐字节不变。**先做这个再谈任何结构性方案**。
+- [ ] **让速区间漏了捕获**：`render/preview-encoder.ts::step()` 的 `costMs` 起点在
+      `await prepareFrame()` **之后**，而排版捕获 / 视频取帧就在那一行里 ⇒ `bakeCostEma`
+      恒为 2–4 ms、间隔恒等于 `1000/PREVIEW_BAKE_MAX_FPS`，`core/preview-cache.ts` 注释
+      承诺的「排版每帧 30 ms 就退化成歇 90 ms」不会发生。修法是把起点挪到 await 之前
+      （行为变化：重排版文档的烘焙会变慢，那才是原意）。见 `docs/typography-perf.md` §8.3。
 - **不做**：换掉 DOM 捕获路线（自研 GL 排版渲染器 / 第二套排版子系统）—— 复用 HTML+CSS+snapDOM 的全部价值就是不维护一个 HTML 渲染引擎。
 
 ---
