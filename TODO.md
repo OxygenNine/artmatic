@@ -324,6 +324,7 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
 
 实测：单次捕获 13–30ms，**空文档也要 13ms**（snapDOM 的固定开销），分辨率/密度
 几乎不影响；动态文档每帧一次捕获 ⇒ 30fps 天花板、视差场景 20fps。
+（2026-12-02：升到 snapdom 3.9.0 之后单帧 5–9ms，见 `docs/typography-perf.md` §7.5。）
 
 - [x] **A0**：`cache: 'soft'`（snap 段 ≈2×，26 条 E2E 全绿）。开之前先补「换图后重烘」的守卫。
 - [x] **A1**：`inflight` 按「片段 + 位图尺寸」去重，别给每一帧都排一次捕获。
@@ -331,9 +332,12 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
 - [ ] ~~**B1**~~：帧率量化。A 之后收益只剩「20 → 30 fps」，代价是脚本的 `ctx.t` 变成量化值。
 - [x] **B2**：镜头下放到合成器（按 depth 连续段拆、留边 64 px 量化、只在播放中用）。
       见 `docs/typography-perf.md` §B2 与 `src/typography/AGENTS.md` 那六条纪律。
-- [ ] ~~**B3**~~：元素动画图层化。混合模式与层叠顺序都要在合成器里重做，而元素动画已够用。
-- [ ] **D**：**整帧**预览缓存（不是逐层代理）。设计见 `docs/preview-cache.md`：区间烘成 MP4、
+- [ ] ~~**B3**~~：元素动画图层化。2026-12-02 复核过：升级之后捕获只占烘焙墙钟的 14%，
+      方案留档在 `docs/typography-perf.md` §9，等「捕获占一半以上」再重新评估。
+- [x] **D**：**整帧**预览缓存（不是逐层代理）。设计见 `docs/preview-cache.md`：区间烘成 MP4、
       播放解码、任何编辑即失效、工程目录 `cache/preview/`、默认开 1 GB、可整体关掉。
+- [x] **T0**：`@zumer/snapdom` 3.4.0 → 3.9.0。只改依赖：单帧 12 → 6 ms（−50%），
+      全像素和逐字节不变。**先做这个再谈任何结构性方案**。
 - **不做**：换掉 DOM 捕获路线（自研 GL 排版渲染器 / 第二套排版子系统）—— 复用 HTML+CSS+snapDOM 的全部价值就是不维护一个 HTML 渲染引擎。
 
 ---

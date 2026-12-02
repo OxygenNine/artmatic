@@ -18,3 +18,8 @@ allowBuilds:
 permissions:
   gl-transitions:
     skills: true
+
+# 发布未满 minimumReleaseAge 的版本默认被挡。@zumer/snapdom 是捕获引擎的唯一上游，
+# 性能修订要对着最新版测（见 docs/typography-perf.md §7.5），逐版本显式放行。
+minimumReleaseAgeExclude:
+  - '@zumer/snapdom@3.9.0'

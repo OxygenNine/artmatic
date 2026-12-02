@@ -17,6 +17,10 @@ snapDOM 把整份文档**重新捕获成一张位图**。
   「不会动的排版」是两个数量级**，讨论性能时必须先分开。
 - GPU、上传、JS 建模、字体子集化都不是瓶颈（见 §3 的分项）。
 
+> **2026-12-02 更新**：单靠把 `@zumer/snapdom` 从 3.4.0 升到 3.9.0（不改一行调用代码），
+> 单次捕获从 **11–15 ms 降到 5–9 ms**（§7.5）。本篇 §3 与 §6 的数字都是 3.4.0 时代的，
+> 引用前先看 §7.5。
+
 因此优化只能在**捕获链的外面**做：**少捕获**（帧率量化 / 把镜头与元素动画
 下放到合成器 / 文件级预览代理）、**少排队**（在飞去重）、**让捕获本身便宜一点**
 （snapDOM 缓存）。降分辨率、换捕获库、多线程都不解决；**换掉 DOM 捕获路线
@@ -295,6 +299,13 @@ GPU 双线性放大 —— 而**直通 alpha 的位图被线性放大时字边�
   且每张都有 13 ms 固定成本，拆开只会更慢。
 - **换捕获库**（html2canvas 等）：固定成本来自「SVG + 图片解码」这条路线本身，
   换库改变不了形状。
+- **`@zumer/snapdom-stream`（逐盒补丁）**：要求 host 有不透明底色、且变更点到根之间
+  没有 `transform`/`opacity`/`filter`/混合 —— 排版层是透明画布上整幅逐帧变形，两个
+  前提同时不成立，每帧都退化成整帧（还要多付一次全树 rect 采样）。见 §7.1。
+- **`snapdom-plugins/video-export`（MediaRecorder）**：墙钟录制，与 §1.1 / §1.3 冲突。
+  见 §7.2。
+- **`engine: 'html-in-canvas'`**：官方标注比 svg 慢（35 ms vs 3 ms），且对
+  `width`/`height`/`outerShadows` 一律回退 —— 我们的调用 100% 回退。见 §7.4。
 
 ## 5. 建议
 
@@ -392,3 +403,292 @@ A0 的收益与 §3.2 的预测（≈2×）方向一致、幅度小一些：本�
 `typography-selection` 共 **66 条 E2E 全绿**；A1 改成槽位去重之后又重跑了
 camera-keys / camera / export 那 19 条（`typography-ribbon` 这类纯 UI 用例没跑）。
 单测：`typography-camera` + `typography-cache-key` 全绿。
+
+---
+
+## 7. SnapDOM 3.5–3.9 的插件与引擎评估（2026-12-02）
+
+调研对象是**已发布的包**，不是官网文案：`@zumer/snapdom@3.9.0`（我们在 3.4.0）、
+`@zumer/snapdom-stream@1.1.0`、`@zumer/snapdom-vector@1.0.4`、
+`@zumer/snapdom-plugins@6.0.1`。判断都回到源码与类型声明。
+
+### 7.1 stream：加速的不是「每帧截图」，是「每帧只截变了的那一块」
+
+机制（`@zumer/snapdom-stream/src/stream.js`）值得先讲清，因为它决定了适用面：
+
+- 第一帧是一次完整 `snapdom()`；之后每个变化（MutationObserver / 输入 / hover /
+  运行中的动画）被归到「最近的一个能独立重绘的盒子」，**只截那棵子树**，按它上一次的
+  矩形 `drawImage` 到画布上；
+- 归不到盒子时退成「窗口」：用 `clip` 截住变化所在的那个盒子（含底下所有绘制）；
+- 再退不了就是**整帧**：`reason` 说明原因（`root resized`、`no host for <div.x>` …）；
+- 空闲时的 keyframe 每 2 s 补一次整帧，用来治「变化追踪没看到的那些像素」。
+
+它自己的数字（1000 px 网格、每帧一张卡在变、中位）：400 张卡 Chromium 整帧 11.7 ms /
+补丁 4.2 ms；2000 张卡 52.9 / 4.9。**补丁成本跟变化盒子的大小走，不跟页面走。**
+
+#### 两个前置条件，我们一条都不满足
+
+`hostFor()` 里有两句就是这个插件的适用边界：
+
+```js
+// 变更点与根之间不能有「效果」，否则这个盒子截出来贴不回去
+for (let i = 0; i < chain.length; i++) if (hasEffect(styles[i])) start = i + 1;
+// 能当 host 的盒子必须有**不透明**底色
+if (!opaqueColor(cs.backgroundColor)) continue;
+```
+
+`hasEffect` = `opacity < 1` / `filter !== 'none'` / `transform !== 'none'` /
+`mixBlendMode !== 'normal'` / `mask-image` / `clip-path` / `backdrop-filter`。
+另外 `chain` 的**上界就是传给 `stream()` 的那个根**（不含根）。
+
+对上我们的 DOM：
+
+| 我们的结构 | 命中哪一条 | 结果 |
+|---|---|---|
+| `.typo-box`（`target: 'box'`，**缺省**）+ `transform:translateX(…)` | 变更点到根之间第一个节点就有 `transform` ⇒ `start` 越过它，往上到根之前再没有节点 | `hostFor` → null ⇒ **整帧** |
+| `.typo-anim`（`target: 'content'`）同理 | 同上；只有外壳恰好有 `boxFill` 时那一层才可能当 host | 多数整帧 |
+| 文字 / 图形（无 `boxFill`，`backgroundColor` 透明） | `opaqueColor` 恒假；`regionFor` 还要求「子树不出框」，文字溢出也不满足 | **整帧** |
+| 元素带 `filter: drop-shadow(…)`（阴影预设） | `spreads()` 一票否决 `regionFor` | **整帧** |
+| 排版层根 `.typo-doc` | 捕获时就是 `backgroundColor: null`（透明层**必须**如此） | 「不透明底」这一档根本不存在 |
+
+一句话：它假设的是**不透明页面上局部变化的 UI**，而排版层是**透明画布上整幅逐帧变形**。
+两个前提同时不成立，退化路径就是常态路径。
+
+退化之后不是「一样快」而是**更慢**：整帧那条路 = `capture(element, {fast:'auto'})` +
+`decode(res.url)` + `drawImage`，与今天的 `snapdom()` 同一趟；额外还要付
+`snapshotLayout()`（`querySelectorAll('*')`，每个节点一次 `getBoundingClientRect` +
+`getComputedStyle`）和每帧的变更归并。文档里两个节点、三层嵌套就是几十次样式读。
+
+**`streamTexture(gl)`** 省的是**上传**（WebGL2 下按脏矩形 `texSubImage2D`，demo 是
+4% 面积），而我们的 `texImage2D` 实测 0–1.2 ms（§3.1）。为它改合成器的纹理路径不划算。
+
+### 7.2 video-export：`MediaRecorder` 走墙钟，与导出契约直接冲突
+
+`toMp4()` = `canvas.captureStream()` + `MediaRecorder`。官网自己写了
+「MediaRecorder uses a real-time clock, so slow captures can stretch duration」。
+我们这边的三条硬约束全踩：§1.1（导出是紧循环、不许第二个时钟）、§1.3（同 t 必须同
+像素）、alpha（H.264 没有）。**不是性能方案，也不能当导出方案。**
+
+唯一可能的用处是内容功能（「把这张标题卡导成一段 MP4 发人」），而我们已经有更好的
+`export` 通路（WebCodecs + 可控帧数 + 可控码率）。不做。
+
+### 7.3 vector：不是性能，是**一个现在做不到的功能**
+
+`toVector()` 输出**可编辑** SVG（文字是真 `<text>`、按浏览器的换行逐行给 baseline，
+矩形是 `<rect>`），`toFigma()` 直接进剪贴板。对我们的意义只有一处：
+`typography/element-export.ts` 现在**文字只能转轮廓**（HarfBuzz），形状才走 SVG；
+`vector()` 能让文字保持文字。它覆盖的 CSS 面（渐变 / 边框 / 圆角 / 阴影 / 变换 /
+裁剪 / 图片 / `-webkit-text-stroke` / `background-clip:text`）几乎正好是我们的功能集。
+
+但要接受它写明的限制，其中三条会咬到我们：
+
+- 3D 变换被**压平**成 2D 投影（我们支持元素级 3D 变换）；
+- `conic-gradient` 变成 128 个楔形（我们有取色卡 / 圆锥渐变）；
+- 阴影的 `spread` 用 `feMorphology` 近似，四角是矩形核；
+- 只有 Chromium 被验证过（我们本来就是 Chromium only，这条不算代价）。
+
+两个前置：核心要 **≥ 3.8.3**（我们是 3.4.0）；`vector()` **会挂起捕获 memoization**，
+只能按次注册（`snapdom(el, {plugins:[vector()]})`），不能全局注册 —— 全局注册等于给
+每一次排版捕获加一趟它用不上的活。
+
+**它一点性能都不给。** 与本轮的性能目标无关，单独当功能项排期。
+
+### 7.4 `engine: 'html-in-canvas'`（3.6.0 起进默认构建）：官方说它更慢
+
+类型声明原文：「It is not the default because the native paint waits for a rendering
+update (about 35 ms on a small card, where svg takes 3)」。而且它对我们这种调用
+**100% 回退**：`width`/`height`、`outerShadows`、`clip`、被变换的祖先、`body/html` 根
+都回退到 svg 管线，而我们恰好传了 `width`/`height` 和 `outerShadows: false`。
+
+进 D2 黑名单，别为它改调用方式。
+
+### 7.5 3.4.0 → 3.9.0 里真正值得做的那一件事
+
+CHANGELOG 在这一段里密集地动了**捕获的固定开销**，而且针对的正是我们的形态：
+
+| 版本 | 条目 |
+|---|---|
+| 3.8.2 | `profiling-derived speedups for first and later captures` |
+| 3.7.6 | `cut per-node work across the capture pipeline`、`faster recaptures after a mutation` |
+| 3.8.1 | `a document is scanned once its captures can pay for it`、`skip a Google Fonts sheet whose families the capture does not use` |
+| 3.8.0 | `build the style key with one lookup per property and no sort`、`compress: draw an image the page has decoded` |
+| 3.5.0 | `leave out webfont families the page never drew`、`embed a near-weight face only where it can paint` |
+| 3.7.0 | `hand the page a task once queued captures spend a slice`（时间切片，削减**阻塞**而非总时长） |
+
+「每节点开销」「style key 不再排序」「只嵌入真正会被画的字体族」都在 13 ms 的固定
+成本里面，而我们是**大 DOM + 中文字体子集**，正好是这些优化的靶心。
+
+#### 实测（2026-12-02，已升到 3.9.0）
+
+只改 `package.json` 一行，`src/` 一个字节没动。三个文档都取自示例工程真实的标题排版
+（`core/demo-project.ts::titleDocument`：2 文本 + 1 图形，1920×1080，150 px 字、
+`letterSpacing 16`），`heavy` 是把三个元素各克隆一份（**4 文本 + 2 图形**）。
+单位 ms，中位，每组 7 次采样；两种版本各跑 3 轮，取 3 轮中位数（机内抖动约 ±10%）。
+
+| 文档 | 尺寸 | 3.4.0 | 3.9.0 | | |
+|---|---|---|---|---|---|
+| 空文档 | 1280×720 | 11.5 | **5.7** | −50% | 2.02× |
+| 空文档 | 1920×1080 | 10.6 | **5.1** | −52% | 2.08× |
+| 标题卡（2 文本 + 1 图形） | 1280×720 | 12.2 | **5.8** | −52% | 2.10× |
+| 标题卡 | 1920×1080 | 12.3 | **6.4** | −48% | 1.92× |
+| 加料（4 文本 + 2 图形） | 1280×720 | 14.7 | **8.8** | −40% | 1.67× |
+| 加料 | 1920×1080 | 15.5 | **8.9** | −43% | 1.74× |
+
+**像素没变**：六个格子的 `sum`（RGBA 全像素和）两版逐字节相同
+（`demo@1920` = 36715045、`heavy@1920` = 71652165）。不是「换了更省事的近似」。
+
+内容斜率也变了：3.4.0 里 4 文本 + 2 图形比空文档贵 4–5 ms，3.9.0 里贵 3–4 ms ——
+固定成本砍掉一半，内容那部分只小了一点点。
+
+复测方法（脚本在 `.codebuddy/tmp/2026-12-02/perf.mjs`，钩子是 `__artmatic.typoRasterizeMs`）：
+
+- 走 `rasterizeOnce → backend.rasterize`，与预览同一条路；**不含** `getImageData`
+  回读（1280×720 上固定 ≈3 ms，混进去会把「快了多少」读小一半，所以那个钩子单独一个）。
+- 先整体预热一遍再**交错**取样：顺次跑的话第一个被测文档会替后面所有付冷启动的钱
+  （第一版脚本里 `empty` 比 `demo` 还慢，就是这个假象）。
+- 变体之间必须重新 `vite build`：dist 是产物，`node_modules` 换了不重建等于没换。
+
+**两条代价**：
+- `pnpm-workspace.yaml` 多一条 `minimumReleaseAgeExclude`（3.9.0 发布未满龄，属显式
+  放行）；3.9.0 还自带 `skills/` 目录，pnpm 会提示「agent skills awaiting approval」，
+  不批就是每次 install 多一行提示，不影响构建。
+- 升华之后**不再需要**任何绕过调用方的特殊处理：`cache: 'soft'`、`density`、
+  串行链全部照旧。
+
+---
+
+## 8. 剩下的瓶颈在哪（2026-12-02 复核）
+
+### 8.1 靶子已经换了三次，先说清现在打谁
+
+「实时预览靠逐帧截图」这句话在 11-18 之后**已经不成立**：`docs/preview-cache.md` 的
+整帧预览缓存默认开启，播放与拖动都走解码（0.5–2 ms/帧），排版捕获被整个绕开。
+现在还在付 13–30 ms 的只有四处：
+
+| 调用点 | 什么时候 | 该不该付 |
+|---|---|---|
+| 预览缓存烘焙（`preview-encoder` → `prewarmFrame`） | 空闲时烘一段 | **不该**：这是「为了以后不截」而先截 300 次 |
+| 导出（`prewarmFrame`） | 用户点导出 | 该付，但能便宜 10× |
+| 编辑器「光栅预览」 | 文档变了且没在播 | 一次，无所谓 |
+| 预览未烘焙区间的实时合成 | 刚打开工程 / 刚改过 | 该快，但这靠烘焙解决 |
+
+所以真正被这个优化打到的不是「编辑器预览」，是**烘焙一段带动画的排版**和**导出**。
+
+### 8.2 数字
+
+10 s @ 30 fps 的动画标题卡（2 文本 + 1 图形，元素动画）= 300 帧：
+
+| | 3.4.0 | 3.9.0（现状） | 说明 |
+|---|---|---|---|
+| 捕获总时长 | 300 × 12 ms ≈ **3.6 s** | 300 × 6 ms ≈ **1.8 s** | 单帧见 §7.5 |
+| 烘焙墙钟 | ≈ **12.5 s** | ≈ **12.5 s** | `pump` 间隔 = `max(1000/24, 成本×3)`，两版都被 24 fps 上限卡住 |
+| 主线程占空比 | 29% | **14%** | 单帧块从 12 ms 降到 6 ms |
+| 导出额外耗时 | ≈ +3.6 s | ≈ **+1.8 s** | 同类画面 |
+
+也就是说：**§7.5 的升级之后，烘焙已经不是「捕获撑爆主线程」，而是「本来就有的 24 fps
+上限」**。300 帧的真实下限是 12.5 s（24 fps × 10 s 内容），捕获只占其中 14%。缓存把
+「播放卡」换成了「烘焙慢且卡」这件事仍然成立，但「慢」的主要成分已经从捕获变成了
+**有意为之的限速**。
+
+一句话：**烘焙一条 10 s 的动画排版，2.1 s 是捕获、10.4 s 是让路。**
+
+> 本节初版（同日早些时候）写的是「300 × 23 ms ≈ 7 s、墙钟 21 s」。那两个数来自
+> §6.2 的「3 文本」行，而那一行**含 3 ms 回读**、文档也不同。用 §7.5 的同一套测法
+> 量同一类文档，3.4.0 是 12 ms 而不是 23 ms。往上的结论方向不变，量级要按本表读。
+
+---
+
+## 9. 方案：元素级分解（B3 被划掉的那一半）
+
+> **状态：暂缓（2026-12-02）。** §7.5 的纯升级把单次捕获砍到 5–9 ms，烘焙的主线程
+> 占空比从 29% 降到 14%，而剩下的 10.4 s 是**本来就有意为之的 24 fps 限速**。
+> 分解方案能省掉的只有那 1.8 s。留着这份笔记是为了下次真需要时从这里出发
+> （比如排版层数 × 分辨率一起涨、或者导出时长成为卖点），不是为了现在动工。
+
+### 9.1 为什么当时划掉、为什么这条能翻案（若真要做）
+
+B3 原文的否决理由是「按元素拆四边形，混合模式与层叠顺序都得在合成器里重做一遍，
+而元素动画已经能吃满 20–30 fps」。两条都不再成立：
+
+1. **合成器已经有了。** B2 落地时给 `SourceTexture` 加了 `layers: CameraLayer[]`，
+   `placeCameraLayers` 按 DOM 顺序做 N 次 placement + source-over 累积（三张目标倒手，
+   因为 GL 不许读写同一张纹理）。**混合模式是「片段级」的**（在累积完之后整体混进
+   acc），所以拆层根本不碰它 —— 这一条是当时担心的主要成本，B2 顺手付掉了。
+2. **「够用」是在播放上说的。** 现在播放不吃捕获了，成本全落在烘焙与导出（§8.2）。
+
+而且 `CameraLayer.cam = { scale, rot, tx, ty }` 就是一个**相似变换**，`placementPass`
+的 `(drawSize, center, rot, opacity)` 参数与之同构。缺的不是机制，是「谁提供每帧的值」。
+
+### 9.2 分解规则
+
+把「一次整层捕获」换成「**N+1 张小图 + 每帧 GPU 相似变换**」：
+
+- 静态元素按 DOM 顺序合成**连续段**，每段一张全画布位图（复用 B2 的 `depthRuns` /
+  `cover` 那套：子集文档 + 留边捕获，一次性）；
+- 每个**被动画的元素**单独一张位图，尺寸 = 它自己的盒子（+ 溢出留边），一次性；
+- 每帧按段序 source-over 累积，动画元素那几层用当帧采样出来的 `cam` + `opacity`。
+
+段数上限沿用 `MAX_LIVE_RUNS`（4）→ 改成「段 + 动画元素」总数上限。
+
+**六条否决**（每条对应一种「不报错」的失效）：
+
+1. 动画属性不在 `{x, y, sx, sy, rot, opacity}` 里 —— `blur` 是 `filter`，相似变换
+   表达不了；任意 CSS 属性（`letter-spacing` / `clip-path`…）同理。
+2. 文档里有 `kind:'custom'` 动画（手写 `@keyframes`，内容不可解析）。
+3. 有脚本 / 有渲染钩子（`hasRenderTypoHooks`）—— 逐帧任意 DOM 变化。
+4. 有动画的元素落在 `groupId` 里且**组的底板**与它在同一段（底板会被画两次）。
+   保守做法：组内有动画成员 ⇒ 整份文档退回精确路径。
+5. 元素带非 `normal` 的 `mix-blend-mode`（累积那一步做不了混合）。
+6. 动画的 `iterations > 1` 或 `direction !== 'normal'` 或 `fill-mode: backwards`
+   —— v1 不做相位折叠（`sampleTrackEased` 现在夹在 key 区间上，折叠是另一套语义）。
+
+另外：**v1 不与镜头动画同用**。镜头动画已经有 B2 的 live 路径，两者同时出现 ⇒ 精确路径。
+（v2 才把 `parallaxOf(doc, {depth})` 乘进每个元素的 `cam`，那是 §9.3 的自然延伸。）
+
+### 9.3 每帧的变换从哪来
+
+`camera-tracks.ts::sampleTrackEased` 已经是「一条 track 在 t 的值，走逐段缓动」，
+而镜头动画与元素动画走的是**同一份 `TracksAnimation` 模型**（`x/y/sx/sy/rot/opacity/blur`
+这七个定长通道就是为它定义的，`channelDeclaration` 是唯一的发射处）。所以采样器不用新写。
+
+要新写的只有「通道 → 相似变换」这一步，而它是 `channelDeclaration` 的逆：
+
+```
+cam.tx = x, cam.ty = y            （文档 px，绕画布中心为基准）
+cam.scale = sx（sy≠sx 时整份退回精确 —— placement 只有一个 scale）
+cam.rot = rot（CSS 顺时针为正 → placement 要取负，与 B2 同一处符号约定）
+origin：元素 transform-origin ≠ 50% 50% 时，把 (o − RS·o) 折进 tx/ty
+```
+
+`transform-origin` 折算是唯一一处「不折就静默错位」的地方，必须单测。
+
+### 9.4 落点
+
+| 位置 | 改动 |
+|---|---|
+| `typography/compose-plan.ts`（新，纯函数） | 选路六条否决、分段、每个动画元素的盒子与采样通道；单测直接跑 |
+| `typography/runtime.ts` | `resolveComposed` + `scheduleCompose`（静态键，与 `resolveLive` 同构）；`keyFor` 的多模式盐加一档 |
+| `typography/backends/dom-snap.ts` | 无改动（子集文档 + `cover` 已经支持） |
+| `engine/compositor.ts` | `CameraLayer` 加可选 `opacity`（缺省 1），`drawAt` 里乘上；**两行** |
+| `typography/cache-key.ts` | 分解计划的哈希（元素子集 + 动画 id 集合），与 `docHash` 同源 |
+
+### 9.5 守卫
+
+- **单测**：`compose-plan` 的六条否决各一条（各喂一份应当退回精确路径的文档），
+  以及「分段顺序 = DOM 绘制顺序」（组底板在前、隐藏元素不占段）。
+- **单测**：`transform-origin` 折算 —— 同一文档点在「元素位图 + cam」与「精确捕获」
+  两条路上的屏幕坐标逐点相等（1e-9），照 `typography-camera-live.test.ts` 那套。
+- **单测**：`easeProgress` / `sampleTrackEased` 与 CSS 的对拍（已有镜头那套可直接复用）。
+- **E2E**：同一帧走分解路径与精确路径，整幅逐通道 L1 差 < 阈值（元素动画的
+  5 个预设 × 3 个 t）。**这条是唯一能抓「顺序/底色错」的守卫，必须在。**
+- **E2E**：分解路径下 `typoStats().rasters` 在整条片段内**不涨**（只烘一次）。
+
+### 9.6 不做 / 顺序
+
+- **不做**：把排版换成 GL 渲染器、第二套排版子系统（既有结论，不变）。
+- **不做**：v1 覆盖导出。先只在暂停 / 拖动 / 烘焙里用，导出仍逐帧精确 ——
+  与 B2 的 `exact`/`live` 同一条纪律。清晰度靠位图按 `rasterDensity` 烘。
+- **T0 已完成**（§7.5）：只升依赖，单帧 12 → 6 ms，像素逐字节不变。
+- **T1 起的部分暂缓**：`compose-plan` 纯函数 → 接线预览 → 判是否放给导出。
+  重启的判据只有一条：**重新测出「捕获占烘焙墙钟的一半以上」**。
+  今天它在一条 10 s 的动画排版上占 14%（§8.2），做这件事的收益是 1.8 s。

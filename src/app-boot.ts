@@ -1029,6 +1029,24 @@ void appState.plugins.attachRuntime(createPluginRuntime());
     }
     return { w: canvas.width, h: canvas.height, ink, sum, hash: h32.toString(16).padStart(8, '0') };
   },
+  /**
+   * 性能修订专用：一次捕获的**纯耗时**，不做像素回读。
+   *
+   * 为什么不把 `ms` 塞进 `typoRasterize` 的返回值：那条钩子的返回值是
+   * 「同一 t 两次必须 `toEqual`」的**逐字段契约**（`typography-script` /
+   * `typography-export` 各有一条），多一个会变的字段就是两条红。回读在
+   * 1280×720 上固定要 ≈3 ms，混进耗时会把「快了多少」读小一半。
+   */
+  typoRasterizeMs: async (doc: unknown, w: number, h: number, localSec: number) => {
+    const t0 = performance.now();
+    const canvas = await appState.textRaster.rasterizeOnce(
+      doc as Parameters<typeof appState.textRaster.rasterizeOnce>[0],
+      w,
+      h,
+      localSec,
+    );
+    return { ms: performance.now() - t0, w: canvas.width, h: canvas.height };
+  },
   typoStats: () => appState.textRaster.stats(),
   /**
    * E2E 专用：从字节注册一个字体（本机系统字体不进仓库，测试从 Node 侧读盘传进来）。

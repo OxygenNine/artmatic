@@ -191,8 +191,8 @@ importers:
         specifier: 0.187.0
         version: 0.187.0
       '@zumer/snapdom':
-        specifier: 3.4.0
-        version: 3.4.0
+        specifier: 3.9.0
+        version: 3.9.0
       acorn:
         specifier: 8.18.0
         version: 8.18.0
@@ -1637,8 +1637,8 @@ packages:
   '@vitest/utils@3.2.7':
     resolution: {integrity: sha512-x6BDOd7dyo3PFLY3I9/HJ25X/6OurhGXk2/B9gOZNPF7XDVjeBK4k01lQE5uvDpbuheErh91qYuE1E2OEjK3Rw==}
 
-  '@zumer/snapdom@3.4.0':
-    resolution: {integrity: sha512-V+hMcFtsZmFCiqzwZjTOFvEDtaz+Bt6Tp4qpftQPcxjIFdziYVXdpovs33mCxrFys0sixAeWc9q6QkSR4Vv8cQ==}
+  '@zumer/snapdom@3.9.0':
+    resolution: {integrity: sha512-HHYZUCNV2KZtfPtkKEPEE2/JA8XePMqUioDCNdEjntL4DGWtSDOAtX27O0SRx1oENaQpP90JXxgrNE5nxnY52Q==}
 
   accepts@2.0.0:
     resolution: {integrity: sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng==}
@@ -4987,7 +4987,7 @@ snapshots:
       loupe: 3.2.1
       tinyrainbow: 2.0.0
 
-  '@zumer/snapdom@3.4.0': {}
+  '@zumer/snapdom@3.9.0': {}
 
   accepts@2.0.0:
     dependencies:
