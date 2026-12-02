@@ -51,6 +51,7 @@ export const PINYIN_NAMES: Record<string, string> = {
   霓虹边缘: 'ni hong bian yuan',
   锐化: 'rui hua',
   镜像: 'jing xiang',
+  翻转: 'fan zhuan',
   万花筒: 'wan hua tong',
   极坐标: 'ji zuo biao',
   缩放: 'suo fang',

@@ -12,7 +12,7 @@
   import { tr } from '../../i18n/index.svelte';
   import type { MessageKey } from '../../i18n/locales';
   import type { IconName } from '../icons';
-  import { layoutUi, type LayoutTool } from './layout-state.svelte';
+  import { layoutUi, type EditMode, type LayoutTool } from './layout-state.svelte';
   import type { LayoutStyle } from '../../layout3d/build';
   import type { LayoutBoolOp } from '../../layout3d/document';
 
@@ -33,6 +33,13 @@
     { id: 'scale', icon: 'scaling', label: 'l3d.tool.scale', key: 'S' },
   ];
 
+  const EDIT_MODES: { id: EditMode; icon: IconName; label: MessageKey }[] = [
+    { id: 'object', icon: 'box', label: 'l3d.mode.object' },
+    { id: 'vertex', icon: 'circle', label: 'l3d.mode.vertex' },
+    { id: 'edge', icon: 'minus', label: 'l3d.mode.edge' },
+    { id: 'face', icon: 'square-dashed', label: 'l3d.mode.face' },
+  ];
+
   const BOOLS: { op: LayoutBoolOp; icon: IconName; label: MessageKey }[] = [
     { op: 'union', icon: 'squares-unite', label: 'l3d.bool.union' },
     { op: 'intersect', icon: 'squares-intersect', label: 'l3d.bool.intersect' },
@@ -48,7 +55,8 @@
 
   const canBool = $derived(layoutUi.selection.length >= 2);
   const hasSelection = $derived(layoutUi.selection.length > 0);
-  const hasGroup = $derived(layoutUi.selectedNodes.some((n) => n.kind !== 'shape'));
+  const hasGroup = $derived(layoutUi.selectedNodes.some((n) => n.kind === 'group' || n.kind === 'bool'));
+  const meshSelected = $derived(layoutUi.meshNode !== null);
 
   function scroll(ev: WheelEvent): void {
     if (!bar) return;
@@ -71,6 +79,20 @@
       active={layoutUi.tool === t.id}
       testid={`l3d-tool-${t.id}`}
       onclick={() => (layoutUi.tool = t.id)}
+    />
+  {/each}
+
+  <span class="sep"></span>
+  {#each EDIT_MODES as m (m.id)}
+    <IconButton
+      icon={m.icon}
+      label={tr(m.label)}
+      size="sm"
+      tipPlacement="bottom"
+      active={layoutUi.editMode === m.id}
+      disabled={m.id !== 'object' && !meshSelected}
+      testid={`l3d-mode-${m.id}`}
+      onclick={() => layoutUi.setEditMode(m.id)}
     />
   {/each}
 

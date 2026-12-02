@@ -215,7 +215,8 @@ src/
 ├── three/         three.js 运行时：Agent 写的片段 + `kind:'three'` 生成器共用
 │                  （独立上下文 → 每消费方一张纹理），见 `src/three/AGENTS.md`
 ├── layout3d/      3D 草稿：参数化元素树 → 场景（编辑器与片段渲染共用一份构建），
-│                  布尔 / 30 种参数化形状 / 草稿→three 片段。见 `src/layout3d/AGENTS.md`
+│                  布尔 / 30 种参数化形状 / 生成器（阵列·扭曲·倒角·线框，元素的子节点）
+│                  / 半边结构 + 可编辑网格 / 草稿→three 片段。见 `src/layout3d/AGENTS.md`
 ├── audio/         离线 FFT · BPM/offset 估计 · 波形桶 · 播放器
 ├── typography/    TypographyDocument 模型 + 光栅化后端 + 字体注册表 / HarfBuzz 子集化
 │                  + `text-outline.ts`（文字转路径：Range 布局 + 字形轮廓）

@@ -7,8 +7,8 @@
  */
 
 import { ISSUE_COLORS, squareSize, type IssueMarker } from '../../core/issues';
-import { resolveThemeColor } from '../../typography/theme';
 import { appState } from '../app-state.svelte';
+import { resolveProjectColor } from '../project-theme';
 import { openIssueNote } from './issue-state.svelte';
 
 /**
@@ -53,5 +53,5 @@ export function jumpToIssue(issue: Pick<IssueMarker, 'id' | 'start'>): void {
  * 解析在写入端做，落库值永远是 hex。
  */
 export function resolveIssueColor(v: string): string {
-  return resolveThemeColor(v, appState.project.typographyTheme, appState.project.customThemes ?? null);
+  return resolveProjectColor(v);
 }

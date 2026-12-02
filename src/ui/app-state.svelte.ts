@@ -1917,10 +1917,9 @@ class AppState {
       this.openLayoutEditor(clip.id);
       return;
     }
+    // 没有专属子系统的片段：只打开检查器抽屉，**不发「功能尚未实现」** ——
+    // 纯色 / 字幕 / 生成器这类本来就该在检查器里改，提示反而像出了问题。
     this.drawerOpen = true;
-    if (clip.kind === 'source' && clip.source.type !== 'subtitle') {
-      this.flash(tr('proj.noEditorYet'));
-    }
   }
 
   /**

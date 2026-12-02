@@ -15,6 +15,7 @@
 import { DENSITY } from '../tokens';
 import type { IconName } from '../icons';
 import type { SelectOption } from '../controls/select-model';
+import type { TypographyTheme } from '../../typography/theme';
 
 /**
  * 按钮尺寸档。
@@ -115,12 +116,14 @@ export interface RibbonColorSpec extends RibbonItemBase {
   icon?: IconName;
   value: string;
   /**
-   * 当前文档的配色方案 id（取色卡的「主题颜色」网格的数据源）。
+   * 当前文档的配色方案（取色卡的「主题颜色」网格的数据源）。
    *
-   * 由 `ribbon-defs` 从文档上取 —— Ribbon 组件不认识 TypographyDocument，
-   * 所以这里必须是**已经查好的值**，不能是「自己去文档里拿」的回调。
+   * 由 `ribbon-defs` 从文档上**查好对象**再注入 —— Ribbon 组件不认识
+   * TypographyDocument，所以这里必须是值，不能是「自己去文档里拿」的回调。
+   * 必须是**对象**而不是 id：自定义方案只存在于 `Project.customThemes` 里，
+   * 只给 id 的话取色卡按内置表查不到它，会静默画成默认方案的颜色。
    */
-  themeId?: string;
+  theme?: TypographyTheme | string | null;
   /** 允许「无颜色」（高亮这类可以没有的颜色）。 */
   allowNone?: boolean;
   /** 当前值就是某个主题色时的显示形态由它决定（见 RibbonColor）。 */
@@ -382,7 +385,7 @@ export const ANIM_STRIP_W = 640;
  * 口径来自 `.lbl` 的 `--fs-xs`（10px）：中日韩按全角 10.2、其余按 5.8、空格 3。
  * 留 10px 给 `.rbtn` 的左右内边距与边框。
  */
-export function labelWidthPx(label: string): number {
+export function labelWidthPx(label: string, scale = 1): number {
   let w = 0;
   for (const ch of label) {
     const code = ch.codePointAt(0) ?? 0;
@@ -397,7 +400,8 @@ export function labelWidthPx(label: string): number {
       w += 5.8;
     }
   }
-  return Math.ceil(w);
+  // 内边距与字宽一起缩：只缩字号会让 10px 的留白在 1.25× 时不够用。
+  return Math.ceil(w * scale);
 }
 
 /**
@@ -407,41 +411,45 @@ export function labelWidthPx(label: string): number {
  * 「插入生成器」这种五字标签会被截成「插入生…」—— 而 Ribbon 的设计前提就是
  * 「文字直接写在按钮上」，截断等于把功能藏起来。显式 `width` 仍然优先。
  */
-function sizedWidth(size: RibbonItemSize | undefined, label?: string): number {
-  if (size === 'icon') return ICON_ITEM_W;
-  if (size === 'small') return SMALL_ITEM_W;
-  if (!label) return DEFAULT_ITEM_W;
-  return Math.max(DEFAULT_ITEM_W, labelWidthPx(label) + 10);
+function sizedWidth(size: RibbonItemSize | undefined, label?: string, scale = 1): number {
+  if (size === 'icon') return Math.round(ICON_ITEM_W * scale);
+  if (size === 'small') return Math.round(SMALL_ITEM_W * scale);
+  if (!label) return Math.round(DEFAULT_ITEM_W * scale);
+  return Math.round(Math.max(DEFAULT_ITEM_W * scale, labelWidthPx(label, scale) + 10 * scale));
 }
 
-export function itemWidth(item: RibbonItemSpec): number {
+/**
+ * 一个控件占多宽。`scale` = 界面字号缩放（与根上的 `--ui-scale` 同一个值）：
+ * 字放大时按钮必须同比变宽，否则标签被截断 / 被迫换行。
+ */
+export function itemWidth(item: RibbonItemSpec, scale = 1): number {
   // 间隔占的是**剩余**空间，本身没有固定宽度（也就不占组宽预算）。
   if (item.kind === 'spacer') return 0;
-  if (item.width !== undefined) return item.width;
+  if (item.width !== undefined) return Math.round(item.width * scale);
   switch (item.kind) {
     case 'select':
-      return SELECT_ITEM_W;
+      return Math.round(SELECT_ITEM_W * scale);
     case 'segment':
-      return item.options.length * SEGMENT_OPTION_W;
+      return Math.round(item.options.length * SEGMENT_OPTION_W * scale);
     case 'number':
-      return NUMBER_ITEM_W;
+      return Math.round(NUMBER_ITEM_W * scale);
     case 'themes':
-      return item.size === 'icon' ? ICON_ITEM_W : SMALL_ITEM_W;
+      return item.size === 'icon' ? Math.round(ICON_ITEM_W * scale) : Math.round(SMALL_ITEM_W * scale);
     case 'menu':
-      return item.size === 'icon' ? MENU_ICON_W : sizedWidth(item.size);
+      return item.size === 'icon' ? Math.round(MENU_ICON_W * scale) : sizedWidth(item.size, undefined, scale);
     case 'color':
     case 'gallery':
-      return sizedWidth(item.size);
+      return sizedWidth(item.size, undefined, scale);
     // 这两档的文字写在按钮上，宽度必须容得下它
     // （动画图库多留 10px：右下角还有一枚「会展开」的箭头）。
     case 'animGallery':
-      return sizedWidth(item.size, item.label) + 10;
+      return sizedWidth(item.size, item.label, scale) + Math.round(10 * scale);
     // 常驻的动画条：整条宽度是内容区，卡片自己排在里面。
     case 'animStrip':
-      return ANIM_STRIP_W;
+      return Math.round(ANIM_STRIP_W * scale);
     case 'toggle':
     case 'button':
-      return sizedWidth(item.size, item.label);
+      return sizedWidth(item.size, item.label, scale);
   }
 }
 

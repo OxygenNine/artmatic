@@ -178,6 +178,7 @@ function sourceView(clip: Extract<AnyClip, { kind: 'source' }>): ClipSourceView 
       // 摘要：元素树有多大、都是些什么形状。整份文档走 `layout3d_get`。
       let nodes = 0;
       let meshes = 0;
+      let generators = 0;
       const shapes: string[] = [];
       walkLayoutNodes(src.doc.nodes, (n) => {
         nodes += 1;
@@ -187,10 +188,15 @@ function sourceView(clip: Extract<AnyClip, { kind: 'source' }>): ClipSourceView 
         } else if (n.kind === 'bool') {
           meshes += 1;
           if (shapes.length < 12) shapes.push(`bool:${n.op}`);
+        } else if (n.kind === 'gen') {
+          generators += 1;
+        } else if (n.kind === 'mesh') {
+          meshes += 1;
+          if (shapes.length < 12) shapes.push(`mesh:${n.faces.length}`);
         }
         return true;
       });
-      return { type: 'layout', nodes, meshes, shapes };
+      return { type: 'layout', nodes, meshes, generators, shapes };
     }
     default:
       return { type: 'solid', color: src.color };

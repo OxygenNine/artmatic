@@ -121,6 +121,27 @@ export type ContentKey =
   | 'clip-source-bg'
   | 'clip-source-border'
   | 'clip-source-text'
+  | 'clip-image-bg'
+  | 'clip-image-border'
+  | 'clip-image-text'
+  | 'clip-text-bg'
+  | 'clip-text-border'
+  | 'clip-text-text'
+  | 'clip-subtitle-bg'
+  | 'clip-subtitle-border'
+  | 'clip-subtitle-text'
+  | 'clip-three-bg'
+  | 'clip-three-border'
+  | 'clip-three-text'
+  | 'clip-layout-bg'
+  | 'clip-layout-border'
+  | 'clip-layout-text'
+  | 'clip-algo-bg'
+  | 'clip-algo-border'
+  | 'clip-algo-text'
+  | 'clip-solid-bg'
+  | 'clip-solid-border'
+  | 'clip-solid-text'
   | 'clip-effect-bg'
   | 'clip-effect-border'
   | 'clip-effect-text'
@@ -375,6 +396,27 @@ export const CONTENT: Record<ThemeMode, Record<ContentKey, string>> = {
     'clip-effect-bg': '#ebe8f3',
     'clip-effect-border': '#b0a8d2',
     'clip-effect-text': '#332c4a',
+    'clip-image-bg': '#e4eef0',
+    'clip-image-border': '#9dbfc4',
+    'clip-image-text': '#1e3437',
+    'clip-text-bg': '#eee9f6',
+    'clip-text-border': '#b3a5d0',
+    'clip-text-text': '#33284a',
+    'clip-subtitle-bg': '#e9f2e7',
+    'clip-subtitle-border': '#a6c4a2',
+    'clip-subtitle-text': '#243823',
+    'clip-three-bg': '#f5ece1',
+    'clip-three-border': '#cbb49a',
+    'clip-three-text': '#452f1b',
+    'clip-layout-bg': '#f1eade',
+    'clip-layout-border': '#c6b191',
+    'clip-layout-text': '#42331d',
+    'clip-algo-bg': '#e7eef6',
+    'clip-algo-border': '#9dbcd6',
+    'clip-algo-text': '#1d3244',
+    'clip-solid-bg': '#ececec',
+    'clip-solid-border': '#bcbcbc',
+    'clip-solid-text': '#333333',
     /*
      * 音频片段的底色**必须是半透明**：波形是画在 canvas.grid 上的，而那张画布
      * 在片段 DOM 的**下面**（见 grid-draw.ts 的注释）。填充不透明的话波形就被
@@ -396,6 +438,27 @@ export const CONTENT: Record<ThemeMode, Record<ContentKey, string>> = {
     'clip-audio-bg': 'rgba(35, 48, 41, 0.42)',
     'clip-audio-border': '#3f6455',
     'clip-audio-text': '#cfe6da',
+    'clip-image-bg': '#233133',
+    'clip-image-border': '#3f5b5d',
+    'clip-image-text': '#cfe6e6',
+    'clip-text-bg': '#2e2a38',
+    'clip-text-border': '#574d7a',
+    'clip-text-text': '#e2dbf5',
+    'clip-subtitle-bg': '#24302a',
+    'clip-subtitle-border': '#40584a',
+    'clip-subtitle-text': '#cfe6d8',
+    'clip-three-bg': '#332b24',
+    'clip-three-border': '#66513d',
+    'clip-three-text': '#eeddc8',
+    'clip-layout-bg': '#302b24',
+    'clip-layout-border': '#5f523d',
+    'clip-layout-text': '#e8dcc6',
+    'clip-algo-bg': '#222d36',
+    'clip-algo-border': '#3d566d',
+    'clip-algo-text': '#cfe0ef',
+    'clip-solid-bg': '#2b2b2b',
+    'clip-solid-border': '#4d4d4d',
+    'clip-solid-text': '#dedede',
   },
   /* 灰色模式：片段底色要压在中灰网格（#464646）上，所以比暗色那套亮一档、
      彩度更低。仍然是「三种片段能分开、但不跟主题色抢」。 */
@@ -409,6 +472,27 @@ export const CONTENT: Record<ThemeMode, Record<ContentKey, string>> = {
     'clip-audio-bg': 'rgba(92, 112, 100, 0.42)',
     'clip-audio-border': '#93ab9e',
     'clip-audio-text': '#e6f2ea',
+    'clip-image-bg': '#5a6b6b',
+    'clip-image-border': '#8fb0b0',
+    'clip-image-text': '#f0f8f8',
+    'clip-text-bg': '#635d70',
+    'clip-text-border': '#9a8fbc',
+    'clip-text-text': '#f4f0ff',
+    'clip-subtitle-bg': '#5c6b5d',
+    'clip-subtitle-border': '#8fb093',
+    'clip-subtitle-text': '#f0faf0',
+    'clip-three-bg': '#6b5f52',
+    'clip-three-border': '#a89179',
+    'clip-three-text': '#fbf3e8',
+    'clip-layout-bg': '#665e50',
+    'clip-layout-border': '#a6977c',
+    'clip-layout-text': '#f8f2e6',
+    'clip-algo-bg': '#57677a',
+    'clip-algo-border': '#8aa6c2',
+    'clip-algo-text': '#f0f6ff',
+    'clip-solid-bg': '#606060',
+    'clip-solid-border': '#949494',
+    'clip-solid-text': '#f2f2f2',
   },
   /* 高对比度：底一律纯黑，**分类只靠边框色**（与界面同一条思路）。 */
   contrast: {
@@ -421,6 +505,27 @@ export const CONTENT: Record<ThemeMode, Record<ContentKey, string>> = {
     'clip-audio-bg': 'rgba(0, 70, 40, 0.45)',
     'clip-audio-border': '#5cff9d',
     'clip-audio-text': '#d9ffe8',
+    'clip-image-bg': '#000000',
+    'clip-image-border': '#00ffc3',
+    'clip-image-text': '#d9fff2',
+    'clip-text-bg': '#000000',
+    'clip-text-border': '#b98cff',
+    'clip-text-text': '#eddcff',
+    'clip-subtitle-bg': '#000000',
+    'clip-subtitle-border': '#8cff9e',
+    'clip-subtitle-text': '#dcffe2',
+    'clip-three-bg': '#000000',
+    'clip-three-border': '#ffb066',
+    'clip-three-text': '#ffe6cc',
+    'clip-layout-bg': '#000000',
+    'clip-layout-border': '#e5d24a',
+    'clip-layout-text': '#fff7c2',
+    'clip-algo-bg': '#000000',
+    'clip-algo-border': '#66aaff',
+    'clip-algo-text': '#d9eaff',
+    'clip-solid-bg': '#000000',
+    'clip-solid-border': '#ffffff',
+    'clip-solid-text': '#ffffff',
   },
 };
 

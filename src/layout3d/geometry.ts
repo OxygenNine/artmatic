@@ -18,12 +18,22 @@ import * as THREE from 'three';
 import { mulberry32 } from '../core/prng';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import type { ShapeType } from './primitives';
+import { GEN_MAX_INSTANCES, GEN_MAX_TRIS, isGenType, mergeGenParams } from './generators';
+import { bevelGeometry, wireframeGeometry } from './half-edge';
 import { num } from './math';
 
 export interface BuiltGeometry {
   geo: THREE.BufferGeometry;
   /** 双面材质（莫比乌斯带 / 克莱因瓶这类单侧曲面）。 */
   doubleSided: boolean;
+  /** 生成器因为面数上限被**减少份数**（形状本身没变）。 */
+  genClipped?: boolean;
+}
+
+/** 一个生成器的规格：类型 + 参数（参数已由目录补齐 / 夹紧，或在这里补齐）。 */
+export interface GenSpec {
+  type: string;
+  params: Record<string, number | string>;
 }
 
 /* ------------------------------------------------------------ 噪声（确定性） */
@@ -238,26 +248,229 @@ export function shapesFromPath(d: string): { shapes: THREE.Shape[]; k: number; c
   return { shapes, k: 1 / size, cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
 }
 
-function extrudeShapes(shapes: readonly THREE.Shape[], depth: number, curveSegments = 10): THREE.BufferGeometry | null {
+function extrudeShapes(
+  shapes: readonly THREE.Shape[],
+  depth: number,
+  curveSegments = 10,
+  bevel = 0,
+): THREE.BufferGeometry | null {
   if (shapes.length === 0) return null;
+  // 倒角厚于一半厚度时会把两层盖翻过来（几何自交），所以按厚度夹一刀。
+  const b = Math.max(0, Math.min(bevel, depth * 0.45));
   const geo = new THREE.ExtrudeGeometry(shapes as THREE.Shape[], {
     depth,
-    bevelEnabled: false,
+    bevelEnabled: b > 1e-4,
+    bevelThickness: b,
+    bevelSize: b,
+    bevelSegments: 2,
     curveSegments,
     steps: 1,
   });
-  // Extrude 从 z=0 长到 z=depth：居中到原点，正面朝 +Z。
+  // Extrude 从 z=0 长到 z=depth（带倒角时两侧各多出 b）：居中到原点，正面朝 +Z。
   geo.translate(0, 0, -depth / 2);
   return geo;
 }
 
 /* ---------------------------------------------------------------- 主入口 */
 
+const AXIS_INDEX: Record<string, 0 | 1 | 2> = { x: 0, y: 1, z: 2 };
+
+function axisVector(axis: 0 | 1 | 2): THREE.Vector3 {
+  return new THREE.Vector3(axis === 0 ? 1 : 0, axis === 1 ? 1 : 0, axis === 2 ? 1 : 0);
+}
+
+function triCountOf(geo: THREE.BufferGeometry): number {
+  const idx = geo.getIndex();
+  const n = idx ? idx.count : (geo.getAttribute('position')?.count ?? 0);
+  return Math.max(1, Math.ceil(n / 3));
+}
+
 /**
+ * 合并一批**已经摆好位置**的几何。
+ *
+ * 与 `mergeNonIndexed` 的差别：这里**不重算法线**。阵列复制一个球体时重算会把
+ * 平滑法线变成逐面法线（球看起来像低模），而原来的法线本来就在顶点里。
+ */
+function concatNonIndexed(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {
+  // 先把索引几何展开成非索引（并在这里释放原件 —— 所有权转交给合并结果）
+  const expanded: THREE.BufferGeometry[] = [];
+  for (const g of parts) {
+    if (g.index) {
+      expanded.push(g.toNonIndexed());
+      g.dispose();
+    } else {
+      expanded.push(g);
+    }
+  }
+  let total = 0;
+  for (const g of expanded) total += g.getAttribute('position').count;
+  const pos = new Float32Array(total * 3);
+  const nrm = new Float32Array(total * 3);
+  let o = 0;
+  for (const g of expanded) {
+    const p = g.getAttribute('position') as THREE.BufferAttribute;
+    if (!g.getAttribute('normal')) g.computeVertexNormals();
+    const n = g.getAttribute('normal') as THREE.BufferAttribute;
+    pos.set(p.array as Float32Array, o * 3);
+    nrm.set(n.array as Float32Array, o * 3);
+    o += p.count;
+  }
+  // 这些几何的所有权已经交给合并结果
+  for (const g of expanded) g.dispose();
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+  return out;
+}
+
+/** 绕某个轴扭转，并按 `taper` 收/放远端截面。中截面不动。 */
+function twistGeometry(geo: THREE.BufferGeometry, p: Record<string, number | string>): THREE.BufferGeometry {
+  const axis = AXIS_INDEX[String(p.axis ?? 'y')] ?? 1;
+  const angle = (num(p.angle, 360) * Math.PI) / 180;
+  const taper = Math.max(0.02, num(p.taper, 1));
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox;
+  if (!bb) return geo;
+  const lo = [bb.min.x, bb.min.y, bb.min.z][axis]!;
+  const span = Math.max(1e-6, [bb.max.x, bb.max.y, bb.max.z][axis]! - lo);
+  const [u, w] = axis === 0 ? [1, 2] : axis === 1 ? [0, 2] : [0, 1];
+  const pos = geo.getAttribute('position') as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const t = (v.getComponent(axis) - lo) / span; // 0..1
+    const a = angle * (t - 0.5);
+    const k = 1 + (taper - 1) * t;
+    const cu = v.getComponent(u) * k;
+    const cw = v.getComponent(w) * k;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    v.setComponent(u, cu * ca - cw * sa);
+    v.setComponent(w, cu * sa + cw * ca);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+/** 阵列：`n` 份（含原件）。线性沿 `axis` 等距；环形绕 `axis` 排布。 */
+function arrayGeometry(
+  geo: THREE.BufferGeometry,
+  p: Record<string, number | string>,
+  n: number,
+): THREE.BufferGeometry {
+  const axis = AXIS_INDEX[String(p.axis ?? 'x')] ?? 0;
+  const radial = String(p.mode) === 'radial';
+  const spacing = num(p.spacing, 1.8);
+  const radius = Math.max(0.01, num(p.radius, 2.4));
+  const sweep = (num(p.sweep, 360) * Math.PI) / 180;
+  const spin = (num(p.spin, 0) * Math.PI) / 180;
+  const stepScale = Math.max(0.05, num(p.stepScale, 1));
+  const parts: THREE.BufferGeometry[] = [];
+  const up = axisVector(axis);
+  for (let i = 0; i < n; i++) {
+    let pos = new THREE.Vector3();
+    let rot = spin * i;
+    if (radial) {
+      const a = (sweep * i) / Math.max(1, n);
+      const cu = Math.cos(a) * radius;
+      const cw = Math.sin(a) * radius;
+      pos = axis === 0 ? new THREE.Vector3(0, cu, cw)
+        : axis === 1 ? new THREE.Vector3(cu, 0, cw)
+          : new THREE.Vector3(cu, cw, 0);
+      rot += a;
+    } else {
+      const d = spacing * i;
+      pos = axis === 0 ? new THREE.Vector3(d, 0, 0)
+        : axis === 1 ? new THREE.Vector3(0, d, 0)
+          : new THREE.Vector3(0, 0, d);
+    }
+    const s = Math.pow(stepScale, i);
+    const m = new THREE.Matrix4().compose(
+      pos,
+      new THREE.Quaternion().setFromAxisAngle(up, rot),
+      new THREE.Vector3(s, s, s),
+    );
+    const copy = geo.clone();
+    copy.applyMatrix4(m);
+    parts.push(copy);
+  }
+  const out = concatNonIndexed(parts);
+  geo.dispose();
+  return out;
+}
+
+/**
+ * 依次应用生成器。上限统一在这里把：单次阵列 48 份、生成后总三角面 24 万 ——
+ * 超了**减份数 / 放弃这一档并标记**（`genClipped`），而不是让一次拖动按住浏览器两秒。
+ */
+function applyGenerators(base: BuiltGeometry, gens: readonly GenSpec[]): BuiltGeometry {
+  let geo = base.geo;
+  let clipped = false;
+  for (const g of gens) {
+    if (!isGenType(g.type)) continue;
+    const p = mergeGenParams(g.type, g.params);
+    if (g.type === 'twist') {
+      geo = twistGeometry(geo, p);
+      continue;
+    }
+    if (g.type === 'bevel') {
+      const res = bevelGeometry(geo, { width: num(p.width, 0.06), angleDeg: num(p.angle, 30) });
+      if (!res.ok) clipped = true;
+      if (res.geo !== geo) {
+        geo.dispose();
+        geo = res.geo;
+      }
+      continue;
+    }
+    if (g.type === 'wireframe') {
+      const res = wireframeGeometry(geo, {
+        thickness: num(p.thickness, 0.035),
+        mode: String(p.mode) === 'sharp' ? 'sharp' : 'all',
+        angleDeg: num(p.angle, 30),
+        keepSurface: String(p.surface) === 'both',
+      });
+      if (!res.ok) clipped = true;
+      if (res.geo !== geo) {
+        geo.dispose();
+        geo = res.geo;
+      }
+      continue;
+    }
+    // array：count 含原件
+    const want = Math.max(1, Math.round(num(p.count, 6)));
+    const per = triCountOf(geo);
+    const budgetCopies = Math.floor(GEN_MAX_TRIS / per);
+    const n = Math.max(1, Math.min(want, GEN_MAX_INSTANCES, budgetCopies));
+    if (n < want) clipped = true;
+    geo = arrayGeometry(geo, p, n);
+  }
+  return { geo, doubleSided: base.doubleSided, ...(clipped ? { genClipped: true } : {}) };
+}
+
+/**
+ * 参数 → 几何。**生成器在这一层应用**：缓冲区、缓存与 CSG 都只认最终结果 ——
+ * 阵列 / 边框产出的是一份合并后的顶点，而不是多个网格。
+ *
  * @param seed 程序化形状的种子（节点级，见 `build.ts::nodeSeed`）。
  * @param path `extrude` / `text3d` 的轮廓（SVG path `d`）。
+ * @param generators 有序的生成器（隐藏的由调用方过滤掉）。
  */
 export function buildShapeGeometry(
+  type: ShapeType,
+  p: Record<string, number | string>,
+  seed: number,
+  path?: string,
+  generators?: readonly GenSpec[],
+): BuiltGeometry {
+  const base = buildBaseGeometry(type, p, seed, path);
+  return generators?.length ? applyGenerators(base, generators) : base;
+}
+
+function buildBaseGeometry(
   type: ShapeType,
   p: Record<string, number | string>,
   seed: number,
@@ -635,7 +848,7 @@ export function buildShapeGeometry(
         return { geo: new THREE.BoxGeometry(1, 0.02, Math.max(0.02, depth)), doubleSided: false };
       }
       // 文字比图形更吃面数（每个字形都有上下两个盖 + 内孔），段数再压一档
-      const geo = extrudeShapes(parsed.shapes, depth, type === 'text3d' ? 6 : 9);
+      const geo = extrudeShapes(parsed.shapes, depth, type === 'text3d' ? 6 : 9, f('bevel', 0));
       if (!geo) return { geo: new THREE.BoxGeometry(1, 0.02, depth), doubleSided: false };
       // 归一化（居中 + 长边缩到 1）再乘用户尺寸 —— 顺序不能反，否则中心会漂。
       geo.translate(-parsed.cx, -parsed.cy, 0);

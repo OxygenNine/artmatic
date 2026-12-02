@@ -125,6 +125,7 @@ export const EFFECT_CATALOG: Record<string, EffectCatalogEntry> = {
   'grade-lut': { base: 'mandel', descKey: 'fx.desc.gradeLut', category: 'color' },
   'grade-qualifier': { base: 'ramp', descKey: 'fx.desc.gradeQualifier', category: 'color' },
   fisheye: { base: 'grid', descKey: 'fx.desc.fisheye', category: 'geometry' },
+  flip: { base: 'grid', descKey: 'fx.desc.flip', category: 'geometry' },
   'flash-glitch': { base: 'mandel', descKey: 'fx.desc.flashGlitch', category: 'glitch' },
   'flow-contours': { base: 'photo', descKey: 'fx.desc.flowContours', category: 'style' },
   ghosting: { base: 'grid', descKey: 'fx.desc.ghosting', category: 'blur', overlay: true },

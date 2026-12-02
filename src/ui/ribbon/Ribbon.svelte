@@ -15,6 +15,7 @@
   import RibbonItem from './RibbonItem.svelte';
   import { resolveVisibleTabs, type RibbonTabDef } from './ribbon-model';
   import { DENSITY } from '../tokens';
+  import { theme } from '../theme.svelte';
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
@@ -27,6 +28,9 @@
   const { tabs, activeId, contextualActive, onchange }: Props = $props();
 
   const resolved = $derived(resolveVisibleTabs(tabs, contextualActive, activeId));
+  /** 与根上的 `--ui-scale` 同一个值：宽度预算与渲染必须同源。 */
+  const uiScale = $derived(theme.fontScale);
+  const scaled = (n: number): number => Math.round(n * uiScale);
 
   /*
    * 当前 Tab 消失时（比如取消选中图形 → 「图形格式」没了）必须把 activeId
@@ -104,12 +108,12 @@
   // -1：不进 Tab 序（面板里的控件自己排），但满足 toolbar 角色的可达性要求。
   tabindex="-1"
   data-testid="ribbon"
-  style:--ribbon-btn-w={`${DENSITY.ribbonBtnW}px`}
-  style:--ribbon-btn-h={`${DENSITY.ribbonBtnH}px`}
-  style:--ribbon-btn-small-w={`${DENSITY.ribbonBtnSmallW}px`}
-  style:--ribbon-icon-w={`${DENSITY.ribbonIconW}px`}
-  style:--ribbon-icon-h={`${DENSITY.ribbonIconH}px`}
-  style:--ribbon-menu-icon-w={`${DENSITY.ribbonIconW + 4}px`}
+  style:--ribbon-btn-w={`${scaled(DENSITY.ribbonBtnW)}px`}
+  style:--ribbon-btn-h={`${scaled(DENSITY.ribbonBtnH)}px`}
+  style:--ribbon-btn-small-w={`${scaled(DENSITY.ribbonBtnSmallW)}px`}
+  style:--ribbon-icon-w={`${scaled(DENSITY.ribbonIconW)}px`}
+  style:--ribbon-icon-h={`${scaled(DENSITY.ribbonIconH)}px`}
+  style:--ribbon-menu-icon-w={`${scaled(DENSITY.ribbonIconW + 4)}px`}
   onmousedown={(e) => {
     const t = e.target as HTMLElement | null;
     if (!t?.closest('input, textarea')) e.preventDefault();
@@ -144,13 +148,13 @@
             {#each group.rows as row, ri (ri)}
               <div class="ribbon-row">
                 {#each row as item (item.id)}
-                  <RibbonItem {item} />
+                  <RibbonItem {item} scale={uiScale} />
                 {/each}
               </div>
             {/each}
           {:else}
             {#each group.items as item (item.id)}
-              <RibbonItem {item} />
+              <RibbonItem {item} scale={uiScale} />
             {/each}
           {/if}
         </RibbonGroup>

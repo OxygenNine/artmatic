@@ -37,6 +37,7 @@
     type SlashToken,
   } from './slash';
   import { contextRefKey } from '../../agent/context';
+  import { tip } from '../tip';
   import { PLAN_TURN_REQUEST } from '../../agent/memo';
   import { currencySymbol } from '../../agent/llm/index';
   import { appState } from '../app-state.svelte';
@@ -1093,7 +1094,7 @@
         <!-- 上下文用量：常驻在发送按钮左侧。75% 起琥珀、90% 起红色。 -->
         <span
           class="ctx-ring {ctxTone}"
-          title={ctxTitle}
+          use:tip={{ text: ctxTitle, placement: 'top' }}
           aria-label={ctxTitle}
           data-testid="agent-context-ring"
           data-pct={ctxPct}
@@ -1565,22 +1566,33 @@
     color: var(--text-muted);
     font-size: 10px;
   }
+  /*
+   * 这一行是 token / 耗时 / 缓存 / 费用 / 写入次数拼起来的，很容易超出抽屉宽度。
+   * 原来 nowrap + ellipsis 会把最后的「≈¥0.00xx」直接吞掉（用户看不到花了多少）；
+   * 现在允许换行：完整信息比一行整齐重要。
+   */
   .turn-meta {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
     font-variant-numeric: tabular-nums;
+  }
+  .turn-foot {
+    align-items: flex-start;
   }
   .sep {
     margin: 0 3px;
   }
 
   /* --------------------------------------------------------- 悬浮输入框 */
+  /*
+   * 右侧多让出 ~0.75rem：抽屉的滚动条压在内容区右缘，输入框贴到 right: 4px 时
+   * 会被滚动条盖住一截。左侧同步收窄，保持视觉居中。
+   */
   .composer {
     position: absolute;
-    left: var(--sp-2);
-    right: var(--sp-2);
+    left: calc(var(--sp-2) + 0.75rem);
+    right: calc(var(--sp-2) + 0.75rem);
     bottom: var(--sp-2);
     z-index: 2;
   }

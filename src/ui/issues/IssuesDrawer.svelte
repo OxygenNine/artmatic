@@ -16,7 +16,7 @@
   import Icon from '../Icon.svelte';
   import IconButton from '../controls/IconButton.svelte';
   import Button from '../controls/Button.svelte';
-  import ColorField from '../controls/ColorField.svelte';
+  import ColorField from '../ProjectColorField.svelte';
   import NumberInput from '../controls/NumberInput.svelte';
   import ConfirmDialog from '../ConfirmDialog.svelte';
   import { appState } from '../app-state.svelte';

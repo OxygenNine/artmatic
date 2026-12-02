@@ -27,6 +27,13 @@ import { tr } from '../i18n/index.svelte';
 import type { MessageKey } from '../i18n/locales';
 import { mergeShapeParams, shapeDef, type ShapeType } from './primitives';
 import {
+  GEN_MAX_PER_SHAPE,
+  genDef,
+  isGenType,
+  mergeGenParams,
+  type GenType,
+} from './generators';
+import {
   mat4Compose,
   mat4Decompose,
   mat4Mul,
@@ -48,10 +55,19 @@ function id(): string {
     String(Date.now()).slice(-8);
 }
 
-export const LAYOUT_DOC_VERSION = 1;
+/**
+ * 文档版本。3：可编辑网格（`kind:'mesh'`）与半边结构的生成器（倒角 / 线框）。
+ * 旧版打开新版工程时这些节点会**静默消失**（它的清洗不认），所以抬一版留个记号；
+ * 清洗永远写当前版本，不读旧值做迁移。
+ */
+export const LAYOUT_DOC_VERSION = 3;
 
-/** 单份草稿的节点上限。它不是审美限制，是「一次重建别把主线程占住」的上限。 */
+/** 单份草稿的节点上限（含生成器）。它不是审美限制，是「一次重建别把主线程占住」的上限。 */
 export const LAYOUT_MAX_NODES = 400;
+
+/** 可编辑网格的体积上限（存进 project.json，不是显存预算）。 */
+export const MESH_MAX_VERTS = 20_000;
+export const MESH_MAX_FACES = 30_000;
 
 export interface LayoutMaterial {
   /** `#rrggbb`（与工程里其它颜色同一口径）。 */
@@ -59,6 +75,10 @@ export interface LayoutMaterial {
   opacity: number;
   metalness: number;
   roughness: number;
+  /** 自发光颜色；`#000000` = 不发光。 */
+  emissive: string;
+  /** 自发光强度（0..8，three 的 `emissiveIntensity`）。 */
+  emissiveIntensity: number;
 }
 
 export interface LayoutTransform {
@@ -91,6 +111,35 @@ export interface LayoutShape extends LayoutNodeBase {
   path?: string;
   shape: { type: ShapeType; params: Record<string, number | string> };
   material: LayoutMaterial;
+  /**
+   * 挂在元素下面的**生成器**（只允许 `kind:'gen'`，清洗时其余全部丢弃）。
+   * 顺序即作用顺序：后一个吃前一个的结果。
+   */
+  children?: LayoutNode[];
+}
+
+/**
+ * 可编辑网格：参数化形状「烘焙」后的样子（顶点 + 面，参数不再存在）。
+ *
+ * 存在的理由是拓扑编辑：动顶点 / 删面 / 挤出面之后，几何就不再是某个参数的
+ * 函数了。`pos` / `faces` 是**节点局部空间**，索引逆时针朝外。
+ */
+export interface LayoutMesh extends LayoutNodeBase {
+  kind: 'mesh';
+  /** 3n 个坐标。 */
+  pos: number[];
+  /** 每个面 ≥3 个顶点索引。 */
+  faces: number[][];
+  material: LayoutMaterial;
+}
+
+/**
+ * 生成器节点：没有自己的变换，只有一组参数。它**只有作为元素的子节点**才有意义
+ * （根 / 组 / 布尔下面的会被清洗掉），所以树里的位置就是它的作用对象。
+ */
+export interface LayoutGen extends LayoutNodeBase {
+  kind: 'gen';
+  gen: { type: GenType; params: Record<string, number | string> };
 }
 
 export type LayoutBoolOp = 'union' | 'subtract' | 'intersect' | 'xor';
@@ -103,7 +152,7 @@ export interface LayoutBool extends LayoutNodeBase {
   material: LayoutMaterial;
 }
 
-export type LayoutNode = LayoutGroup | LayoutShape | LayoutBool;
+export type LayoutNode = LayoutGroup | LayoutShape | LayoutBool | LayoutGen | LayoutMesh;
 
 export interface LayoutSceneSettings {
   /** 天空（= 渲染背景）颜色。 */
@@ -113,10 +162,12 @@ export interface LayoutSceneSettings {
    * 这样 3D 草图能叠在视频/图片上面。缺省字段（与 `hidden` 同一风格）。
    */
   transparent?: true;
-  /** 太阳：方位角 / 高度角（度），强度（0 = 关灯）。 */
-  sun: { az: number; elev: number; intensity: number };
-  /** 环境光（0..3）。白模全靠这两盏灯出体积。 */
+  /** 太阳：方位角 / 高度角（度），强度（0 = 关灯），颜色。 */
+  sun: { az: number; elev: number; intensity: number; color: string };
+  /** 环境光强度（0..3）。白模全靠这两盏灯出体积。 */
   ambient: number;
+  /** 环境光颜色。天光偏冷、室内偏暖这类整体色调靠它。 */
+  ambientColor: string;
 }
 
 export interface LayoutCameraSettings {
@@ -147,14 +198,19 @@ export function defaultTransform(): LayoutTransform {
 }
 
 export function defaultMaterial(color = '#ced3dc'): LayoutMaterial {
-  return { color, opacity: 1, metalness: 0.05, roughness: 0.55 };
+  return { color, opacity: 1, metalness: 0.05, roughness: 0.55, emissive: '#000000', emissiveIntensity: 1 };
 }
 
 export function createLayoutDoc(seed = 0): Layout3DDoc {
   return {
     version: LAYOUT_DOC_VERSION,
     seed: seed >>> 0,
-    scene: { sky: '#12141a', sun: { az: 42, elev: 52, intensity: 2.4 }, ambient: 0.7 },
+    scene: {
+      sky: '#12141a',
+      sun: { az: 42, elev: 52, intensity: 2.4, color: '#fff3e0' },
+      ambient: 0.7,
+      ambientColor: '#ffffff',
+    },
     camera: {
       pos: [6.4, 4.6, 7.6],
       target: [0, 0.9, 0],
@@ -169,6 +225,16 @@ export function createLayoutDoc(seed = 0): Layout3DDoc {
 
 /* -------------------------------------------------------------- 树操作 */
 
+/**
+ * 子列表。组 / 布尔装任意节点；形状**只装生成器**；其余是叶子。
+ *
+ * 树操作的每一处都必须走它 —— 各处自己写 `kind !== 'shape'` 的形态是
+ * 「加了生成器之后，删除 / 选中路径 / 计数三处行为不一致」。
+ */
+export function nodeChildren(n: LayoutNode): LayoutNode[] | undefined {
+  return 'children' in n ? n.children : undefined;
+}
+
 /** 深度优先遍历（父在子前）。`fn` 返回 `false` 时不再进入该节点的子树。 */
 export function walkNodes(
   nodes: readonly LayoutNode[],
@@ -177,7 +243,8 @@ export function walkNodes(
 ): void {
   for (const n of nodes) {
     if (fn(n, parent) === false) continue;
-    if (n.kind !== 'shape') walkNodes(n.children, fn, n);
+    const kids = nodeChildren(n);
+    if (kids?.length) walkNodes(kids, fn, n);
   }
 }
 
@@ -224,7 +291,8 @@ export function ancestorIds(nodes: readonly LayoutNode[], id: string): string[] 
         out.push(...trail);
         return true;
       }
-      if (n.kind !== 'shape' && visit(n.children, [...trail, n.id])) return true;
+      const kids = nodeChildren(n);
+      if (kids?.length && visit(kids, [...trail, n.id])) return true;
     }
     return false;
   };
@@ -232,11 +300,19 @@ export function ancestorIds(nodes: readonly LayoutNode[], id: string): string[] 
   return out;
 }
 
-/** 容器节点的子列表（根也是一「容器」）。 */
+/** 容器节点的子列表（根也是一「容器」）。形状的子列表用来装生成器。 */
 export function childrenOf(nodes: LayoutNode[], parentId: string | null): LayoutNode[] {
   if (parentId === null) return nodes;
   const p = findNode(nodes, parentId);
-  return p && p.kind !== 'shape' ? p.children : nodes;
+  if (!p) return nodes;
+  if (p.kind === 'shape') {
+    // 没有任何生成器时也要能接第一个（`undefined` 不是「没有容器」）
+    p.children ??= [];
+    return p.children;
+  }
+  // 生成器 / 网格不是容器；调用方本不该往它下面塞东西（写错了按根处理，别抛）
+  if (p.kind === 'gen' || p.kind === 'mesh') return nodes;
+  return p.children;
 }
 
 /** 把节点从树里摘下来（返回被摘掉的那个）。 */
@@ -248,10 +324,10 @@ export function detachNode(nodes: LayoutNode[], id: string): LayoutNode | null {
         list.splice(i, 1);
         return n;
       }
-      if (n.kind !== 'shape') {
-        const hit = visit(n.children);
-        if (hit) return hit;
-      }
+      const kids = nodeChildren(n);
+      if (!kids?.length) continue;
+      const hit = visit(kids);
+      if (hit) return hit;
     }
     return null;
   };
@@ -309,6 +385,41 @@ export function makeShapeNode(
 }
 
 /**
+ * 生成器节点。挂到哪个元素上不在这里决定（`attachNode` 负责），
+ * 名称取目录里的默认名。
+ */
+export function makeGenNode(
+  type: GenType,
+  opts: { name?: string; params?: Record<string, number | string> } = {},
+): LayoutGen {
+  const label = opts.name ?? tr(genDef(type)?.labelKey ?? 'l3d.gen.array');
+  return {
+    kind: 'gen',
+    id: id(),
+    name: label,
+    transform: defaultTransform(),
+    gen: { type, params: mergeGenParams(type, opts.params) },
+  };
+}
+
+/** 可编辑网格节点（烘焙产物 / 面上挤出产物）。 */
+export function makeMeshNode(
+  pos: readonly number[],
+  faces: readonly (readonly number[])[],
+  opts: { name?: string; material?: LayoutMaterial } = {},
+): LayoutMesh {
+  return {
+    kind: 'mesh',
+    id: id(),
+    name: opts.name ?? tr('l3d.node.mesh'),
+    transform: defaultTransform(),
+    pos: [...pos],
+    faces: faces.map((f) => [...f]),
+    material: { ...defaultMaterial(), ...opts.material },
+  };
+}
+
+/**
  * 把选中的节点包进一个组。
  *
  * **要求同层级**：跨层分组要么改世界变换（孩子会跳），要么把父链一起搬
@@ -316,6 +427,8 @@ export function makeShapeNode(
  * 这里照抄 —— 判据在 `commonParent`，不满足时返回 `null`，界面把菜单项置灰。
  */
 export function groupNodes(nodes: LayoutNode[], ids: readonly string[], name?: string): string | null {
+  // 生成器没有自己的几何，进组之后既画不出东西也没法单独删除
+  if (ids.some((id) => findNode(nodes, id)?.kind === 'gen')) return null;
   const parent = commonParent(nodes, ids);
   if (parent === undefined) return null;
   const list = childrenOf(nodes, parent);
@@ -347,7 +460,7 @@ export function groupNodes(nodes: LayoutNode[], ids: readonly string[], name?: s
  */
 export function ungroupNode(nodes: LayoutNode[], id: string): string[] {
   const group = findNode(nodes, id);
-  if (!group || group.kind === 'shape') return [];
+  if (!group || group.kind === 'shape' || group.kind === 'gen' || group.kind === 'mesh') return [];
   const parent = findParent(nodes, id);
   const parentId = parent ? parent.id : null;
   const gm = mat4Compose(group.transform.pos, group.transform.rot, group.transform.scl);
@@ -376,6 +489,8 @@ export function makeBoolean(
   op: LayoutBoolOp,
 ): string | null {
   if (ids.length < 2) return null;
+  // 生成器的「并集」没有意义，而且它没有材质可以继承
+  if (ids.some((id) => findNode(nodes, id)?.kind === 'gen')) return null;
   const parent = commonParent(nodes, ids);
   if (parent === undefined) return null;
   const list = childrenOf(nodes, parent);
@@ -397,7 +512,7 @@ export function makeBoolean(
     children: [...ordered, ...rest],
     // 材质取第一个孩子的：布尔结果的表面看起来就像「从第一个形状上切下来的」，
     // 这也是用户对「先选的那个」的预期。
-    material: first.kind === 'group' ? defaultMaterial() : { ...first.material },
+    material: first.kind === 'group' || first.kind === 'gen' ? defaultMaterial() : { ...first.material },
   };
   attachNode(nodes, node, parent);
   return node.id;
@@ -425,7 +540,7 @@ export function cloneNodes(nodes: readonly LayoutNode[]): LayoutNode[] {
     const copy = structuredClone(n) as LayoutNode;
     const reid = (node: LayoutNode): void => {
       node.id = id();
-      if (node.kind !== 'shape') node.children.forEach(reid);
+      for (const c of nodeChildren(node) ?? []) reid(c);
     };
     reid(copy);
     return copy;
@@ -462,12 +577,20 @@ export function cloneNodesForView(nodes: readonly LayoutNode[]): LayoutNode[] {
         material: { ...n.material },
       } as LayoutNode;
     }
+    if (n.kind === 'gen') {
+      return { ...base, kind: 'gen', gen: { type: n.gen.type, params: { ...n.gen.params } } } as LayoutNode;
+    }
+    if (n.kind === 'mesh') {
+      // 顶点/面数组可能上万个数：界面只读 id / 名称，共享引用（不做深拷）
+      return { ...base, kind: 'mesh', pos: n.pos, faces: n.faces, material: { ...n.material } } as LayoutNode;
+    }
     return {
       ...base,
       kind: 'shape',
       shape: { type: n.shape.type, params: { ...n.shape.params } },
       material: { ...n.material },
       ...(n.path ? { path: n.path } : {}),
+      ...(n.children?.length ? { children: cloneNodesForView(n.children) } : {}),
     } as LayoutNode;
   });
 }
@@ -492,6 +615,8 @@ function sanitizeMaterial(raw: unknown, fallbackColor = '#ced3dc'): LayoutMateri
     opacity: num(m.opacity, 1, 0, 1),
     metalness: num(m.metalness, 0.05, 0, 1),
     roughness: num(m.roughness, 0.55, 0, 1),
+    emissive: typeof m.emissive === 'string' && HEX.test(m.emissive) ? m.emissive : '#000000',
+    emissiveIntensity: num(m.emissiveIntensity, 1, 0, 8),
   };
 }
 
@@ -506,6 +631,48 @@ function sanitizeTransform(raw: unknown): LayoutTransform {
 }
 
 /**
+ * 可编辑网格的清洗：坏面逐条丢弃、体积按上限截断。几何数据的容错必须比别的
+ * 节点更狠 —— 手改过一半的 JSON 不该让整个工程打不开。
+ */
+function sanitizeMesh(raw: Partial<LayoutMesh>): { pos: number[]; faces: number[][] } | null {
+  const rawPos = Array.isArray(raw.pos) ? raw.pos : [];
+  const verts = Math.min(MESH_MAX_VERTS, Math.floor(rawPos.length / 3));
+  if (verts < 1) return null;
+  const pos: number[] = new Array(verts * 3);
+  for (let i = 0; i < verts * 3; i++) {
+    const v = rawPos[i];
+    pos[i] = typeof v === 'number' && Number.isFinite(v) ? v : 0;
+  }
+  const faces: number[][] = [];
+  const seenFaces = new Set<string>();
+  for (const rawFace of Array.isArray(raw.faces) ? raw.faces : []) {
+    if (faces.length >= MESH_MAX_FACES) break;
+    if (!Array.isArray(rawFace)) continue;
+    const loop: number[] = [];
+    for (const idx of rawFace) {
+      if (!Number.isInteger(idx) || idx < 0 || idx >= verts) {
+        loop.length = 0;
+        break;
+      }
+      if (loop.length && loop[loop.length - 1] === idx) continue;
+      loop.push(idx);
+      if (loop.length > 128) {
+        loop.length = 0;
+        break;
+      }
+    }
+    if (loop.length > 2 && loop[0] === loop[loop.length - 1]) loop.pop();
+    if (loop.length < 3 || new Set(loop).size !== loop.length) continue;
+    // 同一个面出现两次 = 一层重合的表面（会闪、也会让法线互相抵消）
+    const key = [...loop].sort((a, b) => a - b).join(',');
+    if (seenFaces.has(key)) continue;
+    seenFaces.add(key);
+    faces.push(loop);
+  }
+  return faces.length ? { pos, faces } : null;
+}
+
+/**
  * 清洗一份草稿。**坏节点逐条丢弃，文档必须能打开** —— 与段落 / 批注同一条纪律。
  * 被丢弃的情况只有三种：不是对象、kind 不认识、id 重复。
  */
@@ -516,6 +683,32 @@ export function sanitizeLayoutDoc(raw: unknown, seedFallback = 0): Layout3DDoc {
   const sun = (scene.sun ?? {}) as Partial<LayoutSceneSettings['sun']>;
   const cam = (src.camera ?? {}) as Partial<LayoutCameraSettings>;
   const seen = new Set<string>();
+
+  /** 形状下面的生成器。**只收 `kind:'gen'` 且类型认得**，其余静默丢弃。 */
+  const takeGens = (list: unknown, depth: number): LayoutNode[] => {
+    if (!Array.isArray(list) || depth > 8) return [];
+    const out: LayoutNode[] = [];
+    for (const item of list) {
+      if (out.length >= GEN_MAX_PER_SHAPE) break;
+      const g = item as Partial<LayoutGen> & { kind?: string };
+      if (!g || typeof g !== 'object' || g.kind !== 'gen') continue;
+      const type = typeof g.gen?.type === 'string' ? g.gen.type : '';
+      if (!isGenType(type)) continue;
+      const gid = typeof g.id === 'string' && g.id && !seen.has(g.id) ? g.id : id();
+      if (seen.has(gid)) continue;
+      seen.add(gid);
+      const name = typeof g.name === 'string' && g.name ? g.name.slice(0, 64) : tr(genDef(type)!.labelKey);
+      out.push({
+        kind: 'gen',
+        id: gid,
+        name,
+        transform: sanitizeTransform(g.transform),
+        gen: { type, params: mergeGenParams(type, g.gen?.params) },
+        ...(g.hidden === true ? { hidden: true as const } : {}),
+      });
+    }
+    return out;
+  };
 
   const takeNodes = (list: unknown, depth: number): LayoutNode[] => {
     if (!Array.isArray(list) || depth > 8) return [];
@@ -549,10 +742,24 @@ export function sanitizeLayoutDoc(raw: unknown, seedFallback = 0): Layout3DDoc {
           material: sanitizeMaterial((n as LayoutBool).material),
           ...(n.hidden === true ? { hidden: true as const } : {}),
         });
+      } else if (n.kind === 'mesh') {
+        const clean = sanitizeMesh(n as Partial<LayoutMesh>);
+        if (!clean) continue;
+        out.push({
+          kind: 'mesh',
+          id: nid,
+          name,
+          transform,
+          pos: clean.pos,
+          faces: clean.faces,
+          material: sanitizeMaterial((n as LayoutMesh).material),
+          ...(n.hidden === true ? { hidden: true as const } : {}),
+        });
       } else if (n.kind === 'shape') {
         const shape = (n as LayoutShape).shape;
         const type = typeof shape?.type === 'string' && shapeDef(shape.type) ? (shape.type as ShapeType) : 'box';
         const path = typeof (n as LayoutShape).path === 'string' ? (n as LayoutShape).path!.slice(0, 200_000) : undefined;
+        const gens = takeGens((n as LayoutShape).children, depth + 1);
         out.push({
           kind: 'shape',
           id: nid,
@@ -561,6 +768,7 @@ export function sanitizeLayoutDoc(raw: unknown, seedFallback = 0): Layout3DDoc {
           shape: { type, params: mergeShapeParams(type, shape?.params) },
           material: sanitizeMaterial((n as LayoutShape).material),
           ...(path ? { path } : {}),
+          ...(gens.length ? { children: gens } : {}),
           ...(n.hidden === true ? { hidden: true as const } : {}),
         });
       }
@@ -578,8 +786,13 @@ export function sanitizeLayoutDoc(raw: unknown, seedFallback = 0): Layout3DDoc {
         az: num(sun.az, base.scene.sun.az, -180, 180),
         elev: num(sun.elev, base.scene.sun.elev, -90, 90),
         intensity: num(sun.intensity, base.scene.sun.intensity, 0, 10),
+        color: typeof sun.color === 'string' && HEX.test(sun.color) ? sun.color : base.scene.sun.color,
       },
       ambient: num(scene.ambient, base.scene.ambient, 0, 3),
+      ambientColor:
+        typeof scene.ambientColor === 'string' && HEX.test(scene.ambientColor)
+          ? scene.ambientColor
+          : base.scene.ambientColor,
     },
     camera: {
       pos: vec3Of(cam.pos, base.camera.pos, -1e3, 1e3),

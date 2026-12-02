@@ -311,11 +311,23 @@ export function elementStyle(
 ): CssDecls {
   const t3 = el.transform3d;
   const inset = opts.inset === true;
-  const own = t3
+  const base = t3
     ? transform3dCss(el.frame.rot, t3)
     : el.frame.rot
       ? `rotate(${rad2deg(el.frame.rot)}deg)`
       : 'none';
+  /*
+   * 翻转放在 transform **最前面**（最靠近元素的那一侧）：先镜像内容，再旋转 /
+   * 缩放 / 透视。反过来会让「翻过的元素再旋转」绕着镜像后的轴走，观感是转反了。
+   */
+  const flip: string[] = [];
+  if (el.flipX) flip.push('scaleX(-1)');
+  if (el.flipY) flip.push('scaleY(-1)');
+  const own = flip.length
+    ? base === 'none'
+      ? flip.join(' ')
+      : `${flip.join(' ')} ${base}`
+    : base;
   return {
     position: 'absolute',
     left: inset ? '0' : px(el.frame.x),
@@ -768,7 +780,10 @@ function stopPct(offset: number): string {
 /** 渐变色标的 CSS 片段（`色 33.33%`），排序归一化与 SVG 那条路共用。 */
 function cssStops(p: Paint, op: number, theme: ThemeArg): string {
   return normalizeStops(p.kind === 'linear' || p.kind === 'radial' ? p.stops : [])
-    .map((s) => `${fade(resolveThemeColor(s.color, theme), op)} ${stopPct(s.offset)}`)
+    .map(
+      (s) =>
+        `${fade(resolveThemeColor(s.color, theme), op * (s.opacity ?? 1))} ${stopPct(s.offset)}`,
+    )
     .join(', ');
 }
 

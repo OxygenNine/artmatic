@@ -13,7 +13,7 @@
   import { tr } from '../../i18n/index.svelte';
   import type { MessageKey } from '../../i18n/locales';
   import NumberInput from '../controls/NumberInput.svelte';
-  import ColorField from '../controls/ColorField.svelte';
+  import ColorField from '../ProjectColorField.svelte';
   import Checkbox from '../controls/Checkbox.svelte';
   import TextField from '../controls/TextField.svelte';
   import Select from '../controls/Select.svelte';
@@ -21,13 +21,15 @@
   import { layoutUi } from './layout-state.svelte';
   import { appState } from '../app-state.svelte';
   import { shapeDef, mergeShapeParams } from '../../layout3d/primitives';
+  import { genDef, mergeGenParams } from '../../layout3d/generators';
   import { cloneNodesForView } from '../../layout3d/document';
   import Icon from '../Icon.svelte';
+  import type { IconName } from '../icons';
   import type { Vec3 } from '../../layout3d/math';
   import type { LayoutBoolOp } from '../../layout3d/document';
 
   interface Props {
-    stats: { meshes: number; triangles: number };
+    stats: { meshes: number; triangles: number; generatorsClipped: number };
   }
   const { stats }: Props = $props();
 
@@ -92,11 +94,49 @@
     return def ? { def, values: mergeShapeParams(n.shape.type, n.shape.params) } : null;
   });
 
+  /** 选中的是生成器时，参数表来自生成器目录（与形状目录同一套控件）。 */
+  const genParams = $derived.by(() => {
+    const n = single;
+    if (!n || n.kind !== 'gen') return null;
+    const def = genDef(n.gen.type);
+    return def ? { def, values: mergeGenParams(n.gen.type, n.gen.params) } : null;
+  });
+
+  const GEN_ICON: Record<string, IconName> = {
+    array: 'layout-grid',
+    twist: 'wand-sparkles',
+    frame: 'square-dashed',
+  };
+
   /** 多选时用来取「当前的共同值」：没有共同值时退回第一个可选节点的值。 */
   const firstSolid = $derived(selected.find((n) => n.kind !== 'group') ?? null);
 
-  function materialOf(n: { kind: string; material?: { color: string; opacity: number; metalness: number; roughness: number } } | null): { color: string; opacity: number; metalness: number; roughness: number } {
-    return n?.material ?? { color: '#ced3dc', opacity: 1, metalness: 0.05, roughness: 0.55 };
+  /** 网格编辑：选中面才能挤出 / 删除。 */
+  const meshSel = $derived.by(() => {
+    void appState.version;
+    const n = single;
+    const sel = layoutUi.meshSel;
+    return n && sel && n.kind === 'mesh' && sel.nodeId === n.id ? sel : null;
+  });
+  let extrudeDistance = $state(0.2);
+
+  /** 材质面板的行：单选用它自己的，多选用第一个有材质的元素。 */
+  const materialTarget = $derived.by(() => {
+    if (single && single.kind !== 'group' && single.kind !== 'gen') return single;
+    return firstSolid && firstSolid.kind !== 'gen' ? firstSolid : null;
+  });
+
+  function materialOf(
+    n: { kind: string; material?: { color: string; opacity: number; metalness: number; roughness: number; emissive: string; emissiveIntensity: number } } | null,
+  ): { color: string; opacity: number; metalness: number; roughness: number; emissive: string; emissiveIntensity: number } {
+    return n?.material ?? {
+      color: '#ced3dc',
+      opacity: 1,
+      metalness: 0.05,
+      roughness: 0.55,
+      emissive: '#000000',
+      emissiveIntensity: 1,
+    };
   }
 </script>
 
@@ -155,6 +195,14 @@
       />
     </div>
     <div class="row">
+      <span class="k">{tr('l3d.insp.sunColor')}</span>
+      <ColorField
+        value={doc.scene.sun.color}
+        label={tr('l3d.insp.sunColor')}
+        onchange={(v) => layoutUi.setSun({ color: v })}
+      />
+    </div>
+    <div class="row">
       <span class="k">{tr('l3d.insp.ambient')}</span>
       <Slider
         value={doc.scene.ambient}
@@ -164,6 +212,14 @@
         ariaLabel={tr('l3d.insp.ambient')}
         oninput={(v) => layoutUi.setScene({ ambient: v }, true)}
         onchange={() => layoutUi.endLive('l3d.insp.sceneLight')}
+      />
+    </div>
+    <div class="row">
+      <span class="k">{tr('l3d.insp.ambientColor')}</span>
+      <ColorField
+        value={doc.scene.ambientColor}
+        label={tr('l3d.insp.ambientColor')}
+        onchange={(v) => layoutUi.setScene({ ambientColor: v })}
       />
     </div>
   {:else if layoutUi.special === 'camera' && doc}
@@ -236,6 +292,51 @@
         />
       </div>
     {/if}
+  {:else if single && single.kind === 'gen' && doc}
+    {@const genId = single.id}
+    <h3>{single.name}</h3>
+    <p class="meta">{genParams ? tr(genParams.def.labelKey) : ''}</p>
+    {#if genParams}
+      {#each genParams.def.params as p (p.key)}
+        <div class="row">
+          <span class="k">{tr(p.labelKey)}</span>
+          {#if p.kind === 'select'}
+            <Select
+              value={String(genParams.values[p.key] ?? p.default)}
+              options={(p.options ?? []).map((o) => ({ value: o.value, label: tr(o.labelKey) }))}
+              ariaLabel={tr(p.labelKey)}
+              onchange={(v) => layoutUi.setGenParam(genId, p.key, v)}
+            />
+          {:else if p.kind === 'int'}
+            <NumberInput
+              value={Number(genParams.values[p.key] ?? 0)}
+              min={p.min ?? 0}
+              max={p.max ?? 100}
+              step={1}
+              fluid
+              ariaLabel={tr(p.labelKey)}
+              onchange={(v) => layoutUi.setGenParam(genId, p.key, Math.round(v))}
+            />
+          {:else}
+            <NumberInput
+              value={Number(genParams.values[p.key] ?? 0)}
+              min={p.min ?? 0}
+              max={p.max ?? 10}
+              step={p.step ?? 0.01}
+              fluid
+              ariaLabel={tr(p.labelKey)}
+              oninput={(v) => layoutUi.setGenParam(genId, p.key, v, true)}
+              onchange={(v) => {
+                layoutUi.setGenParam(genId, p.key, v, true);
+                layoutUi.endLive('l3d.gen.params');
+              }}
+              onliveend={() => layoutUi.endLive('l3d.gen.params')}
+            />
+          {/if}
+        </div>
+      {/each}
+    {/if}
+    <button class="act" onclick={() => layoutUi.remove([genId])}>{tr('l3d.gen.remove')}</button>
   {:else if single && doc}
     <h3>{single.name}</h3>
     <TextField
@@ -282,7 +383,7 @@
       <h4>{tr('l3d.insp.children')}</h4>
       <p class="meta">{single.children.length}</p>
       <button class="act" onclick={() => layoutUi.ungroup(single.id)}>{tr('l3d.menu.ungroup')}</button>
-    {:else}
+    {:else if single.kind !== 'gen'}
       <h4>{tr('l3d.insp.material')}</h4>
       <div class="row">
         <span class="k">{tr('l3d.insp.color')}</span>
@@ -306,6 +407,26 @@
           />
         </div>
       {/each}
+      <div class="row">
+        <span class="k">{tr('l3d.insp.emissive')}</span>
+        <ColorField
+          value={single.material.emissive}
+          label={tr('l3d.insp.emissive')}
+          onchange={(v) => layoutUi.setMaterial([single.id], { emissive: v })}
+        />
+      </div>
+      <div class="row">
+        <span class="k">{tr('l3d.insp.emissiveIntensity')}</span>
+        <Slider
+          value={single.material.emissiveIntensity}
+          min={0}
+          max={8}
+          step={0.01}
+          ariaLabel={tr('l3d.insp.emissiveIntensity')}
+          oninput={(v) => layoutUi.setMaterial([single.id], { emissiveIntensity: v }, true)}
+          onchange={() => layoutUi.endLive('l3d.insp.material')}
+        />
+      </div>
     {/if}
 
     {#if single.kind === 'bool'}
@@ -367,13 +488,84 @@
         />
       {/if}
     {/if}
+
+    {#if single.kind === 'mesh'}
+      <h4>{tr('l3d.mesh.section')}</h4>
+      <p class="meta" data-testid="l3d-mesh-stats">
+        {tr('l3d.mesh.verts')} {single.pos.length / 3} · {tr('l3d.mesh.faces')} {single.faces.length}
+      </p>
+      {#if meshSel}
+        <p class="meta" data-testid="l3d-mesh-sel">
+          {tr('l3d.mesh.selected')}
+          {meshSel.mode === 'vertex' ? meshSel.verts.length : meshSel.mode === 'edge' ? meshSel.edges.length : meshSel.faces.length}
+        </p>
+      {/if}
+      <div class="row">
+        <span class="k">{tr('l3d.mesh.distance')}</span>
+        <NumberInput
+          value={extrudeDistance}
+          min={-10}
+          max={10}
+          step={0.02}
+          fluid
+          ariaLabel={tr('l3d.mesh.distance')}
+          onchange={(v) => (extrudeDistance = v)}
+        />
+      </div>
+      <button
+        class="act"
+        disabled={!meshSel?.faces.length}
+        data-testid="l3d-mesh-extrude"
+        onclick={() => layoutUi.extrudeMeshFaces(extrudeDistance)}
+      >
+        {tr('l3d.mesh.extrude')}
+      </button>
+      <button
+        class="act"
+        disabled={!meshSel?.faces.length}
+        data-testid="l3d-mesh-delete-faces"
+        onclick={() => layoutUi.deleteMeshFaces()}
+      >
+        {tr('l3d.mesh.deleteFaces')}
+      </button>
+    {/if}
+
+    {#if single.kind === 'shape' || single.kind === 'bool'}
+      <button class="act" data-testid="l3d-bake" onclick={() => void layoutUi.bakeSelected(single.id)}>
+        {tr('l3d.mesh.bake')}
+      </button>
+    {/if}
+
+    {#if single.kind === 'shape' && (single.children?.length ?? 0) > 0}
+      <h4>{tr('l3d.insp.generators')}</h4>
+      <ul class="gens">
+        {#each single.children ?? [] as g (g.id)}
+          {#if g.kind === 'gen'}
+            <li>
+              <button class="genlink" onclick={() => layoutUi.setSelection([g.id], 'replace')}>
+                <Icon name={GEN_ICON[g.gen.type] ?? 'wand-sparkles'} size={12} />
+                <span>{g.name}</span>
+              </button>
+              <button
+                class="genx"
+                aria-label={tr('l3d.gen.remove')}
+                title={tr('l3d.gen.remove')}
+                onclick={() => layoutUi.remove([g.id])}
+              >
+                ×
+              </button>
+            </li>
+          {/if}
+        {/each}
+      </ul>
+    {/if}
   {:else if selected.length > 1}
     <h3>{tr('l3d.insp.multi')} · {selected.length}</h3>
     <p class="meta">{tr('l3d.insp.syncHint')}</p>
     <div class="row">
       <span class="k">{tr('l3d.insp.color')}</span>
       <ColorField
-        value={materialOf(firstSolid).color}
+        value={materialOf(materialTarget).color}
         label={tr('l3d.insp.color')}
         onchange={(v) => layoutUi.setMaterial(layoutUi.selection, { color: v })}
       />
@@ -382,7 +574,7 @@
       <div class="row">
         <span class="k">{tr(m.label)}</span>
         <Slider
-          value={materialOf(firstSolid)[m.key]}
+          value={materialOf(materialTarget)[m.key]}
           min={0}
           max={1}
           step={0.01}
@@ -392,6 +584,26 @@
         />
       </div>
     {/each}
+    <div class="row">
+      <span class="k">{tr('l3d.insp.emissive')}</span>
+      <ColorField
+        value={materialOf(materialTarget).emissive}
+        label={tr('l3d.insp.emissive')}
+        onchange={(v) => layoutUi.setMaterial(layoutUi.selection, { emissive: v })}
+      />
+    </div>
+    <div class="row">
+      <span class="k">{tr('l3d.insp.emissiveIntensity')}</span>
+      <Slider
+        value={materialOf(materialTarget).emissiveIntensity}
+        min={0}
+        max={8}
+        step={0.01}
+        ariaLabel={tr('l3d.insp.emissiveIntensity')}
+        oninput={(v) => layoutUi.setMaterial(layoutUi.selection, { emissiveIntensity: v }, true)}
+        onchange={() => layoutUi.endLive('l3d.insp.material')}
+      />
+    </div>
     <button class="act" onclick={() => layoutUi.group()}>{tr('l3d.menu.group')}</button>
   {:else}
     <h3>{tr('l3d.insp.selection')}</h3>
@@ -402,6 +614,9 @@
   <p class="meta" data-testid="l3d-stats">
     {tr('l3d.insp.statMeshes')} {stats.meshes} · {tr('l3d.insp.statTriangles')} {stats.triangles}
   </p>
+  {#if stats.generatorsClipped > 0}
+    <p class="meta warn" data-testid="l3d-gen-clipped">{tr('l3d.msg.genClipped')}</p>
+  {/if}
 </aside>
 
 <style>
@@ -488,6 +703,60 @@
     margin: 0;
     color: var(--text-muted);
     font-size: var(--fs-xs);
+  }
+  .meta.warn {
+    color: var(--warning);
+  }
+  .gens {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .gens li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .genlink {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 24px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+  .genlink span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .genlink:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+  }
+  .genx {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .genx:hover {
+    color: var(--text-primary);
   }
   .act {
     margin-top: 6px;

@@ -8,6 +8,7 @@
  */
 
 import {
+  DENSITY,
   paperScopeRule,
   resolveMotionTokens,
   resolveTokens,
@@ -56,21 +57,41 @@ function installPaperScope(): void {
   document.head.appendChild(style);
 }
 
-/** `--fs-*` 的基准值（与 tokens.ts 的 STATIC 一致）。 */
+/** 跟着字号一起缩的基准值（与 tokens.ts 的 STATIC / DENSITY 一致）。 */
 const FONT_BASE = { 'fs-xs': 10, 'fs-sm': 11, 'fs-md': 12 } as const;
+const SPACE_BASE = { 'sp-1': 2, 'sp-2': 4, 'sp-3': 6, 'sp-4': 8, 'sp-5': 12, 'sp-6': 16 } as const;
+const ICON_BASE = { 'icon-sm': 13, 'icon-md': 15 } as const;
+const BOX_BASE = {
+  'control-h': DENSITY.controlH,
+  'topbar-h': DENSITY.topbarH,
+  'statusbar-h': DENSITY.statusbarH,
+  'rail-w': DENSITY.railW,
+  'tl-side-w': DENSITY.tlSideW,
+  'ribbon-tab-h': DENSITY.ribbonTabH,
+  'ribbon-body-h': DENSITY.ribbonBodyH,
+  'ribbon-h': DENSITY.ribbonTabH + DENSITY.ribbonBodyH,
+} as const;
 
 /**
  * 界面字号缩放。
  *
- * 单独一个函数、而不是塞进 `resolveTokens`：token 解析是纯函数且有单测钉在
- * 基准值上，把缩放揉进去会让「基准主题」这件事失真。这里只覆盖三个字号变量，
- * **不动**图标与控件高度 —— 理由见 theme.svelte.ts 的 FONT_SCALE_STEPS。
+ * 只放字号是不够的：按钮的 padding / gap / 最小宽度与容器高度都是 px 常量，
+ * 字放大到 1.25× 之后会溢出或被挤成两行。这里把**跟着文字一起读**的那一组
+ * 尺寸一并按同一比例缩放：
+ *   · 三档字号 + 六个间距 + 图标；
+ *   · 控件高、顶栏 / 底栏 / Rail / 轨道侧栏、Ribbon 的两条高度。
+ *
+ * **不缩** `--row-h` / `--ruler-h`：时间轴的轨道行高由 Canvas2D 用 DENSITY
+ * 现算，CSS 变量只是给 DOM 层看的；两处比例一旦不同，片段与网格就会错位。
  */
 export function applyFontScale(scale: number, el?: HTMLElement): void {
   const target = el ?? document.documentElement;
-  for (const [k, base] of Object.entries(FONT_BASE)) {
-    target.style.setProperty(`--${k}`, `${Math.round(base * scale * 10) / 10}px`);
-  }
+  target.style.setProperty('--ui-scale', String(scale));
+  const px1 = (base: number): string => `${Math.round(base * scale * 10) / 10}px`;
+  for (const [k, base] of Object.entries(FONT_BASE)) target.style.setProperty(`--${k}`, px1(base));
+  for (const [k, base] of Object.entries(SPACE_BASE)) target.style.setProperty(`--${k}`, px1(base));
+  for (const [k, base] of Object.entries(ICON_BASE)) target.style.setProperty(`--${k}`, px1(base));
+  for (const [k, base] of Object.entries(BOX_BASE)) target.style.setProperty(`--${k}`, px1(base));
 }
 
 /**

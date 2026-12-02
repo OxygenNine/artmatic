@@ -127,6 +127,7 @@ import { helpText } from './plugin-spec';
 import {
   applyLayoutEdit,
   layoutEditFromArgs,
+  layoutGeneratorCatalog,
   layoutReadView,
   layoutShapeCatalog,
   type LayoutEditInput,
@@ -426,11 +427,12 @@ export interface AgentControlPlane {
   layout3dRead(
     clipId?: string,
     opt?: { detail?: 'tree' | 'full' | 'shapes' },
-  ): Promise<ControlResult<LayoutReadView | { shapes: ReturnType<typeof layoutShapeCatalog> }>>;
-  /**
-   * 3D 草稿的写口：**一笔撤销**改一处（add / update / remove / group /
-   * ungroup / boolean / camera / scene / replace）。
-   */
+  ): Promise<
+    ControlResult<
+      | LayoutReadView
+      | { shapes: ReturnType<typeof layoutShapeCatalog>; generators: ReturnType<typeof layoutGeneratorCatalog> }
+    >
+  >;
   /**
    * 3D 草稿的写口。`input` 是**扁平的 op 参数**（`{ op:'add', type:'box', ... }`）——
    * 与应用内 Agent、MCP 网关三条入口同一形状，转换只在
@@ -439,7 +441,14 @@ export interface AgentControlPlane {
   layout3dEdit(
     clipId: string,
     input: Record<string, unknown>,
-  ): Promise<ControlResult<{ changed: string[]; nodeId?: string; nodeIds?: string[]; counts: { nodes: number; meshes: number } }>>;
+  ): Promise<
+    ControlResult<{
+      changed: string[];
+      nodeId?: string;
+      nodeIds?: string[];
+      counts: { nodes: number; meshes: number; generators: number };
+    }>
+  >;
   /**
    * 草稿 → **three.js 片段**（同轨紧邻，草稿保留）。
    *
@@ -1998,9 +2007,14 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   const layout3d: Pick<AgentControlPlane, 'layout3dRead' | 'layout3dEdit' | 'layout3dConvert'> = {
 
     async layout3dRead(clipId, opt) {
-      return run<LayoutReadView | { shapes: ReturnType<typeof layoutShapeCatalog> }>(() => {
+      return run<
+        | LayoutReadView
+        | { shapes: ReturnType<typeof layoutShapeCatalog>; generators: ReturnType<typeof layoutGeneratorCatalog> }
+      >(() => {
         const detail = opt?.detail ?? 'tree';
-        if (detail === 'shapes') return { shapes: layoutShapeCatalog() };
+        if (detail === 'shapes') {
+          return { shapes: layoutShapeCatalog(), generators: layoutGeneratorCatalog() };
+        }
         const store = needStore();
         const found = layoutClip(store, clipId);
         return layoutReadView(found.clip.id, found.doc, detail === 'full');
@@ -2011,6 +2025,26 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       return run(async () => {
         const store = beforeWrite();
         const found = layoutClip(store, clipId);
+        /*
+         * 烘焙要读几何（`import('three')`），不能放进纯操作层 —— 与 convert 同一条
+         * 理由：没有 3D 草稿的工程不该因为工具表里有一个 op 就下载 three。
+         */
+        if (input.op === 'bake') {
+          const nodeId = String(input.nodeId ?? '');
+          const { bakeNode } = await import('../layout3d/bake');
+          let res: import('../layout3d/bake').BakeResult = { ok: false, reason: 'not-found' };
+          store.updateClip(found.clip.id, tr('l3d.title'), (clip) => {
+            if (clip.kind !== 'source' || clip.source.type !== 'layout') return;
+            res = bakeNode(clip.source.doc, nodeId);
+          });
+          if (!res.ok) throw new ControlFailure('invalid-argument', `bake failed: ${res.reason ?? 'unknown'}`);
+          const after = layoutClip(store, clipId);
+          return {
+            changed: ['bake'],
+            nodeId: res.nodeId,
+            counts: layoutReadView(after.clip.id, after.doc, false).counts,
+          };
+        }
         let parsed: LayoutEditInput;
         try {
           parsed = layoutEditFromArgs(input);

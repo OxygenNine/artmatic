@@ -68,10 +68,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 3px;
+    gap: calc(3px * var(--ui-scale, 1));
     width: var(--ribbon-btn-w, 50px);
     height: var(--ribbon-btn-h, 56px);
-    padding: 2px;
+    padding: calc(2px * var(--ui-scale, 1));
     background: transparent;
     border: 1px solid var(--ribbon-btn-border);
     border-radius: var(--radius-sm);
@@ -87,11 +87,11 @@
   }
   .rbtn.small {
     flex-direction: row;
-    gap: 4px;
+    gap: calc(4px * var(--ui-scale, 1));
     width: auto;
     min-width: var(--ribbon-btn-small-w, 32px);
-    height: 24px;
-    padding: 0 6px;
+    height: var(--ribbon-icon-h, 24px);
+    padding: 0 calc(6px * var(--ui-scale, 1));
   }
   /* 纯图标档：方按钮、无文字。名字仍是 `label`（tooltip 与无障碍名靠它）。 */
   .rbtn.icon {

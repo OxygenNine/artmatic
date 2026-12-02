@@ -32,6 +32,11 @@ export interface TypoGridPrefs {
   showY: boolean;
   /** 画幅线框常驻。 */
   frame: boolean;
+  /**
+   * 显示画幅外的元素。**只影响舞台**（`.typo-doc` 的 overflow），
+   * 导出永远是画幅裁切 —— 这是查看辅助，不是渲染开关。
+   */
+  showOutside: boolean;
 }
 
 export const GRID_LIMITS = {
@@ -60,6 +65,7 @@ export const DEFAULT_TYPO_GRID: TypoGridPrefs = {
   showX: true,
   showY: true,
   frame: true,
+  showOutside: false,
 };
 
 const MODES: GridMode[] = ['px', 'percent'];
@@ -84,6 +90,7 @@ export function normalizeTypoGrid(v: unknown, baseline: TypoGridPrefs = DEFAULT_
     showX: typeof o.showX === 'boolean' ? o.showX : baseline.showX,
     showY: typeof o.showY === 'boolean' ? o.showY : baseline.showY,
     frame: typeof o.frame === 'boolean' ? o.frame : baseline.frame,
+    showOutside: typeof o.showOutside === 'boolean' ? o.showOutside : baseline.showOutside,
   };
 }
 

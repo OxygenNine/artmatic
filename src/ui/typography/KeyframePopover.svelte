@@ -15,6 +15,7 @@
   import IconButton from '../controls/IconButton.svelte';
   import NumberInput from '../controls/NumberInput.svelte';
   import { editorState } from './editor-state.svelte';
+  import { kfPanel } from './keyframe-panel-state.svelte';
   import { createTypographyActions } from './actions';
   import { easingCss } from '../../typography/animation';
   import {
@@ -156,6 +157,13 @@
     setEase(next);
   }
 
+  /** 删除当前关键帧。删除是危险动作，放在浮层里而不是面板常驻顶栏。 */
+  function removeKey(): void {
+    actions.removeKey(animId, t);
+    kfPanel.clearKeys();
+    onclose();
+  }
+
   const left = $derived(
     Math.min(Math.max(8, at.x - WIDTH / 2), (globalThis.innerWidth || 1280) - WIDTH - 8),
   );
@@ -173,6 +181,8 @@
   }}
   onkeydown={(e) => {
     if (e.key === 'Escape') onclose();
+    // Delete 由 `keys.ts` 的全局分发统一处理（关键帧优先于元素）：
+    // 这里再挂一条会和它抢同一个按键，且两个 window 监听的注册顺序不可依赖。
   }}
 />
 
@@ -208,6 +218,13 @@
       />
     {/if}
     <span class="spacer"></span>
+    <IconButton
+      icon="delete"
+      label={tr('typo.kfKeyDelete')}
+      size="sm"
+      testid="typo-kf-key-del"
+      onclick={removeKey}
+    />
     <IconButton icon="x" label={tr('common.close')} size="sm" onclick={onclose} />
   </div>
 

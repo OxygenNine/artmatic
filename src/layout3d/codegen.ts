@@ -24,9 +24,11 @@
 
 import * as THREE from 'three';
 import type { Layout3DDoc, LayoutNode, LayoutMaterial } from './document';
+import { nodeChildren } from './document';
 import type { ShapeType } from './primitives';
 import { mergeShapeParams } from './primitives';
-import { buildShapeGeometry } from './geometry';
+import { buildShapeGeometry, type GenSpec } from './geometry';
+import { soupToGeometry } from './half-edge';
 import { booleanGeometry } from './csg';
 import { nodeSeed, GeometryCache } from './build';
 import { THREE_CODE_MAX_CHARS } from '../three/code';
@@ -44,7 +46,15 @@ const f = (n: number): string => {
 };
 
 function hexColor(hex: string): string {
-  return `0x${hex.replace('#', '')}`;
+  const h = hex.replace('#', '');
+  // `0xfff` 是 4095（偏蓝），不是白色：三位写法必须先展开成六位
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  return `0x${full}`;
+}
+
+/** 生成代码里的颜色必须是**能解析**的：坏色值让 `new THREE.Color` 静默变白，不报错。 */
+function hexOrDefault(color: string, fallback: string): string {
+  return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color) ? color : fallback;
 }
 
 function materialExpr(m: LayoutMaterial, doubleSided: boolean): string {
@@ -54,8 +64,21 @@ function materialExpr(m: LayoutMaterial, doubleSided: boolean): string {
     `roughness: ${f(m.roughness)}`,
   ];
   if (m.opacity < 1) parts.push(`transparent: true`, `opacity: ${f(m.opacity)}`);
+  if (m.emissive !== '#000000' && m.emissiveIntensity > 0) {
+    parts.push(`emissive: ${hexColor(m.emissive)}`, `emissiveIntensity: ${f(m.emissiveIntensity)}`);
+  }
   if (doubleSided) parts.push('side: THREE.DoubleSide');
   return `new THREE.MeshStandardMaterial({ ${parts.join(', ')} })`;
+}
+
+/** 元素下面可见的生成器（顺序即作用顺序）。 */
+function genSpecs(node: LayoutNode): GenSpec[] {
+  const out: GenSpec[] = [];
+  for (const c of nodeChildren(node) ?? []) {
+    if (c.kind !== 'gen' || c.hidden) continue;
+    out.push({ type: c.gen.type, params: c.gen.params });
+  }
+  return out;
 }
 
 /** 顶点数据 → base64 的 Float32（比十进制字面量小 5 倍，且不会被行宽折断）。 */
@@ -119,7 +142,7 @@ export function layoutToThreeCode(doc: Layout3DDoc): CodegenResult {
   let counter = 0;
   let bakedTotal = 0;
 
-  const pushMesh = (node: Extract<LayoutNode, { kind: 'shape' | 'bool' }>, geoExpr: string | null, geo: THREE.BufferGeometry, doubleSided: boolean, parentVar: string | null): void => {
+  const pushMesh = (node: Extract<LayoutNode, { kind: 'shape' | 'bool' | 'mesh' }>, geoExpr: string | null, geo: THREE.BufferGeometry, doubleSided: boolean, parentVar: string | null): void => {
     const varName = `o${counter++}`;
     if (geoExpr) {
       lines.push(`  const ${varName} = new THREE.Mesh(${geoExpr}, ${materialExpr(node.material, doubleSided)});`);
@@ -153,9 +176,18 @@ export function layoutToThreeCode(doc: Layout3DDoc): CodegenResult {
     if (node.kind === 'shape') {
       const type = node.shape.type;
       const params = mergeShapeParams(type, node.shape.params);
-      const native = nativeGeometry(type, params);
-      const built = buildShapeGeometry(type, params, nodeSeed(doc.seed, node.id), node.path);
+      const gens = genSpecs(node);
+      // 生成器会改顶点：原生构造器表达不了，必须烘焙（与布尔同一档）
+      const native = gens.length ? null : nativeGeometry(type, params);
+      const built = buildShapeGeometry(type, params, nodeSeed(doc.seed, node.id), node.path, gens);
       pushMesh(node, native, built.geo, built.doubleSided, parentVar);
+      return;
+    }
+    // 生成器没有独立对象（产物在所属形状的顶点里）
+    if (node.kind === 'gen') return;
+    // 可编辑网格：没有参数，只能烘成顶点
+    if (node.kind === 'mesh') {
+      pushMesh(node, null, soupToGeometry({ pos: node.pos, faces: node.faces }), true, parentVar);
       return;
     }
     // 布尔：直接把结果烘成顶点（片段里没有 CSG）。
@@ -179,6 +211,13 @@ export function layoutToThreeCode(doc: Layout3DDoc): CodegenResult {
   const dx = Math.cos(el) * Math.cos(az);
   const dy = Math.sin(el);
   const dz = Math.cos(el) * Math.sin(az);
+  /*
+   * 补光色必须和 `build.ts::applyLighting` 算出同一个值 —— 两边差一点点，
+   * 「编辑器里偏暖、导出的片段偏冷」就会成为一种只在转换之后才出现的现象。
+   */
+  const sunColor = new THREE.Color(hexOrDefault(sun.color, '#fff3e0'));
+  const fillHex = `0x${sunColor.clone().lerp(new THREE.Color(0xbfd4ff), 0.65).getHexString()}`;
+  const ambientHex = hexColor(hexOrDefault(doc.scene.ambientColor, '#ffffff'));
 
   const code = `// 由「3D 草稿」转换而来。改结构 / 材质 / 变换都可以；烘焙出来的顶点（baked）改不了形状。
 // 契约见 three/code.ts：create(THREE, ctx) 返回 { scene, camera }。
@@ -195,12 +234,12 @@ function create(THREE, ctx) {
   }
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(${hexColor(doc.scene.sky)});
-  scene.add(new THREE.AmbientLight(0xffffff, ${f(doc.scene.ambient)}));
-  const sun = new THREE.DirectionalLight(0xfff3e0, ${f(sun.intensity)});
+  scene.background = new THREE.Color(${hexColor(hexOrDefault(doc.scene.sky, '#12141a'))});
+  scene.add(new THREE.AmbientLight(${ambientHex}, ${f(doc.scene.ambient)}));
+  const sun = new THREE.DirectionalLight(${hexColor(hexOrDefault(sun.color, '#fff3e0'))}, ${f(sun.intensity)});
   sun.position.set(${f(dx * 40)}, ${f(dy * 40)}, ${f(dz * 40)});
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0xbfd4ff, ${f(sun.intensity * 0.25)});
+  const fill = new THREE.DirectionalLight(${fillHex}, ${f(sun.intensity * 0.25)});
   fill.position.set(${f(-dx * 30)}, ${f(dy * 12 + 12)}, ${f(-dz * 30)});
   scene.add(fill);
 
@@ -247,8 +286,18 @@ function collectParts(
   const world = new THREE.Matrix4().multiplyMatrices(parent, local);
   if (node.kind === 'shape') {
     const params = mergeShapeParams(node.shape.type, node.shape.params);
-    const built = buildShapeGeometry(node.shape.type, params, nodeSeed(doc.seed, node.id), node.path);
+    const built = buildShapeGeometry(
+      node.shape.type,
+      params,
+      nodeSeed(doc.seed, node.id),
+      node.path,
+      genSpecs(node),
+    );
     out.push({ geo: built.geo, matrix: world });
+    return true;
+  }
+  if (node.kind === 'mesh') {
+    out.push({ geo: soupToGeometry({ pos: node.pos, faces: node.faces }), matrix: world });
     return true;
   }
   if (node.kind === 'bool') {
@@ -259,6 +308,7 @@ function collectParts(
     out.push({ geo: res.geo, matrix: world });
     return ok && res.ok;
   }
+  if (node.kind === 'gen') return true;
   let ok = true;
   for (const child of node.children) ok = collectParts(child, world, doc, out) && ok;
   return ok;

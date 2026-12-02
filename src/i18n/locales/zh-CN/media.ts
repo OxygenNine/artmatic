@@ -181,6 +181,11 @@ export const media = {
   'fx.mirror.side': '镜像边',
   'fx.mirror.position': '分界位置',
 
+  'fx.flip': '翻转',
+  'fx.flip.axis': '方向',
+  'fx.flip.axisH': '左右',
+  'fx.flip.axisV': '上下',
+
   'fx.kaleido': '万花筒',
   'fx.kaleido.amount': '强度',
   'fx.kaleido.sides': '扇区数',

@@ -15,7 +15,7 @@
   import { appState } from '../app-state.svelte';
   import Button from '../controls/Button.svelte';
   import Checkbox from '../controls/Checkbox.svelte';
-  import ColorField from '../controls/ColorField.svelte';
+  import ColorField from '../ProjectColorField.svelte';
   import Field from '../controls/Field.svelte';
   import NumericField from '../controls/NumericField.svelte';
   import Select from '../controls/Select.svelte';
@@ -38,7 +38,8 @@
   } from '../clip-params';
   import { resolveLabel } from '../../i18n/label';
   import { tr } from '../../i18n/index.svelte';
-  import { themeById, resolveThemeColor } from '../../typography/theme';
+  import { resolveThemeColor } from '../../typography/theme';
+  import { projectTheme } from '../project-theme';
 
   interface Entry {
     id: string;
@@ -61,10 +62,8 @@
   const audioAll = $derived(allAudio(clips));
   const params = $derived(batchParamsOf(clips));
 
-  const inspectorTheme = $derived.by(() => {
-    void appState.version;
-    return themeById(appState.project.typographyTheme, appState.project.customThemes);
-  });
+  /** 取色与写入共用的**工程级**方案（与 `ProjectColorField` 同一口径）。 */
+  const inspectorTheme = $derived(projectTheme());
 
   // 全部走 `$derived`：`tr()` 读的是 locale 这个 `$state`，普通 const 会把
   // 文案冻在组件创建那一刻（切语言后这几项不动）。
@@ -337,7 +336,6 @@
             <ColorField
               label={batchParamLabel(def, tr)}
               value={String(paramValue(def))}
-              theme={inspectorTheme}
               testid={`multi-param-${testKey}`}
               onchange={(v) => onColor(def, v)}
             />

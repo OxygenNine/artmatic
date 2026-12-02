@@ -526,14 +526,23 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
 第一版（元素树 / 相机 / 30 种参数化形状 / 布尔 / 分组 / 转 three 片段）已落地，
 下面这些是**明确留到之后**的，不是遗漏：
 
-- [ ] 倒角（挤出与图元的边缘倒角；`ExtrudeGeometry` 的 `bevelEnabled` 只覆盖轮廓那一类）
-- [ ] 顶点 / 棱 / 面的编辑（当前只有参数级编辑；要动拓扑得先有半边结构）
-- [ ] 在面上绘制 2D 形状并挤出
-- [ ] 元素可挂「生成器」：阵列重复、扭曲变形、从边框生成形状
-- [ ] 材质只到「纯色 + 不透明度 + 金属度 + 粗糙度」，无 UV / 贴图编辑器（这是功能定义，不是缺口）
-- [ ] **创建与控制光源**：场景设置里只有一个「太阳」，加不了第二盏灯。要的是元素式的灯（点 / 平行 / 聚光），
-      能选中、能在检查器里调颜色 / 强度 / 衰减 / 角度，并且跟随文档一起保存（`LayoutNode.kind` 增加 `light`）。
-      太阳保持现在的语义（一个全局方向光），灯是它旁边的补充而不是替代
+- [x] 倒角：生成器 `bevel`（单段 chamfer，可按二面角筛选），走半边结构；
+      `extrude` / `text3d` 仍保留自己的 `bevel` 参数（原生挤出更可靠）
+- [x] 顶点 / 棱 / 面的编辑：`bake` 成可编辑网格（`kind:'mesh'`，pos + 多边形面），
+      对象 / 顶点 / 棱 / 面四种模式，gizmo 移动顶点，删面、沿法线挤出面；
+      Agent 侧是 `bake` / `meshMove` / `meshExtrude` / `meshDelete`
+- [ ] 在面上绘制 2D 形状并挤出 —— 拓扑已经就位（面拾取 + 挤出），缺的是视口里的
+      绘制工具（点选轮廓 / 预览 / 收尾），是独立的一块 UI，不是这次拓扑工作的尾巴
+- [x] 元素可挂「生成器」：`array`（线性 / 环形阵列）、`twist`（扭曲 + 锥化）、
+      `frame`（沿包围盒棱排布）。它们是**元素的子节点**（`shape.children`），
+      右键「添加生成器」创建，检查器里调参，顺序即作用顺序；
+      参数目录在 `layout3d/generators.ts`，几何在 `geometry.ts` 里合并（CSG / 缓存 /
+      codegen 都只认最终顶点）。两条上限：单次 48 份、生成后 24 万面
+- [x] 材质：纯色 + 不透明度 + 金属度 + 粗糙度 + **自发光**；仍无 UV / 贴图编辑器
+      （这是功能定义，不是缺口）
+- [ ] **场景光源**：太阳与环境光的**颜色**已可设；元素式的灯（点 / 平行 / 聚光）仍未做 ——
+      要能选中、能在检查器里调颜色 / 强度 / 衰减 / 角度，并跟随文档保存
+      （`LayoutNode.kind` 增加 `light`）。太阳保持现在的语义（一个全局方向光），灯是补充
 
 ### Chore
 
@@ -562,3 +571,5 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
 | Agent 可达性 | 控制平面方法 + `src/agent/tools.ts` + `mcp/tools.mjs` + `getCapabilities()` 四处 |
 | 合成顺序 | `engine/stack.ts` 与 `render/AGENTS.md` 同时更新（拓扑序改变后，那份文档的「合成求值」一节必须重写） |
 | 3D 草稿源 / 形状目录 | `layout3d/{document,primitives,runtime}.ts` + `core/schema.ts` + `engine/sources.ts` + `render/{render-core,recall,bake-surface}.ts` + `ui/{clip-editor,App,app-state}` + `agent/{clip-factory,control-plane}`（七处，见 `src/layout3d/AGENTS.md`） |
+| 3D 生成器 | `layout3d/generators.ts`（参数目录）+ `geometry.ts`（应用）+ `build.ts` / `codegen.ts`（签名与烘焙）+ 树 / 检查器 / 右键菜单 + `agent/layout3d-ops.ts` 的 `generator` op + 能力清单 |
+| 3D 半边 / 网格 | `layout3d/{half-edge,mesh-edit,bake}.ts` + `document.ts`（`mesh` 节点与清洗）+ `build.ts` / `codegen.ts`（网格构建与烘焙）+ 视口拾取 / 叠加层 / gizmo 代理 + 检查器 + `agent/layout3d-ops.ts` 的 `bake` / `mesh*` op |

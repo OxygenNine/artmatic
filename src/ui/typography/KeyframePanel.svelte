@@ -21,7 +21,7 @@
   import NumberInput from '../controls/NumberInput.svelte';
   import Select from '../controls/Select.svelte';
   import ColorField from '../controls/ColorField.svelte';
-  import { themeById } from '../../typography/theme';
+  import { resolveThemeColor, themeById } from '../../typography/theme';
   import { tick } from 'svelte';
   import { appState } from '../app-state.svelte';
   import { editorState } from './editor-state.svelte';
@@ -512,7 +512,10 @@
       const sel = kfPanel.keys;
       if (!sel.length) return;
       e.preventDefault();
-      // 按轨道倒序删，避免同一轨道里多次 splice 把下标挪掉（这里按时刻匹配，安全）。
+      // 必须挡住冒泡：全局 `keys.ts` 也处理 Delete（关键帧清空后会落到删元素），
+      // 不挡的话一次按键会先删帧、再删掉舞台上选中的元素。
+      e.stopPropagation();
+      // 按时刻匹配，避免同一轨道里多次 splice 把下标挪掉。
       for (const k of sel) actions.removeKey(k.animId, k.t);
       kfPanel.clearKeys();
     }
@@ -756,28 +759,8 @@
           testid="typo-kf-key-time"
           onchange={(v) => actions.setKeyTime(sk.anim.id, sk.key.t, v)}
         />
-        <IconButton
-          icon="x"
-          label={tr('typo.kfKeyDelete')}
-          size="sm"
-          testid="typo-kf-key-del"
-          onclick={() => {
-            actions.removeKey(sk.anim.id, sk.key.t);
-            kfPanel.clearKeys();
-          }}
-        />
       {:else if kfPanel.keys.length > 1}
         <span class="lab">{tr('typo.kfSelCount', { n: kfPanel.keys.length })}</span>
-        <IconButton
-          icon="x"
-          label={tr('typo.kfKeyDelete')}
-          size="sm"
-          testid="typo-kf-key-del"
-          onclick={() => {
-            for (const k of kfPanel.keys) actions.removeKey(k.animId, k.t);
-            kfPanel.clearKeys();
-          }}
-        />
       {:else}
         <span class="lab">{tr('typo.kfNoKey')}</span>
       {/if}
@@ -793,7 +776,7 @@
           {theme}
           allowNone
           testid="typo-kf-key-color"
-          onchange={(v) => actions.setKeysColor(kfPanel.keys, v || null)}
+          onchange={(v) => actions.setKeysColor(kfPanel.keys, v ? resolveThemeColor(v, theme) : null)}
         />
       {/if}
 

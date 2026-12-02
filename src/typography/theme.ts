@@ -271,6 +271,26 @@ export function themeDisplayName(t: TypographyTheme): string {
 }
 
 /**
+ * 方案缩略图的**色带**（深色 2 / 浅色 2 / 六个强调色），与 Office 的缩略图同序。
+ *
+ * 不给两个端点（`lt1` / `dk1`）：所有内置方案都是纯白 / 纯黑，画进缩略图只会让
+ * 二十几个方案看起来一模一样。图库（RibbonThemes）与取色卡里的方案列表共用这一份，
+ * 各写一遍的话两处的色带顺序会慢慢漂掉。
+ */
+export function themeBands(t: TypographyTheme): string[] {
+  return [
+    t.colors.dk2,
+    t.colors.lt2,
+    t.colors.accent1,
+    t.colors.accent2,
+    t.colors.accent3,
+    t.colors.accent4,
+    t.colors.accent5,
+    t.colors.accent6,
+  ];
+}
+
+/**
  * 把某一份方案**复制**成一份自定义方案（「编辑方案」从内置方案起步时用）。
  *
  * 只复制 8 个可变槽：两个端点（lt1 白 / dk1 黑）是所有内置方案共有的约定，

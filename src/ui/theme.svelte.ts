@@ -29,10 +29,9 @@ const STORAGE_KEY = 'artmatic.theme';
 /**
  * 界面字号档位。
  *
- * 只缩 `--fs-*` 三档（正文/小字/标准），**不缩图标与控件高度** ——
- * 那些是布局骨架，跟着字号一起变会让整个界面的密度失控（一个 22px 高的
- * 输入框配 15px 的字就塞不下了）。这与编辑器类工具的常规做法一致：
- * 字号是「读得清」，密度是「放得下」，两件事分开调。
+ * 缩放**同时**作用于 `--fs-*`、间距、控件高度与 Ribbon 尺寸（见
+ * `theme-apply.ts::applyFontScale`）。只缩字号会让按钮文字溢出 / 被迫换行 ——
+ * 那些 padding 与最小宽度是 px 常量，不会跟着字走。
  */
 export const FONT_SCALE_STEPS = [0.9, 1, 1.1, 1.25] as const;
 export type FontScale = (typeof FONT_SCALE_STEPS)[number];

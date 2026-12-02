@@ -35,6 +35,17 @@
   const selected = $derived(appState.isClipSelected(clip.id));
 
   /**
+   * 片段类型色：视觉片段按**源类型**再细分（纯色 / 图片 / 排版 / 字幕 / three /
+   * 3D 草稿 / 生成器），不再全是同一种淡蓝。给 CSS 一个 `data-source`。
+   */
+  const sourceKind = $derived.by(() => {
+    void appState.version;
+    if (clip.kind === 'effect') return 'effect';
+    if (clip.kind === 'audio') return 'audio';
+    return clip.source.type;
+  });
+
+  /**
    * 显示名。**必须订阅 version**：clip 是原地改的对象，模板里直接读 `clip.label`
    * 拿不到信号 —— 名字会一直显示旧值，直到那个 `{#if renaming}` 分支翻一次面。
    * 表现是「换算法时自动改名了，但时间轴上还写着旧算法」（改名来自检查器 / agent
@@ -308,6 +319,7 @@
   data-testid="clip"
   data-illegal={illegal ? 'true' : undefined}
   data-hidden={hidden ? 'true' : undefined}
+  data-source={sourceKind}
   style:left={`${left}px`}
   style:width={`${width}px`}
   role="button"
@@ -501,15 +513,56 @@
     outline-offset: -1px;
     opacity: 0.7;
   }
-  .clip.effect {
+  .clip.effect,
+  .clip[data-source='effect'] {
     background: var(--clip-effect-bg);
     border-color: var(--clip-effect-border);
     color: var(--clip-effect-text);
   }
-  .clip.audio {
+  .clip.audio,
+  .clip[data-source='audio'] {
     background: var(--clip-audio-bg);
     border-color: var(--clip-audio-border);
     color: var(--clip-audio-text);
+  }
+  /*
+   * 视觉源按类型分开：纯色 / 图片 / 排版 / 字幕 / three / 3D 草稿 / 生成器。
+   * 颜色都在 content 层（不随品牌变），只保证「一眼能分出来」。
+   */
+  .clip[data-source='image'] {
+    background: var(--clip-image-bg);
+    border-color: var(--clip-image-border);
+    color: var(--clip-image-text);
+  }
+  .clip[data-source='text'] {
+    background: var(--clip-text-bg);
+    border-color: var(--clip-text-border);
+    color: var(--clip-text-text);
+  }
+  .clip[data-source='subtitle'] {
+    background: var(--clip-subtitle-bg);
+    border-color: var(--clip-subtitle-border);
+    color: var(--clip-subtitle-text);
+  }
+  .clip[data-source='three'] {
+    background: var(--clip-three-bg);
+    border-color: var(--clip-three-border);
+    color: var(--clip-three-text);
+  }
+  .clip[data-source='layout'] {
+    background: var(--clip-layout-bg);
+    border-color: var(--clip-layout-border);
+    color: var(--clip-layout-text);
+  }
+  .clip[data-source='algo'] {
+    background: var(--clip-algo-bg);
+    border-color: var(--clip-algo-border);
+    color: var(--clip-algo-text);
+  }
+  .clip[data-source='solid'] {
+    background: var(--clip-solid-bg);
+    border-color: var(--clip-solid-border);
+    color: var(--clip-solid-text);
   }
   /*
    * 片段内的关键帧曲线。`pointer-events: none` 必须保留：片段本体的拖动 /

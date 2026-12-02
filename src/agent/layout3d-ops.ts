@@ -16,9 +16,12 @@ import {
   findNode,
   groupNodes,
   makeBoolean,
+  makeGenNode,
   makeShapeNode,
+  nodeChildren,
   sanitizeLayoutDoc,
   ungroupNode,
+  uniqueName,
   walkNodes,
   type Layout3DDoc,
   type LayoutBoolOp,
@@ -29,19 +32,31 @@ import {
   type LayoutTransform,
 } from '../layout3d/document';
 import { SHAPES, isShapeType, mergeShapeParams, shapeDef, type ShapeType } from '../layout3d/primitives';
+import { compactMesh, deleteFaces, extrudeFaces, meshDataOf } from '../layout3d/mesh-edit';
+import {
+  GENERATORS,
+  GEN_MAX_PER_SHAPE,
+  genDef,
+  isGenType,
+  mergeGenParams,
+} from '../layout3d/generators';
 
 /* ---------------------------------------------------------------- 读 */
 
 export interface LayoutNodeView {
   id: string;
   name: string;
-  kind: 'group' | 'shape' | 'bool';
+  kind: 'group' | 'shape' | 'bool' | 'gen' | 'mesh';
   hidden?: true;
   transform: LayoutTransform;
   /** `shape` / `bool` 才有。 */
   material?: LayoutMaterial;
   /** `shape` 才有：类型 + 已夹紧的参数表。 */
   shape?: { type: string; params: Record<string, number | string> };
+  /** `gen` 才有：生成器类型 + 已夹紧的参数表。 */
+  gen?: { type: string; params: Record<string, number | string> };
+  /** `mesh` 才有：顶点/面数；`full` 时带顶点坐标。 */
+  mesh?: { verts: number; faces: number; pos?: number[] };
   /** `shape` 的轮廓字符数（正文不给，见文件头）。 */
   pathChars?: number;
   /** `bool` 才有。 */
@@ -54,7 +69,7 @@ export interface LayoutReadView {
   seed: number;
   scene: LayoutSceneSettings;
   camera: LayoutCameraSettings;
-  counts: { nodes: number; meshes: number };
+  counts: { nodes: number; meshes: number; generators: number };
   nodes: LayoutNodeView[];
 }
 
@@ -68,6 +83,21 @@ function view(node: LayoutNode, depth: number, full: boolean): LayoutNodeView {
     transform: node.transform,
     ...(node.hidden ? { hidden: true as const } : {}),
   };
+  if (node.kind === 'gen') {
+    base.gen = { type: node.gen.type, params: mergeGenParams(node.gen.type, node.gen.params) };
+    return base;
+  }
+  if (node.kind === 'mesh') {
+    const verts = Math.floor(node.pos.length / 3);
+    base.mesh = {
+      verts,
+      faces: node.faces.length,
+      // 顶点坐标只在 full 且网格不大时给：2 万顶点 = 6 万个数字，一次就能把上下文吃光
+      ...(full && verts <= 512 ? { pos: [...node.pos] } : {}),
+    };
+    base.material = node.material;
+    return base;
+  }
   if (node.kind === 'shape') {
     base.shape = { type: node.shape.type, params: mergeShapeParams(node.shape.type as ShapeType, node.shape.params) };
     base.material = node.material;
@@ -75,6 +105,10 @@ function view(node: LayoutNode, depth: number, full: boolean): LayoutNodeView {
       // `full` 时给正文（调用方已经知道它可能很大）；否则只给长度。
       if (full) (base as unknown as { path: string }).path = node.path;
       else base.pathChars = node.path.length;
+    }
+    const gens = nodeChildren(node);
+    if (gens?.length) {
+      base.children = depth >= MAX_DEPTH ? [] : gens.map((c) => view(c, depth + 1, full));
     }
     return base;
   }
@@ -88,15 +122,17 @@ function view(node: LayoutNode, depth: number, full: boolean): LayoutNodeView {
 
 export function layoutReadView(clipId: string, doc: Layout3DDoc, full = false): LayoutReadView {
   let meshes = 0;
+  let generators = 0;
   walkNodes(doc.nodes, (n) => {
-    if (n.kind !== 'group') meshes += 1;
+    if (n.kind === 'shape' || n.kind === 'bool' || n.kind === 'mesh') meshes += 1;
+    if (n.kind === 'gen') generators += 1;
   });
   return {
     clipId,
     seed: doc.seed,
     scene: doc.scene,
     camera: doc.camera,
-    counts: { nodes: countNodes(doc.nodes), meshes },
+    counts: { nodes: countNodes(doc.nodes), meshes, generators },
     nodes: doc.nodes.map((n) => view(n, 0, full)),
   };
 }
@@ -105,6 +141,25 @@ export function layoutReadView(clipId: string, doc: Layout3DDoc, full = false): 
 export function layoutShapeCatalog(): Record<string, { params: Record<string, { type: string; min?: number; max?: number; options?: string[]; default: number | string }> }> {
   const out: Record<string, { params: Record<string, { type: string; min?: number; max?: number; options?: string[]; default: number | string }> }> = {};
   for (const def of SHAPES) {
+    const params: Record<string, { type: string; min?: number; max?: number; options?: string[]; default: number | string }> = {};
+    for (const p of def.params) {
+      params[p.key] = {
+        type: p.kind,
+        ...(p.min !== undefined ? { min: p.min } : {}),
+        ...(p.max !== undefined ? { max: p.max } : {}),
+        ...(p.options ? { options: p.options.map((o) => o.value) } : {}),
+        default: p.default,
+      };
+    }
+    out[def.type] = { params };
+  }
+  return out;
+}
+
+/** 生成器目录（参数键 + 取值域）。与形状目录同一条纪律：模型只信这张表。 */
+export function layoutGeneratorCatalog(): Record<string, { params: Record<string, { type: string; min?: number; max?: number; options?: string[]; default: number | string }> }> {
+  const out: Record<string, { params: Record<string, { type: string; min?: number; max?: number; options?: string[]; default: number | string }> }> = {};
+  for (const def of GENERATORS) {
     const params: Record<string, { type: string; min?: number; max?: number; options?: string[]; default: number | string }> = {};
     for (const p of def.params) {
       params[p.key] = {
@@ -146,6 +201,10 @@ export type LayoutEditInput =
       params?: Record<string, number | string>;
       path?: string;
     }
+  | { op: 'generator'; nodeId: string; genType: string; params?: Record<string, number | string>; name?: string }
+  | { op: 'meshMove'; nodeId: string; indices: number[]; delta: [number, number, number] }
+  | { op: 'meshExtrude'; nodeId: string; faces: number[]; distance: number }
+  | { op: 'meshDelete'; nodeId: string; faces: number[] }
   | { op: 'remove'; nodeIds: string[] }
   | { op: 'group'; nodeIds: string[]; name?: string }
   | { op: 'ungroup'; nodeId: string }
@@ -193,6 +252,7 @@ export function applyLayoutEdit(doc: Layout3DDoc, input: LayoutEditInput): Layou
       if (add.scale) node.transform.scl = [...add.scale];
       if (add.material) {
         assertHex(add.material.color);
+        assertHex(add.material.emissive);
         node.material = { ...node.material, ...add.material };
       }
       const parentId = add.parentId ?? null;
@@ -220,27 +280,43 @@ export function applyLayoutEdit(doc: Layout3DDoc, input: LayoutEditInput): Layou
         changed.push('hidden');
       }
       if (input.transform) {
+        if (node.kind === 'gen') throw new Error(`node "${node.id}" is a generator and has no transform`);
         node.transform = { ...node.transform, ...input.transform };
         changed.push('transform');
       }
       if (input.material !== undefined) {
         if (node.kind === 'group') throw new Error(`node "${node.id}" is a group and has no material`);
+        if (node.kind === 'gen') throw new Error(`node "${node.id}" is a generator and has no material`);
         assertHex(input.material.color);
+        assertHex(input.material.emissive);
         node.material = { ...node.material, ...input.material };
         changed.push('material');
       }
       if (input.params !== undefined) {
-        if (node.kind !== 'shape') throw new Error(`node "${node.id}" is not a shape`);
-        const def = shapeDef(node.shape.type);
-        const known = new Set((def?.params ?? []).map((p) => p.key));
-        for (const key of Object.keys(input.params)) {
-          if (!known.has(key)) throw new Error(`shape "${node.shape.type}" has no param "${key}"`);
+        if (node.kind === 'gen') {
+          const known = new Set((genDef(node.gen.type)?.params ?? []).map((p) => p.key));
+          for (const key of Object.keys(input.params)) {
+            if (!known.has(key)) throw new Error(`generator "${node.gen.type}" has no param "${key}"`);
+          }
+          node.gen = {
+            type: node.gen.type,
+            params: mergeGenParams(node.gen.type, { ...node.gen.params, ...input.params }),
+          };
+          changed.push('params');
+        } else if (node.kind !== 'shape') {
+          throw new Error(`node "${node.id}" is not a shape`);
+        } else {
+          const def = shapeDef(node.shape.type);
+          const known = new Set((def?.params ?? []).map((p) => p.key));
+          for (const key of Object.keys(input.params)) {
+            if (!known.has(key)) throw new Error(`shape "${node.shape.type}" has no param "${key}"`);
+          }
+          node.shape = {
+            type: node.shape.type,
+            params: mergeShapeParams(node.shape.type as ShapeType, { ...node.shape.params, ...input.params }),
+          };
+          changed.push('params');
         }
-        node.shape = {
-          type: node.shape.type,
-          params: mergeShapeParams(node.shape.type as ShapeType, { ...node.shape.params, ...input.params }),
-        };
-        changed.push('params');
       }
       if (input.path !== undefined) {
         if (node.kind !== 'shape') throw new Error(`node "${node.id}" is not a shape`);
@@ -248,6 +324,61 @@ export function applyLayoutEdit(doc: Layout3DDoc, input: LayoutEditInput): Layou
         changed.push('path');
       }
       return { changed, nodeId: node.id };
+    }
+
+    case 'generator': {
+      const host = findNode(doc.nodes, input.nodeId);
+      if (!host) throw new Error(`no node "${input.nodeId}"`);
+      if (host.kind !== 'shape') throw new Error(`generators attach to shapes; "${input.nodeId}" is a ${host.kind}`);
+      if (!isGenType(input.genType)) {
+        throw new Error(`unknown generator type "${input.genType}" (array | twist | frame)`);
+      }
+      if ((nodeChildren(host)?.length ?? 0) >= GEN_MAX_PER_SHAPE) {
+        throw new Error(`shape "${host.id}" already has ${GEN_MAX_PER_SHAPE} generators`);
+      }
+      if (countNodes(doc.nodes) >= LAYOUT_MAX_NODES) throw new Error(`node budget exceeded (${LAYOUT_MAX_NODES})`);
+      const node = makeGenNode(input.genType, { params: input.params, name: input.name });
+      node.name = uniqueName(doc.nodes, node.name);
+      attachNode(doc.nodes, node, host.id);
+      return { changed: [`generator:${node.gen.type}`], nodeId: node.id };
+    }
+
+    case 'meshMove': {
+      const node = findNode(doc.nodes, input.nodeId);
+      if (!node || node.kind !== 'mesh') throw new Error(`node "${input.nodeId}" is not a mesh`);
+      if (!input.indices.length) throw new Error('indices must not be empty');
+      const d = input.delta;
+      if (!d.every((v) => Number.isFinite(v))) throw new Error('delta must be [x,y,z]');
+      for (const i of input.indices) {
+        if (!Number.isInteger(i) || i < 0 || i * 3 + 2 >= node.pos.length) {
+          throw new Error(`vertex index ${i} out of range (verts ${Math.floor(node.pos.length / 3)})`);
+        }
+        node.pos[i * 3] = (node.pos[i * 3] ?? 0) + d[0];
+        node.pos[i * 3 + 1] = (node.pos[i * 3 + 1] ?? 0) + d[1];
+        node.pos[i * 3 + 2] = (node.pos[i * 3 + 2] ?? 0) + d[2];
+      }
+      return { changed: [`meshMove:${input.indices.length}`], nodeId: node.id };
+    }
+
+    case 'meshExtrude': {
+      const node = findNode(doc.nodes, input.nodeId);
+      if (!node || node.kind !== 'mesh') throw new Error(`node "${input.nodeId}" is not a mesh`);
+      const next = extrudeFaces(meshDataOf(node), input.faces, input.distance);
+      if (!next) throw new Error('extrude failed: pick existing faces and a non-zero distance');
+      node.pos = next.pos;
+      node.faces = next.faces;
+      return { changed: [`meshExtrude:${input.faces.length}`], nodeId: node.id };
+    }
+
+    case 'meshDelete': {
+      const node = findNode(doc.nodes, input.nodeId);
+      if (!node || node.kind !== 'mesh') throw new Error(`node "${input.nodeId}" is not a mesh`);
+      const next = deleteFaces(meshDataOf(node), input.faces);
+      if (!next) throw new Error('delete failed: at least one face must remain');
+      const compact = compactMesh(next);
+      node.pos = compact.pos;
+      node.faces = compact.faces;
+      return { changed: [`meshDelete:${input.faces.length}`], nodeId: node.id };
     }
 
     case 'remove': {
@@ -261,6 +392,9 @@ export function applyLayoutEdit(doc: Layout3DDoc, input: LayoutEditInput): Layou
 
     case 'group': {
       if (input.nodeIds.length < 2) throw new Error('group needs at least 2 nodes');
+      if (input.nodeIds.some((id) => findNode(doc.nodes, id)?.kind === 'gen')) {
+        throw new Error('generators cannot be grouped; select the shapes they belong to');
+      }
       const id = groupNodes(doc.nodes, input.nodeIds, input.name);
       if (!id) throw new Error('group needs nodes on the same level');
       return { changed: ['group'], nodeId: id };
@@ -268,13 +402,18 @@ export function applyLayoutEdit(doc: Layout3DDoc, input: LayoutEditInput): Layou
 
     case 'ungroup': {
       const node = findNode(doc.nodes, input.nodeId);
-      if (!node || node.kind === 'shape') throw new Error(`"${input.nodeId}" is not a group or boolean`);
+      if (!node || node.kind === 'shape' || node.kind === 'gen') {
+        throw new Error(`"${input.nodeId}" is not a group or boolean`);
+      }
       const ids = ungroupNode(doc.nodes, input.nodeId);
       return { changed: ['ungroup'], nodeIds: ids };
     }
 
     case 'boolean': {
       if (input.nodeIds.length < 2) throw new Error('boolean needs at least 2 nodes');
+      if (input.nodeIds.some((id) => findNode(doc.nodes, id)?.kind === 'gen')) {
+        throw new Error('generators cannot be combined; select the shapes they belong to');
+      }
       const id = makeBoolean(doc.nodes, input.nodeIds, input.boolOp);
       if (!id) throw new Error('boolean needs nodes on the same level');
       return { changed: [`boolean:${input.boolOp}`], nodeId: id };
@@ -318,6 +457,12 @@ function asVec(v: unknown): [number, number, number] | undefined {
 
 function asStrings(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.length > 0) : [];
+}
+
+function asNumbers(v: unknown): number[] {
+  return Array.isArray(v)
+    ? v.map((x) => (typeof x === 'number' ? x : Number(x))).filter((x) => Number.isInteger(x) && x >= 0)
+    : [];
 }
 
 /**
@@ -369,6 +514,33 @@ export function layoutEditFromArgs(args: Json): LayoutEditInput {
         ...(params ? { params: params as Record<string, number | string> } : {}),
         ...(typeof args.path === 'string' ? { path: args.path } : {}),
       };
+    }
+    case 'generator': {
+      const params = asRecord(args.params);
+      return {
+        op: 'generator',
+        nodeId: String(args.nodeId ?? ''),
+        genType: String(args.genType ?? ''),
+        ...(params ? { params: params as Record<string, number | string> } : {}),
+        ...(typeof args.name === 'string' ? { name: args.name } : {}),
+      };
+    }
+    case 'meshMove': {
+      const indices = asNumbers(args.indices);
+      const delta = asVec(args.delta);
+      if (!indices.length || !delta) throw new Error('meshMove needs indices and delta [x,y,z]');
+      return { op: 'meshMove', nodeId: String(args.nodeId ?? ''), indices, delta };
+    }
+    case 'meshExtrude': {
+      const faces = asNumbers(args.faces);
+      const distance = Number(args.distance);
+      if (!faces.length || !Number.isFinite(distance)) throw new Error('meshExtrude needs faces and distance');
+      return { op: 'meshExtrude', nodeId: String(args.nodeId ?? ''), faces, distance };
+    }
+    case 'meshDelete': {
+      const faces = asNumbers(args.faces);
+      if (!faces.length) throw new Error('meshDelete needs faces');
+      return { op: 'meshDelete', nodeId: String(args.nodeId ?? ''), faces };
     }
     case 'remove':
       return { op: 'remove', nodeIds: asStrings(args.nodeIds) };

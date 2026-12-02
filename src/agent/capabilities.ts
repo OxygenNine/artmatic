@@ -60,6 +60,7 @@ import {
   TEXTURE_PATTERNS,
 } from '../typography/document';
 import { SHAPES } from '../layout3d/primitives';
+import { GENERATORS } from '../layout3d/generators';
 import type {
   Capabilities,
   CapabilityDetail,
@@ -266,7 +267,12 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
     layout3d: {
       // 形状 id → 参数键（目录派生，见 `layout3d/primitives.ts`）
       shapes: Object.fromEntries(SHAPES.map((def) => [def.type, def.params.map((p) => p.key)])),
-      ops: ['add', 'update', 'remove', 'group', 'ungroup', 'boolean', 'camera', 'scene', 'replace'],
+      // 生成器 id → 参数键（`layout3d/generators.ts`）。只能挂在形状下面。
+      generators: Object.fromEntries(GENERATORS.map((def) => [def.type, def.params.map((p) => p.key)])),
+      ops: [
+        'add', 'update', 'generator', 'bake', 'meshMove', 'meshExtrude', 'meshDelete',
+        'remove', 'group', 'ungroup', 'boolean', 'camera', 'scene', 'replace',
+      ],
       boolOps: ['union', 'subtract', 'intersect', 'xor'],
       units: {
         transform:
@@ -278,8 +284,23 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
           'degrees around the view axis; ortho switches projection and then orthoHeight (scene ' +
           'units) is the visible height.',
         material:
-          'color is #rrggbb; opacity / metalness / roughness are 0..1. Elements are white-box ' +
-          'models — there is no texture / UV editor on purpose.',
+          'color is #rrggbb; opacity / metalness / roughness are 0..1; emissive is #rrggbb ' +
+          '(#000000 = off) and emissiveIntensity is 0..8. Elements are white-box models — there ' +
+          'is no texture / UV editor on purpose.',
+        lighting:
+          'scene.sun = {az, elev, intensity, color}; scene.ambient is the ambient intensity and ' +
+          'scene.ambientColor its color. Colors are #rrggbb.',
+        generators:
+          'Generators are child nodes of a shape ({op:"generator", nodeId: shapeId, genType, ' +
+          'params}) applied in tree order: array replicates (count includes the original), twist ' +
+          'deforms the vertices, bevel chamfers edges above angle, wireframe replaces the surface ' +
+          'with tubes along the mesh edges (mode all|sharp). They show up in layout3d_read as ' +
+          'kind:"gen" children of the shape; tweak them with update + params.',
+        mesh:
+          'bake {nodeId} replaces a shape/bool with kind:"mesh" (pos + faces). Mesh edits are ' +
+          'index based: meshMove {nodeId, indices, delta}, meshExtrude {nodeId, faces, distance}, ' +
+          'meshDelete {nodeId, faces}. layout3d_read gives verts/faces counts (pos only with ' +
+          'detail:"full" and ≤512 verts); indices change after extrude/delete.',
       },
     },
     features: {

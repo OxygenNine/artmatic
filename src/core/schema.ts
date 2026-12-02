@@ -373,6 +373,11 @@ export type ThreeSource = {
    */
   ref?: { plugin: string; name: string };
   /**
+   * 代码的来源（可选，纯展示用）。`layout` = 由 3D 草稿转换而来 ——
+   * 检查器据此不再说「Agent 编写的代码」。渲染只读 `code`，不认这个字段。
+   */
+  origin?: 'layout';
+  /**
    * 参数值（阶段 1）。键集合由代码里的 `params()` 决定，**不在这里重复声明**：
    * 定义表住在代码里，这里只存用户/Agent 改过的那几个值。
    *
@@ -1241,7 +1246,10 @@ function resolveStrayThemeRefs(p: Project, custom: readonly TypographyTheme[]): 
              （`new Color('@accent1')` 解析失败得到白色），比品红更难发现。
              组没有材质，遍历时跳过。 */
           walkLayoutNodes(c.source.doc.nodes, (n) => {
-            if (n.kind !== 'group') n.material.color = String(resolve(n.material.color));
+            if (n.kind === 'shape' || n.kind === 'bool') {
+              n.material.color = String(resolve(n.material.color));
+              if (n.material.emissive) n.material.emissive = String(resolve(n.material.emissive));
+            }
           });
         } else if (c.source.type === 'subtitle') {
           /* 字幕的取色卡同样会给主题色引用，而它没有排版文档那套主题解析

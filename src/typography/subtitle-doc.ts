@@ -22,9 +22,17 @@ import {
 
 /** 文本框左右留白（画布宽度的比例）。字幕贴边会读得很累。 */
 const MARGIN_X = 0.06;
-/** 文本框顶边与高度（画布高度的比例）。底对齐 ⇒ 文字永远贴着同一条基线。 */
-const BOX_TOP = 0.52;
+/** 文本框高度（画布高度的比例）。 */
 const BOX_H = 0.4;
+/**
+ * 三档纵向位置的顶边。底档仍是 0.52（历史值，老工程逐像素不变）；
+ * 顶档留一点边距，否则再配合描边会贴到画布外。
+ */
+const BOX_TOP: Record<'top' | 'middle' | 'bottom', number> = {
+  top: 0.06,
+  middle: 0.3,
+  bottom: 0.52,
+};
 
 /**
  * 合成结果缓存。
@@ -46,6 +54,7 @@ function signature(src: SubtitleSource): string {
     s.weight,
     s.color,
     s.align,
+    s.vertical,
     s.lineHeight,
     s.tracking,
     s.strokeWidth,
@@ -69,16 +78,21 @@ export function subtitleDocument(src: SubtitleSource, size: Size): TypographyDoc
   const k = Math.max(0.0001, size.h / SUBTITLE_REF_HEIGHT);
   const style = src.style;
   const marginX = Math.round(size.w * MARGIN_X);
+  const vertical = style.vertical ?? 'bottom';
+  /*
+   * 框内对齐跟着位置走：底档仍是「底对齐、长句向上长」；顶档反过来
+   * （顶对齐、长句向下长），否则贴顶时多行字幕会从框底往上堆。
+   */
+  const vAlign = vertical === 'top' ? 'top' : vertical === 'middle' ? 'middle' : 'bottom';
   const el = createTextElement(size, {
     frame: {
       x: marginX,
-      y: Math.round(size.h * BOX_TOP),
+      y: Math.round(size.h * BOX_TOP[vertical]),
       w: Math.max(2, size.w - marginX * 2),
       h: Math.max(2, Math.round(size.h * BOX_H)),
       rot: 0,
     },
     text: src.text,
-    // 固定高度的框 + 底对齐：短句贴底、长句向上长，换行不会把基线推走。
     autoHeight: false,
     style: {
       ...defaultTextStyle(size),
@@ -88,7 +102,7 @@ export function subtitleDocument(src: SubtitleSource, size: Size): TypographyDoc
       letterSpacing: style.tracking * k,
       lineHeight: style.lineHeight,
       align: style.align,
-      vAlign: 'bottom',
+      vAlign,
       color: style.color,
       // 阴影尺寸是字号倍数（见 TextStyleShadow），所以与分辨率无关。
       shadow: style.shadow

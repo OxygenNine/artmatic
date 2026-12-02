@@ -233,6 +233,7 @@ test('插入图形：预览图面板（缩略图就是形状本身，无文字�
   expect(await panel.locator('[data-testid^="typo-shape-card-"]').count()).toBeGreaterThan(10);
 
   await rect.click();
+  await clickStageCenter(page);
 
   const doc = await readDoc(page);
   expect(doc.elements).toHaveLength(2);
@@ -261,6 +262,7 @@ test('插入图形：圆角对非矩形图形也生效（不是矩形专属）',
   await page.getByTestId('ribbon-tab-insert').click();
   await page.getByTestId('typo-shape').click();
   await page.getByTestId('typo-shape-card-triangle').click();
+  await clickStageCenter(page);
 
   await page.getByTestId('ribbon-tab-shape-format').click();
   const radius = page.getByTestId('ribbon-shape-radius');
@@ -285,6 +287,7 @@ test('填充整体不透明度：落进文档，且即时反映到 <path> 的 fi
   await page.getByTestId('ribbon-tab-insert').click();
   await page.getByTestId('typo-shape').click();
   await page.getByTestId('typo-shape-card-rect').click();
+  await clickStageCenter(page);
 
   // 填充不透明度住在「元素属性」面板里：Ribbon 的填充组已收成稳定控件集
   // （类型 + 主色），不再随填充方式条件展开 —— 见 ribbon-defs 的注释。
@@ -735,6 +738,7 @@ test('旋转后缩放沿元素自身坐标轴（不是世界坐标轴）', async
   await page.getByTestId('ribbon-tab-insert').click();
   await page.getByTestId('typo-shape').click();
   await page.getByTestId('typo-shape-card-rect').click();
+  await clickStageCenter(page);
   await expect(page.getByTestId('typo-selection')).toBeVisible();
 
   // 直接把角度设成 90°：这是**前置条件**，不是被测行为（被测的是缩放手势）。
@@ -837,6 +841,7 @@ test('图层面板：选择与层级调整', async ({ page }) => {
   await page.getByTestId('ribbon-tab-insert').click();
   await page.getByTestId('typo-shape').click();
   await page.getByTestId('typo-shape-card-rect').click();
+  await clickStageCenter(page);
 
   await expect(page.getByTestId('typo-layer-row')).toHaveCount(2);
   expect((await readDoc(page)).elements.map((e) => e.kind)).toEqual(['text', 'shape']);
@@ -1104,11 +1109,19 @@ test('中键拖曳平移画布（原生中键自动滚动被接管）', async ({
  * 「文档字段对了、画面没分组框」或反过来，只断言 store 抓不到。
  */
 
-/** 从插入面板插一个形状。 */
+/** 在画布中心点一下（图形图库选完之后需要它才真正落下图形）。 */
+async function clickStageCenter(page: Page): Promise<void> {
+  const box = await page.getByTestId('typo-stage').boundingBox();
+  if (!box) throw new Error('找不到排版舞台');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+}
+
+/** 从插入面板插一个形状（选预设 → 画布点击 = 标准尺寸）。 */
 async function insertShape(page: Page, key: string): Promise<void> {
   await page.getByTestId('ribbon-tab-insert').click();
   await page.getByTestId('typo-shape').click();
   await page.getByTestId(`typo-shape-card-${key}`).click();
+  await clickStageCenter(page);
 }
 
 test('元素组合：单击选组、再单击进组；图层默认折叠可展开', async ({ page }) => {
@@ -2356,6 +2369,59 @@ test('切换配色方案后，图形填充的取色卡跟着刷新（回归）',
   await expect(cell).toBeVisible();
   const after = await cell.evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(after).toBe('rgb(79, 129, 189)'); // 「Office 2007-2010」的强调色 1
+});
+
+test('自定义配色方案：排版取色卡画的是自定义的色格（回归）', async ({ page }) => {
+  /*
+   * 回归：注入给颜色控件的是**方案 id**，而 RibbonColor 只拿 id 去查内置表 ——
+   * 自定义方案（`Project.customThemes`）在表里没有，于是静默回落 Office。
+   * 表现：Agent / 用户在别处存了自定义方案，主界面（检查器）认它，排版编辑器
+   * 始终是 Office，而且不报任何错。
+   *
+   * 现在注入的是**方案对象**，所以这条断言看的就是「自定义方案真的画上去了」。
+   */
+  await wide(page);
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+  await insertShape(page, 'rect');
+  await page.getByTestId('ribbon-tab-shape-format').click();
+
+  // 存一份自定义方案并设为当前文档的方案（等价于 Agent 的 typo_save_theme + 设当前）
+  await page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: {
+        store: {
+          commit: (
+            label: string,
+            fn: (p: {
+              customThemes?: unknown[];
+              tracks: { clips: { source?: { type?: string; doc?: { theme?: string } } }[] }[];
+            }) => void,
+          ) => void;
+        };
+      };
+    }).__artmatic;
+    const colors = {
+      lt1: '#ffffff', dk1: '#000000', lt2: '#eeeeee', dk2: '#222222',
+      accent1: '#b5541e', accent2: '#d9a441', accent3: '#6d8f66',
+      accent4: '#3f5e78', accent5: '#8d5b8c', accent6: '#c7bfa4',
+    };
+    A.store.commit('e2e: 自定义方案', (p) => {
+      p.customThemes = [{ id: 'e2e-custom', name: 'E2E 方案', colors }];
+      for (const t of p.tracks) {
+        for (const c of t.clips) {
+          if (c.source?.type === 'text' && c.source.doc) c.source.doc.theme = 'e2e-custom';
+        }
+      }
+    });
+  });
+
+  await page.getByTestId('ribbon-shape-fill').click();
+  const cell = page.getByTestId('ribbon-shape-fill-palette-theme-@accent1');
+  await expect(cell).toBeVisible();
+  const bg = await cell.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe('rgb(181, 84, 30)'); // 自定义方案的 accent1
 });
 
 test('「其他颜色」的原生取色器：拖动（input）不关弹层，确认（change）才关（回归）', async ({ page }) => {

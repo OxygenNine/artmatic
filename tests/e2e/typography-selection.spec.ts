@@ -59,6 +59,10 @@ async function insertShape(page: Page, key: string): Promise<void> {
   await page.getByTestId('ribbon-tab-insert').click();
   await page.getByTestId('typo-shape').click();
   await page.getByTestId(`typo-shape-card-${key}`).click();
+  // 图形图库现在只**进入绘制态**：在画布上点一下才落下实际图形。
+  const box = await page.getByTestId('typo-stage').boundingBox();
+  if (!box) throw new Error('找不到排版舞台');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
 /** 选中集在图层列表里的那一行（`data-el-id` 是元素的稳定身份）。 */

@@ -24,6 +24,9 @@ export const MAX_SUBTITLE_CUES = 2000;
 
 export type SubtitleAlign = 'left' | 'center' | 'right';
 
+/** 字幕在画面上的纵向位置（不是对齐 —— 对齐说的是文字在框内怎么排）。 */
+export type SubtitleVertical = 'top' | 'middle' | 'bottom';
+
 export interface SubtitleStyle {
   fontFamily: string;
   /** 字号（参考画布 px）。 */
@@ -32,6 +35,14 @@ export interface SubtitleStyle {
   weight: number;
   color: string;
   align: SubtitleAlign;
+  /**
+   * 纵向位置。缺省 `bottom`（与历史行为逐像素一致）。
+   *
+   * 以前只靠片段 `transform.y` 挪：那张位图整幅铺满画面、字在底部，把图层
+   * 推到 y=0 也只能到画面中段 —— 贴顶永远做不到。位置是字幕自己的语义，
+   * 放在样式里而不是片段变换里。
+   */
+  vertical: SubtitleVertical;
   /** 行高倍数。 */
   lineHeight: number;
   /** 字距（参考画布 px）。 */
@@ -55,6 +66,7 @@ export function defaultSubtitleStyle(): SubtitleStyle {
     weight: 700,
     color: '#ffffff',
     align: 'center',
+    vertical: 'bottom',
     lineHeight: 1.25,
     tracking: 0,
     strokeWidth: 0,
@@ -89,6 +101,8 @@ export function sanitizeSubtitleStyle(raw: unknown): SubtitleStyle {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return d;
   const s = raw as Partial<Record<keyof SubtitleStyle, unknown>>;
   const align = s.align === 'left' || s.align === 'right' ? s.align : 'center';
+  const vertical =
+    s.vertical === 'top' || s.vertical === 'middle' ? s.vertical : 'bottom';
   return {
     fontFamily:
       typeof s.fontFamily === 'string' && s.fontFamily.trim()
@@ -99,6 +113,7 @@ export function sanitizeSubtitleStyle(raw: unknown): SubtitleStyle {
     weight: Math.round(num(s.weight, 100, 900, d.weight) / 100) * 100,
     color: color(s.color, d.color),
     align,
+    vertical,
     lineHeight: num(s.lineHeight, 0.6, 3, d.lineHeight),
     tracking: num(s.tracking, -50, 200, d.tracking),
     strokeWidth: num(s.strokeWidth, 0, 200, d.strokeWidth),
@@ -186,6 +201,17 @@ export const SUBTITLE_PARAMS: readonly SubtitleParamDef[] = [
       { value: 'right', labelKey: 'sub.alignRight' },
     ],
   },
+  {
+    key: 'vertical',
+    type: 'select',
+    labelKey: 'sub.vertical',
+    batch: true,
+    options: [
+      { value: 'top', labelKey: 'sub.verticalTop' },
+      { value: 'middle', labelKey: 'sub.verticalMiddle' },
+      { value: 'bottom', labelKey: 'sub.verticalBottom' },
+    ],
+  },
   { key: 'lineHeight', type: 'range', labelKey: 'sub.lineHeight', min: 0.8, max: 2.5, step: 0.05, unit: 'x', batch: true },
   { key: 'tracking', type: 'range', labelKey: 'sub.tracking', min: -8, max: 40, step: 0.5, unit: 'px', batch: true },
   { key: 'strokeWidth', type: 'range', labelKey: 'sub.strokeWidth', min: 0, max: 30, step: 0.5, unit: 'px', batch: true },
@@ -231,6 +257,10 @@ export function applySubtitleParam(style: SubtitleStyle, key: Exclude<SubtitlePa
   if (def.type === 'select') {
     if (key === 'align') {
       if (value === 'left' || value === 'center' || value === 'right') style.align = value;
+      return;
+    }
+    if (key === 'vertical') {
+      if (value === 'top' || value === 'middle' || value === 'bottom') style.vertical = value;
       return;
     }
     if (key === 'weight') {

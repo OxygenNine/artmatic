@@ -11,7 +11,7 @@
   import { tr } from '../../i18n/index.svelte';
   import { layoutUi } from './layout-state.svelte';
   import type { IconName } from '../icons';
-  import type { LayoutNode } from '../../layout3d/document';
+  import { nodeChildren, type LayoutNode } from '../../layout3d/document';
   // 自引用要显式 import（Svelte 5 去掉了 `<svelte:self>`，但也没给隐式自引用）
   import TreeBranch from './TreeBranch.svelte';
 
@@ -25,6 +25,13 @@
   function iconOf(n: LayoutNode): IconName {
     if (n.kind === 'group') return 'layers';
     if (n.kind === 'bool') return 'combine';
+    if (n.kind === 'mesh') return 'grid-3x3';
+    if (n.kind === 'gen') {
+      if (n.gen.type === 'array') return 'layout-grid';
+      if (n.gen.type === 'twist') return 'wand-sparkles';
+      if (n.gen.type === 'bevel') return 'frame';
+      return 'grid-3x3';
+    }
     return 'box';
   }
 
@@ -44,7 +51,9 @@
 
 {#each nodes as node (node.id)}
   {@const open = layoutUi.expanded.includes(node.id)}
-  {@const isContainer = node.kind !== 'shape'}
+  {@const kids = nodeChildren(node)}
+  <!-- 形状只有挂了生成器才是「容器」；组 / 布尔永远是 -->
+  {@const isContainer = node.kind === 'group' || node.kind === 'bool' || !!kids?.length}
   <div
     class="row"
     class:on={layoutUi.isSelected(node.id)}
@@ -96,8 +105,8 @@
       <Icon name={node.hidden ? 'eye-off' : 'eye'} size={12} />
     </button>
   </div>
-  {#if isContainer && open}
-    <TreeBranch nodes={node.children} depth={depth + 1} {onMenu} />
+  {#if isContainer && open && kids?.length}
+    <TreeBranch nodes={kids} depth={depth + 1} {onMenu} />
   {/if}
 {/each}
 

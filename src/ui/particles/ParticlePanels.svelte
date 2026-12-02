@@ -22,12 +22,12 @@
   import type { AnyClip, SourceClip } from '../../core/schema';
   import type { ModSlot } from '../../core/modulation';
   import { upsertCurveKey } from '../clip-edit';
-  import { resolveThemeColor } from '../../typography/theme';
+  import { resolveProjectColor } from '../project-theme';
   import KeyableField from '../KeyableField.svelte';
   import Field from '../controls/Field.svelte';
   import Select from '../controls/Select.svelte';
   import Checkbox from '../controls/Checkbox.svelte';
-  import ColorField from '../controls/ColorField.svelte';
+  import ColorField from '../ProjectColorField.svelte';
   import NumericField from '../controls/NumericField.svelte';
   import AssetField from '../controls/AssetField.svelte';
   import IconButton from '../controls/IconButton.svelte';
@@ -215,7 +215,7 @@
                         label={resolveLabel(p.labelKey, tr)}
                         value={String(valueOf(p))}
                         testid={`particle-color-${p.key}`}
-                        onchange={(v) => write(p, resolveThemeColor(v))}
+                        onchange={(v) => write(p, resolveProjectColor(v))}
                       />
                     </Field>
                   {:else if p.type === 'asset'}

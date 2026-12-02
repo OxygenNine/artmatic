@@ -215,7 +215,10 @@
   会从属性列下面露出来（背景也不连续）。
 - **元素列列「有动画的 + 舞台上选中的」**。只列前者的话，一个还没动画的元素永远进不了
   列表，也就永远加不了第一条轨道。元素列可整列折叠（`typo-kf-aside-toggle`）。
-- **所有操作都在顶栏**（添加属性 / 时刻 / 删帧 / 删轨道 / 吸附单位 / 播放 / 重播 / 时钟），
+- **所有操作都在顶栏**（添加属性 / 时刻 / 删轨道 / 吸附单位 / 播放 / 重播 / 时钟），
+  唯一例外是**删帧**：它在点开关键帧后的浮层里（`KeyframePopover`，`delete` 图标），
+  选中帧按 Delete 也删（`keys.ts` 优先于删元素）。删帧是破坏性动作，不该与
+  「时刻」并排常驻。
   宽度不够时横向滚动 + 两端渐变（`updateFades`，与 Transport 同款）。**不要在面板底部
   再放一条底栏** —— 它紧挨着 zoombar，两条横条会读成同一个功能的不同部分。
   唯一的例外是**循环开关**：它是「这条轨道」的属性，所以落在属性行末尾。
@@ -331,9 +334,13 @@
 - **取色卡的「最近使用的颜色」只记裸色**（`ui/typography/recent-colors.ts`，localStorage、
   可丢）：把 `@accent1` 混进最近色会让那一行在换方案后显示一堆与主题网格重复、
   但语义不同的格子。
-- **颜色控件的 `themeId` 由 `ribbon-defs.ts::injectThemeId` 一处注入**，不要在
+- **颜色控件的配色方案由 `ribbon-defs.ts::injectTheme` 一处注入**，不要在
   `kind: 'color'` 项上各写一遍。漏掉一处的表现是「取色卡画的是默认方案的色格，
   而选出来的颜色按当前方案解析」—— 切过配色方案才现形，且不报错。
+  注入的必须是**方案对象**（`ribbon-defs` 用 `themeById(doc.theme, customThemes)`
+  查好的那份），不能只给 id：自定义方案只存在于 `Project.customThemes` 里，
+  `RibbonColor` 拿 id 去查内置表会**静默回落 Office** —— 症状是「Agent / 用户在
+  别处存了自定义方案，主界面认它，排版编辑器始终是 Office」。
 - **自定义配色方案的移除入口是图库的右键菜单**（`RibbonThemes` → `controls/Menu`）：
   只有 `options[].removable`（= 工程 `customThemes` 里的条目）才挂得上，内置方案
   只读。动作只有一条 `actions.removeCustomTheme`，一笔撤销，且**同时删掉引用它的

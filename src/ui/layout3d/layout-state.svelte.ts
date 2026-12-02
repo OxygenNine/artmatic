@@ -12,7 +12,7 @@
 
 import { appState } from '../app-state.svelte';
 import { tr } from '../../i18n/index.svelte';
-import { resolveThemeColor, themeById } from '../../typography/theme';
+import { resolveProjectColor } from '../project-theme';
 import type { MessageKey } from '../../i18n/locales';
 import type { SourceClip } from '../../core/schema';
 import {
@@ -27,7 +27,9 @@ import {
   findParent,
   groupNodes,
   makeBoolean,
+  makeGenNode,
   makeShapeNode,
+  nodeChildren,
   ungroupNode,
   uniqueName,
   walkNodes,
@@ -35,15 +37,30 @@ import {
   type LayoutBoolOp,
   type LayoutCameraSettings,
   type LayoutMaterial,
+  type LayoutMesh,
   type LayoutNode,
   type LayoutSceneSettings,
+  type LayoutShape,
   type LayoutTransform,
 } from '../../layout3d/document';
 import { shapeDef, type ShapeType } from '../../layout3d/primitives';
+import { GEN_MAX_PER_SHAPE, genDef, mergeGenParams, type GenType } from '../../layout3d/generators';
+import { compactMesh, deleteFaces, extrudeFaces, meshDataOf } from '../../layout3d/mesh-edit';
 import type { LayoutStyle } from '../../layout3d/build';
 
 export type LayoutTool = 'move' | 'rotate' | 'scale';
 export type SelectMode = 'replace' | 'add' | 'toggle';
+/** 对象模式 vs 网格三档（顶点 / 棱 / 面）。 */
+export type EditMode = 'object' | 'vertex' | 'edge' | 'face';
+
+/** 网格编辑的当前选择。`verts` 始终是「要移动的那批顶点」。 */
+export interface MeshSelection {
+  nodeId: string;
+  mode: Exclude<EditMode, 'object'>;
+  verts: number[];
+  edges: number[];
+  faces: number[];
+}
 
 
 class LayoutState {
@@ -68,6 +85,11 @@ class LayoutState {
   pivotAtOrigin = $state(false);
   style = $state<LayoutStyle>('default');
   grid = $state(true);
+
+  /* ---------------------------------------------------------- 网格编辑 */
+
+  editMode = $state<EditMode>('object');
+  meshSel = $state<MeshSelection | null>(null);
 
   treeOpen = $state(true);
   inspectorOpen = $state(true);
@@ -192,6 +214,13 @@ class LayoutState {
           ? [...new Set([...this.selection, ...ids])]
           : this.selection.filter((id) => !ids.includes(id)).concat(ids.filter((id) => !this.selection.includes(id)));
     this.selection = next;
+    // 网格选择绑在「哪一个节点」上：换了对象就不再成立
+    if (this.meshSel && (next.length !== 1 || next[0] !== this.meshSel.nodeId)) this.meshSel = null;
+    // 选中的不是网格时退回对象模式，否则对象连 gizmo 都没有（编辑模式把 gizmo 关掉了）
+    if (this.editMode !== 'object') {
+      const only = next.length === 1 ? findNode(this.doc?.nodes ?? [], next[0]!) : null;
+      if (!only || only.kind !== 'mesh') this.editMode = 'object';
+    }
     if (next.length) this.special = null;
     // 选中即展开路径：折叠着的树里选中一个深层元素，用户看不到它 —— 那就等于没选。
     const doc = this.doc;
@@ -220,7 +249,8 @@ class LayoutState {
     const walk = (list: readonly LayoutNode[]): void => {
       for (const n of list) {
         out.push(n.id);
-        if (n.kind !== 'shape' && this.expanded.includes(n.id)) walk(n.children);
+        const kids = nodeChildren(n);
+        if (kids?.length && this.expanded.includes(n.id)) walk(kids);
       }
     };
     walk(doc.nodes);
@@ -283,7 +313,8 @@ class LayoutState {
     this.commit('l3d.menu.add', (doc) => {
       const parentId = opts.parentId ?? null;
       const list = parentId ? findNode(doc.nodes, parentId) : null;
-      if (parentId && (!list || list.kind === 'shape')) {
+      // 形状的子列表只装生成器：往它下面加基本图形等于把元素藏起来
+      if (!parentId || !list || list.kind === 'shape') {
         attachNode(doc.nodes, node, null);
       } else {
         attachNode(doc.nodes, node, parentId);
@@ -295,6 +326,197 @@ class LayoutState {
       this.setSelection([id], 'replace');
     }
     return id;
+  }
+
+  /* ---------------------------------------------------------------- 生成器 */
+
+  /**
+   * 给某个元素挂一个生成器。
+   *
+   * 生成器是元素的子节点（`shape.children`），不是独立元素：它没有自己的
+   * 变换，只能在所属元素的几何上动手。所以这里只认形状，并且受两条上限约束
+   * （每个元素 8 个、全局节点上限）。
+   */
+  addGenerator(shapeId: string, type: GenType): string | null {
+    const doc = this.doc;
+    const host = doc ? findNode(doc.nodes, shapeId) : null;
+    if (!host || host.kind !== 'shape') return null;
+    if ((nodeChildren(host)?.length ?? 0) >= GEN_MAX_PER_SHAPE) {
+      this.notice = tr('l3d.msg.maxGenerators', { max: GEN_MAX_PER_SHAPE });
+      return null;
+    }
+    if (this.nodeBudgetLeft <= 0) {
+      this.notice = tr('l3d.msg.maxNodes', { max: LAYOUT_MAX_NODES });
+      return null;
+    }
+    const node = makeGenNode(type);
+    let id: string | null = null;
+    this.commit('l3d.gen.add', (d) => {
+      const target = findNode(d.nodes, shapeId);
+      if (!target || target.kind !== 'shape') return;
+      node.name = uniqueName(d.nodes, node.name);
+      attachNode(d.nodes, node, shapeId);
+      id = node.id;
+    });
+    if (id) {
+      this.expand(shapeId);
+      this.setSelection([id], 'replace');
+    }
+    return id;
+  }
+
+  /** 当前能挂生成器的元素：选中元素本身，或选中它的某个生成器。 */
+  get generatorHost(): LayoutShape | null {
+    const doc = this.doc;
+    if (!doc || this.selection.length !== 1) return null;
+    const n = findNode(doc.nodes, this.selection[0]!);
+    if (!n) return null;
+    if (n.kind === 'shape') return n;
+    if (n.kind !== 'gen') return null;
+    const p = findParent(doc.nodes, n.id);
+    return p && p.kind === 'shape' ? p : null;
+  }
+
+  setGenParam(id: string, key: string, value: number | string, live = false): void {
+    const write = (doc: Layout3DDoc): void => {
+      const n = findNode(doc.nodes, id);
+      if (!n || n.kind !== 'gen') return;
+      const type = n.gen.type;
+      const def = genDef(type);
+      if (!def || !def.params.some((p) => p.key === key)) return;
+      n.gen = { type, params: mergeGenParams(type, { ...n.gen.params, [key]: value }) };
+    };
+    if (live) this.liveWrite(write);
+    else this.commit('l3d.gen.params', write);
+  }
+
+  /* ---------------------------------------------------------------- 网格 */
+
+  /** 当前单选的可编辑网格（编辑模式只对它生效）。 */
+  get meshNode(): LayoutMesh | null {
+    const doc = this.doc;
+    if (!doc || this.selection.length !== 1) return null;
+    const n = findNode(doc.nodes, this.selection[0]!);
+    return n && n.kind === 'mesh' ? n : null;
+  }
+
+  setEditMode(mode: EditMode): void {
+    if (this.editMode === mode) return;
+    this.editMode = mode;
+    this.meshSel = null;
+    this.revision += 1;
+  }
+
+  /**
+   * 网格选择。`verts` 由视口从拓扑里算好传进来（棱 → 两端点、面 → 全部角点），
+   * 状态层不重建半边结构 —— 那是渲染侧的事。
+   */
+  selectMeshFeature(
+    nodeId: string,
+    mode: Exclude<EditMode, 'object'>,
+    picked: { verts: number[]; edges?: number[]; faces?: number[] },
+    additive: boolean,
+  ): void {
+    const prev =
+      additive && this.meshSel?.nodeId === nodeId && this.meshSel.mode === mode ? this.meshSel : null;
+    const merge = (a: readonly number[], b: readonly number[]): number[] => [...new Set([...a, ...b])];
+    this.meshSel = {
+      nodeId,
+      mode,
+      verts: merge(prev?.verts ?? [], picked.verts),
+      edges: merge(prev?.edges ?? [], picked.edges ?? []),
+      faces: merge(prev?.faces ?? [], picked.faces ?? []),
+    };
+    this.revision += 1;
+  }
+
+  /** 顶点写入（gizmo 拖动与 Agent 共用的唯一入口）。 */
+  setMeshVertices(
+    nodeId: string,
+    verts: readonly { index: number; pos: [number, number, number] }[],
+    live = false,
+  ): void {
+    const write = (doc: Layout3DDoc): void => {
+      const n = findNode(doc.nodes, nodeId);
+      if (!n || n.kind !== 'mesh') return;
+      for (const v of verts) {
+        const at = v.index * 3;
+        if (!Number.isInteger(v.index) || at < 0 || at + 2 >= n.pos.length) continue;
+        n.pos[at] = v.pos[0];
+        n.pos[at + 1] = v.pos[1];
+        n.pos[at + 2] = v.pos[2];
+      }
+    };
+    if (live) this.liveWrite(write);
+    else this.commit('l3d.mesh.move', write);
+  }
+
+  /** 删除选中的面（拓扑编辑：删完可能留下洞，双面材质保证背面可见）。 */
+  deleteMeshFaces(): void {
+    const sel = this.meshSel;
+    if (!sel?.faces.length) return;
+    const node = this.nodeById(sel.nodeId);
+    if (!node || node.kind !== 'mesh') return;
+    const next = deleteFaces(meshDataOf(node), sel.faces);
+    if (!next) {
+      this.notice = tr('l3d.msg.meshKeepOne');
+      return;
+    }
+    const compact = compactMesh(next);
+    this.commit('l3d.mesh.deleteFaces', (doc) => {
+      const n = findNode(doc.nodes, sel.nodeId);
+      if (!n || n.kind !== 'mesh') return;
+      n.pos = compact.pos;
+      n.faces = compact.faces;
+    });
+    this.meshSel = null;
+    this.revision += 1;
+  }
+
+  /** 沿面法线挤出选中面。 */
+  extrudeMeshFaces(distance: number): void {
+    const sel = this.meshSel;
+    if (!sel?.faces.length) return;
+    const node = this.nodeById(sel.nodeId);
+    if (!node || node.kind !== 'mesh') return;
+    const next = extrudeFaces(meshDataOf(node), sel.faces, distance);
+    if (!next) {
+      this.notice = tr('l3d.msg.meshExtrudeFailed');
+      return;
+    }
+    this.commit('l3d.mesh.extrude', (doc) => {
+      const n = findNode(doc.nodes, sel.nodeId);
+      if (!n || n.kind !== 'mesh') return;
+      n.pos = next.pos;
+      n.faces = next.faces;
+    });
+    // 拓扑变了，旧的棱 / 面索引不再指向原处
+    this.meshSel = null;
+    this.editMode = 'face';
+    this.revision += 1;
+  }
+
+  /**
+   * 参数化元素 → 可编辑网格。**动态 import `bake.ts`**：那段要用 three 构建几何，
+   * 而本文件在主 bundle 里（状态栏也读它），静态 import 会把 three 拖进首屏。
+   */
+  async bakeSelected(nodeId?: string): Promise<void> {
+    const id = nodeId ?? (this.selection.length === 1 ? this.selection[0] : null);
+    if (!id) return;
+    const node = this.nodeById(id);
+    if (!node || (node.kind !== 'shape' && node.kind !== 'bool' && node.kind !== 'mesh')) return;
+    const { bakeNode } = await import('../../layout3d/bake');
+    let result: { ok: boolean; nodeId?: string; verts?: number; faces?: number; reason?: string } = { ok: false };
+    this.commit('l3d.mesh.bake', (doc) => {
+      result = bakeNode(doc, id);
+    });
+    if (result.ok && result.nodeId) {
+      this.editMode = 'vertex';
+      this.setSelection([result.nodeId], 'replace');
+      this.notice = tr('l3d.msg.baked', { verts: result.verts ?? 0, faces: result.faces ?? 0 });
+    } else {
+      this.notice = tr('l3d.msg.bakeFailed', { reason: result.reason ?? '' });
+    }
   }
 
   addGroupWith(nodes: readonly LayoutNode[], name?: string): string | null {
@@ -322,7 +544,8 @@ class LayoutState {
     const plan: { copy: LayoutNode; parentId: string | null }[] = [];
     for (const id of ids) {
       const node = findNode(doc.nodes, id);
-      if (!node) continue;
+      // 生成器属于它的元素，复制一份挂到根下面既画不出来也删不掉
+      if (!node || node.kind === 'gen') continue;
       const [copy] = cloneNodes([node]);
       if (!copy) continue;
       copy.name = uniqueName(doc.nodes, node.name);
@@ -336,11 +559,19 @@ class LayoutState {
     this.setSelection(plan.map((p) => p.copy.id), 'replace');
   }
 
+  /** 选中项里能参与组合 / 布尔的（生成器没有几何，混进去会让整组退化成空）。 */
+  private get solidSelection(): string[] {
+    const doc = this.doc;
+    if (!doc) return [];
+    return this.selection.filter((id) => findNode(doc.nodes, id)?.kind !== 'gen');
+  }
+
   group(): void {
-    if (this.selection.length < 2) return;
+    const ids = this.solidSelection;
+    if (ids.length < 2) return;
     let id: string | null = null;
     this.commit('l3d.menu.group', (doc) => {
-      id = groupNodes(doc.nodes, this.selection);
+      id = groupNodes(doc.nodes, ids);
     });
     if (id) this.setSelection([id], 'replace');
     else this.notice = tr('l3d.msg.sameLevel');
@@ -351,7 +582,7 @@ class LayoutState {
     if (!target) return;
     const node = this.nodeById(target);
     // 布尔与组一样可以「解除」：拿回原来的元素（见 `ungroupNode` 的注释）。
-    if (!node || node.kind === 'shape') return;
+    if (!node || node.kind === 'shape' || node.kind === 'gen' || node.kind === 'mesh') return;
     let ids: string[] = [];
     this.commit('l3d.menu.ungroup', (doc) => {
       ids = ungroupNode(doc.nodes, target);
@@ -360,13 +591,14 @@ class LayoutState {
   }
 
   boolean(op: LayoutBoolOp): void {
-    if (this.selection.length < 2) {
+    const ids = this.solidSelection;
+    if (ids.length < 2) {
       this.notice = tr('l3d.bool.needTwo');
       return;
     }
     let id: string | null = null;
     this.commit('l3d.menu.bake', (doc) => {
-      id = makeBoolean(doc.nodes, this.selection, op);
+      id = makeBoolean(doc.nodes, ids, op);
     });
     if (id) this.setSelection([id], 'replace');
     else this.notice = tr('l3d.msg.sameLevel');
@@ -408,7 +640,8 @@ class LayoutState {
   setTransform(id: string, patch: Partial<LayoutTransform>, live = false): void {
     const write = (doc: Layout3DDoc): void => {
       const n = findNode(doc.nodes, id);
-      if (n) n.transform = { ...n.transform, ...patch };
+      // 生成器没有自己的变换（它跟着所属元素走）
+      if (n && n.kind !== 'gen') n.transform = { ...n.transform, ...patch };
     };
     if (live) this.live(write);
     else this.commit('l3d.insp.transform', write);
@@ -435,14 +668,20 @@ class LayoutState {
     /*
      * 取色卡给的是**主题引用**（`@accent1` / `@accent1.40`），而 three 的
      * `Color` 只认 hex —— 直接存引用会让 `new Color('@accent1')` 解析失败变白，
-     * 表现是「颜色怎么改都是白的」。3D 草稿不在配色方案体系里，所以在这里
-     * 就把引用解析成当前默认方案的具体色值。
+     * 表现是「颜色怎么改都是白的」。所以写入时就按**工程级**配色方案解析成具体
+     * 色值（与检查器 / 粒子参数同一条口径：非排版字段存裸 hex，不存引用）。
      */
-    const resolved = patch.color !== undefined && !patch.color.startsWith('#')
-      ? { ...patch, color: resolveThemeColor(patch.color, themeById(null)) }
-      : patch;
+    const resolve = (c: string | undefined): string | undefined =>
+      c !== undefined && !c.startsWith('#') ? resolveProjectColor(c) : c;
+    const resolved: Partial<LayoutMaterial> = { ...patch };
+    const color = resolve(patch.color);
+    if (color !== undefined) resolved.color = color;
+    const emissive = resolve(patch.emissive);
+    if (emissive !== undefined) resolved.emissive = emissive;
     const write = (doc: Layout3DDoc): void => {
       const apply = (n: LayoutNode): void => {
+        // 生成器没有材质，补丁下发时跳过它（组则继续下钻）
+        if (n.kind === 'gen') return;
         if (n.kind === 'group') {
           for (const c of n.children) apply(c);
           return;
@@ -488,19 +727,30 @@ class LayoutState {
   /* ---------------------------------------------------------------- 场景 / 相机 */
 
   setScene(patch: Partial<LayoutSceneSettings>, live = false): void {
+    /*
+     * 天空 / 环境光颜色会被 `new Color()` / `codegen` 直接吃进去，只认 hex；
+     * 取色卡给的是槽位引用，所以与材质同一条口径，写入时就按工程方案解析。
+     */
+    const next: Partial<LayoutSceneSettings> = { ...patch };
+    if (patch.sky !== undefined && !patch.sky.startsWith('#')) next.sky = resolveProjectColor(patch.sky);
+    if (patch.ambientColor !== undefined && !patch.ambientColor.startsWith('#')) {
+      next.ambientColor = resolveProjectColor(patch.ambientColor);
+    }
     const write = (doc: Layout3DDoc): void => {
-      doc.scene = { ...doc.scene, ...patch };
+      doc.scene = { ...doc.scene, ...next };
     };
     if (live) this.liveWrite(write);
     else this.commit('l3d.insp.sceneLight', write);
   }
 
   setSun(patch: Partial<LayoutSceneSettings['sun']>, live = false): void {
+    const next: Partial<LayoutSceneSettings['sun']> = { ...patch };
+    if (patch.color !== undefined && !patch.color.startsWith('#')) next.color = resolveProjectColor(patch.color);
     const write = (doc: Layout3DDoc): void => {
-      doc.scene = { ...doc.scene, sun: { ...doc.scene.sun, ...patch } };
+      doc.scene = { ...doc.scene, sun: { ...doc.scene.sun, ...next } };
     };
     if (live) this.liveWrite(write);
-    else this.commit('l3d.insp.sunIntensity', write);
+    else this.commit('l3d.insp.sun', write);
   }
 
   /** 透明背景开关（`true` 才写键，删键 = 不透明）。 */
@@ -539,6 +789,8 @@ class LayoutState {
     this.selection = [];
     this.expanded = [];
     this.special = null;
+    this.editMode = 'object';
+    this.meshSel = null;
     this.menu = null;
     this.notice = null;
   }
@@ -547,6 +799,8 @@ class LayoutState {
     this.cancelGesture();
     this.clipId = null;
     this.selection = [];
+    this.editMode = 'object';
+    this.meshSel = null;
     this.menu = null;
     this.notice = null;
   }
@@ -567,17 +821,24 @@ class LayoutState {
   get meshCount(): number {
     let n = 0;
     walkNodes(this.nodes, (node) => {
-      if (node.kind !== 'group') n += 1;
+      if (node.kind === 'shape' || node.kind === 'bool' || node.kind === 'mesh') n += 1;
     });
     return n;
   }
 
-  /** 选中节点所在容器（给「在当前组里添加」用）。 */
+  /**
+   * 选中节点所在容器（给「在当前组里添加」用）。
+   *
+   * 形状与生成器都返回 null：形状的子列表只装生成器，而生成器的「容器」就是
+   * 它的元素 —— 往那里面加基本图形会得到一个永远画不出来的节点。
+   */
   get selectionParent(): string | null {
     const doc = this.doc;
     if (!doc || this.selection.length !== 1) return null;
-    const p = findParent(doc.nodes, this.selection[0]!);
-    return p ? p.id : null;
+    const self = findNode(doc.nodes, this.selection[0]!);
+    if (!self || self.kind === 'shape' || self.kind === 'gen' || self.kind === 'mesh') return null;
+    const p = findParent(doc.nodes, self.id);
+    return p && p.kind === 'shape' ? null : p ? p.id : null;
   }
 }
 

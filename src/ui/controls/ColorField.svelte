@@ -18,6 +18,7 @@
    */
   import ColorPickerPanel from './ColorPickerPanel.svelte';
   import { attachDismiss, computePopoverPosition } from './popover';
+  import type { SchemeOption } from './scheme-options';
   import {
     resolveThemeColor,
     themeById,
@@ -33,6 +34,15 @@
     customThemes?: readonly TypographyTheme[] | null;
     /** 允许「无颜色」（高亮 / 填充这类可以没有的颜色）。 */
     allowNone?: boolean;
+    /**
+     * 可换的配色方案：给了就在取色卡里多一个「选择配色方案」。
+     * 非排版入口（`ProjectColorField`）才会传 —— 排版自己的方案在图库上。
+     */
+    schemes?: readonly SchemeOption[];
+    /** 当前方案 id（方案列表里高亮）。 */
+    themeId?: string;
+    /** 选了一个方案（换整份工程的方案，落库由宿主负责）。 */
+    onpicktheme?: (id: string) => void;
     /** 无障碍名（色块没有文字，必须给）。 */
     label: string;
     /** 宿主想加在按钮上的类（尺寸微调）。 */
@@ -45,6 +55,9 @@
     theme = null,
     customThemes = null,
     allowNone = false,
+    schemes = [],
+    themeId = undefined,
+    onpicktheme = undefined,
     label,
     class: className = '',
     testid,
@@ -78,16 +91,27 @@
     void open;
     if (!open) return;
     if (!panelEl || !triggerEl) return;
-    const anchor = triggerEl.getBoundingClientRect();
-    const p = computePopoverPosition(
-      anchor,
-      { width: panelEl.offsetWidth, height: panelEl.offsetHeight },
-      { width: window.innerWidth, height: window.innerHeight },
-    );
-    if (pos.x !== p.x || pos.y !== p.y) {
-      pos.x = p.x;
-      pos.y = p.y;
-    }
+    const place = (): void => {
+      const anchor = triggerEl!.getBoundingClientRect();
+      const p = computePopoverPosition(
+        anchor,
+        { width: panelEl!.offsetWidth, height: panelEl!.offsetHeight },
+        { width: window.innerWidth, height: window.innerHeight },
+      );
+      if (pos.x !== p.x || pos.y !== p.y) {
+        pos.x = p.x;
+        pos.y = p.y;
+      }
+    };
+    place();
+    /*
+     * 面板高度**会变**（展开「选择配色方案」后多出两百来像素）。只在打开那一刻
+     * 定位的话，向下展开时会顶出视口底部 —— 贴边翻转发生在展开之前，救不了。
+     * 用 ResizeObserver 跟一次尺寸，换高之后重新贴边。
+     */
+    const ro = new ResizeObserver(place);
+    ro.observe(panelEl);
+    return () => ro.disconnect();
   });
 
   $effect(() => {
@@ -141,6 +165,9 @@
       {value}
       theme={palette}
       {allowNone}
+      {schemes}
+      {themeId}
+      {onpicktheme}
       testid={testid ? `${testid}-palette` : 'color-picker'}
       onchange={pick}
     />

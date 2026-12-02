@@ -1078,6 +1078,10 @@ function appendPaintDef(
       const node = document.createElementNS(SVG_NS, 'stop');
       node.setAttribute('offset', String(stop.offset));
       node.setAttribute('stop-color', resolveThemeColor(stop.color, theme));
+      // 色标透明度：只在真的小于 1 时写，缺省保持与老工程逐字节一致。
+      if (stop.opacity !== undefined && stop.opacity < 1) {
+        node.setAttribute('stop-opacity', String(Math.max(0, stop.opacity)));
+      }
       grad.appendChild(node);
     }
     defs.appendChild(grad);

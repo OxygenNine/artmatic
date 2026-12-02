@@ -63,6 +63,7 @@ export const effects = {
   'fx.desc.feedback': '把画面反复喂给自己。',
   'fx.desc.fiberDisplace': '按纤维状的噪声推开像素。',
   'fx.desc.fisheye': '画面整体凸出或凹陷。',
+  'fx.desc.flip': '沿水平或垂直中轴把画面翻过来。',
   'fx.desc.flashGlitch': '按拍闪出反相与色偏。',
   'fx.desc.flowContours': '用流线画出等值线。',
   'fx.desc.ghosting': '拖出多层错位的残影。',

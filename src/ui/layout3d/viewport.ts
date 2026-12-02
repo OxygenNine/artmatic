@@ -35,14 +35,24 @@ import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import {
   GeometryCache,
+  applyLighting,
   boundsOf,
   buildLayoutScene,
   docSignature,
   type BuiltLayout,
+  type LayoutStats,
   type LayoutStyle,
 } from '../../layout3d/build';
-import { ancestorIds, type Layout3DDoc, type LayoutCameraSettings, type LayoutTransform } from '../../layout3d/document';
-import type { LayoutTool } from './layout-state.svelte';
+import {
+  ancestorIds,
+  type Layout3DDoc,
+  type LayoutCameraSettings,
+  type LayoutMesh,
+  type LayoutTransform,
+} from '../../layout3d/document';
+import { halfEdgeFromSoup, type HalfEdgeMesh } from '../../layout3d/half-edge';
+import { faceNormal as faceNormalOf } from '../../layout3d/mesh-edit';
+import type { EditMode, LayoutTool, MeshSelection } from './layout-state.svelte';
 import type { MessageKey } from '../../i18n/locales';
 
 export interface ViewportHooks {
@@ -53,11 +63,26 @@ export interface ViewportHooks {
   getTool: () => LayoutTool;
   /** 「以原点为操作中心」：创建与 gizmo 都落在世界原点。 */
   getPivotAtOrigin: () => boolean;
+  getEditMode: () => EditMode;
+  /** 当前单选的可编辑网格（没有 = null）。 */
+  getMeshNode: () => LayoutMesh | null;
+  getMeshSel: () => MeshSelection | null;
 
   onSelect: (ids: string[], mode: 'replace' | 'add' | 'toggle') => void;
   onMenu: (x: number, y: number) => void;
   onCamera: (patch: Partial<LayoutCameraSettings>, live: boolean) => void;
   onTransforms: (list: { id: string; transform: LayoutTransform }[], live: boolean) => void;
+  onMeshSelect: (
+    nodeId: string,
+    mode: Exclude<EditMode, 'object'>,
+    picked: { verts: number[]; edges?: number[]; faces?: number[] },
+    additive: boolean,
+  ) => void;
+  onMeshVerts: (
+    nodeId: string,
+    verts: { index: number; pos: [number, number, number] }[],
+    live: boolean,
+  ) => void;
   onGestureStart: () => void;
   onGestureEnd: (label: MessageKey) => void;
   /** 需要重画界面（选中变了 / 场景重建了）。 */
@@ -75,7 +100,7 @@ export interface LayoutViewport {
   groundAt(clientX: number, clientY: number): [number, number, number] | null;
   /** 画面正中央在地面上的落点（工具栏「+」用：那时指针不在画布上）。 */
   groundAtCenter(): [number, number, number] | null;
-  stats(): { meshes: number; triangles: number };
+  stats(): LayoutStats;
   dispose(): void;
 }
 
@@ -155,6 +180,28 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
     pivot: boolean;
   } | null = null;
 
+  /**
+   * 顶点拖动。与对象拖动分开一套状态：作用对象是「一批顶点」，不是 Object3D；
+   * gizmo 牵的是一个停在选中重心的代理。
+   */
+  let meshDrag: {
+    nodeId: string;
+    indices: number[];
+    /** 拖动开始时的世界坐标（每帧从它算，避免误差累积）。 */
+    startWorld: THREE.Vector3[];
+    centroid: THREE.Vector3;
+    invWorld: THREE.Matrix4;
+    startPos: THREE.Vector3;
+    startQuat: THREE.Quaternion;
+    startScale: THREE.Vector3;
+  } | null = null;
+
+  /** 网格编辑的叠加层（点 / 线 / 面）。挂在网格对象下面，跟着它的变换走。 */
+  let editOverlay: THREE.Group | null = null;
+  let editHe: HalfEdgeMesh | null = null;
+  let editHeNode: string | null = null;
+  let editSig = '';
+
   /** 「以原点为操作中心」用的代理：没有几何，只给 gizmo 一个落点。 */
   const pivotProxy = new THREE.Object3D();
   pivotProxy.name = 'pivot-proxy';
@@ -204,6 +251,7 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
     dragging = (event as unknown as { value: boolean }).value;
     if (dragging) {
       hooks.onGestureStart();
+      if (beginMeshDrag()) return;
       const pivot = hooks.getPivotAtOrigin();
       const nodes: DragNode[] = hooks
         .getSelection()
@@ -225,19 +273,27 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
         : null;
       return;
     }
+    const wasMesh = !!meshDrag;
+    meshDrag = null;
     drag = null;
-    hooks.onGestureEnd('l3d.insp.transform');
+    hooks.onGestureEnd(wasMesh ? 'l3d.mesh.move' : 'l3d.insp.transform');
     if (pendingRebuild) {
       pendingRebuild = false;
       rebuild();
     }
+    if (wasMesh) refreshSelection();
     hooks.onChanged();
     schedule();
   });
 
   gizmo.addEventListener('objectChange', () => {
     const driver = gizmo.object;
-    if (!driver || !drag) return;
+    if (!driver) return;
+    if (meshDrag) {
+      applyMeshDrag(driver);
+      return;
+    }
+    if (!drag) return;
     /*
      * 只有**平移**才认 driver 的位置变化。缩放模式下 TransformControls 只写
      * `scale`，位置一动不动 —— 但我们在上一帧把单边缩放的补偿写进了位置，
@@ -375,11 +431,34 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
         outlines.set(id, box);
       }
     }
-    attachGizmo();
+    refreshEditOverlay();
+    if (!meshDrag) attachGizmo();
     schedule();
   }
 
   function attachGizmo(): void {
+    const editMode = hooks.getEditMode();
+    if (editMode !== 'object') {
+      const sel = hooks.getMeshSel();
+      const node = hooks.getMeshNode();
+      const center = sel && node && sel.nodeId === node.id && sel.verts.length
+        ? meshCentroidWorld(node, sel.verts)
+        : null;
+      if (!center) {
+        gizmo.detach();
+        gizmo.enabled = false;
+        return;
+      }
+      // 代理停在选中重心：gizmo 画在那里，旋转 / 缩放也绕着它发生
+      pivotProxy.position.copy(center);
+      pivotProxy.quaternion.identity();
+      pivotProxy.scale.set(1, 1, 1);
+      gizmo.enabled = true;
+      gizmo.attach(pivotProxy);
+      const tool = hooks.getTool();
+      gizmo.setMode(tool === 'move' ? 'translate' : tool === 'rotate' ? 'rotate' : 'scale');
+      return;
+    }
     const sel = hooks.getSelection();
     const obj = sel.length ? built?.objects.get(sel[0]!) : null;
     if (!obj) {
@@ -401,6 +480,381 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
     gizmo.setMode(tool === 'move' ? 'translate' : tool === 'rotate' ? 'rotate' : 'scale');
   }
 
+  /* ------------------------------------------------------------- 网格编辑 */
+
+  function meshObject(node: LayoutMesh): THREE.Mesh | null {
+    return (built?.objects.get(node.id) as THREE.Mesh | undefined) ?? null;
+  }
+
+  function meshCentroidWorld(node: LayoutMesh, verts: readonly number[]): THREE.Vector3 | null {
+    const obj = meshObject(node);
+    if (!obj) return null;
+    obj.updateMatrixWorld(true);
+    const c = new THREE.Vector3();
+    const v = new THREE.Vector3();
+    for (const i of verts) {
+      v.set(node.pos[i * 3] ?? 0, node.pos[i * 3 + 1] ?? 0, node.pos[i * 3 + 2] ?? 0).applyMatrix4(obj.matrixWorld);
+      c.add(v);
+    }
+    return verts.length ? c.multiplyScalar(1 / verts.length) : null;
+  }
+
+  function beginMeshDrag(): boolean {
+    const mode = hooks.getEditMode();
+    const sel = hooks.getMeshSel();
+    const node = hooks.getMeshNode();
+    const driver = gizmo.object;
+    if (mode === 'object' || !sel || !node || !driver || sel.nodeId !== node.id || !sel.verts.length) return false;
+    const obj = meshObject(node);
+    if (!obj) return false;
+    obj.updateMatrixWorld(true);
+    const world = obj.matrixWorld.clone();
+    const indices = [...sel.verts];
+    const startWorld: THREE.Vector3[] = [];
+    const centroid = new THREE.Vector3();
+    for (const i of indices) {
+      const w = new THREE.Vector3(
+        node.pos[i * 3] ?? 0,
+        node.pos[i * 3 + 1] ?? 0,
+        node.pos[i * 3 + 2] ?? 0,
+      ).applyMatrix4(world);
+      startWorld.push(w);
+      centroid.add(w);
+    }
+    centroid.multiplyScalar(1 / Math.max(1, indices.length));
+    meshDrag = {
+      nodeId: node.id,
+      indices,
+      startWorld,
+      centroid,
+      invWorld: world.clone().invert(),
+      startPos: driver.position.clone(),
+      startQuat: driver.quaternion.clone(),
+      startScale: driver.scale.clone(),
+    };
+    return true;
+  }
+
+  function applyMeshDrag(driver: THREE.Object3D): void {
+    const d = meshDrag;
+    if (!d) return;
+    const mode = hooks.getTool();
+    const dPos = mode === 'move' ? driver.position.clone().sub(d.startPos) : new THREE.Vector3();
+    const dQuat = driver.quaternion.clone().multiply(d.startQuat.clone().invert()).normalize();
+    const dScale = new THREE.Vector3(
+      driver.scale.x / (d.startScale.x || 1),
+      driver.scale.y / (d.startScale.y || 1),
+      driver.scale.z / (d.startScale.z || 1),
+    );
+    const edits: { index: number; pos: [number, number, number] }[] = [];
+    for (let i = 0; i < d.indices.length; i++) {
+      const p = d.startWorld[i]!.clone().sub(d.centroid);
+      if (mode === 'scale') p.set(p.x * dScale.x, p.y * dScale.y, p.z * dScale.z);
+      if (mode === 'rotate') p.applyQuaternion(dQuat);
+      p.add(d.centroid).add(dPos).applyMatrix4(d.invWorld);
+      edits.push({ index: d.indices[i]!, pos: [p.x, p.y, p.z] });
+    }
+    hooks.onMeshVerts(d.nodeId, edits, true);
+    schedule();
+  }
+
+  function disposeEditOverlay(): void {
+    if (!editOverlay) return;
+    editOverlay.parent?.remove(editOverlay);
+    editOverlay.traverse((o) => {
+      const any = o as THREE.Mesh;
+      any.geometry?.dispose?.();
+      const mat = any.material as THREE.Material | THREE.Material[] | undefined;
+      if (Array.isArray(mat)) for (const m of mat) m.dispose();
+      else mat?.dispose?.();
+    });
+    editOverlay = null;
+    editHe = null;
+    editHeNode = null;
+  }
+
+  /**
+   * 点 / 线 / 面叠加层。**挂在网格对象下面**：坐标直接用网格的局部空间，
+   * 父容器（组）的变换自动继承，不用每帧算世界矩阵。
+   */
+  function refreshEditOverlay(): void {
+    disposeEditOverlay();
+    const mode = hooks.getEditMode();
+    const sel = hooks.getMeshSel();
+    const node = hooks.getMeshNode();
+    if (mode === 'object' || !sel || !node || sel.nodeId !== node.id) return;
+    const obj = meshObject(node);
+    if (!obj) return;
+
+    editHe = halfEdgeFromSoup({ pos: node.pos, faces: node.faces });
+    editHeNode = node.id;
+    const group = new THREE.Group();
+    group.name = 'mesh-edit-overlay';
+    const add = (o: THREE.Object3D): void => {
+      o.raycast = () => {};
+      group.add(o);
+    };
+
+    // 叠加层与表面共面会 z-fighting（点直接消失）：沿顶点法线外推一个亚像素量。
+    // 深度测试仍然开着，所以背面的点线依旧被前面挡住（不是 x-ray）。
+    const he = editHe;
+    const box = new THREE.Box3();
+    const tmp = new THREE.Vector3();
+    for (let i = 0; i < node.pos.length / 3; i++) {
+      box.expandByPoint(tmp.set(node.pos[i * 3] ?? 0, node.pos[i * 3 + 1] ?? 0, node.pos[i * 3 + 2] ?? 0));
+    }
+    const diag = box.isEmpty() ? 1 : box.getSize(new THREE.Vector3()).length();
+    const eps = Math.max(1e-4, diag * 1.5e-3);
+    const vN = new THREE.Vector3();
+    const vertexNormal = (vi: number): THREE.Vector3 => {
+      vN.set(0, 0, 0);
+      for (const h of he.vertices[vi]?.out ?? []) {
+        vN.add(he.faces[he.halfEdges[h]!.face]!.normal);
+      }
+      return vN.lengthSq() > 1e-12 ? vN.normalize() : vN.set(0, 0, 0);
+    };
+    const lifted = (vi: number, out: number[]): void => {
+      const p = he.vertices[vi]!.pos;
+      const n = vertexNormal(vi);
+      out.push(p.x + n.x * eps, p.y + n.y * eps, p.z + n.z * eps);
+    };
+
+    const all: number[] = [];
+    for (let i = 0; i < node.pos.length / 3; i++) lifted(i, all);
+    const pointGeo = new THREE.BufferGeometry();
+    pointGeo.setAttribute('position', new THREE.Float32BufferAttribute(all, 3));
+    add(new THREE.Points(pointGeo, new THREE.PointsMaterial({
+      color: 0x93a4bd,
+      size: 4,
+      sizeAttenuation: false,
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+    })));
+
+    const linePos: number[] = [];
+    for (let e = 0; e < he.edges.length; e++) {
+      const [a, b] = edgeVertexIds(he, e);
+      lifted(a, linePos);
+      lifted(b, linePos);
+    }
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+    add(new THREE.LineSegments(lineGeo, new THREE.LineBasicMaterial({
+      color: 0x5c6c84,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+    })));
+
+    if (mode === 'vertex' && sel.verts.length) {
+      const arr: number[] = [];
+      for (const i of sel.verts) if (he.vertices[i]) lifted(i, arr);
+      const selGeo = new THREE.BufferGeometry();
+      selGeo.setAttribute('position', new THREE.Float32BufferAttribute(arr, 3));
+      add(new THREE.Points(selGeo, new THREE.PointsMaterial({
+        color: ACCENT,
+        size: 9,
+        sizeAttenuation: false,
+        depthWrite: false,
+        depthTest: false,
+      })));
+    }
+
+    if (mode === 'edge' && sel.edges.length) {
+      const pos: number[] = [];
+      for (const e of sel.edges) {
+        if (!he.edges[e]) continue;
+        const [a, b] = edgeVertexIds(he, e);
+        lifted(a, pos);
+        lifted(b, pos);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: ACCENT, depthWrite: false, depthTest: false })));
+    }
+
+    if (mode === 'face' && sel.faces.length) {
+      const pos: number[] = [];
+      for (const f of sel.faces) {
+        const face = node.faces[f];
+        if (!face || face.length < 3) continue;
+        const fn = faceNormalOf(node.pos, face);
+        const off = new THREE.Vector3(fn[0], fn[1], fn[2]).multiplyScalar(eps * 1.5);
+        const P = (i: number): [number, number, number] => [
+          (node.pos[i * 3] ?? 0) + off.x,
+          (node.pos[i * 3 + 1] ?? 0) + off.y,
+          (node.pos[i * 3 + 2] ?? 0) + off.z,
+        ];
+        for (let k = 1; k < face.length - 1; k++) {
+          for (const i of [face[0]!, face[k]!, face[k + 1]!]) pos.push(...P(i));
+        }
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      add(new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        color: ACCENT,
+        transparent: true,
+        opacity: 0.35,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+      })));
+    }
+
+    obj.add(group);
+    editOverlay = group;
+  }
+
+  function edgeEnds(mesh: HalfEdgeMesh, edgeId: number): [THREE.Vector3, THREE.Vector3] {
+    const h = mesh.halfEdges[mesh.edges[edgeId]!]!;
+    return [mesh.vertices[h.origin]!.pos, mesh.vertices[mesh.halfEdges[h.next]!.origin]!.pos];
+  }
+
+  function edgeVertexIds(mesh: HalfEdgeMesh, edgeId: number): [number, number] {
+    const h = mesh.halfEdges[mesh.edges[edgeId]!]!;
+    return [h.origin, mesh.halfEdges[h.next]!.origin];
+  }
+
+  function distanceToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    const t = len2 < 1e-9 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2));
+    return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+  }
+
+  /**
+   * 屏幕上的一次点击 → 网格特征。
+   *
+   * 面用射线命中点 + 多边形包含判据（O(面数)，一次点击的量级）；顶点与棱用
+   * **屏幕距离**（阈值 12 / 9 px）—— 按 3D 距离会被大网格的透视压扁。
+   */
+  function pickMeshAt(ev: PointerEvent): {
+    nodeId: string;
+    mode: Exclude<EditMode, 'object'>;
+    picked: { verts: number[]; edges?: number[]; faces?: number[] };
+  } | null {
+    const mode = hooks.getEditMode();
+    const node = hooks.getMeshNode();
+    if (mode === 'object' || !node) return null;
+    const obj = meshObject(node);
+    if (!obj) return null;
+    obj.updateMatrixWorld(true);
+    const r = hostRect();
+    const ndc = new THREE.Vector2(
+      ((ev.clientX - r.left) / Math.max(1, r.width)) * 2 - 1,
+      -(((ev.clientY - r.top) / Math.max(1, r.height)) * 2 - 1),
+    );
+    raycaster.setFromCamera(ndc, camera);
+    const point = raycaster.intersectObject(obj, false)[0]?.point ?? null;
+
+    if (mode === 'face') {
+      if (!point) return null;
+      const f = faceAt(node, obj, point);
+      return f >= 0
+        ? { nodeId: node.id, mode, picked: { verts: [...node.faces[f]!], faces: [f] } }
+        : null;
+    }
+
+    const cx = ev.clientX - r.left;
+    const cy = ev.clientY - r.top;
+    const toScreen = (v: THREE.Vector3): { x: number; y: number } => {
+      const p = v.clone().applyMatrix4(obj.matrixWorld).project(camera);
+      return { x: ((p.x + 1) / 2) * r.width, y: ((1 - p.y) / 2) * r.height };
+    };
+    const local = (i: number): THREE.Vector3 =>
+      new THREE.Vector3(node.pos[i * 3] ?? 0, node.pos[i * 3 + 1] ?? 0, node.pos[i * 3 + 2] ?? 0);
+
+    if (mode === 'vertex') {
+      let best = -1;
+      let bestD = 12;
+      for (let i = 0; i < node.pos.length / 3; i++) {
+        const s = toScreen(local(i));
+        const d = Math.hypot(s.x - cx, s.y - cy);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      }
+      return best >= 0 ? { nodeId: node.id, mode, picked: { verts: [best] } } : null;
+    }
+
+    const he = editHe && editHeNode === node.id ? editHe : halfEdgeFromSoup({ pos: node.pos, faces: node.faces });
+    let bestEdge = -1;
+    let bestD = 9;
+    for (let e = 0; e < he.edges.length; e++) {
+      const [a, b] = edgeEnds(he, e);
+      const sa = toScreen(a);
+      const sb = toScreen(b);
+      const d = distanceToSegment(cx, cy, sa.x, sa.y, sb.x, sb.y);
+      if (d < bestD) {
+        bestD = d;
+        bestEdge = e;
+      }
+    }
+    if (bestEdge < 0) return null;
+    const h = he.halfEdges[he.edges[bestEdge]!]!;
+    return {
+      nodeId: node.id,
+      mode,
+      picked: { verts: [h.origin, he.halfEdges[h.next]!.origin], edges: [bestEdge] },
+    };
+  }
+
+  /** 命中点落在哪个面上（面可能被删成洞，所以不能只信三角形）。 */
+  function faceAt(node: LayoutMesh, obj: THREE.Mesh, point: THREE.Vector3): number {
+    const local = point.clone().applyMatrix4(obj.matrixWorld.clone().invert());
+    let best = -1;
+    let bestD = Infinity;
+    // 非平面四边形（烘焙过的曲面片）的命中点到面平面有微小偏差，容差按网格尺度给
+    const box = new THREE.Box3();
+    for (let i = 0; i < node.pos.length / 3; i++) {
+      box.expandByPoint(new THREE.Vector3(node.pos[i * 3] ?? 0, node.pos[i * 3 + 1] ?? 0, node.pos[i * 3 + 2] ?? 0));
+    }
+    const tol = Math.max(1e-4, (box.isEmpty() ? 1 : box.getSize(new THREE.Vector3()).length()) * 0.01);
+    for (let f = 0; f < node.faces.length; f++) {
+      const face = node.faces[f]!;
+      if (face.length < 3) continue;
+      const p0 = new THREE.Vector3(node.pos[face[0]! * 3] ?? 0, node.pos[face[0]! * 3 + 1] ?? 0, node.pos[face[0]! * 3 + 2] ?? 0);
+      const p1 = new THREE.Vector3(node.pos[face[1]! * 3] ?? 0, node.pos[face[1]! * 3 + 1] ?? 0, node.pos[face[1]! * 3 + 2] ?? 0);
+      const p2 = new THREE.Vector3(node.pos[face[2]! * 3] ?? 0, node.pos[face[2]! * 3 + 1] ?? 0, node.pos[face[2]! * 3 + 2] ?? 0);
+      const n = new THREE.Vector3().subVectors(p1, p0).cross(new THREE.Vector3().subVectors(p2, p0));
+      if (n.lengthSq() < 1e-18) continue;
+      n.normalize();
+      const d = Math.abs(new THREE.Vector3().subVectors(local, p0).dot(n));
+      if (d > tol || d >= bestD) continue;
+      const ref = Math.abs(n.x) < 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+      const u = new THREE.Vector3().crossVectors(ref, n).normalize();
+      const v = new THREE.Vector3().crossVectors(n, u).normalize();
+      const pt = new THREE.Vector2(new THREE.Vector3().subVectors(local, p0).dot(u), new THREE.Vector3().subVectors(local, p0).dot(v));
+      const poly = face.map((i) => {
+        const rel = new THREE.Vector3(
+          node.pos[i * 3] ?? 0,
+          node.pos[i * 3 + 1] ?? 0,
+          node.pos[i * 3 + 2] ?? 0,
+        ).sub(p0);
+        return new THREE.Vector2(rel.dot(u), rel.dot(v));
+      });
+      if (!pointInPolygon(pt, poly)) continue;
+      bestD = d;
+      best = f;
+    }
+    return best;
+  }
+
+  function pointInPolygon(p: THREE.Vector2, poly: readonly THREE.Vector2[]): boolean {
+    let inside = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const a = poly[i]!;
+      const b = poly[j]!;
+      if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+    }
+    return inside;
+  }
+
   /* ------------------------------------------------------------- 构建 */
 
   function rebuild(): void {
@@ -414,19 +868,46 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
     built = buildLayoutScene(doc, { cache, style: hooks.getStyle() });
     scene.add(built.root);
     contentSig = contentSignature(doc);
+    lightSig = lightingSignature(doc);
     lastStyle = hooks.getStyle();
     refreshSelection();
   }
 
   /**
-   * 相机与显示样式都不算内容：只改它们时不必重建对象树。
+   * 场景设置（天空 / 光照）**不进重建签名**。
    *
-   * 用滚动哈希（`docSignature`）而不是 `JSON.stringify` —— 这个函数在拖拽的
-   * 每一帧都会被调用，对一份几百个元素的文档做全量序列化会直接把拖动拖垮。
+   * 拖太阳颜色或环境光时，文档每帧变一次 —— 若它算内容变化，每帧都要重建
+   * 整棵对象树（含布尔 CSG），拖动会直接卡死。天空与灯各自有独立的同步路径
+   * （`syncSky` / `syncLighting`），它们的成本是换几个 uniform。
    */
+  const NEUTRAL_SCENE: Layout3DDoc['scene'] = {
+    sky: '#000000',
+    sun: { az: 0, elev: 45, intensity: 0, color: '#ffffff' },
+    ambient: 0,
+    ambientColor: '#ffffff',
+  };
+  let lightSig = '';
+
   function contentSignature(doc: Layout3DDoc): string {
     const camera: LayoutCameraSettings = { pos: [0, 0, 0], target: [0, 0, 0], fov: 45, roll: 0, ortho: false, orthoHeight: 1 };
-    return `${docSignature({ ...doc, camera })}|${hooks.getStyle()}`;
+    return `${docSignature({ ...doc, camera, scene: NEUTRAL_SCENE })}|${hooks.getStyle()}`;
+  }
+
+  function lightingSignature(doc: Layout3DDoc): string {
+    const s = doc.scene.sun;
+    return `${s.az}|${s.elev}|${s.intensity}|${s.color}|${doc.scene.ambient}|${doc.scene.ambientColor}`;
+  }
+
+  /** 只换灯：把上一轮的灯摘掉（按 `userData.isLight` 认，不靠名字）。 */
+  function syncLighting(doc: Layout3DDoc): void {
+    if (!built) return;
+    const sig = lightingSignature(doc);
+    if (sig === lightSig) return;
+    lightSig = sig;
+    for (const child of [...built.root.children]) {
+      if (child.userData?.isLight) built.root.remove(child);
+    }
+    applyLighting(built.root, doc);
   }
 
   /** 天空：编辑器里也按场景设置显示（否则「天空颜色」这个参数看起来没生效）。 */
@@ -479,7 +960,7 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
     button: number;
     shift: boolean;
     moved: boolean;
-    mode: 'select' | 'orbit' | 'pan' | null;
+    mode: 'select' | 'orbit' | 'pan' | 'none' | null;
   } | null = null;
   let rectEl: HTMLDivElement | null = null;
   let rectStart = { x: 0, y: 0 };
@@ -630,7 +1111,10 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
       shift: ev.shiftKey,
       moved: false,
       mode:
-        ev.button === 0 ? 'select'
+        ev.button === 0
+          ? hooks.getEditMode() !== 'object' && hooks.getMeshNode()
+            ? 'none' // 网格编辑：左键是选特征，不拉框选
+            : 'select'
           : ev.button === 1 || (ev.button === 2 && ev.shiftKey) ? 'pan'
             : ev.button === 2 ? 'orbit'
               : null,
@@ -690,6 +1174,15 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
       if (rect.w > 3 && rect.h > 3) boxSelect(rect, down.shift);
     } else if (down.mode === 'select' && down.button === 0 && !down.moved) {
       selectAt(ev);
+    } else if (down.mode === 'none' && down.button === 0 && !down.moved) {
+      const node = hooks.getMeshNode();
+      const mode = hooks.getEditMode();
+      const hit = pickMeshAt(ev);
+      if (node && mode !== 'object') {
+        if (hit) hooks.onMeshSelect(hit.nodeId, hit.mode, hit.picked, ev.shiftKey);
+        else hooks.onMeshSelect(node.id, mode, { verts: [] }, false);
+        refreshSelection();
+      }
     } else if (down.mode === 'orbit' && !down.moved) {
       hooks.onMenu(ev.clientX, ev.clientY);
     } else if (down.mode === 'orbit' || down.mode === 'pan') {
@@ -783,12 +1276,21 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
       grid.visible = hooks.getGrid();
       const styleChanged = lastStyle !== hooks.getStyle();
       if (!built || styleChanged || contentSignature(doc) !== contentSig) {
-        if (dragging) pendingRebuild = true;
+        // 顶点拖动要每帧看到新几何；对象拖动才推迟重建（gizmo 牵着那个对象）
+        if (dragging && !meshDrag) pendingRebuild = true;
         else rebuild();
       }
+      const sel = hooks.getMeshSel();
+      const es = `${hooks.getEditMode()}|${sel?.nodeId ?? ''}|${sel?.verts.length ?? 0}|${sel?.edges.length ?? 0}|${sel?.faces.length ?? 0}`;
+      if (es !== editSig) {
+        editSig = es;
+        refreshSelection();
+      } else if (!dragging) {
+        attachGizmo();
+      }
       syncSky(doc);
+      syncLighting(doc);
       syncCamera(doc);
-      if (!dragging) attachGizmo();
       for (const box of outlines.values()) box.update();
       schedule();
     },
@@ -829,7 +1331,12 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
       return this.groundAt(r.left + r.width / 2, r.top + r.height / 2);
     },
     stats() {
-      return { meshes: built?.stats.meshes ?? 0, triangles: built?.stats.triangles ?? 0 };
+      return {
+        meshes: built?.stats.meshes ?? 0,
+        triangles: built?.stats.triangles ?? 0,
+        booleanOk: built?.stats.booleanOk ?? true,
+        generatorsClipped: built?.stats.generatorsClipped ?? 0,
+      };
     },
     dispose() {
       observer.disconnect();
@@ -845,6 +1352,7 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
       canvas.removeEventListener('contextmenu', onContextMenu);
       if (frame) cancelAnimationFrame(frame);
       clearOutlines();
+      disposeEditOverlay();
       gizmo.detach();
       gizmo.dispose();
       if (built) {

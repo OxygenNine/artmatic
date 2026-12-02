@@ -53,6 +53,9 @@ async function insertShape(page: Page, key: string): Promise<void> {
   await page.getByTestId('ribbon-tab-insert').click();
   await page.getByTestId('typo-shape').click();
   await page.getByTestId(`typo-shape-card-${key}`).click();
+  const box = await page.getByTestId('typo-stage').boundingBox();
+  if (!box) throw new Error('找不到排版舞台');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
 async function docEls(page: Page): Promise<ElShape[]> {

@@ -355,7 +355,9 @@ export const AGENT_TOOLS: ToolSpec[] = [
       '3D sketch clip (source.type=layout): read the element tree, camera and scene lighting. ' +
       "detail:'tree' (default) gives nodes with shape type + params (extrusion outlines are given as " +
       "`pathChars`, not the text); 'full' includes the outline path strings; 'shapes' returns the shape " +
-      'catalog (valid types and their param keys / ranges) without touching any project. ' +
+      'and generator catalogs (valid types and their param keys / ranges) without touching any project. ' +
+      'Generators appear as kind:"gen" children of a shape, in application order; editable meshes are ' +
+      'kind:"mesh" with verts/faces counts (pos only with detail:"full" and ≤512 verts). ' +
       'This subsystem is behind its own toolset: use toolsets/use_toolset to advertise it.',
     params: [
       p('clipId', 'string', 'Layout clip id. Required unless detail is shapes.'),
@@ -368,19 +370,26 @@ export const AGENT_TOOLS: ToolSpec[] = [
     description:
       'Edit a 3D sketch in ONE undo step. op is required: ' +
       "add {type, params?, path?, name?, parentId?, position?, rotation?, scale?, material?}; " +
-      "update {nodeId, name?|hidden?|transform?|material?|params?|path?}; remove {nodeIds}; " +
-      'group {nodeIds, name?}; ungroup {nodeId}; boolean {nodeIds, boolOp: union|subtract|intersect|xor}; ' +
-      'camera {patch: {pos,target,fov,roll,ortho,orthoHeight}}; scene {patch: {sky,ambient,sun}}; ' +
-      'replace {doc}. Group / boolean need nodes on the SAME level. Angles are degrees, lengths are ' +
-      'scene units. Returns the resulting node counts so you can confirm it landed.',
+      "update {nodeId, name?|hidden?|transform?|material?|params?|path?}; " +
+      "generator {nodeId: shapeId, genType: array|twist|bevel|wireframe, params?, name?} (attach a " +
+      'node UNDER that shape; applied in tree order); ' +
+      'bake {nodeId: shape|bool} (turn it into an editable mesh of vertices + faces); ' +
+      'meshMove {nodeId, indices, delta: [x,y,z]}; meshExtrude {nodeId, faces, distance}; ' +
+      'meshDelete {nodeId, faces}; ' +
+      'remove {nodeIds}; group {nodeIds, name?}; ungroup {nodeId}; boolean {nodeIds, boolOp: union|subtract|intersect|xor}; ' +
+      'camera {patch: {pos,target,fov,roll,ortho,orthoHeight}}; scene {patch: {sky,ambient,ambientColor,sun}}; ' +
+      'replace {doc}. Group / boolean need nodes on the SAME level and cannot take generators. Angles ' +
+      'are degrees, lengths are scene units. Meshes expose verts/faces in layout3d_read. Returns the ' +
+      'resulting node / mesh / generator counts so you can confirm it landed.',
     params: [
       CLIP_ID,
-      req('op', 'string', 'add | update | remove | group | ungroup | boolean | camera | scene | replace.'),
+      req('op', 'string', 'add | update | generator | bake | meshMove | meshExtrude | meshDelete | remove | group | ungroup | boolean | camera | scene | replace.'),
       p('type', 'string', 'add: shape type from layout3d_read detail=shapes.'),
-      p('params', 'json', 'add/update: shape params (merged over the defaults, clamped to range).'),
+      p('params', 'json', 'add/update/generator: params (merged over the defaults, clamped to range).'),
       p('path', 'string', 'add/update: SVG path (d) for extrude / text3d outlines.'),
       p('parentId', 'string', 'add: container node id (omit = scene root).'),
-      p('nodeId', 'string', 'update/ungroup: target node.'),
+      p('nodeId', 'string', 'update/ungroup: target node; generator: the shape to attach to.'),
+      p('genType', 'string', 'generator: array | twist | bevel | wireframe.', { enum: ['array', 'twist', 'bevel', 'wireframe'] }),
       p('nodeIds', 'json', 'remove/group/boolean: string[] of node ids.'),
       p('boolOp', 'string', 'boolean: union | subtract | intersect | xor.', {
         enum: ['union', 'subtract', 'intersect', 'xor'],
@@ -389,11 +398,15 @@ export const AGENT_TOOLS: ToolSpec[] = [
       p('rotation', 'json', 'add: [x,y,z] Euler degrees.'),
       p('scale', 'json', 'add: [x,y,z] scale.'),
       p('transform', 'json', 'update: {pos?,rot?,scl?} (partial).'),
-      p('material', 'json', 'add/update: { color: hex string, opacity, metalness, roughness }.'),
+      p('material', 'json', 'add/update: { color, emissive, emissiveIntensity, opacity, metalness, roughness }.'),
       p('patch', 'json', 'camera/scene: fields to merge.'),
       p('doc', 'json', 'replace: a whole layout document (bad nodes dropped).'),
-      p('name', 'string', 'add/group: node name.'),
-      p('hidden', 'boolean', 'update: hide/show.'),
+      p('indices', 'json', 'meshMove: vertex indices to translate.'),
+      p('delta', 'json', 'meshMove: [dx,dy,dz] in scene units.'),
+      p('faces', 'json', 'meshExtrude/meshDelete: face indices (from layout3d_read).'),
+      p('distance', 'number', 'meshExtrude: distance along the face normals (scene units).'),
+      p('name', 'string', 'add/group/generator: node name.'),
+      p('hidden', 'boolean', 'update: hide/show (on a generator: bypass it).'),
     ],
     writes: true,
   },

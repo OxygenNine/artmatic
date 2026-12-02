@@ -51,6 +51,7 @@
   import { createTextElement, createTypographyDocument } from '../typography/document';
   import { defaultSubtitleStyle, subtitleLabel } from '../core/subtitle';
   import { createLayoutDoc } from '../layout3d/document';
+  import { convertLayoutDocToThree } from '../ui/layout3d/convert';
   import { canvasPalette } from '../ui/tokens';
   import { reorder } from '../ui/drag-reorder';
   import { theme } from '../ui/theme.svelte';
@@ -1221,6 +1222,12 @@
     const inSelection = appState.selectedClipIds.includes(found.clip.id);
     const selectedCount = inSelection ? appState.selectedClipIds.length : 1;
 
+    /** 3D 草稿片段：右键可以直接转成 three.js（与 3D 编辑器里的入口同一实现）。 */
+    const layoutSource =
+      found.clip.kind === 'source' && found.clip.source.type === 'layout'
+        ? found.clip.source
+        : null;
+
     /*
      * 片段级显示开关（H 键是同一动作）。作用于**整个选区**（若右键的片段在选区里）
      * —— 与「添加进上下文」同一条规则：右键一个已选中的片段，用户指的是这一组。
@@ -1281,6 +1288,25 @@
             },
           ]),
       ...(audioActions.length ? [separator('ctx-audio-sep'), ...audioActions] : []),
+      ...(layoutSource
+        ? [
+            {
+              id: 'ctx-convert-three',
+              label: tr('l3d.menu.convert'),
+              icon: 'code' as const,
+              testid: 'ctx-convert-three',
+              onselect: () => {
+                const res = convertLayoutDocToThree(found.clip.id, layoutSource.doc);
+                appState.flash(
+                  res.ok
+                    ? tr('l3d.msg.converted')
+                    : tr('l3d.msg.convertFailed', { reason: res.reason }),
+                  res.ok ? 'info' : 'error',
+                );
+              },
+            },
+          ]
+        : []),
       separator('ctx-clip-sep'),
       ...base,
     ];

@@ -264,7 +264,7 @@
     justify-content: space-between;
     gap: var(--sp-4);
     flex-shrink: 0;
-    height: 40px;
+    height: calc(40px * var(--ui-scale, 1));
     padding: 0 var(--sp-3) 0 var(--sp-5);
     border-bottom: 1px solid var(--border);
   }
@@ -304,7 +304,7 @@
     gap: var(--sp-3);
     flex-shrink: 0;
     padding: 0 var(--sp-5);
-    height: 46px;
+    height: calc(46px * var(--ui-scale, 1));
     border-top: 1px solid var(--border);
   }
 

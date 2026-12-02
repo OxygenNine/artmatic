@@ -28,6 +28,19 @@
   let expanded = $state<Set<string>>(new Set());
 
   /**
+   * Shift 区间选择的锚点（上一次普通 / Ctrl 点击的行 id）。
+   *
+   * 存 id 而不是下标：展开 / 折叠组合会让行序号整体变化，存下标会在下一次
+   * Shift 点击时选中一段完全无关的区间。找不到锚点就退回普通点击。
+   */
+  let anchorId = $state<string | null>(null);
+
+  /** 一行代表哪些元素 id（组行 = 全部成员）。 */
+  function rowIds(row: LayerRow): string[] {
+    return row.kind === 'group' ? [...row.memberIds] : [row.id];
+  }
+
+  /**
    * 正在行内改名的目标（元素或组合）。null = 没有在改名。
    *
    * 只记 id 与种类，不记「旧名字」——旧名字在开始改名时算一次放进
@@ -106,18 +119,52 @@
   }
 
   function rowClick(e: MouseEvent, row: LayerRow): void {
-    if (row.kind === 'group') {
-      editorState.selectGroup(row.id);
-      // 组行双击 = 展开/折叠（单靠那个小三角不好点）。但**名称区**的双击是改名，
-      // 必须排除掉 —— 双击的第二下 detail===2 会先于 dblclick 触发，不排除的话
-      // 改名时会把组一起折叠了。
-      const target = e.target;
-      const onName = target instanceof Element && target.closest('.name') !== null;
-      if (e.detail >= 2 && !onName) toggleExpand(row.id);
+    // 组行双击 = 展开/折叠（单靠那个小三角不好点）。但**名称区**的双击是改名，
+    // 必须排除掉 —— 双击的第二下 detail===2 会先于 dblclick 触发，不排除的话
+    // 改名时会把组一起折叠了。
+    const target = e.target;
+    const onName = target instanceof Element && target.closest('.name') !== null;
+    const dbl = e.detail >= 2 && !onName;
+
+    /* Shift：从锚点到这一行（含中间所有行）整段选择。 */
+    if (e.shiftKey) {
+      const from = anchorId === null ? -1 : rows.findIndex((r) => r.id === anchorId);
+      const to = rows.findIndex((r) => r.id === row.id);
+      if (from >= 0 && to >= 0) {
+        const [a, b] = from <= to ? [from, to] : [to, from];
+        editorState.setSelection(rows.slice(a, b + 1).flatMap(rowIds));
+        // 锚点不跟着 Shift 走：再 Shift 点别处仍以最初那一行为起点。
+        return;
+      }
+      // 还没有锚点（第一次就按 Shift）：退化成加选，总比「什么都没发生」好。
+      const ids = rowIds(row);
+      editorState.setSelection([...editorState.selectedIds, ...ids]);
+      anchorId = row.id;
       return;
     }
-    if (e.shiftKey || e.ctrlKey) editorState.toggle(row.id);
-    else editorState.selectOnly(row.id);
+
+    /* Ctrl：加选 / 取选这一行（组行 = 整组成员一起切）。 */
+    if (e.ctrlKey || e.metaKey) {
+      const ids = rowIds(row);
+      const allSelected = ids.every((id) => editorState.isSelected(id));
+      if (allSelected) {
+        editorState.setSelection(editorState.selectedIds.filter((id) => !ids.includes(id)));
+      } else {
+        editorState.setSelection([...editorState.selectedIds, ...ids]);
+      }
+      anchorId = row.id;
+      return;
+    }
+
+    if (row.kind === 'group') {
+      editorState.selectGroup(row.id);
+      anchorId = row.id;
+      if (dbl) toggleExpand(row.id);
+      return;
+    }
+
+    editorState.selectOnly(row.id);
+    anchorId = row.id;
   }
 
   /** 双击名称区开始改名（元素 / 组合都走它）。 */

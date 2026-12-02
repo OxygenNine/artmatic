@@ -26,13 +26,15 @@
 
   interface Props {
     item: RibbonItemSpec;
+    /** 界面字号缩放：按钮宽度必须同比放大，否则标签溢出。 */
+    scale?: number;
   }
-  const { item }: Props = $props();
+  const { item, scale = 1 }: Props = $props();
 
   // 间隔没有宽度（它吃的是剩余空间），所以不走通用的宽度推算。
-  const w = $derived(item.kind === 'spacer' ? 0 : (item.width ?? itemWidth(item)));
+  const w = $derived(item.kind === 'spacer' ? 0 : itemWidth(item, scale));
   /** 数字框比按钮窄，减去左右内边距才是控件宽度。 */
-  const inner = $derived(Math.max(40, w - 8));
+  const inner = $derived(Math.max(40 * scale, w - 8 * scale));
 </script>
 
 {#if item.kind === 'button'}
@@ -62,7 +64,7 @@
   <RibbonColor
     label={item.label}
     value={item.value}
-    theme={item.themeId}
+    theme={item.theme}
     icon={item.icon}
     size={item.size}
     allowNone={item.allowNone}
@@ -180,10 +182,10 @@
     flex-direction: column;
     align-items: stretch;
     justify-content: center;
-    gap: 4px;
+    gap: calc(4px * var(--ui-scale, 1));
     width: var(--stack-w);
     flex: none;
-    padding: 0 4px;
+    padding: 0 calc(4px * var(--ui-scale, 1));
   }
   /* 覆盖 controls 的 `.sel { flex: 1 }`：在 column 容器里它会把高度拉满。
      宽度也要钉死，否则长字体名会把整组撑宽。 */

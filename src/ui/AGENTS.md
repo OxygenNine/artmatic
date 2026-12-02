@@ -838,6 +838,16 @@ Svelte 跑满 1000 次才抛 `effect_update_depth_exceeded` —— 主线程被�
    它**只碰** `source.color` / algo `params` / effect `values`，`source.doc` 一个字不动。
    守卫：`tests/e2e/color-picker-refs.spec.ts`（落库是 hex + 画面无品红）、
    `tests/unit/schema.test.ts`（含「排版文档里的引用不能被动」）。
+   10. **非排版入口一律用 `ui/ProjectColorField.svelte`，不要直接用 `controls/ColorField`。**
+   它只多做两件事，而这两件都是「各入口各写一遍必然漏掉」的：
+    - 配色方案读**工程级**（`Project.typographyTheme` + `customThemes`，唯一读取口在
+      `ui/project-theme.ts::projectTheme()`）。直接 `ColorField` 不传 `theme` 就是
+      **默认方案**，工程换过方案之后色卡还画着 Office，且写入按 Office 解析、静默钉死；
+    - 取色卡里多一个「选择配色方案」，选中即**应用到整个项目**（
+      `project-theme.ts::applyProjectTheme()`，与排版 Ribbon 上那颗按钮同一个函数、
+      同一笔撤销：写 `Project.typographyTheme` + 所有文本片段的 `doc.theme`）。
+    排版编辑器**不用**它：那里的方案属于当前文档（`doc.theme`），换方案在图库上。
+    守卫：`tests/e2e/color-picker-refs.spec.ts` 的「选择配色方案」一条。
 
 ## CSS 命名空间：组件类名会被全局样式命中
 

@@ -64,6 +64,15 @@ class TypographyEditorState {
   /** 「光栅预览」开关：把舞台换成显示真实光栅结果，用来验证所见即所得。 */
   rasterPreview = $state(false);
 
+  /**
+   * 「仅选中可见元素」：启用后命中 / 框选会跳过**计算样式**里看不见的元素。
+   *
+   * 只认 `visible` 标记是不够的 —— 动画（opacity / visibility）与文档脚本
+   * 可以把元素画成空的，而它在数据上仍然可见。判据在排版编辑器里读 DOM
+   * 计算样式（`visuallyHidden`），这里只存开关。
+   */
+  visibleOnly = $state(false);
+
   /** 正在编辑文本的元素 id（P4 用）。 */
   editingTextId = $state<string | null>(null);
 
@@ -111,6 +120,14 @@ class TypographyEditorState {
    * 刷过的目标会成为当前选择集，而源元素保持不变。
    */
   painter = $state<{ kind: 'format' | 'animation'; sourceId: string; sticky: boolean } | null>(null);
+
+  /**
+   * 待绘制图形：从「插入 → 图形」选了一个预设、等着在画布上拖 / 点时非空。
+   *
+   * 选中预设**不立刻插入**，而是进入一次性的绘制手势：拖 = 以拖出的矩形定尺寸，
+   * 单击 = 在落点放一个标准尺寸。null = 不在绘制态。
+   */
+  pendingShape = $state<import('../../typography/shapes').ShapePreset | null>(null);
 
   /** 处于顶点 / 控制点编辑态的那个图形元素（不是图形就当作没有）。 */
   get nodeEdit(): ShapeElement | null {
@@ -346,6 +363,8 @@ class TypographyEditorState {
     this.quadEditId = null;
     this.enteredGroupId = null;
     this.painter = null;
+    this.pendingShape = null;
+    this.visibleOnly = false;
   }
 
   close(): void {
@@ -359,6 +378,8 @@ class TypographyEditorState {
     this.quadEditId = null;
     this.enteredGroupId = null;
     this.painter = null;
+    this.pendingShape = null;
+    this.visibleOnly = false;
     appState.registerGestureCancel(null);
   }
 
@@ -402,8 +423,9 @@ class TypographyEditorState {
     this.nodeEditId = null;
     this.quadEditId = null;
     this.enteredGroupId = null;
-    // 「点空白处」= 取消刷子（用户明确要求的取消方式之一）。
+    // 「点空白处」= 取消刷子 / 退出绘制态（同一类一次性模式）。
     this.painter = null;
+    this.pendingShape = null;
     this.stopEditing();
   }
 

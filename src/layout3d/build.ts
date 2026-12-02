@@ -21,9 +21,12 @@
  */
 
 import * as THREE from 'three';
-import type { Layout3DDoc, LayoutMaterial, LayoutNode, LayoutBool } from './document';
+import type { Layout3DDoc, LayoutMaterial, LayoutNode, LayoutBool, LayoutMesh, LayoutShape } from './document';
+import { nodeChildren } from './document';
 import { mergeShapeParams, shapeSignature, type ShapeType } from './primitives';
-import { buildShapeGeometry, type BuiltGeometry } from './geometry';
+import { genSignature } from './generators';
+import { buildShapeGeometry, type BuiltGeometry, type GenSpec } from './geometry';
+import { soupToGeometry } from './half-edge';
 import { booleanGeometry } from './csg';
 import { shapeDef } from './primitives';
 import { hashSeed } from '../core/prng';
@@ -35,6 +38,8 @@ export interface LayoutStats {
   triangles: number;
   /** 布尔运算有没有被面数上限降级（`false` = 全部算对了）。 */
   booleanOk: boolean;
+  /** 有多少个元素因为面数上限被减少生成器份数。 */
+  generatorsClipped: number;
 }
 
 /** 几何缓存：LRU。**唯一的所有者**，`dispose()` 时统一释放。 */
@@ -128,29 +133,76 @@ function addTransform(sig: Sig, n: LayoutNode): void {
 
 function addMaterial(sig: Sig, m: LayoutMaterial): void {
   sig.add(m.color).add(m.opacity).add(m.metalness).add(m.roughness);
+  sig.add(m.emissive).add(m.emissiveIntensity);
 }
 
-/** 节点子树签名。布尔结果与几何缓存都用它。 */
-export function nodeSignature(node: LayoutNode, docSeed: number): string {
+/**
+ * 网格内容哈希：几何缓存的键。
+ *
+ * 坐标量化到 1e-4 再混合 —— 比它更小的差别在画面里看不出来，而真按位哈希
+ * 一个 2 万顶点的网格每帧要多花几十微秒（拖动时每帧都算）。
+ */
+export function meshHash(node: LayoutMesh): string {
+  let h = 0x811c9dc5;
+  for (const v of node.pos) {
+    h ^= Math.round(v * 1e4);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  for (const face of node.faces) {
+    h ^= face.length;
+    h = Math.imul(h, 0x01000193) >>> 0;
+    for (const i of face) {
+      h ^= i;
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+  }
+  return `${node.pos.length}:${node.faces.length}:${h.toString(16)}`;
+}
+
+/**
+ * 节点子树签名。布尔结果与几何缓存都用它。
+ *
+ * `material: false` 是给几何缓存用的：改颜色不该触发一次 CSG 重算
+ * （布尔是最贵的重建路径，而它和表面颜色无关）。
+ */
+export function nodeSignature(
+  node: LayoutNode,
+  docSeed: number,
+  opts: { material?: boolean } = {},
+): string {
+  const withMaterial = opts.material !== false;
   const sig = new Sig();
   const visit = (n: LayoutNode): void => {
     sig.add(n.kind).add(n.id);
     addTransform(sig, n);
     if (n.hidden) sig.add('h');
+    if (n.kind === 'gen') {
+      sig.add(genSignature(n.gen.type, n.gen.params));
+      return;
+    }
+    if (n.kind === 'mesh') {
+      sig.add(meshHash(n));
+      if (withMaterial) addMaterial(sig, n.material);
+      return;
+    }
     if (n.kind === 'shape') {
       sig.add(n.shape.type);
       const def = shapeDef(n.shape.type);
       for (const p of def?.params ?? []) sig.add(String(n.shape.params[p.key] ?? ''));
       sig.add(n.path ? n.path.length : 0);
       if (n.path) sig.add(n.path);
-      addMaterial(sig, n.material);
-    } else if (n.kind === 'bool') {
-      sig.add(n.op);
-      addMaterial(sig, n.material);
-      for (const c of n.children) visit(c);
-    } else {
-      for (const c of n.children) visit(c);
+      if (withMaterial) addMaterial(sig, n.material);
+      // 生成器改变几何，必须进签名（否则加了生成器画面不动）
+      for (const c of nodeChildren(n) ?? []) visit(c);
+      return;
     }
+    if (n.kind === 'bool') {
+      sig.add(n.op);
+      if (withMaterial) addMaterial(sig, n.material);
+      for (const c of n.children) visit(c);
+      return;
+    }
+    for (const c of n.children) visit(c);
   };
   visit(node);
   sig.add(docSeed);
@@ -161,7 +213,9 @@ export function nodeSignature(node: LayoutNode, docSeed: number): string {
 export function docSignature(doc: Layout3DDoc): string {
   const sig = new Sig();
   sig.add(doc.seed);
-  sig.add(doc.scene.sky).add(doc.scene.sun.az).add(doc.scene.sun.elev).add(doc.scene.sun.intensity).add(doc.scene.ambient);
+  sig.add(doc.scene.sky);
+  sig.add(doc.scene.sun.az).add(doc.scene.sun.elev).add(doc.scene.sun.intensity).add(doc.scene.sun.color);
+  sig.add(doc.scene.ambient).add(doc.scene.ambientColor);
   const c = doc.camera;
   for (const v of [...c.pos, ...c.target, c.fov, c.roll, c.ortho ? 1 : 0, c.orthoHeight]) sig.add(v);
   for (const n of doc.nodes) sig.add(nodeSignature(n, doc.seed));
@@ -190,7 +244,7 @@ function materialFor(
   style: LayoutStyle,
   doubleSided: boolean,
 ): THREE.Material {
-  const key = `${safeColor(m.color)}|${m.opacity}|${m.metalness}|${m.roughness}|${style}|${doubleSided ? 1 : 0}`;
+  const key = `${safeColor(m.color)}|${m.opacity}|${m.metalness}|${m.roughness}|${safeColor(m.emissive)}|${m.emissiveIntensity}|${style}|${doubleSided ? 1 : 0}`;
   return cache.material(key, () => {
     const common = {
       color: new THREE.Color(safeColor(m.color)),
@@ -206,23 +260,38 @@ function materialFor(
       ...common,
       metalness: Math.min(1, Math.max(0, m.metalness)),
       roughness: Math.min(1, Math.max(0, m.roughness)),
-      // 白模的「白」来自光照，不来自自发光；envMap 由调用方（编辑视口）可选设置。
+      // 自发光不吃光照（和「白模的亮度来自灯光」是两件事），所以单独给。
+      emissive: new THREE.Color(safeColor(m.emissive)),
+      emissiveIntensity: Math.max(0, m.emissiveIntensity),
+      // envMap 由调用方（编辑视口）可选设置。
     });
   });
 }
 
 /* ---------------------------------------------------------------- 几何 */
 
+/** 元素下面**可见**的生成器（隐藏的跳过；顺序即作用顺序）。 */
+function genSpecs(node: LayoutShape): GenSpec[] {
+  const out: GenSpec[] = [];
+  for (const c of nodeChildren(node) ?? []) {
+    if (c.kind !== 'gen' || c.hidden) continue;
+    out.push({ type: c.gen.type, params: c.gen.params });
+  }
+  return out;
+}
+
 function shapeGeometry(
   cache: GeometryCache,
-  node: Extract<LayoutNode, { kind: 'shape' }>,
+  node: LayoutShape,
   docSeed: number,
 ): BuiltGeometry {
   const type = node.shape.type as ShapeType;
   const params = mergeShapeParams(type, node.shape.params);
   const seed = nodeSeed(docSeed, node.id);
-  const key = `${shapeSignature(type, params, seed)}|${node.path ? hashString(node.path) : ''}`;
-  return cache.geometry(key, () => buildShapeGeometry(type, params, seed, node.path));
+  const gens = genSpecs(node);
+  const genKey = gens.map((g) => genSignature(g.type, g.params)).join(',');
+  const key = `${shapeSignature(type, params, seed)}|${node.path ? hashString(node.path) : ''}|${genKey}`;
+  return cache.geometry(key, () => buildShapeGeometry(type, params, seed, node.path, gens));
 }
 
 function hashString(s: string): string {
@@ -232,6 +301,32 @@ function hashString(s: string): string {
     h = Math.imul(h, 0x01000193) >>> 0;
   }
   return `${s.length}:${h.toString(16)}`;
+}
+
+/** 可编辑网格：面可能被删出洞，所以一律双面（背面不该凭空消失）。 */
+function meshGeometry(cache: GeometryCache, node: LayoutMesh): BuiltGeometry {
+  return cache.geometry(`mesh:${meshHash(node)}`, () => ({
+    geo: soupToGeometry({ pos: node.pos, faces: node.faces }),
+    doubleSided: true,
+  }));
+}
+
+/**
+ * 单个节点的几何（不含变换）。烘焙成可编辑网格、以及别处需要「这层现在长什么样」
+ * 时用；生成器已经吃进形状的顶点里。
+ */
+export function buildNodeGeometry(
+  node: LayoutNode,
+  docSeed: number,
+  cache: GeometryCache,
+): BuiltGeometry | null {
+  if (node.kind === 'shape') return shapeGeometry(cache, node, docSeed);
+  if (node.kind === 'mesh') return meshGeometry(cache, node);
+  if (node.kind === 'bool') {
+    const solved = solveBoolean(cache, node, docSeed);
+    return solved ? { geo: solved.geo, doubleSided: true } : null;
+  }
+  return null;
 }
 
 /** 把一棵子树摊平成「几何 + 相对变换」（布尔的输入）。 */
@@ -264,6 +359,13 @@ function flattenParts(
     out.push({ geo: solved.geo, matrix: world });
     return { ok: solved.ok };
   }
+  if (node.kind === 'mesh') {
+    const built = meshGeometry(cache, node);
+    out.push({ geo: built.geo, matrix: world });
+    return { ok: true };
+  }
+  // 生成器不进布尔的输入：它已经被它所属的形状吃进几何里了
+  if (node.kind === 'gen') return { ok: true };
   let ok = true;
   for (const child of node.children) {
     const r = flattenParts(cache, child, world, docSeed, out);
@@ -278,7 +380,8 @@ function solveBoolean(
   node: LayoutBool,
   docSeed: number,
 ): { geo: THREE.BufferGeometry; ok: boolean } | null {
-  const key = `bool:${nodeSignature(node, docSeed)}`;
+  // 几何键：材质不参与（改颜色 / 发光不该重算一次 CSG）
+  const key = `bool:${nodeSignature(node, docSeed, { material: false })}`;
   const hit = cache.geometry(key, () => {
     const parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4 }[] = [];
     let ok = true;
@@ -306,7 +409,7 @@ export function buildLayoutScene(doc: Layout3DDoc, opts: BuildOpts): BuiltLayout
   const root = new THREE.Group();
   root.name = 'layout3d';
   const objects = new Map<string, THREE.Object3D>();
-  const stats: LayoutStats = { meshes: 0, triangles: 0, booleanOk: true };
+  const stats: LayoutStats = { meshes: 0, triangles: 0, booleanOk: true, generatorsClipped: 0 };
 
   const buildNode = (node: LayoutNode, parent: THREE.Object3D): void => {
     const pos = new THREE.Vector3(...node.transform.pos);
@@ -339,12 +442,20 @@ export function buildLayoutScene(doc: Layout3DDoc, opts: BuildOpts): BuiltLayout
       const built = shapeGeometry(cache, node, doc.seed);
       geo = built.geo;
       doubleSided = built.doubleSided;
-    } else {
+      if (built.genClipped) stats.generatorsClipped += 1;
+    } else if (node.kind === 'mesh') {
+      const built = meshGeometry(cache, node);
+      geo = built.geo;
+      doubleSided = true;
+    } else if (node.kind === 'bool') {
       const solved = solveBoolean(cache, node, doc.seed);
       if (!solved) return;
       geo = solved.geo;
       if (!solved.ok) stats.booleanOk = false;
       doubleSided = true;
+    } else {
+      // 生成器没有自己的对象（它的产物在所属形状的几何里）
+      return;
     }
     const mat = materialFor(cache, node.material, style, doubleSided);
     const mesh = new THREE.Mesh(geo, mat);
@@ -405,7 +516,7 @@ export function makeCamera(
   return cam;
 }
 
-/** 场景灯光：太阳（方位/高度）+ 环境光。片段渲染与视口共用。 */
+/** 场景灯光：太阳（方位/高度/颜色）+ 环境光（强度/颜色）。片段渲染与视口共用。 */
 export function applyLighting(root: THREE.Object3D, doc: Layout3DDoc): void {
   const s = doc.scene.sun;
   const az = (s.az * Math.PI) / 180;
@@ -415,16 +526,30 @@ export function applyLighting(root: THREE.Object3D, doc: Layout3DDoc): void {
     Math.sin(el),
     Math.cos(el) * Math.sin(az),
   ).normalize();
-  const sun = new THREE.DirectionalLight(0xfff3e0, s.intensity);
-  sun.position.copy(dir.multiplyScalar(40));
+  const sunColor = new THREE.Color(safeColor(s.color));
+  const sun = new THREE.DirectionalLight(sunColor, s.intensity);
+  sun.position.copy(dir).multiplyScalar(40);
   sun.name = 'sun';
+  sun.userData.isLight = true;
   root.add(sun);
-  // 第二盏反向补光：只有一盏方向光时，背光面全黑，白模会变成剪影。
-  const fill = new THREE.DirectionalLight(0xbfd4ff, s.intensity * 0.25);
-  fill.position.set(-dir.x, dir.y * 0.3 + 0.4, -dir.z).multiplyScalar(30);
+  /*
+   * 第二盏反向补光：只有一盏方向光时，背光面全黑，白模会变成剪影。
+   * 它的颜色是太阳色**向冷色插值**：偏红的日落光不该配一盏纯蓝补光
+   * （那会把暗部染成紫色），完全同色又会让两种光分不开。
+   *
+   * 位置算式与 `codegen.ts` 逐项一致（`-dir*30`，y 加 12）：方向光只认方向，
+   * 两边差一点就是「编辑器里补光偏上、导出后偏下」。
+   */
+  const fillColor = sunColor.clone().lerp(new THREE.Color(0xbfd4ff), 0.65);
+  const fill = new THREE.DirectionalLight(fillColor, s.intensity * 0.25);
+  fill.position.set(-dir.x * 30, dir.y * 12 + 12, -dir.z * 30);
   fill.name = 'fill';
+  fill.userData.isLight = true;
   root.add(fill);
-  root.add(new THREE.AmbientLight(0xffffff, doc.scene.ambient));
+  const ambient = new THREE.AmbientLight(new THREE.Color(safeColor(doc.scene.ambientColor)), doc.scene.ambient);
+  ambient.name = 'ambient';
+  ambient.userData.isLight = true;
+  root.add(ambient);
 }
 
 /**

@@ -62,6 +62,7 @@
   import {
     GUARDS_ATTR,
     RUNS_SIG_ATTR,
+    centeredShapeFrame,
     defaultCamera,
     resizeDocument,
     type ShapeElement,
@@ -554,6 +555,8 @@
         quadEditing: !!editorState.quadEditId,
         imageTool,
         painter: editorState.painter?.kind ?? null,
+        visibleOnly: editorState.visibleOnly,
+        onToggleVisibleOnly: () => (editorState.visibleOnly = !editorState.visibleOnly),
       },
       actions,
     );
@@ -1093,10 +1096,38 @@
    */
   const HIT_SLOP_PX = 3;
 
+  /**
+   * 这个元素在**当前这一帧**画出来了吗？
+   *
+   * 判据故意读 DOM 计算样式而不是文档字段：`opacity: 0` / `visibility: hidden`
+   * / `display: none` 多半来自动画或文档脚本，数据里只写着「可见」。沿祖先链
+   * 往上查到 `.paper` 为止 —— 动画层（`.typo-box` / `.typo-anim`）上的透明度
+   * 同样会让整块消失。
+   *
+   * 不在 DOM 里（还没建 / 已被脚本移除）也算不可见。
+   */
+  function visuallyHidden(id: string): boolean {
+    if (!editorState.visibleOnly) return false;
+    const root = paperEl;
+    const node = root?.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(id)}"]`);
+    if (!root || !node) return true;
+    for (let n: HTMLElement | null = node; n && n !== root.parentElement; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return true;
+      if (Number(cs.opacity) === 0) return true;
+    }
+    return false;
+  }
+
+  /** 命中 / 框选实际可用的屏幕框（「仅选中可见元素」开着时滤掉看不见的）。 */
+  function hitRects(): Rect[] {
+    return editorState.visibleOnly ? viewRects.filter((r) => !visuallyHidden(r.id)) : viewRects;
+  }
+
   function hitAt(e: { clientX: number; clientY: number }) {
     const p = toDoc(e);
     const slop = HIT_SLOP_PX / Math.max(0.01, zoom);
-    return hitTestFirst(viewRects, p.x, p.y, {
+    return hitTestFirst(hitRects(), p.x, p.y, {
       slop,
       accept: (id) => {
         const el = viewDoc?.elements.find((x) => x.id === id);
@@ -1116,13 +1147,13 @@
    */
   function hitTopAt(e: { clientX: number; clientY: number }) {
     const p = toDoc(e);
-    return hitTestFirst(viewRects, p.x, p.y);
+    return hitTestFirst(hitRects(), p.x, p.y);
   }
 
   /** 点下的**全部**命中 id，从最上层到最下层（Alt 轮询用；同样是外接框口径）。 */
   function hitIdsAt(e: { clientX: number; clientY: number }): string[] {
     const p = toDoc(e);
-    return hitTestAll(viewRects, p.x, p.y);
+    return hitTestAll(hitRects(), p.x, p.y);
   }
 
   /**
@@ -1220,6 +1251,69 @@
     });
   }
 
+  /**
+   * 拖曳绘制图形。
+   *
+   * 从图形图库选中预设后进入这个手势：拖出一个矩形定尺寸与位置，`Shift`
+   * 约束成正方形；**没有拖动**（点一下）就以落点为中心放一个标准尺寸的图形。
+   * 绘制期间复用框选的半透明矩形做预览，松手才写文档（一笔撤销）。
+   */
+  function startShapeDraw(e: PointerEvent): void {
+    const preset = editorState.pendingShape;
+    const d = doc;
+    if (!preset || !d) return;
+    e.preventDefault();
+    const start = toDoc(e);
+    let last = start;
+    let moved = false;
+    /** 松手时的事件不在 window pointermove 里，所以把最后一次的 Shift 记下来。 */
+    let constrain = e.shiftKey;
+
+    const box = (p: { x: number; y: number }, constrain: boolean): Rect => {
+      let x1 = p.x;
+      let y1 = p.y;
+      if (constrain) {
+        const side = Math.max(Math.abs(x1 - start.x), Math.abs(y1 - start.y));
+        x1 = start.x + (x1 < start.x ? -side : side);
+        y1 = start.y + (y1 < start.y ? -side : side);
+      }
+      return {
+        id: 'shape-draw',
+        x: Math.min(start.x, x1),
+        y: Math.min(start.y, y1),
+        w: Math.abs(x1 - start.x),
+        h: Math.abs(y1 - start.y),
+      };
+    };
+
+    const onMove = (ev: PointerEvent): void => {
+      last = toDoc(ev);
+      constrain = ev.shiftKey;
+      if (Math.abs(last.x - start.x) > 2 || Math.abs(last.y - start.y) > 2) moved = true;
+      marquee = moved ? box(last, constrain) : null;
+    };
+
+    const onUp = (): void => {
+      marquee = null;
+      editorState.pendingShape = null;
+      if (!moved) {
+        // 单击 = 标准图形，中心落在点下的位置（不是画布中心）。
+        actions.addShape(preset, centeredShapeFrame(d.size, start.x, start.y));
+        return;
+      }
+      const r = box(last, constrain);
+      actions.addShape(preset, {
+        x: Math.round(r.x),
+        y: Math.round(r.y),
+        w: Math.max(2, Math.round(r.w)),
+        h: Math.max(2, Math.round(r.h)),
+        rot: 0,
+      });
+    };
+
+    attachWindow(onMove, onUp);
+  }
+
   /** 空白处的 pointerdown：命中就起手势，落空就框选。 */
   function onStageDown(e: PointerEvent): void {
     // 中键 = 平移。放在最前面，因为它与选择/框选完全无关，
@@ -1230,6 +1324,12 @@
     }
     if (e.button !== 0) return;
     if (!doc) return;
+
+    // 待绘制图形：这一次按下属于「画」，与命中 / 选择完全无关。
+    if (editorState.pendingShape) {
+      startShapeDraw(e);
+      return;
+    }
 
     /*
      * 格式刷 / 动画刷：这一次点击是「选目标」，不是选择语义。
@@ -1522,7 +1622,7 @@
       // 空白区单击 = 清空选择，不做框选。
       if (!moved || !box) return;
       // 屏幕上看到的框 —— 镜头把元素推走 / 放大后，框选必须跟着它。
-      const ids = viewRects.filter((r) => rectsIntersect(box, r)).map((r) => r.id);
+      const ids = hitRects().filter((r) => rectsIntersect(box, r)).map((r) => r.id);
       editorState.setSelection([...base, ...ids]);
     };
 
@@ -1810,6 +1910,7 @@
       class="viewport"
       class:panning
       class:painting={!!editorState.painter}
+      class:drawing={!!editorState.pendingShape}
       role="presentation"
       bind:this={viewportEl}
       onpointerdown={onStageDown}
@@ -1844,6 +1945,7 @@
         <div
           class="paper"
           class:paper-hidden={editorState.rasterPreview}
+          class:show-outside={gridPrefs.showOutside}
           bind:this={paperEl}
           style:transform={`scale(${zoom})`}
           onfocusout={commitEditing}
@@ -2351,6 +2453,11 @@
   .viewport.painting :global(*) {
     cursor: copy !important;
   }
+  /* 待绘制图形：十字光标（与刷子的 copy 区分开）。 */
+  .viewport.drawing,
+  .viewport.drawing :global(*) {
+    cursor: crosshair !important;
+  }
   .paper-wrap {
     position: relative;
   }
@@ -2360,6 +2467,14 @@
     left: 0;
     top: 0;
     transform-origin: 0 0;
+  }
+  /*
+   * 「显示画幅外元素」：`.typo-doc` 的 `overflow: hidden` 是画幅裁切，由
+   * `docStyle` 写在行内，就地同步每帧都会写一遍，所以这里只能 `!important`
+   * 覆盖。**只改舞台**：导出 / 光栅化走的是另一棵 DOM，画幅照旧裁切。
+   */
+  .paper.show-outside :global(.typo-doc) {
+    overflow: visible !important;
   }
   /*
    * 光栅预览打开时把可编辑画面整个让出来。

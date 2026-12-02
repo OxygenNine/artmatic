@@ -26,11 +26,10 @@
   import EulerBall from './EulerBall.svelte';
   import { SHAPES } from '../../layout3d/primitives';
   import type { ShapeType } from '../../layout3d/primitives';
+  import { GENERATORS } from '../../layout3d/generators';
   import type { LayoutBoolOp } from '../../layout3d/document';
   import { listLayouts, loadLayout, saveLayout, layoutDisplayName } from '../../layout3d/storage';
-  import { layoutToThreeCode } from '../../layout3d/codegen';
-  import { compileThreeCode } from '../../three/code';
-  import { defaultTransform, newId, type SourceClip } from '../../core/schema';
+  import { convertLayoutDocToThree } from './convert';
   import { textToPath, defaultTextFamily } from './text-path';
 
   interface Props {
@@ -42,7 +41,7 @@
   let stageEl = $state<HTMLDivElement | null>(null);
   let svgInput = $state<HTMLInputElement | null>(null);
   let viewport: LayoutViewport | null = null;
-  let stats = $state({ meshes: 0, triangles: 0 });
+  let stats = $state({ meshes: 0, triangles: 0, booleanOk: true, generatorsClipped: 0 });
 
   const doc = $derived.by(() => {
     void appState.version;
@@ -73,12 +72,18 @@
       getGrid: () => layoutUi.grid,
       getTool: () => layoutUi.tool,
       getPivotAtOrigin: () => layoutUi.pivotAtOrigin,
+      getEditMode: () => layoutUi.editMode,
+      getMeshNode: () => layoutUi.meshNode,
+      getMeshSel: () => layoutUi.meshSel,
       onSelect: (ids, mode) => layoutUi.setSelection(ids, mode),
       onMenu: (x, y) => openMenuAt(x, y),
       onCamera: (patch, live) => layoutUi.setCamera(patch, live),
       onTransforms: (list, live) => {
         for (const e of list) layoutUi.setTransform(e.id, e.transform, live);
       },
+      onMeshSelect: (nodeId, mode, picked, additive) =>
+        layoutUi.selectMeshFeature(nodeId, mode, picked, additive),
+      onMeshVerts: (nodeId, verts, live) => layoutUi.setMeshVertices(nodeId, verts, live),
       onGestureStart: () => layoutUi.beginGesture(),
       onGestureEnd: (label) => layoutUi.endGesture(label),
       onChanged: () => (stats = vp.stats()),
@@ -101,6 +106,8 @@
     void layoutUi.grid;
     void layoutUi.tool;
     void layoutUi.pivotAtOrigin;
+    void layoutUi.editMode;
+    void layoutUi.meshSel;
     const vp = viewport;
     if (!vp) return;
     vp.sync();
@@ -156,9 +163,33 @@
       })),
     };
 
+    // 生成器只能挂在元素上：选中的是元素本身，或它下面的某个生成器
+    const host = layoutUi.generatorHost;
+    const bakeTarget = layoutUi.selectedNodes.length === 1 && (layoutUi.selectedNodes[0]!.kind === 'shape' || layoutUi.selectedNodes[0]!.kind === 'bool')
+      ? layoutUi.selectedNodes[0]!
+      : null;
+    const gen: MenuItem = {
+      id: 'gen',
+      label: tr('l3d.menu.addGenerator'),
+      icon: 'wand-sparkles',
+      testid: 'l3d-menu-gen',
+      disabled: !host,
+      children: GENERATORS.map((g) => ({
+        id: `gen-${g.type}`,
+        label: tr(g.labelKey),
+        testid: `l3d-menu-gen-${g.type}`,
+        onselect: () => {
+          if (host) layoutUi.addGenerator(host.id, g.type);
+          menu = null;
+        },
+      })),
+    };
+
     const sel = layoutUi.selection;
     const has = sel.length > 0;
-    const anyGroup = layoutUi.selectedNodes.some((n) => n.kind !== 'shape');
+    // 生成器没有几何：组合 / 布尔 / 复制都只算元素（与 `layoutUi` 里的过滤同一口径）
+    const solids = layoutUi.selectedNodes.filter((n) => n.kind !== 'gen');
+    const anyGroup = layoutUi.selectedNodes.some((n) => n.kind === 'group' || n.kind === 'bool');
     const ops: { op: LayoutBoolOp; label: string }[] = [
       { op: 'union', label: tr('l3d.bool.union') },
       { op: 'intersect', label: tr('l3d.bool.intersect') },
@@ -170,12 +201,24 @@
       add,
       { id: 'svg', label: tr('l3d.menu.addSvg'), icon: 'spline', onselect: () => pickSvg() },
       { id: 'text', label: tr('l3d.menu.addText'), icon: 'type', onselect: () => (textOpen = true, menu = null) },
+      gen,
+      {
+        id: 'bakeMesh',
+        label: tr('l3d.menu.bakeMesh'),
+        icon: 'grid-3x3',
+        testid: 'l3d-menu-bake-mesh',
+        disabled: !bakeTarget,
+        onselect: () => {
+          if (bakeTarget) void layoutUi.bakeSelected(bakeTarget.id);
+          menu = null;
+        },
+      },
       { id: 'sep1', separator: true },
       {
         id: 'group',
         label: tr('l3d.menu.group'),
         icon: 'combine',
-        disabled: sel.length < 2,
+        disabled: solids.length < 2,
         onselect: () => {
           layoutUi.group();
           menu = null;
@@ -195,7 +238,7 @@
         id: 'bool',
         label: tr('l3d.menu.bake'),
         icon: 'squares-unite',
-        disabled: sel.length < 2,
+        disabled: solids.length < 2,
         children: ops.map((o) => ({
           id: `bool-${o.op}`,
           label: o.label,
@@ -211,7 +254,7 @@
         label: tr('l3d.menu.duplicate'),
         icon: 'copy',
         shortcut: 'Ctrl+D',
-        disabled: !has,
+        disabled: !solids.length,
         onselect: () => {
           layoutUi.duplicate(sel);
           menu = null;
@@ -354,36 +397,11 @@
    */
   function convert(): void {
     const doc = layoutUi.doc;
-    const found = appState.store.findClip(clipId);
-    if (!doc || !found) return;
-    const res = layoutToThreeCode(doc);
-    if (!res.ok) {
-      layoutUi.notice = tr('l3d.msg.convertFailed', { reason: res.warnings.join('；') });
-      return;
-    }
-    const check = compileThreeCode(res.code);
-    if (!check.ok) {
-      layoutUi.notice = tr('l3d.msg.convertFailed', { reason: check.error });
-      return;
-    }
-    const src = found.clip;
-    const next: SourceClip = {
-      kind: 'source',
-      id: newId(),
-      start: src.end,
-      end: src.end + (src.end - src.start),
-      label: `${src.label} · 3D`,
-      fadeSec: src.fadeSec,
-      curves: {},
-      source: { type: 'three', code: res.code },
-      blend: src.kind === 'source' ? src.blend : 'normal',
-      opacity: 1,
-      transform: defaultTransform(),
-      fit: 'contain',
-    };
-    appState.store.addClip(found.track.id, next);
-    appState.selectedClipId = next.id;
-    layoutUi.notice = tr('l3d.msg.converted');
+    if (!doc) return;
+    const res = convertLayoutDocToThree(clipId, doc);
+    layoutUi.notice = res.ok
+      ? tr('l3d.msg.converted')
+      : tr('l3d.msg.convertFailed', { reason: res.reason });
   }
 
   /* ------------------------------------------------------------ 面板拖宽 */
@@ -434,6 +452,12 @@
       return;
     }
     if (mod) return;
+    if (ev.key === 'Escape') {
+      if (layoutUi.editMode !== 'object') {
+        layoutUi.setEditMode('object');
+        return;
+      }
+    }
     switch (ev.key.toLowerCase()) {
       case 'g':
         layoutUi.tool = 'move';
@@ -450,7 +474,9 @@
       case 'delete':
       case 'backspace':
         ev.preventDefault();
-        layoutUi.remove(layoutUi.selection);
+        // 编辑模式下 Delete 是删面，不是删整个元素（那是不可逆的误触）
+        if (layoutUi.editMode !== 'object' && layoutUi.meshSel?.faces.length) layoutUi.deleteMeshFaces();
+        else if (layoutUi.editMode === 'object') layoutUi.remove(layoutUi.selection);
         break;
       case 'escape':
         menu = null;
@@ -561,8 +587,6 @@
       </button>
     {/if}
   </div>
-
-  <button class="close" aria-label={tr('common.close')} onclick={() => appState.closeLayoutView()}>×</button>
 </div>
 
 {#if menu}
@@ -761,23 +785,6 @@
   }
   .reveal.right {
     border-left: 1px solid var(--border);
-  }
-  .close {
-    position: absolute;
-    top: 5px;
-    right: 8px;
-    width: 24px;
-    height: 24px;
-    border: 1px solid var(--border);
-    border-radius: var(--r-sm);
-    background: var(--surface-2);
-    color: var(--text-secondary);
-    cursor: pointer;
-    z-index: 3;
-  }
-  .close:hover {
-    color: var(--text-primary);
-    border-color: var(--accent-border);
   }
   .hidden-input {
     display: none;

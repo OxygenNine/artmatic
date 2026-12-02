@@ -14,6 +14,7 @@ import {
   resolveThemeColor,
   sanitizeCustomThemes,
   shadeColor,
+  themeBands,
   themeById,
   themeRef,
   withSlotColor,
@@ -154,6 +155,44 @@ describe('颜色引用', () => {
     const a = resolveThemeColor('@accent1', 'office');
     const b = resolveThemeColor('@accent1', 'violet-ii');
     expect(a).not.toBe(b);
+  });
+});
+
+describe('themeBands（方案缩略图的色带）', () => {
+  const office = themeById('office');
+
+  it('顺序 = 深色 2 / 浅色 2 / 六个强调色（与 Office 缩略图一致）', () => {
+    expect(themeBands(office)).toEqual([
+      office.colors.dk2,
+      office.colors.lt2,
+      office.colors.accent1,
+      office.colors.accent2,
+      office.colors.accent3,
+      office.colors.accent4,
+      office.colors.accent5,
+      office.colors.accent6,
+    ]);
+  });
+
+  it('不含两个端点槽：所有内置方案都是纯白 / 纯黑，画进去方案就长得一样了', () => {
+    const bands = themeBands(office);
+    expect(bands).not.toContain('#ffffff');
+    expect(bands).not.toContain('#000000');
+  });
+
+  it('自定义方案同样适用（取色卡里的方案列表画的就是它）', () => {
+    const custom = {
+      id: 'c',
+      name: '自定义',
+      colors: {
+        lt1: '#ffffff', dk1: '#000000', lt2: '#eeeeee', dk2: '#222222',
+        accent1: '#111111', accent2: '#222222', accent3: '#333333',
+        accent4: '#444444', accent5: '#555555', accent6: '#666666',
+      },
+    };
+    expect(themeBands(custom)).toEqual([
+      '#222222', '#eeeeee', '#111111', '#222222', '#333333', '#444444', '#555555', '#666666',
+    ]);
   });
 });
 

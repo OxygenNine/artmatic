@@ -184,7 +184,13 @@ export function coercePaint(raw: unknown, fallback: Paint = { kind: 'none' }): P
   const stops = Array.isArray(raw.stops)
     ? (raw.stops as unknown[])
         .filter(isRecord)
-        .map((s) => ({ offset: Math.max(0, Math.min(1, finite(s.offset, 0))), color: colorString(s.color, '#000000') }))
+        .map((s) => ({
+          offset: Math.max(0, Math.min(1, finite(s.offset, 0))),
+          color: colorString(s.color, '#000000'),
+          ...(s.opacity === undefined
+            ? {}
+            : { opacity: Math.max(0, Math.min(1, finite(s.opacity, 1))) }),
+        }))
         .slice(0, 8)
     : [];
   switch (kind) {
@@ -329,6 +335,9 @@ export function coercePaintPatch(raw: unknown): ShapePaintPatch | null {
     out.stops = (raw.stops as unknown[]).filter(isRecord).map((s) => ({
       offset: Math.max(0, Math.min(1, finite(s.offset, 0))),
       color: colorString(s.color, '#000000'),
+      ...(s.opacity === undefined
+        ? {}
+        : { opacity: Math.max(0, Math.min(1, finite(s.opacity, 1))) }),
     }));
   }
   return out;
@@ -478,6 +487,9 @@ export interface ElementExtras {
   transform3d?: unknown;
   /** 镜头景深（0..1）。省略 / `null` = 不吃镜头（无穷远）。 */
   depth?: number | null;
+  /** 左右 / 上下翻转。省略 = 不翻。 */
+  flipX?: boolean;
+  flipY?: boolean;
 }
 
 export interface NewTextInput extends AnimationCarrier, ElementExtras {
@@ -608,6 +620,8 @@ function applyCommon(
     const patch = coerceTransform3DPatch(input.transform3d);
     if (patch) el.transform3d = mergeTransform3D(el.transform3d, patch);
   }
+  if (input.flipX !== undefined) el.flipX = Boolean(input.flipX);
+  if (input.flipY !== undefined) el.flipY = Boolean(input.flipY);
   applyAnimations(el, input);
 }
 
@@ -844,6 +858,8 @@ export function patchElement(
   }
   if (raw.visible !== undefined) el.visible = Boolean(raw.visible);
   if (raw.locked !== undefined) el.locked = Boolean(raw.locked);
+  if (raw.flipX !== undefined) el.flipX = Boolean(raw.flipX);
+  if (raw.flipY !== undefined) el.flipY = Boolean(raw.flipY);
 
   /*
    * 3D：`null` 关闭（删字段），对象则**合并**（与面板「先启用再调」同一条语义——
@@ -1676,6 +1692,8 @@ function elementView(el: TypographyElement): Record<string, unknown> {
     // 阴影 / 虚化 / 3D 对所有元素成立，放在公共部分。
     ...(el.shadows?.length ? { shadows: el.shadows } : {}),
     ...(el.blur ? { blur: el.blur } : {}),
+    ...(el.flipX ? { flipX: true } : {}),
+    ...(el.flipY ? { flipY: true } : {}),
     ...(el.transform3d ? { transform3d: el.transform3d } : {}),
     // 景深只在真设过时回显：0 与「没设过」渲染等价，铺开它只会让每个元素
     // 都带一个 depth:0，整份文档读回来全是噪声。
@@ -1889,7 +1907,7 @@ const DOC_KEYS = new Set([
 ]);
 const ELEMENT_KEYS = new Set([
   'id', 'kind', 'name', 'frame', 'blend', 'opacity', 'visible', 'locked', 'animations',
-  'shadows', 'blur', 'groupId', 'transform3d', 'depth',
+  'shadows', 'blur', 'groupId', 'transform3d', 'depth', 'flipX', 'flipY',
 ]);
 /*
  * 白名单**必须是「实现真的会读」的键**：放进来却不处理，等于把这些键变成
@@ -2063,6 +2081,8 @@ export function coerceDocument(
       ...(Number.isFinite(Number(item.opacity)) ? { opacity: Math.max(0, Math.min(1, Number(item.opacity))) } : {}),
       ...(item.visible === false ? { visible: false } : {}),
       ...(item.locked === true ? { locked: true } : {}),
+      ...(item.flipX === true ? { flipX: true } : {}),
+      ...(item.flipY === true ? { flipY: true } : {}),
       // 3D 与阴影 / 虚化一样是公共字段；缺省 = 没有（不写键）。
       ...(t3 ? { transform3d: t3 } : {}),
       // 景深：整份替换必须一起搬（漏了就是「读一遍再写回，分层没了」）。

@@ -379,6 +379,7 @@ export const SHAPES: readonly ShapeDef[] = [
     group: 'outline',
     params: [
       r('depth', 'l3d.p.depth', 0.01, 4, 0.25),
+      r('bevel', 'l3d.p.bevel', 0, 0.3, 0, 0.005),
       r('scale', 'l3d.p.size', 0.05, 20, 1),
       r('rotation', 'l3d.p.rotation', -180, 180, 0, 1),
     ],
@@ -389,6 +390,7 @@ export const SHAPES: readonly ShapeDef[] = [
     group: 'outline',
     params: [
       r('depth', 'l3d.p.depth', 0.01, 4, 0.2),
+      r('bevel', 'l3d.p.bevel', 0, 0.3, 0, 0.005),
       r('scale', 'l3d.p.size', 0.05, 20, 1),
       r('rotation', 'l3d.p.rotation', -180, 180, 0, 1),
     ],

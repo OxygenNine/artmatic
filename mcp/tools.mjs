@@ -1183,8 +1183,10 @@ export const TOOLS = [
     kind: 'read',
     description:
       '读 3D 草稿片段（source.type=layout）的元素树、相机与光照。detail: tree（默认，形状参数以' +
-      '键值给出、挤出轮廓只给 pathChars）/ full（带轮廓正文）/ shapes（只给形状目录：可用类型与' +
-      '参数键 / 取值域，不碰工程）。这一组工具属于 layout3d 工具集，默认不公布。',
+      '键值给出、挤出轮廓只给 pathChars）/ full（带轮廓正文）/ shapes（只给形状与生成器目录：可用类型与' +
+      '参数键 / 取值域，不碰工程）。生成器以 kind:"gen" 子节点出现在形状下面，顺序即作用顺序；' +
+      '可编辑网格是 kind:"mesh"，给顶点 / 面数（顶点坐标只在 detail=full 且 ≤512 顶点时给）。' +
+      '这一组工具属于 layout3d 工具集，默认不公布。',
     args: {
       clipId: F.string({ description: '草稿片段 id（detail=shapes 时可省略）。' }),
       detail: F.string({ enum: ['tree', 'full', 'shapes'] }),
@@ -1196,32 +1198,47 @@ export const TOOLS = [
     description:
       '改 3D 草稿，**一笔撤销**。必填 op：' +
       'add{type,params?,path?,name?,parentId?,position?,rotation?,scale?,material?} | ' +
-      'update{nodeId,name?|hidden?|transform?|material?|params?|path?} | remove{nodeIds} | ' +
-      'group{nodeIds,name?} | ungroup{nodeId} | boolean{nodeIds,boolOp:union|subtract|intersect|xor} | ' +
-      'camera{patch:{pos,target,fov,roll,ortho,orthoHeight}} | scene{patch:{sky,ambient,sun}} | replace{doc}。' +
-      '组合 / 布尔要求同一层级；角度是度、长度是场景单位。返回改动后的节点数。',
+      'update{nodeId,name?|hidden?|transform?|material?|params?|path?} | ' +
+      'generator{nodeId:形状id,genType:array|twist|bevel|wireframe,params?,name?}（挂在该形状下面的生成器，按树序作用） | ' +
+      'bake{nodeId:形状/布尔}（转成可编辑网格：顶点 + 面） | ' +
+      'meshMove{nodeId,indices,delta:[x,y,z]} | meshExtrude{nodeId,faces,distance} | meshDelete{nodeId,faces} | ' +
+      'remove{nodeIds} | group{nodeIds,name?} | ungroup{nodeId} | ' +
+      'boolean{nodeIds,boolOp:union|subtract|intersect|xor} | ' +
+      'camera{patch:{pos,target,fov,roll,ortho,orthoHeight}} | scene{patch:{sky,ambient,ambientColor,sun}} | replace{doc}。' +
+      '组合 / 布尔要求同一层级且不接受生成器；角度是度、长度是场景单位。网格的顶点 / 面数在 layout3d_read 里。' +
+      '返回改动后的节点 / 网格 / 生成器数。',
     args: {
       clipId: F.string({ required: true, description: '草稿片段 id。' }),
       op: F.string({
         required: true,
-        description: 'add | update | remove | group | ungroup | boolean | camera | scene | replace。',
+        description:
+          'add | update | generator | bake | meshMove | meshExtrude | meshDelete | remove | group | ungroup | ' +
+          'boolean | camera | scene | replace。',
       }),
       type: F.string({ description: 'add：形状类型（见 layout3d_read detail=shapes）。' }),
-      params: F.scalars({ description: 'add/update：形状参数（在默认值之上合并并按区间夹紧）。' }),
+      params: F.scalars({ description: 'add/update/generator：参数（在默认值之上合并并按区间夹紧）。' }),
       path: F.string({ description: 'add/update：extrude / text3d 的轮廓 SVG path（d）。' }),
-      name: F.string({ description: 'add/group：节点名。' }),
+      name: F.string({ description: 'add/group/generator：节点名。' }),
       parentId: F.string({ description: 'add：父容器 id（省略 = 场景根）。' }),
-      nodeId: F.string({ description: 'update/ungroup：目标节点。' }),
+      nodeId: F.string({ description: 'update/ungroup：目标节点；generator：要挂到的形状。' }),
+      genType: F.string({
+        enum: ['array', 'twist', 'bevel', 'wireframe'],
+        description: 'generator：生成器类型。',
+      }),
+      indices: F.any({ description: 'meshMove：要平移的顶点下标数组。' }),
+      delta: F.any({ description: 'meshMove：[dx,dy,dz]（场景单位）。' }),
+      faces: F.any({ description: 'meshExtrude/meshDelete：面下标数组。' }),
+      distance: F.number({ description: 'meshExtrude：沿面法线的距离。' }),
       nodeIds: F.stringArray({ description: 'remove/group/boolean：节点 id 数组。' }),
       boolOp: F.string({ enum: ['union', 'subtract', 'intersect', 'xor'] }),
       position: F.any({ description: 'add：[x,y,z] 位置。' }),
       rotation: F.any({ description: 'add：[x,y,z] 欧拉角（度）。' }),
       scale: F.any({ description: 'add：[x,y,z] 缩放。' }),
       transform: F.any({ description: 'update：{pos?,rot?,scl?}。' }),
-      material: F.any({ description: 'add/update：{color,opacity,metalness,roughness}。' }),
+      material: F.any({ description: 'add/update：{color,emissive,emissiveIntensity,opacity,metalness,roughness}。' }),
       patch: F.any({ description: 'camera/scene：要合并的字段。' }),
       doc: F.any({ description: 'replace：整份草稿文档（坏节点逐条丢弃）。' }),
-      hidden: F.boolean({ description: 'update：隐藏 / 显示。' }),
+      hidden: F.boolean({ description: 'update：隐藏 / 显示（挂在生成器上 = 停用它）。' }),
     },
   },
   {

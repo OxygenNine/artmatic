@@ -49,6 +49,7 @@ export const typography = {
   'typo.undo.registerImageAsset': '登记图片素材',
   'typo.undo.blend': '修改混合模式',
   'typo.undo.opacity': '修改不透明度',
+  'typo.undo.flip': '翻转元素',
   'typo.undo.lock': '切换锁定',
   'typo.undo.hide': '切换隐藏',
   'typo.undo.renameElement': '重命名元素',
@@ -238,6 +239,7 @@ export const typography = {
   'typo.propStopAdd': '添加色标',
   'typo.propStopRemove': '删除色标',
   'typo.propStopPos': '色标位置',
+  'typo.propStopAlpha': '色标透明度',
   /* 纹理与渐变参数 */
   'typo.propAngle': '角度',
   'typo.propPattern': '图案',

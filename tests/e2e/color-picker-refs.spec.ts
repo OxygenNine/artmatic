@@ -78,6 +78,59 @@ test('算法参数选主题色：落库是 hex，画面不变品红', async ({ p
   expect(near, '画面里应当有该主题色的格子（否则这条用例没有覆盖面）').toBeGreaterThan(0);
 });
 
+test('检查器取色卡的「选择配色方案」= 应用到整个项目：色格与文本片段一起换', async ({ page }) => {
+  /*
+   * 两个曾经各自失效的点，合起来是用户报的那团混乱：
+   *   1. 非排版入口（检查器 / 粒子 / 3D）的取色卡**不跟工程的配色方案走** ——
+   *      工程换过方案之后它们还画着 Office，选出来的也是 Office 的色；
+   *   2. 换方案只写 `Project.typographyTheme`（新片段的默认），**已有的文本
+   *      片段不动** —— 于是「应用到整个项目」名不副实。
+   *
+   * 判据取三条：色格真的换了、工程级字段写了、每个文本片段的 doc.theme 都写了。
+   */
+  await boot(page);
+  await buildStage(page, { id: 'pic', source: { type: 'solid', color: '#ffffff' } });
+  await page.evaluate(() => {
+    (window as never as { __artmatic: Api }).__artmatic.appState.selectedClipId = 'pic';
+  });
+
+  await page.getByTestId('clip-color').click();
+  const cell = page.getByTestId('clip-color-palette-theme-@accent1');
+  await expect(cell).toBeVisible();
+  const office = await cell.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(office).toBe('rgb(21, 96, 130)'); // 「Office」的强调色 1
+
+  await page.getByTestId('clip-color-palette-schemes').click();
+  await page.getByTestId('clip-color-palette-scheme-office-2007').click();
+
+  // 1) 同一张没关的取色卡，色格必须已经换成新方案
+  expect(await cell.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
+    'rgb(79, 129, 189)', // 「Office 2007-2010」的强调色 1
+  );
+
+  // 2) 工程级默认 + 所有已存在的文本片段
+  const state = await page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: {
+        store: {
+          project: {
+            typographyTheme?: string;
+            tracks: { clips: { source?: { type?: string; doc?: { theme?: string } } }[] }[];
+          };
+        };
+      };
+    }).__artmatic;
+    const docs = A.store.project.tracks
+      .flatMap((t) => t.clips)
+      .filter((c) => c.source?.type === 'text')
+      .map((c) => c.source?.doc?.theme);
+    return { project: A.store.project.typographyTheme, docs };
+  });
+  expect(state.project).toBe('office-2007');
+  expect(state.docs.length, '工程里应当有文本片段（否则这条断言没有覆盖面）').toBeGreaterThan(0);
+  expect(state.docs.every((t) => t === 'office-2007')).toBe(true);
+});
+
 test('特效参数与纯色片段选主题色：同样落成 hex', async ({ page }) => {
   await boot(page);
   // 双色调会把整个画面压成两个颜色 —— 参数一旦是坏颜色，整幅都是品红。

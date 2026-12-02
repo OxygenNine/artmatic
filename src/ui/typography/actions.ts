@@ -11,6 +11,7 @@
 
 import { platform } from '../../platform/index';
 import { appState } from '../app-state.svelte';
+import { applyProjectTheme } from '../project-theme';
 import { editorState } from './editor-state.svelte';
 import { newId } from '../../core/schema';
 import { imageSourceFor, registerImageBytes } from '../../engine/media-assets';
@@ -847,7 +848,18 @@ export interface TypographyActions {
 
   /* 插入 */
   addText(): void;
-  addShape(preset: ShapePreset): void;
+  /**
+   * 插入图形。`frame` 省略 = 用默认框（居中、短边 30%）；给了就按它落。
+   *
+   * UI 的正常路径是 `beginShapeDraw`（先拖 / 点再插入），这个重载留给
+   * 画布落点与「直接放一个标准图形」。
+   */
+  addShape(preset: ShapePreset, frame?: TextureFrame): void;
+  /**
+   * 进入「拖曳绘制图形」态：下一次在画布上拖出一个矩形（Shift = 正方形），
+   * 或直接单击放置一个标准图形。预设本身先不写文档。
+   */
+  beginShapeDraw(preset: ShapePreset): void;
   /**
    * 插入一个生成器图形（「插入生成器」选择器）。
    *
@@ -894,6 +906,8 @@ export interface TypographyActions {
   /* 通用元素属性 */
   setBlend(value: MixBlend): void;
   setOpacity(value: number): void;
+  /** 左右 / 上下翻转（`x` = 水平镜像，`y` = 垂直镜像）。作用于整个选择集。 */
+  toggleFlip(axis: 'x' | 'y'): void;
   /**
    * 镜头景深（0..1，多选时逐个写）。0 删字段（= 无穷远，不吃镜头）。
    *
@@ -1624,15 +1638,11 @@ export function createTypographyActions(): TypographyActions {
          *
          * 正在编辑的这份文档也在遍历里（`editorState.doc` 就是 store 里那个
          * 对象），所以一笔撤销覆盖全部 —— 分两笔的话 Ctrl+Z 只回来一半。
+         *
+         * 实现收口在 `ui/project-theme.ts`：非排版入口的取色卡里那颗
+         * 「选择配色方案」走的是同一个函数，两处不许各写一份。
          */
-        appState.store.commit(tr('typo.undo.themeProject'), (p) => {
-          p.typographyTheme = id;
-          for (const t of p.tracks) {
-            for (const c of t.clips) {
-              if (c.kind === 'source' && c.source.type === 'text') c.source.doc.theme = id;
-            }
-          }
-        });
+        applyProjectTheme(id);
         return;
       }
       editorState.commit(tr('typo.undo.theme'), (doc) => {
@@ -1711,9 +1721,10 @@ export function createTypographyActions(): TypographyActions {
       });
     },
 
-    addShape(preset) {
+    addShape(preset, frame) {
       editorState.commit(tr('typo.undo.addShape'), (doc) => {
         const el = createShapeElement(doc.size, preset.id, {
+          ...(frame ? { frame } : {}),
           radius: preset.radius,
           sides: preset.sides,
           waist: preset.waist,
@@ -1722,6 +1733,13 @@ export function createTypographyActions(): TypographyActions {
         doc.elements = [...doc.elements, el];
         queueMicrotask(() => editorState.selectOnly(el.id));
       });
+    },
+
+    beginShapeDraw(preset) {
+      // 顺序不能换：`clearSelection` 会清掉 `pendingShape`（「点空白处取消绘制」），
+      // 先设再清等于这次进入绘制态立刻被撤销。
+      editorState.clearSelection();
+      editorState.pendingShape = preset;
     },
 
     addGeneratedShape(id) {
@@ -1852,6 +1870,15 @@ export function createTypographyActions(): TypographyActions {
     setOpacity(value) {
       editorState.commit(tr('typo.undo.opacity'), (doc) => {
         for (const el of anyElement(doc)) el.opacity = Math.max(0, Math.min(1, value));
+      });
+    },
+
+    toggleFlip(axis) {
+      editorState.commit(tr('typo.undo.flip'), (doc) => {
+        for (const el of anyElement(doc)) {
+          if (axis === 'x') el.flipX = !el.flipX;
+          else el.flipY = !el.flipY;
+        }
       });
     },
 

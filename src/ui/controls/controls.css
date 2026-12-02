@@ -67,7 +67,7 @@
   background: var(--btn-bg-hover);
 }
 .btn.lg {
-  height: 26px;
+  height: calc(26px * var(--ui-scale, 1));
 }
 
 /*
@@ -118,12 +118,12 @@
   color: var(--danger);
 }
 .ic-btn.sm {
-  width: 18px;
-  height: 18px;
+  width: calc(18px * var(--ui-scale, 1));
+  height: calc(18px * var(--ui-scale, 1));
 }
 .ic-btn.lg {
-  width: 26px;
-  height: 26px;
+  width: calc(26px * var(--ui-scale, 1));
+  height: calc(26px * var(--ui-scale, 1));
 }
 
 /* ------------------------------------------------------------ 参数行 */
@@ -173,8 +173,8 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 13px;
-  height: 13px;
+  width: calc(13px * var(--ui-scale, 1));
+  height: calc(13px * var(--ui-scale, 1));
   background: var(--input-bg);
   border: 1px solid var(--input-border);
   border-radius: var(--radius-sm);
@@ -475,7 +475,7 @@
 .menu {
   position: fixed;
   z-index: var(--z-menu);
-  min-width: 168px;
+  min-width: calc(168px * var(--ui-scale, 1));
   max-height: min(70vh, 420px);
   overflow-y: auto;
   padding: var(--sp-1);
@@ -561,7 +561,7 @@
 .menu-preview {
   position: fixed;
   z-index: var(--z-menu);
-  width: 236px;
+  width: calc(236px * var(--ui-scale, 1));
   padding: var(--sp-2);
   background: var(--menu-bg);
   border: 1px solid var(--menu-border);
@@ -586,7 +586,7 @@
 .pop {
   position: fixed;
   z-index: var(--z-menu);
-  min-width: 200px;
+  min-width: calc(200px * var(--ui-scale, 1));
   max-height: min(80vh, 560px);
   overflow-y: auto;
   padding: var(--sp-4);
@@ -637,7 +637,7 @@
 .tip {
   position: fixed;
   z-index: var(--z-tooltip);
-  max-width: 320px;
+  max-width: calc(320px * var(--ui-scale, 1));
   padding: 3px var(--sp-3);
   background: var(--tip-bg);
   color: var(--tip-fg);

@@ -33,9 +33,12 @@ export const ribbon = {
   'rib.group.icons': '图标',
   'rib.group.align': '对齐',
   'rib.group.order': '层级',
+  'rib.group.flip': '翻转',
   'rib.group.edit': '编辑',
   'rib.group.formatCopy': '复制格式',
   'rib.group.animCopy': '复制动画',
+  'rib.group.selection': '选择',
+  'rib.visibleOnly': '仅选中可见元素',
   'rib.group.shapes': '图形',
   'rib.group.media': '图片',
   'rib.group.presets': '预设',
@@ -63,6 +66,8 @@ export const ribbon = {
   'rib.gridVertical': '竖线',
   'rib.gridHorizontal': '横线',
   'rib.canvasFrame': '画幅线框',
+  'rib.group.viewOutside': '画幅外',
+  'rib.showOutside': '显示画幅外元素',
 
   /* ------------------------------------------------ 图形格式 → 形状参数 */
   'rib.sides': '边数',
@@ -173,6 +178,8 @@ export const ribbon = {
   /* 「上移 / 下移」用 common.up / common.down。 */
   'rib.toFront': '置顶',
   'rib.toBack': '置底',
+  'rib.flipH': '左右翻转',
+  'rib.flipV': '上下翻转',
 
   /* ------------------------------------------------ 开始 → 编辑 */
   /* 「删除」用 common.delete。 */
@@ -307,6 +314,8 @@ export const ribbon = {
   'rib.pick.none': '无颜色',
   'rib.pick.current': '当前颜色',
   'rib.pick.aria': '选择颜色',
+  /* 非排版入口的取色卡里换**整份工程**的配色方案（与「应用到整个项目」同义）。 */
+  'rib.pick.chooseTheme': '选择配色方案',
 
   /* ------------------------------------------------ 配色方案槽位与变体 */
   'rib.slot.lt1': '背景色 1',

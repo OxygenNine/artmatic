@@ -341,6 +341,9 @@ test('图层列表可拖曳排序，数组顺序跟着变', async ({ page }) => 
   await page.getByTestId('ribbon-tab-insert').click();
   await page.getByTestId('typo-shape').click();
   await page.getByTestId('typo-shape-card-rect').click();
+  const stageBox = await page.getByTestId('typo-stage').boundingBox();
+  if (!stageBox) throw new Error('找不到排版舞台');
+  await page.mouse.click(stageBox.x + stageBox.width / 2, stageBox.y + stageBox.height / 2);
   await expect(page.getByTestId('typo-layer-row')).toHaveCount(2);
 
   const order = () =>

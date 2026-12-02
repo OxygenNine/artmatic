@@ -236,7 +236,7 @@ export type ClipSourceView =
    * 3D 草稿：**只给摘要**（元素数 / 名字 / 三角面数）。整份文档走
    * `layout3d_get`，那是它在 `layout3d` 工具集里的读入口。
    */
-  | { type: 'layout'; nodes: number; meshes: number; shapes: string[] }
+  | { type: 'layout'; nodes: number; meshes: number; generators: number; shapes: string[] }
   | { type: 'solid'; color: string };
 
 export interface EffectInstanceView {
@@ -695,9 +695,11 @@ export interface Capabilities {
    */
   layout3d?: {
     shapes: Record<string, string[]>;
+    /** 生成器 id → 参数键（挂在形状下面，`op:'generator'`）。 */
+    generators: Record<string, string[]>;
     ops: string[];
     boolOps: string[];
-    units: { transform: string; camera: string; material: string };
+    units: { transform: string; camera: string; material: string; lighting: string; generators: string; mesh: string };
   };
   /**
    * 跨子系统能力的形状说明（v13）：转场有入场与出场、视频自带声音、增益的

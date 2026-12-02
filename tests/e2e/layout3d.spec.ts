@@ -204,4 +204,99 @@ test.describe('3d layout', () => {
     }, clipId);
     expect(off).toBeLessThan(on / 4);
   });
+
+  /**
+   * 生成器：**右键菜单创建、在树里表现为元素的子节点、检查器调参**。
+   *
+   * 几何是否真的变了用统计行的三角面数验收（默认阵列 6 份 × 立方体 12 面 = 72），
+   * 这比截图比对稳定，也比「检查器里出现了某个词」更接近用户看到的东西。
+   */
+  test('生成器：右键创建为子节点，参数进几何', async ({ page }) => {
+    await boot(page);
+    const clipId = await addLayoutClip(page);
+    await page.evaluate((id) => (window as never as Api).__artmatic.appState.openLayoutEditor(id), clipId);
+    // `layoutUi.open()` 在编辑器挂载的 effect 里跑：不等它，addShape 会因为没有 clipId 直接返回
+    await expect(page.getByTestId('l3d-editor')).toBeVisible();
+    await page.evaluate(() => {
+      (window as never as { __artmatic: { layoutUi: { addShape: (t: string) => string } } })
+        .__artmatic.layoutUi.addShape('box');
+    });
+    await expect(page.getByTestId('l3d-row')).toHaveCount(1);
+    // 立方体：12 个三角面
+    await expect(page.getByTestId('l3d-stats')).toContainText('12');
+
+    await page.getByTestId('l3d-row').first().click({ button: 'right' });
+    await expect(page.getByTestId('l3d-menu-gen')).toBeEnabled();
+    await page.getByTestId('l3d-menu-gen').hover();
+    await page.getByTestId('l3d-menu-gen-array').click();
+
+    await expect(page.getByTestId('l3d-row')).toHaveCount(2);
+    // 子节点：缩进比父行深
+    const pads = await page.getByTestId('l3d-row').evaluateAll((els) =>
+      els.map((el) => parseFloat(getComputedStyle(el).paddingLeft)),
+    );
+    expect(pads[1]!).toBeGreaterThan(pads[0]!);
+    // 检查器里是生成器的参数（不是元素的变换）
+    await expect(page.getByTestId('l3d-inspector')).toContainText('阵列');
+    await expect(page.getByTestId('l3d-inspector')).not.toContainText('变换');
+    // 阵列默认 6 份 ⇒ 12 × 6 = 72 面
+    await expect(page.getByTestId('l3d-stats')).toContainText('72');
+
+    // 光照：场景行里能设太阳 / 环境光颜色；元素材质里有自发光
+    await page.getByTestId('l3d-row-scene').click();
+    await expect(page.getByTestId('l3d-inspector')).toContainText('太阳颜色');
+    await expect(page.getByTestId('l3d-inspector')).toContainText('环境光颜色');
+    await page.getByTestId('l3d-row').first().click();
+    await expect(page.getByTestId('l3d-inspector')).toContainText('自发光');
+  });
+
+  /**
+   * 网格编辑：烘焙 → 面模式 → 挤出。
+   *
+   * 顶点的鼠标拾取与 gizmo 拖动不在这里演（那要像素级模拟，且 gizmo 是第三方
+   * 控件）；这里守的是「烘焙出的是多边形、面选择能算出顶点、挤出真的改了拓扑」
+   * 这三条界面到文档的链路。
+   */
+  test('可编辑网格：烘焙 → 面模式 → 挤出', async ({ page }) => {
+    await boot(page);
+    const clipId = await addLayoutClip(page);
+    await page.evaluate((id) => (window as never as Api).__artmatic.appState.openLayoutEditor(id), clipId);
+    await expect(page.getByTestId('l3d-editor')).toBeVisible();
+    await page.evaluate(() => {
+      (window as never as { __artmatic: { layoutUi: { addShape: (t: string) => string } } })
+        .__artmatic.layoutUi.addShape('box');
+    });
+    await expect(page.getByTestId('l3d-row')).toHaveCount(1);
+
+    await page.getByTestId('l3d-row').first().click({ button: 'right' });
+    await page.getByTestId('l3d-menu-bake-mesh').click();
+    await expect(page.getByTestId('l3d-inspector')).toContainText('网格');
+    // 盒子烘焙后是 8 顶点 / 6 个四边形面
+    await expect(page.getByTestId('l3d-mesh-stats')).toContainText('8');
+    await expect(page.getByTestId('l3d-mesh-stats')).toContainText('6');
+
+    // 面模式：选第一个面 → 挤出按钮可用
+    await page.getByTestId('l3d-mode-face').click();
+    await page.evaluate(() => {
+      const ui = (window as never as {
+        __artmatic: {
+          layoutUi: {
+            meshNode: { id: string; faces: number[][] } | null;
+            selectMeshFeature: (
+              id: string,
+              mode: 'vertex' | 'edge' | 'face',
+              picked: { verts: number[]; edges?: number[]; faces?: number[] },
+              additive: boolean,
+            ) => void;
+          };
+        };
+      }).__artmatic.layoutUi;
+      const n = ui.meshNode!;
+      ui.selectMeshFeature(n.id, 'face', { verts: [...n.faces[0]!], faces: [0] }, false);
+    });
+    await expect(page.getByTestId('l3d-mesh-extrude')).toBeEnabled();
+    await page.getByTestId('l3d-mesh-extrude').click();
+    // 6 - 1 + 4 侧壁 + 1 顶面 = 10
+    await expect(page.getByTestId('l3d-mesh-stats')).toContainText('10');
+  });
 });

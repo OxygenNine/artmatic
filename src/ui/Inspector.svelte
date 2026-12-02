@@ -14,7 +14,7 @@
   import Select from './controls/Select.svelte';
   import Slider from './controls/Slider.svelte';
   import TextField from './controls/TextField.svelte';
-  import ColorField from './controls/ColorField.svelte';
+  import ColorField from './ProjectColorField.svelte';
   import {
     BLEND_MODES,
     defaultKeySettings,
@@ -58,7 +58,8 @@ import { randomizeValues } from '../core/randomize';
 import { hashSeed, mulberry32 } from '../core/prng';
   import { tr } from '../i18n/index.svelte';
   import { resolveLabel } from '../i18n/label';
-  import { themeById, resolveThemeColor } from '../typography/theme';
+  import { resolveThemeColor } from '../typography/theme';
+  import { projectTheme } from './project-theme';
   import {
     MAX_SUBTITLE_TEXT,
     SUBTITLE_PARAMS,
@@ -71,13 +72,11 @@ import { hashSeed, mulberry32 } from '../core/prng';
   import MultiInspector from './inspector/MultiInspector.svelte';
 
   /**
-   * 取色入口用的配色方案：**工程级**（`Project.typographyTheme`），含工程
-   * 自定义方案。检查器不属于某个排版文档，所以取工程默认而不是 `doc.theme`。
+   * 取色入口与写入解析共用的配色方案：**工程级**（`Project.typographyTheme`），
+   * 含工程自定义方案。检查器不属于某个排版文档，所以取工程默认而不是 `doc.theme`。
+   * 取色卡本身（`ProjectColorField`）读的是同一个函数 —— 两处不许各查一次表。
    */
-  const inspectorTheme = $derived.by(() => {
-    void appState.version;
-    return themeById(appState.project.typographyTheme, appState.project.customThemes);
-  });
+  const inspectorTheme = $derived(projectTheme());
 
   /**
    * 图案编辑器的「从素材导入」数据源。无状态，建一次即可 —— 列表在打开选择器时
@@ -756,7 +755,7 @@ import { hashSeed, mulberry32 } from '../core/prng';
           {:else if p.type === 'select'}
             <Field label={tr(p.labelKey)}>
               <Select
-                value={p.key === 'weight' ? String(sub.style.weight) : String(sub.style.align)}
+                value={String(sub.style[p.key as keyof SubtitleStyle] ?? '')}
                 options={(p.options ?? []).map((o) => ({ value: o.value, label: tr(o.labelKey) }))}
                 testid={`subtitle-param-${p.key}`}
                 optionTestidPrefix={`subtitle-param-opt-${p.key}`}
@@ -778,7 +777,6 @@ import { hashSeed, mulberry32 } from '../core/prng';
               <ColorField
                 label={tr(p.labelKey)}
                 value={p.key === 'color' ? sub.style.color : sub.style.strokeColor}
-                theme={inspectorTheme}
                 testid={`subtitle-param-${p.key}`}
                 onchange={(v) => setSubtitleColor(clip, p.key === 'color' ? 'color' : 'strokeColor', v)}
               />
@@ -1042,7 +1040,6 @@ import { hashSeed, mulberry32 } from '../core/prng';
             <ColorField
               label={tr('insp.keyColor')}
               value={keySetting.color}
-              theme={inspectorTheme}
               testid="clip-key-color"
               onchange={(v) => setKeyColor(clip, v)}
             />
@@ -1257,7 +1254,6 @@ import { hashSeed, mulberry32 } from '../core/prng';
           <ColorField
             label={tr('insp.color')}
             value={clip.source.color}
-            theme={inspectorTheme}
             testid="clip-color"
             onchange={(v) =>
               upd(clip, tr('insp.changeColor'), (c) => {
@@ -1341,7 +1337,6 @@ import { hashSeed, mulberry32 } from '../core/prng';
                 <ColorField
                   label={resolveLabel(p.labelKey, tr)}
                   value={String(clip.source.params[p.key] ?? p.defaultValue)}
-                  theme={inspectorTheme}
                   testid={`algo-param-${p.key}`}
                   onchange={(v) => setAlgoParam(clip, p.key, resolveThemeColor(v, inspectorTheme))}
                 />
@@ -1473,7 +1468,6 @@ import { hashSeed, mulberry32 } from '../core/prng';
                 <ColorField
                   label={resolveLabel(p.label, tr)}
                   value={String(val)}
-                  theme={inspectorTheme}
                   testid={`three-param-${p.key}`}
                   onchange={(v) => setThreeParam(clip, p.key, resolveThemeColor(v, inspectorTheme))}
                 />
@@ -1482,8 +1476,15 @@ import { hashSeed, mulberry32 } from '../core/prng';
           {/each}
         {:else if !threeRef}
           <!-- 没有 params()：内容就是那段代码，改它只能由 Agent 来。
-               一行说明是必要的 —— 否则界面上看起来就是「这个源的面板坏了」。 -->
-          <p class="note">{tr('insp.threeSource', { lines: (threeCode ?? '').split('\n').length })}</p>
+               一行说明是必要的 —— 否则界面上看起来就是「这个源的面板坏了」。
+               由 3D 草稿转换来的片段要改口径：它显然是手工搭的，不该说成
+               「Agent 编写的代码」。 -->
+          <p class="note">
+            {tr(
+              clip.source.origin === 'layout' ? 'insp.threeFromLayout' : 'insp.threeSource',
+              { lines: (threeCode ?? '').split('\n').length },
+            )}
+          </p>
         {/if}
       {/if}
 
@@ -1828,7 +1829,6 @@ import { hashSeed, mulberry32 } from '../core/prng';
                     <ColorField
                       label={resolveLabel(p.labelKey, tr)}
                       value={String(inst.values[p.key] ?? p.defaultValue)}
-                      theme={inspectorTheme}
                       testid={`effect-param-${p.key}`}
                       onchange={(v) => setEffectParam(clip, inst, p.key, resolveThemeColor(v, inspectorTheme))}
                     />

@@ -28,6 +28,7 @@ import {
 import {
   BUILTIN_THEMES,
   resolveThemeColor,
+  themeBands,
   themeById,
   type TypographyTheme,
 } from '../../typography/theme';
@@ -153,6 +154,9 @@ export interface TypographyRibbonInput {
    * 状态从外面喂进来，不让它自己去读 `editorState`。
    */
   painter: 'format' | 'animation' | null;
+  /** 「仅选中可见元素」是否启用（命中时跳过计算样式不可见的元素）。 */
+  visibleOnly: boolean;
+  onToggleVisibleOnly: () => void;
 }
 
 const FONT_WEIGHTS = [300, 400, 500, 600, 700, 800, 900];
@@ -917,6 +921,39 @@ export function buildTypographyTabs(
             },
           ],
         },
+        /*
+         * 翻转：作用于整个选择集，按钮是可开可关的两态 —— 再点一次翻回来。
+         * 与「层级」分开：它不改 z 序，只镜像元素自己的内容。
+         */
+        {
+          id: 'flip',
+          label: tr('rib.group.flip'),
+          layout: 'grid',
+          items: [
+            {
+              kind: 'toggle',
+              id: 'flip-h',
+              label: tr('rib.flipH'),
+              size: 'small',
+              icon: 'arrow-left-right',
+              testid: 'typo-flip-h',
+              disabled: none,
+              active: selection.length > 0 && selection.every((e) => e.flipX === true),
+              onchange: () => a.toggleFlip('x'),
+            },
+            {
+              kind: 'toggle',
+              id: 'flip-v',
+              label: tr('rib.flipV'),
+              size: 'small',
+              icon: 'arrow-up-down',
+              testid: 'typo-flip-v',
+              disabled: none,
+              active: selection.length > 0 && selection.every((e) => e.flipY === true),
+              onchange: () => a.toggleFlip('y'),
+            },
+          ],
+        },
         {
           id: 'edit',
           label: tr('rib.group.edit'),
@@ -1108,21 +1145,8 @@ export function buildTypographyTabs(
                 id: t.id,
                 // 内置方案走文案键；自定义方案是用户文本（TypographyTheme.name）
                 label: t.name ?? tr(t.labelKey!),
-                /*
-                 * 缩略图的色带顺序与 Office 一致：深色 2 / 浅色 2 / 六个强调色。
-                 * 不给「白色 + 黑色」两个端点 —— 所有内置方案的这两个槽都是纯白
-                 * 纯黑，画进缩略图只会让 23 个方案看起来一模一样。
-                 */
-                colors: [
-                  t.colors.dk2,
-                  t.colors.lt2,
-                  t.colors.accent1,
-                  t.colors.accent2,
-                  t.colors.accent3,
-                  t.colors.accent4,
-                  t.colors.accent5,
-                  t.colors.accent6,
-                ],
+                // 色带顺序收口在 `themeBands`（与取色卡里的方案列表同一份）。
+                colors: themeBands(t),
                 // 自定义方案（Project.customThemes 里的）才可移除；内置方案只读。
                 removable: input.customThemes.some((c) => c.id === t.id),
               })),
@@ -1186,7 +1210,8 @@ export function buildTypographyTabs(
               cards: shapeCards(),
               onselect: (key) => {
                 const preset = SHAPE_PRESETS.find((p) => p.key === key);
-                if (preset) a.addShape(preset);
+                // 不立刻插入：进入绘制态，由画布决定落点与尺寸。
+                if (preset) a.beginShapeDraw(preset);
               },
             },
             {
@@ -1291,6 +1316,27 @@ export function buildTypographyTabs(
               disabled: !a.canPaint('animation'),
               onchange: () => a.togglePainter('animation', false),
               ondblclick: () => a.togglePainter('animation', true),
+            },
+          ],
+        },
+        {
+          /*
+           * 「选择」组：只放一个**全局命中过滤**开关。放在动画页是因为它最常
+           * 和动画一起用（透明度 / 可见性动画把元素藏在舞台上，点到它只会
+           * 让人以为选错了东西）。
+           */
+          id: 'anim-select',
+          label: tr('rib.group.selection'),
+          items: [
+            {
+              kind: 'toggle',
+              id: 'visible-only',
+              label: tr('rib.visibleOnly'),
+              icon: 'eye',
+              size: 'small',
+              testid: 'typo-visible-only',
+              active: input.visibleOnly,
+              onchange: () => input.onToggleVisibleOnly(),
             },
           ],
         },
@@ -1425,6 +1471,21 @@ export function buildTypographyTabs(
               precision: 0,
               suffix: input.grid.mode === 'percent' ? '%' : 'px',
               onchange: (v) => input.onGrid({ size: v }),
+            },
+          ],
+        },
+        {
+          id: 'view-outside',
+          label: tr('rib.group.viewOutside'),
+          items: [
+            {
+              kind: 'toggle',
+              id: 'show-outside',
+              label: tr('rib.showOutside'),
+              icon: 'frame',
+              testid: 'ribbon-show-outside',
+              active: input.grid.showOutside,
+              onchange: () => input.onGrid({ showOutside: !input.grid.showOutside }),
             },
           ],
         },
@@ -2066,21 +2127,25 @@ export function buildTypographyTabs(
     },
   ];
 
-  return injectThemeId(tabs, theme.id);
+  return injectTheme(tabs, theme);
 }
 
 /**
- * 给所有颜色控件补上当前配色方案 id —— **唯一的注入点**。
+ * 给所有颜色控件补上当前配色方案 —— **唯一的注入点**。
  *
  * 为什么不在每个 `kind: 'color'` 项上各写一遍：漏掉一处的表现是
  * 「取色卡里画的是**默认**方案的色格，而选出来的颜色按**当前**方案解析」
  * —— 只在切换过配色方案之后才看得出来，而且不报任何错
  * （用户报的正是这个：图形格式 → 填充的取色卡不跟着刷新）。
  * 收口到这里之后，「新增颜色控件忘了带主题」从不可能发生。
+ *
+ * 注入的是**方案对象**而不是 id：自定义方案只存在于 `Project.customThemes`，
+ * 拿 id 去 `themeById()` 查（RibbonColor 没有那份表）会回落成默认方案 ——
+ * 表现为「Agent / 用户存了自定义方案，主界面认它，排版编辑器始终是 Office」。
  */
-function injectThemeId(tabs: RibbonTabDef[], themeId: string): RibbonTabDef[] {
+function injectTheme(tabs: RibbonTabDef[], theme: TypographyTheme): RibbonTabDef[] {
   const fix = (item: RibbonItemSpec): RibbonItemSpec =>
-    item.kind === 'color' && item.themeId === undefined ? { ...item, themeId } : item;
+    item.kind === 'color' && item.theme === undefined ? { ...item, theme } : item;
   return tabs.map((tab) => ({
     ...tab,
     groups: tab.groups.map((g) => ({

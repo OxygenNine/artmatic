@@ -28,6 +28,7 @@ import AlignStartVertical from '@lucide/svelte/icons/align-start-vertical';
 import AlignVerticalSpaceBetween from '@lucide/svelte/icons/align-vertical-space-between';
 import ArrowDown from '@lucide/svelte/icons/arrow-down';
 import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+import ArrowLeftRight from '@lucide/svelte/icons/arrow-left-right';
 import ArrowRight from '@lucide/svelte/icons/arrow-right';
 import ArrowUp from '@lucide/svelte/icons/arrow-up';
 import ArrowUpDown from '@lucide/svelte/icons/arrow-up-down';
@@ -56,6 +57,7 @@ import Combine from '@lucide/svelte/icons/combine';
 import Copy from '@lucide/svelte/icons/copy';
 import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 import Crop from '@lucide/svelte/icons/crop';
+import DeleteIcon from '@lucide/svelte/icons/delete';
 import Diamond from '@lucide/svelte/icons/diamond';
 import Download from '@lucide/svelte/icons/download';
 import Droplet from '@lucide/svelte/icons/droplet';
@@ -200,6 +202,7 @@ export const ICONS = {
   'align-vertical-space-between': AlignVerticalSpaceBetween,
   'arrow-down': ArrowDown,
   'arrow-left': ArrowLeft,
+  'arrow-left-right': ArrowLeftRight,
   'rotate-ccw': RotateCcw,
   'arrow-right': ArrowRight,
   'arrow-up': ArrowUp,
@@ -348,6 +351,7 @@ export const ICONS = {
   'layout-grid': LayoutGrid,
   list: ListIcon,
   microscope: Microscope,
+  delete: DeleteIcon,
   x: X,
 } as const;
 

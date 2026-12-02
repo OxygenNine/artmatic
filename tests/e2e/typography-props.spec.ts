@@ -84,6 +84,10 @@ async function insertRect(page: Page): Promise<void> {
   await page.getByTestId('ribbon-tab-insert').click();
   await page.getByTestId('typo-shape').click();
   await page.getByTestId('typo-shape-card-rect').click();
+  // 图库选完进入绘制态，在画布中心点一下放标准图形。
+  const box = await page.getByTestId('typo-stage').boundingBox();
+  if (!box) throw new Error('找不到排版舞台');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
 
 /** 把窗口开宽：面板 + Ribbon 同时在场时，窄视口测的是滚动不是功能。 */

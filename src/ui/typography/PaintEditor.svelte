@@ -120,6 +120,7 @@
     const sorted = [...list].sort((a, b) => a.offset - b.offset);
     let at = 0.5;
     let color = sorted[0]?.color ?? '#ffffff';
+    let opacity = sorted[0]?.opacity;
     let best = -1;
     for (let i = 1; i < sorted.length; i += 1) {
       const gap = sorted[i]!.offset - sorted[i - 1]!.offset;
@@ -127,9 +128,10 @@
         best = gap;
         at = (sorted[i]!.offset + sorted[i - 1]!.offset) / 2;
         color = sorted[i - 1]!.color;
+        opacity = sorted[i - 1]!.opacity;
       }
     }
-    writeStops([...list, { offset: at, color }]);
+    writeStops([...list, { offset: at, color, ...(opacity === undefined ? {} : { opacity }) }]);
   }
 </script>
 
@@ -204,6 +206,29 @@
             oninput={(v) =>
               onpatchlive?.({
                 stops: stops.map((x, j) => (j === i ? { ...x, offset: v / 100 } : x)),
+              })}
+            onliveend={onliveend}
+          />
+          <NumberInput
+            value={Math.round((s.opacity ?? 1) * 100)}
+            min={0}
+            max={100}
+            step={5}
+            width={54}
+            suffix="%"
+            testid={`${prefix}-stop-alpha-${i}`}
+            ariaLabel={tr('typo.propStopAlpha')}
+            onchange={(v) =>
+              writeStops(
+                stops.map((x, j) =>
+                  j === i ? { ...x, opacity: Math.max(0, Math.min(100, v)) / 100 } : x,
+                ),
+              )}
+            oninput={(v) =>
+              onpatchlive?.({
+                stops: stops.map((x, j) =>
+                  j === i ? { ...x, opacity: Math.max(0, Math.min(100, v)) / 100 } : x,
+                ),
               })}
             onliveend={onliveend}
           />

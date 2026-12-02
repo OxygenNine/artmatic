@@ -29,6 +29,7 @@
     type TypographyTheme,
   } from '../../typography/theme';
   import { rememberRecentColor, recentColors } from '../typography/recent-colors';
+  import type { SchemeOption } from './scheme-options';
 
   interface Props {
     value: string;
@@ -36,13 +37,33 @@
     theme: TypographyTheme;
     /** 显示「无颜色」项（高亮 / 填充这类可以「没有」的颜色）。 */
     allowNone?: boolean;
+    /**
+     * 可换的配色方案（内置 + 工程自定义）。**给了才显示「选择配色方案」** ——
+     * 排版自己的入口不显示：那里的方案在图库（「设计」选项卡）上。
+     */
+    schemes?: readonly SchemeOption[];
+    /** 当前方案 id（列表里高亮那一项）。 */
+    themeId?: string;
+    /** 选了一个方案。换的是**整份工程**的方案，落库由宿主负责。 */
+    onpicktheme?: (id: string) => void;
     onchange: (v: string) => void;
     testid?: string;
   }
-  const { value = '', theme, allowNone = false, onchange, testid = 'color-picker' }: Props = $props();
+  const {
+    value = '',
+    theme,
+    allowNone = false,
+    schemes = [],
+    themeId = undefined,
+    onpicktheme = undefined,
+    onchange,
+    testid = 'color-picker',
+  }: Props = $props();
 
   const grid = $derived(paletteGrid(theme));
   const recent = $derived(recentColors());
+  /** 方案列表是否展开（就地展开，不再套一层浮层）。 */
+  let schemeOpen = $state(false);
 
   /**
    * 网格的行：第 0 行是原色槽（没有变体标记），后面 5 行各带一个变体标记
@@ -189,6 +210,48 @@
     </button>
   {/if}
 
+  {#if schemes.length}
+    <button
+      type="button"
+      class="act"
+      class:active={schemeOpen}
+      aria-expanded={schemeOpen}
+      data-testid={`${testid}-schemes`}
+      onclick={() => (schemeOpen = !schemeOpen)}
+    >
+      <span class="act-icon"><Icon name="layers" size={14} /></span>
+      <span class="act-label">{tr('rib.pick.chooseTheme')}</span>
+      <span class="act-chevron" class:open={schemeOpen}><Icon name="chevron-down" size={12} /></span>
+    </button>
+    {#if schemeOpen}
+      <div
+        class="schemes"
+        role="listbox"
+        aria-label={tr('rib.pick.chooseTheme')}
+        data-testid={`${testid}-scheme-list`}
+      >
+        {#each schemes as s (s.id)}
+          <button
+            type="button"
+            class="scheme"
+            class:active={s.id === themeId}
+            role="option"
+            aria-selected={s.id === themeId}
+            data-testid={`${testid}-scheme-${s.id}`}
+            onclick={() => onpicktheme?.(s.id)}
+          >
+            <span class="bands">
+              {#each s.colors as c, i (i)}
+                <span class="band" style:--c={c}></span>
+              {/each}
+            </span>
+            <span class="scheme-label">{s.label}</span>
+          </button>
+        {/each}
+      </div>
+    {/if}
+  {/if}
+
   <!--
     原生取色器只在 **change**（用户确认）上提交，**不听 `input`**。
 
@@ -304,6 +367,64 @@
   }
   .act-label {
     white-space: nowrap;
+  }
+  /* 「选择配色方案」展开后箭头朝上（纯视觉，不做旋转动画：面板里不做花活）。 */
+  .act-chevron {
+    display: inline-flex;
+    margin-left: auto;
+    color: var(--text-secondary);
+  }
+  .act-chevron.open {
+    transform: rotate(180deg);
+  }
+  /* 方案列表：二十几个方案放不下，给一个上限再滚动（滚轮由宿主浮层放行）。 */
+  .schemes {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-height: 200px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 2px;
+    border: 1px solid var(--menu-border);
+    border-radius: var(--radius-sm);
+  }
+  .scheme {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 6px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+  .scheme:hover {
+    background: var(--surface-hover);
+  }
+  .scheme.active {
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+  .bands {
+    display: flex;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .band {
+    width: 12px;
+    height: 12px;
+    background: var(--c);
+  }
+  .scheme-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   /* 原生取色器：要能 click() 唤起，所以是 0 尺寸 + 透明而不是 display:none。 */
   .native {

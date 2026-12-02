@@ -48,6 +48,13 @@ export interface Size {
 export interface PaintStop {
   offset: number;
   color: string;
+  /**
+   * 这个色标的**自身不透明度**（0..1）。缺省 = 1。
+   *
+   * 与 `Paint.opacity`（整份填充淡化）是两件事：那个作用在整层上，这个让
+   * 渐变可以「从实色淡到透明」。可选字段 ⇒ 不抬 `SCHEMA_VERSION`。
+   */
+  opacity?: number;
 }
 
 /**
@@ -60,7 +67,13 @@ export interface PaintStop {
  */
 export function normalizeStops(stops: readonly PaintStop[] | undefined): PaintStop[] {
   return (stops ?? [])
-    .map((s) => ({ offset: Math.max(0, Math.min(1, Number(s.offset) || 0)), color: s.color }))
+    .map((s) => ({
+      offset: Math.max(0, Math.min(1, Number(s.offset) || 0)),
+      color: s.color,
+      ...(s.opacity === undefined
+        ? {}
+        : { opacity: Math.max(0, Math.min(1, Number(s.opacity) || 0)) }),
+    }))
     .sort((a, b) => a.offset - b.offset);
 }
 
@@ -609,6 +622,16 @@ export interface ElementBase {
    * 先糊再投影才对（反过来会把影子也糊掉，且边缘出现一圈亮环）。
    */
   blur?: number;
+  /**
+   * 左右 / 上下翻转。缺省 = 不翻（与老工程逐字节一致）。
+   *
+   * 用 `scaleX(-1)` / `scaleY(-1)` 前缀在元素自己的 `transform` 上，围绕
+   * `transform-origin`（缺省中心）镜像。**不进 `Transform3D.scale`** ——
+   * 那个字段的合法范围是 0..∞（面板滑杆不接受负数），混进去会让「翻转」
+   * 在面板里显示成一个非法缩放值。
+   */
+  flipX?: boolean;
+  flipY?: boolean;
 }
 
 /**
@@ -1161,6 +1184,8 @@ function baseDefaults(size: Size, over: Partial<ElementBase>): Omit<ElementBase,
     shadows: over.shadows,
     blur: over.blur,
     depth: over.depth,
+    flipX: over.flipX,
+    flipY: over.flipY,
   };
 }
 
@@ -1327,6 +1352,9 @@ export function applyPaintPatch(paint: Paint, patch: ShapePaintPatch): Paint {
       return patch.stops.map((s) => ({
         offset: Math.max(0, Math.min(1, Number(s.offset) || 0)),
         color: s.color,
+        ...(s.opacity === undefined
+          ? {}
+          : { opacity: Math.max(0, Math.min(1, Number(s.opacity) || 0)) }),
       }));
     }
     if (base && edge && base.length) {

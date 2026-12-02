@@ -33,7 +33,7 @@
   import { editingIssueId, closeIssueNote, openIssueNote } from './issue-state.svelte';
   import { resolveIssueColor } from './issue-actions';
   import { tr } from '../../i18n/index.svelte';
-  import ColorField from '../controls/ColorField.svelte';
+  import ColorField from '../ProjectColorField.svelte';
   import IconButton from '../controls/IconButton.svelte';
   import Button from '../controls/Button.svelte';
 

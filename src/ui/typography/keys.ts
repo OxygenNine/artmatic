@@ -14,6 +14,7 @@
 import { appState } from '../app-state.svelte';
 import { activeElementOwnsSpace } from '../focus';
 import { editorState } from './editor-state.svelte';
+import { kfPanel } from './keyframe-panel-state.svelte';
 import { createTypographyActions } from './actions';
 import { tr } from '../../i18n/index.svelte';
 
@@ -37,6 +38,17 @@ export function handleTypographyKey(e: KeyboardEvent): void {
     }
 
     case e.key === 'Delete' || e.key === 'Backspace': {
+      /*
+       * 关键帧优先于元素：选中关键帧之后按 Delete 删的是帧，**不是把元素删掉**。
+       * 关键帧面板的 onkeydown 只有焦点在面板里时才触发，而刚点完帧浮层
+       * （fixed、挂在面板之外）焦点已经离开 → 全局这条是唯一可靠的入口。
+       */
+      if (kfPanel.keys.length) {
+        e.preventDefault();
+        for (const k of kfPanel.keys) actions.removeKey(k.animId, k.t);
+        kfPanel.clearKeys();
+        return;
+      }
       if (!ids.length) return;
       e.preventDefault();
       const set = new Set(ids);
@@ -48,6 +60,11 @@ export function handleTypographyKey(e: KeyboardEvent): void {
     }
 
     case e.key === 'Escape': {
+      // 待绘制图形是一次性模式：Esc 退出绘制（还没写文档，不需要撤销）。
+      if (editorState.pendingShape) {
+        editorState.pendingShape = null;
+        return;
+      }
       /*
        * 格式刷 / 动画刷是最外层的模式：先收起刷子，**不动选择集** ——
        * 用户按 Esc 是「不刷了」，源元素还该是选中的（否则得重新选一次）。
