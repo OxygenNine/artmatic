@@ -59,6 +59,7 @@ import {
   SHAPE_KINDS,
   TEXTURE_PATTERNS,
 } from '../typography/document';
+import { SHAPES } from '../layout3d/primitives';
 import type {
   Capabilities,
   CapabilityDetail,
@@ -72,7 +73,7 @@ import type {
 /** 允许的 fit / 曲线模式 / 源类型：与 `schema.ts` 的联合类型一一对应。 */
 const FITS: Capabilities['fits'] = ['contain', 'cover', 'stretch'];
 const CURVE_MODES: Capabilities['curveModes'] = ['keyframe', 'impulse', 'follower'];
-const SOURCE_TYPES: Capabilities['sourceTypes'] = ['video', 'image', 'algo', 'text', 'subtitle', 'solid'];
+const SOURCE_TYPES: Capabilities['sourceTypes'] = ['video', 'image', 'algo', 'text', 'subtitle', 'three', 'layout', 'solid'];
 
 /* -------------------------------------------------------- 参数表序列化 */
 
@@ -262,6 +263,25 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
     fits: [...FITS],
     curveModes: [...CURVE_MODES],
     sourceTypes: [...SOURCE_TYPES],
+    layout3d: {
+      // 形状 id → 参数键（目录派生，见 `layout3d/primitives.ts`）
+      shapes: Object.fromEntries(SHAPES.map((def) => [def.type, def.params.map((p) => p.key)])),
+      ops: ['add', 'update', 'remove', 'group', 'ungroup', 'boolean', 'camera', 'scene', 'replace'],
+      boolOps: ['union', 'subtract', 'intersect', 'xor'],
+      units: {
+        transform:
+          'position / scale are scene units (1 = one unit, no physical meaning); rotation is ' +
+          'Euler XYZ in DEGREES. The clip is placed into the frame by the clip transform, so a ' +
+          'sketch is authored around the origin.',
+        camera:
+          'camera.pos / camera.target are scene units; fov is vertical degrees (1..160); roll is ' +
+          'degrees around the view axis; ortho switches projection and then orthoHeight (scene ' +
+          'units) is the visible height.',
+        material:
+          'color is #rrggbb; opacity / metalness / roughness are 0..1. Elements are white-box ' +
+          'models — there is no texture / UV editor on purpose.',
+      },
+    },
     features: {
       /*
        * 手动节奏点（v5）。三条模型最容易猜错的：单位是秒、可以不等距、

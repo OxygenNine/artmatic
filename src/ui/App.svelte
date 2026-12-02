@@ -321,6 +321,29 @@
        * 切分（S）、删除、Alt+↑↓ 移轨在这两页没有对应物，留着只会让一次误触
        * 悄悄改掉时间轴（而画面上什么都不会变，因为这两页根本不显示时间轴）。
        */
+      /*
+       * 3D 草稿页：页面自己接管全部快捷键（G/R/S、Del、Ctrl+D、F）。
+       * 全局只留空格与撤销 —— 与调色页同一条理由，但更严格：那个页面里的
+       * 单键全是建模动作，S 在那边是「缩放」而不是「切分」。
+       */
+      if (appState.layoutOpen) {
+        if (e.code === 'Space' && !activeElementOwnsSpace()) {
+          e.preventDefault();
+          appState.togglePlay();
+          return;
+        }
+        if (e.ctrlKey && !e.shiftKey && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          appState.store.undo();
+          return;
+        }
+        if ((e.ctrlKey && e.key.toLowerCase() === 'y') || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'z')) {
+          e.preventDefault();
+          appState.store.redo();
+        }
+        return;
+      }
+
       if (appState.gradeOpen || appState.particlesOpen) {
         if (e.code === 'Space' && !activeElementOwnsSpace()) {
           e.preventDefault();
@@ -543,6 +566,18 @@
   /** 真的在调色页：视图指向它，且片段还在。 */
   const gradeOpen = $derived(appState.gradeOpen && gradeClip !== null);
 
+  /**
+   * 3D 草稿页的组件（懒载入）。`null` = 还没打开过。
+   *
+   * 用「先载入、后渲染」而不是 `{#await}`：await 块在每次状态变化时都会重新
+   * 求值一遍 import 表达式，而这里要的是「载入一次，之后常驻」。
+   */
+  let LayoutEditorCmp = $state<typeof import('./layout3d/LayoutEditor.svelte')['default'] | null>(null);
+  $effect(() => {
+    if (!appState.layoutClipId || LayoutEditorCmp) return;
+    void import('./layout3d/LayoutEditor.svelte').then((m) => (LayoutEditorCmp = m.default));
+  });
+
   /** 粒子页的目标片段。片段被删 / 换了生成器之后页面自动退出。 */
   const particleClip = $derived.by(() => {
     void appState.version;
@@ -629,7 +664,7 @@
       -->
       <div
         class="body"
-        class:is-hidden={appState.editorOpen}
+        class:is-hidden={appState.editorOpen || appState.layoutOpen}
         class:is-grade={gradeOpen}
         class:is-particles={particlesOpen}
         style={`--pool-w: ${!gradeOpen && !particlesOpen && (appState.mediaPoolOpen || appState.agentOpen || appState.modulatorOpen || appState.issuesOpen || dockLeftOpen)
@@ -797,6 +832,16 @@
       <!-- 排版编辑页：同格兄弟，同一时刻只有一个在流内。 -->
       {#if appState.editorOpen && appState.activeTypoClipId}
         <TypographyEditor clipId={appState.activeTypoClipId} />
+      {/if}
+
+      <!--
+        3D 草稿页：**动态 import**。
+        它静态 import `three` 与 `TransformControls`（一共 800 KB 左右），
+        而绝大多数工程里没有 3D 草稿 —— 静态引入会让主包凭空多出这一坨。
+        第一次打开这一页时载入，之后组件常驻（切走不卸载，画布上下文不重建）。
+      -->
+      {#if LayoutEditorCmp && appState.layoutClipId}
+        <LayoutEditorCmp clipId={appState.layoutClipId} />
       {/if}
 
       <!--

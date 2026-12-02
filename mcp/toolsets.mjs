@@ -35,6 +35,14 @@ export const TOOLSETS = {
     label: '插件调试与安装',
     prefix: 'artmatic_plugin_',
   },
+  /**
+   * 3D 草稿（`layout3d`）。默认不公布：它是一整个建模子系统，剪片时用不到，
+   * 而三个工具的 schema（尤其 `layout3d_edit` 的 op 枚举）会占掉上千 token。
+   */
+  layout3d: {
+    label: '3D 草稿',
+    prefix: 'artmatic_layout3d_',
+  },
 };
 
 /** 顺序即 `artmatic_toolsets` 与 `all` 的输出顺序。 */

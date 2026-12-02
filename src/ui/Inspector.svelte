@@ -1928,6 +1928,14 @@ import { hashSeed, mulberry32 } from '../core/prng';
           testid="edit-grade"
           onclick={() => appState.openGradeEditor(clip.id)}
         />
+      {:else if clipEditorOf(clip) === 'layout3d'}
+        <!-- 3D 草稿：场景只能在三列页面里编辑（检查器放不下一棵树 + 视口）。 -->
+        <Button
+          label={tr('insp.editLayout3d')}
+          icon="box"
+          testid="edit-layout3d"
+          onclick={() => appState.openLayoutEditor(clip.id)}
+        />
       {:else if clipEditorOf(clip) === 'particles'}
         <!-- 参数几十项，检查器放不下：显式入口与双击片段同一个动作。 -->
         <Button

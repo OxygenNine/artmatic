@@ -1179,6 +1179,63 @@ export const TOOLS = [
     },
   },
   {
+    name: 'artmatic_layout3d_read',
+    kind: 'read',
+    description:
+      '读 3D 草稿片段（source.type=layout）的元素树、相机与光照。detail: tree（默认，形状参数以' +
+      '键值给出、挤出轮廓只给 pathChars）/ full（带轮廓正文）/ shapes（只给形状目录：可用类型与' +
+      '参数键 / 取值域，不碰工程）。这一组工具属于 layout3d 工具集，默认不公布。',
+    args: {
+      clipId: F.string({ description: '草稿片段 id（detail=shapes 时可省略）。' }),
+      detail: F.string({ enum: ['tree', 'full', 'shapes'] }),
+    },
+  },
+  {
+    name: 'artmatic_layout3d_edit',
+    kind: 'write',
+    description:
+      '改 3D 草稿，**一笔撤销**。必填 op：' +
+      'add{type,params?,path?,name?,parentId?,position?,rotation?,scale?,material?} | ' +
+      'update{nodeId,name?|hidden?|transform?|material?|params?|path?} | remove{nodeIds} | ' +
+      'group{nodeIds,name?} | ungroup{nodeId} | boolean{nodeIds,boolOp:union|subtract|intersect|xor} | ' +
+      'camera{patch:{pos,target,fov,roll,ortho,orthoHeight}} | scene{patch:{sky,ambient,sun}} | replace{doc}。' +
+      '组合 / 布尔要求同一层级；角度是度、长度是场景单位。返回改动后的节点数。',
+    args: {
+      clipId: F.string({ required: true, description: '草稿片段 id。' }),
+      op: F.string({
+        required: true,
+        description: 'add | update | remove | group | ungroup | boolean | camera | scene | replace。',
+      }),
+      type: F.string({ description: 'add：形状类型（见 layout3d_read detail=shapes）。' }),
+      params: F.scalars({ description: 'add/update：形状参数（在默认值之上合并并按区间夹紧）。' }),
+      path: F.string({ description: 'add/update：extrude / text3d 的轮廓 SVG path（d）。' }),
+      name: F.string({ description: 'add/group：节点名。' }),
+      parentId: F.string({ description: 'add：父容器 id（省略 = 场景根）。' }),
+      nodeId: F.string({ description: 'update/ungroup：目标节点。' }),
+      nodeIds: F.stringArray({ description: 'remove/group/boolean：节点 id 数组。' }),
+      boolOp: F.string({ enum: ['union', 'subtract', 'intersect', 'xor'] }),
+      position: F.any({ description: 'add：[x,y,z] 位置。' }),
+      rotation: F.any({ description: 'add：[x,y,z] 欧拉角（度）。' }),
+      scale: F.any({ description: 'add：[x,y,z] 缩放。' }),
+      transform: F.any({ description: 'update：{pos?,rot?,scl?}。' }),
+      material: F.any({ description: 'add/update：{color,opacity,metalness,roughness}。' }),
+      patch: F.any({ description: 'camera/scene：要合并的字段。' }),
+      doc: F.any({ description: 'replace：整份草稿文档（坏节点逐条丢弃）。' }),
+      hidden: F.boolean({ description: 'update：隐藏 / 显示。' }),
+    },
+  },
+  {
+    name: 'artmatic_layout3d_convert',
+    kind: 'write',
+    description:
+      '把 3D 草稿转成 three.js 片段（source.type=three），落在同轨紧随其后，草稿保留。' +
+      '原生图元生成可读的 THREE.* 构造器，生成式几何与布尔烘焙成顶点数据；转换后用 three_* 工具改。',
+    args: {
+      clipId: F.string({ required: true, description: '草稿片段 id。' }),
+      trackId: F.string({ description: '目标轨（省略 = 草稿所在轨）。' }),
+    },
+  },
+  {
     name: 'artmatic_typo_add_element',
     kind: 'write',
     description:

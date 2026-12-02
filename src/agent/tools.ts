@@ -350,6 +350,64 @@ export const AGENT_TOOLS: ToolSpec[] = [
     writes: false,
   },
   {
+    name: 'layout3d_read',
+    description:
+      '3D sketch clip (source.type=layout): read the element tree, camera and scene lighting. ' +
+      "detail:'tree' (default) gives nodes with shape type + params (extrusion outlines are given as " +
+      "`pathChars`, not the text); 'full' includes the outline path strings; 'shapes' returns the shape " +
+      'catalog (valid types and their param keys / ranges) without touching any project. ' +
+      'This subsystem is behind its own toolset: use toolsets/use_toolset to advertise it.',
+    params: [
+      p('clipId', 'string', 'Layout clip id. Required unless detail is shapes.'),
+      p('detail', 'string', 'tree | full | shapes (default tree).', { enum: ['tree', 'full', 'shapes'] }),
+    ],
+    writes: false,
+  },
+  {
+    name: 'layout3d_edit',
+    description:
+      'Edit a 3D sketch in ONE undo step. op is required: ' +
+      "add {type, params?, path?, name?, parentId?, position?, rotation?, scale?, material?}; " +
+      "update {nodeId, name?|hidden?|transform?|material?|params?|path?}; remove {nodeIds}; " +
+      'group {nodeIds, name?}; ungroup {nodeId}; boolean {nodeIds, boolOp: union|subtract|intersect|xor}; ' +
+      'camera {patch: {pos,target,fov,roll,ortho,orthoHeight}}; scene {patch: {sky,ambient,sun}}; ' +
+      'replace {doc}. Group / boolean need nodes on the SAME level. Angles are degrees, lengths are ' +
+      'scene units. Returns the resulting node counts so you can confirm it landed.',
+    params: [
+      CLIP_ID,
+      req('op', 'string', 'add | update | remove | group | ungroup | boolean | camera | scene | replace.'),
+      p('type', 'string', 'add: shape type from layout3d_read detail=shapes.'),
+      p('params', 'json', 'add/update: shape params (merged over the defaults, clamped to range).'),
+      p('path', 'string', 'add/update: SVG path (d) for extrude / text3d outlines.'),
+      p('parentId', 'string', 'add: container node id (omit = scene root).'),
+      p('nodeId', 'string', 'update/ungroup: target node.'),
+      p('nodeIds', 'json', 'remove/group/boolean: string[] of node ids.'),
+      p('boolOp', 'string', 'boolean: union | subtract | intersect | xor.', {
+        enum: ['union', 'subtract', 'intersect', 'xor'],
+      }),
+      p('position', 'json', 'add: [x,y,z] world position.'),
+      p('rotation', 'json', 'add: [x,y,z] Euler degrees.'),
+      p('scale', 'json', 'add: [x,y,z] scale.'),
+      p('transform', 'json', 'update: {pos?,rot?,scl?} (partial).'),
+      p('material', 'json', 'add/update: { color: hex string, opacity, metalness, roughness }.'),
+      p('patch', 'json', 'camera/scene: fields to merge.'),
+      p('doc', 'json', 'replace: a whole layout document (bad nodes dropped).'),
+      p('name', 'string', 'add/group: node name.'),
+      p('hidden', 'boolean', 'update: hide/show.'),
+    ],
+    writes: true,
+  },
+  {
+    name: 'layout3d_convert',
+    description:
+      'Convert a 3D sketch into a three.js clip (source.type=three) placed right after it on the same ' +
+      'track; the sketch itself is kept. Primitive shapes become readable THREE.* constructors, generated ' +
+      'geometry is baked to vertex data, booleans are baked. Afterwards edit it with three_* tools — ' +
+      'it is ordinary code.',
+    params: [CLIP_ID, p('trackId', 'string', 'Target track (default: the sketch clip track).')],
+    writes: true,
+  },
+  {
     name: 'get_clip',
     description: 'One clip with its effect chain, parameter values, curves and transition.',
     params: [CLIP_ID],
@@ -544,7 +602,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
     params: [
       req('trackId', 'string', 'Visual track id.'),
       req('kind', 'string', 'solid | algo | image | video | text | subtitle | three', {
-        enum: ['solid', 'algo', 'image', 'video', 'text', 'subtitle', 'three'],
+        enum: ['solid', 'algo', 'image', 'video', 'text', 'subtitle', 'three', 'layout'],
       }),
       req('start', 'number', 'Start time in seconds.'),
       req('end', 'number', 'End time in seconds (> start).'),

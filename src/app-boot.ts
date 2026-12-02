@@ -18,6 +18,7 @@ import { createBlankProject, DEMO_ASSET_ID } from './core/demo-project';
 import { renderDemoAudio } from './audio/demo-audio';
 import { computeWaveform } from './audio/decode';
 import { appState } from './ui/app-state.svelte';
+import { layoutUi } from './ui/layout3d/layout-state.svelte';
 import { platform } from './platform/index';
 import { theme } from './ui/theme.svelte';
 import { installTheme, applyFontScale, applyMotion } from './ui/theme-apply';
@@ -651,6 +652,16 @@ void appState.plugins.attachRuntime(createPluginRuntime());
   },
   appState,
   theme,
+  /**
+   * 3D 草稿编辑器的状态（E2E / 探针用）。
+   *
+   * 它的动作全在鼠标手势上（菜单 / 框选 / gizmo），而菜单是自绘的二级浮层 ——
+   * 用点击去驱动一次「加三个形状」既慢又脆。这里给的是**同一个实例**，
+   * 测试调到的就是用户点到的那个方法。
+   */
+  get layoutUi() {
+    return layoutUi;
+  },
   /**
    * ★ 协议化的控制平面（agent 的唯一操作面）。每个方法都返回
    * `{ ok: true, data } | { ok: false, error: { code, message } }`，**不抛异常**

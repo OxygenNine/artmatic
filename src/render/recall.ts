@@ -113,6 +113,8 @@ export interface RecallArgs {
    * 共用时外层那一层的纹理会被回放帧覆盖，画面里混进过去的内容，不报错。
    */
   three: SourceResolver | null;
+  /** 3D 草稿解析器，**本服务自己那一份**（理由同 `three`）。 */
+  layout: SourceResolver | null;
 }
 
 /**
@@ -187,6 +189,7 @@ export function createRecallService(a: RecallArgs): RecallService {
     // three 有自己的「上一帧」状态：回放帧必须走本服务绑的那一份纹理
     // （见 RecallArgs.three 的注释）。
     if (clip.source.type === 'three') return a.three?.(clip, t, frame) ?? null;
+    if (clip.source.type === 'layout') return a.layout?.(clip, t, frame) ?? null;
     // 非 algo 的源（图片 / 视频 / 排版 / solid）走宿主那一份 —— 它们都不带
     // 「当前帧」之外的状态，复用是安全的。
     if (clip.source.type !== 'algo') return a.sources.resolve(clip, t, frame);

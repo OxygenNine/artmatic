@@ -214,6 +214,8 @@ src/
 ├── render/        ★ 合成根（见 `src/render/AGENTS.md`）
 ├── three/         three.js 运行时：Agent 写的片段 + `kind:'three'` 生成器共用
 │                  （独立上下文 → 每消费方一张纹理），见 `src/three/AGENTS.md`
+├── layout3d/      3D 草稿：参数化元素树 → 场景（编辑器与片段渲染共用一份构建），
+│                  布尔 / 30 种参数化形状 / 草稿→three 片段。见 `src/layout3d/AGENTS.md`
 ├── audio/         离线 FFT · BPM/offset 估计 · 波形桶 · 播放器
 ├── typography/    TypographyDocument 模型 + 光栅化后端 + 字体注册表 / HarfBuzz 子集化
 │                  + `text-outline.ts`（文字转路径：Range 布局 + 字形轮廓）
@@ -232,8 +234,9 @@ src/
 │                  装配在 `app-boot.ts`，**不依赖 ui/**，见 `src/agent/AGENTS.md`
 ├── types/         跨层共用类型
 └── ui/            Svelte 组件 + 控件库（controls/）+ 主题与偏好状态 + `agent/`（对话抽屉）
-                   三个工程视图（时间轴 / 排版 / 调色）**共用同一块 `Preview`**：
-                   换页只是 `display:none`，绝不卸载（卸载 = 丢 WebGL 上下文）
+                   四个工程视图（时间轴 / 排版 / 调色 / 3D 草稿）：前三个**共用同一块
+                   `Preview`**，换页只是 `display:none`，绝不卸载（卸载 = 丢 WebGL 上下文）；
+                   3D 草稿页自带一台渲染器（`ui/layout3d/viewport.ts`），与主链无关
 
 lab/               试炼场：第二个 HTML 入口（/lab/），见 `lab/AGENTS.md`
 tests/             Playwright（e2e/）+ vitest（unit/），见 `tests/AGENTS.md`

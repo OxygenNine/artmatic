@@ -36,6 +36,7 @@ const base: HintContext = {
   selectedIds: [],
   selectedEditor: null,
   typoSelectedCount: 0,
+  layoutSelectedCount: 0,
   playing: false,
   splitKey: splitKeysKeyOf('artmatic'),
 };

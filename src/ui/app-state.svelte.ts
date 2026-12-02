@@ -30,6 +30,7 @@ import type { RecallService } from '../render/recall';
 import type { BakeSurface } from '../render/bake-surface';
 import type { CaptureSurface } from '../render/capture-surface';
 import type { ThreeRuntime } from '../three/runtime';
+import type { LayoutRuntime } from '../layout3d/runtime';
 // 钉尺寸取材的唯一序列（截图 / 体积采样 / 导出循环共用），见该文件头。
 import { withExportFrame } from '../render/export-frame';
 import { exportOwner } from '../exporters/export-gate';
@@ -436,7 +437,8 @@ export type ProjectView =
   | { kind: 'timeline' }
   | { kind: 'typography'; clipId: string }
   | { kind: 'grade'; clipId: string }
-  | { kind: 'particles'; clipId: string };
+  | { kind: 'particles'; clipId: string }
+  | { kind: 'layout3d'; clipId: string };
 
 /**
  * 「打开工程」的四个阶段，按**真实发生顺序**排。
@@ -1476,11 +1478,10 @@ class AppState {
     if (!found) return { kind: 'timeline' };
     const kind = view.kind;
     if (clipEditorOf(found.clip) !== kind) return { kind: 'timeline' };
-    return kind === 'typography'
-      ? { kind: 'typography', clipId: view.clipId }
-      : kind === 'grade'
-        ? { kind: 'grade', clipId: view.clipId }
-        : { kind: 'particles', clipId: view.clipId };
+    if (kind === 'typography') return { kind: 'typography', clipId: view.clipId };
+    if (kind === 'grade') return { kind: 'grade', clipId: view.clipId };
+    if (kind === 'layout3d') return { kind: 'layout3d', clipId: view.clipId };
+    return { kind: 'particles', clipId: view.clipId };
   }
 
   /**
@@ -1659,6 +1660,10 @@ class AppState {
         if (clip.kind === 'source' && clip.source.type === 'three') {
           this.three?.forget(clip.id);
         }
+        // 3D 草稿：场景对象树 + 每节点几何缓存 + 每消费方一张纹理。
+        if (clip.kind === 'source' && clip.source.type === 'layout') {
+          this.layout?.forget(clip.id);
+        }
         if (clip.kind === 'effect') {
           for (const inst of clip.chain) {
             this.audio?.drop(inst.instanceId);
@@ -1786,6 +1791,17 @@ class AppState {
     return this.activeProject.view.kind === 'grade';
   }
 
+  /** 当前工程停在 3D 草稿页。 */
+  get layoutOpen(): boolean {
+    return this.activeProject.view.kind === 'layout3d';
+  }
+
+  /** 3D 草稿页正在编辑的片段 id（`null` = 不在那一页）。 */
+  get layoutClipId(): string | null {
+    const v = this.activeProject.view;
+    return v.kind === 'layout3d' ? v.clipId : null;
+  }
+
   /** 调色页正在编辑的片段 id（`null` = 不在调色页）。 */
   get gradeClipId(): string | null {
     const v = this.activeProject.view;
@@ -1897,6 +1913,10 @@ class AppState {
       this.openParticleEditor(clip.id);
       return;
     }
+    if (editor === 'layout3d') {
+      this.openLayoutEditor(clip.id);
+      return;
+    }
     this.drawerOpen = true;
     if (clip.kind === 'source' && clip.source.type !== 'subtitle') {
       this.flash(tr('proj.noEditorYet'));
@@ -1952,6 +1972,37 @@ class AppState {
     if (this.issuesOpen) this.issuesOpen = false;
     if (this.playing) this.pause();
     this.renderer?.onSeek();
+  }
+
+  /**
+   * 进 3D 草稿页（第四个全屏子系统）。
+   *
+   * 与另外三个同一套：视图存在工程上、暂停播放、收起抽屉。**不调 `onSeek`**？
+   * 要调 —— 页面里的视口是另一台渲染器，主预览这一帧不必重渲；但空白片段
+   * 第一次进来时主预览可能还停在旧内容上，`onSeek` 让它对齐一次。
+   */
+  openLayoutEditor(clipId: string): void {
+    const found = this.store.findClip(clipId);
+    if (!found || found.clip.kind !== 'source' || found.clip.source.type !== 'layout') return;
+    this.selectedClipId = clipId;
+    this.setProjectView({ kind: 'layout3d', clipId });
+    if (this.mediaPoolOpen) this.mediaPoolOpen = false;
+    if (this.agentOpen) this.agentOpen = false;
+    if (this.modulatorOpen) this.modulatorOpen = false;
+    if (this.issuesOpen) this.issuesOpen = false;
+    if (this.playing) this.pause();
+    this.renderer?.onSeek();
+  }
+
+  closeLayoutView(projectId: string = this.activeProjectId): void {
+    const p = this.projects.find((x) => x.id === projectId);
+    if (!p || p.view.kind !== 'layout3d') return;
+    if (projectId === this.activeProjectId) {
+      this.pendingGestureCancel?.();
+      this.pendingGestureCancel = null;
+    }
+    this.setProjectView({ kind: 'timeline' }, projectId);
+    if (projectId === this.activeProjectId) this.refreshPreview();
   }
 
   closeParticleEditor(projectId: string = this.activeProjectId): void {
@@ -2774,6 +2825,11 @@ class AppState {
    * 必须 `forget(clipId)` —— 与 algos / recall / bakeSurface 同一条纪律。
    */
   three: ThreeRuntime | null = null;
+  /**
+   * 3D 草稿运行时。与 `three` 同一条生命周期纪律：每个消费方一份纹理、
+   * 删片段 / 关工程必须 `forget(clipId)`。
+   */
+  layout: LayoutRuntime | null = null;
   /** 视频取帧器（`engine/video-source.ts`）。导出前逐帧 prepare、关工程时 forget。 */
   video!: VideoSourceManager;
   player!: AudioPlayer;
@@ -3092,6 +3148,7 @@ class AppState {
     this.bakeSurface = core.bakeSurface;
     this.capture = core.capture;
     this.three = core.three;
+    this.layout = core.layout;
     // 占位图上的文字走 i18n（engine 不 import i18n，由宿主注入）。
     core.sources.setOfflineLabel(tr('pool.offline'));
 
@@ -3212,6 +3269,8 @@ class AppState {
      */
     this.three?.dispose();
     this.three = null;
+    this.layout?.dispose();
+    this.layout = null;
     // 取帧面的目标纹理属于这台 GL 上下文：上下文没了就一起放掉。
     this.capture?.release();
     this.capture = null;

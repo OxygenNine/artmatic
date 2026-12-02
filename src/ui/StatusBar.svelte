@@ -30,6 +30,7 @@
   import { hoverHint, pickHint, sceneHint, type Hint, type HintContext } from './hints';
   import { splitKeysKeyOf } from './shortcuts';
   import { editorState } from './typography/editor-state.svelte';
+  import { layoutUi } from './layout3d/layout-state.svelte';
   import { tr } from '../i18n/index.svelte';
 
   const project = $derived.by(() => {
@@ -52,17 +53,20 @@
     for (const track of project.tracks) clipCount += track.clips.length;
     const only = appState.selectedClipIds.length === 1 ? appState.store.findClip(appState.selectedClipIds[0]!) : null;
     return {
-      view: appState.particlesOpen
-        ? 'particles'
-        : appState.editorOpen
-          ? 'typography'
-          : appState.gradeOpen
-            ? 'grade'
-            : 'timeline',
+      view: appState.layoutOpen
+        ? 'layout3d'
+        : appState.particlesOpen
+          ? 'particles'
+          : appState.editorOpen
+            ? 'typography'
+            : appState.gradeOpen
+              ? 'grade'
+              : 'timeline',
       clipCount,
       selectedIds: appState.selectedClipIds,
       selectedEditor: only ? clipEditorOf(only.clip) : null,
       typoSelectedCount: editorState.selectedIds.length,
+      layoutSelectedCount: layoutUi.selection.length,
       playing: appState.playing,
       splitKey: splitKeysKeyOf(appState.shortcutScheme),
     };

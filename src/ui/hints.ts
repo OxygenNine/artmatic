@@ -60,7 +60,7 @@ export type HintTarget =
  * `grade` 是调色页：它没有时间轴，所以**一条时间轴提示都不该出现**
  * （`sceneHint` 对它返回 null，悬停提示在 `view !== 'timeline'` 时已经短路）。
  */
-export type HintView = 'timeline' | 'typography' | 'grade' | 'particles';
+export type HintView = 'timeline' | 'typography' | 'grade' | 'particles' | 'layout3d';
 
 /** 场景快照。全是**值**，不是 store —— 纯函数才好测。 */
 export interface HintContext {
@@ -74,6 +74,8 @@ export interface HintContext {
   selectedEditor: ClipEditorKind | null;
   /** 排版页选中元素数。 */
   typoSelectedCount: number;
+  /** 3D 草稿页选中元素数。 */
+  layoutSelectedCount: number;
   playing: boolean;
   /** 当前「操作习惯」下的切分键。提示必须说**当前生效**的那个键。 */
   splitKey: MessageKey;
@@ -158,7 +160,8 @@ function editorAction(editor: ClipEditorKind | null): HintAction {
   const labelKey =
     editor === 'grade' ? 'insp.editGrade'
       : editor === 'particles' ? 'algo.particles.editor.title'
-        : 'insp.editTypography';
+        : editor === 'layout3d' ? 'insp.editLayout3d'
+          : 'insp.editTypography';
   return { keysKey: 'sc.key.dblClick', labelKey };
 }
 
@@ -287,7 +290,12 @@ const PAUSE_ACTION: HintAction = { keysKey: 'sc.key.space', labelKey: 'hint.paus
 export function sceneHint(ctx: HintContext): Hint | null {
   // 调色页 / 粒子页：底栏那片留给页面自己的状态读数，这里不再多说一句。
   if (ctx.view === 'grade' || ctx.view === 'particles') return null;
-  const base = ctx.view === 'typography' ? typoScene(ctx) : timelineScene(ctx);
+  const base =
+    ctx.view === 'layout3d'
+      ? layoutScene(ctx)
+      : ctx.view === 'typography'
+        ? typoScene(ctx)
+        : timelineScene(ctx);
   if (!base) return null;
   // 播放中：此刻最想要的动作是「停下来」，所以前置一个空格键角标。
   return ctx.playing ? { ...base, actions: [PAUSE_ACTION, ...(base.actions ?? [])] } : base;
@@ -330,6 +338,40 @@ function timelineScene(ctx: HintContext): Hint {
       { keysKey: 'sc.key.dragSelection', labelKey: 'hint.moveGroup' },
       shortcutOf('sc.deleteClip'),
     ],
+  };
+}
+
+/**
+ * 3D 草稿页：Blender 那套「现在能按什么」。
+ *
+ * 这个页面里没有时间轴，一条剪辑类提示都不该出现 —— 之前它落进了
+ * `timelineScene` 的默认分支，于是底栏一直在说「切分片段 / 双击编辑排版」，
+ * 而画面上根本没有片段。
+ */
+function layoutScene(ctx: HintContext): Hint {
+  if (ctx.layoutSelectedCount === 0) {
+    return {
+      actions: [
+        shortcutOf('sc.layoutAdd'),
+        shortcutOf('sc.layoutToolMove'),
+        shortcutOf('sc.layoutToolRotate'),
+        shortcutOf('sc.layoutToolScale'),
+      ],
+    };
+  }
+  if (ctx.layoutSelectedCount === 1) {
+    return {
+      actions: [
+        shortcutOf('sc.layoutFocus'),
+        shortcutOf('sc.layoutDuplicate'),
+        shortcutOf('sc.layoutDelete'),
+      ],
+    };
+  }
+  return {
+    text: 'hint.selectedElements',
+    vars: { n: ctx.layoutSelectedCount },
+    actions: [shortcutOf('sc.layoutGroup'), shortcutOf('sc.layoutDelete')],
   };
 }
 

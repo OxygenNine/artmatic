@@ -21,6 +21,7 @@ import { frameOf, timeOf } from '../engine/clock';
 import { threeRefOf } from '../three/ref';
 import { THREE_CODE_SCENE_INLINE_MAX } from '../three/code';
 import { sourceLines } from './plugin-text';
+import { walkNodes as walkLayoutNodes } from '../layout3d/document';
 import type { Curve } from '../core/curve';
 import type { AnyClip, Project, SourceClip, VisualTrack } from '../core/schema';
 import type {
@@ -172,6 +173,24 @@ function sourceView(clip: Extract<AnyClip, { kind: 'source' }>): ClipSourceView 
         };
       }
       return { type: 'three', code, ...params };
+    }
+    case 'layout': {
+      // 摘要：元素树有多大、都是些什么形状。整份文档走 `layout3d_get`。
+      let nodes = 0;
+      let meshes = 0;
+      const shapes: string[] = [];
+      walkLayoutNodes(src.doc.nodes, (n) => {
+        nodes += 1;
+        if (n.kind === 'shape') {
+          meshes += 1;
+          if (shapes.length < 12) shapes.push(n.shape.type);
+        } else if (n.kind === 'bool') {
+          meshes += 1;
+          if (shapes.length < 12) shapes.push(`bool:${n.op}`);
+        }
+        return true;
+      });
+      return { type: 'layout', nodes, meshes, shapes };
     }
     default:
       return { type: 'solid', color: src.color };

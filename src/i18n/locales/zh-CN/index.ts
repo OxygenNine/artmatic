@@ -32,6 +32,7 @@ import { grade } from './grade';
 import { mod } from './mod';
 import { issues } from './issues';
 import { subtitle } from './subtitle';
+import { layout } from './layout';
 
 export const zhCN = {
   ...common,
@@ -57,4 +58,5 @@ export const zhCN = {
   ...mod,
   ...issues,
   ...subtitle,
+  ...layout,
 } as const;

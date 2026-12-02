@@ -23,6 +23,7 @@ import {
   type SubtitleStyle,
 } from '../core/subtitle';
 import { tr } from '../i18n/index.svelte';
+import { sanitizeLayoutDoc } from '../layout3d/document';
 import { ControlFailure } from './types';
 
 export interface SourceClipInput {
@@ -57,6 +58,11 @@ export interface SourceClipInput {
   subtitleStyle?: Partial<SubtitleStyle>;
   /** `kind: 'three'`。契约见 `three/code.ts`（控制平面已做过语法检查）。 */
   code?: string;
+  /**
+   * `kind: 'layout'`：3D 草稿的文档。缺省 = 一份空场景（相机与天空都取默认）。
+   * 清洗在 `layout3d/document.ts::sanitizeLayoutDoc`（坏节点逐条丢弃）。
+   */
+  layoutDoc?: unknown;
   /** `kind: 'three'` 的另一种来源：引用插件提供的程序（与 `code` 二选一）。 */
   ref?: { plugin: string; name: string };
   blend?: BlendMode;
@@ -131,6 +137,8 @@ function sourceOf(input: SourceClipInput): SourceClip['source'] {
         style: sanitizeSubtitleStyle({ ...defaultSubtitleStyle(), ...(input.subtitleStyle ?? {}) }),
       };
     }
+    case 'layout':
+      return { type: 'layout', doc: sanitizeLayoutDoc(input.layoutDoc, 0) };
     case 'three': {
       // 语法检查与参数校验都在控制平面做（这一层不认识代码契约）。
       const params = input.params ? { params: { ...input.params } } : {};
@@ -157,6 +165,8 @@ function defaultLabel(input: SourceClipInput): string {
       return input.assetId ?? input.kind;
     case 'three':
       return 'three.js';
+    case 'layout':
+      return tr('l3d.node.scene');
     case 'subtitle':
       return subtitleLabel(input.text ?? '') || 'subtitle';
     default:

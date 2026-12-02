@@ -60,6 +60,7 @@
       inTypo: p.view.kind === 'typography',
       inGrade: p.view.kind === 'grade',
       inParticles: p.view.kind === 'particles',
+      inLayout: p.view.kind === 'layout3d',
       active: p.id === appState.activeProjectId,
     }));
   });
@@ -151,6 +152,11 @@
                 <Icon name="sparkles" size={11} />
               </span>
               <span class="sep">·</span>
+            {:else if t.inLayout}
+              <span class="tab-view" data-testid={`project-tab-layout-${t.i}`}>
+                <Icon name="box" size={11} />
+              </span>
+              <span class="sep">·</span>
             {/if}
             <span class="tab-name">{t.name}</span>
             {#if t.dirty}
@@ -158,7 +164,7 @@
             {/if}
           </button>
 
-          {#if t.inTypo || t.inGrade || t.inParticles}
+          {#if t.inTypo || t.inGrade || t.inParticles || t.inLayout}
             <!-- 回到时间轴。用箭头而不是 ×：同一行里还有「关闭工程」，
                  两个 × 会让人分不清哪个是哪个。 -->
             <button
@@ -171,7 +177,9 @@
                   ? appState.closeTypographyView(t.id)
                   : t.inParticles
                     ? appState.closeParticleEditor(t.id)
-                    : appState.closeGradeEditor(t.id)}
+                    : t.inLayout
+                      ? appState.closeLayoutView(t.id)
+                      : appState.closeGradeEditor(t.id)}
             >
               <Icon name="arrow-left" size={11} />
             </button>

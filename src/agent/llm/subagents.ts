@@ -475,6 +475,19 @@ export const WRITE_TARGETS: Record<string, (args: Record<string, unknown>) => st
     return out.length ? out : [GLOBAL_DOMAIN];
   },
 
+  /* ---- 3D 草稿 ---- */
+  // 草稿是**片段级**内容（文档挂在片段上），与 `set_three_code` 同一域。
+  layout3d_edit: clipDomain,
+  // 转换会新建一条片段：既占源草稿的域，也占目标轨。
+  layout3d_convert: (a) => {
+    const out = [GLOBAL_DOMAIN];
+    const id = argStr(a, 'clipId');
+    if (id) out.unshift(`clip:${id}`);
+    const t = argStr(a, 'trackId');
+    if (t) out.push(`track:${t}`);
+    return out;
+  },
+
   /* ---- 片段级 ---- */
   remove_clip: clipDomain,
   resize_clip: clipDomain,

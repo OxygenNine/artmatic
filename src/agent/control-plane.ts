@@ -49,6 +49,7 @@ import {
   type OverlapBehavior,
   type Project,
   type SourceClip,
+  type VisualTrack,
   type ThreeSource,
   type Track,
 } from '../core/schema';
@@ -123,6 +124,15 @@ import {
   type DraftStore,
 } from './plugin-author';
 import { helpText } from './plugin-spec';
+import {
+  applyLayoutEdit,
+  layoutEditFromArgs,
+  layoutReadView,
+  layoutShapeCatalog,
+  type LayoutEditInput,
+  type LayoutReadView,
+} from './layout3d-ops';
+import type { Layout3DDoc } from '../layout3d/document';
 import { readSkillSource, skillIndexText } from './skills/registry';
 import {
   MAX_MODULATORS,
@@ -407,6 +417,39 @@ export interface AgentControlPlane {
     detail?: 'ids' | 'full',
   ): Promise<ControlResult<TypographyDocView | TypographyDocIdView>>;
   getClip(clipId: string): Promise<ControlResult<ClipView | null>>;
+  /**
+   * 3D 草稿的读口（`layout3d` 工具集）。
+   *
+   * `detail:'tree'`（缺省）给树结构与参数、**不给**挤出轮廓的正文；
+   * `'full'` 才带 `path`；`'shapes'` 只给形状目录（新建之前查参数用）。
+   */
+  layout3dRead(
+    clipId?: string,
+    opt?: { detail?: 'tree' | 'full' | 'shapes' },
+  ): Promise<ControlResult<LayoutReadView | { shapes: ReturnType<typeof layoutShapeCatalog> }>>;
+  /**
+   * 3D 草稿的写口：**一笔撤销**改一处（add / update / remove / group /
+   * ungroup / boolean / camera / scene / replace）。
+   */
+  /**
+   * 3D 草稿的写口。`input` 是**扁平的 op 参数**（`{ op:'add', type:'box', ... }`）——
+   * 与应用内 Agent、MCP 网关三条入口同一形状，转换只在
+   * `agent/layout3d-ops.ts::layoutEditFromArgs` 里做一次。
+   */
+  layout3dEdit(
+    clipId: string,
+    input: Record<string, unknown>,
+  ): Promise<ControlResult<{ changed: string[]; nodeId?: string; nodeIds?: string[]; counts: { nodes: number; meshes: number } }>>;
+  /**
+   * 草稿 → **three.js 片段**（同轨紧邻，草稿保留）。
+   *
+   * 转换在控制平面里做而不是控制器里：它要读几何（`import('three')`），
+   * 而「Agent 想要一份能改代码的版本」这件事与界面无关。
+   */
+  layout3dConvert(
+    clipId: string,
+    opt?: { trackId?: string },
+  ): Promise<ControlResult<{ clipId: string; warnings: string[] }>>;
   /**
    * 工程规模的一次算全（`project_stats` 工具）。
    *
@@ -1270,6 +1313,31 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   }
 
   /** 排版写方法的目标片段：省略时用编辑器当前打开的那一份。 */
+  /**
+   * 3D 草稿：把「一定有 clipId」与「一定是 layout 源」两件事收成一处。
+   *
+   * 与 `typoClipId` 的差别：**不吃「当前打开的那一份」** —— 排版页有「正在编辑」
+   * 的概念（`getActiveTypoClipId`），3D 草稿没有：一个工程里可以有好几段草稿，
+   * 猜错一段比报错更糟。
+   */
+  function layoutClip(
+    store: ProjectStore,
+    clipId: string | undefined,
+  ): { clip: SourceClip; doc: Layout3DDoc; track: VisualTrack } {
+    const id = (clipId ?? '').trim();
+    if (!id) throw new ControlFailure('invalid-argument', tr('agent.layout.noClipId'));
+    const found = store.findClip(id);
+    if (!found) throw new ControlFailure('not-found', tr('agent.clip.notFound', { id }));
+    if (found.clip.kind !== 'source' || found.clip.source.type !== 'layout') {
+      throw new ControlFailure('invalid-argument', tr('agent.layout.notLayout', { id }));
+    }
+    // 草稿只可能落在视觉轨上（音频轨不接受 source 片段），这里只是把类型收窄。
+    if (found.track.kind !== 'visual') {
+      throw new ControlFailure('invalid-argument', tr('agent.layout.notLayout', { id }));
+    }
+    return { clip: found.clip, doc: found.clip.source.doc, track: found.track };
+  }
+
   function typoClipId(clipId: string | undefined): string {
     const id = clipId || ctx.getActiveTypoClipId?.() || '';
     if (!id) {
@@ -1674,7 +1742,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     if (!isRecord(input)) {
       throw new ControlFailure('invalid-argument', tr('agent.clip.inputNotObject'));
     }
-    const kinds = ['algo', 'solid', 'image', 'video', 'text', 'subtitle', 'three'];
+    const kinds = ['algo', 'solid', 'image', 'video', 'text', 'subtitle', 'three', 'layout'];
     if (typeof input.kind !== 'string' || !kinds.includes(input.kind)) {
       throw new ControlFailure(
         'invalid-argument',
@@ -1925,6 +1993,80 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   }
 
   /* ------------------------------------------------------------ 写 */
+
+  /** 3D 草稿（`layout3d` 工具集）。读写都在这一块，成对改的时候不必翻两处。 */
+  const layout3d: Pick<AgentControlPlane, 'layout3dRead' | 'layout3dEdit' | 'layout3dConvert'> = {
+
+    async layout3dRead(clipId, opt) {
+      return run<LayoutReadView | { shapes: ReturnType<typeof layoutShapeCatalog> }>(() => {
+        const detail = opt?.detail ?? 'tree';
+        if (detail === 'shapes') return { shapes: layoutShapeCatalog() };
+        const store = needStore();
+        const found = layoutClip(store, clipId);
+        return layoutReadView(found.clip.id, found.doc, detail === 'full');
+      });
+    },
+
+    async layout3dEdit(clipId, input) {
+      return run(async () => {
+        const store = beforeWrite();
+        const found = layoutClip(store, clipId);
+        let parsed: LayoutEditInput;
+        try {
+          parsed = layoutEditFromArgs(input);
+        } catch (err) {
+          throw new ControlFailure('invalid-argument', err instanceof Error ? err.message : String(err));
+        }
+        let result: { changed: string[]; nodeId?: string; nodeIds?: string[] } = { changed: [] };
+        store.updateClip(found.clip.id, tr('l3d.title'), (clip) => {
+          if (clip.kind !== 'source' || clip.source.type !== 'layout') return;
+          try {
+            result = applyLayoutEdit(clip.source.doc, parsed);
+          } catch (err) {
+            // 抛出去让 `run` 包成 ControlFailure；事务由 store 自己回滚。
+            throw new ControlFailure('invalid-argument', err instanceof Error ? err.message : String(err));
+          }
+        });
+        const after = layoutClip(store, clipId);
+        const view = layoutReadView(after.clip.id, after.doc, false);
+        return { ...result, counts: view.counts };
+      });
+    },
+
+    async layout3dConvert(clipId, opt) {
+      return run(async () => {
+        const store = beforeWrite();
+        const found = layoutClip(store, clipId);
+        /*
+         * 几何构建要 three（`codegen.ts` 静态 import 它）。**动态 import**：
+         * 控制平面在**没有 3D 草稿的工程里**也不该把 three 拖进主包，
+         * 而这一段是按需触发的。
+         */
+        const { layoutToThreeCode } = await import('../layout3d/codegen');
+        const res = layoutToThreeCode(found.doc);
+        if (!res.ok) {
+          throw new ControlFailure('invalid-argument', res.warnings.join('; '));
+        }
+        const check = compileThreeCode(res.code);
+        if (!check.ok) throw new ControlFailure('internal', check.error ?? 'generated code failed to compile');
+        const src = found.clip;
+        const trackId = opt?.trackId ?? found.track.id;
+        if (!store.track(trackId)) throw new ControlFailure('not-found', tr('agent.track.notFound', { id: trackId }));
+        const next = makeSourceClip({
+          kind: 'three',
+          code: res.code,
+          start: src.end,
+          end: src.end + (src.end - src.start),
+          label: `${src.label} · 3D`,
+        });
+        store.addClip(trackId, next);
+        const placed = store.findClip(next.id);
+        if (!placed) throw new ControlFailure('conflict', tr('agent.place.addFailed', { id: trackId }));
+        return { clipId: next.id, warnings: res.warnings };
+      });
+    },
+
+  };
 
   const write: Pick<
     AgentControlPlane,
@@ -5318,6 +5460,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
   return {
     ...read,
+    ...layout3d,
     ...write,
     ...view,
     ...io,

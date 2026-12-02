@@ -354,7 +354,13 @@
       aria-hidden="true"
     >
       <Icon
-        name={editorKind === 'grade' ? 'palette' : editorKind === 'particles' ? 'sparkles' : 'type'}
+        name={editorKind === 'grade'
+          ? 'palette'
+          : editorKind === 'particles'
+            ? 'sparkles'
+            : editorKind === 'layout3d'
+              ? 'box'
+              : 'type'}
         size={10}
       />
     </span>

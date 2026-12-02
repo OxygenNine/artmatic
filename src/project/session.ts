@@ -38,7 +38,7 @@ import type { Project } from '../core/schema';
 /** 信封版本。字段只增不改；读不出来就整份丢掉（比迁移一个可丢的东西划算）。 */
 export const SESSION_FORMAT = 1;
 
-export type SessionViewKind = 'timeline' | 'typography' | 'grade' | 'particles';
+export type SessionViewKind = 'timeline' | 'typography' | 'grade' | 'particles' | 'layout3d';
 
 export interface SessionView {
   kind: SessionViewKind;
@@ -165,7 +165,7 @@ function parseView(raw: unknown): SessionView {
   const o = raw as { kind?: unknown; clipId?: unknown } | null;
   const kind = o?.kind;
   if (kind === 'timeline') return { kind };
-  if (kind === 'typography' || kind === 'grade' || kind === 'particles') {
+  if (kind === 'typography' || kind === 'grade' || kind === 'particles' || kind === 'layout3d') {
     // clipId 的**存在性**在这里不校验（要读工程）；调用方 `applySession` 会再查一次。
     return typeof o?.clipId === 'string' && o.clipId ? { kind, clipId: o.clipId } : { kind: 'timeline' };
   }

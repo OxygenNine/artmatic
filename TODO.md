@@ -521,6 +521,20 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
 - [x] **排版图片/SVG 反向输出**：右键菜单「保存到本机 / 输出到媒体池」，图形可选 SVG（`typography/element-export.ts` + `ui/typography/actions.ts::saveSelectionToFile` / `sendSelectionToPool`）
 - [x] **更换算法时自动重命名片段**（仅当片段未被改过名：`label === 默认名`）：判定在 `algos/clip-label.ts`，UI `changeAlgo` 与 agent `set_generator` 共用；顺带修好 `ClipView` 名字不随 store 刷新、以及 Esc 取消改名被 blur 写回的旧 bug
 
+### 3D 草稿（后续）
+
+第一版（元素树 / 相机 / 30 种参数化形状 / 布尔 / 分组 / 转 three 片段）已落地，
+下面这些是**明确留到之后**的，不是遗漏：
+
+- [ ] 倒角（挤出与图元的边缘倒角；`ExtrudeGeometry` 的 `bevelEnabled` 只覆盖轮廓那一类）
+- [ ] 顶点 / 棱 / 面的编辑（当前只有参数级编辑；要动拓扑得先有半边结构）
+- [ ] 在面上绘制 2D 形状并挤出
+- [ ] 元素可挂「生成器」：阵列重复、扭曲变形、从边框生成形状
+- [ ] 材质只到「纯色 + 不透明度 + 金属度 + 粗糙度」，无 UV / 贴图编辑器（这是功能定义，不是缺口）
+- [ ] **创建与控制光源**：场景设置里只有一个「太阳」，加不了第二盏灯。要的是元素式的灯（点 / 平行 / 聚光），
+      能选中、能在检查器里调颜色 / 强度 / 衰减 / 角度，并且跟随文档一起保存（`LayoutNode.kind` 增加 `light`）。
+      太阳保持现在的语义（一个全局方向光），灯是它旁边的补充而不是替代
+
 ### Chore
 
 - [ ] 代码注释瘦身（先做，再生成 TypeDoc）
@@ -547,3 +561,4 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
 | `SCHEMA_VERSION` | 19 → 20（`Project.modulators` / `ClipBase.mods`），迁移恒等 + 新字段校验 |
 | Agent 可达性 | 控制平面方法 + `src/agent/tools.ts` + `mcp/tools.mjs` + `getCapabilities()` 四处 |
 | 合成顺序 | `engine/stack.ts` 与 `render/AGENTS.md` 同时更新（拓扑序改变后，那份文档的「合成求值」一节必须重写） |
+| 3D 草稿源 / 形状目录 | `layout3d/{document,primitives,runtime}.ts` + `core/schema.ts` + `engine/sources.ts` + `render/{render-core,recall,bake-surface}.ts` + `ui/{clip-editor,App,app-state}` + `agent/{clip-factory,control-plane}`（七处，见 `src/layout3d/AGENTS.md`） |

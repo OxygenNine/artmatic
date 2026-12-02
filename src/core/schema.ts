@@ -44,8 +44,9 @@ import {
   type ClipMods,
   type Modulator,
 } from './modulation';
+import { sanitizeLayoutDoc, walkNodes as walkLayoutNodes } from '../layout3d/document';
 
-export const SCHEMA_VERSION = 24;
+export const SCHEMA_VERSION = 25;
 
 export type OverlapBehavior = 'push' | 'reject' | 'trim';
 
@@ -381,14 +382,30 @@ export type ThreeSource = {
   params?: Record<string, number | string>;
 };
 
+/**
+ * 3D 草稿源（v25）：内容是 `Layout3DDoc` —— 一棵**参数化**的元素树 + 相机 + 天空。
+ *
+ * 为什么不是「一段 three.js 代码」（那正是 `ThreeSource`）：草稿的意义是可编辑，
+ * 而代码只能改字符串。两者的关系是单向的：草稿可以**转成** three 片段
+ * （`layout3d/codegen.ts`），转完就交给 Agent 改，草稿本身不再参与。
+ *
+ * 文档清洗（形状坏掉逐条丢弃、参数按目录夹紧）在 `layout3d/document.ts`，
+ * 本文件只存一个引用型字段。
+ */
+export type LayoutSource = {
+  type: 'layout';
+  doc: import('../layout3d/document').Layout3DDoc;
+};
+
 /** 有画面来源，参与合成。被特效影响的就是它。 */
 export interface SourceClip extends ClipBase {
   kind: 'source';
   source:
-    // 实现 image / algo / solid / text / subtitle / three 六种；video 只留类型位置。
+    // 实现 image / algo / solid / text / subtitle / three / layout 七种；video 只留类型位置。
     | { type: 'video'; assetId: string; srcIn: number; speed: number }
     | { type: 'image'; assetId: string }
     | ThreeSource
+    | LayoutSource
     | AlgoSource
     | { type: 'text'; doc: TypographyDocument }
     | SubtitleSource
@@ -951,6 +968,17 @@ const MIGRATIONS: Record<number, (p: Record<string, unknown>) => Record<string, 
    * 看起来就是「有片段、什么都没有」。那不是可以静默忽略的字段。
    */
   23: (p) => ({ ...p, schemaVersion: 24 }),
+
+  /**
+   * v24 → v25：`SourceClip.source` 新增 `'layout'`（3D 草稿）。
+   *
+   * **恒等迁移**：新源类型只是多了一种旧版不认识的 `type`，v24 的工程读进来
+   * 天然合法。抬版本号的唯一目的仍然是让「新版存出的工程被旧版打开」走
+   * `versionTooNew` 明确报错 —— 旧版遇到 `'layout'` 会把它那一层静默画成空白
+   * （`SourceManager.resolve` 的 default 分支返回 null），而 3D 草图往往是一整场
+   * 戏的主画面，静默丢一层是最难被发现的一类数据损失。
+   */
+  24: (p) => ({ ...p, schemaVersion: 25 }),
 };
 
 export function migrateProject(raw: Record<string, unknown>): Project {
@@ -1092,7 +1120,7 @@ export function validateProject(raw: unknown): Project {
      * 已经是喇叭语义），留着会让两个开关描述同一件事。
      */
     if (tk.muted !== undefined && (tk.kind !== 'visual' || tk.muted !== true)) delete tk.muted;
-    for (const c of tk.clips as AnyClip[]) validateClip(c, tk.kind);
+    for (const c of tk.clips as AnyClip[]) validateClip(c, tk.kind, p.seed);
   }
   /*
    * 悬空链接清扫（v13）。链接字段是「跟随另一条片段」的指令，指向不存在的
@@ -1208,6 +1236,13 @@ function resolveStrayThemeRefs(p: Project, custom: readonly TypographyTheme[]): 
           for (const key of Object.keys(c.source.params)) {
             c.source.params[key] = resolve(c.source.params[key]) as number | string;
           }
+        } else if (c.source.type === 'layout') {
+          /* 3D 草稿的材质色同样走取色卡：主题色引用进了 GLSL 侧的 `Color` 会变白
+             （`new Color('@accent1')` 解析失败得到白色），比品红更难发现。
+             组没有材质，遍历时跳过。 */
+          walkLayoutNodes(c.source.doc.nodes, (n) => {
+            if (n.kind !== 'group') n.material.color = String(resolve(n.material.color));
+          });
         } else if (c.source.type === 'subtitle') {
           /* 字幕的取色卡同样会给主题色引用，而它没有排版文档那套主题解析
              （颜色直接进 CSS）。与纯色 / 算法同一条：打开时解析成裸 hex。
@@ -1229,7 +1264,7 @@ function resolveStrayThemeRefs(p: Project, custom: readonly TypographyTheme[]): 
   }
 }
 
-function validateClip(c: AnyClip, trackKind: Track['kind']): void {
+function validateClip(c: AnyClip, trackKind: Track['kind'], projectSeed: number): void {
   /*
    * 片段级开关（`hidden`）**只认 `true`**。手改 JSON 写出 `1` / `"yes"` 时删键回到
    * 「参与」—— 与「意外没画面」相比，「意外还在画」更容易被用户当场发现。
@@ -1351,8 +1386,17 @@ function validateClip(c: AnyClip, trackKind: Track['kind']): void {
           }
         }
       }
-      if (src?.type === 'text') {
-        const doc = src.doc as TypographyDocument | undefined;
+      /*
+       * 3D 草稿（v25）：**坏条目逐条丢弃、文档必须能打开** —— 与段落 / 批注 /
+       * 字幕同一条纪律。清洗规则全在 `layout3d/document.ts::sanitizeLayoutDoc`
+       * （参数按目录夹紧、重复 id 重发、布尔不足两项退化成孩子）。这里只保证
+       * `doc` 一定是一个可渲染的对象，绝不抛。
+       */
+      if (src?.type === 'layout') {
+        const ls = src as unknown as { doc?: unknown };
+        ls.doc = sanitizeLayoutDoc(ls.doc, projectSeed);
+      }
+      if (src?.type === 'text') {        const doc = src.doc as TypographyDocument | undefined;
         if (!doc || typeof doc !== 'object' || !Array.isArray(doc.elements)) {
           throw new SchemaError(tr('err.schema.typographyBadDoc', { id: c.id }));
         }

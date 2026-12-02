@@ -18,6 +18,7 @@ export const shortcuts = {
   'sc.group.clip': '片段',
   'sc.group.focus': '焦点与面板',
   'sc.group.typo': '排版编辑器',
+  'sc.group.layout3d': '3D 草稿',
   'sc.group.param': '参数控件',
   'sc.group.project': '工程',
   'sc.group.general': '通用',
@@ -69,6 +70,16 @@ export const shortcuts = {
   'sc.key.ctrlShiftD': 'Ctrl+Shift+D',
   'sc.key.ctrlB': 'Ctrl+B',
   'sc.key.ctrlZ': 'Ctrl+Z',
+  /* 3D 草稿（Blender 式单键） */
+  'sc.key.g': 'G',
+  'sc.key.r': 'R',
+  'sc.key.f': 'F',
+  'sc.key.ctrlG': 'Ctrl+G',
+  'sc.key.ctrlShiftG': 'Ctrl+Shift+G',
+  'sc.key.ctrlD': 'Ctrl+D',
+  'sc.key.ctrlClick': 'Ctrl+单击',
+  'sc.key.shiftClickItem': 'Shift+单击',
+  'sc.key.ctrlAlt': 'Ctrl / Alt 拖动',
   'sc.key.ctrlShiftZ': 'Ctrl+Shift+Z / Ctrl+Y',
 
   /* ------------------------------------------------ 描述列 */
@@ -117,4 +128,18 @@ export const shortcuts = {
   'sc.undo': '撤销',
   'sc.redo': '重做',
   'sc.closeOverlay': '关闭弹窗',
+  /* 3D 草稿 */
+  'sc.layoutAdd': '在鼠标位置添加元素',
+  'sc.layoutToolMove': '移动工具',
+  'sc.layoutToolRotate': '旋转工具',
+  'sc.layoutToolScale': '缩放工具',
+  'sc.layoutFocus': '聚焦选中元素',
+  'sc.layoutDuplicate': '复制选中元素',
+  'sc.layoutDelete': '删除选中元素',
+  'sc.layoutGroup': '把选中元素组合',
+  'sc.layoutUngroup': '解除组合',
+  'sc.layoutToggle': '加选 / 取选元素',
+  'sc.layoutRange': '选中上一次单击到这一行之间的所有元素',
+  'sc.layoutSnap': '拖动时对齐网格',
+  'sc.layoutOneSided': '单边缩放（按住时负侧的面不动）',
 } as const;

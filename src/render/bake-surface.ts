@@ -58,6 +58,8 @@ export interface BakeSurfaceArgs {
   recall: RecallProvider | null;
   /** three 解析器，**烘焙面自己那一份**（理由同 `RecallArgs.three`）。 */
   three: SourceResolver | null;
+  /** 3D 草稿解析器，**本服务自己那一份**（理由同 `three`）。 */
+  layout: SourceResolver | null;
 }
 
 /** 一帧回读结果。`data` 是 **RGBA、自上而下**的行序（可直接构造 `VideoFrame`）。 */
@@ -115,6 +117,7 @@ export function createBakeSurface(a: BakeSurfaceArgs): BakeSurface {
      * 下面那条「非 algo 都复用」之前。
      */
     if (clip.source.type === 'three') return a.three?.(clip, t, frame) ?? null;
+    if (clip.source.type === 'layout') return a.layout?.(clip, t, frame) ?? null;
     /*
      * 非 algo 的源（图片 / 视频 / 排版 / solid）走宿主那一份 —— 它们都不带
      * 「当前帧」之外的状态，复用是安全的，也省掉一份解码与光栅化。

@@ -188,6 +188,8 @@ export const agent = {
 
   /* ------------------------------------------------------------ 排版 */
   'agent.typo.notText': '片段 {id} 不是文本片段，没有排版文档',
+  'agent.layout.notLayout': '片段 {id} 不是 3D 草稿',
+  'agent.layout.noClipId': '要给出 3D 草稿片段的 id',
   'agent.typo.noDoc': '找不到片段 {id} 的排版文档（片段可能刚被删除）',
   'agent.typo.elementNotFound': '排版文档里没有元素 {id}',
   'agent.typo.badShape': '未知图形 {shape}',

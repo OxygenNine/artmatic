@@ -186,6 +186,25 @@ async function dispatch(name, args, extra) {
     case 'artmatic_get_typography_doc':
       return unwrap(await bridge.call('getTypographyDoc', [args.clipId, args.detail]));
 
+    /* ------------------------------------------------------------ 3D 草稿 */
+    case 'artmatic_layout3d_read':
+      return unwrap(await bridge.call('layout3dRead', [args.clipId, args.detail ? { detail: args.detail } : undefined]));
+
+    case 'artmatic_layout3d_edit': {
+      /*
+       * 网关**不做逐字段映射**：`op` 决定哪些字段有意义，而那份判据在
+       * `agent/layout3d-ops.ts::layoutEditFromArgs`（控制平面与应用内 Agent 共用）。
+       * 在这里再挑一遍等于把同一个形状写两次，而两份迟早对不上。
+       */
+      const { clipId, ...rest } = args ?? {};
+      return unwrap(await bridge.call('layout3dEdit', [clipId, rest]));
+    }
+
+    case 'artmatic_layout3d_convert':
+      return unwrap(
+        await bridge.call('layout3dConvert', [args.clipId, args.trackId ? { trackId: args.trackId } : undefined]),
+      );
+
     case 'artmatic_typo_add_element':
       return unwrap(await bridge.call('addTypographyElement', [args.clipId, args.element]));
 

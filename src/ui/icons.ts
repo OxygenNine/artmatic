@@ -48,6 +48,9 @@ import ChevronRight from '@lucide/svelte/icons/chevron-right';
 import ChevronUp from '@lucide/svelte/icons/chevron-up';
 import Circle from '@lucide/svelte/icons/circle';
 import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
+import Axis3d from '@lucide/svelte/icons/axis-3d';
+import Box from '@lucide/svelte/icons/box';
+import Boxes from '@lucide/svelte/icons/boxes';
 import Clock from '@lucide/svelte/icons/clock';
 import Combine from '@lucide/svelte/icons/combine';
 import Copy from '@lucide/svelte/icons/copy';
@@ -64,13 +67,16 @@ import FileVideoCamera from '@lucide/svelte/icons/file-video-camera';
 import FilePlus from '@lucide/svelte/icons/file-plus';
 import FileX from '@lucide/svelte/icons/file-x';
 import LinkIcon from '@lucide/svelte/icons/link';
+import Unlink from '@lucide/svelte/icons/unlink';
 import PackageOpen from '@lucide/svelte/icons/package-open';
 import FileTypeCorner from '@lucide/svelte/icons/file-type-corner';
 import FlaskConical from '@lucide/svelte/icons/flask-conical';
 import Folder from '@lucide/svelte/icons/folder';
 import FolderOpen from '@lucide/svelte/icons/folder-open';
+import Focus from '@lucide/svelte/icons/focus';
 import Frame from '@lucide/svelte/icons/frame';
 import Grid2x2 from '@lucide/svelte/icons/grid-2x2';
+import Grid3x3 from '@lucide/svelte/icons/grid-3x3';
 import GripVertical from '@lucide/svelte/icons/grip-vertical';
 import Group from '@lucide/svelte/icons/group';
 import HardDrive from '@lucide/svelte/icons/hard-drive';
@@ -123,6 +129,7 @@ import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 import RotateCw from '@lucide/svelte/icons/rotate-cw';
 import Save from '@lucide/svelte/icons/save';
 import Scissors from '@lucide/svelte/icons/scissors';
+import Scaling from '@lucide/svelte/icons/scaling';
 import Search from '@lucide/svelte/icons/search';
 import Send from '@lucide/svelte/icons/send';
 import SendToBack from '@lucide/svelte/icons/send-to-back';
@@ -203,6 +210,9 @@ export const ICONS = {
   bold: Bold,
   brain: Brain,
   'bring-to-front': BringToFront,
+  'axis-3d': Axis3d,
+  box: Box,
+  boxes: Boxes,
   'case-sensitive': CaseSensitive,
   captions: Captions,
   check: Check,
@@ -212,6 +222,9 @@ export const ICONS = {
   'chevron-up': ChevronUp,
   circle: Circle,
   'clipboard-paste': ClipboardPaste,
+  focus: Focus,
+  'grid-3x3': Grid3x3,
+  scaling: Scaling,
   clock: Clock,
   combine: Combine,
   copy: Copy,
@@ -227,6 +240,7 @@ export const ICONS = {
   'file-x': FileX,
   archive: Archive,
   link: LinkIcon,
+  unlink: Unlink,
   'package-open': PackageOpen,
   'file-type-corner': FileTypeCorner,
   'flask-conical': FlaskConical,

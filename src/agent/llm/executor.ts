@@ -321,6 +321,31 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
         case 'get_clip':
           return unwrap(await control.getClip(String(args.clipId ?? '')));
 
+        /* ------------------------------------------------------------ 3D 草稿 */
+        case 'layout3d_read':
+          return unwrap(
+            await control.layout3dRead(
+              typeof args.clipId === 'string' ? args.clipId : undefined,
+              args.detail === 'full' || args.detail === 'shapes' || args.detail === 'tree'
+                ? { detail: args.detail }
+                : undefined,
+            ),
+          );
+
+        case 'layout3d_edit': {
+          // 逐字段解析在控制平面里（三条入口共用一份，见 `layout3dEdit` 的注释）。
+          const { clipId: editClipId, ...editArgs } = args as Record<string, unknown>;
+          return unwrap(await control.layout3dEdit(String(editClipId ?? ''), editArgs));
+        }
+
+        case 'layout3d_convert':
+          return unwrap(
+            await control.layout3dConvert(
+              String(args.clipId ?? ''),
+              typeof args.trackId === 'string' ? { trackId: args.trackId } : undefined,
+            ),
+          );
+
         case 'project_stats':
           return unwrap(await control.projectStats());
 

@@ -57,6 +57,24 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     ],
   },
   {
+    titleKey: 'sc.group.layout3d',
+    items: [
+      { keysKey: 'sc.key.rightClick', labelKey: 'sc.layoutAdd' },
+      { keysKey: 'sc.key.g', labelKey: 'sc.layoutToolMove' },
+      { keysKey: 'sc.key.r', labelKey: 'sc.layoutToolRotate' },
+      { keysKey: 'sc.key.s', labelKey: 'sc.layoutToolScale' },
+      { keysKey: 'sc.key.f', labelKey: 'sc.layoutFocus' },
+      { keysKey: 'sc.key.ctrlD', labelKey: 'sc.layoutDuplicate' },
+      { keysKey: 'sc.key.delete', labelKey: 'sc.layoutDelete' },
+      { keysKey: 'sc.key.ctrlG', labelKey: 'sc.layoutGroup' },
+      { keysKey: 'sc.key.ctrlShiftG', labelKey: 'sc.layoutUngroup' },
+      { keysKey: 'sc.key.ctrlClick', labelKey: 'sc.layoutToggle' },
+      { keysKey: 'sc.key.shiftClickItem', labelKey: 'sc.layoutRange' },
+      { keysKey: 'sc.key.ctrlAlt', labelKey: 'sc.layoutSnap' },
+      { keysKey: 'sc.key.altDrag', labelKey: 'sc.layoutOneSided' },
+    ],
+  },
+  {
     titleKey: 'sc.group.focus',
     items: [
       { keysKey: 'sc.key.shiftDigits', labelKey: 'sc.panelFocus' },

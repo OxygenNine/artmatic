@@ -25,6 +25,7 @@ export const timeline = {
   'tl.addSolid': '纯色片段',
   'tl.addText': '排版片段',
   'tl.addSubtitle': '字幕片段',
+  'tl.addLayout3d': '3D 草稿片段',
   'tl.addEffect': '特效片段',
   'tl.addAlgo': '算法片段',
   /*

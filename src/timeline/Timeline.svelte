@@ -50,6 +50,7 @@
   import { defaultParams, getGenerator, listGenerators } from '../algos/registry';
   import { createTextElement, createTypographyDocument } from '../typography/document';
   import { defaultSubtitleStyle, subtitleLabel } from '../core/subtitle';
+  import { createLayoutDoc } from '../layout3d/document';
   import { canvasPalette } from '../ui/tokens';
   import { reorder } from '../ui/drag-reorder';
   import { theme } from '../ui/theme.svelte';
@@ -816,6 +817,34 @@
   }
 
   /**
+   * 3D 草稿片段（v25）。
+   *
+   * 新片段带一份**空场景**（相机与天空取默认），双击进去才开始加东西。
+   * 空文档与「没有文档」是两件事：前者打开是一片虚空但相机可用，后者是坏数据
+   * （见 `sanitizeLayoutDoc`）。
+   */
+  function addLayout3d(trackId: string, at?: number): void {
+    closeMenus();
+    const start = startFor(at);
+    const clip: SourceClip = {
+      kind: 'source',
+      id: newId(),
+      start,
+      end: start + twoBeats(),
+      label: tr('l3d.title'),
+      fadeSec: 0,
+      curves: {},
+      source: { type: 'layout', doc: createLayoutDoc(appState.store.project.seed) },
+      blend: 'normal',
+      opacity: 1,
+      transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 },
+      fit: 'contain',
+    };
+    appState.store.addClip(trackId, clip);
+    appState.selectedClipId = clip.id;
+  }
+
+  /**
    * 新建特效片段。
    *
    * 以前这里是「建一个空链」——菜单里没有特效可选，用户得再去检查器里加。
@@ -1089,6 +1118,13 @@
         icon: 'captions',
         testid: `${prefix}subtitle`,
         onselect: () => addSubtitle(track.id, at),
+      },
+      {
+        id: `${prefix}layout3d`,
+        label: tr('tl.addLayout3d'),
+        icon: 'box',
+        testid: `${prefix}layout3d`,
+        onselect: () => addLayout3d(track.id, at),
       },
       {
         ...submenu(`${prefix}effect`, tr('tl.addEffect'), effectMenuItems(track.id, at, prefix), 'flask-conical'),

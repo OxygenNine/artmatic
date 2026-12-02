@@ -118,6 +118,10 @@ angel-echo是未公开的内部项目。
   **未取代码**：上游是 demo 形态（画布尺寸即模拟域、rAF 驱动、鼠标事件注入、自带 bloom 与多种着色器变体），本项目的 GLSL 全部重写为固定步长 + 固定 16:9 域 + 参数/蒙版驱动注入；单位（texel/秒）、状态布局（八张 RGBA16F）、快照与确定性栅栏都没有对应物。
   其中的 Stable Fluids 流程本身出自 Jos Stam 的公开论文。
 
+### 实体几何布尔（`src/layout3d/csg.ts`）
+
+[evanw/csg.js](https://github.com/evanw/csg.js)（MIT）：BSP 树 + 多边形切分（`splitPolygon` 的四类归属与顶点插值）、并 / 交 / 差的裁剪顺序，以及「取反 → 裁剪 → 合并 → 取反」这一整套做法。移植为 TypeScript，去掉了 `shared`（不带 uv）、加了三角面上限与退化三角形过滤。
+
 ### 文本转路径（`src/typography/text-outline.ts`）
 
 `tooooools/html-to-svg`（MIT）的 text 渲染器用 Range API 做布局、用 `rect.top + ascent` 反推基线。本项目的位置测量沿用这两条公开技法，字形轮廓与字体选择走自己的 `FontRegistry` + HarfBuzz（`glyphToPath`），没有引入 opentype.js。

@@ -49,6 +49,12 @@ export type VideoResolver = (clip: SourceClip, t: number, frame: number) => Sour
  */
 export type ThreeResolver = (clip: SourceClip, t: number, frame: number) => SourceTexture | null;
 
+/**
+ * 3D 草稿解析器。与 ThreeResolver 同形、同样**每个消费方一份**
+ * （它按片段缓存场景，且每帧渲的是「这一帧该是什么」）。
+ */
+export type LayoutResolver = ThreeResolver;
+
 /** 图片解析器：assetId → 已解码的图源。未解码好就返回 null。 */
 export type ImageResolver = (assetId: string) => ImageEntry | null;
 
@@ -98,6 +104,7 @@ export class SourceManager {
   private textResolver: TextResolver | null = null;
   private videoResolver: VideoResolver | null = null;
   private threeResolver: ThreeResolver | null = null;
+  private layoutResolver: LayoutResolver | null = null;
   private imageResolver: ImageResolver | null = imageSourceFor;
   /**
    * 「这个 assetId 是不是**真的不存在**」的探针（由装配层注入）。
@@ -168,6 +175,11 @@ export class SourceManager {
     this.threeResolver = r;
   }
 
+  /** 3D 草稿：与 three 同一条「每个消费方一份」的纪律。 */
+  setLayoutResolver(r: LayoutResolver | null): void {
+    this.layoutResolver = r;
+  }
+
   /** 默认实现直接读 `media-assets` 的登记表；注入只是为了测试可替换。 */
   setImageResolver(r: ImageResolver | null): void {
     this.imageResolver = r;
@@ -187,6 +199,8 @@ export class SourceManager {
         return this.algoResolver?.(clip, t, frame) ?? null;
       case 'three':
         return this.threeResolver?.(clip, t, frame) ?? null;
+      case 'layout':
+        return this.layoutResolver?.(clip, t, frame) ?? null;
       case 'video': {
         const st = this.videoResolver?.(clip, t, frame);
         if (st) return st;

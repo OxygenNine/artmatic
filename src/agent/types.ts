@@ -181,7 +181,7 @@ export interface SkillView {
 
 export type ClipKind = 'source' | 'effect' | 'audio';
 
-export type SourceType = 'video' | 'image' | 'algo' | 'text' | 'subtitle' | 'solid';
+export type SourceType = 'video' | 'image' | 'algo' | 'text' | 'subtitle' | 'three' | 'layout' | 'solid';
 
 /**
  * 文本片段的摘要（v2 起 `ClipSourceView` 里给的就是它）。
@@ -232,6 +232,11 @@ export type ClipSourceView =
    * （`text` + 样式键）。
    */
   | { type: 'subtitle'; text: string; style: SubtitleStyle }
+  /**
+   * 3D 草稿：**只给摘要**（元素数 / 名字 / 三角面数）。整份文档走
+   * `layout3d_get`，那是它在 `layout3d` 工具集里的读入口。
+   */
+  | { type: 'layout'; nodes: number; meshes: number; shapes: string[] }
   | { type: 'solid'; color: string };
 
 export interface EffectInstanceView {
@@ -683,6 +688,17 @@ export interface Capabilities {
    * 由控制平面在返回前合并（模块级的 `getCapabilities` 拿不到插件宿主）。
    */
   plugins?: PluginUiCapability[];
+  /**
+   * 3D 草稿（`layout3d` 工具集）。**只列形状 id 与参数键**，取值域与默认值走
+   * `layout3d_read({ detail:'shapes' })` —— 清单是「有什么」，那一份是「怎么填」。
+   * 默认不公布那三个工具（见 `mcp/toolsets.mjs`），但这里的目录一直在。
+   */
+  layout3d?: {
+    shapes: Record<string, string[]>;
+    ops: string[];
+    boolOps: string[];
+    units: { transform: string; camera: string; material: string };
+  };
   /**
    * 跨子系统能力的形状说明（v13）：转场有入场与出场、视频自带声音、增益的
    * 单位是 dB。

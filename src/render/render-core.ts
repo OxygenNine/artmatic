@@ -37,6 +37,7 @@ import { createRecallService, type RecallService } from './recall';
 import { createBakeSurface, type BakeSurface } from './bake-surface';
 import { createCaptureSurface, type CaptureSurface } from './capture-surface';
 import { createThreeRuntime, type ThreeRuntime } from '../three/runtime';
+import { createLayoutRuntime, type LayoutRuntime } from '../layout3d/runtime';
 import { threeGeneratorProvider } from './three-source';
 import type { AudioFeatureSource } from '../algos/feature-source';
 import type { Kit } from '../engine/kit';
@@ -125,6 +126,11 @@ export interface RenderCore {
    * 它按片段缓存场景与纹理，靠预算淘汰是淘汰不掉的。
    */
   three: ThreeRuntime;
+  /**
+   * 3D 草稿运行时。与 `three` 同一套生命周期：每个消费方 `bind()` 一份纹理，
+   * 关工程 / 删片段时必须 `forget(clipId)`。
+   */
+  layout: LayoutRuntime;
   /**
    * 回放服务（闪回 / `recall` 型生成器）。宿主只在导出预热里用到 ——
    * `prepare()` 要把回放帧里的视频解到精确帧（见 `recall.ts`）。
@@ -278,6 +284,14 @@ export function createRenderCore(
   algos.setThreeSource(threeGeneratorProvider(three.bind('main')));
 
   /*
+   * 3D 草稿：**自己一台 GL 上下文**（与 three 片段同一个理由，见 layout3d/runtime.ts）。
+   * 三个消费方同样各绑一份。漏掉 recall / bake 的表现与 three 一模一样：
+   * 闪回与缓存帧里那一层是空的，主画面完全正常。
+   */
+  const layout = createLayoutRuntime(renderer.kit, { onReady: opts.onAlgoReady });
+  sources.setLayoutResolver(layout.bind('main'));
+
+  /*
    * 回放（闪回）：`recall` 型生成器向它索取「时间轴上过去的整帧」。
    *
    * 装配在最后一步是必须的 —— 它要复用上面那一批（源管理器、视频、烘焙、
@@ -299,6 +313,7 @@ export function createRenderCore(
     runEffect,
     runTransition,
     three: three.bind('recall'),
+    layout: layout.bind('recall'),
   });
   algos.setRecallProvider(recall.provider);
 
@@ -323,6 +338,7 @@ export function createRenderCore(
     runTransition,
     recall: recall.provider,
     three: three.bind('bake'),
+    layout: layout.bind('bake'),
   });
 
   return {
@@ -337,6 +353,7 @@ export function createRenderCore(
     luts,
     algos,
     three,
+    layout,
     recall,
     bakeSurface,
     capture: createCaptureSurface({
