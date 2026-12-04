@@ -45,6 +45,7 @@ import type { TextOutlineItem } from '../typography/text-outline';
 import {
   applyBoolean,
   applyDivide,
+  applyHandDrawn,
   applyTextToPath,
   convertShapeToPath,
 } from '../typography/shape-convert';
@@ -854,10 +855,20 @@ export function setCameraAnimation(
 /* ------------------------------------------------- 路径族：布尔 / 拆分 / 转路径 */
 
 /** 参与几何运算的元素：必须是存在、未锁定的图形（ids 顺序无关，运算按 z 序）。 */
-function requireShapes(store: ProjectStore, clipId: string, ids: readonly string[]): void {
+function requireShapes(
+  store: ProjectStore,
+  clipId: string,
+  ids: readonly string[],
+  min = 2,
+): void {
   const doc = requireDoc(store, clipId);
-  if (!Array.isArray(ids) || ids.length < 2) {
-    throw new ControlFailure('invalid-argument', tr('agent.typo.needTwoShapes'));
+  if (!Array.isArray(ids) || ids.length < min) {
+    throw new ControlFailure(
+      'invalid-argument',
+      min <= 1
+        ? tr('agent.typo.batchEmpty', { what: 'elementIds' })
+        : tr('agent.typo.needTwoShapes'),
+    );
   }
   for (const id of ids) {
     const el = doc.elements.find((e) => e.id === id);
@@ -914,8 +925,32 @@ export function divideShapes(
   return { elementIds: out.ids };
 }
 
-/** `TextOutlineFailure.code` → 文案键（都要能照做，不能只说「失败」）。 */
-const OUTLINE_ERROR_KEYS: Record<string, MessageKey> = {
+/**
+ * 「转换为手绘风格」：把图形边缘改成平滑的随机崎岖（一笔撤销）。
+ *
+ * 产物是**烘焙后的路径**（`shape:'svg'` + `pathUnit:'px'`），所以同一批元素
+ * 再调用一次会继续加噪 —— 与编辑器里连点两次按钮的行为一致。非图形与锁定
+ * 元素直接跳过；`changed` 为空表示没有可改的东西（不是错误）。
+ */
+export function handDrawnShapes(
+  store: ProjectStore,
+  clipId: string,
+  ids: readonly string[],
+  opts: { amplitude?: number; wavelength?: number; seed?: number } = {},
+): { elementIds: string[]; changed: number } {
+  requireShapes(store, clipId, ids, 1);
+  const out: { ids: string[] } = { ids: [] };
+  withDoc(store, clipId, 'agent:typo_hand_drawn', (d) => {
+    out.ids = applyHandDrawn(d, ids, {
+      ...(Number.isFinite(opts.amplitude) ? { amplitude: Math.max(0.2, Math.min(48, Number(opts.amplitude))) } : {}),
+      ...(Number.isFinite(opts.wavelength) ? { wavelength: Math.max(8, Math.min(400, Number(opts.wavelength))) } : {}),
+      ...(Number.isFinite(opts.seed) ? { seed: Number(opts.seed) >>> 0 } : {}),
+    });
+  });
+  return { elementIds: out.ids, changed: out.ids.length };
+}
+
+/** `TextOutlineFailure.code` → 文案键（都要能照做，不能只说「失败」）。 */const OUTLINE_ERROR_KEYS: Record<string, MessageKey> = {
   empty: 'agent.typo.outlineEmpty',
   vertical: 'agent.typo.outlineVertical',
   'no-font': 'agent.typo.outlineNoFont',

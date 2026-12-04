@@ -934,6 +934,24 @@ export function getTypographyCapabilities(custom: readonly TypographyTheme[] | n
         'reads, no network or files. Scripts only change the presentation layer — they never write ' +
         'documents, z-order, groups or colors.',
     },
+    /* 手绘风格（`typo_hand_drawn`）：一次性几何改写，不是可回退的参数。 */
+    handDrawn: {
+      tool: 'typo_hand_drawn({ clipId?, elementIds[], amplitude?, wavelength?, seed? })',
+      what:
+        'Perturbs a shape outline with smooth random wobble (sketch / hand-drawn look). The result is ' +
+        'BAKED: the element becomes shape:"svg" with a pathUnit:"px" path, shape params and the ' +
+        'generator binding are cleared, but id / fill / stroke / animations / group survive.',
+      units:
+        'amplitude = max displacement in document px (default ≈ short side × 0.026, clamped 1.4..8); ' +
+        'wavelength = noise period in px (default ≈ short side × 0.5, 24..120); seed reproduces the ' +
+        'same wobble (omit = a fresh one per element).',
+      holes:
+        'Holes stay holes: each point\'s displacement is clamped by 0.42 × its distance to the nearest ' +
+        'non-adjacent edge, so a ring / frame / glyph outline cannot cross itself. evenOdd is preserved.',
+      repeat:
+        'Calling it again on the same elements keeps adding wobble (the path is already baked). ' +
+        'Text and image elements are skipped. `elementIds` must name at least one shape.',
+    },
     layoutOps: ['align', 'distribute', 'grid', 'row', 'column'],
     alignAxes: [
       'left',

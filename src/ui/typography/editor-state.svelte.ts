@@ -26,6 +26,7 @@ import {
 } from '../../typography/document';
 import { boundsOf, toRects, type Guide, type Rect } from '../../typography/geometry';
 import { screenFrame, type CameraDoc } from '../../typography/camera';
+import { FREEHAND_DEFAULT_WIDTH, type DrawTool } from '../../typography/freehand';
 import {
   expandToGroups,
   groupsInSelection,
@@ -129,6 +130,43 @@ class TypographyEditorState {
    */
   pendingShape = $state<import('../../typography/shapes').ShapePreset | null>(null);
 
+  /**
+   * 手绘模式：当前笔（铅笔 / 像素笔 / 荧光笔 / 橡皮擦）。null = 不在画。
+   *
+   * 与 `pendingShape` 同属「下一次按下是绘制而不是选择」的模式，但它是**持续**的
+   * （画完一笔继续等下一笔），所以单独一个字段。点同一支笔再点一下 = 退出。
+   */
+  drawBrush = $state<DrawTool | null>(null);
+
+  /** 手绘的颜色（色板写回的就是它）。 */
+  drawColor = $state('#111111');
+
+  /**
+   * 画笔防抖：对输入点做指数平滑。
+   *
+   * 默认开：鼠标事件的抖动会留下 ±1px 的毛刺，几何层再平滑也只能削掉一部分
+   * —— 采样端就是锯齿，后面怎么拟合都救不回来。觉得「拖尾」的人可以关掉它。
+   */
+  drawStabilize = $state(true);
+
+  /**
+   * 每种笔各自的笔宽。
+   *
+   * 分开存是刻意的：4px 的铅笔与 20px 的荧光笔共用一个值，每次换笔都要重新
+   * 拖一次滑杆。用 `$state.raw` + 整体替换：这个表只整体换，不原地改。
+   */
+  drawWidths = $state.raw<Record<DrawTool, number>>({
+    pencil: FREEHAND_DEFAULT_WIDTH.pencil,
+    pixel: FREEHAND_DEFAULT_WIDTH.pixel,
+    highlighter: FREEHAND_DEFAULT_WIDTH.highlighter,
+    eraser: 24,
+  });
+
+  /** 当前笔的笔宽（橡皮擦 = 圆的直径）。 */
+  get drawWidth(): number {
+    return this.drawWidths[this.drawBrush ?? 'pencil'];
+  }
+
   /** 处于顶点 / 控制点编辑态的那个图形元素（不是图形就当作没有）。 */
   get nodeEdit(): ShapeElement | null {
     const id = this.nodeEditId;
@@ -149,6 +187,27 @@ class TypographyEditorState {
   setQuadEdit(id: string | null): void {
     const el = id ? this.doc?.elements.find((e) => e.id === id) : null;
     this.quadEditId = el && el.kind === 'image' && !el.locked ? id : null;
+  }
+
+  /** 切换手绘工具（再点一次同一支笔 = 退出绘制）。 */
+  setDrawBrush(tool: DrawTool): void {
+    this.drawBrush = this.drawBrush === tool ? null : tool;
+    if (this.drawBrush) {
+      // 进绘制态就收起别的「下一次点击改语义」的模式，否则两种模式抢同一下 pointerdown。
+      this.painter = null;
+      this.pendingShape = null;
+      // 顶点 / 四角手柄同样会吞掉 pointerdown（它们画在元素上，比画笔更靠内）。
+      this.nodeEditId = null;
+      this.quadEditId = null;
+      this.stopEditing();
+    }
+  }
+
+  /** 改当前笔的笔宽（1..120）。 */
+  setDrawWidth(width: number): void {
+    const tool = this.drawBrush ?? 'pencil';
+    const w = Math.max(1, Math.min(120, Number.isFinite(width) ? width : this.drawWidths[tool]));
+    this.drawWidths = { ...this.drawWidths, [tool]: w };
   }
 
 
@@ -364,6 +423,7 @@ class TypographyEditorState {
     this.enteredGroupId = null;
     this.painter = null;
     this.pendingShape = null;
+    this.drawBrush = null;
     this.visibleOnly = false;
   }
 
@@ -379,6 +439,7 @@ class TypographyEditorState {
     this.enteredGroupId = null;
     this.painter = null;
     this.pendingShape = null;
+    this.drawBrush = null;
     this.visibleOnly = false;
     appState.registerGestureCancel(null);
   }

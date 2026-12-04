@@ -60,7 +60,9 @@ const TIMELINE_HELP = `# Timeline model
   effect clip, "below" means smaller \`z\` (later in the array).
 - Clip kinds: \`source\` (algo / image / video / text / solid / three), \`effect\`
   (adjustment layer with \`chain[]\` of effects), \`audio\`.
-  \`three\` is code-defined and has NO parameters (contract: \`get_capabilities().features.three\`).
+  \`three\` is code-defined: its parameters are whatever \`params()\` declares in that code,
+  the values live in \`source.params\` and are written with \`set_params({ target: 'source' })\`
+  (contract: \`get_capabilities().features.three\`).
 - An effect clip only affects tracks BELOW it. \`affectDepth\` limits it to the
   nearest N enabled visual tracks (0 = all below).
 - **Bound effect clips** (\`boundClipId\`): the chain runs on ONE source clip's own
@@ -209,9 +211,18 @@ generator's params are deleted. Other curves (\`opacity\`, \`transform.*\`) surv
   "follower": { "attack": 0.05, "release": 0.3 }
 }
 \`\`\`
-- \`t\` is SECONDS (relative to the clip start, or to the anchored beat), \`v\` is the
-  value (there is no \`value\` key). \`interp\` defaults to \`smooth\` and only affects
-  the segment from that key to the NEXT one. Keys must be sorted by \`t\`.
+- \`t\` is SECONDS, \`v\` is the value (there is no \`value\` key). \`interp\` defaults to
+  \`smooth\` and only affects the segment from that key to the NEXT one. Keys must be
+  sorted by \`t\`.
+- **Two time origins, and they do not behave alike.** Without \`beatAnchor\`, \`t\` is relative
+  to \`clip.start\`: move or trim the clip and the keys travel with it. With
+  \`beatAnchor: { beat: n }\`, \`t = 0\` sits on an ABSOLUTE moment —
+  \`offset + n * 60 / bpm\` (\`n\` counts from 0; \`offset\` is the time of beat 0, and it is
+  not 0 in imported music) — so moving, trimming or duplicating the clip does NOT move
+  the keys, and the same keys on a copy land on the old beat. Convert a project time
+  \`T\` to a key time with \`t = T - (offset + n * 60 / bpm)\`. Compute it from the
+  \`beatGrid\` in \`get_scene\`; do not infer the origin from a rendered frame, and never
+  write a probe curve to measure it.
 - \`hOut\` / \`hIn\` are bezier handle offsets \`[seconds, value]\` relative to the key;
   they only matter when the segment's \`interp\` is \`bezier\`.
 
@@ -499,6 +510,13 @@ const IMAGE_HELP = `# Screenshots
 - Numeric alternative: \`frame_signature({ t, grid })\` returns per-channel means,
   spread, block means and sample colors. Use \`spread\` to answer "is there any
   structure" and per-channel means to catch color changes.
+- **A transparent area is not a background.** \`render_frame\` hands back a PNG with
+  alpha, so an empty region shows whatever the page puts under it (usually white);
+  \`render_sequence\` draws its cells onto a black sheet, so the SAME empty region is
+  black. If a keyed / transparent layer seems to sit on white in one tool and on black
+  in the other, that is the tool. Judge coverage with \`frame_signature\`'s \`lit\`
+  (non-zero source pixels) or render the layer underneath it — never conclude from the
+  colour you see around a cut-out.
 - Both \`render_frame\` and \`frame_signature\` echo \`layers\`: the tracks and clips
   that actually composited. When \`only\` is used, this is the only way to see that
   an effect track was hidden by the isolation (the picture looks identical to

@@ -32,6 +32,8 @@
   import type { ModSlot } from '../core/modulation';
   import { isGradeDef } from '../core/grade';
   import { clipEditorOf } from './clip-editor';
+  import { clipPick } from './clip-pick.svelte';
+  import { canSyncKeyframes } from '../core/clip-key-sync';
   import MaskField from './controls/MaskField.svelte';
   import { baseOf, setBase, upsertCurveKey } from './clip-edit';
   import { sliderScaleOf } from './controls/param-scale';
@@ -595,6 +597,18 @@ import { hashSeed, mulberry32 } from '../core/prng';
     }
     if (bound && !out.some((o) => o.value === bound)) out.push({ value: bound, label: bound });
     return out;
+  });
+
+  /**
+   * 「同步关键帧」按钮：只对**复制出来的、有关键帧的**片段出现。
+   *
+   * 必须走 version 订阅过的派生：`clip` 是原地改的对象，模板里直接读
+   * `clip.keySyncAt` 在粘贴之后拿不到信号（按钮要等换一次选中才出现）。
+   */
+  const syncable = $derived.by(() => {
+    void appState.version;
+    const f = found;
+    return f ? canSyncKeyframes(f.clip) : false;
   });
 
   function setTransition(clip: AnyClip, side: 'in' | 'out', defId: string): void {
@@ -1656,14 +1670,34 @@ import { hashSeed, mulberry32 } from '../core/prng';
         所以放在链之前 —— 与「淡变」「混合」那些并列。
       -->
       <Field label={tr('insp.bindClip')} tipText={tr('insp.bindClipTip')}>
-        <Select
-          value={clip.boundClipId ?? ''}
-          options={bindOptions}
-          testid="effect-bind-target"
-          optionTestidPrefix="effect-bind-opt"
-          onchange={(v) => appState.store.setEffectBoundClip(clip.id, v || null)}
-        />
+        <div class="bind-row">
+          <Select
+            value={clip.boundClipId ?? ''}
+            options={bindOptions}
+            filterable
+            filterPlaceholder={tr('insp.bindSearch')}
+            testid="effect-bind-target"
+            optionTestidPrefix="effect-bind-opt"
+            onchange={(v) => appState.store.setEffectBoundClip(clip.id, v || null)}
+          />
+          <!--
+            「在时间轴上指一个」：片段多起来之后，下拉只能靠名字找，而很多片段
+            根本没改过名。拾取模式把选择变成一次点击（见 ui/clip-pick.svelte.ts）。
+          -->
+          <IconButton
+            icon="link"
+            label={tr('insp.bindPick')}
+            tipText={tr('insp.bindPickTip')}
+            size="sm"
+            active={clipPick.isPickingBind(clip.id)}
+            testid="effect-bind-pick"
+            onclick={() => clipPick.toggleBind(clip.id)}
+          />
+        </div>
       </Field>
+      {#if clipPick.isPickingBind(clip.id)}
+        <p class="note" data-testid="effect-bind-pick-hint">{tr('insp.bindPickHint')}</p>
+      {/if}
       {#if !clip.boundClipId}
         <Field label={tr('insp.affectDepth')} tipText={tr('insp.affectDepthTip')}>
           <NumberInput
@@ -1952,6 +1986,23 @@ import { hashSeed, mulberry32 } from '../core/prng';
         testid="split-at-playhead"
         onclick={() => appState.store.splitClipAt(track.id, clip.id, playT)}
       />
+      {#if syncable}
+        <!--
+          复制出来的片段：锚定到拍的关键帧还是**绝对时间**，不按新起点平移就
+          仍在原来的拍上（见 core/clip-key-sync.ts）。只在有关键帧时出现。
+        -->
+        <Button
+          label={tr('insp.syncKeyframes')}
+          icon="move-horizontal"
+          testid="sync-clip-keyframes"
+          tipText={tr('insp.syncKeyframesTip')}
+          onclick={() => {
+            if (appState.store.syncClipKeyframes(clip.id) === 0) {
+              appState.flash(tr('insp.syncKeyframesIdle'), 'info');
+            }
+          }}
+        />
+      {/if}
       <Button
         label={tr('common.delete')}
         icon="trash"
@@ -1997,6 +2048,17 @@ import { hashSeed, mulberry32 } from '../core/prng';
      这些都不阻断操作，只是「照这样下去不会按你想的生效」。 */
   .note.insp-warn {
     color: var(--warning);
+  }
+  /* 绑定行：下拉吃满剩余宽度，拾取按钮贴右。 */
+  .bind-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .bind-row :global(.sel) {
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   /* 算法片段顶部：生成器名 + 「更换算法艺术」按钮。名字占满剩余宽度并省略，

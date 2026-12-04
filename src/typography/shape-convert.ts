@@ -22,6 +22,7 @@ import {
   type TypographyDocument,
 } from './document';
 import { shapeGeometry } from './shapes';
+import { handDrawnShape, type HandDrawnOptions } from './hand-drawn';
 import { mapNodes, parsePathNodes, serializePathNodes } from './path-nodes';
 import {
   booleanOp,
@@ -107,6 +108,8 @@ export function booleanResultFrom(
     // （例如圆环 ∪ 孔洞内的圆）在 evenodd 下会被当成偶数层挖掉。
     evenOdd: undefined,
     animations: [],
+    // 布尔结果不是「画出来的那一笔」：留着 freehand 会让橡皮擦把它当成笔迹删掉。
+    freehand: undefined,
     groupId: keepGroup ? src.groupId : undefined,
   };
 }
@@ -286,6 +289,26 @@ export function applyTextToPath(
 /** 供调用方判断「这几个 id 能不能做布尔」：>= 2 个未锁定图形。 */
 export function canBoolean(doc: TypographyDocument, ids: readonly string[]): boolean {
   return operands(doc, ids).length >= 2;
+}
+
+/**
+ * 「转换为手绘风格」：把选中图形的不扰动轮廓改成平滑的随机崎岖。
+ *
+ * 返回真正被改过的元素 id（已经是 `shape:'svg'` 的也一样处理 —— 它还有路径
+ * 可抖）。非图形 / 锁定元素直接跳过，不报错。
+ */
+export function applyHandDrawn(
+  doc: TypographyDocument,
+  ids: readonly string[],
+  opts: HandDrawnOptions = {},
+): string[] {
+  const picked = new Set(ids);
+  const changed: string[] = [];
+  for (const el of doc.elements) {
+    if (!picked.has(el.id) || el.kind !== 'shape' || el.locked) continue;
+    if (handDrawnShape(el, opts)) changed.push(el.id);
+  }
+  return changed;
 }
 
 /** 多边形的面积（给调用方判空用）。 */

@@ -70,6 +70,12 @@
   } from '../../typography/document';
 
   import { parsePathNodes, type SubPath } from '../../typography/path-nodes';
+  import { shapeGeometry } from '../../typography/shapes';
+  import {
+    buildFreehandGeometry,
+    type FreehandBrush,
+    type FreehandPoint,
+  } from '../../typography/freehand';
   import { shapeHandles, type ShapeHandle } from '../../typography/shape-handles';
   import { resolveImageAsset } from '../../typography/image-assets';
   import Menu from '../controls/Menu.svelte';
@@ -86,7 +92,7 @@
   import IconPickerModal from './IconPickerModal.svelte';
   import SvgGenPickerModal from './SvgGenPickerModal.svelte';
   import type { IconInsert } from '../../typography/icon-shapes';
-  import { cloneAsCustomTheme, themeById } from '../../typography/theme';
+  import { cloneAsCustomTheme, resolveThemeColor, themeById } from '../../typography/theme';
   import { canExportSvg } from '../../typography/element-export';
   import { newId } from '../../core/schema';
   import {
@@ -155,6 +161,44 @@
   let kfResizing = $state(false);
   /** 右键菜单的屏幕坐标。null = 关着。 */
   let ctxMenu = $state<{ x: number; y: number } | null>(null);
+
+  /**
+   * 正在画的一笔（文档坐标的实时预览）。
+   *
+   * 几何由 `buildFreehandGeometry` 现算 —— 与松手落库时**同一个函数**，
+   * 所以预览与成品逐点相同（两套实现迟早会分家，而画笔的「所见即所得」
+   * 就是这件事的全部意义）。
+   */
+  let brushPreview = $state<{
+    path: string;
+    frame: { x: number; y: number; w: number; h: number };
+    fill: string;
+    fillOpacity: number;
+    stroke: string | null;
+    strokeWidth: number;
+  } | null>(null);
+
+  /** 橡皮擦的光标圆环（文档坐标）。null = 不显示。 */
+  let eraserAt = $state<{ x: number; y: number } | null>(null);
+
+  /**
+   * 拖曳插入图形时的**形状预览**（不是矩形框）。
+   *
+   * 行业惯例（Figma / PPT / Keynote）都是直接把要插入的形状画出来：拖一个
+   * 星形时看到的就是星形被拉成什么样。矩形框只能告诉用户「大概占多大」，
+   * 而圆角 / 星角 / 环宽这些参数在拖的过程中就已经能看出来了。
+   */
+  let shapePreview = $state<{
+    path: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    fill: string;
+    stroke: string;
+    strokeWidth: number;
+    evenOdd: boolean;
+  } | null>(null);
 
   /** 关掉右键菜单。所有菜单项动作都先调它，免得菜单留在屏幕上。 */
   function closeCtx(): void {
@@ -557,6 +601,15 @@
         painter: editorState.painter?.kind ?? null,
         visibleOnly: editorState.visibleOnly,
         onToggleVisibleOnly: () => (editorState.visibleOnly = !editorState.visibleOnly),
+        drawTool: editorState.drawBrush,
+        drawColor: editorState.drawColor,
+        drawWidth: editorState.drawWidth,
+        drawStabilize: editorState.drawStabilize,
+        onDrawTool: (tool) => editorState.setDrawBrush(tool),
+        onDrawColor: (color) => (editorState.drawColor = color),
+        onDrawWidth: (width) => editorState.setDrawWidth(width),
+        onDrawStabilize: (on) => (editorState.drawStabilize = on),
+        onHandDrawn: () => actions.handDrawnSelection(),
       },
       actions,
     );
@@ -1252,6 +1305,128 @@
   }
 
   /**
+   * 手绘：在画布上拖出一笔。
+   *
+   * 采样点用**文档坐标**（`toDoc`）而不是某个元素的视差坐标：笔迹落进来就是
+   * 一个 depth=0 的新元素，它不会跟着镜头动 —— 按屏幕坐标画的话，有镜头时
+   * 笔迹会与指针错位，而且错位量随镜头缩放变化，看起来像「画歪了」。
+   *
+   * 松手才写文档（一笔撤销）。预览与成品共用 `buildFreehandGeometry`。
+   */
+  function startBrushStroke(e: PointerEvent, brush: FreehandBrush): void {
+    e.preventDefault();
+    const width = editorState.drawWidth;
+    const color = editorState.drawColor;
+    /*
+     * 取色卡可以给出**主题色引用**（`@accent1`）—— 写进元素后由渲染侧解析，
+     * 但 `<path fill>` 里的预览不认这种写法（会画出黑色 / 无效色）。
+     * 预览用解析后的裸色，元素保留引用（换配色方案时笔迹跟着走）。
+     */
+    const ink = resolveThemeColor(color, themeById(doc?.theme, appState.project.customThemes ?? []));
+    const points: FreehandPoint[] = [toDoc(e)];
+
+    const preview = (): void => {
+      const geo = buildFreehandGeometry(brush, points, width, color);
+      if (!geo) {
+        brushPreview = null;
+        return;
+      }
+      brushPreview = {
+        path: geo.path,
+        frame: { x: geo.frame.x, y: geo.frame.y, w: geo.frame.w, h: geo.frame.h },
+        fill: geo.stroke ? 'none' : geo.fill.kind === 'solid' ? ink : 'none',
+        fillOpacity: geo.fill.kind === 'solid' ? (geo.fill.opacity ?? 1) : 1,
+        stroke: geo.stroke ? ink : null,
+        strokeWidth: geo.stroke ? geo.stroke.width : 0,
+      };
+    };
+    preview();
+
+    /*
+     * 防抖：指数平滑。`sx/sy` 是**平滑后的笔尖**，原始点只用来更新它。
+     * 几何层不再二次平滑 —— 预览读的就是这串点，看到的线与落库的线才是同一条。
+     */
+    let sx = points[0]!.x;
+    let sy = points[0]!.y;
+    const onMove = (ev: PointerEvent): void => {
+      const raw = toDoc(ev);
+      if (editorState.drawStabilize) {
+        sx += (raw.x - sx) * 0.45;
+        sy += (raw.y - sy) * 0.45;
+      } else {
+        sx = raw.x;
+        sy = raw.y;
+      }
+      const p = { x: sx, y: sy };
+      const last = points[points.length - 1]!;
+      // 1.2 文档 px 才收一个点：手指/触控板的抖动比这密得多，全收下来只是白算。
+      if (Math.hypot(p.x - last.x, p.y - last.y) < 1.2) return;
+      points.push(p);
+      preview();
+    };
+
+    const onUp = (): void => {
+      brushPreview = null;
+      // 单击也留一个点：铅笔是一颗圆点，荧光笔 / 像素笔是一小块 —— 没有这条，
+      // 「点一下试试」会看起来像工具坏了。
+      actions.addFreehand(brush, points, width, color);
+    };
+
+    attachWindow(onMove, onUp);
+  }
+
+  /**
+   * 橡皮擦：拖过的路径上删掉手绘笔迹。
+   *
+   * 整个拖动**只结算一笔撤销**（动作层在手势里 live 删除，见
+   * `actions.eraseFreehandAt` / `finishErase`）。
+   */
+  function startEraser(e: PointerEvent): void {
+    e.preventDefault();
+    const radius = editorState.drawWidth / 2;
+    const p0 = toDoc(e);
+    eraserAt = p0;
+    actions.eraseFreehandAt(p0, radius);
+
+    let sx = p0.x;
+    let sy = p0.y;
+    const onMove = (ev: PointerEvent): void => {
+      const raw = toDoc(ev);
+      // 橡皮擦同样吃防抖：擦除路径抖着走会漏掉笔画中间那一小段。
+      if (editorState.drawStabilize) {
+        sx += (raw.x - sx) * 0.45;
+        sy += (raw.y - sy) * 0.45;
+      } else {
+        sx = raw.x;
+        sy = raw.y;
+      }
+      const p = { x: sx, y: sy };
+      eraserAt = p;
+      actions.eraseFreehandAt(p, radius);
+    };
+    const onUp = (): void => {
+      eraserAt = null;
+      actions.finishErase();
+    };
+    attachWindow(onMove, onUp);
+  }
+
+  /**
+   * 橡皮擦的光标圆环。
+   *
+   * 系统光标在橡皮擦模式下被隐藏（那会与圆环叠成两个圈），所以圆环必须在
+   * **按下之前**就跟着指针走 —— 只在拖动中画的话，用户找不到笔尖在哪。
+   */
+  function onStageHover(e: PointerEvent): void {
+    if (editorState.drawBrush !== 'eraser') return;
+    eraserAt = toDoc(e);
+  }
+
+  function onStageLeave(): void {
+    eraserAt = null;
+  }
+
+  /**
    * 拖曳绘制图形。
    *
    * 从图形图库选中预设后进入这个手势：拖出一个矩形定尺寸与位置，`Shift`
@@ -1286,15 +1461,42 @@
       };
     };
 
+    /** 预览几何与落库走**同一个** `shapeGeometry`（参数也同一份）。 */
+    const previewOf = (r: Rect): void => {
+      const w = Math.max(2, Math.round(r.w));
+      const h = Math.max(2, Math.round(r.h));
+      const geo = shapeGeometry(preset.id, {
+        w,
+        h,
+        radius: preset.radius,
+        sides: preset.sides,
+        waist: preset.waist,
+        angle: preset.angle,
+      });
+      const strokeOnly = preset.id === 'line';
+      shapePreview = {
+        path: geo.d,
+        x: Math.round(r.x),
+        y: Math.round(r.y),
+        w,
+        h,
+        fill: strokeOnly ? 'none' : '#6f64ef',
+        stroke: '#6f64ef',
+        strokeWidth: strokeOnly ? 4 : Math.max(1, 1.5 / Math.max(0.05, zoom)),
+        evenOdd: geo.evenOdd === true,
+      };
+    };
+
     const onMove = (ev: PointerEvent): void => {
       last = toDoc(ev);
       constrain = ev.shiftKey;
       if (Math.abs(last.x - start.x) > 2 || Math.abs(last.y - start.y) > 2) moved = true;
-      marquee = moved ? box(last, constrain) : null;
+      if (moved) previewOf(box(last, constrain));
+      else shapePreview = null;
     };
 
     const onUp = (): void => {
-      marquee = null;
+      shapePreview = null;
       editorState.pendingShape = null;
       if (!moved) {
         // 单击 = 标准图形，中心落在点下的位置（不是画布中心）。
@@ -1328,6 +1530,17 @@
     // 待绘制图形：这一次按下属于「画」，与命中 / 选择完全无关。
     if (editorState.pendingShape) {
       startShapeDraw(e);
+      return;
+    }
+
+    /*
+     * 手绘模式：按下就是落笔，不存在「点到元素就选中它」的例外 ——
+     * 笔尖底下是什么对象与这一笔无关。
+     */
+    const tool = editorState.drawBrush;
+    if (tool) {
+      if (tool === 'eraser') startEraser(e);
+      else startBrushStroke(e, tool);
       return;
     }
 
@@ -1406,6 +1619,8 @@
     if (!doc) return;
     // 刷子开着时双击只是「刷了两次」，不该顺手进入文本编辑。
     if (editorState.painter) return;
+    // 画笔同理：双击是两笔，不是「打开这个文本框」。
+    if (editorState.drawBrush) return;
     const hit = hitAt(e);
     if (!hit) return;
     const el = doc.elements.find((x) => x.id === hit.id);
@@ -1577,6 +1792,32 @@
     statusHint.setGesture({
       text: brush.kind === 'format' ? 'typo.painterFormat' : 'typo.painterAnimation',
       actions: [{ keysKey: 'sc.key.esc', labelKey: 'typo.painterCancel' }],
+    });
+    return () => statusHint.clearGesture();
+  });
+
+  /**
+   * 画笔开着时底栏说清楚「现在拿的是哪支笔、怎么退出」。
+   *
+   * 与刷子同一条理由：画笔是**持续状态**，toast 早就消失了；底栏会一直提示到
+   * 退出为止。清扫放在 effect 的清理函数里，Esc / 再点同一支 / 关编辑器都不用
+   * 各自记得清一次。
+   */
+  $effect(() => {
+    const tool = editorState.drawBrush;
+    if (!tool) return;
+    const nameKey =
+      tool === 'eraser'
+        ? 'rib.brushEraser'
+        : tool === 'pixel'
+          ? 'rib.brushPixel'
+          : tool === 'highlighter'
+            ? 'rib.brushHighlighter'
+            : 'rib.brushPencil';
+    statusHint.setGesture({
+      text: 'typo.brushHint',
+      vars: { brush: tr(nameKey) },
+      actions: [{ keysKey: 'sc.key.esc', labelKey: 'typo.brushCancel' }],
     });
     return () => statusHint.clearGesture();
   });
@@ -1911,9 +2152,13 @@
       class:panning
       class:painting={!!editorState.painter}
       class:drawing={!!editorState.pendingShape}
+      class:brushing={!!editorState.drawBrush}
+      class:erasing={editorState.drawBrush === 'eraser'}
       role="presentation"
       bind:this={viewportEl}
       onpointerdown={onStageDown}
+      onpointermove={onStageHover}
+      onpointerleave={onStageLeave}
       ondragover={onStageDragOver}
       ondrop={onStageDrop}
       ondblclick={onStageDblClick}
@@ -1979,6 +2224,59 @@
           {/if}
 
           <!--
+            手绘预览：与松手落库时**同一个几何函数**（`buildFreehandGeometry`），
+            所以这里画出来是什么样，落进文档就是什么样。viewBox 用文档像素，
+            外面按 zoom 缩放 —— 坐标换算只发生在这一层。
+          -->
+          {#if brushPreview || eraserAt || shapePreview}
+            <svg
+              class="brush-preview"
+              width={docSize.w * zoom}
+              height={docSize.h * zoom}
+              viewBox={`0 0 ${docSize.w} ${docSize.h}`}
+              aria-hidden="true"
+            >
+              {#if brushPreview}
+                <g transform={`translate(${brushPreview.frame.x} ${brushPreview.frame.y})`}>
+                  <path
+                    d={brushPreview.path}
+                    fill={brushPreview.fill}
+                    fill-opacity={brushPreview.fillOpacity}
+                    fill-rule="nonzero"
+                    stroke={brushPreview.stroke ?? 'none'}
+                    stroke-width={brushPreview.strokeWidth}
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </g>
+              {/if}
+              {#if shapePreview}
+                <g transform={`translate(${shapePreview.x} ${shapePreview.y})`}>
+                  <path
+                    d={shapePreview.path}
+                    fill={shapePreview.fill}
+                    fill-opacity={shapePreview.fill === 'none' ? 0 : 0.35}
+                    fill-rule={shapePreview.evenOdd ? 'evenodd' : 'nonzero'}
+                    stroke={shapePreview.stroke}
+                    stroke-width={shapePreview.strokeWidth}
+                    stroke-linejoin="round"
+                  />
+                </g>
+              {/if}
+              {#if eraserAt}
+                <circle
+                  cx={eraserAt.x}
+                  cy={eraserAt.y}
+                  r={editorState.drawWidth / 2}
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width={1.5 / zoom}
+                />
+              {/if}
+            </svg>
+          {/if}
+
+          <!--
             用 selectionRects（每项是**新对象**）而不是 selection（元素本身原地改）。
             Svelte 5 的模板 effect 靠 `===` 判断传播，直接读 `el.frame.x` 会因为
             对象引用没变而**静默不更新** —— 这是本项目的常客，见 AGENTS §7。
@@ -2040,8 +2338,12 @@
           格式刷 / 动画刷开着时也不渲染选择层：那一次点击要落到「目标元素」上，
           而选择框（含把手）会把它整片吞掉 —— 源元素完全盖住目标时，刷子就
           永远刷不到它，看起来像「点了没反应」。
+
+          画笔同理：选择框是**整块矩形**，盖在刚画的那一笔周围；不收起它，
+          下一笔从选中元素身上起笔时指针down 就被它吃掉（表现为「画到这里
+          突然画不动了」，而且只在有元素被选中时复现）。
         -->
-        {#if !nodeEditEl && !editorState.painter}
+        {#if !nodeEditEl && !editorState.painter && !editorState.drawBrush}
           <SelectionLayer
             rect={selectionBox}
             {zoom}
@@ -2457,6 +2759,26 @@
   .viewport.drawing,
   .viewport.drawing :global(*) {
     cursor: crosshair !important;
+  }
+  /*
+   * 画笔：十字光标；橡皮擦隐藏系统光标（那会与圆环叠成两个圈）。
+   * 元素自己的 cursor（文本框的 text、图片的 move）优先级更高，所以必须
+   * `!important` 盖住整棵子树。
+   */
+  .viewport.brushing,
+  .viewport.brushing :global(*) {
+    cursor: crosshair !important;
+  }
+  .viewport.erasing,
+  .viewport.erasing :global(*) {
+    cursor: none !important;
+  }
+  .brush-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    overflow: visible;
+    pointer-events: none;
   }
   .paper-wrap {
     position: relative;

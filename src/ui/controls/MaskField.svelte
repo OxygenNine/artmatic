@@ -20,7 +20,9 @@
   import { appState } from '../app-state.svelte';
   import { tr } from '../../i18n/index.svelte';
   import Field from './Field.svelte';
+  import IconButton from './IconButton.svelte';
   import Select from './Select.svelte';
+  import { clipPick } from '../clip-pick.svelte';
 
   interface Props {
     /** 声明这条引用的特效片段（环判据以它为一端）。 */
@@ -30,9 +32,23 @@
     prefix?: string;
     /** 通道的默认值（新接一条引用时用）。 */
     defaultChannel?: MaskChannel;
+    /**
+     * 要不要「在时间轴上选择片段」的按钮。
+     *
+     * 调色页是**全屏子系统**，时间轴根本不在屏幕上 —— 在那里进拾取模式只有一个
+     * 结果：整页灰掉、用户不知道点哪里（Esc 是唯一的出口）。所以那种调用点传
+     * `false`，只保留下拉与搜索。
+     */
+    pickable?: boolean;
   }
 
-  let { clipId, inst, prefix = 'effect-mask', defaultChannel = 'luma' }: Props = $props();
+  let {
+    clipId,
+    inst,
+    prefix = 'effect-mask',
+    defaultChannel = 'luma',
+    pickable = true,
+  }: Props = $props();
 
   const CHANNEL_LABEL = {
     luma: 'insp.maskChannelLuma',
@@ -115,14 +131,36 @@
 </script>
 
 <Field label={tr('insp.mask')} tipText={tr('insp.maskTip')}>
-  <Select
-    value={currentId}
-    {options}
-    testid={`${prefix}-source`}
-    optionTestidPrefix={`${prefix}-opt`}
-    onchange={setTarget}
-  />
+  <div class="mf-row">
+    <Select
+      value={currentId}
+      {options}
+      filterable
+      filterPlaceholder={tr('insp.maskSearch')}
+      testid={`${prefix}-source`}
+      optionTestidPrefix={`${prefix}-opt`}
+      onchange={setTarget}
+    />
+    <!--
+      「在时间轴上指一个」：与特效的绑定片段同一套拾取交互（只是候选集不同：
+      蒙版是依赖边，同轨也能接，只要不成环）。见 `ui/clip-pick.svelte.ts`。
+    -->
+    {#if pickable}
+      <IconButton
+        icon="link"
+        label={tr('insp.maskPick')}
+        tipText={tr('insp.maskPickTip')}
+        size="sm"
+        active={clipPick.isPickingMask(clipId, inst.instanceId)}
+        testid={`${prefix}-pick`}
+        onclick={() => clipPick.toggleMask(clipId, inst.instanceId, channel)}
+      />
+    {/if}
+  </div>
 </Field>
+{#if pickable && clipPick.isPickingMask(clipId, inst.instanceId)}
+  <p class="mf-hint" data-testid={`${prefix}-pick-hint`}>{tr('insp.maskPickHint')}</p>
+{/if}
 {#if current?.kind === 'clip'}
   <Field label={tr('insp.maskChannel')}>
     <Select
@@ -139,6 +177,22 @@
 {/if}
 
 <style>
+  /* 蒙版来源行：下拉吃满剩余宽度，拾取按钮贴右（与检查器的绑定片段同一套）。 */
+  .mf-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .mf-row :global(.sel) {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .mf-hint {
+    margin: 0 0 var(--sp-2);
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
+  }
   .mf-warn {
     margin: 0;
     font-size: var(--fs-xs);

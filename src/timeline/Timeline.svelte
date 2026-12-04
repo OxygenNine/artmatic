@@ -14,6 +14,7 @@
   import { RECENT_LIMIT } from '../ui/recent-defs';
   import ClipView from './ClipView.svelte';
   import { startMarquee, type MarqueeBox } from './marquee';
+  import { clipPick } from '../ui/clip-pick.svelte';
   import { startSectionDrag } from './drag';
   import type { BeatGrid } from '../core/time';
 
@@ -1371,6 +1372,11 @@
   function onRowsPointerDown(e: PointerEvent): void {
     if (e.button !== 0) return;
     if (!(e.target as HTMLElement).hasAttribute('data-tl-row')) return;
+    // 绑定拾取中：点空白 = 取消拾取，不开始框选（否则会顺手清掉选中集）。
+    if (clipPick.intent) {
+      clipPick.disarm();
+      return;
+    }
     const rows = rowsEl;
     if (!rows) return;
     startMarquee(e, {

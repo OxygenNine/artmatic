@@ -16,6 +16,7 @@ export const ribbon = {
   'rib.insert': '插入',
   'rib.design': '设计',
   'rib.anim': '动画',
+  'rib.draw': '手绘',
   'rib.view': '视图',
   'rib.shapeFormat': '图形格式',
   'rib.imageFormat': '图片格式',
@@ -43,6 +44,9 @@ export const ribbon = {
   'rib.group.media': '图片',
   'rib.group.presets': '预设',
   'rib.group.advancedAnim': '高级动画',
+  'rib.group.brushes': '画笔',
+  'rib.group.brushStyle': '笔迹',
+  'rib.group.handDrawn': '风格',
   'rib.group.fill': '填充',
   'rib.group.stroke': '描边',
   'rib.group.shape': '形状',
@@ -199,6 +203,16 @@ export const ribbon = {
   'rib.addIcon': '插入图标',
   /* 「插入」页里的媒体池开合（与 Rail 上那个图标同一个状态）。 */
   'rib.mediaPool': '媒体池',
+
+  /* ------------------------------------------------ 手绘 */
+  'rib.brushPencil': '铅笔',
+  'rib.brushPixel': '像素笔',
+  'rib.brushHighlighter': '荧光笔',
+  'rib.brushEraser': '橡皮擦',
+  'rib.brushWidth': '笔宽',
+  'rib.brushColor': '颜色',
+  'rib.brushStabilize': '防抖',
+  'rib.handDrawn': '手绘风格',
 
   /* ------------------------------------------------ 动画 → 预设 */
   // 图库触发按钮（PPT 的「添加动画」）。点一下 = 在播放头插一段，不是「选择当前值」。

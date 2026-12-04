@@ -570,6 +570,9 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             await control.resizeClip(String(args.clipId ?? ''), args.edge === 'start' ? 'start' : 'end', Number(args.time)),
           );
 
+        case 'sync_clip_keyframes':
+          return unwrap(await control.syncClipKeyframes(String(args.clipId ?? '')));
+
         case 'split_clip':
           return unwrap(await control.splitClip(String(args.clipId ?? ''), Number(args.at)));
 
@@ -1113,6 +1116,19 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             await control.convertTypographyToPath(
               typeof args.clipId === 'string' ? args.clipId : undefined,
               Array.isArray(args.elementIds) ? args.elementIds.map(String) : [],
+            ),
+          );
+
+        case 'typo_hand_drawn':
+          return unwrap(
+            await control.handDrawnTypographyShapes(
+              typeof args.clipId === 'string' ? args.clipId : undefined,
+              Array.isArray(args.elementIds) ? args.elementIds.map(String) : [],
+              {
+                amplitude: Number.isFinite(Number(args.amplitude)) ? Number(args.amplitude) : undefined,
+                wavelength: Number.isFinite(Number(args.wavelength)) ? Number(args.wavelength) : undefined,
+                seed: Number.isFinite(Number(args.seed)) ? Number(args.seed) : undefined,
+              },
             ),
           );
 

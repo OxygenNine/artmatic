@@ -70,6 +70,7 @@ import { SPEED_CURVE_KEY, speedIntegralOf } from './speed';
 import type { BeatGrid } from './time';
 import { CommandStack } from './commands';
 import { tr } from '../i18n/index.svelte';
+import { anchoredCurveCount, syncClipKeyframes } from './clip-key-sync';
 
 /**
  * 切分段落时两侧各留的最小长度（秒）。
@@ -1333,6 +1334,28 @@ export class ProjectStore {
    * 目标片段先 placement 成整帧层，链跑在这一层上，再按该片段自己的 blend 混入。
    * 与 `affectDepth` 互斥 —— 这里写绑定时把深度清掉。
    */
+  /**
+   * 「同步关键帧」：把这条片段里**锚定到拍**的关键帧按当前起点整体平移。
+   *
+   * 只对复制出来的片段有意义（`keySyncAt`），且只动 `beatAnchor` —— 相对片段
+   * 起点的曲线本来就跟片段走（见 `core/clip-key-sync.ts`）。
+   * 返回平移的曲线条数；0 = 没有需要同步的（不写库、不留空撤销）。
+   */
+  syncClipKeyframes(clipId: string): number {
+    const found = this.findClip(clipId);
+    if (!found || anchoredCurveCount(found.clip) === 0) return 0;
+    let shifted = 0;
+    this.commit(tr('insp.syncKeyframes'), (p) => {
+      for (const t of p.tracks) {
+        for (const c of t.clips) {
+          if (c.id !== clipId) continue;
+          shifted = syncClipKeyframes(c, p.beatGrid).shifted;
+        }
+      }
+    });
+    return shifted;
+  }
+
   setEffectBoundClip(clipId: string, boundClipId: string | null): void {
     this.commit(tr('insp.changeBoundClip'), () => {
       const found = this.findClip(clipId);

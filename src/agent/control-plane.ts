@@ -546,6 +546,8 @@ export interface AgentControlPlane {
   moveClip(clipId: string, targetTrackId: string, newStart: number): Promise<ControlResult<{ start: number; end: number }>>;
   resizeClip(clipId: string, edge: 'start' | 'end', time: number): Promise<ControlResult<{ start: number; end: number }>>;
   splitClip(clipId: string, at: number): Promise<ControlResult<{ leftId: string; rightId: string | null }>>;
+  /** 复制出来的片段：把**锚定到拍**的关键帧按当前起点整体平移（见 core/clip-key-sync.ts）。 */
+  syncClipKeyframes(clipId: string): Promise<ControlResult<{ shifted: number }>>;
   setClipProps(
     clipId: string,
     patch: Record<string, unknown>,
@@ -1115,6 +1117,15 @@ export interface AgentControlPlane {
     clipId: string | undefined,
     elementIds: string[],
   ): Promise<ControlResult<{ elementIds: string[]; converted: number }>>;
+  /**
+   * 手绘风格：把图形轮廓改成平滑的随机崎岖（就地烘焙成 `shape:'svg'`）。
+   * 结果路径是 px 空间，同一批元素可以反复调用（每次都继续加噪）。
+   */
+  handDrawnTypographyShapes(
+    clipId: string | undefined,
+    elementIds: string[],
+    opts?: { amplitude?: number; wavelength?: number; seed?: number },
+  ): Promise<ControlResult<{ elementIds: string[]; changed: number }>>;
   /**
    * 整体替换文档。坏元素丢弃（`dropped`），**未知键逐条报出来**（`droppedKeys`）：
    * 静默归一化会让模型照着一份自己以为对的文档继续往下做。
@@ -2114,6 +2125,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'moveClip'
     | 'resizeClip'
     | 'splitClip'
+    | 'syncClipKeyframes'
     | 'setClipProps'
     | 'setClipSourceParams'
     | 'randomizeSourceParams'
@@ -2390,6 +2402,14 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         // 右半段是新 id（`splitSpan` 生成的），只能按几何认回来。
         const right = track?.clips.find((c) => c.id !== clipId && Math.abs(c.start - at) < 1e-6);
         return { leftId: clipId, rightId: right?.id ?? null };
+      });
+    },
+
+    async syncClipKeyframes(clipId) {
+      return run(() => {
+        const store = beforeWrite();
+        const shifted = store.syncClipKeyframes(clipId);
+        return { shifted };
       });
     },
 
@@ -4955,6 +4975,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'booleanTypographyShapes'
     | 'divideTypographyShapes'
     | 'convertTypographyToPath'
+    | 'handDrawnTypographyShapes'
     | 'replaceTypographyDoc'
   > = {
     /**
@@ -5256,6 +5277,22 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           typoClipId(clipId),
           Array.isArray(elementIds) ? elementIds : [],
           ctx.outlineText,
+        );
+      });
+    },
+
+    async handDrawnTypographyShapes(clipId, elementIds, opts) {
+      return run(() => {
+        const store = beforeWrite();
+        return typo.handDrawnShapes(
+          store,
+          typoClipId(clipId),
+          Array.isArray(elementIds) ? elementIds : [],
+          {
+            amplitude: opts?.amplitude,
+            wavelength: opts?.wavelength,
+            seed: opts?.seed,
+          },
         );
       });
     },

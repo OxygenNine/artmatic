@@ -1331,10 +1331,19 @@ class AppState {
     });
     const items = plans
       .filter((pl): pl is PastePlanItem & { trackId: string } => pl.trackId !== null)
-      .map((pl) => ({
-        trackId: pl.trackId,
-        clip: { ...pl.clip, id: newId(), start: pl.clip.start + anchor, end: pl.clip.end + anchor },
-      }));
+      .map((pl) => {
+        const copy = {
+          ...pl.clip,
+          id: newId(),
+          start: pl.clip.start + anchor,
+          end: pl.clip.end + anchor,
+        };
+        // 外部剪贴板可能带着上一轮的基准（甚至别的工程的）：先删，再按本次
+        // 复制的绝对起点重新给 —— 副本的「同步关键帧」只该相对它自己的来源。
+        delete copy.keySyncAt;
+        if (pl.originStart !== undefined) copy.keySyncAt = pl.originStart;
+        return { trackId: pl.trackId, clip: copy };
+      });
     if (!items.length) {
       this.flash(tr('tl.pasteNoTrack'), 'error');
       return;

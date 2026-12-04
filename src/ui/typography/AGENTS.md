@@ -151,6 +151,43 @@
 
 ---
 
+## 手绘页（`editorState.drawBrush` · 画布手势）
+
+- **入口是「手绘」选项卡**（`rib.draw`，order 3）：四支笔（三支笔 + 橡皮擦）是
+  `toggle` 而不是 `segment` —— segment 只能表达「四选一」，而这里还有「四个都不
+  选」= 回普通选择。再点同一支退出，Esc 也退出（`keys.ts`，不动选择集）。
+- **画笔开着时不渲染选择层**（与格式刷同一条理由，`TypographyEditor` 的
+  `{#if !nodeEditEl && !editorState.painter && !editorState.drawBrush}`）。
+  选择框是整块矩形，会吞掉 pointerdown；不收起它，下一笔从刚选中的元素身上
+  起笔时就会「画不动」，而且只在有元素被选中时复现。
+- 进入画笔会**清掉其它「下一次点击改语义」的模式**（刷子 / 待绘制图形 / 顶点 /
+  四角 / 文本编辑，`editorState.setDrawBrush`）。反向由 `beginShapeDraw` 清画笔。
+- **坐标用 `toDoc`（文档坐标），不是某个元素的视差坐标**：笔迹是 depth 0 的
+  新元素，不跟镜头走；按屏幕坐标画的话有镜头就会错位，且错位量随 zoom 变。
+- 笔宽**按笔各存一份**（`editorState.drawWidths`）：4px 的铅笔与 20px 的荧光笔
+  共用一个值，每次换笔都要重拖一次滑杆。
+- 橡皮擦是**手势 + 实时删除**（`actions.eraseFreehandAt` / `finishErase`）：
+  第一次擦到东西才 `beginGesture`，整次拖动结算成一笔撤销；只删带 `freehand`
+  的元素。系统光标在橡皮擦模式下隐藏，圆环由 `onStageHover` 跟着指针走 ——
+  只在拖动中画的话，按下之前找不到笔尖。
+- 「手绘风格」按钮只在选中图形时可用；它是对**已有图形**的一次性改造，
+  与画笔是两件事（一个产生内容，一个改写几何）。
+
+## 手绘页（`editorState.drawBrush`）
+
+- **防抖开关在「笔迹」组**（`typo-brush-stabilize`，默认开）：输入点走指数平滑
+  （0.45），几何层只做一遍邻域平均。只靠 RDP 会把 ±1px 的鼠标毛刺当成特征留下，
+  描出来就是锯齿 —— 锯齿要在**采样端**修，拟合端救不回来。
+- **插入图形的拖曳预览是形状本身**（`shapePreview`），不是矩形框。参数与落库共用
+  `shapeGeometry`；框选那个 `.marquee` 在图形预览期间必须为空。
+- **动画预设按方向族渲染**（`AnimPresetCard.svelte`）：一张卡 = 一个族（滑入 / 翻入 /
+  展开…），hover 160ms 后从卡下弹出方向浮窗（左/右/上/下 或 水平/垂直）。族表在
+  `ui/typography/anim-catalog.ts` 的 `FAMILY_SPECS`；**方向变体可以继承族图标**，
+  不要为每个方向再画一张几乎一样的图。浮窗与卡片共用 `testid-card-*` /
+  `testid-dir-*`，加方向变体时两处一起对。
+- **硬切**（`cut-in` / `cut-out`）用 0.01s 的 opacity 0↔1 实现 —— `steps()` 在
+  `animation-presets/types.ts` 里被明确禁止（缓动模型表达不了），别再试。
+
 ## 右键菜单的反向导出（`typography-element-export`）
 
 - **入口在舞台右键菜单的最后一段**：`保存到本机` / `输出到媒体池`，各自挂二级菜单

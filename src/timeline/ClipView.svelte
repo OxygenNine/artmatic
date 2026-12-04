@@ -11,6 +11,7 @@
   import { timeAtBeat } from '../core/time';
   import type { AnyClip, Track } from '../core/schema';
   import { tr } from '../i18n/index.svelte';
+  import { clipPick } from '../ui/clip-pick.svelte';
 
   const { track, clip }: { track: Track; clip: AnyClip } = $props();
 
@@ -33,6 +34,18 @@
   // 读的是**选中集**，不是主选中（selectedClipId 只是集合第一个元素的视图）。
   // 框选与 Shift+单击都能让集合里不止一个。
   const selected = $derived(appState.isClipSelected(clip.id));
+
+  /**
+   * 绑定拾取模式下的**合法目标**。
+   *
+   * 必须订阅 `appState.version`（片段被删 / 挪轨后候选集要立刻变）——
+   * `clipPick.candidates` 内部已经 `void appState.version`，这里再读一次是因为
+   * 派生的是「我是不是候选」这个布尔量。
+   */
+  const bindable = $derived.by(() => {
+    void appState.version;
+    return clipPick.intent !== null && clipPick.isCandidate(clip.id);
+  });
 
   /**
    * 片段类型色：视觉片段按**源类型**再细分（纯色 / 图片 / 排版 / 字幕 / three /
@@ -184,6 +197,16 @@
     // 只有主键起手势：右键归自绘菜单（Timeline 的 contextmenu），中键归浏览器
     if (e.button !== 0) return;
     /*
+     * 绑定拾取：这一次点击的语义是「选目标」，不起拖拽、不改选中集。
+     * 放在最前面 —— 拾取模式下连拖片段都不该发生（用户点下去要的是绑定）。
+     */
+    if (bindable) {
+      e.preventDefault();
+      e.stopPropagation();
+      clipPick.pick(clip.id);
+      return;
+    }
+    /*
      * Shift / Ctrl + 单击 = 加选 / 减选，**不起拖拽**。
      * 这是框选之后的微调手段：框多了一个、漏了一个都能就地补，
      * 没有它就只能整片重框。只在 move 上生效 —— 左右边缘是缩放热区，
@@ -315,6 +338,7 @@
   class:audio={clip.kind === 'audio'}
   class:trimming={trimming !== null}
   class:hidden
+  class:bindable
   data-clip-id={clip.id}
   data-testid="clip"
   data-illegal={illegal ? 'true' : undefined}
@@ -508,6 +532,25 @@
     z-index: var(--z-clip-selected);
   }
   /* 落点会被 reject 策略拒收：松手会整次弹回，先在这里预告 */
+  /*
+   * 绑定拾取：**可绑定的**片段变灰、hover 变主题色。
+   * 灰 = 「现在可点，但还没选」；紫 = 「点下去就是它」。不能绑的片段保持原样 ——
+   * 把它们一起压暗会让用户以为整条时间轴都不可点。
+   */
+  .clip.bindable {
+    filter: grayscale(1);
+    opacity: 0.55;
+    cursor: crosshair;
+  }
+  .clip.bindable:hover {
+    filter: none;
+    opacity: 1;
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-on);
+    outline: 1px solid var(--accent);
+    outline-offset: -1px;
+  }
   .clip[data-illegal='true'] {
     outline: 2px dashed var(--danger);
     outline-offset: -1px;

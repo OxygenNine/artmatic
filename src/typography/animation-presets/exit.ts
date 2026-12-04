@@ -16,6 +16,7 @@ import { num } from './types';
 
 const defs: PresetModule['defs'] = [
   { id: 'fade-out', labelKey: 'anim.fadeOut', duration: 0.6, easing: 'ease-in' },
+  { id: 'cut-out', labelKey: 'anim.cutOut', duration: 0.01, easing: 'linear' },
 
   /* ---- 与进入组的四向滑入镜像 ---- */
   { id: 'slide-out-left', labelKey: 'anim.slideOutLeft', duration: 0.6, easing: 'ease-in', params: { dist: 80 } },
@@ -28,9 +29,14 @@ const defs: PresetModule['defs'] = [
   { id: 'flip-out-x', labelKey: 'anim.flipOutX', duration: 0.9, easing: 'ease-in' },
   { id: 'flip-out-y', labelKey: 'anim.flipOutY', duration: 0.9, easing: 'ease-in' },
   { id: 'sweep-out', labelKey: 'anim.sweepOut', duration: 0.7, easing: 'ease-in' },
+  { id: 'sweep-out-right', labelKey: 'anim.sweepOutRight', duration: 0.7, easing: 'ease-in' },
+  { id: 'sweep-out-up', labelKey: 'anim.sweepOutUp', duration: 0.7, easing: 'ease-in' },
+  { id: 'sweep-out-down', labelKey: 'anim.sweepOutDown', duration: 0.7, easing: 'ease-in' },
   { id: 'iris-out', labelKey: 'anim.irisOut', duration: 0.8, easing: 'ease-in' },
   { id: 'blur-out', labelKey: 'anim.blurOut', duration: 0.7, easing: 'ease-in', params: { blur: 12 } },
   { id: 'roll-out', labelKey: 'anim.rollOut', duration: 0.8, easing: 'ease-in', params: { dist: 60 } },
+  { id: 'roll-out-left', labelKey: 'anim.rollOutLeft', duration: 0.8, easing: 'ease-in', params: { dist: 60 } },
+
 ];
 
 const keyframes: PresetModule['keyframes'] = {
@@ -65,6 +71,9 @@ const keyframes: PresetModule['keyframes'] = {
 
   // 擦除退出：左边先没（与 sweep-in 的推进方向一致：从左往右揭开，反过来收）
   'sweep-out': () => 'from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 0 100%)}',
+  'sweep-out-right': () => 'from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 100% 0 0)}',
+  'sweep-out-up': () => 'from{clip-path:inset(0 0 0 0)}to{clip-path:inset(100% 0 0 0)}',
+  'sweep-out-down': () => 'from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 0 100% 0)}',
 
   'iris-out': () => 'from{clip-path:circle(100%)}to{clip-path:circle(0%)}',
 
@@ -74,6 +83,12 @@ const keyframes: PresetModule['keyframes'] = {
   'roll-out': (p) =>
     `from{transform:translateX(0) rotate(0deg);opacity:1}` +
     `to{transform:translateX(${num(p, 'dist', 60)}px) rotate(180deg);opacity:0}`,
+  'roll-out-left': (p) =>
+    `from{transform:translateX(0) rotate(0deg);opacity:1}` +
+    `to{transform:translateX(${-num(p, 'dist', 60)}px) rotate(-180deg);opacity:0}`,
+
+  // 硬切退出：与进入对称，1 → 0 没有中间态
+  'cut-out': () => 'from{opacity:1}to{opacity:0}',
 };
 
 export const EXIT_PRESETS: PresetModule = { defs, keyframes };

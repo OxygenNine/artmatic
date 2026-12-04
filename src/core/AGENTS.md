@@ -498,6 +498,13 @@ interface Curve {
 `beatAnchor` 必须在 `Curve` 结构本身里，不是事后补 —— 改了 BPM 或微调 `offset` 之后
 **所有卡点自动跟着走，不用重排**。
 
+两种时间基准不能混：**普通曲线的 `t` 相对片段起点**（副本天然同相），`beatAnchor` 的
+`t` 相对**绝对的那一拍**（复制片段拖到别处之后相位全错）。后者靠
+`ClipBase.keySyncAt` + `core/clip-key-sync.ts` 修：剪贴板给每条复制品带上
+`originStart`，粘贴时写成 `keySyncAt`；用户按「同步关键帧」时按
+`clip.start − keySyncAt` 平移锚点，再更新基准（连按不叠加）。**只动 `beatAnchor`** ——
+对普通曲线再平移一次就是把相位拖歪，这是这块唯一的 bug 形态。
+
 `core/curve.ts` 另有三种闭合解包络（帧率无关、天然 seek 安全）：
 `impulse`（指数衰减冲击）、`follower`（非对称攻放）、`approach`（帧率无关指数逼近）。
 **运镜的缓动用 `approach`，不要用关键帧。**

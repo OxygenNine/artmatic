@@ -193,6 +193,11 @@ export const ALGO_CATALOG: Record<string, AlgoCatalogEntry> = {
   grid: rt('geometry', 'algo.desc.grid', 0),
   gradient: rt('geometry', 'algo.desc.gradient', 0),
   /*
+   * 黑边：纯几何、与 t 无关，0 秒截即可。出厂是纯色底（中部浅灰 + 四条黑边），
+   * 缩略图在深色菜单底板上读得出来；透明底那档是要压在别的画面上用的。
+   */
+  letterbox: rt('special', 'algo.desc.letterbox', 0),
+  /*
    * 噪声场：有 `u_time`（场在漂移，默认 0.15 格/秒），4 秒走到一个不像 t=0
    * 的相位。三种族都铺满整幅，所以是「底纹/蒙版」而不是「黑底 + 形体」。
    */

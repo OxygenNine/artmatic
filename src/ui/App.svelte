@@ -47,6 +47,7 @@
   import { syncTitleBarOverlay } from './titlebar';
   import { activeElementOwnsSpace, isExempt, shiftDigitOf } from './focus';
   import { FOCUS_PANELS, cyclePanel, focusPanel, releaseFocusOnEscape, tabWithinPanel } from './focus-panels';
+  import { clipPick } from './clip-pick.svelte';
   import { saveProjectAs, saveProjectNow } from './project-actions';
   import { isSplitKey } from './shortcuts';
   import { parseClipboard } from '../core/clipboard';
@@ -266,6 +267,16 @@
        * 下拉/菜单打开时 Esc 是「关掉它」—— 那些归控件自己。这一页没有
        * 右上角的 ×，所以除了侧栏那一个按钮，这里是第二个出口。
        */
+      /*
+       * 绑定拾取是一次性模式：Esc 退出，**不能落到下面的「清空选择集」**分支
+       * （用户只是想不绑了，特效片段还该是选中的）。
+       */
+      if (clipPick.intent && e.key === 'Escape') {
+        e.preventDefault();
+        clipPick.disarm();
+        return;
+      }
+
       if (appState.gradeOpen && e.key === 'Escape') {
         e.preventDefault();
         appState.closeGradeEditor();

@@ -48,6 +48,7 @@ export const effects = {
   'fx.boxTracker.wordsId': 'OBJ-0x1F,TRK-07,UNIT-12,SIG-3A,REF-08,NODE-21,TAG-04,SN-114',
   'fx.boxTracker.wordsBio': '人形,四足,飞行体,集群,植物,微生物,未知生物,巢穴',
 
+  'fx.desc.cameraShake': '镜头像手持那样连续地漂移与轻转。',
   'fx.desc.channelSplit': 'R/G/B 分离，经典的故障特效。',
   'fx.desc.channelSplitPrism': '通道错位的两种映射，参数更细。',
   'fx.desc.circleWarp': '把画面卷到圆筒面上。',

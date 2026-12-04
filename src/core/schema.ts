@@ -242,6 +242,17 @@ export interface ClipBase {
    */
   hidden?: boolean;
   /**
+   * 「同步关键帧」的基准：这条片段的关键帧**上一次对齐时**的片段起点（秒）。
+   *
+   * 只有复制 / 粘贴出来的片段才有。缺省 = 不是复制品 / 不需要同步。
+   * 见 `core/clip-key-sync.ts`：锚定到拍的关键帧用的是绝对时间，副本被拖到
+   * 别处之后必须按这个基准整体平移一次（否则它还在原来的拍上）。
+   *
+   * 可选字段、缺省语义唯一，所以**不抬 `SCHEMA_VERSION`**（与 `hidden` 同款），
+   * 只进 `validateProject` 的清洗链。
+   */
+  keySyncAt?: number;
+  /**
    * 调制槽（v20）：**与 `curves` 共用键空间**，所以「同一参数既有关键帧又有
    * 调制」天然成立（曲线给值，调制在它之上叠加）。
    *
@@ -1279,6 +1290,8 @@ function validateClip(c: AnyClip, trackKind: Track['kind'], projectSeed: number)
    * 与轨道 `muted` 同一条纪律：坏值回落，不让工程打不开。
    */
   if ((c as { hidden?: unknown }).hidden !== true) delete c.hidden;
+  // 同步基准：非有限数一律删键（回落到「不需要同步」）。
+  if (!Number.isFinite((c as { keySyncAt?: unknown }).keySyncAt)) delete c.keySyncAt;
   if (typeof c.id !== 'string' || !c.id) throw new SchemaError(tr('err.schema.clipMissingId'));
   if (!(c.start >= 0) || !(c.end > c.start)) {
     throw new SchemaError(tr('err.schema.clipBadSpan', { id: c.id }));

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { ANIM_PRESETS } from '../../src/typography/animation';
 import {
+  ANIM_FAMILIES,
   ANIM_GROUPS,
   ANIM_PRESET_GROUP,
   ANIM_PRESET_ICONS,
+  animDirLabel,
+  animFamilyOf,
   animGroupOf,
   animIconOf,
   type AnimIconPrim,
@@ -102,5 +105,44 @@ describe('动画预设图标：几何自洽', () => {
       const solid = prims.filter((p) => p.k === 'sq' && !p.dashed && (p.o ?? 1) >= 0.3);
       expect(solid.length, `${id} 缺少实心示意图形`).toBeGreaterThan(0);
     }
+  });
+});
+
+
+describe('动画预设：方向族', () => {
+  it('每个预设恰好属于一个族，且族里的变体都是真预设', () => {
+    const seen = new Map<string, string>();
+    for (const fam of ANIM_FAMILIES) {
+      for (const v of fam.variants) {
+        expect(PRESETS, `${fam.key} 里的 ${v.id} 不是预设`).toContain(v.id);
+        expect(seen.has(v.id), `${v.id} 同时属于 ${seen.get(v.id)} 与 ${fam.key}`).toBe(false);
+        seen.set(v.id, fam.key);
+      }
+    }
+    expect([...seen.keys()].sort()).toEqual([...PRESETS].sort());
+  });
+
+  it('多方向族的方向不重复，且都有方向名', () => {
+    for (const fam of ANIM_FAMILIES) {
+      if (fam.variants.length < 2) continue;
+      const dirs = fam.variants.map((v) => v.dir);
+      expect(dirs.every((d) => d !== null), `${fam.key} 的多成员族里有变体缺方向`).toBe(true);
+      expect(new Set(dirs).size, `${fam.key} 有重复方向`).toBe(dirs.length);
+      for (const d of dirs) if (d) expect(animDirLabel(d)).toBeTruthy();
+    }
+  });
+
+  it('族名有文案；成员按 ANIM_PRESETS 顺序（第一条 = 卡片代表）', () => {
+    const locale = LOCALES['zh-CN'] as Record<string, string>;
+    for (const fam of ANIM_FAMILIES) {
+      expect(locale[fam.labelKey], `缺文案 ${fam.labelKey}`).toBeTruthy();
+      const first = animFamilyOf(fam.variants[0]!.id);
+      expect(first?.key).toBe(fam.key);
+    }
+  });
+
+  it('方向变体没有独立图标时继承族图标（不退化成一张只有名字的卡）', () => {
+    const v = animIconOf('sweep-in-up');
+    expect(v.length).toBeGreaterThan(0);
   });
 });

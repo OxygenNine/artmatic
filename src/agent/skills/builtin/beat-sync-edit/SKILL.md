@@ -2,10 +2,10 @@
 name: beat-sync-edit
 description: >
   Cut and accent a timeline to music. Covers reading the beat grid, planning in bars,
-  placing bound effect clips for beat-level hits, and verifying the result with a
-  beat-spaced contact sheet. Use when the request mentions beats, BPM, drops, rhythm,
-  music sync, "cut on the beat", 卡点, or when audio is already in the project and the
-  edit has to land on it.
+  placing bound effect clips for beat-level hits, keyframe curves that have to land on a
+  beat, and verifying the result with a beat-spaced contact sheet. Use when the request
+  mentions beats, BPM, drops, rhythm, music sync, "cut on the beat", 卡点, 关键帧曲线,
+  卡顿感, or when audio is already in the project and the edit has to land on it.
 license: MIT
 compatibility: Artmatic in-app agent (tools: analyze_music, render_music_map, estimate_beat_grid, set_beat_marks, split_clip, add_effect_clip, render_sequence)
 ---
@@ -100,6 +100,11 @@ per iteration is plenty; rendering eight of them costs more than the edit.
 
 ## Traps
 
+- A curve with `beatAnchor` is keyed in **absolute** time (`t = 0` sits on
+  `offset + beat * 60 / bpm`), a plain curve is keyed from `clip.start`. Repeating or
+  shifting a pattern means writing `t` in that curve's own origin — `help('timeline')`
+  §Curves has the formula. Do not measure the origin by writing a probe curve into the
+  project.
 - `speed` on a video clip keeps the clip length but changes what is inside it. Never sync
   content-level events (a subject hitting the floor) to the grid through an animated speed
   curve.

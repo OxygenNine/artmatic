@@ -15,10 +15,10 @@
    */
   import Icon from '../Icon.svelte';
   import { attachDismiss, computePopoverPosition } from '../controls/popover';
-  import AnimPresetIcon from './AnimPresetIcon.svelte';
+  import AnimPresetCard from './AnimPresetCard.svelte';
   import { animPick } from './anim-pick.svelte';
-  import { ANIM_GROUPS, animGroupOf } from '../typography/anim-catalog';
-  import { ANIM_PRESETS, type AnimPreset } from '../../typography/animation';
+  import { ANIM_FAMILIES, ANIM_GROUPS, animGroupOf } from '../typography/anim-catalog';
+  import { type AnimPreset } from '../../typography/animation';
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
@@ -38,13 +38,13 @@
   const positioned = $derived(pos.x >= 0 && pos.y >= 0);
   const panelId = $props.id();
 
-  /** 分组 → 该组的预设（顺序 = `ANIM_PRESETS` 的声明顺序）。 */
+  /** 分组 → 该组的方向族（按族里第一个变体的分组；顺序 = 族表顺序）。 */
   const grouped = $derived(
     ANIM_GROUPS.map((g) => ({
       id: g.id,
       label: tr(g.labelKey),
-      presets: ANIM_PRESETS.filter((p) => animGroupOf(p.id) === g.id),
-    })).filter((g) => g.presets.length > 0),
+      families: ANIM_FAMILIES.filter((f) => animGroupOf(f.variants[0]!.id) === g.id),
+    })).filter((g) => g.families.length > 0),
   );
 
   function close(): void {
@@ -122,18 +122,14 @@
     {#each grouped as g (g.id)}
       <p class="grp">{g.label}</p>
       <div class="grid">
-        {#each g.presets as p (p.id)}
-          <button
-            type="button"
-            class="card"
-            class:on={p.id === animPick.last}
-            title={tr(p.labelKey)}
-            data-testid={`${testid}-card-${p.id}`}
-            onclick={() => pick(p.id)}
-          >
-            <AnimPresetIcon id={p.id} size={30} />
-            <span class="nm">{tr(p.labelKey)}</span>
-          </button>
+        {#each g.families as fam (fam.key)}
+          <AnimPresetCard
+            family={fam}
+            tone="grid"
+            {testid}
+            active={fam.variants.some((v) => v.id === animPick.last)}
+            onselect={pick}
+          />
         {/each}
       </div>
     {/each}
@@ -224,43 +220,5 @@
     display: grid;
     grid-template-columns: repeat(7, 56px);
     gap: 2px;
-  }
-  .card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    width: 56px;
-    height: 56px;
-    padding: 3px 2px 3px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    color: var(--text-secondary);
-    cursor: pointer;
-  }
-  .card:hover {
-    background: var(--surface-hover);
-    border-color: var(--border);
-    color: var(--accent);
-  }
-  /* 刚插入的那一张：与 Ribbon 的激活态、常驻条的 `.on` 同一条口径
-     （主题色只出现在「当前生效」处）。 */
-  .card.on {
-    background: var(--ribbon-btn-bg-active);
-    border-color: var(--accent-border);
-    color: var(--accent);
-  }
-  .nm {
-    font-size: var(--fs-xs);
-    line-height: 1.1;
-    white-space: nowrap;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .ag {
-      transition: none;
-    }
   }
 </style>

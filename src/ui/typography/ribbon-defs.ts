@@ -45,6 +45,7 @@ import type { GalleryCard } from '../ribbon/ribbon-model';
 import { CROP_ASPECTS } from '../../typography/image-geometry';
 import { minSpanValue, uniformSpanValue, type SpanStyleKey } from '../../typography/rich-text';
 import type { TypographyActions } from './actions';
+import type { DrawTool } from '../../typography/freehand';
 import { loadRecentFonts, orderByRecent, rememberFont } from './recent-fonts';
 import { cssFamily } from '../../typography/font/css-family';
 import type { SelectOption } from '../controls/select-model';
@@ -147,6 +148,21 @@ export interface TypographyRibbonInput {
   quadEditing: boolean;
   /** 当前打开的图片浮层（按钮的激活态；null = 都关着）。 */
   imageTool: ImageToolId | null;
+  /** 手绘工具（铅笔 / 像素笔 / 荧光笔 / 橡皮擦）。null = 不在绘制态。 */
+  drawTool: DrawTool | null;
+  /** 手绘颜色（色板当前值）。 */
+  drawColor: string;
+  /** 当前笔的笔宽（像素笔 = 格子边长；橡皮擦 = 圆的直径）。 */
+  drawWidth: number;
+  /** 画笔防抖（输入平滑）。 */
+  drawStabilize: boolean;
+  onDrawStabilize: (on: boolean) => void;
+  /** 切换手绘工具（再选一次同一支 = 退出）。 */
+  onDrawTool: (tool: DrawTool) => void;
+  onDrawColor: (color: string) => void;
+  onDrawWidth: (width: number) => void;
+  /** 把选中的图形转换成手绘风格。 */
+  onHandDrawn: () => void;
   /**
    * 当前启用的刷子（`editorState.painter?.kind`）。按钮的激活态靠它。
    *
@@ -1292,11 +1308,135 @@ export function buildTypographyTabs(
       ],
     },
 
+    /* ------------------------------------------------------------ 手绘 */
+    {
+      id: 'draw',
+      label: tr('rib.draw'),
+      order: 3,
+      groups: [
+        /*
+         * 「画笔」组：四支工具各自是**持续模式**（选中后画完一笔继续等下一笔），
+         * 再点同一支退出。用 toggle 而不是 segment：segment 只能表达「四选一」，
+         * 而这里还有「四个都不选」= 回到普通选择。
+         */
+        {
+          id: 'brushes',
+          label: tr('rib.group.brushes'),
+          items: [
+            {
+              kind: 'toggle',
+              id: 'brush-pencil',
+              label: tr('rib.brushPencil'),
+              icon: 'pencil',
+              size: 'large',
+              testid: 'typo-brush-pencil',
+              active: input.drawTool === 'pencil',
+              onchange: () => input.onDrawTool('pencil'),
+            },
+            {
+              kind: 'toggle',
+              id: 'brush-pixel',
+              label: tr('rib.brushPixel'),
+              icon: 'grid-3x3',
+              size: 'large',
+              testid: 'typo-brush-pixel',
+              active: input.drawTool === 'pixel',
+              onchange: () => input.onDrawTool('pixel'),
+            },
+            {
+              kind: 'toggle',
+              id: 'brush-highlighter',
+              label: tr('rib.brushHighlighter'),
+              icon: 'highlighter',
+              size: 'large',
+              testid: 'typo-brush-highlighter',
+              active: input.drawTool === 'highlighter',
+              onchange: () => input.onDrawTool('highlighter'),
+            },
+            {
+              kind: 'toggle',
+              id: 'brush-eraser',
+              label: tr('rib.brushEraser'),
+              icon: 'eraser',
+              size: 'large',
+              testid: 'typo-brush-eraser',
+              active: input.drawTool === 'eraser',
+              onchange: () => input.onDrawTool('eraser'),
+            },
+          ],
+        },
+        {
+          /*
+           * 笔宽与颜色。颜色走 `kind:'color'` ⇒ 取色卡带主题色网格，写回的仍是
+           * 裸 hex（笔迹不是「跟着配色方案走」的元素，它是一笔画出来的墨）。
+           */
+          id: 'brush-style',
+          label: tr('rib.group.brushStyle'),
+          items: [
+            {
+              kind: 'number',
+              id: 'brush-width',
+              label: tr('rib.brushWidth'),
+              testid: 'typo-brush-width',
+              value: input.drawWidth,
+              min: 1,
+              max: 120,
+              step: 1,
+              precision: 0,
+              suffix: 'px',
+              onchange: (v: number) => input.onDrawWidth(v),
+            },
+            {
+              kind: 'color',
+              id: 'brush-color',
+              label: tr('rib.brushColor'),
+              testid: 'typo-brush-color',
+              value: input.drawColor,
+              onchange: (v: string) => input.onDrawColor(v),
+            },
+            {
+              kind: 'toggle',
+              id: 'brush-stabilize',
+              label: tr('rib.brushStabilize'),
+              icon: 'spline',
+              size: 'small',
+              // 显式宽度：`small` 的预算按 32px 算，而「防抖」两个字 + 图标实际更宽。
+              width: 58,
+              testid: 'typo-brush-stabilize',
+              active: input.drawStabilize,
+              onchange: (on: boolean) => input.onDrawStabilize(on),
+            },
+          ],
+        },
+        {
+          /*
+           * 「手绘风格」：不是笔，是对**已有图形**的一次性改造。与画笔同页是因为
+           * 「手画的线条」与「让机器画得像手画」是同一件事的两种来源。
+           */
+          id: 'hand-drawn-group',
+          label: tr('rib.group.handDrawn'),
+          items: [
+            {
+              kind: 'button',
+              id: 'hand-drawn',
+              label: tr('rib.handDrawn'),
+              icon: 'wand-sparkles',
+              size: 'large',
+              width: 72,
+              testid: 'typo-hand-drawn',
+              disabled: !selection.some((el) => el.kind === 'shape' && !el.locked),
+              onselect: () => input.onHandDrawn(),
+            },
+          ],
+        },
+      ],
+    },
+
     /* ------------------------------------------------------------ 动画 */
     {
       id: 'anim',
       label: tr('rib.anim'),
-      order: 3,
+      order: 4,
       groups: [
         {
           /*

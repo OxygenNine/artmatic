@@ -17,9 +17,10 @@
    * 卡片上的高亮只是「刚插进去的那一个」，不是「当前值」：点一下 = 在播放头插
    * 一段动画，可以连点往后接。
    */
-  import AnimPresetIcon from './AnimPresetIcon.svelte';
+  import AnimPresetCard from './AnimPresetCard.svelte';
   import { animPick } from './anim-pick.svelte';
-  import { ANIM_PRESETS, type AnimPreset } from '../../typography/animation';
+  import { ANIM_FAMILIES } from '../typography/anim-catalog';
+  import { type AnimPreset } from '../../typography/animation';
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
@@ -125,19 +126,15 @@
     onscroll={syncEdges}
     onwheel={onWheel}
   >
-    {#each ANIM_PRESETS as p (p.id)}
-      <button
-        type="button"
-        class="card"
-        class:on={p.id === animPick.last}
+    {#each ANIM_FAMILIES as fam (fam.key)}
+      <AnimPresetCard
+        family={fam}
+        tone="strip"
         {disabled}
-        title={tr(p.labelKey)}
-        data-testid={`${testid}-card-${p.id}`}
-        onclick={() => pick(p.id)}
-      >
-        <AnimPresetIcon id={p.id} size={28} />
-        <span class="nm">{tr(p.labelKey)}</span>
-      </button>
+        testid={testid}
+        active={fam.variants.some((v) => v.id === animPick.last)}
+        onselect={pick}
+      />
     {/each}
   </div>
 
@@ -184,46 +181,6 @@
   }
   .track::-webkit-scrollbar {
     height: 0;
-  }
-  .card {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    gap: 2px;
-    width: var(--strip-card-w, 58px);
-    padding: 2px 2px;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    color: var(--ribbon-btn-fg);
-    cursor: pointer;
-  }
-  .card:hover:not(:disabled) {
-    background: var(--ribbon-btn-bg-hover);
-    border-color: var(--border);
-    color: var(--ribbon-btn-fg-hover);
-  }
-  /* 刚插入的那一个：与图库弹层、Ribbon 激活态同一条口径（主题色 = 当前生效）。 */
-  .card.on {
-    background: var(--ribbon-btn-bg-active);
-    border-color: var(--accent-border);
-    color: var(--ribbon-btn-fg-active);
-  }
-  .card:disabled {
-    color: var(--ribbon-btn-fg-disabled);
-    cursor: default;
-  }
-  /* 名字一律 ≤4 个汉字（见 i18n 的 `anim.*`），截断只是兜底：
-     预设多到五字以上时宁可显示「圆形展…」，也不要让它压到邻居卡上。 */
-  .nm {
-    max-width: 100%;
-    font-size: var(--fs-xs);
-    line-height: 1.1;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .page {
     display: flex;

@@ -65,6 +65,11 @@ export function handleTypographyKey(e: KeyboardEvent): void {
         editorState.pendingShape = null;
         return;
       }
+      // 画笔同样是持续模式：Esc 收笔，不动选择集（刚画的那一笔还选着）。
+      if (editorState.drawBrush) {
+        editorState.drawBrush = null;
+        return;
+      }
       /*
        * 格式刷 / 动画刷是最外层的模式：先收起刷子，**不动选择集** ——
        * 用户按 Esc 是「不刷了」，源元素还该是选中的（否则得重新选一次）。

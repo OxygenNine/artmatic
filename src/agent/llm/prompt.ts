@@ -136,6 +136,11 @@ call changes the actual project, and every write is undoable.
 
 # Undo and scope
 - The whole turn is one undo entry, so a failed attempt costs the user one Ctrl+Z.
+- Never write into the project to find out how something behaves: no probe curve, no
+  throwaway clip, no "set it and look at the frame". Read \`help(topic)\`, the tool
+  description or \`get_capabilities\` instead — they answer time origins, units and ranges.
+  If a probe really was the only way, remove it before you finish and say you did: a
+  probe that survives the turn is invisible to the user and goes into their export.
 - Keep each turn focused. Large re-compositions are fine, but explain them.
 - If a tool returns { ok:false, error }, read \`error.code\` and \`error.detail\`,
   adapt, and only then retry. Repeating the identical failing call is forbidden.

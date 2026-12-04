@@ -149,6 +149,15 @@ import {
 } from '../../typography/rich-text';
 import { firstFamily } from '../../typography/font/css-family';
 import {
+  buildFreehandGeometry,
+  freehandHit,
+  freehandShapeFields,
+  type FreehandBrush,
+  type FreehandPoint,
+} from '../../typography/freehand';
+import { handDrawnShape } from '../../typography/hand-drawn';
+import { hashSeed } from '../../core/prng';
+import {
   outlineTextElement,
   type TextOutlineFailure,
   type TextOutlineItem,
@@ -903,6 +912,32 @@ export interface TypographyActions {
   /** 插入一批图标（来自图标选择器），按给定顺序从左到右排成网格。 */
   addIcons(items: IconInsert[]): void;
 
+  /* 手绘 */
+  /**
+   * 把一笔手绘采样点落成一个 `shape:'svg'` 元素（`pathUnit:'px'`，一笔撤销）。
+   *
+   * 笔的类型决定几何：铅笔是描边中心线，荧光笔是变宽色带，像素笔是吸附后的
+   * 方格并集。`width` 是这一笔的笔宽（像素笔 = 格子边长）。
+   */
+  addFreehand(brush: FreehandBrush, points: readonly FreehandPoint[], width: number, color: string): void;
+  /**
+   * 橡皮擦在一点上擦掉手绘笔迹。返回删掉的元素数。
+   *
+   * 第一次真的擦到东西时自动开手势事务，之后每次调用都并进同一笔撤销 ——
+   * 一次拖动擦掉五段笔迹只该留一条撤销记录。拖完必须调 `finishErase`。
+   * 只删带 `freehand` 的元素（用户排好的图形有删除键，不该被橡皮擦误伤）。
+   */
+  eraseFreehandAt(p: FreehandPoint, radius: number): number;
+  /** 结算橡皮擦手势：擦到过东西就落一笔撤销，否则回滚（不留空记录）。 */
+  finishErase(): void;
+  /**
+   * 「转换为手绘风格」：把选中的图形边缘改成平滑的随机崎岖（一笔撤销）。
+   *
+   * 只处理图形；文字 / 图片跳过。幅度按图形短边自适应，并受「到最近非相邻边
+   * 的距离」约束，所以细环 / 方框的洞不会被抖穿。
+   */
+  handDrawnSelection(): void;
+
   /* 通用元素属性 */
   setBlend(value: MixBlend): void;
   setOpacity(value: number): void;
@@ -1379,6 +1414,12 @@ function exportBaseName(doc: TypographyDocument, ids: readonly string[]): string
 }
 
 export function createTypographyActions(): TypographyActions {
+  /** 橡皮擦手势的状态（一次拖动 = 一笔撤销）。 */
+  let erasing = false;
+  let erasedAny = false;
+  /** 「手绘风格」的点击计数：作为种子的一部分，让每次点击抖出不同的样子。 */
+  let drawnNonce = 0;
+
   return {
     /* ---------------------------------------------------------- 文本 */
 
@@ -1739,6 +1780,8 @@ export function createTypographyActions(): TypographyActions {
       // 顺序不能换：`clearSelection` 会清掉 `pendingShape`（「点空白处取消绘制」），
       // 先设再清等于这次进入绘制态立刻被撤销。
       editorState.clearSelection();
+      // 画笔是持续模式：选了图形预设就说明这一下要画图形而不是继续画线。
+      editorState.drawBrush = null;
       editorState.pendingShape = preset;
     },
 
@@ -1853,6 +1896,71 @@ export function createTypographyActions(): TypographyActions {
         if (!picked) return;
         await placeImageBytesImpl(picked.name, picked.data);
       })();
+    },
+
+    /* ---------------------------------------------------- 手绘 */
+
+    addFreehand(brush, points, width, color) {
+      const geo = buildFreehandGeometry(brush, points, width, color);
+      if (!geo) return;
+      editorState.commit(tr('typo.undo.freehand'), (doc) => {
+        const el = createShapeElement(doc.size, 'svg', {
+          name: tr('typo.freehandName'),
+          ...freehandShapeFields(geo, brush),
+        });
+        doc.elements = [...doc.elements, el];
+        // 画完就选中：接着就能改颜色 / 笔宽，或直接拖走。绘制模式仍在，
+        // 下一次按下依旧归画笔（见 TypographyEditor::onStageDown 的顺序）。
+        queueMicrotask(() => editorState.selectOnly(el.id));
+      });
+    },
+
+    eraseFreehandAt(p, radius) {
+      const doc = editorState.doc;
+      if (!doc) return 0;
+      const victims = doc.elements.filter(
+        (el) => !el.locked && el.kind === 'shape' && freehandHit(el, p.x, p.y, radius),
+      );
+      if (!victims.length) return 0;
+      if (!erasing) {
+        editorState.beginGesture();
+        erasing = true;
+      }
+      const ids = new Set(victims.map((el) => el.id));
+      editorState.live((d) => {
+        d.elements = d.elements.filter((el) => !ids.has(el.id));
+      });
+      erasedAny = true;
+      // 选择集里可能有刚被擦掉的元素，收尾时一起清掉（见 finishErase）。
+      return victims.length;
+    },
+
+    finishErase() {
+      if (!erasing) return;
+      erasing = false;
+      if (erasedAny) {
+        editorState.endGesture(tr('typo.undo.erase'));
+        editorState.setSelection(editorState.selectedIds.filter((id) => !!editorState.doc?.elements.some((e) => e.id === id)));
+      } else {
+        editorState.cancelGesture();
+      }
+      erasedAny = false;
+    },
+
+    handDrawnSelection() {
+      const shapes = editorState.selected.filter((el): el is ShapeElement => el.kind === 'shape' && !el.locked);
+      if (!shapes.length) {
+        appState.flash(tr('typo.handDrawnNeedShape'));
+        return;
+      }
+      const ids = new Set(shapes.map((el) => el.id));
+      editorState.commit(tr('typo.undo.handDrawn'), (doc) => {
+        for (const el of doc.elements) {
+          if (!ids.has(el.id) || el.kind !== 'shape') continue;
+          // 种子按元素派生：同一批转换里每个图形抖得不一样，但同一次点击可复现。
+          handDrawnShape(el, { seed: hashSeed(el.id, drawnNonce++) });
+        }
+      });
     },
 
     placeImageBytes: placeImageBytesImpl,

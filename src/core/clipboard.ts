@@ -34,6 +34,14 @@ export const CLIP_KIND = 'artmatic/clips' as const;
 export interface ClipboardEntry {
   trackId: string;
   clip: AnyClip;
+  /**
+   * 复制时这条片段的**绝对起点**（秒）。
+   *
+   * 只用于「同步关键帧」：锚定到拍的关键帧是绝对时间，副本粘贴到别处之后要按
+   * `新起点 − 这个值` 平移。跨工程时它来自另一个时间轴，没有可比性 —— 但那是
+   * 用户主动按按钮才会用到的信息，宁可有也不要丢。
+   */
+  originStart?: number;
 }
 
 export interface ClipboardPayload {
@@ -65,6 +73,8 @@ export interface PastePlanItem {
   trackId: string | null;
   /** 引用了目标工程里不存在的素材（画面按脱机媒体占位符表现）。 */
   assetMissing: boolean;
+  /** 见 `ClipboardEntry.originStart`。 */
+  originStart?: number;
 }
 
 /** 片段引用的素材 id（没有素材引用的片段给空数组）。 */
@@ -90,6 +100,9 @@ export function serializeClips(entries: readonly ClipboardEntry[], originName?: 
     clips: entries.map((e) => ({
       trackId: e.trackId,
       clip: { ...e.clip, start: e.clip.start - base, end: e.clip.end - base },
+      // 复制品 = 新的一份，**不能带着上一轮的同步基准**（否则副本一粘就显示
+      // 「同步关键帧」并且按错误的基准平移）。基准由这里的绝对起点重新给出。
+      ...(Number.isFinite(e.clip.start) ? { originStart: e.clip.start } : {}),
     })),
     ...(originName ? { originName } : {}),
   };
@@ -128,13 +141,14 @@ export function parseClipboard(text: string): ClipboardPayload | null {
   if (!Array.isArray(p.clips) || !p.clips.length) return null;
   for (const e of p.clips as unknown[]) {
     if (!e || typeof e !== 'object') return null;
-    const entry = e as { trackId?: unknown; clip?: unknown };
+    const entry = e as { trackId?: unknown; clip?: unknown; originStart?: unknown };
     if (typeof entry.trackId !== 'string') return null;
     if (!isClipLike(entry.clip)) return null;
   }
-  const clips = (p.clips as { trackId: string; clip: AnyClip }[]).map((e) => ({
+  const clips = (p.clips as { trackId: string; clip: AnyClip; originStart?: unknown }[]).map((e) => ({
     trackId: e.trackId,
     clip: e.clip,
+    ...(Number.isFinite(e.originStart) ? { originStart: Number(e.originStart) } : {}),
   }));
   return {
     kind: CLIP_KIND,
@@ -181,6 +195,7 @@ export function planPaste(payload: ClipboardPayload, ctx: PasteContext): PastePl
       clip: e.clip,
       trackId,
       assetMissing: clipAssetIds(e.clip).some((id) => missing.has(id)),
+      ...(e.originStart !== undefined ? { originStart: e.originStart } : {}),
     };
   });
 }

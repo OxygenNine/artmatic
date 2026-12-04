@@ -849,6 +849,11 @@ export const SHAPE_KINDS = [
 
 export type ShapeKind = (typeof SHAPE_KINDS)[number];
 
+/** 手绘笔迹的来源笔。语义见 `ShapeElement.freehand`。 */
+export interface FreehandMeta {
+  brush: 'pencil' | 'pixel' | 'highlighter';
+}
+
 export interface ShapeElement extends ElementBase {
   kind: 'shape';
   shape: ShapeKind;
@@ -897,6 +902,16 @@ export interface ShapeElement extends ElementBase {
    * 可选字段 ⇒ 不抬 `SCHEMA_VERSION`（与 `groups` / `doc.theme` 同一条约定）。
    */
   evenOdd?: boolean;
+  /**
+   * **手绘笔迹的来源笔**（铅笔 / 像素笔 / 荧光笔）。
+   *
+   * 渲染侧完全不读它 —— 路径已经是烘焙好的矢量。它存在的唯一理由是让
+   * 「橡皮擦」分得清「自己画的笔迹」与「用户精心排好的图形」：不带这个字段的
+   * 图形在画布上点一下不该被橡皮擦删掉。
+   *
+   * 可选字段 ⇒ 不抬 `SCHEMA_VERSION`（与 `groups` / `doc.theme` 同一条约定）。
+   */
+  freehand?: FreehandMeta;
   /**
    * 生成器元数据。有它 = 这条路径是由 `typography/svg-gen` 的生成器烘焙来的，
    * 参数仍可调；**顶点编辑 / 转为路径会清掉它**（元素退化成普通 svg 路径），
@@ -1431,6 +1446,8 @@ export function createShapeElement(  size: Size,
     clipFrame: over.clipFrame,
     evenOdd: over.evenOdd,
     gen: over.gen,
+    // 手绘元数据同理：漏了它，橡皮擦就认不出这是自己画的笔迹。
+    freehand: over.freehand,
     // 图片填充同理：漏了它，「带着 imageFill 建形状」会静默变成普通填充。
     imageFill: over.imageFill,
   };

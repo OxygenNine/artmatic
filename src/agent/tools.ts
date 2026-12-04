@@ -658,7 +658,9 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'verified (no renderer attached yet — drawCalls/filled are 0 and mean nothing). ' +
       'drawCalls=0 means the scene has nothing drawable; drawCalls>0 with filled=0 means it DID draw ' +
       'but every pixel is transparent or black (camera at/behind the near plane, wrong vertex ' +
-      'shader, alpha 0) — neither throws, so check these numbers before assuming the scene is empty.',
+      'shader, alpha 0) — neither throws, so check these numbers before assuming the scene is empty. ' +
+      'drawCalls counts only the LAST renderer.render() call, so a clip with its own render() post ' +
+      'chain reports 1 for a perfectly full scene: judge multi-pass clips by `filled`.',
     params: [
       CLIP_ID,
       req('code', 'string', 'Full replacement source. Read it back from get_scene first, then edit.'),
@@ -763,6 +765,17 @@ export const AGENT_TOOLS: ToolSpec[] = [
     name: 'split_clip',
     description: 'Split a clip at time `at`. Returns the left id (unchanged) and the new right id.',
     params: [CLIP_ID, req('at', 'number', 'Cut time in seconds, inside the clip.')],
+    writes: true,
+  },
+  {
+    name: 'sync_clip_keyframes',
+    description:
+      'Shift this clip\'s beat-anchored keyframes so they follow the clip start. Clips copied / ' +
+      'pasted carry `keySyncAt` (the source start); after the copy is moved, beat-anchored curves ' +
+      'still sit on the ORIGINAL beats (absolute time) while clip-relative curves already follow. ' +
+      'This shifts only the anchored ones by (clip.start − keySyncAt) and updates the mark, so ' +
+      'calling it twice does not double-shift. Returns how many curves moved (0 = nothing to do).',
+    params: [CLIP_ID],
     writes: true,
   },
   {
@@ -1718,6 +1731,28 @@ export const AGENT_TOOLS: ToolSpec[] = [
     params: [OPT_CLIP_ID, req('elementIds', 'stringArray', 'Elements to bake (shape or text).')],
     writes: true,
     slow: true,
+  },
+  {
+    name: 'typo_hand_drawn',
+    description:
+      'Hand-drawn style: perturb the outline of shapes with smooth random wobble, like a sketch ' +
+      'drawn by hand. The result is BAKED into the path (shape becomes "svg", unit "px") — the ' +
+      'element id, fill, stroke, animations and group are kept, while parametric shape fields ' +
+      'and the generator binding are cleared. Holes (rings / frames / glyph outlines) stay holes: ' +
+      'the displacement of every point is clamped by its distance to the nearest non-adjacent edge, ' +
+      'so the outline cannot cross itself. Calling it again on the same elements adds more wobble.\n' +
+      'amplitude is the max displacement in document px (default ≈ short side × 0.026, capped 1.4..8); ' +
+      'wavelength is the noise period in px (default ≈ short side × 0.5, 24..120); seed makes the ' +
+      'result reproducible (omit for a fresh wobble per element). Text / image elements are skipped ' +
+      '(they have no outline to perturb). Returns the ids it changed.',
+    params: [
+      OPT_CLIP_ID,
+      req('elementIds', 'stringArray', 'Shape element ids (at least one).'),
+      p('amplitude', 'number', 'Max displacement in document px (0.2..48).'),
+      p('wavelength', 'number', 'Noise wavelength in document px (8..400).'),
+      p('seed', 'integer', 'PRNG seed; the same seed + geometry reproduces the same wobble.'),
+    ],
+    writes: true,
   },
   {
     name: 'typo_set_canvas_size',

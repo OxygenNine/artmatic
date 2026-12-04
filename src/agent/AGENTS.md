@@ -140,6 +140,11 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   「绑定优先」处理（同一次 patch 给两个直接拒绝）。目标必须是存在的 source 片段。
 - 工具描述里因此写了「不要吝啬轨道也别滥开」：一条长链 > 一特效一轨，
   `boundClipId` > 一卡点一轨。
+- **排版 / 字幕片段也是 source 片段**，绑定同样可用（同轨排除是时间不重叠，不是
+  类型白名单）。
+- 复制出来的片段带 `keySyncAt`；`sync_clip_keyframes` 用它平移**锚定到拍**的关键帧
+  （见 `core/clip-key-sync.ts`）。相对片段起点的曲线已经被片段带走了，不要用这个
+  工具去「修」它们。
 
 ### 曲线寻址（`set_curve` 的 `param`）
 

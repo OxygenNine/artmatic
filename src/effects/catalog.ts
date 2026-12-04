@@ -106,6 +106,17 @@ export const EFFECT_CATALOG: Record<string, EffectCatalogEntry> = {
   'bokeh-defocus': { base: 'lights', descKey: 'fx.desc.bokehDefocus', category: 'blur' },
   'box-tracker': { base: 'photo', descKey: 'fx.desc.boxTracker', category: 'style', overlay: true },
   bulge: { base: 'grid', descKey: 'fx.desc.bulge', category: 'geometry' },
+  /*
+   * 镜头摇晃：定格的一帧只能看到「画面被挪了一下、转了一点」，默认的 0.6% / 0.5°
+   * 在 640×360 的卡片上约等于没有。所以缩略图把幅度推大 —— 网格底图上那几度的
+   * 倾斜与位移读得出来，正好也是这个特效在做的事。
+   */
+  'camera-shake': {
+    base: 'grid',
+    descKey: 'fx.desc.cameraShake',
+    category: 'geometry',
+    previewParams: { panX: 3, panY: 2, rot: 4 },
+  },
   'channel-split': { base: 'mandel', descKey: 'fx.desc.channelSplit', category: 'glitch' },
   'channel-split-prism': { base: 'mandel', descKey: 'fx.desc.channelSplitPrism', category: 'glitch' },
   'circle-warp': { base: 'grid', descKey: 'fx.desc.circleWarp', category: 'geometry' },

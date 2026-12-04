@@ -17,6 +17,7 @@ export const typography = {
   'typo.defaultText': '双击编辑文本',
   'typo.defaultShapeName': '形状',
   'typo.defaultImageName': '图片',
+  'typo.freehandName': '手绘',
 
   /* ------------------------------------------------ 撤销标签（commit / 事务结算） */
   'typo.undo.textProp': '修改文本属性',
@@ -35,6 +36,12 @@ export const typography = {
   'typo.undo.camera': '调整镜头',
   'typo.undo.depth': '修改深度',
   'typo.undo.canvasScale': '修改上屏缩放',
+  'typo.undo.freehand': '手绘笔迹',
+  'typo.undo.erase': '擦除笔迹',
+  'typo.undo.handDrawn': '转换为手绘风格',
+  'typo.handDrawnNeedShape': '先选中一个图形',
+  'typo.brushHint': '画笔：{brush}',
+  'typo.brushCancel': '退出画笔',
   'typo.undo.clearFormat': '清除格式',
   'typo.clearFormat': '清除格式',
   'typo.localFontsLoaded': '已载入 {n} 个本机字体',

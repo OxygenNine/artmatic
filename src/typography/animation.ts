@@ -54,13 +54,16 @@ export type Easing =
  * 顺序 = 图库顺序：进入 → 强调 → 退出（与 PPT 一致，也与 Ribbon 那条常驻条
  * 的排列一致）。加一个预设的完整动作是 **四处**：这张表、对应分组模块的
  * `defs` + `keyframes`（`animation-presets/`）、图标（`ui/typography/anim-icons/`）
- * 与文案（`i18n/locales/zh-CN/media.ts` 的 `anim.*`）。
+ * 与文案（`i18n/locales/zh-CN/media.ts` 的 `anim.*`）。**方向变体**还要进
+ * `ui/typography/anim-catalog.ts` 的方向族表（否则它会单独占一张卡）；变体的
+ * 图标可以继承族图标，不必再画一张。
  * 漏一处不会静默：`tests/unit/anim-presets.test.ts` 逐条点名，其中
  * **图标与分组**那一半由 `tests/unit/anim-catalog.test.ts` 守。
  */
 export const ANIM_PRESET_IDS = [
   /* ---- 进入 ---- */
   'fade-in',
+  'cut-in',
   'slide-in-left',
   'slide-in-right',
   'slide-in-up',
@@ -75,12 +78,19 @@ export const ANIM_PRESET_IDS = [
   'stretch-in-x',
   'stretch-in-y',
   'sweep-in',
+  'sweep-in-right',
+  'sweep-in-up',
+  'sweep-in-down',
   'iris-in',
   'skew-in',
+  'skew-in-right',
+  'skew-in-up',
+  'skew-in-down',
   'bounce-in',
   'drop-in',
   'tracking-in',
   'roll-in',
+  'roll-in-right',
 
   /* ---- 强调 ---- */
   'fade-in-out',
@@ -108,6 +118,7 @@ export const ANIM_PRESET_IDS = [
 
   /* ---- 退出 ---- */
   'fade-out',
+  'cut-out',
   'slide-out-left',
   'slide-out-right',
   'slide-out-up',
@@ -117,9 +128,13 @@ export const ANIM_PRESET_IDS = [
   'flip-out-x',
   'flip-out-y',
   'sweep-out',
+  'sweep-out-right',
+  'sweep-out-up',
+  'sweep-out-down',
   'iris-out',
   'blur-out',
   'roll-out',
+  'roll-out-left',
 ] as const;
 
 export type AnimPreset = (typeof ANIM_PRESET_IDS)[number];

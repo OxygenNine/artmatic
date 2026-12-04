@@ -383,7 +383,7 @@
             同页可能有多个模块各接一张，共用前缀会让 `getByTestId` 撞车。
           -->
           {#if clip}
-            <MaskField clipId={clip.id} inst={inst} prefix="grade-mask-basic" />
+            <MaskField clipId={clip.id} {inst} prefix="grade-mask-basic" pickable={false} />
           {/if}
         {:else}
           <p class="gp-note">{tr('grade.noWheel')}</p>
@@ -410,7 +410,7 @@
               {/each}
             </div>
             {#if m.mask && clip}
-              <MaskField clipId={clip.id} inst={m.inst} prefix="grade-mask" />
+              <MaskField clipId={clip.id} inst={m.inst} prefix="grade-mask" pickable={false} />
             {/if}
           </div>
         {/each}

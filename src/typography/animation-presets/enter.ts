@@ -15,6 +15,9 @@ import { num } from './types';
 
 const defs: PresetModule['defs'] = [
   { id: 'fade-in', labelKey: 'anim.fadeIn', duration: 0.6, easing: 'ease-out' },
+  // 硬切：没有过渡，opacity 在开头一帧内从 0 跳到 1。时长给 0.01s 是唯一的实现方式
+  // —— `steps()` 在 `types.ts` 里被明确禁止（缓动模型表达不了）。
+  { id: 'cut-in', labelKey: 'anim.cutIn', duration: 0.01, easing: 'linear' },
   { id: 'slide-in-left', labelKey: 'anim.slideInLeft', duration: 0.6, easing: 'ease-out', params: { dist: 80 } },
   { id: 'slide-in-right', labelKey: 'anim.slideInRight', duration: 0.6, easing: 'ease-out', params: { dist: 80 } },
   // 注意 id 与文案的对应关系是原样保留的：id 描述**运动方向**，文案描述**来向**，
@@ -37,12 +40,20 @@ const defs: PresetModule['defs'] = [
   { id: 'stretch-in-x', labelKey: 'anim.stretchInX', duration: 0.55, easing: 'ease-out' },
   { id: 'stretch-in-y', labelKey: 'anim.stretchInY', duration: 0.55, easing: 'ease-out' },
   { id: 'sweep-in', labelKey: 'anim.sweepIn', duration: 0.7, easing: 'ease-out' },
+  { id: 'sweep-in-right', labelKey: 'anim.sweepInRight', duration: 0.7, easing: 'ease-out' },
+  { id: 'sweep-in-up', labelKey: 'anim.sweepInUp', duration: 0.7, easing: 'ease-out' },
+  { id: 'sweep-in-down', labelKey: 'anim.sweepInDown', duration: 0.7, easing: 'ease-out' },
   { id: 'iris-in', labelKey: 'anim.irisIn', duration: 0.8, easing: 'ease-out' },
   { id: 'skew-in', labelKey: 'anim.skewIn', duration: 0.7, easing: 'ease-out', params: { dist: 40 } },
+  { id: 'skew-in-right', labelKey: 'anim.skewInRight', duration: 0.7, easing: 'ease-out', params: { dist: 40 } },
+  { id: 'skew-in-up', labelKey: 'anim.skewInUp', duration: 0.7, easing: 'ease-out', params: { dist: 40 } },
+  { id: 'skew-in-down', labelKey: 'anim.skewInDown', duration: 0.7, easing: 'ease-out', params: { dist: 40 } },
+
   { id: 'bounce-in', labelKey: 'anim.bounceIn', duration: 0.9, easing: 'ease-out', params: { dist: 60 } },
   { id: 'drop-in', labelKey: 'anim.dropIn', duration: 0.8, easing: 'ease-out', params: { dist: 90 } },
   { id: 'tracking-in', labelKey: 'anim.trackingIn', duration: 0.8, easing: 'ease-out' },
   { id: 'roll-in', labelKey: 'anim.rollIn', duration: 0.8, easing: 'ease-out', params: { dist: 60, rot: -180 } },
+  { id: 'roll-in-right', labelKey: 'anim.rollInRight', duration: 0.8, easing: 'ease-out', params: { dist: 60 } },
 ];
 
 const keyframes: PresetModule['keyframes'] = {
@@ -100,12 +111,24 @@ const keyframes: PresetModule['keyframes'] = {
    * 才能插值（`inset(0 100% 0 0)` → `inset(0 0 0 0)`）。
    */
   'sweep-in': () => 'from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}',
+  'sweep-in-right': () => 'from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}',
+  'sweep-in-up': () => 'from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}',
+  'sweep-in-down': () => 'from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}',
   'iris-in': () => 'from{clip-path:circle(0%)}to{clip-path:circle(100%)}',
 
   // 斜切进入：斜着挤进来（skewX 拆不动，整条存原始 transform）
   'skew-in': (p) =>
     `from{transform:skewX(-12deg) translateX(${-num(p, 'dist', 40)}px);opacity:0}` +
     'to{transform:skewX(0deg) translateX(0);opacity:1}',
+  'skew-in-right': (p) =>
+    `from{transform:skewX(12deg) translateX(${num(p, 'dist', 40)}px);opacity:0}` +
+    'to{transform:skewX(0deg) translateX(0);opacity:1}',
+  'skew-in-up': (p) =>
+    `from{transform:skewY(12deg) translateY(${num(p, 'dist', 40)}px);opacity:0}` +
+    'to{transform:skewY(0deg) translateY(0);opacity:1}',
+  'skew-in-down': (p) =>
+    `from{transform:skewY(-12deg) translateY(${-num(p, 'dist', 40)}px);opacity:0}` +
+    'to{transform:skewY(0deg) translateY(0);opacity:1}',
 
   /*
    * 弹跳：落地点先压过头再回弹（60 → 0 → -18 → 0 → -6 → 0）。
@@ -140,6 +163,12 @@ const keyframes: PresetModule['keyframes'] = {
   'roll-in': (p) =>
     `from{transform:translateX(${-num(p, 'dist', 60)}px) rotate(${num(p, 'rot', -180)}deg);opacity:0}` +
     'to{transform:translateX(0) rotate(0deg);opacity:1}',
+  'roll-in-right': (p) =>
+    `from{transform:translateX(${num(p, 'dist', 60)}px) rotate(180deg);opacity:0}` +
+    'to{transform:translateX(0) rotate(0deg);opacity:1}',
+
+  // 硬切进入：0 → 1 没有中间态（时长短到只够一帧）
+  'cut-in': () => 'from{opacity:0}to{opacity:1}',
 };
 
 export const ENTER_PRESETS: PresetModule = { defs, keyframes };

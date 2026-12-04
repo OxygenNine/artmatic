@@ -1082,6 +1082,23 @@ export interface TypographyCapabilities {
     notCopied: string;
   };
   /**
+   * 手绘风格（`typo_hand_drawn`）：把图形轮廓改成平滑的随机崎岖。
+   *
+   * 一次性几何改写，不是可回退的参数 —— 产物是烘焙后的 `shape:"svg"`。
+   */
+  handDrawn: {
+    /** 工具签名与参数。 */
+    tool: string;
+    /** 改写了什么、哪些字段被保留 / 清掉。 */
+    what: string;
+    /** amplitude / wavelength / seed 的单位与默认值。 */
+    units: string;
+    /** 洞（圆环 / 方框 / 字形）为什么不会被抖穿。 */
+    holes: string;
+    /** 重复调用的语义，以及哪些元素会被跳过。 */
+    repeat: string;
+  };
+  /**
    * 文档级脚本（每帧求值）。`ctx` 的形状在此给出。
    */
   scripts: {

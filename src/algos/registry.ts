@@ -54,6 +54,8 @@ import { flashbackDef } from './flashback';
 import { barsDef } from './bars';
 import { gridDef } from './grid';
 import { gradientDef } from './gradient';
+// 黑边：四条边各给一个百分比，压在画面之上改画幅（realtime）
+import { letterboxDef } from './letterbox';
 // 噪声场：value / gradient / voronoi 三族 × 2D/3D，输出灰度，可直接当蒙版源
 import { noiseFieldDef } from './noise-field';
 import { streamlinesDef } from './streamlines';
@@ -116,6 +118,8 @@ const DEFS = new Map<string, GeneratorDef>(
     barsDef,
     gridDef,
     gradientDef,
+    // 黑边：不是图案而是画幅遮罩，压在别的轨上把画面裁成别的比例
+    letterboxDef,
     // 噪声场：三族 × 2D/3D 的灰度噪声，噪声库在 noise-lib.ts
     noiseFieldDef,
     // 流线：发射点 → 接受点的成束曲线（realtime，无状态）

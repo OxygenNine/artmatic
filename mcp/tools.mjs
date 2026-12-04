@@ -497,6 +497,15 @@ export const TOOLS = [
     args: { clipId: ID('片段'), at: t({ required: true }) },
   },
   {
+    name: 'artmatic_sync_clip_keyframes',
+    kind: 'write',
+    description:
+      '把这条片段里**锚定到拍**的关键帧按当前起点整体平移（复制粘贴出来的片段才有基准）。' +
+      '只动 beatAnchor 的曲线 —— 相对片段起点的曲线本来就跟着走，再平移会拖歪。' +
+      '平移量 = 当前起点 − keySyncAt，并更新基准（连按两次不会叠加）。返回平移的曲线条数。',
+    args: { clipId: ID('片段') },
+  },
+  {
     name: 'artmatic_set_clip_props',
     kind: 'write',
     description:
@@ -588,13 +597,16 @@ export const TOOLS = [
     name: 'artmatic_set_three_code',
     kind: 'write',
     description:
-      '改一个 three 片段的代码（**这是它唯一的内容**，没有参数可调）。' +
+      '改一个 three 片段的代码（**这是它唯一的内容**；可调参数由代码里的 params() 声明，' +
+      '值用 set_params({ target: "source" }) 写）。' +
       '写入前编译（只编译不执行），写完立刻试跑一帧并把 ' +
       '{ ok, error, checked, drawCalls, filled } 一起回执。' +
       "checked:'render' 表示真出了一帧；checked:'syntax' 表示只验过编译（没接渲染侧，此时 " +
       'drawCalls / filled 恒为 0，没有意义）。' +
       'drawCalls=0 = 场景里没有可画的东西；drawCalls>0 但 filled=0 = 画了却全透明/全黑' +
       '（相机在近平面里、顶点着色器写错、alpha=0）。这两种**都不会抛异常**。' +
+      'drawCalls 只统计**最后一次** renderer.render()，自带 render() 后处理链的片段报 1 是正常的 —— ' +
+      '多趟渲染看 filled。' +
       '现有代码从 get_scene 原样读回（≤16K 字符；更大的用 three_view 分页读），' +
       '改一行再整份写回。',
     args: {
@@ -1147,10 +1159,9 @@ export const TOOLS = [
     name: 'artmatic_read_skill',
     kind: 'read',
     description:
-      '读一份技能（某类任务的打法：步骤顺序、确切的工具参数、会静默失败的坑）：' +
-      'beat-sync-edit（卡点剪辑）| frame-diagnosis（看画面找原因）| poster-layout（海报排版）。' +
-      '系统提示里只有每个技能的一行描述；正文靠这个工具取。file 取该技能带的参考文件。' +
-      '省略 name = 重新取索引。',
+      '读一份技能（某类任务的打法：步骤顺序、确切的工具参数、会静默失败的坑）。' +
+      '**省略 name 先取索引** —— 索引才是技能清单的唯一真源，这里不抄一份（抄了就会漂）。' +
+      '系统提示里只有每个技能的一行描述；正文靠这个工具取，file 取该技能带的参考文件。',
     args: {
       name: F.string({ description: '技能名（kebab-case）。省略 = 列出全部。' }),
       file: F.string({ description: '该技能列出的文件名，如 beat-tables.md。' }),
@@ -1518,6 +1529,25 @@ export const TOOLS = [
       '第一个沿用原 id，多个时包进新组合。**整批原子**：字体缺失 / 竖排 / 合成粗体等任何一条失败都不改文档。' +
       '文本转换较慢。',
     args: { clipId: F.string(), elementIds: F.stringArray({ required: true }) },
+  },
+  {
+    name: 'artmatic_typo_hand_drawn',
+    kind: 'write',
+    description:
+      '手绘风格：把图形轮廓改成平滑的随机崎岖（手绘 / 抖动线效果）。结果是**烘焙后的路径**' +
+      '（shape 变成 "svg"，pathUnit "px"）：id / 填充 / 描边 / 动画 / 组都保留，' +
+      '形状参数与生成器绑定被清掉。洞（圆环 / 方框 / 字形轮廓）仍然是洞 —— 每个点的位移' +
+      '都按「到最近非相邻边的距离」夹过，轮廓不会自交。对同一批元素再调一次会继续加噪。' +
+      'amplitude = 最大位移（文档 px，缺省 ≈ 短边×0.022，1.2..7）；wavelength = 噪声波长' +
+      '（px，缺省 ≈ 短边×0.55，28..140）；seed 让结果可复现（省略 = 每个元素各抖各的）。' +
+      '文本 / 图片元素跳过。返回被改动的元素 id。',
+    args: {
+      clipId: F.string(),
+      elementIds: F.stringArray({ required: true }),
+      amplitude: F.number({ description: '最大位移（文档 px，0.2..48）。' }),
+      wavelength: F.number({ description: '噪声波长（文档 px，8..400）。' }),
+      seed: F.integer({ description: '随机种子（同种子 + 同几何 = 同一结果）。' }),
+    },
   },
   {
     name: 'artmatic_typo_set_canvas_size',

@@ -668,7 +668,9 @@ test('新增预设走通全链路：clip-path / 3D transform / 滤镜各成一�
   expect(await animSheet(page)).toContain('clip-path:inset(0 100% 0 0)');
 
   // 2) 3D 翻转：整条 transform（含 perspective）
-  await page.getByTestId('typo-anim-strip-card-flip-in-y').click();
+  // 方向族：翻转的两个轴收在一张卡里，hover 才展开。选「垂直轴」= flip-in-y。
+  await page.getByTestId('typo-anim-strip-card-flip-in-x').hover();
+  await page.getByTestId('typo-anim-strip-dir-flip-in-y').click();
   expect(await props()).toContain('transform');
   expect(await animSheet(page)).toContain('perspective(700px)');
 

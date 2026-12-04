@@ -347,6 +347,15 @@ async function dispatch(name, args, extra) {
     case 'artmatic_typo_convert_to_path':
       return unwrap(await bridge.call('convertTypographyToPath', [args.clipId, args.elementIds]));
 
+    case 'artmatic_typo_hand_drawn':
+      return unwrap(
+        await bridge.call('handDrawnTypographyShapes', [
+          args.clipId,
+          args.elementIds,
+          { amplitude: args.amplitude, wavelength: args.wavelength, seed: args.seed },
+        ]),
+      );
+
     case 'artmatic_typo_set_canvas_size':
       return unwrap(
         await bridge.call('setTypographyCanvasSize', [args.clipId, args.size, args.scaleContent === true]),
@@ -471,6 +480,9 @@ async function dispatch(name, args, extra) {
 
     case 'artmatic_resize_clip':
       return unwrap(await bridge.call('resizeClip', [args.clipId, args.edge, args.time]));
+
+    case 'artmatic_sync_clip_keyframes':
+      return unwrap(await bridge.call('syncClipKeyframes', [args.clipId]));
 
     case 'artmatic_split_clip':
       return unwrap(await bridge.call('splitClip', [args.clipId, args.at]));
