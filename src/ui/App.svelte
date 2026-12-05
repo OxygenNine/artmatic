@@ -31,6 +31,7 @@
   import { gradePanels } from './grade/grade-panels.svelte';
   import Mascot from './mascot/Mascot.svelte';
   import PasteAssetsModal from './PasteAssetsModal.svelte';
+  import BigAssetPrompt from './BigAssetPrompt.svelte';
   import OpeningOverlay from './OpeningOverlay.svelte';
   import CurveEditor from './curve-editor/CurveEditor.svelte';
   import DockStack from './plugins/DockStack.svelte';
@@ -917,6 +918,12 @@
     oncancel={() => (pendingPaste = null)}
   />
 {/if}
+
+<!--
+  超预算素材（图片 / 音频）的提问。根级同 modal 的理由；它不阻塞导入，
+  只决定「工程里那份副本要不要换成本机引用」。
+-->
+<BigAssetPrompt />
 
 <Tip />
 

@@ -541,6 +541,10 @@ core/capacity.ts      （deriveLimits：share × 份额 → 夹进 [floor, cap]�
   **不要回来改 `deriveLimits` 的比例** —— 那是所有机器共享的策略。
 - 新预算 = 加到 `CapacityLimits` + `deriveLimits`（写明 share / floor / cap 的
   理由）+ `RANGE` + `DEFAULT_LIMITS`（等于旧行为），再让消费方读 `getLimits()`。
+- 两个**由内存派生、但语义不是「缓冲」**的项：`undoBudgetMB`（撤销栈的总字节，
+  撑破时丢最老的一步）与 `inlineAssetMB`（单条图片 / 音频超过它，导入时就问一句）。
+  前者防「80 步 × 5 MB = 400 MB」，后者防「一个 300 MB 的 WAV 静默读进来」——
+  两者的失败形态都是**用户不知道**，所以两条都必须有可见出口。
 
 ### 两条不变量（谁违反谁出「静默故障」）
 

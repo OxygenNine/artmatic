@@ -1045,6 +1045,12 @@ Svelte 组件的 `<style>` 是 scoped 的，组件规则不会外泄 —— **�
   再 `await platform.allowPath` 登记主进程 allowlist，最后走
   `importLinkedPath`。拿不到路径（浏览器 / 剪贴板）才退化成字节导入。
   **不要**在 drop handler 里自己 `await` 后再取路径 —— 那样会静默退化成 bundled。
+- **超过 `capacity.inlineAssetMB` 的图片 / 音频要明说**：这两类没有流式解码
+  （`decodeAudioData` / `createImageBitmap` 吃整块 buffer），代价藏在导入里。
+  判据与提问都在 `media-import.ts::askIfBigAsset` → `ui/BigAssetPrompt.svelte`：
+  只对**复制进工程**的那条路问（linked 与同内容复用不问），确认走的是既有
+  `relinkAsset`（指纹比对 → 换成 linked）。**别把这条做成静默的** —— A3 那条
+  数据安全项的形态就是「素材进来了，用户不知道刚才吃了多少内存」。
 - **「未使用素材」只在工程面板的「清理」页（`ProjectModal.svelte`）**，数据是 `assets.retainedIds()` /
   `retainedInput()` / `retainedSize()`。三个动作都有唯一实现：恢复走
   `project-actions.restoreUnusedAsset`（要 await 素材来源重建，之后画面才能出来）、

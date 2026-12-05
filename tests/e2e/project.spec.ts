@@ -608,6 +608,28 @@ test.describe('脏标记、多工程与侧栏接线', () => {
     expect(await noticeColor(page)).toBe(await tokenColor(page, '--danger'));
   });
 
+  /*
+   * 校验降级必须出现在保存提示里（0.4.0 A1）。
+   *
+   * 造一个 > 8 MB 的 `project.json`：`VERIFY_HASH_MAX` 之后就不再逐字节比对。
+   * 工程名没有长度校验，是唯一能一键撑大的字段 —— 这条用例要的正是
+   * 「写入路径按体积降级，而界面说出来了」，与名字本身无关。
+   */
+  test('大工程的保存提示说清「只比了长度」，且是中性色', async ({ page }) => {
+    await page.evaluate((d) => (window as never as W).__artmatic.project.useOpfs(d), DIR);
+    await page.evaluate(() => {
+      (window as never as W).__artmatic.store.commit('e2e: 撑大工程', (p) => {
+        p.name = `big-${'x'.repeat(9 * 1024 * 1024)}`;
+      });
+    });
+    await page.click('[data-testid=rail-save]');
+
+    const notice = page.locator('[data-testid=notice]');
+    await expect(notice).toContainText('只比了长度');
+    // 中性色（info），不是绿色：绿字会说「一切都好」，而这里只比了长度。
+    await expect(notice).toHaveAttribute('data-level', 'info');
+  });
+
   test('有未保存改动时，刷新（F5）会先拦一下', async ({ page }) => {
     // 初始 demo 工程没保存过，本来就是脏的。
     expect(await page.evaluate(() => (window as never as W).__artmatic.appState.projectDirty)).toBe(true);

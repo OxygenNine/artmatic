@@ -721,11 +721,24 @@ async function writeTo(p: OpenProject, dir: FsDirHandle, key: string): Promise<b
     // 不 await：一次 WebP 编码不该出现在「保存要多久」的账上。
     void refreshProjectCover(p, dir, { writeFile: true });
 
-    // 保存成功了，但带着警告 —— 用中性的 info 而不是绿色：
-    // 绿字会说「一切都好」，而这里有东西需要看。
+    /*
+     * 保存成功了，但带着警告 / 或**校验降级** —— 用中性的 info 而不是绿色：
+     * 绿字会说「一切都好」，而这里有东西需要看。
+     *
+     * 校验降级这一条不能省：`report.project.verified` 是 `hash | size | none`
+     * 三档（阈值见 `project/fs.ts`），只有 `hash` 才是「读回来逐字节相同」。
+     * 大工程掉到 `size` / `none` 时，磁盘写坏了与保存成功在界面上是一模一样的
+     * —— 这正是 A1 那条数据安全项。
+     */
     if (report.warnings.length) {
       appState.flash(
         tr('proj.savedWithWarnings', { n: report.warnings.length, first: report.warnings[0] }),
+      );
+    } else if (report.project.verified !== 'hash') {
+      appState.flash(
+        tr(report.project.verified === 'size' ? 'proj.savedSizeOnly' : 'proj.savedUnverified', {
+          size: (report.project.bytes / 1024 / 1024).toFixed(1),
+        }),
       );
     } else {
       appState.flash(

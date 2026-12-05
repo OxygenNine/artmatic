@@ -10,12 +10,34 @@
  * endTx() 把整段拖拽 coalesce 成一条撤销记录。
  */
 
-import { getLimits } from './capacity';
+import { getLimits, mbToBytes } from './capacity';
+
+/**
+ * 一份快照在堆里的**上界**估算。
+ *
+ * V8 对含非 Latin-1 字符的字符串按每字符 2 字节存（工程里有中文名就会落进这一支），
+ * 所以 `length × 2` 是上界；纯 ASCII 的工程会被高估一倍 —— 方向是安全的：
+ * 宁可少留几步，也不要只留一步就撑破预算。
+ */
+export function snapshotBytes(json: string): number {
+  return json.length * 2;
+}
+
+/**
+ * 字节预算撑破时**至少留几步**。
+ *
+ * 一条都撤不了比「只能撤两步」糟得多：后者用户看得出规律，前者看起来像撤销坏了。
+ */
+const MIN_KEPT_STEPS = 2;
 
 export class CommandStack {
   private undoStack: string[] = [];
   private redoStack: string[] = [];
   private txSnapshot: string | null = null;
+  /* 两个栈的估算字节数，入栈 / 出栈时增量维护 —— 每次裁栈都全量重算会让
+   * 大工程的每次 commit 多扫一遍所有快照。 */
+  private undoBytes = 0;
+  private redoBytes = 0;
 
   constructor(
     private readonly snapshot: () => string,
@@ -86,6 +108,8 @@ export class CommandStack {
   reset(): void {
     this.undoStack.length = 0;
     this.redoStack.length = 0;
+    this.undoBytes = 0;
+    this.redoBytes = 0;
     this.txSnapshot = null;
   }
 
@@ -100,8 +124,12 @@ export class CommandStack {
   undo(): boolean {
     const before = this.undoStack.pop();
     if (before === undefined) return false;
-    this.redoStack.push(this.snapshot());
+    this.undoBytes -= snapshotBytes(before);
+    const cur = this.snapshot();
+    this.redoStack.push(cur);
+    this.redoBytes += snapshotBytes(cur);
     this.restore(before);
+    this.trim();
     this.onChange('undo');
     return true;
   }
@@ -109,29 +137,70 @@ export class CommandStack {
   redo(): boolean {
     const after = this.redoStack.pop();
     if (after === undefined) return false;
-    this.undoStack.push(this.snapshot());
+    this.redoBytes -= snapshotBytes(after);
+    const cur = this.snapshot();
+    this.undoStack.push(cur);
+    this.undoBytes += snapshotBytes(cur);
     this.restore(after);
+    this.trim();
     this.onChange('redo');
     return true;
   }
 
   /**
-   * 入栈并把栈深夹回上限。
+   * 入栈并把两个栈夹回上限。
    *
-   * 上限**每次入栈时读**（`limits.undoSteps`，按可用内存派生）而不是构造时抄一份：
-   * 每条记录是一份**整工程快照**，所以「能存几步」是内存量的函数，而工程大小
-   * 会随编辑增长 —— 构造时定死的话，一个排版多、曲线密的工程会悄悄把内存吃掉
-   * （80 步 × 5 MB = 400 MB），而用户只看到「还能撤」。
+   * 上限**每次入栈时读**（`limits.undoSteps` / `limits.undoBudgetMB`，按可用内存
+   * 派生）而不是构造时抄一份：每条记录是一份**整工程快照**，所以「能存几步」是
+   * 内存量的函数，而工程大小会随编辑增长 —— 构造时定死的话，一个排版多、
+   * 曲线密的工程会悄悄把内存吃掉（80 步 × 5 MB = 400 MB），而用户只看到「还能撤」。
+   *
+   * 两条判据是**并列**的：步数管「最多几步」，字节管「最坏占多少堆」。小工程
+   * 撞的是步数，大工程撞的是字节 —— 后者才是那个会真的把内存吃掉的路径。
    */
   private pushUndo(before: string): void {
     this.undoStack.push(before);
-    const max = getLimits().undoSteps;
-    while (this.undoStack.length > max) this.undoStack.shift();
+    this.undoBytes += snapshotBytes(before);
     this.redoStack.length = 0;
+    this.redoBytes = 0;
+    this.trim();
   }
 
-  /** 诊断读数：当前栈深与生效上限。 */
-  depth(): { undo: number; redo: number; max: number } {
-    return { undo: this.undoStack.length, redo: this.redoStack.length, max: getLimits().undoSteps };
+  /**
+   * 从最老的一端丢到两条上限都满足为止（保底 `MIN_KEPT_STEPS` 条）。
+   *
+   * redo 那一侧同样要裁：`undo()` 会把「当前状态」压进 redo，反复撤销 + 重做
+   * 在大工程里一样能攒出几百 MB。丢的也是**最远程**的那几步重做
+   * （`redoStack[0]` 是下一步之后最深的那个状态），近处的那几步保留 ——
+   * 「刚撤掉的这一步能重做」比「撤到底之后能一路重做回去」重要。
+   */
+  private trim(): void {
+    const { undoSteps, undoBudgetMB } = getLimits();
+    const budget = mbToBytes(undoBudgetMB);
+    while (this.undoStack.length > undoSteps) {
+      this.undoBytes -= snapshotBytes(this.undoStack.shift()!);
+    }
+    while (this.undoBytes > budget && this.undoStack.length > MIN_KEPT_STEPS) {
+      this.undoBytes -= snapshotBytes(this.undoStack.shift()!);
+    }
+    while (this.redoBytes > budget && this.redoStack.length > MIN_KEPT_STEPS) {
+      this.redoBytes -= snapshotBytes(this.redoStack.shift()!);
+    }
+  }
+
+  /**
+   * 诊断读数：当前栈深、生效的步数上限与**估算占用**。
+   *
+   * `bytes` 是估算值（见 `snapshotBytes`），不是 `performance.memory` 的读数 ——
+   * 后者只统计整个 JS 堆，无法归因到撤销栈。
+   */
+  depth(): { undo: number; redo: number; max: number; bytes: number; budgetBytes: number } {
+    return {
+      undo: this.undoStack.length,
+      redo: this.redoStack.length,
+      max: getLimits().undoSteps,
+      bytes: this.undoBytes + this.redoBytes,
+      budgetBytes: mbToBytes(getLimits().undoBudgetMB),
+    };
   }
 }

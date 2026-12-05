@@ -86,6 +86,15 @@ export interface CapacityLimits {
    * 而不是把已经在用的那条扔掉 —— 声音中途消失比一开始就没有更难查。
    */
   videoAudioMB: number;
+  /**
+   * 单条图片 / 音频允许「整份读进内存并复制进工程」的上限（MB）。
+   *
+   * 这类素材没有流式解码可用（`decodeAudioData` / `createImageBitmap` 吃的就是
+   * 整块 buffer），所以超过这条线时**明确问一句**，而不是静默吃内存
+   * （见 `ui/media-import.ts` 与 `ui/BigAssetPrompt.svelte`）。
+   * 它衡量的是「一条素材多大还算正常」，与工程总量无关。
+   */
+  inlineAssetMB: number;
   /** 排版位图预算（MB）：**兜底**，真正的不变量是「不许淘汰这一帧在屏的层」。 */
   textRasterMB: number;
   /** 排版位图最大边长（像素）。4K 文本层 + 放大动画的上限。 */
@@ -122,6 +131,14 @@ export interface CapacityLimits {
   /** 撤销栈步数。每条是一份**整工程快照**，所以它是内存量的函数。 */
   undoSteps: number;
   /**
+   * 撤销栈的**总字节预算**（MB，JS 堆）。
+   *
+   * 步数上限管不住内存：每条记录是一份整工程快照，而工程大小随编辑增长 ——
+   * 5 MB 的工程 × 80 步 ≈ 400 MB，用户却只看到「还能撤」。这条按快照的
+   * 内存估算裁，撑破时先丢**最老**的一步（`CommandStack` 里保底留几步）。
+   */
+  undoBudgetMB: number;
+  /**
    * 快照（当前帧截图）**按帧顺序重放**的帧数上限。
    *
    * 反馈类特效的历史存在池子里，钉尺寸取材时会失效 —— 只有「从第 0 帧顺序走到
@@ -146,6 +163,8 @@ export const DEFAULT_LIMITS: CapacityLimits = {
   maxUploadWidth: 3840,
   // 256 MB ≈ 12 分钟立体声 48 kHz float32。按「只解使用区间」算，绝大多数工程够用。
   videoAudioMB: 256,
+  // 64 MB ≈ 6 分钟立体声 WAV / 一张 8K 照片。超过它就该问一句，而不是默默读进来。
+  inlineAssetMB: 64,
   textRasterMB: 48,
   rasterEdge: 4096,
   effectPoolMB: 256,
@@ -156,6 +175,8 @@ export const DEFAULT_LIMITS: CapacityLimits = {
   simStateMB: 128,
   exportMemoryMB: 512,
   undoSteps: 80,
+  // 80 步 × 100 KB 的快照 ≈ 8 MB，所以这个默认值对改造前的小工程不产生任何裁剪。
+  undoBudgetMB: 64,
   // 900 帧 ≈ 15 s @60fps。1080p 一帧几毫秒，重放一次约 2~5 s ——
   // 是「点一下截图会等一下」的量级，还能覆盖绝大多数带反馈特效的片段。
   snapshotReplayMaxFrames: 900,
@@ -198,6 +219,11 @@ export function deriveLimits(machine: MachineCapacity): CapacityLimits {
     exportMemoryMB: budget(ramBudget, 128, 2048),
     videoAudioMB: budget(ramBudget * 0.5, 128, 1024),
     undoSteps: Math.round(clamp(ramBudget / 4 / 2, 40, 200)),
+    // 撤销栈与导出屯帧抢同一份堆，所以份额取得比导出小：它是**可丢的历史**，
+    // 导出屯帧是**当次产物**。撑破时丢最老的几步，用户感知是「撤不了更早的」。
+    undoBudgetMB: budget(ramBudget * 0.25, 32, 512),
+    // 单条素材是「正常多大还算正常」的判据，不是预算：一小块可用内存就够它。
+    inlineAssetMB: budget(ramBudget * 0.125, 32, 192),
   };
 
   const vram = machine.vramMB;
@@ -302,6 +328,7 @@ export const RANGE: Record<keyof CapacityLimits, [number, number]> = {
   videoPerAssetMB: [8, 32768],
   maxUploadWidth: [256, 16384],
   videoAudioMB: [16, 8192],
+  inlineAssetMB: [8, 4096],
   textRasterMB: [8, 8192],
   rasterEdge: [256, 16384],
   effectPoolMB: [8, 8192],
@@ -311,6 +338,7 @@ export const RANGE: Record<keyof CapacityLimits, [number, number]> = {
   maskEdge: [64, 2048],
   exportMemoryMB: [16, 16384],
   undoSteps: [4, 2000],
+  undoBudgetMB: [8, 4096],
   // 下界 60 帧（1 s @60fps）是「至少还能重放一秒」，上界 6000 帧是「再长就不该卡在
   // 一次点击上」—— 想重放整段长片，正确做法是走导出，不是截图。
   snapshotReplayMaxFrames: [60, 6000],

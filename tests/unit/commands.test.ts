@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
-import { CommandStack } from '../../src/core/commands';
+import { describe, expect, it, beforeEach, afterEach } from 'vitest';
+import { CommandStack, snapshotBytes } from '../../src/core/commands';
+import { resetCapacity, setLimits } from '../../src/core/capacity';
 import { ProjectStore } from '../../src/core/project-store';
 import { defaultProject, newId, type SourceClip } from '../../src/core/schema';
 import { evalCurve } from '../../src/core/curve';
@@ -122,6 +123,97 @@ describe('CommandStack', () => {
     expect(stack.endTx('空事务')).toBe(false);
     stack.undo();
     expect(state.x).toBe(0);
+  });
+});
+
+/* ------------------------------------------- 撤销栈的字节预算（0.4.0 A2） */
+
+describe('撤销栈的字节预算', () => {
+  const MB = 1024 * 1024;
+
+  /**
+   * 一个只持有字符串状态的栈。快照大小由 `chunk` 决定 —— 用它模拟
+   * 「排版多、曲线密的工程」：每份快照都是整工程 JSON，会跟着工程一起变大。
+   */
+  function bigStack() {
+    let state = 'init';
+    const stack = new CommandStack(
+      () => state,
+      (j) => {
+        state = j;
+      },
+      () => {},
+    );
+    return {
+      stack,
+      chunk: (kb: number) => 'x'.repeat(kb * 1024),
+      commitWith: (body: string) => stack.commit('改', () => {
+        state = body;
+      }),
+      state: () => state,
+    };
+  }
+
+  beforeEach(() => resetCapacity());
+  afterEach(() => resetCapacity());
+
+  it('快照估算取每字符两字节上界（纯 ASCII 会被高估 —— 方向安全）', () => {
+    expect(snapshotBytes('abc')).toBe(6);
+    expect(snapshotBytes('中文')).toBe(4);
+  });
+
+  it('工程变大时先撞字节预算，而不是步数上限', () => {
+    // 步数给足，只有字节会裁：chunk 1.5 M 字符 ⇒ 每份快照估算 3 MB，预算 8 MB。
+    setLimits({ undoSteps: 200, undoBudgetMB: 8 });
+    const h = bigStack();
+    const chunk = h.chunk(1536);
+    for (let i = 1; i <= 8; i++) h.commitWith(`v${i}${chunk}`);
+
+    const d = h.stack.depth();
+    expect(d.max).toBe(200);
+    expect(d.undo).toBe(2);
+    expect(d.bytes).toBeLessThanOrEqual(d.budgetBytes);
+    // 裁掉的是最老的那几步：最近两步仍然撤得回去。
+    h.stack.undo();
+    expect(h.state()).toMatch(/^v7/);
+  });
+
+  it('单条快照就超过预算时保底留两步，撤销仍然能用', () => {
+    setLimits({ undoSteps: 200, undoBudgetMB: 8 });
+    const h = bigStack();
+    const chunk = h.chunk(6 * 1024); // 估算 12 MB > 8 MB 预算
+    h.commitWith(`a${chunk}`);
+    h.commitWith(`b${chunk}`);
+    h.commitWith(`c${chunk}`);
+
+    const d = h.stack.depth();
+    // 12 MB 一条也裁不到 8 MB 以内 ⇒ 停在保底的两步上，允许超预算：
+    // 一条都撤不了比占一点内存糟得多。
+    expect(d.undo).toBe(2);
+    expect(d.bytes).toBeGreaterThan(d.budgetBytes);
+    h.stack.undo();
+    h.stack.undo();
+    expect(h.state()).toMatch(/^a/);
+    expect(h.stack.canUndo()).toBe(false);
+  });
+
+  it('小工程仍按步数裁（字节预算不接管）', () => {
+    setLimits({ undoSteps: 5, undoBudgetMB: 64 });
+    const h = bigStack();
+    for (let i = 1; i <= 10; i++) h.commitWith(`v${i}`);
+    expect(h.stack.depth().undo).toBe(5);
+  });
+
+  it('undo / redo 之后总量一致（增量记账不漂）', () => {
+    setLimits({ undoSteps: 200, undoBudgetMB: 64 });
+    const h = bigStack();
+    h.commitWith(`a${h.chunk(64)}`);
+    const afterCommit = h.stack.depth().bytes;
+    h.stack.undo();
+    // 撤销把「当前状态」挪进 redo：总量不变，只是换了栈。
+    expect(h.stack.depth().bytes).toBeGreaterThan(0);
+    h.stack.redo();
+    expect(h.stack.depth().bytes).toBe(afterCommit);
   });
 });
 

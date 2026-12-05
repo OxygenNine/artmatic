@@ -83,6 +83,16 @@ export const pool = {
   'pool.relinkMismatch': '选择的文件内容与这条素材不一致，已取消（要换内容请作为新素材导入）',
   'pool.relinkUnsupported': '这个环境暂时只能重新链接图片 / 音频 / 带文件句柄的视频',
   'pool.relinked': '「{name}」已重新链接',
+  /*
+   * 单条图片 / 音频超过容量预算（`capacity.inlineAssetMB`）时的确认。
+   * 这两类素材没法流式解码（`decodeAudioData` / `createImageBitmap` 要整块
+   * buffer），所以「整份进内存」是固有代价 —— 这里只把代价说出来，并给出
+   * 唯一能少一份东西的选择：工程里不存副本。
+   */
+  'pool.bigAssetTitle': '大素材：{name}',
+  'pool.bigAssetBody': '{size} 已整份读进内存。改成引用本机文件后，工程目录里不再存这份副本。',
+  'pool.bigAssetLink': '引用本机文件…',
+  'pool.bigAssetKeep': '保持复制',
   'pool.stale': '源已变化',
   'pool.staleHint': '本机原文件在本次会话里变过。画面仍用打开时冻结的那份，重新链接或收集到工程可更新。',
   'pool.sourceChanged': '「{name}」的本机原文件已变化，画面仍用打开时的版本',

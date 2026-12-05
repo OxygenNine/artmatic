@@ -397,6 +397,27 @@ describe('writeBytesAtomic', () => {
     expect(dec(root.inspect('w/a.json')!)).toBe('v2');
   });
 
+  /*
+   * 三档校验的**数值**是契约：8 MB / 32 MB（见 `project/fs.ts`）。
+   *
+   * 为什么这条要单独钉住：档位一变，「保存成功」这句话的可信度就变了，
+   * 而这件事在界面上只体现为保存提示里的一句话（`proj.savedSizeOnly` /
+   * `proj.savedUnverified`）。实测基线是一个 1 分半、10 条轨道的 MV 工程
+   * `project.json` 约 1.5 MB —— 8 MB 那个上界是它的五倍余量。
+   */
+  it('校验分三档：小工程逐字节、中大只比长度、超大不读回', async () => {
+    const root = memoryRoot();
+    const dir = await root.openDir('v', { create: true });
+
+    expect((await writeBytesAtomic(dir, 'small.json', 'x'.repeat(1024))).verified).toBe('hash');
+
+    const mid = 'x'.repeat(9 * 1024 * 1024);
+    expect((await writeBytesAtomic(dir, 'mid.json', mid)).verified).toBe('size');
+
+    const big = 'x'.repeat(33 * 1024 * 1024);
+    expect((await writeBytesAtomic(dir, 'big.json', big)).verified).toBe('none');
+  });
+
   it('读回校验能抓到长度不符', async () => {
     const root = memoryRoot();
     const dir = await root.openDir('w', { create: true });

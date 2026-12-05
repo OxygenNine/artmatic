@@ -855,6 +855,18 @@ void appState.plugins.attachRuntime(createPluginRuntime());
     target?: { trackId?: string; start?: number },
   ) => importVideoFile(new File([new Uint8Array(bytes)], name, { type: 'video/mp4' }), target ?? {}),
   /**
+   * E2E / 手工验收：用**字节**走一遍真实的「导入音频」路径（不传句柄 = bundled，
+   * 与拖进媒体池那条路一致）。理由同 `importVideoBytes`：系统选择器驱动不了。
+   *
+   * 收 `Uint8Array` 而不是 `number[]`：这里要验的正是「几百 MB 的素材」那条路，
+   * 把一个 9 MB 的字节数组序列化成 JSON 数组比被测逻辑本身还慢。
+   */
+  importAudioBytes: (
+    name: string,
+    bytes: Uint8Array,
+    target?: { trackId?: string | null; start?: number },
+  ) => importAudioBlob(name, bytes.slice().buffer as ArrayBuffer, target ?? {}),
+  /**
    * E2E / 性能探针专用：跑真实导出管线但**丢掉帧**，只回传耗时。
    *
    * 为什么需要它：视频解码是**异步就绪**的，而预览缺帧时会拿最近的帧顶上，

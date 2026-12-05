@@ -22,6 +22,13 @@ export const project = {
   'proj.savedWithWarnings': '已保存（{n} 条警告）：{first}',
   /* `{size}` 已是调用方格式化好的 KB 数字，`{ms}` 是毫秒数 —— 数值格式化留在调用处。 */
   'proj.savedAssets': '已保存 · {n} 个本机素材 · {size} KB · {ms} ms',
+  /*
+   * 保存成功但**校验降级**（见 `project/fs.ts` 的三档）：大工程读回比对太贵，
+   * 于是只比长度或不比。这类消息必须出现在保存提示里 —— 「磁盘写坏了」与
+   * 「保存成功」长得一样是最坏的一种静默。中性色，不是绿色。
+   */
+  'proj.savedSizeOnly': '已保存 · {size} MB · 只比了长度，没有逐字节校验',
+  'proj.savedUnverified': '已保存 · {size} MB · 未做读回校验',
 
   /* ------------------------------------------------ 打开过程中的进度遮罩 */
   /* 只出现在 `ui/OpeningOverlay.svelte`，四个阶段按真实顺序走。 */

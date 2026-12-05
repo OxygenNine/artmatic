@@ -477,6 +477,20 @@ export interface SnapshotResult {
   truncated: boolean;
 }
 
+/**
+ * 「这条图片 / 音频超过单条预算」的待确认项（`ui/BigAssetPrompt.svelte` 画）。
+ *
+ * 图片与音频没有流式解码可用（`decodeAudioData` / `createImageBitmap` 吃的就是
+ * 整块 buffer），所以导入时**必须**把「它有多大」说出来，而不是静默吃内存
+ * （阈值 `core/capacity.ts::inlineAssetMB`）。
+ */
+export interface BigAssetAsk {
+  assetId: string;
+  name: string;
+  kind: 'audio' | 'image';
+  bytes: number;
+}
+
 export interface OpenProject {
   readonly id: string;
   /** 文档真相。 */
@@ -640,6 +654,13 @@ class AppState {
   autosaveFailure = $state<string | null>(null);
   /** 降级（草稿写成功了）还是彻底失败（草稿也没写进去）。文案不同。 */
   autosaveFatal = $state(false);
+  /**
+   * 超过单条预算（`capacity.inlineAssetMB`）的导入素材，等着问一句。
+   *
+   * 队列而不是单个：一次拖进几个大音频时，只问最后一个等于漏了前面几个。
+   * 组件按顺序逐个问，问完一个 `shift()` 一个。
+   */
+  pendingBigAssets = $state<BigAssetAsk[]>([]);
   /**
    * 「激活工程的 store 变了」的唯一钩子（自动保存订阅它）。
    *

@@ -207,11 +207,22 @@ export interface WriteReport {
   warnings: string[];
 }
 
-/** 超过这个大小就不做逐字节校验（再读一遍 + 哈希，对几百 MB 是纯浪费）。 */
-const VERIFY_HASH_MAX = 4 * 1024 * 1024;
+/**
+ * 超过这个大小就不做逐字节校验（再读一遍 + 哈希，对几百 MB 是纯浪费），
+ * 降成「只比长度」。
+ *
+ * 8 MB 是按实际工程校准的：一个 1 分半、10 条轨道的 MV 工程 `project.json`
+ * 约 1.5 MB，留出五倍余量；更大的工程才会掉出逐字节校验。
+ */
+const VERIFY_HASH_MAX = 8 * 1024 * 1024;
 
-/** 超过这个大小就完全不做读回校验，只信 close() 的返回值。 */
-const VERIFY_ANY_MAX = 64 * 1024 * 1024;
+/**
+ * 超过这个大小就完全不做读回校验，只信 `close()` 的返回值。
+ *
+ * **降级必须在界面上看得见**（`ui/project-actions.ts` 按 `verified` 报一句）——
+ * 否则「磁盘写坏了」和「保存成功」长得一模一样。
+ */
+const VERIFY_ANY_MAX = 32 * 1024 * 1024;
 
 export interface WriteBytesOptions {
   /** 传了就在写入前把旧内容另存到这个文件名。只有工程 json 需要。 */
@@ -356,7 +367,12 @@ export async function writeStreamAtomic(
   }
 
   let verified: WriteReport['verified'] = 'none';
-  if (opts.verify !== false && total <= VERIFY_ANY_MAX) {
+  /*
+   * 流式写入的读回校验**没有体积上限**：它只查一次 `size`（不重读内容），
+   * 与 `writeBytesAtomic` 那条要再读一遍 + 比对的路径不是一回事 ——
+   * 拿 `VERIFY_ANY_MAX` 卡它只会让大素材失去那层最便宜的保护。
+   */
+  if (opts.verify !== false) {
     const size = (await fh.get()).size;
     if (size !== total) {
       throw new Error(tr('err.fs.writeMismatch', { name, want: total, got: size }));

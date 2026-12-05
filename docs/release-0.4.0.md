@@ -10,7 +10,7 @@
 
 | 级 | 条数 | 能不能发 |
 |---|---|---|
-| **A 数据安全** | 3 | 全部解决才发 |
+| **A 数据安全** | 3 | 三条已修（2026-12-05） |
 | **B 静默错误** | 6 | 至少解决 3 条（B1 / B2 / B4） |
 | **C 打磨** | 3 | 可发版后再做 |
 | **D 功能缺口** | 15 | 逐项判，默认不进 0.4.0 |
@@ -20,29 +20,63 @@
 
 ## A. 数据安全（阻塞）
 
-### A1｜保存校验降级在界面上看不出来
+### A1｜保存校验降级在界面上看不出来 —— 已修
 
-`project/fs.ts` 分三档校验：≤4 MB 全量比哈希、≤64 MB 只比长度、>64 MB 不读回
-（`verified: 'none'`）。而保存提示只看 `warnings`，`verified` **不进 UI** ——
-「磁盘写坏了」和「保存成功」长得一模一样。
-**已复核**（`ui/project-actions.ts:726` 只读 `warnings`）。
-修法：`verified !== 'hash'` 并进保存提示（中性色，不是绿色）。
-触发条件是大工程（几十 MB 的 `project.json`），今天没踩到，这是**数据安全**那一类。
+原状：`project/fs.ts` 分三档校验（≤4 MB 全量比哈希、≤64 MB 只比长度、>64 MB 不读回），
+而保存提示只看 `warnings`，`verified` 不进 UI ——「磁盘写坏了」和「保存成功」长得一样。
 
-### A2｜撤销栈按步数裁，每条是一整份工程快照
+修法（2026-12-05）：
 
-`core/commands.ts::pushUndo` 按 `getLimits().undoSteps` 裁（上限按可用内存派生），
-但每条记录是**整份工程 JSON**。所以「能存几步」实际是工程大小的函数：一个排版多、
-曲线密的工程 80 步 × 5 MB ≈ 400 MB，而用户只看到「还能撤」。
-**已复核**（`commands.ts:126`）。
-修法二选一：按字节预算裁（`pushUndo` 里已有钩子），或字段级快照。
+- 阈值按实测校准：`VERIFY_HASH_MAX` 4 MB → **8 MB**，`VERIFY_ANY_MAX` 64 MB → **32 MB**。
+  实测一个约 1 分半、10 条轨道的复杂 MV 工程 `project.json` 约 1.5 MB，原来的 4 MB
+  留着不够余量，而 64 MB 那条等于从来不会触发。
+- `writeTo()` 的保存提示按 `report.project.verified` 分支：`size` 档报
+  `proj.savedSizeOnly`（只比了长度）、`none` 档报 `proj.savedUnverified`，
+  两者都是**中性色 info**，不是绿色 —— 绿字会说「一切都好」。
+- 顺手修掉一处不一致：`writeStreamAtomic`（素材流式写）原来也受 `VERIFY_ANY_MAX`
+  约束，>64 MB 的素材连长度都不查。它只查一次 `size`（不重读内容），所以那条
+  上限对它没有意义 —— 现在只要 `verify !== false` 就查。
+- 守卫：`tests/unit/project-io.test.ts` 一条把三档的**数值**钉住（1 KB = hash、
+  9 MB = size、33 MB = none）；`project.spec.ts` 新增一条把 9 MB 的 `project.json`
+  真写一遍，断言提示里有「只比了长度」且 `data-level` 是 `info`（不是绿色）。
 
-### A3｜音频 / 图片打开工程时仍全量读进内存
+### A2｜撤销栈按步数裁，每条是一整份工程快照 —— 已修
 
-视频已改成 `File` / 句柄 / 路径（`writeStreamAtomic` 保存），图片和音频仍整份读回。
-几百 MB 的 WAV 会顶到堆。真正的修法是流式解码（`decodeAudioData` 吃的是整块 buffer）。
-按记录（`AGENTS.md` §7.4）。0.4.0 的可行折中：导入时对超过阈值的音频**明确提示**
-并允许「转成 linked」，而不是静默吃内存。
+原状：`core/commands.ts::pushUndo` 只按 `getLimits().undoSteps` 裁，而每条记录是
+整份工程 JSON ⇒「能存几步」实际是工程大小的函数（80 步 × 5 MB ≈ 400 MB），
+用户只看到「还能撤」。
+
+修法（2026-12-05）：**加一条并列的字节预算**，不是二选一换掉步数 ——
+小工程撞的是步数，大工程撞的才是字节。
+
+- `core/capacity.ts` 新增 `undoBudgetMB`（份额 `ramBudget × 0.25`，夹 [32, 512]，
+  出厂默认 64 MB），与 `undoSteps` 一起每次入栈时读。
+- `CommandStack` 增量记账两份栈的估算字节（`snapshotBytes(json) = length × 2`，
+  V8 双字节串的上界；纯 ASCII 会高估一倍，方向安全）。撑破时从**最老**的一端丢，
+  保底留 2 步 —— 一条都撤不了比「只能撤两步」糟得多。redo 侧同样按预算裁，
+  丢的是**最远程**的几步重做。
+- `depth()` 多回 `bytes` / `budgetBytes` 两个诊断读数。
+- 守卫：`tests/unit/commands.test.ts` 四条（字节优先于步数、单条超预算时保底两步、
+  小工程仍按步数、undo/redo 记账不漂）。
+
+### A3｜音频 / 图片打开工程时仍全量读进内存 —— 按折中修（真修待 0.5）
+
+真正的修法是流式解码，但 `decodeAudioData` / `createImageBitmap` 吃的就是整块 buffer，
+0.4.0 做不到。按本条自己写的折中落地（2026-12-05）：
+
+- `core/capacity.ts` 新增 `inlineAssetMB`（`ramBudget × 0.125`，夹 [32, 192]，默认 64 MB）。
+- 导入**复制进工程**的图片 / 音频超过这条线时，排一次确认
+  （`ui/media-import.ts::askIfBigAsset` → `ui/BigAssetPrompt.svelte`）：
+  说出「整份读进内存」，并且可以一键「引用本机文件…」—— 走既有的
+  `project-actions.relinkAsset`（选文件 → 内容指纹比对 → 换成 linked），
+  工程目录里从此不再存这份副本。两个按钮都不阻塞导入，取消的代价为零。
+- linked 条目本来就不写 `assets/`、同内容复用也不问 —— 那两种情况下提示是噪声。
+- 守卫：`tests/e2e/media-big-asset.spec.ts` 用**真实 WAV 字节**走一遍生产导入
+  （9 MB 弹确认、1 秒不弹；「保持复制」之后仍是 bundled）。为了能驱动这条，
+  `app-boot.ts` 加了 `importAudioBytes`（与既有的 `importVideoBytes` 同一条理由：
+  系统选择器驱动不了）。
+- 仍然留在 0.5 的：几百 MB WAV 在**打开工程**时的那次全量读回（峰值 = 文件大小），
+  以及解码后的 `AudioBuffer` 本身。这两项要流式解码 / 分段解码才动得了。
 
 ---
 

@@ -32,6 +32,7 @@ import { computeWaveform, decodeAudio } from '../audio/decode';
 import { imageSourceFor, registerImageBytes, registerVideoMedia } from '../engine/media-assets';
 import { probeVideo } from '../engine/video-source';
 import { mimeForImageFilename, putImageBytes } from '../typography/image-assets';
+import { getLimits, mbToBytes } from '../core/capacity';
 import { appState } from './app-state.svelte';
 import { insertAssetClip, kindOfFile, type PoolItem, type PoolKind } from './media-pool';
 import { tr } from '../i18n/index.svelte';
@@ -87,6 +88,22 @@ function finish(
 
   appState.selectedClipId = clipId;
   return { assetId, kind, end: appState.store.findClip(clipId)?.clip.end ?? null };
+}
+
+/**
+ * 单条素材超过 `capacity.inlineAssetMB` 时排一次确认（`ui/BigAssetPrompt.svelte`）。
+ *
+ * 图片与音频**没有**流式解码可用 —— `decodeAudioData` / `createImageBitmap`
+ * 吃的就是整块 buffer，所以「整份读进内存」是这类素材的固有代价，不是 bug。
+ * 问题在于它是**静默**的：一个 300 MB 的 WAV 拖进来，界面只有一个「已导入」。
+ *
+ * 只对**复制进工程**的那条路排：linked 素材本来就不写 `assets/`，
+ * 问「要不要改成 linked」没有意义。同内容复用（`existing`）也不排 ——
+ * 用户重导同一份文件时每次都被问一遍，比不问更烦。
+ */
+function askIfBigAsset(assetId: string, kind: 'audio' | 'image', name: string, bytes: number): void {
+  if (bytes <= mbToBytes(getLimits().inlineAssetMB)) return;
+  appState.pendingBigAssets = [...appState.pendingBigAssets, { assetId, kind, name, bytes }];
 }
 
 /* ------------------------------------------------------------------ 视频 */
@@ -376,6 +393,8 @@ export async function importImageBlob(
       tr(wasRetained ? 'pool.reusedRestored' : 'pool.reusedAsset', { name }),
       'info',
     );
+  } else if (!linkedPath && !linkedHandle) {
+    askIfBigAsset(assetId, 'image', name, bytes.byteLength);
   }
   return finish(
     assetId,
@@ -436,6 +455,9 @@ export async function importAudioBlob(
     appState.store.commit(tr('tl.importAudio'), (p) => {
       p.assets[assetId] = { id: assetId, kind: 'audio', name, durationSec: buf.duration };
     });
+  }
+  if (!existing && !linkedPath && !linkedHandle) {
+    askIfBigAsset(assetId, 'audio', name, copy.byteLength);
   }
   if (existing) {
     appState.flash(
