@@ -415,7 +415,9 @@ export const TOOLS = [
       end: t({ required: true }),
       id: F.string({ description: '显式 id（重放脚本的前提）。省略则生成。' }),
       label: F.string(),
-      generator: F.string({ description: "kind:'algo' 的生成器 id。" }),
+      generator: F.string({
+        description: "kind:'algo' 的生成器 id，或 get_capabilities().defAliases.generators 里的别名（如「生命游戏」）。",
+      }),
       params: F.scalars({ description: "kind:'algo' 的参数。" }),
       color: F.string({ description: "kind:'solid' 的颜色（#rrggbb）。" }),
       assetId: F.string({ description: "kind:'image' | 'video' 的素材 id。" }),
@@ -459,7 +461,9 @@ export const TOOLS = [
       trackId: ID('轨道'),
       start: t({ required: true }),
       end: F.number({ required: true, description: '秒。' }),
-      chain: F.any({ description: 'effects 链：[{ defId, values? }]' }),
+      chain: F.any({
+        description: 'effects 链：[{ defId, values? }]（defId 也接受 get_capabilities().defAliases.effects 里的别名）',
+      }),
       label: F.string(),
       fadeSec: F.number({ minimum: 0 }),
       affectDepth: F.integer({ minimum: 0 }),
@@ -579,7 +583,10 @@ export const TOOLS = [
       '旧生成器的参数曲线会被删掉（新生成器上没有这些键）。',
     args: {
       clipId: ID('片段'),
-      generator: F.string({ required: true }),
+      generator: F.string({
+        required: true,
+        description: '生成器 id，或 get_capabilities().defAliases.generators 里的别名。',
+      }),
       params: F.scalars(),
     },
   },
@@ -742,7 +749,10 @@ export const TOOLS = [
     description: '往特效片段的链里插一条特效（默认值自动补齐）。',
     args: {
       clipId: ID('特效片段'),
-      defId: F.string({ required: true }),
+      defId: F.string({
+        required: true,
+        description: '特效 id，或 get_capabilities().defAliases.effects 里的别名（如「辉光」）。',
+      }),
       values: F.scalars(),
       index: F.integer({ minimum: 0, description: '插入位置，省略 = 追加到末尾。' }),
       enabled: F.boolean({ description: '建成就停用（默认 true）。' }),
@@ -773,7 +783,10 @@ export const TOOLS = [
       '所以首尾片段也能做入场 / 出场。时长会被两侧长度钳制。',
     args: {
       clipId: ID('片段'),
-      defId: F.string({ required: true }),
+      defId: F.string({
+        required: true,
+        description: '转场 id，或 get_capabilities().defAliases.transitions 里的别名。',
+      }),
       duration: F.number({ required: true, minimum: 0.01 }),
       values: F.scalars(),
       side: F.string({ enum: ['in', 'out'], description: 'in = 入场，out = 出场（默认）。' }),
@@ -1212,7 +1225,11 @@ export const TOOLS = [
     description:
       '改 3D 草稿，**一笔撤销**。必填 op：' +
       'add{type,params?,path?,name?,parentId?,position?,rotation?,scale?,material?} | ' +
-      'update{nodeId,name?|hidden?|transform?|material?|params?|path?} | ' +
+      'addLight{lightType:point|directional|spot,name?,parentId?,position?,rotation?,light?}' +
+      '（**元素光源**，与全局 scene.sun / scene.ambient 分工：点光按距离平方衰减、聚光成锥、平行光按元素朝向打；' +
+      '字段区间与每种灯的默认值见 get_capabilities().layout3d.lights） | ' +
+      'update{nodeId,name?|hidden?|transform?|material?|light?|params?|path?}' +
+      '（light{type?,color?,intensity?,distance?,decay?,angle?,penumbra?}；平行 / 聚光沿元素本地 -Z 照射，用 transform.rot 转向） | ' +
       'generator{nodeId:形状id,genType:array|twist|bevel|wireframe,params?,name?}（挂在该形状下面的生成器，按树序作用） | ' +
       'bake{nodeId:形状/布尔}（转成可编辑网格：顶点 + 面） | ' +
       'meshMove{nodeId,indices,delta:[x,y,z]} | meshExtrude{nodeId,faces,distance} | meshDelete{nodeId,faces} | ' +
@@ -1226,10 +1243,16 @@ export const TOOLS = [
       op: F.string({
         required: true,
         description:
-          'add | update | generator | bake | meshMove | meshExtrude | meshDelete | remove | group | ungroup | ' +
-          'boolean | camera | scene | replace。',
+          'add | addLight | update | generator | bake | meshMove | meshExtrude | meshDelete | remove | group | ' +
+          'ungroup | boolean | camera | scene | replace。',
       }),
       type: F.string({ description: 'add：形状类型（见 layout3d_read detail=shapes）。' }),
+      lightType: F.string({ enum: ['point', 'directional', 'spot'], description: 'addLight：灯光类型。' }),
+      light: F.any({
+        description:
+          'addLight/update：{type?,color?(#rrggbb),intensity?,distance?,decay?,angle?(度),penumbra?}。' +
+          '强度是绝对值不是百分比（点光按距离平方衰减）。',
+      }),
       params: F.scalars({ description: 'add/update/generator：参数（在默认值之上合并并按区间夹紧）。' }),
       path: F.string({ description: 'add/update：extrude / text3d 的轮廓 SVG path（d）。' }),
       name: F.string({ description: 'add/group/generator：节点名。' }),
