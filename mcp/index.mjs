@@ -390,7 +390,7 @@ async function dispatch(name, args, extra) {
 
     /* ------------------------------------------------------------- 写 */
     case 'artmatic_add_track':
-      return unwrap(await bridge.call('addTrack', [args.kind, args.name]));
+      return unwrap(await bridge.call('addTrack', [args.kind, args.name, args.index]));
 
     case 'artmatic_remove_track':
       return unwrap(await bridge.call('removeTrack', [args.trackId]));

@@ -52,6 +52,7 @@
     newProject,
     openProjectPicker,
     openRecentProject,
+    relinkAsset,
     restoreUnusedAsset,
     saveProjectAs,
     trashAllUnused,
@@ -100,6 +101,22 @@
     void appState.version;
     return { count: appState.assets.ids().length, bytes: appState.assets.totalBytes() };
   });
+
+  /* ------------------------------------------------------- 素材审计 */
+
+  /**
+   * 在报问题的地方给动作：看到「这个素材不在了」的那一刻，旁边就该有得点。
+   *
+   * 只对 `missing` / `changed` 出现 —— `unhashed` 是弱指纹提示、`untracked` 是
+   * 磁盘上的孤儿文件，两者都没有「重新链接」这个动作。
+   */
+  async function relinkIssue(assetId: string): Promise<void> {
+    if (!(await relinkAsset(assetId))) return;
+    // 重扫整份目录只为刷新这一条不值：把这条素材的问题从列表里去掉即可
+    // （`relinkAsset` 已经把文件换成指向用户选的那份，并清了 stale 标记）。
+    appState.projectIssues = appState.projectIssues.filter((i) => i.assetId !== assetId);
+    await refreshUsage();
+  }
 
   /* ---------------------------------------------------- 未使用素材 */
 
@@ -368,7 +385,8 @@
 
         <!--
           审计结果放在状态下面：它是「这份工程现在有没有缺口」，与脏标记同类。
-          处理动作（重选文件）还没有，所以这里只报告 —— 见根 AGENTS §7。
+          `missing` / `changed` 旁边直接给「重新链接」—— 用户看到「缺了这个素材」
+          的那一刻，就是他能决定换成哪个文件的那一刻。
         -->
         {#if appState.projectIssues.length}
           <h3 class="gap">{tr('app.assetAudit')}</h3>
@@ -376,6 +394,14 @@
             <div class="issue" class:err={issue.severity === 'error'}>
               <Icon name={issue.severity === 'error' ? 'triangle-alert' : 'info'} size={13} />
               <span>{issue.message}</span>
+              {#if (issue.kind === 'missing' || issue.kind === 'changed') && issue.assetId}
+                <Button
+                  variant="ghost"
+                  label={tr('pool.relink')}
+                  testid={`issue-relink-${issue.assetId}`}
+                  onclick={() => void relinkIssue(issue.assetId)}
+                />
+              {/if}
             </div>
           {/each}
         {/if}
@@ -698,12 +724,18 @@
 
   .issue {
     display: flex;
-    align-items: flex-start;
+    /* 有「重新链接」按钮时它与那行文字同高对齐；纯文字行看起来与原来一样。 */
+    align-items: center;
     gap: var(--sp-2);
     padding: 3px 0;
     color: var(--text-secondary);
     font-size: var(--fs-sm);
     line-height: 1.45;
+  }
+  /* 文字吃掉剩余宽度，按钮才会被推到最右（而不是挤在句子中间）。 */
+  .issue > span {
+    flex: 1;
+    min-width: 0;
   }
   /* 图标跟随严重级上色；文字保持中性，免得整块面板变成一片红。 */
   .issue.err {

@@ -154,7 +154,7 @@ async function stage(page: Page, code: string): Promise<string> {
       A.store.commit('e2e: 清空舞台', (p) => {
         for (const t of p.tracks) t.enabled = false;
       });
-      // 先加 = 数组更靠前 = z 更高（z 序见 engine/stack.ts）。
+      // three 层必须在红色底之上，所以两条轨的前后关系显式钉死（z 序见 engine/stack.ts）。
       const threeTrack = A.store.addTrack('visual');
       A.store.addClip(threeTrack, {
         ...base,
@@ -174,6 +174,12 @@ async function stage(page: Page, code: string): Promise<string> {
         end: 8,
         label: 'e2e-under',
         source: { type: 'solid', color: under },
+      });
+      A.store.commit('e2e: 排轨', (p) => {
+        const order = [threeTrack, underTrack];
+        const pick = (id: string) => p.tracks.find((t) => t.id === id)!;
+        const rest = p.tracks.filter((t) => !order.includes(t.id));
+        p.tracks = [...order.map(pick), ...rest];
       });
       A.store.commit('e2e: 启用舞台', (p) => {
         for (const t of p.tracks) t.enabled = t.id === threeTrack || t.id === underTrack;

@@ -50,7 +50,8 @@ async function snapshot(page: Page): Promise<Snapshot> {
 
 /** 一条字幕：用行菜单建，落在播放头。 */
 async function addSubtitleFromMenu(page: Page): Promise<void> {
-  await page.locator('[data-testid=track-side-row]').last().getByTestId('track-menu').click();
+  // 视觉轨默认插到最前，所以 `bootBlank` 加的那条恒是第 0 行。
+  await page.locator('[data-testid=track-side-row]').first().getByTestId('track-menu').click();
   await page.getByTestId('add-subtitle').click();
   await expect(page.getByTestId('subtitle-text')).toBeVisible();
 }
@@ -66,9 +67,9 @@ test('字幕：检查器改文本 / 字号，画面真的出现文字', async ({
   });
   await addSubtitleFromMenu(page);
 
-  // 空白工程自带 V1 + A1；`add-visual-track` 把新轨 push 到末尾，所以
-  // 菜单建出来的片段落在**最后一条**视觉轨上（不是 tracks[0]）。
-  const lastClips = async () => (await snapshot(page)).tracks.at(-1)!.clips;
+  // 空白工程自带 V1 + A1；`add-visual-track` 把新视觉轨插到**最前**，
+  // 所以菜单建出来的片段落在 tracks[0]。
+  const lastClips = async () => (await snapshot(page)).tracks[0]!.clips;
   expect(await lastClips()).toHaveLength(1);
   expect((await lastClips())[0]!.source!.type).toBe('subtitle');
 
@@ -151,7 +152,7 @@ test('多选：两条字幕一起改字号；字幕 + 纯色不显示参数区',
   await expect
     .poll(async () => {
       const s = await snapshot(page);
-      return s.tracks.at(-1)!.clips.map((c) => c.source!.style!.size);
+      return s.tracks[0]!.clips.map((c) => c.source!.style!.size);
     })
     .toEqual([80, 80]);
   await expect(page.getByTestId('mixed-mark')).toHaveCount(0);

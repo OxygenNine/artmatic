@@ -361,10 +361,13 @@ export const TOOLS = [
   {
     name: 'artmatic_add_track',
     kind: 'write',
-    description: '加一条轨道。新轨落在列表末尾（= z 最低 = 最底层）。',
+    description:
+      '加一条轨道。视觉轨默认落在列表最前（tracks[0] = 最前景 = 合成顺序最靠后），' +
+      '音频轨默认接在末尾；index 可指定插入位置（0 = 最前景）。',
     args: {
       kind: F.string({ required: true, enum: ['visual', 'audio'] }),
       name: F.string(),
+      index: F.integer({ minimum: 0 }),
     },
   },
   {

@@ -38,6 +38,13 @@ async function boot(page: Page): Promise<void> {
     (d) => (window as never as { __artmatic: Hooks }).__artmatic.project.useOpfs(d),
     freshDir(),
   );
+  /*
+   * 预览缓存**默认是关的**（见 app-state 的 defaults：工程前期调参时它是纯负担）。
+   * 本 spec 测的就是它，所以显式打开 —— 否则三条用例全都落在「没有缓存」上。
+   */
+  await page.evaluate(() =>
+    (window as never as { __artmatic: Hooks }).__artmatic.appState.setPreviewCache(true),
+  );
 }
 
 interface Hooks {

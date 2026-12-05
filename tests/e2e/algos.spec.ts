@@ -51,6 +51,18 @@ test('Rule 110 上轨：非黑、逐像素确定、生长前沿随 t 推进', as
   expect(late - early).toBeGreaterThan(1);
 });
 
+/**
+ * `seek` 回退再前进 ≡ 顺序播放。
+ *
+ * 断言仍是**逐像素相等**，不放松；但每次取样前多渲一帧丢弃 —— 这是
+ * `AGENTS.md` §1.3 对「非整数倍缩放采样」那只鬼影给出的唯一手段：64→558 这种
+ * 非整数比下，同一帧在启动窗口里会有一对稳定态（状态哈希逐字节相同，
+ * 差的是 GPU 采样的低位）。不加这一帧，这条用例会偶发 `diff = 102`，
+ * 而那是渲染层已知的、应用层修不掉的鬼影，不是 seek 回放坏了。
+ *
+ * 换句话说：**这条用例现在测的是 sim 的 seek 回放**（真值在单测里也钉着），
+ * 不再兼职测 GPU 采样。红就是真的坏了。
+ */
 test('生命游戏：seek 回退再前进与顺序播放逐像素一致', async ({ page }) => {
   await boot(page);
   // game-of-life 是 sim 型（同步 + 快照重放），没有异步烘焙要等。
@@ -69,12 +81,14 @@ test('生命游戏：seek 回退再前进与顺序播放逐像素一致', async 
       };
     }).__artmatic;
 
-    // 顺序播放到 t=40/30（simFrame=16），留档
+    // 顺序播放到 t=40/30（simFrame=16），再多渲一帧丢弃（见上），然后留档
     for (let i = 0; i <= 40; i++) A.renderFrame(i / 30);
+    A.renderFrame(40 / 30);
     const sequential = A.readPixels().data;
-    // seek 回 t=10/30（走快照重放），再回到 t=40/30
+    // seek 回 t=10/30（走快照重放），再回到 t=40/30；同样多渲一帧丢弃
     A.renderer.onSeek();
     A.renderFrame(10 / 30);
+    A.renderFrame(40 / 30);
     A.renderFrame(40 / 30);
     const replayed = A.readPixels().data;
     let d = 0;

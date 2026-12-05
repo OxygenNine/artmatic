@@ -181,6 +181,8 @@ export const typography = {
   /* 读数：画布在工程画面上的实际占位（contain / cover 会缩放，画布像素 ≠ 上屏像素）。 */
   'typo.canvasFootprint': '画面上 {w} × {h}（{pw}% × {ph}%）',
   'typo.canvasScaleKeyed': '缩放已被关键帧曲线接管，这里的数值不会生效。',
+  /* 画布边长超过本机光栅化上限（`limits.rasterEdge`）：位图按上限烘，放大后边会糊。 */
+  'typo.canvasClampNote': '画布超过本机 {edge}px 上限，位图按上限光栅化（放大会糊）。',
   /* 镜头浮层（CameraPopover）。单位 px / % / ° 是数值格式，不进语言表。 */
   'typo.camera': '镜头',
   'typo.cameraPanX': '平移 X',

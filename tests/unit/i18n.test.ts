@@ -271,9 +271,9 @@ const DEV_ONLY_ALLOWED: Record<string, string[]> = {
     '[video] 缩略图取帧失败：',
     '无法识别的容器格式',
     '文件里没有视频轨',
-    '[video ${assetId}] 打开失败：${entry.failure}',
-    '[video ${assetId}] 初始化失败：${entry.failure}',
-    '[video ${entry.assetId}] 解码失败：${entry.failure}',
+    /* 三个失败点共用一行诊断（`fail()` 负责记 sticky 失败 + 通知宿主）；
+       用户出口是底栏的 `err.video.playbackFailed`。 */
+    '[video ${entry.assetId}] ${where}：${entry.failure}',
     /* 全局预算连「每条一帧」都放不下时的停手警告：用户出口是**画面保住** +
        `stats().overBudget` 读数，这行只是告诉改代码的人该调哪个数字。 */
     '[video] 缓存连「每条一帧」都放不下全局预算 ${limits.videoTextureMB} MB，',

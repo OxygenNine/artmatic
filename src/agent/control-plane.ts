@@ -530,7 +530,8 @@ export interface AgentControlPlane {
    */
   compileAll(): Promise<ControlResult<{ okCount: number; total: number; failures: CompileResult[] }>>;
   /* 写 */
-  addTrack(kind: 'visual' | 'audio', name?: string): Promise<ControlResult<{ trackId: string }>>;
+  /** `at` = 插入下标（0 = 最前景）；缺省时视觉轨进最前、音频轨接在最后。 */
+  addTrack(kind: 'visual' | 'audio', name?: string, at?: number): Promise<ControlResult<{ trackId: string }>>;
   removeTrack(trackId: string): Promise<ControlResult<{ removed: string }>>;
   moveTrack(from: number, to: number): Promise<ControlResult<{ moved: boolean }>>;
   setTrack(
@@ -2168,13 +2169,13 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   > = {
     /* ---- 轨道 ---- */
 
-    async addTrack(kind, name) {
+    async addTrack(kind, name, at) {
       return run(() => {
         const store = beforeWrite();
         if (kind !== 'visual' && kind !== 'audio') {
           throw new ControlFailure('invalid-argument', tr('agent.track.badKind'));
         }
-        return { trackId: store.addTrack(kind, name) };
+        return { trackId: store.addTrack(kind, name, at) };
       });
     },
 

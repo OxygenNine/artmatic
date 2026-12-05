@@ -80,6 +80,9 @@ export const pool = {
   'pool.collectPending': '已标记为收集：保存工程时会把文件复制进 assets/',
   'pool.collected': '已收集到工程（assets/ 里现在有一份副本）',
   'pool.relink': '重新链接…',
+  /* 素材宽度超过本机上传上限（`limits.maxUploadWidth`）：画面按上限采样，只是变糊。
+     用 tooltip 挂一个 info 图标，不占行宽（硬约束 1.6）。 */
+  'pool.downscaledHint': '宽度超过本机上限 {edge}px，画面按 {edge}px 宽采样',
   'pool.relinkMismatch': '选择的文件内容与这条素材不一致，已取消（要换内容请作为新素材导入）',
   'pool.relinkUnsupported': '这个环境暂时只能重新链接图片 / 音频 / 带文件句柄的视频',
   'pool.relinked': '「{name}」已重新链接',

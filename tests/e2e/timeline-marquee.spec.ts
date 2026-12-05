@@ -23,7 +23,7 @@ type AnyA = {
         clips: { id: string; kind: string; start: number; end: number }[];
       }[];
     };
-    addTrack: (k: 'visual' | 'audio', name?: string) => string;
+    addTrack: (k: 'visual' | 'audio', name?: string, at?: number) => string;
     addClip: (t: string, c: unknown) => void;
     setOverlapBehavior: (b: string) => void;
   };
@@ -64,10 +64,15 @@ async function seed(page: Page): Promise<void> {
   await page.evaluate((src) => {
     const a = (window as never as { __artmatic: AnyA }).__artmatic;
     const mk = eval(src) as (id: string, s: number, e: number) => unknown;
-    const t = a.store.addTrack('visual', 'TEST');
+    /*
+     * 两条轨都**显式接在末尾**（TEST 在上、DROP 紧贴其下）：视觉轨的默认位置是
+     * 最前，而本夹具要用「TEST 下面一行是 DROP」这条几何来测跨轨拖动。
+     */
+    const base = a.store.project.tracks.length;
+    const t = a.store.addTrack('visual', 'TEST', base);
     a.store.addClip(t, mk('A', 1, 2));
     a.store.addClip(t, mk('B', 3, 4));
-    a.store.addTrack('visual', 'DROP');
+    a.store.addTrack('visual', 'DROP', base + 1);
     /*
      * 音频片段只为一条用例服务：「组里含音频就不许上下跨轨」。它待在一条**音频**
      * 轨上，于是整组平移一格时它会落到视觉轨 → `canHost` 拒绝 → 格数回退到 0。

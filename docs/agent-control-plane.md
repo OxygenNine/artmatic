@@ -403,7 +403,7 @@ MCP 的 `content`（结构化 JSON 或图片块）。写类工具的 `label` 统
 | `artmatic_reorder_effect` | `{ clipId, from, to }` | `updateClip` |
 | `artmatic_set_transition` | `{ clipId, defId, duration, values? }` | `setTransitionOut` |
 | `artmatic_clear_transition` | `{ clipId }` | `clearTransitionOut` |
-| `artmatic_add_track` | `{ kind, name? }` | `addTrack` |
+| `artmatic_add_track` | `{ kind, name?, index? }`（`index` = 插入位置，0 = 最前景；缺省视觉轨进最前、音频轨接末尾） | `addTrack` |
 | `artmatic_remove_track` | `{ trackId }` | `removeTrack` |
 | `artmatic_set_track` | `{ trackId, enabled?, name? }` | `setTrackEnabled` / `renameTrack` |
 | `artmatic_set_project` | `{ fps?, resolution?, duration?, beatGrid?, overlapBehavior? }` | 对应 setter |

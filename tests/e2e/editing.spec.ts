@@ -33,7 +33,7 @@ function clipCount(page: Page, trackIndex: number): Promise<number> {
  * 而改守卫的时候很容易顺手把要守的东西一起改松。用例真正要守的是
  * 「新建的轨/片段落在数组末尾」这一条，与 demo 有几层无关。
  *
- * 约定仍然成立：新轨由 `addTrack` **push**，所以它恒是最后一行 —— 下标 = 加之前的总轨数。
+ * 约定：新视觉轨由 `addTrack` 插到**最前**（下标 0），所以「新轨」恒是第 0 行。
  */
 async function demoShape(page: Page): Promise<{ tracks: number; clips: number }> {
   return page.evaluate(() => {
@@ -62,18 +62,48 @@ test('新建视觉轨与纯色片段', async ({ page }) => {
   await page.getByTestId('add-visual-track').click();
   expect(await trackCount(page)).toBe(demo.tracks + 1);
 
-  await addClipViaMenu(page, demo.tracks, 'add-solid');
-  expect(await clipCount(page, demo.tracks)).toBe(1);
+  await addClipViaMenu(page, 0, 'add-solid');
+  expect(await clipCount(page, 0)).toBe(1);
   await expect(page.locator('.clip')).toHaveCount(demo.clips + 1);
 });
 
 
+/**
+ * 轨道菜单的「在上方 / 下方建立新轨道」。
+ *
+ * 位置**就是合成顺序**（`tracks[0]` 最前景），所以这两条不只是便利：它们是把新轨
+ * 放到一个 z 关系已钉死的位置上的唯一入口 —— 页脚的加轨按钮只能给默认位置。
+ */
+test('轨道菜单：在指定轨的上方 / 下方建新轨', async ({ page }) => {
+  await boot(page);
+  const trackIds = (): Promise<string[]> =>
+    page.evaluate(() => {
+      const A = (window as never as {
+        __artmatic: { store: { project: { tracks: { id: string }[] } } };
+      }).__artmatic;
+      return A.store.project.tracks.map((t) => t.id);
+    });
+
+  const before = await trackIds();
+  await page.locator('[data-testid=track-side-row]').first().getByTestId('track-menu').click();
+  await page.getByTestId('add-track-below').click();
+  const afterBelow = await trackIds();
+  const below = afterBelow.find((id) => !before.includes(id))!;
+  expect(afterBelow.indexOf(below), '「下方建轨」应当落在那一行之后').toBe(1);
+
+  await page.locator('[data-testid=track-side-row]').first().getByTestId('track-menu').click();
+  await page.getByTestId('add-track-above').click();
+  const afterAbove = await trackIds();
+  const above = afterAbove.find((id) => !afterBelow.includes(id))!;
+  expect(afterAbove.indexOf(above), '「上方建轨」应当落在那一行之前').toBe(0);
+});
+
 test('切分 + 撤销回到切分前', async ({ page }) => {
   await boot(page);
-  const demoTracks = await trackCount(page);
   await page.getByTestId('add-visual-track').click();
-  await addClipViaMenu(page, demoTracks, 'add-solid');
-  expect(await clipCount(page, demoTracks)).toBe(1);
+  // 新视觉轨插在最前，下标恒为 0。
+  await addClipViaMenu(page, 0, 'add-solid');
+  expect(await clipCount(page, 0)).toBe(1);
 
   // 播放头移到 0.5s（片段 0..1s 内），点「在播放头切分」
   await page.evaluate(() => {
@@ -83,11 +113,11 @@ test('切分 + 撤销回到切分前', async ({ page }) => {
     A.appState.seek(0.5);
   });
   await page.getByTestId('split-at-playhead').click();
-  expect(await clipCount(page, demoTracks)).toBe(2);
+  expect(await clipCount(page, 0)).toBe(2);
 
   // Ctrl+Z 撤销
   await page.keyboard.press('Control+z');
-  expect(await clipCount(page, demoTracks)).toBe(1);
+  expect(await clipCount(page, 0)).toBe(1);
 });
 
 /* ---------------------------------------- 检查器取色卡（原生 input 已全量替换） */
@@ -96,10 +126,11 @@ test('检查器的纯色片段取色走取色卡：选标准色落库', async ({
   await boot(page);
   const demo = await demoShape(page);
   await page.getByTestId('add-visual-track').click();
-  await addClipViaMenu(page, demo.tracks, 'add-solid');
+  await addClipViaMenu(page, 0, 'add-solid');
 
-  // 选中它 → 检查器自动展开，显示「颜色」字段（现在是取色卡入口）
-  await page.locator('.clip').last().click();
+  // 选中它 → 检查器自动展开，显示「颜色」字段（现在是取色卡入口）。
+  // 新片段在**最上面那条轨**里，所以它是第一个 `.clip`（DOM 顺序 = 轨道顺序）。
+  await page.locator('.clip').first().click();
   const field = page.getByTestId('clip-color');
   await expect(field).toBeVisible();
 
@@ -120,8 +151,9 @@ test('检查器的纯色片段取色走取色卡：选标准色落库', async ({
           };
         };
       }).__artmatic;
+      // 新片段在 tracks[0]：扁平化之后它是第一个。
       const clips = A.store.project.tracks.flatMap((t) => t.clips);
-      return clips[clips.length - 1]!.source?.color;
+      return clips[0]!.source?.color;
     }),
   ).toBe('#ff0000');
 });

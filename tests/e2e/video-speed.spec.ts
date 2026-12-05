@@ -126,7 +126,8 @@ async function importTestVideo(page: Page, trackId: string): Promise<string> {
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser', { timeout: 15_000 }),
     (async () => {
-      await page.locator('[data-testid=track-menu]').last().click();
+      // 舞台轨插在最前（视觉轨的默认位置）。
+      await page.locator('[data-testid=track-menu]').first().click();
       await page.getByTestId('import-video').click();
     })(),
   ]);

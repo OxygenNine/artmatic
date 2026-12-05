@@ -370,6 +370,14 @@ export interface VideoSourceOpts {
    * 折返点（见 `core/speed.ts::speedAt`）。缺省 = 没有锚定曲线。
    */
   getGrid?: () => BeatGrid;
+  /**
+   * 一条素材**第一次**解码失败时回调一次（失败是粘性的，之后不再重复报）。
+   *
+   * 为什么不在这里直接 flash：`engine/` 不认识 i18n 与界面状态（与
+   * `setOfflineLabel` 同一条注入纪律）。宿主把它变成底栏提示，**同一素材只报一次**
+   * —— 少了这条，表现就是「这一层不出画面」而没有任何解释。
+   */
+  onFailure?: (assetId: string, reason: string) => void;
 }
 
 export function createVideoSourceManager(
@@ -442,6 +450,19 @@ export function createVideoSourceManager(
     return scratchCtx;
   }
 
+  /**
+   * 记一次解码失败并**通知宿主一次**。
+   *
+   * 失败是粘性的（容器 / 编码不支持不是瞬态，不能每帧重试），所以提示也只报
+   * 第一次 —— 每帧刷一条底栏提示等于把界面变成日志。
+   */
+  function fail(entry: MediaEntry, detail: string, where: string): void {
+    const first = entry.failure === null;
+    entry.failure ??= detail;
+    console.error(`[video ${entry.assetId}] ${where}：${entry.failure}`);
+    if (first) opts.onFailure?.(entry.assetId, entry.failure);
+  }
+
   function ensure(assetId: string): MediaEntry | null {
     const existing = entries.get(assetId);
     if (existing) return existing;
@@ -485,13 +506,11 @@ export function createVideoSourceManager(
           entry.ready = true;
         } catch (e) {
           // 失败是粘性的：容器/编解码不支持不是瞬态，不能每帧重试。
-          entry.failure = e instanceof Error ? e.message : String(e);
-          console.error(`[video ${assetId}] 打开失败：${entry.failure}`);
+          fail(entry, e instanceof Error ? e.message : String(e), 'open failed');
         }
       });
     } catch (e) {
-      entry.failure = e instanceof Error ? e.message : String(e);
-      console.error(`[video ${assetId}] 初始化失败：${entry.failure}`);
+      fail(entry, e instanceof Error ? e.message : String(e), 'init failed');
     }
     return entry;
   }
@@ -641,8 +660,7 @@ export function createVideoSourceManager(
         try {
           await decodeAndUpload(entry, job.ts, job.w);
         } catch (e) {
-          entry.failure ??= e instanceof Error ? e.message : String(e);
-          console.error(`[video ${entry.assetId}] 解码失败：${entry.failure}`);
+          fail(entry, e instanceof Error ? e.message : String(e), 'decode failed');
         }
         // 跑到这里时，待办里可能已经堆了更新的请求 —— 只取最新那个。
         job = entry.disposed ? null : entry.pending;
@@ -700,7 +718,7 @@ export function createVideoSourceManager(
       try {
         await enqueue(entry, () => decodeAndUpload(entry, ts, w));
       } catch (e) {
-        entry.failure ??= e instanceof Error ? e.message : String(e);
+        fail(entry, e instanceof Error ? e.message : String(e), 'prepare failed');
       }
     },
 

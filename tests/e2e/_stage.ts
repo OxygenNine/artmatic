@@ -4,10 +4,11 @@
  * 为什么需要它：2026-10-03 查清那批「已知 flaky」时发现，凡是直接往
  * **demo 工程**上叠加片段的用例，都会踩同样两个坑：
  *
- *   1. `ProjectStore.addTrack` 是 `p.tracks.push(...)` —— 新轨落在**数组末尾 =
- *      z 最低 = 最底层**。用例全都按「新轨在最上面」写，于是被测对象被 demo 的
- *      轨道整个遮住。实测：把画面隔离到只剩用例自己那两条轨后，
- *      **开关 slices 轨对画面的影响是 0 个像素** —— 那两条用例其实在测 demo 工程。
+ *   1. 用例直接往 **demo 工程**上叠片段，而被测对象被 demo 的轨道整个遮住。
+ *      实测：把画面隔离到只剩用例自己那两条轨后，**开关 slices 轨对画面的影响是
+ *      0 个像素** —— 那两条用例其实在测 demo 工程。（`addTrack` 早期是 push 到
+ *      数组末尾 = z 最低，这个坑就是那么来的；现在视觉轨默认进最前，但「关掉
+ *      demo 全部轨道」这条仍然是必须的：空轨也占 z 位，见 `engine/stack.ts`。）
  *
  *   2. demo 的 `echo` 是**反馈型**特效（跨帧历史）。连渲同一 t 而中间不清历史，
  *      第二次读到的是第一次写进去的历史 —— 这本来就不该一致。
@@ -181,7 +182,7 @@ export async function buildStage(
         for (const t of p.tracks) t.enabled = false;
       });
 
-      // 2) 源轨先加（先加 = 数组更靠前 = z 更高）
+      // 2) 源轨。视觉轨默认插到数组最前（z 最高），见 `addTrack` 的注释。
       const sourceTrack = A.store.addTrack('visual');
       A.store.addClip(sourceTrack, {
         ...base,
@@ -203,8 +204,7 @@ export async function buildStage(
         opacity: source.opacity ?? 1,
       });
 
-      // 3) 特效轨后加（= 数组更靠后 = z 更低），再把它提到数组最前，
-      //    让它在源**之上**。addTrack 的 push 语义见文件头注释。
+      // 3) 特效轨后加 = 插在源轨之上（adjustment layer 必须盖住源）。
       let effectTrack: string | null = null;
       if (effect) {
         effectTrack = A.store.addTrack('visual');
@@ -216,12 +216,6 @@ export async function buildStage(
           end: effect.end ?? 8,
           label: effect.id,
           chain: [{ instanceId: `${effect.id}-i`, defId: effect.defId, enabled: true, values: effect.values }],
-        });
-        const fx = effectTrack;
-        A.store.commit('e2e: 特效置顶', (p) => {
-          const i = p.tracks.findIndex((t) => t.id === fx);
-          const [moved] = p.tracks.splice(i, 1);
-          p.tracks.unshift(moved!);
         });
       }
 
@@ -485,8 +479,7 @@ export interface DepthStage {
  * 搭一条「特效（带影响深度）/ 作用域内源 / 更深一层源」的三轨舞台。
  *
  * 与 `buildStage` 同一套纪律（关掉 demo 全部轨道、只启用自己这三条），另外**显式
- * 排轨**：`addTrack` 是 push（新轨 z 最低），三轨的顺序必须自己钉死，否则特效会
- * 落到源下面 —— 那种错的画面「看起来也对」，只是什么都测不到（见文件头）。
+ * 排轨**：三轨的 z 关系是这个夹具的全部意义，不能靠 `addTrack` 的默认位置去推。
  */
 export async function buildDepthStage(page: Page, spec: DepthStageSpec): Promise<DepthStage> {
   return page.evaluate(
@@ -848,10 +841,9 @@ export function sampleL1(a: GridStats, b: GridStats): number {
 /**
  * **重载页面**、搭一条只有这个源的舞台，量 `t` 处的分块统计量。
  *
- * ⚠️ 内部必须先 `goto('/')`：`buildStage` 是「加一条新轨」，而 `addTrack` 是
- * push（新轨 z 更低）—— 连着量两个配置而不重载，第一条轨会一直盖在上面，
- * 于是**每个配置量到的都是第一个源**。量 3D 帧成本时被骗过一次
- * （10 个配置量出来一模一样）。
+ * 内部先 `goto('/')`：每个配置从一份干净的 demo 起步。新轨现在默认进最前
+ * （见 `addTrack`），连着量也不会被前一条盖住 —— 但重载还省掉「上一次的模拟
+ * 句柄 / 烘焙缓存仍在」这类串味，成本也只有一次导航。
  */
 export async function shootAlgo(
   page: Page,
@@ -958,9 +950,8 @@ let imageStageSeq = 0;
  * 2. **素材台账（`p.assets[assetId]`）要手工记**：`registerImageAsset` 只登记
  *    运行期字节，不写工程台账；而四角手柄是拿 `Asset.size` 算图层矩形尺寸的
  *    —— 漏了这条会变成「画面全对、手柄位置错」，只测像素的用例发现不了。
- * 3. **图片必须在背景之上**：`addTrack` 是 push（新轨 = 数组末尾 = z 最低）。
- *    keying 要「透出下层」看背景，所以图片轨先建、背景轨后建，最后再显式排一次
- *    轨把顺序钉死（与 `buildDepthStage` 同一条纪律）。
+ * 3. **图片必须在背景之上**：keying 要「透出下层」看背景。两条轨的相对顺序
+ *    显式排一次钉死，不依赖 `addTrack` 的默认位置（与 `buildDepthStage` 同一条纪律）。
  *
  * 图片内容在 **page 内**用 canvas 画再 `toBlob`：不往仓库塞 PNG fixture，而且走的是
  * 真实 PNG 字节 → `registerImageBytes` → SourceManager 上传这条链路。

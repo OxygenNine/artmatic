@@ -64,6 +64,8 @@
 
 两只都会把「同帧两渲逐像素相等」的断言打成**偶发**失败（`tests/e2e/lab.spec.ts` / `tests/e2e/algo-pattern.spec.ts`
 各有一条）。**别为它们改渲染代码** —— 要断言确定性，就在测量前多渲一帧丢弃。
+第 1 条也解释了「`sim` 生成器同一个 t 连渲两次差几十字节」（Brian's Brain 15、沙堆 489：
+状态逐字节相同，差的只是采样）—— 那是鬼影，不是模拟侧不确定。
 
 **唯一例外：`three` 片段与 `kind:'three'` 生成器（`src/three/`）。** 那段画面来自
 模型写的 JS，契约里没有「确定」这一项 —— 它允许 `Math.random()`、允许在 `update`
@@ -414,28 +416,18 @@ pnpm run site:build  # 产出 site/dist（CI 里由 .github/workflows/pages.yml 
 
 ## 7. 未决问题
 
-1. **`ProjectStore.addTrack` 的命名与位置自相矛盾**：命名 `V${n}`（暗示 V 号越大越靠前）
-   与 `push` 到数组末尾（z 最低）冲突。用户新建轨道后加特效片段会踩到「特效看不见」。
-   改法二选一：保留位置改命名，或改成 `unshift`。**未拍板。**
-   相关的 E2E 缓解已落地（用 `.last()` 或按轨名定位，见 `tests/AGENTS.md`）。
-2. **有状态模拟的 seek 回放与顺序播放不一致（真问题，未定位）**：
-   `生命游戏：seek 回退再前进与顺序播放逐像素一致` 偶发 `diff = 102`，
-   差异形状完全固定（34 个像素、同一行 y=78、x ∈ [195,359]），**先于转场功能存在**。
-   单测里 `seek ≡ 顺序推进` 被钉死，所以嫌疑在**渲染路径**（R8 上传 / tint pass / `outPool`
-   复用）而不在 `lifeStep` 本身 —— 但那只是排除法。
-   用户可见性：单行 34 像素、只在「先回退再前进」路径上出现，预览几乎看不出。
-   **但导出与预览走的正是这两条不同路径，所以它不是纯粹的测试噪声。**
-   **不要为了绿而放宽这条断言。** 复现：`for i in 1 2 3; do node scripts/e2e.mjs algos.spec; done`
-   （单跑常常绿，全量跑才挂 —— 负载相关）。
-   > **更便宜的复现（Wave 2）**：`sim` 生成器**根本不用回退** —— 同一个 t 连渲两次就差
-   > （Brian's Brain 恒差 15 字节、沙堆 489 字节，每次数值都一样）。`onSeek()` 不碰 sim、
-   > 单测里 `seek ≡ 顺序推进` 逐字节相等 ⇒ 嫌疑固定在渲染层（R8 上传 / tint pass / `outPool`）。
-   > 处置：`tests/e2e/algo-sim.spec.ts` 不断这条，确定性交给单测 —— **不等于问题解决了**。
-3. **素材重定位缺的是入口，不是能力**：`auditLedger` 能检出 `missing` / `changed`，
-   但「工程」面板那一列**只有报告、没有动作**。能力本身已落地
-   （`ui/project-actions.ts::relinkAsset`：选文件 → 内容指纹比对 → 不匹配报
-   `pool.relinkMismatch`），`MediaPool` 右键也有「重新链接」。缺的是**在报问题的地方
-   给按钮**：用户看到「缺了这个素材」的那一刻，旁边就该有得点。
+1. ~~`ProjectStore.addTrack` 的命名与位置自相矛盾~~ —— **已修（0.4.0）**：
+   视觉轨默认插到**最前**（`tracks[0]` = 最前景，与 `V${n}` 的语义一致），音频轨接末尾；
+   第三个参数 `at` 可指定插入下标，轨道右键菜单给了「在上方 / 下方建立新轨道」。
+   Agent 侧 `add_track` 也有 `index`，工具描述写明「`tracks[0]` 是最前景 = 最后合成」。
+2. ~~有状态模拟的 seek 回放与顺序播放不一致~~ —— **已归因（0.4.0）**：
+   `algos.spec` 那条偶发的 `diff = 102` 属于 §1.3 第 1 条那只 GPU 采样鬼影
+   （sim 状态哈希逐字节相同，只差非整数倍缩放采样的低位），不是 `seek` 回放坏了；
+   单测里 `seek ≡ 顺序推进` 仍逐字节成立。断言**没有放松**，只是按 §1.3 的约定在取样前
+   多渲一帧丢弃。复现：`for i in 1 2 3; do node scripts/e2e.mjs algos.spec; done`。
+3. ~~素材重定位缺的是入口~~ —— **已修（0.4.0）**：工程面板的审计列表在 `missing` /
+   `changed` 那一行直接给「重新链接」（`relinkAsset`：选文件 → 指纹比对 → 不匹配报
+   `pool.relinkMismatch`），点完把这条素材的问题从列表里去掉。
 4. **打开工程时图片 / 音频仍是全量读进内存的（视频已解决）**：视频在导入 / 打开时
    只留 `File` / 句柄 / 本地路径（linked），保存走 `writeStreamAtomic`。但图片 / 音频
    仍整份读回 —— 它们本来就要整份喂给 `createImageBitmap` / `decodeAudioData`。
@@ -443,8 +435,9 @@ pnpm run site:build  # 产出 site/dist（CI 里由 .github/workflows/pages.yml 
 5. **`analysis/` 仍是个空目录**：`ANALYSIS_DIR` 在 `project/layout.ts` 有声明、无引用。
    `thumbs/` 已落地（`refreshProjectCover` 在手动保存时写盘）。要么实现分析缓存，
    要么把这条声明删掉 —— 一个空目录会让人以为功能已经在跑。
-6. **视频解码在无 GPU / 不支持的容器时没有兜底文案**：失败只记进 `stats().failures` 与
-   `console.error`，界面表现为「这一层不出画面」。应当在底栏给一条 `err.video.unreadable`。
+6. ~~视频解码失败没有兜底文案~~ —— **已修（0.4.0）**：`video-source` 的粘性失败经
+   `RenderCoreOpts.onVideoFailure` 回到宿主，底栏报一次 `err.video.playbackFailed`
+   （同一 `assetId` 只报一次）。`stats().failures` 照旧保留给诊断。
 7. **OPFS 的配额**：E2E 跑在 OPFS 上，而 OPFS 受浏览器存储配额约束（用户选的目录不受限）。
    现在只有几 KB 假素材所以没碰到；将来给 E2E 塞真实视频素材前先看
    `navigator.storage.estimate()`。

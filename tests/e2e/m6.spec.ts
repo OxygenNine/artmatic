@@ -170,7 +170,8 @@ test('视频素材：导入 → 解码 → 取帧跟着 t 走 + 方向正确', a
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser', { timeout: 15_000 }),
     (async () => {
-      await page.locator('[data-testid=track-menu]').last().click();
+      // `cleanStage` 建的轨插在最前（第 0 行）。
+      await page.locator('[data-testid=track-menu]').first().click();
       await page.getByTestId('import-video').click();
     })(),
   ]);
@@ -262,8 +263,9 @@ test('视频素材：导入 → 解码 → 取帧跟着 t 走 + 方向正确', a
     const A = (window as never as {
       __artmatic: {
         store: {
-          addTrack: (k: 'visual', n?: string) => string;
+          addTrack: (k: 'visual', n?: string, at?: number) => string;
           addClip: (trackId: string, clip: unknown) => void;
+          project: { tracks: unknown[] };
           commit: (
             l: string,
             f: (p: {
@@ -276,8 +278,8 @@ test('视频素材：导入 → 解码 → 取帧跟着 t 走 + 方向正确', a
         readPixels: () => { data: number[] };
       };
     }).__artmatic;
-    // 新轨 push 到数组末尾 = z 最低 = 垫在视频下面
-    const host = A.store.addTrack('visual', 'UNDER');
+    // 显式插到数组末尾 = z 最低 = 垫在视频下面（视觉轨的默认位置是最前）。
+    const host = A.store.addTrack('visual', 'UNDER', A.store.project.tracks.length);
     A.store.addClip(host, {
       kind: 'source',
       id: 'under-solid',
@@ -579,7 +581,7 @@ test('视频取帧：突发请求被合并，顺序播放复用同一个解码�
   const [chooser] = await Promise.all([
     page.waitForEvent('filechooser', { timeout: 30_000 }),
     (async () => {
-      await page.locator('[data-testid=track-menu]').last().click();
+      await page.locator('[data-testid=track-menu]').first().click();
       await page.getByTestId('import-video').click();
     })(),
   ]);

@@ -27,10 +27,10 @@ async function boot(page: Page): Promise<void> {
   await page.goto('/');
   await page.waitForFunction(() => Boolean((window as never as { __artmatic?: unknown }).__artmatic));
   await openDemo(page);
-  // 新建一条干净的轨并用它的 ⋯ 菜单：demo 的轨道都在数组里（只是被禁用），
-  // `.first()` 会把片段加到看不见的地方（tests/e2e/AGENTS.md 有记）。
+  // 新建一条干净的轨并用它的 ⋯ 菜单：新视觉轨插在最前（第 0 行），
+  // 而 demo 的轨道虽在数组里但都被禁用 —— 片段加到它们上面就看不见（tests/e2e/AGENTS.md 有记）。
   await page.getByTestId('add-visual-track').click();
-  await page.locator('[data-testid=track-side-row]').last().getByTestId('track-menu').click();
+  await page.locator('[data-testid=track-side-row]').first().getByTestId('track-menu').click();
 }
 
 /** 二级菜单里真正属于「最近使用」的项（排除「全部…」那一条）。 */
@@ -38,6 +38,7 @@ function recentEffectItems(page: Page) {
   return page.locator('[data-testid^="add-effect-"]:not([data-testid="add-effect-all"])');
 }
 
+/** 新轨（`boot` 里加的那条）上的片段：视觉轨默认插到最前，所以是 tracks[0]。 */
 async function lastTrackClips(page: Page): Promise<ClipShape[]> {
   return page.evaluate(() => {
     const A = (window as never as {
@@ -56,7 +57,7 @@ async function lastTrackClips(page: Page): Promise<ClipShape[]> {
       };
     }).__artmatic;
     const tracks = A.store.project.tracks;
-    return tracks[tracks.length - 1]!.clips.map((c) => ({
+    return tracks[0]!.clips.map((c) => ({
       kind: c.kind,
       chain: c.chain?.map((i) => ({ defId: i.defId })),
       source: c.source ? { type: c.source.type, generator: c.source.generator } : undefined,

@@ -399,8 +399,9 @@ describe('实时预览与策略结算分离', () => {
 describe('跨轨', () => {
   function twoTracks() {
     const store = new ProjectStore(defaultProject('t'));
-    const v1 = store.addTrack('visual', 'V1');
-    const v2 = store.addTrack('visual', 'V2');
+    // 位置显式给：视觉轨的默认位置是最前，而这几条用例断言的是「v1 在 v2 之上」。
+    const v1 = store.addTrack('visual', 'V1', 0);
+    const v2 = store.addTrack('visual', 'V2', 1);
     const clip = solidClip(0, 2);
     store.addClip(v1, clip);
     return { store, v1, v2, clip };

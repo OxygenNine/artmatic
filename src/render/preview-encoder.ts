@@ -113,13 +113,18 @@ export async function openBake(
       const i = frame;
       const t = i / fps;
       /*
-       * 视频取帧 / 排版光栅化是异步的，必须在渲染之前 await ——
-       * 与导出循环里那一行同一个理由（缺了就是「这一帧少了文字层」）。
+       * **计时从 `prepareFrame` 之前起**：视频取帧与排版光栅化的活就在那一行里
+       * （捕获 DOM 一次几十毫秒），而 `pump` 按这个读数让路。起点放到 await 之后
+       * 等于把它量成「恒 2–4 ms」，让速旋钮永远不生效 —— 那样烘焙在重排版文档上
+       * 会和前台抢主线程（见 `docs/typography-perf.md` §8.3）。
+       *
+       * 顺带：视频取帧 / 排版光栅化是异步的，必须在渲染之前 await —— 与导出循环
+       * 里那一行同一个理由（缺了就是「这一帧少了文字层」）。
        */
+      const start = performance.now();
       await renderer.prepareFrame(project, t);
       if (opts.signal?.aborted) return { more: false, costMs: 0 };
 
-      const start = performance.now();
       const baked = surface.renderFrame(project, t);
       if (baked.w !== w || baked.h !== h) {
         // 窗口在烘焙中途被缩放了：这一片的尺寸契约已经破了，整片作废。

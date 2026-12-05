@@ -34,6 +34,7 @@
   } from '../../typography/canvas-size';
   import type { Size } from '../../typography/document';
   import type { SourceClip } from '../../core/schema';
+  import { getLimits } from '../../core/capacity';
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
@@ -82,6 +83,14 @@
   const foot = $derived(footprintOf(size, frame, fit, sx, sy));
   /** 两轴缩放不一致时读数只反映 X —— 要分轴调去检查器的「缩放 X / Y」。 */
   const scalePct = $derived(Math.round((Number.isFinite(sx) ? sx : 1) * 100));
+  /**
+   * 画布边长超过本机光栅化上限（`limits.rasterEdge`，按显存派生）。
+   *
+   * 超了不会报错：位图按上限烘、再由 GPU 放大 —— 只是糊。而「我明明写了 8K 的画布」
+   * 与「导出是糊的」之间没有任何线索，所以在这里明说一句。
+   */
+  const rasterEdge = $derived(getLimits().rasterEdge);
+  const clamped = $derived(Math.max(size.w, size.h) > rasterEdge);
 
   /** 改一条边（`'w'` / `'h'`）。锁着比例时另一边跟着变。 */
   function setEdge(edge: 'w' | 'h', v: number): void {
@@ -218,6 +227,11 @@
   </p>
   {#if keyed}
     <p class="cs-note">{tr('typo.canvasScaleKeyed')}</p>
+  {/if}
+  {#if clamped}
+    <p class="cs-note" data-testid="typo-canvas-clamped">
+      {tr('typo.canvasClampNote', { edge: rasterEdge })}
+    </p>
   {/if}
 </div>
 

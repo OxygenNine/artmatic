@@ -137,7 +137,10 @@ sig(from, to) = fnv1a(stableStringify({
 
 ## 7. 设置
 
-`UiPrefs.previewCache = { enabled, budgetMB }`，默认**开**、1 GB。
+`UiPrefs.previewCache`（开关）+ `previewCacheMB`（预算，1 GB）。
+
+**默认关**（0.4.0 起）：它是「调完反复审阅」的加速器，而工程前期「改一个参数看一帧」
+的工作流里，后台烘焙只是把主线程分给一段马上作废的活。想念它就自己打开。
 
 关掉就是完全关掉：不读不写不扫。它不是「少用一点」，是「这个功能不存在」。
 按 §1.9 的例外条款，预览缓存属于「应用偏好 + 壳层磁盘动作」，不要求 Agent 可达。
@@ -223,8 +226,8 @@ sig(from, to) = fnv1a(stableStringify({
    「编码中就 return」那条分支了。谁把它改回 `runExport` + 可见画布，代价立刻
    回到「烘几秒、画面冻几秒」（见 `docs/preview-cache.md` 与
    `src/render/AGENTS.md`）。
-2. **默认开**，所以第一次打开带工程的目录会多出 `cache/preview/`（`ensure` 在
-   `setEnabled` 里跑）。不想要就在设置里关掉，关掉之后不读不写不扫。
+2. 打开它之后，工程目录里会多出 `cache/preview/`（`ensure` 在 `setEnabled` 里跑）。
+   关掉（默认就是关）之后不读不写不扫。
 3. `assetsRev` 目前传空串：`Asset.hash` 是可选字段（`core/schema.ts`），台账里
    没填就无从比较。**linked 素材原地换字节不会击穿缓存**，与排版位图缓存同一个已知限制。
 

@@ -89,6 +89,13 @@ export interface RenderCoreOpts {
    * 不传 = 不画占位符（lab 的素材全是程序化生成，没有这个概念）。
    */
   isAssetOffline?: ((assetId: string) => boolean) | null;
+  /**
+   * 某条视频素材**第一次**解码失败（播放中取帧 / 导出取帧都算）。
+   *
+   * 由宿主变成一句用户能看见的话（主应用进底栏提示，lab 只在控制台）。
+   * 不传 = 只记进 `stats().failures`（诊断用），界面沉默。
+   */
+  onVideoFailure?: (assetId: string, reason: string) => void;
 }
 
 export interface RenderCore {
@@ -198,6 +205,7 @@ export function createRenderCore(
       onFrameReady: opts.onAlgoReady,
       // 速度曲线可以锚到拍：取帧要把网格带下去（见 core/speed.ts）。
       getGrid: () => opts.getProject().beatGrid,
+      onFailure: opts.onVideoFailure,
     },
   );
   sources.setVideoResolver((clip, t) => video.frameFor(clip, t, renderer.kit.w));

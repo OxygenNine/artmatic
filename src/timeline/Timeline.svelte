@@ -1166,12 +1166,33 @@
     );
   }
 
+  /** 在这条轨的上方 / 下方插一条同类轨道（位置对画面有语义，见 addTrack 的注释）。 */
+  function addTrackAt(track: Track, side: 'above' | 'below'): void {
+    const index = appState.store.trackIndex(track.id) + (side === 'below' ? 1 : 0);
+    appState.store.addTrack(track.kind, undefined, index);
+  }
+
   function trackMenuItems(track: Track, at?: number, prefix = 'add-'): MenuItem[] {
     return [
       ...clipItems(track, at, prefix),
       separator('s1'),
-      { id: 'rename', label: tr('tl.renameTrack'), icon: 'pencil', testid: 'track-menu-rename', onselect: () => beginRename(track.id) },
+      {
+        id: `${prefix}track-above`,
+        label: tr('tl.newTrackAbove'),
+        icon: 'arrow-up',
+        testid: `${prefix}track-above`,
+        onselect: () => addTrackAt(track, 'above'),
+      },
+      {
+        id: `${prefix}track-below`,
+        label: tr('tl.newTrackBelow'),
+        icon: 'arrow-down',
+        testid: `${prefix}track-below`,
+        onselect: () => addTrackAt(track, 'below'),
+      },
       separator('s2'),
+      { id: 'rename', label: tr('tl.renameTrack'), icon: 'pencil', testid: 'track-menu-rename', onselect: () => beginRename(track.id) },
+      separator('s3'),
       { id: 'remove', label: tr('tl.removeTrack'), icon: 'trash', danger: true, testid: 'track-menu-remove', onselect: () => removeTrack(track) },
     ];
   }

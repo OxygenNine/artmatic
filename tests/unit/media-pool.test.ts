@@ -248,8 +248,9 @@ describe('insertAssetClip', () => {
     const store = new ProjectStore(projectWith('audio'));
     const id = insertAssetClip(store, item('video'), { at: 0, grid })!;
     expect(store.project.tracks).toHaveLength(2);
-    expect(store.project.tracks[1]!.kind).toBe('visual');
-    expect(store.findClip(id)!.track.id).toBe(store.project.tracks[1]!.id);
+    // 补的是视觉轨，而视觉轨的默认位置是**最前**（见 `addTrack` 的注释）。
+    expect(store.project.tracks[0]!.kind).toBe('visual');
+    expect(store.findClip(id)!.track.id).toBe(store.project.tracks[0]!.id);
   });
 
   it('落点被占时顺延到邻居末尾（与「新建片段」同一条落点规则）', () => {

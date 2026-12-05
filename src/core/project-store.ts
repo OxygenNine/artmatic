@@ -347,15 +347,36 @@ export class ProjectStore {
 
   /* ------------------------------------------------------------ 轨道 */
 
-  addTrack(kind: Track['kind'], name?: string): string {
+  /**
+   * 新建一条轨道。
+   *
+   * **视觉轨默认插到最前，音频轨默认接在最后**（`at` 可以覆盖）。
+   * 这不只是排版偏好：`buildStack` 里 `tracks[0]` 的 z 最大（最前景），而命名
+   * `V${n}` 也承诺「号越大越靠前」—— 早期版本两条一起写成「push 到末尾 + V${n}」，
+   * 于是新建的 V2 显示在最下面、加特效也压不到任何东西，画面完全没反应。
+   *
+   * 音频轨不参与合成，`A${n}` 没有层级含义，所以接在末尾（A2 在 A1 下面）。
+   * `at` 是**插入下标**（0 = 最前景），右键菜单的「在上方 / 下方建轨」用它。
+   */
+  addTrack(kind: Track['kind'], name?: string, at?: number): string {
     const id = newId();
     const kindLabel = kind === 'visual' ? tr('tl.trackKindVisual') : tr('tl.trackKindAudio');
     this.commit(tr('tl.newTrack', { kind: kindLabel }), (p) => {
       const n = p.tracks.filter((t) => t.kind === kind).length + 1;
+      const index =
+        at === undefined
+          ? kind === 'visual'
+            ? 0
+            : p.tracks.length
+          : Math.max(0, Math.min(p.tracks.length, Math.round(at)));
       if (kind === 'visual') {
-        p.tracks.push({ kind, id, name: name ?? `V${n}`, enabled: true, clips: [] } as VisualTrack);
+        p.tracks.splice(
+          index,
+          0,
+          { kind, id, name: name ?? `V${n}`, enabled: true, clips: [] } as VisualTrack,
+        );
       } else {
-        p.tracks.push({ kind, id, name: name ?? `A${n}`, enabled: true, clips: [], bus: 'master' });
+        p.tracks.splice(index, 0, { kind, id, name: name ?? `A${n}`, enabled: true, clips: [], bus: 'master' });
       }
     });
     return id;
@@ -1124,7 +1145,7 @@ export class ProjectStore {
    * 字幕文件导入：新建一条视觉轨 + 整批字幕片段，**一笔撤销**。
    *
    * 轨道插到 `tracks[0]`：z 序里 0 是**最前景**，而字幕必须压在画面上。
-   * （`addTrack` 是 push 到末尾 = 最底层，用它导入会得到一条看不见的字幕轨。）
+   * （`addTrack` 现在默认也是这个位置，但这里要的是「只插轨、不先建空轨」的一笔撤销。）
    *
    * `extendTo` > 当前时长时顺带把工程时长撑到那里 —— 否则最后一句字幕落在
    * 工程末尾之外，时间轴上能看到片段、导出却没有它。

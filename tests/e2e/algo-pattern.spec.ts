@@ -319,8 +319,9 @@ function makeHalfOpaqueSvg(): Buffer {
 /**
  * 走真实导入路径把一张图放进媒体池（右键轨道行 → 导入图片 → 文件选择器）。
  *
- * 导入需要一个轨道行。辅助轨落在 demo 轨之下，被测的源轨是整帧 tint 输出，
- * 会把它盖住 —— 不用事后清理。
+ * 导入需要一个轨道行。辅助轨**显式接在最末尾**（z 最低），被测的源轨是整帧 tint
+ * 输出，会把它盖住 —— 不用事后清理。（视觉轨的默认位置是最前，那样导入的图片会
+ * 反盖住被测画面。）
  */
 async function importMedia(
   page: Page,
@@ -330,9 +331,11 @@ async function importMedia(
 ): Promise<void> {
   const aux = await page.evaluate(() => {
     const A = (window as never as {
-      __artmatic: { store: { addTrack: (kind: 'visual', name?: string) => string } };
+      __artmatic: {
+        store: { addTrack: (kind: 'visual', name?: string, at?: number) => string; project: { tracks: unknown[] } };
+      };
     }).__artmatic;
-    return A.store.addTrack('visual', 'aux');
+    return A.store.addTrack('visual', 'aux', A.store.project.tracks.length);
   });
 
   const [chooser] = await Promise.all([

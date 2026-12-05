@@ -21,7 +21,7 @@ test.use({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.5 });
 type AnyA = {
   store: {
     project: { duration: number; beatGrid: { bpm: number }; tracks: { id: string; name: string; kind: string; clips: { id: string; kind: string; start: number; end: number; label: string; opacity?: number; assetId?: string; chain?: { instanceId: string; defId: string }[]; transform?: { sx: number; sy: number } }[] }[] };
-    addTrack: (k: 'visual' | 'audio', name?: string) => string;
+    addTrack: (k: 'visual' | 'audio', name?: string, at?: number) => string;
     addClip: (t: string, c: unknown) => void;
     removeTrack: (t: string) => void;
     removeClip: (c: string) => void;
@@ -76,10 +76,15 @@ async function seed(page: Page): Promise<void> {
   await page.evaluate((src) => {
     const a = (window as never as { __artmatic: AnyA }).__artmatic;
     const mk = eval(src) as (id: string, s: number, e: number) => unknown;
-    const t = a.store.addTrack('visual', 'TEST');
+    /*
+     * 两条轨都**显式接在末尾**（TEST 在上、DROP 紧贴其下）：视觉轨默认插到最前，
+     * 而下面的用例按「最后一行是那条空的 DROP 轨」取几何。
+     */
+    const base = a.store.project.tracks.length;
+    const t = a.store.addTrack('visual', 'TEST', base);
     a.store.addClip(t, mk('A', 0, 2));
     a.store.addClip(t, mk('B', 3, 5));
-    a.store.addTrack('visual', 'DROP');
+    a.store.addTrack('visual', 'DROP', base + 1);
   }, MK);
   await page.evaluate(() => {
     const el = document.querySelector('[data-testid=tl-scroll]');

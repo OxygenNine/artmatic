@@ -642,11 +642,17 @@ describe('结构与不变量', () => {
 
   it('moveTrack 改的是合成顺序（不是纯展示排序）', async () => {
     const h = harness();
-    await h.cp.addTrack('visual', 'V2');
+    // 空白工程是 [V1, A1]；新视觉轨默认插到最前（z 最高）。
+    const v1 = h.store.project.tracks[0]!.id;
+    const v2 = (await ok(h.cp.addTrack('visual', 'V2'))).trackId;
     expect(h.store.project.tracks.filter((t) => t.kind === 'visual')).toHaveLength(2);
+    const zOf = async (id: string): Promise<number | null> => {
+      const snap = await ok(h.cp.getScene({ t: 0, detail: 'ids' }));
+      return snap.tracks.find((t) => t.id === id)!.z;
+    };
+    expect(await zOf(v2)).toBeGreaterThan((await zOf(v1))!);
     await ok(h.cp.moveTrack(0, 1));
-    const snap = await ok(h.cp.getScene({ t: 0, detail: 'ids' }));
-    expect(snap.tracks.map((t) => t.z)).toEqual([null, 1, 0]);
+    expect(await zOf(v2)).toBeLessThan((await zOf(v1))!);
   });
 });
 

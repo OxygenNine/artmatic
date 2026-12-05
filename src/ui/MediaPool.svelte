@@ -33,6 +33,7 @@
   import { poolPinyinHaystack } from './pool-pinyin';
   import { ensureVideoThumb, forgetVideoThumb, videoThumb } from './media-thumbs.svelte';
   import { fmtSize } from './export';
+  import { getLimits } from '../core/capacity';
   import { snapTimeWithSections } from '../core/sections';
   import type { IconName } from './icons';
   import type { AssetTrimRange } from '../core/schema';
@@ -110,6 +111,20 @@
    * 用 `·` 连起来而不是拼句子 —— 这三段都是**纯数值格式化**（`1920×1080`
    * 与 `12.3s` 一样不进语言文件），拼接也不影响语序。
    */
+  /**
+   * 这条**视频**素材的宽度超过了本机的上传上限（`limits.maxUploadWidth`）。
+   *
+   * 超过时取帧**静默按上限采样** —— 8K 素材在任何尺寸下都只有 4096 宽的细节，
+   * 而界面上原本一个字都不说。这里给一个 info 图标 + tooltip（硬约束 1.6：
+   * 一句话说清，不写段落）。
+   *
+   * 只判视频：图片走的是整张 `uploadImage`，没有这条上限（拿它判会让 8K 照片
+   * 平白挂一个「被缩了」的提示，而实际没缩）。
+   */
+  function downscaled(it: PoolItem): boolean {
+    return it.kind === 'video' && !!it.size && it.size.w > getLimits().maxUploadWidth;
+  }
+
   function metaOf(it: PoolItem): string {
     const parts: string[] = [];
     if (it.size) parts.push(`${it.size.w}×${it.size.h}`);
@@ -378,6 +393,14 @@
                       <span class="badge stale" title={tr('pool.staleHint')} data-testid="pool-stale">
                         {tr('pool.stale')}
                       </span>
+                    {/if}
+                    {#if downscaled(it)}
+                      <span
+                        class="badge"
+                        title={tr('pool.downscaledHint', { edge: getLimits().maxUploadWidth })}
+                        data-testid="pool-downscaled"
+                        ><Icon name="info" size={11} /></span
+                      >
                     {/if}
                     {#if metaOf(it)}<span>{metaOf(it)}</span>{/if}
                   </span>

@@ -44,6 +44,10 @@ export const timeline = {
   'tl.setFps': '改帧率',
   'tl.renameTrack': '重命名轨道',
   'tl.removeTrack': '删除轨道',
+  /* 轨道菜单：在同种轨道的上方 / 下方插一条。缺省位置（页脚加轨按钮）见
+     `core/project-store.ts::addTrack`：视觉轨进最前，音频轨接末尾。 */
+  'tl.newTrackAbove': '在上方建立新轨道',
+  'tl.newTrackBelow': '在下方建立新轨道',
   'tl.moveTrack': '调整轨道顺序',
   /* 从视频分离出来的音频片段的默认名（视频名 + 后缀）。 */
   'tl.audioOfClip': '{name} 音频',

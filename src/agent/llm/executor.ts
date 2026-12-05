@@ -503,7 +503,15 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
 
         /* -------------------------------------------------------- 时间轴写 */
         case 'add_track':
-          return unwrap(await control.addTrack(args.kind === 'audio' ? 'audio' : 'visual', typeof args.name === 'string' ? args.name : undefined));
+          return unwrap(
+            await control.addTrack(
+              args.kind === 'audio' ? 'audio' : 'visual',
+              typeof args.name === 'string' ? args.name : undefined,
+              typeof args.index === 'number' && Number.isFinite(args.index)
+                ? Math.round(args.index)
+                : undefined,
+            ),
+          );
 
         case 'remove_track':
           return unwrap(await control.removeTrack(String(args.trackId ?? '')));

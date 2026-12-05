@@ -317,7 +317,12 @@ function loadUiPrefs(): UiPrefs {
     previewFpsDiv: 1,
     previewScale: 1,
     previewRestoreOnPause: true,
-    previewCache: true,
+    /*
+     * **默认关**：缓存是「调完反复审阅」的加速器，而工程前期的工作流是
+     * 「改一个参数、看一帧」，那时它只会把主线程分给一段马上又要作废的烘焙。
+     * 想要的人自己去设置页开（打开后自动按空闲烘焙，见 ui/preview-cache.ts）。
+     */
+    previewCache: false,
     previewCacheMB: 1024,
     previewBarCollapsed: false,
     /*
@@ -812,7 +817,8 @@ class AppState {
   previewFpsDiv = $state<number>(1);
   previewScale = $state<number>(1);
   previewRestoreOnPause = $state(true);
-  previewCache = $state(true);
+  /** 默认关，理由见 `defaults` 里那一段注释。 */
+  previewCache = $state(false);
   previewCacheMB = $state(1024);
   /**
    * 时间轴缓存条的重绘订阅源。
@@ -3160,6 +3166,8 @@ class AppState {
       isAssetOffline: (id) => this.isAssetOffline(id),
       // 引用型 three 片段的代码来源。**不缓存**：改插件就该立刻反映到画面。
       getThreeCode: (plugin, name) => this.plugins.threeCode(plugin, name),
+      // 播放中解码失败必须说出来：界面上的表现本来只是「这一层不出画面」。
+      onVideoFailure: (assetId, reason) => this.noteVideoFailure(assetId, reason),
     });
     this.renderer = core.renderer;
     /*
@@ -3337,6 +3345,23 @@ class AppState {
         imageSourceFor(assetId) === null &&
         videoMediaFor(assetId) === null)
     );
+  }
+
+  /**
+   * 已经报过「解码失败」的素材。
+   *
+   * 失败是粘性的（`video-source` 里那条 entry 不会再重试），所以提示也只报一次：
+   * 每帧刷一条底栏提示等于把界面变成日志。按 assetId 去重而不是按名字 ——
+   * 同一次导入的两份副本名字可以一样。
+   */
+  private videoFailureShown = new Set<string>();
+
+  /** 视频解码失败 → 底栏一条错误提示（见 `RenderCoreOpts.onVideoFailure`）。 */
+  private noteVideoFailure(assetId: string, reason: string): void {
+    if (this.videoFailureShown.has(assetId)) return;
+    this.videoFailureShown.add(assetId);
+    const name = this.store.project.assets[assetId]?.name ?? assetId;
+    this.flash(tr('err.video.playbackFailed', { name, reason }), 'error');
   }
 
   /** 显示一条短提示（自动消失）。 */

@@ -553,11 +553,13 @@ export const AGENT_TOOLS: ToolSpec[] = [
   {
     name: 'add_track',
     description:
-      'Add a track. New tracks land at the END of tracks[], which is the BOTTOM of the composite ' +
-      '(tracks[0] is front-most).',
+      'Add a track. Visual tracks go to the TOP of tracks[] by default (tracks[0] is front-most, ' +
+      'i.e. it composites last); audio tracks go to the end. Pass `index` to insert at a specific ' +
+      'position (0 = front-most).',
     params: [
       req('kind', 'string', 'visual | audio', { enum: ['visual', 'audio'] }),
       p('name', 'string', 'Track name.'),
+      p('index', 'integer', 'Insert position in tracks[] (0 = front-most). Default: visual = 0, audio = end.'),
     ],
     writes: true,
   },

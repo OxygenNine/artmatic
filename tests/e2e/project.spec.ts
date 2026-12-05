@@ -270,6 +270,24 @@ test.describe('素材台账', () => {
     expect(issues.some((i) => i.kind === 'missing' && i.severity === 'error')).toBe(true);
   });
 
+  test('缺素材那一行旁边就有「重新链接」入口（不再只是报告）', async ({ page }) => {
+    await page.evaluate((d) => (window as never as W).__artmatic.project.useOpfs(d), DIR);
+    await page.evaluate((bytes) => {
+      (window as never as W).__artmatic.assets.put('img-gone', new Uint8Array(bytes), {
+        kind: 'image',
+        name: '会被删掉的图',
+        originName: 'gone.png',
+      });
+    }, ASSET_BYTES);
+    await page.evaluate(() => (window as never as W).__artmatic.project.save());
+    await page.evaluate((d) => (window as never as W).__artmatic.project.remove(`${d}/assets/img-gone.png`), DIR);
+    await page.evaluate((d) => (window as never as W).__artmatic.project.open(d), DIR);
+
+    // 报问题的地方就是能动手的地方：工程面板概览里的审计列表。
+    await page.getByTestId('rail-project').click();
+    await expect(page.getByTestId('issue-relink-img-gone')).toBeVisible();
+  });
+
   test('移除素材后保存：文件仍在，重开是「未使用素材」而不是孤儿', async ({ page }) => {
     await page.evaluate((d) => (window as never as W).__artmatic.project.useOpfs(d), DIR);
     await page.evaluate((bytes) => {

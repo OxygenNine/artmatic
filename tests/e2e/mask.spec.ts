@@ -26,7 +26,7 @@ type Api = {
     store: {
       commit: (
         label: string,
-        fn: (p: { tracks: { enabled: boolean; name: string }[] }) => void,
+        fn: (p: { tracks: { id: string; enabled: boolean; name: string }[] }) => void,
       ) => void;
       addTrack: (kind: 'visual', name?: string) => string;
       addClip: (trackId: string, clip: unknown) => void;
@@ -84,14 +84,18 @@ async function buildStage(page: Page, opts: StageOpts = {}): Promise<Stage> {
     });
 
     /*
-     * addTrack 是 push ⇒ **后加的轨 z 更低**。所以按「上 → 下」的顺序建：
-     * 特效先加（数组最靠后 → z 最低）…不对，见 engine/stack.ts 的 z 映射：
-     * z = last - 下标，数组末尾 z=0。所以**先加的是最上层**。
-     * 这里顺序就是「特效 → 蒙版源 → 底」的反面：先加 fx，再加蒙版源，最后加底。
+     * z 映射是「数组下标越小 z 越高」（见 engine/stack.ts），而特效片段只作用于
+     * 它下方的层 —— 三轨的前后关系是这个夹具的全部意义，所以建完显式排一次。
      */
     const fxTrack = store.addTrack('visual', 'fx');
     const maskTrack = store.addTrack('visual', 'maskSrc');
     const baseTrack = store.addTrack('visual', 'base');
+    store.commit('e2e: 排轨', (p) => {
+      const order = [fxTrack, maskTrack, baseTrack];
+      const pick = (id: string) => p.tracks.find((t) => t.id === id)!;
+      const rest = p.tracks.filter((t) => !order.includes(t.id));
+      p.tracks = [...order.map(pick), ...rest];
+    });
 
     const fxClipId = 'e2e-mask-fx';
     const fxInstanceId = 'e2e-mask-inst';
@@ -379,6 +383,13 @@ test('外部蒙版：3D 场景的深度输出可以当蒙版源', async ({ page 
     const fxTrack = store.addTrack('visual', 'fx');
     const maskTrack = store.addTrack('visual', 'maskSrc');
     const baseTrack = store.addTrack('visual', 'base');
+    // 特效只作用于下方层：三轨前后关系显式钉死（与上一个夹具同一条纪律）。
+    store.commit('e2e: 排轨', (p) => {
+      const order = [fxTrack, maskTrack, baseTrack];
+      const pick = (id: string) => p.tracks.find((t) => t.id === id)!;
+      const rest = p.tracks.filter((t) => !order.includes(t.id));
+      p.tracks = [...order.map(pick), ...rest];
+    });
 
     const fxClipId = 'e2e-depth-fx';
     const fxInstanceId = 'e2e-depth-inst';
