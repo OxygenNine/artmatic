@@ -395,7 +395,7 @@ export const ribbon = {
   'rib.theme.paper': '纸张',
   'rib.theme.caption': '字幕',
   'rib.theme.slipstream': '气流',
-  'rib.themeHint': '用了主题色的元素会跟着一起换',
+  'rib.themeHint': '同步修改已使用主题色的元素',
 
   /* ------------------------------------------------ Ribbon 容器 */
   'rib.ariaTools': '排版工具',

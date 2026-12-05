@@ -85,11 +85,13 @@
       /*
        * 圆必须是圆：边长取短边，居中。曾经按画布高度当边长，
        * 而画布是 16:9 的 256×144 —— 拉成竖长方形之后「六角刻度」成了一颗蛋。
+       * 竖直方向也要居中：面板比宽高长大截，贴着顶画等于把圆推到上半格。
        */
       const size = Math.min(W, H);
       const ox = Math.round((W - size) / 2);
-      drawVectorGraticule(g, size, ox);
-      drawDensity(g, renderVectorscope(frame, size), size, size, ox, 0, 'hsl(120 55% 65%)', W, H);
+      const oy = Math.round((H - size) / 2);
+      drawVectorGraticule(g, size, ox, oy);
+      drawDensity(g, renderVectorscope(frame, size), size, size, ox, oy, 'hsl(120 55% 65%)', W, H);
       return;
     }
     if (mode === 'histogram') {
@@ -100,17 +102,25 @@
       drawSeries(g, h.b, TRACE.b, W, H);
       return;
     }
+    /*
+     * 纵向网格只按**源帧高度**算，画的时候再拉到画布高。
+     *
+     * 按画布高算的代价是「一列 144 个样本摊到 500 行」—— 每行最多一个样本，
+     * 归一化之后整条波形成了稀疏的点阵，看着像没信号。按源高度算，一个样本
+     * 铺满它那几行，才是示波器该有的连续迹线。
+     */
+    const gh = Math.min(H, frame.h);
     if (mode === 'parade') {
-      const p = renderParade(frame, W, H);
+      const p = renderParade(frame, W, gh);
       // 三条波形画在**同一张** ImageData 上：分别 getImageData/putImageData 会互相覆盖。
       drawDensityLayers(g, [
         { grid: p.r, color: TRACE.r },
         { grid: p.g, color: TRACE.g },
         { grid: p.b, color: TRACE.b },
-      ], W, H);
+      ], W, gh, H / gh);
       return;
     }
-    drawDensity(g, renderWaveform(frame, W, H), W, H, 0, 0, TRACE.l, W, H);
+    drawDensity(g, renderWaveform(frame, W, gh), W, gh, 0, 0, TRACE.l, W, H, H / gh);
   }
 
   /**
@@ -119,17 +129,17 @@
    * 只画「读图必需」的三样：原点十字（区分灰轴）、两道环（饱和度参考）、
    * 六个主色方向（判断偏色朝哪边推）。刻度是**中性灰**，不抢数据的颜色。
    */
-  function drawVectorGraticule(g: CanvasRenderingContext2D, size: number, ox: number): void {
+  function drawVectorGraticule(g: CanvasRenderingContext2D, size: number, ox: number, oy: number): void {
     const cx = ox + (size - 1) / 2;
-    const cy = (size - 1) / 2;
+    const cy = oy + (size - 1) / 2;
     // 与 `renderVectorscope` 的 scale 一致：±0.6 占满
     const scale = (size - 1) / 1.2;
     g.save();
     g.strokeStyle = 'rgba(140,140,140,0.45)';
     g.lineWidth = 1;
     g.beginPath();
-    g.moveTo(cx, 0);
-    g.lineTo(cx, size);
+    g.moveTo(cx, oy);
+    g.lineTo(cx, oy + size);
     g.moveTo(ox, cy);
     g.lineTo(ox + size, cy);
     g.stroke();
@@ -154,35 +164,70 @@
     g.restore();
   }
 
-  /** 多层密度：一次读、一次写，各层按自己的颜色混上去。 */
+  /** 多层密度：一次读、一次写，各层按自己的颜色混上去。`sy` = 纵向放大倍数。 */
   function drawDensityLayers(
     g: CanvasRenderingContext2D,
     layers: { grid: Float32Array; color: string }[],
     gw: number,
     gh: number,
+    sy = 1,
   ): void {
-    const img = g.getImageData(0, 0, gw, gh);
+    const img = g.getImageData(0, 0, gw, Math.round(gh * sy));
     for (const layer of layers) {
       const rgb = parseColor(layer.color);
       for (let y = 0; y < gh; y += 1) {
         for (let x = 0; x < gw; x += 1) {
           const d = layer.grid[y * gw + x] ?? 0;
-          if (d <= 0.02) continue;
-          const i = (y * gw + x) * 4;
-          // 1.5 倍：极稀的格点（一列里只有几个像素经过）也要看得见，
-          // 否则「画面偏暗」时整条波形会消失，看起来像没数据。
-          const a = Math.min(1, Math.sqrt(d) * 1.5);
-          img.data[i] = rgb[0] + (img.data[i]! - rgb[0]) * (1 - a);
-          img.data[i + 1] = rgb[1] + (img.data[i + 1]! - rgb[1]) * (1 - a);
-          img.data[i + 2] = rgb[2] + (img.data[i + 2]! - rgb[2]) * (1 - a);
-          img.data[i + 3] = Math.max(img.data[i + 3]!, Math.round(255 * a));
+          if (d <= 0) continue;
+          const a = traceAlpha(d);
+          const py0 = Math.round(y * sy);
+          const py1 = Math.max(py0 + 1, Math.round((y + 1) * sy));
+          for (let py = py0; py < py1; py += 1) {
+            overTrace(img, (py * gw + x) * 4, rgb, a);
+          }
         }
       }
     }
     g.putImageData(img, 0, 0);
   }
 
-  /** 密度网格 → 逐像素 alpha（亮度就是密度）。`cw/ch` 是画布尺寸。 */
+  /**
+   * 密度 → 不透明度。
+   *
+   * `1.5` 是增益：一列里只有几个像素经过的格点也要看得见。下限 0.18 兜的是
+   * 「整列只有一个样本落在这个格子」—— 归一化后它可能是 1/6，按比例算只有
+   * 六成不透明度，但隔壁满格是 1.0，视觉上那根细线就消失了。
+   */
+  function traceAlpha(d: number): number {
+    return Math.min(1, Math.max(0.18, Math.sqrt(d) * 1.5));
+  }
+
+  /**
+   * 把一条密度迹以 `a` 的强度叠到已有像素上。
+   *
+   * **必须按 un-premultiplied 的 over 算**：`putImageData` 收的是未预乘的
+   * 颜色，曾经写成「颜色也乘 (1-a)、alpha 再取 a」—— 等于把同一条迹压暗两次
+   * （a=0.5 时只剩 25% 亮度），整块示波器看着像没通电。
+   */
+  function overTrace(
+    img: ImageData,
+    i: number,
+    rgb: readonly [number, number, number],
+    a: number,
+  ): void {
+    const a0 = (img.data[i + 3] ?? 0) / 255;
+    const outA = a + a0 * (1 - a);
+    if (outA <= 0) return;
+    for (let k = 0; k < 3; k += 1) {
+      img.data[i + k] = (rgb[k]! * a + (img.data[i + k] ?? 0) * a0 * (1 - a)) / outA;
+    }
+    img.data[i + 3] = Math.round(outA * 255);
+  }
+
+  /**
+   * 密度网格 → 逐像素 alpha（亮度就是密度）。`cw/ch` 是画布尺寸，
+   * `sy` 是纵向放大倍数（网格按源帧高度算、画布更高时用）。
+   */
   function drawDensity(
     g: CanvasRenderingContext2D,
     grid: Float32Array,
@@ -193,23 +238,22 @@
     color: string,
     cw: number,
     ch: number,
+    sy = 1,
   ): void {
     const img = g.getImageData(0, 0, cw, ch);
     const rgb = parseColor(color);
     for (let y = 0; y < gh; y += 1) {
+      const py0 = oy + Math.round(y * sy);
+      const py1 = Math.max(py0 + 1, oy + Math.round((y + 1) * sy));
       for (let x = 0; x < gw; x += 1) {
         const d = grid[y * gw + x] ?? 0;
-        if (d <= 0.02) continue;
+        if (d <= 0) continue;
         const px = ox + x;
-        const py = oy + y;
-        if (px < 0 || px >= cw || py < 0 || py >= ch) continue;
-        const i = (py * cw + px) * 4;
-        // 平方根压缩：1 个像素的痕迹也要看得见，但满密度不许糊成一片
-        const a = Math.min(1, Math.sqrt(d) * 1.5);
-        img.data[i] = rgb[0] + (img.data[i]! - rgb[0]) * (1 - a);
-        img.data[i + 1] = rgb[1] + (img.data[i + 1]! - rgb[1]) * (1 - a);
-        img.data[i + 2] = rgb[2] + (img.data[i + 2]! - rgb[2]) * (1 - a);
-        img.data[i + 3] = Math.max(img.data[i + 3]!, Math.round(255 * a));
+        if (px < 0 || px >= cw) continue;
+        const a = traceAlpha(d);
+        for (let py = Math.max(0, py0); py < Math.min(ch, py1); py += 1) {
+          overTrace(img, (py * cw + px) * 4, rgb, a);
+        }
       }
     }
     g.putImageData(img, 0, 0);

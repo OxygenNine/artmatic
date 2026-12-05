@@ -746,10 +746,14 @@ export function dividePolygons(polys: readonly MultiPoly[]): DividedRegion[] {
 /**
  * 一个图形元素 → **文档坐标**下的 MultiPolygon。
  *
- * 旋转（`frame.rot`）**不参与**：布尔运算在未旋转的框里做。旋转后再做布尔
- * 需要先把两边都烘焙成旋转后的多边形，那会让结果的「框」不再是轴对齐的，
- * 而本项目的 frame 只支持轴对齐 + 一个角度。取舍：结果不带旋转，
- * 想要旋转的图形请先解组再单独转。
+ * `frame.rot` 与 `flipX` / `flipY` **要烘焙进多边形**（绕框心，与 CSS 的
+ * `transform-origin: 50% 50%` 同一点）。不烘焙的表现是「转了 30° 再布尔，
+ * 结果按没转的样子算」—— 画面与操作对象对不上，而且不报错。
+ * 结果元素的 `frame` 是这批多边形的轴对齐外接框、`rot: 0`：旋转已经在顶点里，
+ * 再留一个角度就是转两次（`booleanResultFrom` 负责把这两项清掉）。
+ *
+ * `transform3d` 仍然不参与：透视 / 斜切 / 非中心的旋转原点不是平面多边形
+ * 能表示的变换，硬套会得到另一个错答案。
  */
 export function shapeToMultiPolygon(el: ShapeElement): MultiPoly {
   const geo = shapeGeometry(el.shape, {
@@ -773,9 +777,34 @@ export function shapeToMultiPolygon(el: ShapeElement): MultiPoly {
   const ky = geo.scaleFrom100 ? el.frame.h / 100 : 1;
   const ox = el.frame.x;
   const oy = el.frame.y;
-  return local.map((poly) =>
-    poly.map((ring) => ring.map((p): Pt => [ox + p[0] * kx, oy + p[1] * ky])),
-  );
+  const { w, h, rot } = el.frame;
+  const cx = ox + w / 2;
+  const cy = oy + h / 2;
+  const cos = rot ? Math.cos(rot) : 1;
+  const sin = rot ? Math.sin(rot) : 0;
+  const fx = el.flipX ? -1 : 1;
+  const fy = el.flipY ? -1 : 1;
+  const flip = fx !== 1 || fy !== 1;
+  /*
+   * 顺序与 `css.ts::elementStyle` 拼出的 transform 列表一致：`scaleX(-1) rotate(θ)`
+   * 在矩阵上等于先绕框心旋转、再镜像（列表左侧是外层）。调换过来会让
+   * 「转过的反射」得到另一个角，看不出来但确实错。
+   */
+  const place = (p: Pt): Pt => {
+    let lx = ox + p[0] * kx - cx;
+    let ly = oy + p[1] * ky - cy;
+    if (sin) {
+      const nx = lx * cos - ly * sin;
+      ly = lx * sin + ly * cos;
+      lx = nx;
+    }
+    if (flip) {
+      lx *= fx;
+      ly *= fy;
+    }
+    return [cx + lx, cy + ly];
+  };
+  return local.map((poly) => poly.map((ring) => ring.map(place)));
 }
 
 /** 元素在**文档坐标**下的覆盖多边形（缩放成 0..100 authored 之前）。 */

@@ -392,6 +392,52 @@ test.describe('插件：保存进工程目录、重开自动挂载', () => {
   });
 });
 
+/*
+ * 面板上的「导入」是**唯一**走文件选择器 + 风险确认的入口，也是唯一一条
+ * 会经过 `PluginImportDialog` 的路径。
+ *
+ * 它曾经整条不通，而且伪装得很好：把同一个文件拷进 `<工程目录>/plugins/`
+ * 一切正常（那条路根本不经过确认框），只有点按钮时静默炸在 `pick.name` 上。
+ * 所以这里断言的是**从按钮到落盘**的整条链，而不只是「弹窗出现了」。
+ */
+test.describe('插件：面板导入', () => {
+  test.beforeEach(async ({ page }) => boot(page));
+
+  test('「导入插件」：确认后插件进注册表并按清单 id 落盘', async ({ page }) => {
+    await attach(page);
+    await page.getByTestId('rail-plugins').click();
+
+    // 文件名故意和清单 id 不同：写盘用的一直是清单里的 id（`plugins/<id>.js`）。
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByTestId('plugins-import').click();
+    await (await chooser).setFiles({
+      name: 'ui-import-demo.js',
+      mimeType: 'text/javascript',
+      buffer: Buffer.from(paintPlugin('e2e-ui-import'), 'utf8'),
+    });
+
+    // 弹窗上写的是**用户选的文件名**，而落盘名是清单 id —— 两者都断言。
+    const risk = page.getByTestId('plugin-risk');
+    await expect(risk).toBeVisible();
+    await expect(risk).toContainText('ui-import-demo.js');
+    await page.getByTestId('plugin-risk-ok').click();
+
+    await expect
+      .poll(async () => (await pluginList(page)).map((p) => p.id), { timeout: 10_000 })
+      .toEqual(['e2e-ui-import']);
+
+    const info = (await pluginList(page))[0]!;
+    expect(info.name).toBe('E2E Plugin');
+    expect(info.status).toBe('ok');
+    expect(await pluginFileNames(page)).toEqual(['e2e-ui-import.js']);
+
+    // 面板里那一行也要出现（导入是「挂上 + 落盘」，界面是它的可见结果）。
+    await expect(page.locator('[data-plugin-id="e2e-ui-import"] [data-testid="plugin-name"]')).toHaveText(
+      'E2E Plugin',
+    );
+  });
+});
+
 test.describe('插件：Agent 读已安装的源码', () => {
   test.beforeEach(async ({ page }) => boot(page));
 
@@ -489,7 +535,7 @@ test.describe('插件：坏插件不许拖垮任何东西', () => {
 
     // 面板上读得到原因（编译失败是**用户唯一能看到**的线索）。
     await page.getByTestId('rail-plugins').click();
-    await expect(page.locator('[data-plugin-id="e2e-broken"] [data-testid="plugin-issues"]')).toContainText('编不过');
+    await expect(page.locator('[data-plugin-id="e2e-broken"] [data-testid="plugin-issues"]')).toContainText('编译失败');
   });
 
   test('不是插件（没有导出 plugin 对象）：记一条失败，不崩', async ({ page }) => {

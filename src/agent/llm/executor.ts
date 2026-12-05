@@ -18,6 +18,7 @@ import { ControlFailure } from '../types';
 import { AGENT_TOOLS } from '../tools';
 import { shotSize } from '../shot-size';
 import { LlmError, type LlmConfig, type ToolOutcome } from './types';
+import type { ToolSource } from '../types';
 import { supportsImages } from './providers/registry';
 import {
   PARENT_OWNER,
@@ -56,6 +57,16 @@ function clip(text: string): string {
 
 function okText(data: unknown): ToolOutcome {
   return { ok: true, text: clip(JSON.stringify(data)) };
+}
+
+/** 带出处的成功结果：出处只给面板 / 历史，模型看 `text` 里的 JSON。 */
+function okTextWithSources(
+  data: unknown,
+  sources: ToolSource[],
+  charge?: 'search' | 'fetch',
+): ToolOutcome {
+  const out = okText(data);
+  return { ...out, ...(sources.length ? { sources } : {}), ...(charge ? { charge } : {}) };
 }
 
 function errText(message: string, code = 'internal', detail?: unknown): ToolOutcome {
@@ -1339,7 +1350,11 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             });
             // 空结果是合法答复（官方：正常结束但无匹配）。把「查了但没找到」与
             // 「没查」区分开，模型才不会为了同一条 query 再搜三次。
-            return okText({ query, count: hits.length, results: hits.map(compactHit) });
+            return okTextWithSources(
+              { query, count: hits.length, results: hits.map(compactHit) },
+              hits.map((h) => ({ title: h.title || h.url, url: h.url, kind: 'search' })),
+              'search',
+            );
           } catch (e) {
             return webError(e);
           }
@@ -1357,7 +1372,13 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
                 ? `${page.content.slice(0, FETCH_TEXT_LIMIT)}\n…[truncated ${page.content.length - FETCH_TEXT_LIMIT} chars]`
                 : page.content;
             // 纯文本直接给，不套 JSON：Markdown 被转义一遍之后读起来更差。
-            return { ok: true, text: `${page.title ? `# ${page.title}\n\n` : ''}${body}` };
+            return {
+              ok: true,
+              text: `${page.title ? `# ${page.title}\n\n` : ''}${body}`,
+              // 抓取页的标题只以 `# 标题` 出现在正文里，出处得单独给。
+              sources: [{ title: page.title || url, url, kind: 'fetch' as const }],
+              charge: 'fetch' as const,
+            };
           } catch (e) {
             return webError(e);
           }

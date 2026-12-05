@@ -21,7 +21,16 @@
  */
 
 import * as THREE from 'three';
-import type { Layout3DDoc, LayoutMaterial, LayoutNode, LayoutBool, LayoutMesh, LayoutShape } from './document';
+import type {
+  Layout3DDoc,
+  LayoutLight,
+  LayoutLightSettings,
+  LayoutMaterial,
+  LayoutNode,
+  LayoutBool,
+  LayoutMesh,
+  LayoutShape,
+} from './document';
 import { nodeChildren } from './document';
 import { mergeShapeParams, shapeSignature, type ShapeType } from './primitives';
 import { genSignature } from './generators';
@@ -168,12 +177,18 @@ export function meshHash(node: LayoutMesh): string {
 export function nodeSignature(
   node: LayoutNode,
   docSeed: number,
-  opts: { material?: boolean } = {},
+  opts: { material?: boolean; lightParams?: boolean } = {},
 ): string {
   const withMaterial = opts.material !== false;
   const sig = new Sig();
   const visit = (n: LayoutNode): void => {
     sig.add(n.kind).add(n.id);
+    /*
+     * 视口的「内容」签名把光源整个跳过（参数 / 变换 / 隐藏全归 `lightingSignature`）。
+     * 拖动光源滑杆时若算内容变化，每帧都要重建整棵树（含布尔 CSG），拖动会卡死 ——
+     * 与场景太阳同一条理由。片段渲染用默认值（含全部参数），因为那边要重渲。
+     */
+    if (n.kind === 'light' && opts.lightParams === false) return;
     addTransform(sig, n);
     if (n.hidden) sig.add('h');
     if (n.kind === 'gen') {
@@ -202,6 +217,10 @@ export function nodeSignature(
       for (const c of n.children) visit(c);
       return;
     }
+    if (n.kind === 'light') {
+      addLightSignature(sig, n.light);
+      return;
+    }
     for (const c of n.children) visit(c);
   };
   visit(node);
@@ -209,8 +228,14 @@ export function nodeSignature(
   return sig.value;
 }
 
-/** 整份文档的签名：相机/天空也算（它们不重建几何，但要触发重渲）。 */
-export function docSignature(doc: Layout3DDoc): string {
+/**
+ * 整份文档的签名：相机 / 天空 / 光源也算（它们不重建几何，但要触发重渲）。
+ *
+ * `lightParams: false` 给编辑视口用：它把光源参数从「内容」里剔出去，改走
+ * `lightingSignature`（换灯不重建对象树）。默认是 `true` —— 片段渲染与
+ * 离屏烘焙必须因为改灯而重建，否则出图用的是上一版的光。
+ */
+export function docSignature(doc: Layout3DDoc, opts: { lightParams?: boolean } = {}): string {
   const sig = new Sig();
   sig.add(doc.seed);
   sig.add(doc.scene.sky);
@@ -218,8 +243,97 @@ export function docSignature(doc: Layout3DDoc): string {
   sig.add(doc.scene.ambient).add(doc.scene.ambientColor);
   const c = doc.camera;
   for (const v of [...c.pos, ...c.target, c.fov, c.roll, c.ortho ? 1 : 0, c.orthoHeight]) sig.add(v);
-  for (const n of doc.nodes) sig.add(nodeSignature(n, doc.seed));
+  for (const n of doc.nodes) sig.add(nodeSignature(n, doc.seed, opts));
   return sig.value;
+}
+
+/** 元素光源的参数签名（`lightingSignature` 用；不含 id —— 那部分在内容签名里）。 */
+export function elementLightSignature(doc: Layout3DDoc): string {
+  const sig = new Sig();
+  walkLights(doc.nodes, (n) => {
+    sig.add(n.id);
+    addTransform(sig, n);
+    addLightSignature(sig, n.light);
+  });
+  return sig.value;
+}
+
+function addLightSignature(sig: Sig, l: LayoutLightSettings): void {
+  sig.add(l.type).add(l.color).add(l.intensity).add(l.distance).add(l.decay).add(l.angle).add(l.penumbra);
+}
+
+/** 深度优先收集光源节点（父子顺序天然确定，签名/重建都不会抖）。 */
+export function walkLights(nodes: readonly LayoutNode[], fn: (n: LayoutLight, parent: LayoutNode | null) => void, parent: LayoutNode | null = null): void {
+  for (const n of nodes) {
+    if (n.kind === 'light') {
+      fn(n, parent);
+      continue;
+    }
+    const kids = 'children' in n ? n.children : undefined;
+    if (kids?.length) walkLights(kids, fn, n);
+  }
+}
+
+/**
+ * 元素光源的**朝向**：本体位置 + 目标位置。
+ *
+ * 平行光与聚光照本地 **-Z**（与相机「看哪儿」同一约定），由 `transform.rot`
+ * 决定。codegen 与这里必须算出同一组数字，否则「编辑器里打在墙上、导出后
+ * 打在地上」。点光只有位置，target 仍给出来（无害且省一次分支）。
+ */
+export function lightAim(node: LayoutLight): { pos: [number, number, number]; target: [number, number, number] } {
+  const pos = node.transform.pos;
+  const quat = new THREE.Quaternion().setFromEuler(
+    new THREE.Euler(
+      (node.transform.rot[0] * Math.PI) / 180,
+      (node.transform.rot[1] * Math.PI) / 180,
+      (node.transform.rot[2] * Math.PI) / 180,
+      'XYZ',
+    ),
+  );
+  const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(quat);
+  return {
+    pos: [pos[0], pos[1], pos[2]],
+    target: [pos[0] + fwd.x, pos[1] + fwd.y, pos[2] + fwd.z],
+  };
+}
+
+/** 一个光源节点 → `THREE.Light`（点 / 平行 / 聚光）。 */
+function makeElementLight(node: LayoutLight): THREE.Light {
+  const l = node.light;
+  const color = new THREE.Color(safeColor(l.color));
+  const aim = lightAim(node);
+  let light: THREE.Light;
+  if (l.type === 'directional') {
+    const dir = new THREE.DirectionalLight(color, l.intensity);
+    dir.position.set(...aim.pos);
+    dir.target.position.set(...aim.target);
+    light = dir;
+  } else if (l.type === 'spot') {
+    const spot = new THREE.SpotLight(
+      color,
+      l.intensity,
+      l.distance,
+      (l.angle * Math.PI) / 180,
+      l.penumbra,
+      l.decay,
+    );
+    spot.position.set(...aim.pos);
+    spot.target.position.set(...aim.target);
+    light = spot;
+  } else {
+    const point = new THREE.PointLight(color, l.intensity, l.distance, l.decay);
+    point.position.set(...aim.pos);
+    light = point;
+  }
+  light.name = node.name;
+  // `isLight` 让 `syncLighting` 能把场景灯与元素灯一起摘干净；`isElementLight`
+  // 多标一位，是为了让视口知道「这盏是文档里的元素」（重建时按节点重造）。
+  light.userData.isLight = true;
+  light.userData.isElementLight = true;
+  light.userData.nodeId = node.id;
+  light.visible = !node.hidden;
+  return light;
 }
 
 /* ---------------------------------------------------------------- 材质 */
@@ -364,8 +478,8 @@ function flattenParts(
     out.push({ geo: built.geo, matrix: world });
     return { ok: true };
   }
-  // 生成器不进布尔的输入：它已经被它所属的形状吃进几何里了
-  if (node.kind === 'gen') return { ok: true };
+  // 生成器不进布尔的输入：它已经被它所属的形状吃进几何里了；光源没有几何
+  if (node.kind === 'gen' || node.kind === 'light') return { ok: true };
   let ok = true;
   for (const child of node.children) {
     const r = flattenParts(cache, child, world, docSeed, out);
@@ -478,6 +592,7 @@ export function buildLayoutScene(doc: Layout3DDoc, opts: BuildOpts): BuiltLayout
 
   for (const node of doc.nodes) buildNode(node, root);
   applyLighting(root, doc);
+  applyElementLights(root, doc, objects);
 
   return {
     root,
@@ -550,6 +665,98 @@ export function applyLighting(root: THREE.Object3D, doc: Layout3DDoc): void {
   ambient.name = 'ambient';
   ambient.userData.isLight = true;
   root.add(ambient);
+}
+
+/** 把文档里的光源参数写进已有的 three 灯（**原地更新**，不换对象）。 */
+function patchElementLight(light: THREE.Light, node: LayoutLight): void {
+  const l = node.light;
+  const aim = lightAim(node);
+  light.color.set(safeColor(l.color));
+  light.intensity = l.intensity;
+  light.name = node.name;
+  light.visible = !node.hidden;
+  light.position.set(...aim.pos);
+  if (light instanceof THREE.PointLight) {
+    light.distance = l.distance;
+    light.decay = l.decay;
+  }
+  if (light instanceof THREE.SpotLight) {
+    light.distance = l.distance;
+    light.decay = l.decay;
+    light.angle = (l.angle * Math.PI) / 180;
+    light.penumbra = l.penumbra;
+    light.target.position.set(...aim.target);
+  }
+  if (light instanceof THREE.DirectionalLight) light.target.position.set(...aim.target);
+}
+
+/** 这盏 three 灯对应的文档类型（复用前必须先对得上，否则 `angle` 之类会丢）。 */
+function lightKindOf(light: THREE.Object3D): LayoutLightSettings['type'] | null {
+  if ((light as THREE.SpotLight).isSpotLight) return 'spot';
+  if ((light as THREE.DirectionalLight).isDirectionalLight) return 'directional';
+  if ((light as THREE.PointLight).isPointLight) return 'point';
+  return null;
+}
+
+function dropLight(objects: Map<string, THREE.Object3D>, id: string, light: THREE.Object3D): void {
+  const target = (light as { target?: THREE.Object3D }).target;
+  if (target?.parent) target.parent.remove(target);
+  light.parent?.remove(light);
+  objects.delete(id);
+}
+
+/**
+ * 元素光源：把文档里的 `kind:'light'` 节点同步进对象树（挂在它所属的组下面）。
+ *
+ * **原地更新**而不是「全摘掉再造」：视口拖光源滑杆 / 拖灯的 gizmo 走的就是这条路
+ * （`syncLighting`），每次换对象会让 TransformControls 牵着的那只手柄中途脱手
+ * （见 `src/ui/layout3d/AGENTS` 的「不能重挂 gizmo」）。只有新增、类型变了、
+ * 换父节点这三种情况才新建对象。
+ *
+ * 光源的 `target` 也要进同一个父节点：three 的方向光 / 聚光靠「位置 → target」
+ * 定方向，target 不在场景图里时它的世界矩阵永远停在原点。
+ */
+export function applyElementLights(
+  root: THREE.Object3D,
+  doc: Layout3DDoc,
+  objects: Map<string, THREE.Object3D>,
+): void {
+  /** 上一轮留下的元素灯：能原地更新的从这个表里取走，剩下的收尾时摘掉。 */
+  const stale = new Map<string, THREE.Object3D>();
+  for (const [id, obj] of objects) {
+    if (obj.userData?.isElementLight) stale.set(id, obj);
+  }
+
+  const place = (nodes: readonly LayoutNode[], parent: THREE.Object3D): void => {
+    for (const n of nodes) {
+      if (n.kind === 'light') {
+        const existing = stale.get(n.id);
+        if (existing && lightKindOf(existing) === n.light.type && existing.parent === parent) {
+          patchElementLight(existing as THREE.Light, n);
+          stale.delete(n.id);
+          continue;
+        }
+        if (existing) {
+          dropLight(objects, n.id, existing);
+          // 从 stale 里删掉：否则收尾那一轮会把**新建的这盏**从 objects 里删掉。
+          stale.delete(n.id);
+        }
+        const light = makeElementLight(n);
+        const target = (light as { target?: THREE.Object3D }).target;
+        parent.add(light);
+        if (target) parent.add(target);
+        objects.set(n.id, light);
+        continue;
+      }
+      // 灯只住在根与组里：布尔是几何容器（灯不是几何），形状只收生成器。
+      if (n.kind !== 'group') continue;
+      const group = objects.get(n.id);
+      if (group) place(n.children, group);
+    }
+  };
+  place(doc.nodes, root);
+  // 文档里已经删掉的灯（含换了父节点的那份残留）现在摘干净。
+  for (const [id, obj] of stale) dropLight(objects, id, obj);
 }
 
 /**

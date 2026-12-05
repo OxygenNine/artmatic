@@ -251,6 +251,54 @@ test.describe('3d layout', () => {
   });
 
   /**
+   * 元素光源：菜单建灯 → 树里多一行 → 检查器是**灯的参数面**（不是材质）。
+   *
+   * 三种灯里挑聚光：它能验到「点光没有的字段」（张角 / 边缘）确实跟着类型出现，
+   * 而这三个字段一旦被当成材质处理，检查器会显示不透明度和粗糙度 —— 那才是
+   * 「灯不亮」的常见原因。
+   */
+  test('元素光源：菜单建灯、检查器给灯的参数面', async ({ page }) => {
+    await boot(page);
+    const clipId = await addLayoutClip(page);
+    await page.evaluate((id) => (window as never as Api).__artmatic.appState.openLayoutEditor(id), clipId);
+    await expect(page.getByTestId('l3d-editor')).toBeVisible();
+    await page.evaluate(() => {
+      (window as never as { __artmatic: { layoutUi: { addShape: (t: string) => string } } })
+        .__artmatic.layoutUi.addShape('box');
+    });
+    await expect(page.getByTestId('l3d-row')).toHaveCount(1);
+
+    await page.getByTestId('l3d-row').first().click({ button: 'right' });
+    await page.getByTestId('l3d-menu-light').hover();
+    await page.getByTestId('l3d-menu-light-spot').click();
+    await expect(page.getByTestId('l3d-row')).toHaveCount(2);
+
+    await expect(page.getByTestId('l3d-inspector')).toContainText('灯光');
+    // 聚光才有张角 / 边缘；这三个字段是「它是灯，不是网格」的判据。
+    await expect(page.getByTestId('l3d-inspector')).toContainText('张角');
+    await expect(page.getByTestId('l3d-inspector')).toContainText('强度');
+    await expect(page.getByTestId('l3d-inspector')).not.toContainText('不透明度');
+    // 灯没有几何：三角面数不跟着变（立方体仍然是 12）。
+    await expect(page.getByTestId('l3d-stats')).toContainText('12');
+
+    // 控制面：同一个文档里再建一盏、读回来是 `kind:'light'` 且带参数。
+    const read = await page.evaluate(async (id) => {
+      const api = (window as never as Api).__artmatic;
+      const r = await api.control.layout3dEdit(id, {
+        op: 'addLight',
+        lightType: 'point',
+        position: [2, 3, 2],
+        light: { intensity: 6, color: '#ffd9a0' },
+      });
+      const view = await api.control.layout3dRead(id, { detail: 'tree' });
+      return { ok: r.ok, text: JSON.stringify(view.data) };
+    }, clipId);
+    expect(read.ok).toBe(true);
+    expect(read.text).toContain('"kind":"light"');
+    expect(read.text).toContain('"intensity":6');
+  });
+
+  /**
    * 网格编辑：烘焙 → 面模式 → 挤出。
    *
    * 顶点的鼠标拾取与 gizmo 拖动不在这里演（那要像素级模拟，且 gizmo 是第三方

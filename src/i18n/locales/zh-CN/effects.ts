@@ -33,7 +33,7 @@ export const effects = {
   /* -------------------------------------------------------- 一句话说明 */
   'fx.desc.ascii': 'ASCII 艺术滤镜。',
   'fx.desc.audioBars': '实时音频驱动的可视化律动柱。',
-  'fx.desc.beatPulse': '每拍闪白并抖一下。',
+  'fx.desc.beatPulse': '每拍闪白并抖动。',
   'fx.desc.bleach': '抽掉颜色，只留下明暗。',
   'fx.desc.blur': '柔化整幅画面。',
   'fx.desc.bokehDefocus': '只留下亮部，散成一片圆盘光斑。',
@@ -92,7 +92,7 @@ export const effects = {
   'fx.desc.neonEdges': '给轮廓描上霓虹。',
   'fx.desc.nestedShrink': '把缩小后的画面一层层叠在正中间。',
   'fx.desc.opticalFlow': '沿光流把像素拖成线。',
-  'fx.desc.petri': '在每个色块制造闪烁的 RGB 波纹——为什么 OpenMosh 里这个效果叫“培养皿”？',
+  'fx.desc.petri': '在每个色块生成闪烁的 RGB 波纹。',
   'fx.desc.pixelShifter': '按行或列的像素偏移，层层累加。',
   'fx.desc.pixelSort': '根据亮度将像素进行排序，制造独特的画面偏移效果。',
   'fx.desc.pixelate': '把画面降成一格格的马赛克。',

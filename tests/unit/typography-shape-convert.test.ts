@@ -78,6 +78,22 @@ describe('布尔运算', () => {
     expect(fresh.frame.w).toBeCloseTo(100, 3);
   });
 
+  it('旋转过的操作数按旋转后的样子参与，结果自身不再带角度', () => {
+    const d = doc();
+    const a = addShapeElement(d, {
+      shape: 'rect',
+      frame: { x: 0, y: 0, w: 100, h: 100, rot: Math.PI / 4 },
+      fill: { kind: 'solid', color: '#ffffff' },
+    });
+    const b = rect(d, 400, 0);
+    const id = applyBoolean(d, [a.id, b.id], 'union')!;
+    const fresh = d.elements.find((e) => e.id === id)!;
+    if (fresh.kind !== 'shape') throw new Error('结果应该是图形');
+    // 45° 方块的外接框左边界 = 50 − 50√2 ≈ −20.7：不转的话是 0。
+    expect(fresh.frame.x).toBeCloseTo(50 - 50 * Math.SQRT2, 1);
+    expect(fresh.frame.rot).toBe(0);
+  });
+
   it('圆环参与布尔：环带不被填实，结果也不再继承 evenOdd', () => {
     const d = doc();
     const ring = addShapeElement(d, {

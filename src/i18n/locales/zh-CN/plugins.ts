@@ -28,8 +28,8 @@ export const plugins = {
   /* ------------------------------------------------------------ 面板 */
   'pl.title': '插件',
   'pl.open': '管理插件…',
-  'pl.subtitle': '插件给这个工程添加新的特效、生成器、文档钩子与面板。',
-  'pl.empty': '这个工程还没有插件。',
+  'pl.subtitle': '插件为工程添加特效、生成器、文档钩子与面板。',
+  'pl.empty': '工程尚无插件。',
   'pl.emptyHint': '插件是一个 .js 文件，会连同工程目录一起保存。',
   'pl.import': '导入插件…',
   'pl.enable': '启用',
@@ -52,7 +52,7 @@ export const plugins = {
   'pl.version': '版本',
   'pl.removeConfirmTitle': '移除插件',
   'pl.removeConfirmBody':
-    '会从工程目录里删掉「{name}」的文件。引用了它的片段会被保留，但画面里那部分会失效（可以事后重新导入同一个插件恢复）。',
+    '将删除工程目录中「{name}」的文件。引用它的片段会保留，但相关画面失效；重新导入同一插件即可恢复。',
   'pl.removeConfirmOk': '移除',
 
   /* ------------------------------------------------------------ 状态 */
@@ -60,60 +60,60 @@ export const plugins = {
   'pl.status.partial': '部分可用',
   'pl.status.failed': '加载失败',
   'pl.status.disabled': '已停用',
-  'pl.disabledNotice': '已停用：它的文件还在工程目录里，但这次没有加载（因此读不到它的名称与描述）。',
+  'pl.disabledNotice': '已停用（详情未读取）',
 
   /* -------------------------------------------------------- 风险确认 */
-  'pl.risk.title': '插件会执行任意代码',
+  'pl.risk.title': '确定要导入外部插件吗？',
   'pl.risk.body':
-    '插件是一个可直接运行的 JS 模块，它拥有这个页面能碰的一切权限（读写你打开的工程目录、发网络请求）。\n\n只导入你自己写的或完全信任来源的插件。来源不明的插件，建议先用 AI 或人工把源码看一遍再导入。',
+    '插件可以执行任意代码，并且读写当前的工程目录或发起网络请求。请确保只导入你信任来源的插件，对于未知来源的插件，建议让 AI 审核或人工检查后再导入。',
   'pl.risk.file': '即将导入：{name}',
   'pl.risk.ok': '我已了解风险，导入',
   'pl.risk.cancel': '取消',
 
   /* -------------------------------------------------------- 缺失提示 */
-  'pl.missing.title': '这个工程引用了未加载的插件',
+  'pl.missing.title': '工程引用了未加载的插件',
   'pl.missing.body': '{ids}。相关片段与参数都原样保留着，把插件补上就会恢复。',
   'pl.missing.action': '导入插件…',
-  'pl.missing.note': '（缺失的插件不会让其它图层失效，只是它自己那一部分不参与渲染。）',
+  'pl.missing.note': '（不影响其它图层，仅该插件的部分不参与渲染。）',
 
   /* ---------------------------------------------------- 操作结果提示 */
   'pl.flash.imported': '已导入插件「{name}」',
   'pl.flash.importedMemoryOnly':
-    '已临时加载「{name}」—— 这个工程还没保存，所以插件没有写进工程目录，刷新后就没了。',
-  'pl.flash.writeFailed': '「{name}」这次能用，但没能写进工程目录（{detail}），刷新后就没了。',
+    '已临时加载「{name}」，但工程尚未保存，刷新后此插件会丢失。',
+  'pl.flash.writeFailed': '「{name}」已加载但未写入工程目录（{detail}），刷新后会丢失。',
   'pl.flash.removed': '已移除插件「{name}」',
   'pl.flash.enabled': '已启用「{name}」',
   'pl.flash.disabled': '已停用「{name}」',
   'pl.flash.enableAction': '启用',
   'pl.flash.disableAction': '停用',
-  'pl.flash.toggleFailed': '没能{action}「{name}」：{detail}。插件状态没有改变。',
+  'pl.flash.toggleFailed': '未能 {action}「{name}」：{detail}。插件状态没有改变。',
 
   /* -------------------------------------------------------- 问题码 */
   // 校验层（plugins/manifest.ts 的 PluginIssueCode）。键名是码的 camelCase。
   'pl.issue.notObject': '清单不是一个对象。',
   'pl.issue.badFormat': '清单缺少 `format: "artmatic-plugin"` 标记，可能不是插件文件。',
-  'pl.issue.badApiVersion': '插件的 API 版本（{detail}）这个版本的 Artmatic 还不认识。',
+  'pl.issue.badApiVersion': '插件的 API 版本（{detail}）和当前 Artmatic 不兼容。',
   'pl.issue.badId':
     '插件 id「{detail}」不合法：只能用 a-z 0-9 . _ -，且以字母或数字开头，最长 64 位。',
   'pl.issue.badName': '插件缺少名称。',
   'pl.issue.badList': '「{path}」不是数组。',
-  'pl.issue.noDefs': '插件里既没有特效也没有生成器（多半是字段名写错了）。',
+  'pl.issue.noDefs': '插件未定义任何特效或生成器。',
   'pl.issue.badDef': '「{path}」不合法：{reason}',
   'pl.issue.duplicateId': 'id「{detail}」在同一个插件里重复了。',
   'pl.issue.badParam': '参数「{path}」不合法：{detail}。',
   'pl.issue.badShader': '着色器「{path}」不合法：{detail}。',
   'pl.issue.unknownMeta': '分类或标签「{detail}」不认识，已忽略。',
-  'pl.issue.readFailed': '文件读不出来（{detail}）。',
-  'pl.issue.compileFailed': '「{path}」的着色器编不过，已从这个插件里剔除：{detail}',
+  'pl.issue.readFailed': '无法读取文件（{detail}）。',
+  'pl.issue.compileFailed': '「{path}」的着色器编译失败，已剔除：{detail}',
   'pl.issue.badAux':
     '内部纹理「{path}」不合法：{detail}（需要 u_ 开头的 uniform、认识的 kind，且 assetParam 指向本生成器的一条 asset 参数）。',
   'pl.issue.droppedUniform':
-    '「{path}」声明了 uniform `{detail}` 但着色器从没读过它 —— 那个参数不会有反应。',
+    '「{path}」声明了从未被读取的 uniform `{detail}`。',
   'pl.issue.badHook': '文档钩子「{path}」不合法：{detail}。',
-  'pl.issue.hookFailed': '文档钩子「{path}」在合成文档上跑不通，已剔除：{detail}',
+  'pl.issue.hookFailed': '文档钩子「{path}」未通过合成文档检查，已忽略：{detail}',
   'pl.issue.badPanel': '面板「{path}」不合法：{detail}。',
   'pl.issue.badAction': '动作「{path}」不合法：{detail}。',
-  'pl.issue.badActivate': '`activate` 必须是一个函数（现在是 {detail}）。',
+  'pl.issue.badActivate': '`activate` 必须是函数（当前为 {detail}）。',
   'pl.issue.panelFailed': '面板「{path}」渲染时抛错：{detail}',
   'pl.issue.actionFailed': '动作「{path}」执行时抛错：{detail}',
   'pl.issue.activateFailed': '插件激活失败：{detail}',
@@ -124,11 +124,11 @@ export const plugins = {
 
   /* -------------------------------------------------------- 失败原因 */
   'pl.fail.importFailed': '模块加载失败（{detail}）',
-  'pl.fail.timeout': '模块加载超时（{detail} 毫秒）—— 它可能有顶层 await 一直没结束。',
+  'pl.fail.timeout': '模块加载超时（{detail} 毫秒），可能存在未结束的顶层 await。',
   'pl.fail.notAPlugin':
-    '这个文件没有导出插件对象（需要一句 `export const plugin` 或 `export default`，值是一个对象）。',
+    '未导出插件对象（需 `export const plugin` 或 `export default`）。',
   'pl.fail.invalidManifest': '插件清单不合法。',
-  'pl.fail.readFailed': '文件读不出来（{detail}）',
+  'pl.fail.readFailed': '无法读取文件（{detail}）',
 
   /* ---------------------------------------------------- 文档钩子（排版） */
   'pl.countHooks': '{n} 个文档钩子',
@@ -138,10 +138,10 @@ export const plugins = {
   'pl.hookPhase.save': '保存时',
   'pl.hookRuntime': '{phase}改写被拒绝（{detail}，已发生 {n} 次）。原文档保留。',
   'pl.hookOpened': '插件在打开时改写了 {n} 个排版片段。',
-  'pl.hookSaved': '插件在保存时改写了 {n} 个排版片段（写盘的是改写后的副本，编辑器里仍是原样）。',
+  'pl.hookSaved': '插件在保存时改写了 {n} 个排版片段（写盘为改写后的副本，编辑器保留原样）。',
 
   /* ------------------------------------------------------------ 说明 */
-  'pl.note.scope': '插件属于这个工程：换一个工程标签页就是另一套插件。',
-  'pl.note.single': '一个插件就是一个文件，不能有相对导入（需要多文件的话请先打包成一个）。',
-  'pl.note.missingDefs': '被剔除的条目不会参与渲染 —— 引用了它的片段会保持原样但不出效果。',
+  'pl.note.scope': '插件属于当前工程；不同工程使用各自的插件。',
+  'pl.note.single': '每个插件为单个文件，不支持相对导入（多文件请先打包）。',
+  'pl.note.missingDefs': '被剔除的条目不参与渲染；引用它的片段保留但不显示效果。',
 };

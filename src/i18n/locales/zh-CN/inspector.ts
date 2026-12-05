@@ -104,13 +104,13 @@ export const inspector = {
   'insp.reorderEffect': '调整特效顺序',
   'insp.editEffectParam': '修改特效参数',
   'insp.toggleEffect': '切换特效',
-  'insp.effectEnable': '启用 / 禁用这个特效实例',
+  'insp.effectEnable': '启用 / 禁用该特效实例',
   'insp.emptyChain': '空链：从上面添加特效。',
   'insp.fxOrderHint': '从上到下依次处理画面：拖动左侧把手可以改顺序。',
   /* 特效链的折叠 / 排序（链的顺序就是合成顺序）。 */
   'insp.dragEffect': '拖动调整顺序（上面的先作用于画面）',
-  'insp.collapseEffect': '折叠这个特效',
-  'insp.expandEffect': '展开这个特效',
+  'insp.collapseEffect': '折叠该特效',
+  'insp.expandEffect': '展开该特效',
   'insp.collapseAllEffects': '折叠全部',
   'insp.expandAllEffects': '展开全部',
 
@@ -119,7 +119,7 @@ export const inspector = {
   'insp.affectDepthTip': '只作用于下方最近的 N 条启用轨道；0 = 下方全部。',
   'insp.affectDepthAll': '影响下方所有轨道。',
   'insp.affectDepthTracks': '影响：{names}',
-  'insp.affectDepthEmpty': '下方没有启用的视觉轨，这个特效作用在空画面上。',
+  'insp.affectDepthEmpty': '下方没有启用的视觉轨，该特效作用在空画面上。',
   'insp.bindClip': '绑定片段',
   'insp.bindClipTip': '只作用在选定片段那一层上，与轨道顺序无关；与影响深度互斥。',
   'insp.syncKeyframes': '同步关键帧',
@@ -144,7 +144,7 @@ export const inspector = {
   'insp.maskChannelR': '红',
   'insp.maskChannelG': '绿',
   'insp.maskChannelB': '蓝',
-  'insp.maskCycle': '接不上：这两条链会互相引用（成环）',
+  'insp.maskCycle': '无法连接：这两条链互相引用（成环）',
 
   /* 调色精度：中间缓冲拿不到 16F 时的降级提示（判定见 core/grade.ts）。 */
   'insp.gradeNoFloat': '本机无浮点渲染目标，调色按 8 位精度执行。',
@@ -199,7 +199,7 @@ export const inspector = {
   'insp.algoGroupArchive': '归档',
   'insp.algoArchiveHint': '这些生成器已不再维护，老工程仍可正常播放；新片段请用上面的版本。',
   'insp.algoArchived': '已归档',
-  'insp.algoArchivedTip': '这个生成器已归档：老工程照常渲染，但它不会再改进，也不在 Agent 的能力清单里。',
+  'insp.algoArchivedTip': '该生成器已归档：老工程照常渲染，但不再改进，也不列入 Agent 能力清单。',
 
   /* ------------------------------------------------ 片段动作 */
   'insp.editTypography': '编辑排版',
@@ -272,7 +272,7 @@ export const inspector = {
   'insp.audioLockedTo': '已锁定到「{name}」',
   'insp.audioUnlinked': '这条音频不是从视频分离出来的',
   'insp.transitionClamped': '时长超过两侧片段能容纳的上限，实际按 {max}s 生效。',
-  'insp.transitionFadeTip': '这个片段同时设了淡变，窗口内会叠加成二次淡出。通常只需要其中一种。',
+  'insp.transitionFadeTip': '该片段同时设了淡变，窗口内会叠加成二次淡出。通常只需其中一种。',
   'insp.transitionInactive': '当前未生效',
   'insp.transitionChange': '更换转场',
   'insp.transitionClear': '清除转场',
@@ -282,7 +282,7 @@ export const inspector = {
   'insp.transitionPickerSearch': '搜索转场（名称或作者）……',
   'insp.transitionPickerApply': '应用',
   'insp.transitionPickerNone': '无转场',
-  'insp.transitionPickerNoneHint': '清除这个片段上的出画转场',
+  'insp.transitionPickerNoneHint': '清除该片段上的出画转场',
   'insp.transitionPickerSelected': '当前选择：{name}',
   'insp.transitionPickerHit': '{n} 条转场',
   'insp.transitionPickerEmpty': '没有符合条件的转场。',
@@ -314,7 +314,7 @@ export const inspector = {
   'ctl.keyframeTipDelete': '删除播放头处的关键帧',
   'ctl.keyframeTipAdd': '在播放头处打关键帧',
   'ctl.keyframeTipCreate': '创建曲线并打第一个关键帧',
-  'ctl.keyframeDeleteTip': '点击删除这个关键帧',
+  'ctl.keyframeDeleteTip': '点击删除该关键帧',
   'ctl.clearCurve': '删除整条曲线（回到固定基值）',
   /* 数字框的 aria-label：`{label}` 是参数名。 */
   'ctl.valueAria': '{label} 数值',

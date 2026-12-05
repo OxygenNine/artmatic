@@ -35,10 +35,12 @@ import * as THREE from 'three';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import {
   GeometryCache,
+  applyElementLights,
   applyLighting,
   boundsOf,
   buildLayoutScene,
   docSignature,
+  elementLightSignature,
   type BuiltLayout,
   type LayoutStats,
   type LayoutStyle,
@@ -890,24 +892,32 @@ export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks):
 
   function contentSignature(doc: Layout3DDoc): string {
     const camera: LayoutCameraSettings = { pos: [0, 0, 0], target: [0, 0, 0], fov: 45, roll: 0, ortho: false, orthoHeight: 1 };
-    return `${docSignature({ ...doc, camera, scene: NEUTRAL_SCENE })}|${hooks.getStyle()}`;
+    // 光源参数同样不进内容签名（见 `nodeSignature` 的 `lightParams`）。
+    return `${docSignature({ ...doc, camera, scene: NEUTRAL_SCENE }, { lightParams: false })}|${hooks.getStyle()}`;
   }
 
   function lightingSignature(doc: Layout3DDoc): string {
     const s = doc.scene.sun;
-    return `${s.az}|${s.elev}|${s.intensity}|${s.color}|${doc.scene.ambient}|${doc.scene.ambientColor}`;
+    return `${s.az}|${s.elev}|${s.intensity}|${s.color}|${doc.scene.ambient}|${doc.scene.ambientColor}|${elementLightSignature(doc)}`;
   }
 
-  /** 只换灯：把上一轮的灯摘掉（按 `userData.isLight` 认，不靠名字）。 */
+  /**
+   * 只换灯：把上一轮的灯摘掉（按 `userData.isLight` 认，不靠名字），再按文档重造。
+   *
+   * 元素光源也在这一步重建（位置 / 方向 / 参数全在那份文档里），所以拖滑杆
+   * 只换灯、不重建几何。
+   */
   function syncLighting(doc: Layout3DDoc): void {
     if (!built) return;
     const sig = lightingSignature(doc);
     if (sig === lightSig) return;
     lightSig = sig;
     for (const child of [...built.root.children]) {
-      if (child.userData?.isLight) built.root.remove(child);
+      // 只摘**场景灯**：元素灯由 `applyElementLights` 原地更新（换对象会让 gizmo 脱手）。
+      if (child.userData?.isLight && !child.userData?.isElementLight) built.root.remove(child);
     }
     applyLighting(built.root, doc);
+    applyElementLights(built.root, doc, built.objects);
   }
 
   /** 天空：编辑器里也按场景设置显示（否则「天空颜色」这个参数看起来没生效）。 */

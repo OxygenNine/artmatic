@@ -67,6 +67,9 @@
 1. **从空舞台起步**：用 `buildStage`（关掉 demo 全部轨道），不要往 demo 工程上叠。
 2. **被测特效必须在源之上**：`buildStage` 会把它提到数组最前。
    **写反了不会报错，只是「什么都没测到」**（见 `src/engine/AGENTS.md` 的 z 序）。
+   需要**垫底**素材（透明 / 闪回）时给 `addTrack(kind, name, at)` 显式传 `at`：
+   缺省会插到最前，垫底轨会反过来盖住被测层（`algo-alpha` / `algo-flashback` 踩过，
+   14 条用例全红而产品本身没坏）。
 3. **「同帧一致」类断言必须每次渲前 `onSeek()`**（`renderTwiceDiff` 默认如此），
    且在测量前 `settle()`。两个坑：
    - `page.evaluate` 的回调**读不到模块作用域** —— 每个回调里就地写

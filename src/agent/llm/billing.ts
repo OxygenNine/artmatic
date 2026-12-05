@@ -22,7 +22,8 @@
  */
 
 import { LlmError, type LlmConfig, type LlmUsage, type TurnCost } from './types';
-import { apisOf } from './providers/registry';
+import { apisOf, providerOf } from './providers/registry';
+import { authHeaders } from './providers/endpoint';
 import { providerFetch } from './transport';
 
 /* ------------------------------------------------------------------ 价格表 */
@@ -173,17 +174,25 @@ export function tokensOf(usage: LlmUsage | null | undefined): UsageTokens {
   };
 }
 
+/** 一轮里按次计费的联网工具调用次数（厂商没有把它算进 `usage`）。 */
+export interface PerRequestCounts {
+  search?: number;
+  fetch?: number;
+}
+
 /**
  * 一轮（或一次请求）的估算费用。没有价目数据返回 `null`。
  *
  * 精度保留到 1e-6 元，显示时再取舍 —— 在 1M 上下文 + 谷价的组合下，
  * 一次请求的费用可能只有几厘钱，提前四舍五入会把它们全抹成 0。
+ * 按次计费（搜索 / 抓取）与峰谷无关，按价目表的 `perRequest` 另算。
  */
 export function costOf(
   providerId: string,
   model: string,
   tokens: UsageTokens,
   at: number,
+  charges?: PerRequestCounts,
 ): TurnCost | null {
   const found = priceEntryOf(providerId, model);
   if (!found) return null;
@@ -191,11 +200,18 @@ export function costOf(
   const price = peak ? found.entry.peak : found.entry.idle;
   const input = (tokens.hit * price.hit + tokens.miss * price.miss) / 1_000_000;
   const output = (tokens.out * price.out) / 1_000_000;
+  const perRequest = charges
+    ? round6(
+        (charges.search ?? 0) * (found.book.perRequest?.search ?? 0) +
+          (charges.fetch ?? 0) * (found.book.perRequest?.fetch ?? 0),
+      )
+    : 0;
   return {
     currency: found.book.currency,
     input: round6(input),
     output: round6(output),
-    total: round6(input + output),
+    perRequest,
+    total: round6(input + output + perRequest),
     peak,
     hit: tokens.hit,
     miss: tokens.miss,
@@ -261,6 +277,23 @@ export function parseBalance(json: unknown): BalanceSnapshot | null {
   return { available: rec.is_available !== false, infos };
 }
 
+/** 余额请求的形状（纯函数，单测据此钉住「必须带鉴权头」）。 */
+export interface BalanceRequest {
+  path: string;
+  init: { method: 'GET'; headers: Record<string, string> };
+}
+
+/**
+ * 构造余额请求。鉴权方式由 `AuthSpec` 决定，与搜索 / 抓取是同一条规则 ——
+ * 曾经这里漏了 header，对话 / 搜索都正常，只有余额拿到 401。
+ */
+export function balanceRequest(config: LlmConfig): BalanceRequest | null {
+  const path = apisOf(config.providerId).balance?.path;
+  if (!path) return null;
+  const def = providerOf(config.providerId);
+  return { path, init: { method: 'GET', headers: authHeaders(def.auth, config.apiKey) } };
+}
+
 /**
  * 查余额。这家没有余额接口（或端点没配）返回 `null` —— 调用方据此不显示。
  *
@@ -271,11 +304,11 @@ export async function fetchBalance(
   config: LlmConfig,
   signal?: AbortSignal,
 ): Promise<BalanceSnapshot | null> {
-  const path = apisOf(config.providerId).balance?.path;
-  if (!path) return null;
+  const req = balanceRequest(config);
+  if (!req) return null;
   if (!config.apiKey.trim()) throw new LlmError('no-key', 'missing api key');
 
-  const res = await providerFetch(config, path, { method: 'GET' }, signal);
+  const res = await providerFetch(config, req.path, req.init, signal);
   let json: unknown;
   try {
     json = await res.json();

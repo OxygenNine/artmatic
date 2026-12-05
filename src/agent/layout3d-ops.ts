@@ -10,13 +10,17 @@
 
 import {
   LAYOUT_MAX_NODES,
+  LIGHT_TYPES,
   attachNode,
   countNodes,
+  defaultLightSettings,
   detachNode,
   findNode,
   groupNodes,
+  isLightType,
   makeBoolean,
   makeGenNode,
+  makeLightNode,
   makeShapeNode,
   nodeChildren,
   sanitizeLayoutDoc,
@@ -26,6 +30,8 @@ import {
   type Layout3DDoc,
   type LayoutBoolOp,
   type LayoutCameraSettings,
+  type LayoutLightSettings,
+  type LayoutLightType,
   type LayoutMaterial,
   type LayoutNode,
   type LayoutSceneSettings,
@@ -46,11 +52,13 @@ import {
 export interface LayoutNodeView {
   id: string;
   name: string;
-  kind: 'group' | 'shape' | 'bool' | 'gen' | 'mesh';
+  kind: 'group' | 'shape' | 'bool' | 'gen' | 'mesh' | 'light';
   hidden?: true;
   transform: LayoutTransform;
   /** `shape` / `bool` 才有。 */
   material?: LayoutMaterial;
+  /** `light` 才有：类型 + 已夹紧的参数。 */
+  light?: LayoutLightSettings;
   /** `shape` 才有：类型 + 已夹紧的参数表。 */
   shape?: { type: string; params: Record<string, number | string> };
   /** `gen` 才有：生成器类型 + 已夹紧的参数表。 */
@@ -69,7 +77,7 @@ export interface LayoutReadView {
   seed: number;
   scene: LayoutSceneSettings;
   camera: LayoutCameraSettings;
-  counts: { nodes: number; meshes: number; generators: number };
+  counts: { nodes: number; meshes: number; generators: number; lights: number };
   nodes: LayoutNodeView[];
 }
 
@@ -85,6 +93,10 @@ function view(node: LayoutNode, depth: number, full: boolean): LayoutNodeView {
   };
   if (node.kind === 'gen') {
     base.gen = { type: node.gen.type, params: mergeGenParams(node.gen.type, node.gen.params) };
+    return base;
+  }
+  if (node.kind === 'light') {
+    base.light = { ...node.light };
     return base;
   }
   if (node.kind === 'mesh') {
@@ -123,16 +135,18 @@ function view(node: LayoutNode, depth: number, full: boolean): LayoutNodeView {
 export function layoutReadView(clipId: string, doc: Layout3DDoc, full = false): LayoutReadView {
   let meshes = 0;
   let generators = 0;
+  let lights = 0;
   walkNodes(doc.nodes, (n) => {
     if (n.kind === 'shape' || n.kind === 'bool' || n.kind === 'mesh') meshes += 1;
     if (n.kind === 'gen') generators += 1;
+    if (n.kind === 'light') lights += 1;
   });
   return {
     clipId,
     seed: doc.seed,
     scene: doc.scene,
     camera: doc.camera,
-    counts: { nodes: countNodes(doc.nodes), meshes, generators },
+    counts: { nodes: countNodes(doc.nodes), meshes, generators, lights },
     nodes: doc.nodes.map((n) => view(n, 0, full)),
   };
 }
@@ -175,6 +189,49 @@ export function layoutGeneratorCatalog(): Record<string, { params: Record<string
   return out;
 }
 
+/**
+ * 光源目录（类型 + 字段区间 + 默认值 + 单位）。
+ *
+ * 与形状 / 生成器目录同一条纪律：**模型只信这张表**。少写「点光强度不是百分比、
+ * 按距离平方衰减」，模型会照平行光的量级给 2.4 —— 画面里几乎看不见光。
+ */
+export function layoutLightCatalog(): {
+  types: string[];
+  fields: Record<string, { type: string; min?: number; max?: number }>;
+  /** 每种灯的全套默认值（**强度量级不同**：点光按距离平方衰减）。 */
+  defaults: Record<string, Record<string, number | string>>;
+  units: Record<string, string>;
+} {
+  const defaults: Record<string, Record<string, number | string>> = {};
+  for (const t of LIGHT_TYPES) defaults[t] = { ...defaultLightSettings(t) };
+  return {
+    types: [...LIGHT_TYPES],
+    fields: {
+      color: { type: 'string' },
+      intensity: { type: 'number', min: LIGHT_RANGES.intensity[0], max: LIGHT_RANGES.intensity[1] },
+      distance: { type: 'number', min: LIGHT_RANGES.distance[0], max: LIGHT_RANGES.distance[1] },
+      decay: { type: 'number', min: LIGHT_RANGES.decay[0], max: LIGHT_RANGES.decay[1] },
+      angle: { type: 'number', min: LIGHT_RANGES.angle[0], max: LIGHT_RANGES.angle[1] },
+      penumbra: { type: 'number', min: LIGHT_RANGES.penumbra[0], max: LIGHT_RANGES.penumbra[1] },
+    },
+    defaults,
+    units: {
+      intensity:
+        'absolute light intensity, NOT a percentage. Point/spot fall off with 1/d^2 (decay 2), ' +
+        'so they need values roughly an order of magnitude above a directional light; 8 is a ' +
+        'normal point light 2-4 units away, 20+ for a large set.',
+      distance: 'scene units the light reaches; 0 = no cutoff (point/spot only, ignored by directional).',
+      decay: 'falloff exponent (2 = physically correct; 0 = no falloff).',
+      angle: 'DEGREES, the half-angle of the spot cone (1..89).',
+      penumbra: '0..1 softness of the spot cone edge.',
+      direction:
+        'point lights only have a position. directional and spot shine along the node LOCAL -Z axis, ' +
+        'so `transform.rot` aims them (rotation [0,0,0] points straight down). Lights live at the ' +
+        'root or inside groups; the sun/ambient in `scene` stay the global settings.',
+    },
+  };
+}
+
 /* ---------------------------------------------------------------- 写 */
 
 export interface LayoutAddInput {
@@ -189,8 +246,19 @@ export interface LayoutAddInput {
   material?: Partial<LayoutMaterial>;
 }
 
+/** 新增一个元素光源（点 / 平行 / 聚光）。`light` 是参数局部覆盖。 */
+export interface LayoutAddLightInput {
+  lightType: LayoutLightType;
+  name?: string;
+  parentId?: string | null;
+  position?: [number, number, number];
+  rotation?: [number, number, number];
+  light?: Partial<LayoutLightSettings>;
+}
+
 export type LayoutEditInput =
   | { op: 'add'; add: LayoutAddInput }
+  | { op: 'addLight'; addLight: LayoutAddLightInput }
   | {
       op: 'update';
       nodeId: string;
@@ -198,6 +266,8 @@ export type LayoutEditInput =
       hidden?: boolean;
       transform?: Partial<LayoutTransform>;
       material?: Partial<LayoutMaterial>;
+      /** `light` 节点才有：参数局部覆盖。 */
+      light?: Partial<LayoutLightSettings>;
       params?: Record<string, number | string>;
       path?: string;
     }
@@ -223,6 +293,46 @@ function assertHex(color: string | undefined): void {
   if (color === undefined) return;
   if (!/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(color)) {
     throw new Error(`material.color must be #rrggbb, got "${color}"`);
+  }
+}
+
+/** 光源参数的合法区间（与 `sanitizeLayoutDoc` 同一份，写入口先照它夹）。 */
+const LIGHT_RANGES: Record<'intensity' | 'distance' | 'decay' | 'angle' | 'penumbra', [number, number]> = {
+  intensity: [0, 200],
+  distance: [0, 400],
+  decay: [0, 4],
+  angle: [1, 89],
+  penumbra: [0, 1],
+};
+
+const LIGHT_KEYS = new Set(['type', 'color', 'intensity', 'distance', 'decay', 'angle', 'penumbra']);
+
+/**
+ * 把一次光源参数补丁写进节点。
+ *
+ * 拼错键**报错而不是静默忽略**：模型写 `brightness` 时若被丢掉，回执说改好了、
+ * 画面没动，它下一轮会怀疑渲染而不怀疑键名（能力清单里那张表就是为此存在的）。
+ */
+function applyLightPatch(node: { light: LayoutLightSettings; id: string }, patch: Partial<LayoutLightSettings>): void {
+  for (const key of Object.keys(patch)) {
+    if (!LIGHT_KEYS.has(key)) {
+      throw new Error(`light "${node.id}" has no field "${key}" (type | color | intensity | distance | decay | angle | penumbra)`);
+    }
+  }
+  if (patch.type !== undefined) {
+    if (!isLightType(patch.type)) throw new Error(`unknown light type "${patch.type}" (point | directional | spot)`);
+    node.light.type = patch.type;
+  }
+  if (patch.color !== undefined) {
+    assertHex(patch.color);
+    node.light.color = patch.color;
+  }
+  for (const key of ['intensity', 'distance', 'decay', 'angle', 'penumbra'] as const) {
+    const v = patch[key];
+    if (v === undefined) continue;
+    if (!Number.isFinite(v)) throw new Error(`light.${key} must be a number`);
+    const [lo, hi] = LIGHT_RANGES[key];
+    node.light[key] = Math.min(hi, Math.max(lo, v));
   }
 }
 
@@ -264,6 +374,29 @@ export function applyLayoutEdit(doc: Layout3DDoc, input: LayoutEditInput): Layou
       return { changed: [`add:${node.id}`], nodeId: node.id };
     }
 
+    case 'addLight': {
+      const add = input.addLight;
+      if (!isLightType(add.lightType)) {
+        throw new Error(`unknown light type "${add.lightType}" (point | directional | spot)`);
+      }
+      if (countNodes(doc.nodes) >= LAYOUT_MAX_NODES) throw new Error(`node budget exceeded (${LAYOUT_MAX_NODES})`);
+      const node = makeLightNode(add.lightType, add.name);
+      node.name = uniqueName(doc.nodes, node.name);
+      if (add.position) node.transform.pos = [...add.position];
+      if (add.rotation) node.transform.rot = [...add.rotation];
+      if (add.light) applyLightPatch(node, add.light);
+      const parentId = add.parentId ?? null;
+      if (parentId) {
+        const parent = findNode(doc.nodes, parentId);
+        // 灯只住在根与组里：形状只收生成器，布尔是几何容器（塞进去的灯不会亮）
+        if (!parent || parent.kind !== 'group') {
+          throw new Error(`light parent "${parentId}" must be a group`);
+        }
+      }
+      attachNode(doc.nodes, node, parentId);
+      return { changed: [`addLight:${node.id}`], nodeId: node.id };
+    }
+
     case 'update': {
       const node = findNode(doc.nodes, input.nodeId);
       if (!node) throw new Error(`no node "${input.nodeId}"`);
@@ -287,10 +420,17 @@ export function applyLayoutEdit(doc: Layout3DDoc, input: LayoutEditInput): Layou
       if (input.material !== undefined) {
         if (node.kind === 'group') throw new Error(`node "${node.id}" is a group and has no material`);
         if (node.kind === 'gen') throw new Error(`node "${node.id}" is a generator and has no material`);
+        // 光源有自己的参数面（`light`），材质那一套对它没有意义。
+        if (node.kind === 'light') throw new Error(`node "${node.id}" is a light: patch its light fields instead`);
         assertHex(input.material.color);
         assertHex(input.material.emissive);
         node.material = { ...node.material, ...input.material };
         changed.push('material');
+      }
+      if (input.light !== undefined) {
+        if (node.kind !== 'light') throw new Error(`node "${node.id}" is a ${node.kind}, not a light`);
+        applyLightPatch(node, input.light);
+        changed.push('light');
       }
       if (input.params !== undefined) {
         if (node.kind === 'gen') {
@@ -492,9 +632,24 @@ export function layoutEditFromArgs(args: Json): LayoutEditInput {
         },
       };
     }
+    case 'addLight': {
+      const light = asRecord(args.light);
+      return {
+        op: 'addLight',
+        addLight: {
+          lightType: String(args.lightType ?? 'point') as LayoutLightType,
+          ...(typeof args.name === 'string' ? { name: args.name } : {}),
+          parentId: typeof args.parentId === 'string' ? args.parentId : null,
+          ...(asVec(args.position) ? { position: asVec(args.position)! } : {}),
+          ...(asVec(args.rotation) ? { rotation: asVec(args.rotation)! } : {}),
+          ...(light ? { light: light as Partial<LayoutLightSettings> } : {}),
+        },
+      };
+    }
     case 'update': {
       const transform = asRecord(args.transform);
       const material = asRecord(args.material);
+      const light = asRecord(args.light);
       const params = asRecord(args.params);
       return {
         op: 'update',
@@ -511,6 +666,7 @@ export function layoutEditFromArgs(args: Json): LayoutEditInput {
             }
           : {}),
         ...(material ? { material: material as Partial<LayoutMaterial> } : {}),
+        ...(light ? { light: light as Partial<LayoutLightSettings> } : {}),
         ...(params ? { params: params as Record<string, number | string> } : {}),
         ...(typeof args.path === 'string' ? { path: args.path } : {}),
       };

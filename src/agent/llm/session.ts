@@ -462,6 +462,8 @@ export class AgentSession {
   private turnCache: CacheStats | null = null;
   /** 本轮所有请求的 token 三档（计费用的；与缓存账分开，后者可能整个不上报）。 */
   private turnTokens: UsageTokens = { hit: 0, miss: 0, out: 0 };
+  /** 本轮按次计费的联网工具调用次数（`usage` 里没有这笔，见 `ToolOutcome.charge`）。 */
+  private turnCharges: { search: number; fetch: number } = { search: 0, fetch: 0 };
   /** 上一次注入计划提醒的步号（每轮从 0 起，见 `maybeRemindPlan`）。 */
   private lastPlanRemindStep = 0;
 
@@ -980,6 +982,7 @@ export class AgentSession {
     this.lastError = null;
     this.turnCache = null;
     this.turnTokens = { hit: 0, miss: 0, out: 0 };
+    this.turnCharges = { search: 0, fetch: 0 };
     // 子代理的账也按轮算：不清零的话第二轮的 `turn-end` 会把上一轮的算进去。
     this.opts.subagents?.resetUsage();
     this.warnedShed = false;
@@ -1417,6 +1420,8 @@ export class AgentSession {
             signal,
           });
           this.ensureCurrent(generation);
+          // 厂商按次计费不出现在 usage 里，记下来给 turn-end 的账单用。
+          if (out.charge) this.turnCharges[out.charge]++;
 
           /*
            * 需要审批：交给面板。用户点了之后 session 带 `confirm:true` 再调一次
@@ -1519,6 +1524,7 @@ export class AgentSession {
             status: out.ok ? 'ok' : 'error',
             ...(out.code ? { code: out.code } : {}),
             text: out.text,
+            ...(out.sources?.length ? { sources: out.sources } : {}),
             ms: Date.now() - startedAt,
           });
           if (out.images?.length) images.push(...out.images);
@@ -1636,7 +1642,13 @@ export class AgentSession {
         const own = this.turnTokens;
         const sub = this.opts.subagents?.usage();
         const total = sub ? { hit: own.hit + sub.hit, miss: own.miss + sub.miss, out: own.out + sub.out } : own;
-        const cost = costOf(this.opts.config.providerId, this.opts.config.model, total, Date.now());
+        const cost = costOf(
+          this.opts.config.providerId,
+          this.opts.config.model,
+          total,
+          Date.now(),
+          this.turnCharges,
+        );
         this.opts.onEvent({
           kind: 'turn-end',
           writes,

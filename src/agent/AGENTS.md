@@ -110,6 +110,11 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - **观察必须回显「合成了哪些层」**：`render_frame` / `frame_signature` 的返回里带
   `layers`（由 `buildStack` 的产物算出）。没有它时，「隔离把特效轨藏了」与
   「我改的参数没生效」给出**一模一样**的截图，模型只能靠猜。
+- **联网检索的出处走 `ToolOutcome.sources`**（标题 + URL），**不进模型上下文**：
+  模型看到的 `text` 里已经有 url，再塞一遍只是多花 token。它的消费者是面板与历史
+  —— 工具卡没展开也显示那一排 chip（「这句话是查来的」不该藏在折叠区里），
+  `AgentStoredMessage.sources` 跟着会话落盘（只收 http(s)、上限 12 条）。
+  助手气泡里「哪句话引用了哪一条」不做：模型不标注就无法从文本反推。
 - **出图工具的文本里必须带 `image: attached | withheld`**：图进不进模型上下文取决于
   「截图回传」开关与模型能力，两处都是静默的。缺这个字段时，模型收到的只有
   `{w, h, bytes}`，它不知道刚渲了一张自己看不见的图 —— 于是继续采样数值；而面板上
@@ -297,6 +302,13 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 
 - `detail:'ids'` 只给 id；`params` 给完整参数表（键 / 类型 / 区间 / 选项 / 默认值 /
   能否打关键帧）。**参数表可以很大**，所以支持 `ids` 过滤。
+- **`defAliases` 是「中文名 → id」的反向索引**（`def-aliases.ts`），两档都给：
+  显示名从 `nameKey` 自动派生，口语同义词表在 `i18n/locales/<lang>/aliases.ts`
+  （别名是语言相关的用户词汇，不是 def 的属性）。写入侧五个入口
+  （`add_effect` / `add_effect_clip` / `set_generator` / `add_clip(algo)` /
+  `set_transition`）都先 `resolveDefId` 再校验，**落库的永远是 id**。
+  同名冲突（归档版 / 插件版 vs 在用版）按「在用优先」让位，静默歧义由
+  `tests/unit/agent-def-aliases.test.ts` 挡。
 - `ParamDef.visibleWhen` 是函数，序列化时必须剥掉（`serializeParam`）。
 - **单位是能力清单的一部分**：排版清单的 `units` 说明 frame 是 px / `rot` 是
   弧度、形状参数谁是 px 谁是 0..1、生成器参数在 0..100 authored 盒里；

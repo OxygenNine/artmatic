@@ -59,7 +59,7 @@
     trashUnusedAsset,
     type ProjectUsage,
   } from './project-actions';
-  import { importProjectPackage, packProjectNow } from './package-actions';
+  import { importProjectPackage, packProjectNow, pickProjectPackage, type PickedPackage } from './package-actions';
 
   interface Props {
     onclose: () => void;
@@ -320,6 +320,30 @@
     },
   ];
 
+  /* ------------------------------------------------------ 导入工程包 */
+
+  /**
+   * 选好的包，等着用户点「选择文件夹」。
+   *
+   * 那一下点击不是形式：`showDirectoryPicker` 要求**瞬时用户激活**，而选包
+   * （`<input type=file>`）已经把上一次手势用掉了 —— 两步之间必须隔着一次
+   * 真的点击。见 `package-actions.ts::pickProjectPackage`。
+   */
+  let pendingPack = $state<PickedPackage | null>(null);
+
+  async function beginImportPack(): Promise<void> {
+    const pack = await pickProjectPackage();
+    if (pack) pendingPack = pack;
+  }
+
+  function confirmImportPack(): void {
+    // 先取值再清空：`pendingPack` 变成 null 之后这里就读不到它了（props / 状态
+    // 都是实时读的，不是快照）。
+    const pack = pendingPack;
+    pendingPack = null;
+    if (pack) void importProjectPackage(pack);
+  }
+
   function runAction(id: ActionId): void {
     if (appState.projectBusy) return;
     switch (id) {
@@ -342,7 +366,7 @@
         void packProjectNow();
         break;
       case 'import':
-        void importProjectPackage();
+        void beginImportPack();
         break;
     }
   }
@@ -620,6 +644,17 @@
     testid="confirm-cleanup"
     onconfirm={() => void runCleanup()}
     oncancel={() => (pendingCleanup = null)}
+  />
+{/if}
+
+{#if pendingPack}
+  <ConfirmDialog
+    title={tr('app.importPackTitle')}
+    message={tr('app.importPackConfirm', { name: pendingPack.name })}
+    confirmLabel={tr('app.importPackChooseDir')}
+    testid="confirm-import-pack"
+    onconfirm={confirmImportPack}
+    oncancel={() => (pendingPack = null)}
   />
 {/if}
 

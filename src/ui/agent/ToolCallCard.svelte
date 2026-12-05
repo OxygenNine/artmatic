@@ -14,6 +14,7 @@
   import type { AgentMessage } from './agent-state.svelte';
   import { agentState } from './agent-state.svelte';
   import { toolLabel } from './tool-labels';
+  import { openExternal } from '../external-link';
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
@@ -44,6 +45,20 @@
         ? tr('agent.tool.error')
         : tr('agent.tool.ok'),
   );
+
+  /** 出处最多列 5 条（再多就不是「来源」而是搜索结果列表了）。 */
+  const SHOWN_SOURCES = 5;
+  const shownSources = $derived(msg.sources?.slice(0, SHOWN_SOURCES) ?? []);
+  const hiddenSources = $derived(Math.max(0, (msg.sources?.length ?? 0) - SHOWN_SOURCES));
+
+  /** 显示用的短标题：去掉协议与末尾斜杠，长标题在 CSS 里省略。 */
+  function hostOf(url: string): string {
+    try {
+      return new URL(url).hostname.replace(/^www\./, '');
+    } catch {
+      return url;
+    }
+  }
 
   function pretty(v: unknown): string {
     if (v === undefined) return '';
@@ -76,6 +91,24 @@
     {/if}
     <span class="caret"><Icon name={open ? 'chevron-down' : 'chevron-right'} size={11} /></span>
   </button>
+
+  {#if shownSources.length}
+    <!-- 收起来的是过程；「这句话是查来的」这件事不收。 -->
+    <div class="sources" data-testid="agent-tool-sources">
+      <span class="src-label">{tr('agent.tool.sources')}</span>
+      <div class="src-list">
+        {#each shownSources as s (s.url)}
+          <button type="button" class="src" class:read={s.kind === 'fetch'} title={s.url} onclick={() => openExternal(s.url)}>
+            <span class="src-title">{s.title}</span>
+            <span class="src-host">{hostOf(s.url)}</span>
+          </button>
+        {/each}
+        {#if hiddenSources}
+          <span class="more">{tr('agent.tool.sourcesMore', { n: hiddenSources })}</span>
+        {/if}
+      </div>
+    </div>
+  {/if}
 
   {#if open}
     <div class="body">
@@ -162,6 +195,66 @@
   .caret {
     display: inline-flex;
     color: var(--text-muted);
+  }
+  /*
+   * 来源行：紧凑的一列 chip（标题 + 域名）。正文已经在折叠区里了，这里只回答
+   * 「查的是哪几篇」，所以不给摘要、不占多行。
+   */
+  .sources {
+    display: flex;
+    gap: var(--sp-2);
+    align-items: baseline;
+    padding: 0 var(--sp-2) var(--sp-2);
+  }
+  .src-label {
+    flex-shrink: 0;
+    color: var(--text-muted);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .src-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-width: 0;
+  }
+  .src {
+    display: inline-flex;
+    gap: 4px;
+    align-items: baseline;
+    max-width: 100%;
+    padding: 1px 6px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-0);
+    color: var(--text-secondary);
+    font-size: 10px;
+    cursor: pointer;
+  }
+  .src:hover {
+    border-color: var(--accent);
+    color: var(--text-primary);
+  }
+  /* 真正被读过的那一页比「搜索结果里出现过」更强，左边给一点主题色。 */
+  .src.read {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  }
+  .src-title {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .src-host {
+    color: var(--text-muted);
+    font-size: 9px;
+    white-space: nowrap;
+  }
+  .more {
+    color: var(--text-muted);
+    font-size: 10px;
+    align-self: center;
   }
   .body {
     padding: 0 var(--sp-2) var(--sp-2);

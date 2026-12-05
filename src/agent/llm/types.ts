@@ -25,6 +25,8 @@
  * 以一条 user 消息注入 —— 见 `session.ts`。
  */
 
+import type { ToolSource } from '../types';
+
 /* ------------------------------------------------------------------ 配置 */
 
 /**
@@ -311,8 +313,8 @@ export interface CacheStats {
 /**
  * 一轮的估算费用（元 / 美元，取决于价目表的币种）。
  *
- * 只是**估算**：以服务端上报的 token 数乘官方价目表，不含搜索 / 抓取这类按次
- * 计费的请求，也不含赠送额度的抵扣顺序。绝对值不必精确到分，它的用途是让用户
+ * 只是**估算**：以服务端上报的 token 数乘官方价目表，加上搜索 / 抓取的按次
+ * 计费，不含赠送额度的抵扣顺序。绝对值不必精确到分，它的用途是让用户
  * 在「多聊十轮」和「多付几毛」之间有个数。
  */
 export interface TurnCost {
@@ -320,6 +322,8 @@ export interface TurnCost {
   /** 输入合计（命中 + 未命中）。 */
   input: number;
   output: number;
+  /** 搜索 / 抓取的按次计费金额（与 token 费用分列，已计入 total）。 */
+  perRequest: number;
   total: number;
   /** 按哪个时段算的价（谷价 = 峰价的一半）。 */
   peak: boolean;
@@ -339,6 +343,8 @@ export interface ToolCallEvent {
   text?: string;
   code?: string;
   ms?: number;
+  /** 联网检索的出处（面板上那张「来源」列表，见 `ToolOutcome.sources`）。 */
+  sources?: ToolSource[];
 }
 
 export type SessionEvent =
@@ -400,4 +406,18 @@ export interface ToolOutcome {
   code?: string;
   /** 失败的结构化细节（`needs-approval` 时带 pluginId / 源码体积）。 */
   detail?: unknown;
+  /**
+   * 联网检索的出处（只有 `web_search` / `web_fetch` 会给）。
+   *
+   * 它**不进模型的上下文**：`text` 里已经有 url 了，再塞一遍只是多花 token。
+   * 它的消费者是面板与历史 —— 没有它，用户看到的就是「一段不知道从哪来的话」。
+   */
+  sources?: ToolSource[];
+  /**
+   * 这一刀按次计费（只有 `web_search` / `web_fetch` 成功时给）。
+   *
+   * 不进模型上下文；session 读它把厂商的按次费用记进本轮账单 —— 那笔钱
+   * 不会出现在 `usage` 里，只看 token 会系统性少算。
+   */
+  charge?: 'search' | 'fetch';
 }

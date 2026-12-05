@@ -13,7 +13,7 @@ export const preclip = {
   'preclip.close': '关闭预剪辑',
   /* 顶栏右侧：工程帧率与素材总帧数。 */
   'preclip.meta': '{fps} fps · 共 {frames} 帧',
-  'preclip.decodeFailed': '这个视频在本机解不出画面（容器或编码不支持）',
+  'preclip.decodeFailed': '该视频无法在本机解码（容器或编码不支持）',
 
   /* ------------------------------------------------ 范围 */
   'preclip.rangeDefault': '范围 {n}',

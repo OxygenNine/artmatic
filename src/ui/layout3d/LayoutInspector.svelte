@@ -22,11 +22,11 @@
   import { appState } from '../app-state.svelte';
   import { shapeDef, mergeShapeParams } from '../../layout3d/primitives';
   import { genDef, mergeGenParams } from '../../layout3d/generators';
-  import { cloneNodesForView } from '../../layout3d/document';
+  import { LIGHT_LABEL_KEYS, LIGHT_TYPES, cloneNodesForView } from '../../layout3d/document';
   import Icon from '../Icon.svelte';
   import type { IconName } from '../icons';
   import type { Vec3 } from '../../layout3d/math';
-  import type { LayoutBoolOp } from '../../layout3d/document';
+  import type { LayoutBoolOp, LayoutLightType } from '../../layout3d/document';
 
   interface Props {
     stats: { meshes: number; triangles: number; generatorsClipped: number };
@@ -109,7 +109,7 @@
   };
 
   /** 多选时用来取「当前的共同值」：没有共同值时退回第一个可选节点的值。 */
-  const firstSolid = $derived(selected.find((n) => n.kind !== 'group') ?? null);
+  const firstSolid = $derived(selected.find((n) => n.kind !== 'group' && n.kind !== 'gen' && n.kind !== 'light') ?? null);
 
   /** 网格编辑：选中面才能挤出 / 删除。 */
   const meshSel = $derived.by(() => {
@@ -122,8 +122,8 @@
 
   /** 材质面板的行：单选用它自己的，多选用第一个有材质的元素。 */
   const materialTarget = $derived.by(() => {
-    if (single && single.kind !== 'group' && single.kind !== 'gen') return single;
-    return firstSolid && firstSolid.kind !== 'gen' ? firstSolid : null;
+    if (single && single.kind !== 'group' && single.kind !== 'gen' && single.kind !== 'light') return single;
+    return firstSolid ?? null;
   });
 
   function materialOf(
@@ -383,6 +383,92 @@
       <h4>{tr('l3d.insp.children')}</h4>
       <p class="meta">{single.children.length}</p>
       <button class="act" onclick={() => layoutUi.ungroup(single.id)}>{tr('l3d.menu.ungroup')}</button>
+    {:else if single.kind === 'light'}
+      <h4>{tr('l3d.insp.light')}</h4>
+      <div class="row">
+        <span class="k">{tr('l3d.insp.lightType')}</span>
+        <Select
+          value={single.light.type}
+          options={LIGHT_TYPES.map((t) => ({ value: t, label: tr(LIGHT_LABEL_KEYS[t]) }))}
+          ariaLabel={tr('l3d.insp.lightType')}
+          onchange={(v) => layoutUi.setLight(single.id, { type: v as LayoutLightType })}
+        />
+      </div>
+      <div class="row">
+        <span class="k">{tr('l3d.insp.color')}</span>
+        <ColorField
+          value={single.light.color}
+          label={tr('l3d.insp.color')}
+          onchange={(v) => layoutUi.setLight(single.id, { color: v })}
+        />
+      </div>
+      <div class="row">
+        <span class="k">{tr('l3d.insp.lightIntensity')}</span>
+        <Slider
+          value={single.light.intensity}
+          min={0}
+          max={40}
+          step={0.1}
+          ariaLabel={tr('l3d.insp.lightIntensity')}
+          oninput={(v) => layoutUi.setLight(single.id, { intensity: v }, true)}
+          onchange={() => layoutUi.endLive('l3d.insp.light')}
+        />
+      </div>
+      {#if single.light.type !== 'directional'}
+        <div class="row">
+          <span class="k">{tr('l3d.insp.lightDistance')}</span>
+          <Slider
+            value={single.light.distance}
+            min={0}
+            max={60}
+            step={0.5}
+            ariaLabel={tr('l3d.insp.lightDistance')}
+            oninput={(v) => layoutUi.setLight(single.id, { distance: v }, true)}
+            onchange={() => layoutUi.endLive('l3d.insp.light')}
+          />
+        </div>
+        <div class="row">
+          <span class="k">{tr('l3d.insp.lightDecay')}</span>
+          <Slider
+            value={single.light.decay}
+            min={0}
+            max={4}
+            step={0.05}
+            ariaLabel={tr('l3d.insp.lightDecay')}
+            oninput={(v) => layoutUi.setLight(single.id, { decay: v }, true)}
+            onchange={() => layoutUi.endLive('l3d.insp.light')}
+          />
+        </div>
+      {/if}
+      {#if single.light.type === 'spot'}
+        <div class="row">
+          <span class="k">{tr('l3d.insp.lightAngle')}</span>
+          <Slider
+            value={single.light.angle}
+            min={1}
+            max={89}
+            step={1}
+            ariaLabel={tr('l3d.insp.lightAngle')}
+            oninput={(v) => layoutUi.setLight(single.id, { angle: v }, true)}
+            onchange={() => layoutUi.endLive('l3d.insp.light')}
+          />
+        </div>
+        <div class="row">
+          <span class="k">{tr('l3d.insp.lightPenumbra')}</span>
+          <Slider
+            value={single.light.penumbra}
+            min={0}
+            max={1}
+            step={0.01}
+            ariaLabel={tr('l3d.insp.lightPenumbra')}
+            oninput={(v) => layoutUi.setLight(single.id, { penumbra: v }, true)}
+            onchange={() => layoutUi.endLive('l3d.insp.light')}
+          />
+        </div>
+      {/if}
+      {#if single.light.type !== 'point'}
+        <p class="meta">{tr('l3d.insp.lightAim')}</p>
+      {/if}
     {:else if single.kind !== 'gen'}
       <h4>{tr('l3d.insp.material')}</h4>
       <div class="row">

@@ -66,6 +66,7 @@ import {
 } from '../../agent/llm/index';
 import type { ProviderDef } from '../../agent/llm/index';
 import { resumedMessages, type AgentSessionRecord, type AgentStoredMessage, type ResumedMessage, type StoredFileRef } from '../../agent/history';
+import type { ToolSource } from '../../agent/types';
 import { contextRefKey, mergeContextRefs, type ContextRef } from '../../agent/context';
 import { planChecklist } from '../../agent/memo';
 import {
@@ -147,6 +148,11 @@ export interface AgentMessage {
   toolStatus?: 'running' | 'ok' | 'error';
   code?: string;
   ms?: number;
+  /**
+   * 联网检索的出处（`web_search` / `web_fetch`）。卡片**不展开也显示**：
+   * 收起来的是过程，不是「这句话是查来的」这件事本身。
+   */
+  sources?: ToolSource[];
   /** `role:'image'` / 用户消息里附的图（不落工程，只在本轮上下文里）。 */
   image?: { base64: string; mimeType: string; caption: string };
   images?: { base64: string; mimeType: string }[];
@@ -244,6 +250,7 @@ function restoredUiMessages(record: AgentSessionRecord): AgentMessage[] {
           toolStatus: m.toolStatus === 'error' ? 'error' : 'ok',
           ...(m.code ? { code: m.code } : {}),
           ...(m.ms === undefined ? {} : { ms: m.ms }),
+          ...(m.sources?.length ? { sources: m.sources } : {}),
         });
         break;
       case 'image':
@@ -664,6 +671,9 @@ class AgentChannel {
         ...(m.toolStatus ? { toolStatus: m.toolStatus } : {}),
         ...(m.code ? { code: m.code } : {}),
         ...(m.ms === undefined ? {} : { ms: m.ms }),
+        // 联网检索的出处（标题 + URL，几十字节一条）：重开工程时「这句话查来的」
+        // 不能凭空消失 —— 那是这轮对话唯一能追溯的部分。
+        ...(m.sources?.length ? { sources: m.sources } : {}),
         // 图片引用：40 字节的 `file-api-...`，恢复会话时能让模型重新看到那张图。
         ...(m.files?.length ? { files: m.files } : {}),
       });
@@ -1047,6 +1057,7 @@ class AgentChannel {
             text: e.text ?? '',
             ...(e.code ? { code: e.code } : {}),
             ...(e.ms === undefined ? {} : { ms: e.ms }),
+            ...(e.sources?.length ? { sources: e.sources } : {}),
           });
         }
         break;

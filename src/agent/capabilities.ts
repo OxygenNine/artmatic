@@ -40,6 +40,9 @@ import { EFFECT_CATALOG, structuralTags } from '../effects/catalog';
 import { effectRegistryRevision, getEffect, listEffects } from '../effects/registry';
 import { algoRegistryRevision, getGenerator, listGenerators } from '../algos/registry';
 import { listTransitions } from '../effects/transitions/registry';
+import { TRANSITION_CATALOG } from '../effects/transitions/catalog-info';
+import { defAliasTables } from './def-aliases';
+import { layoutLightCatalog } from './layout3d-ops';
 import type { ParamDef } from '../effects/types';
 import { isRandomizable } from '../core/randomize';
 import type { ExprFnView } from './types';
@@ -192,7 +195,9 @@ function transitionCapability(id: string, detail: CapabilityDetail): TransitionC
   const entry = listTransitions().find((t) => t.id === id)!;
   const out: TransitionCapability = { id };
   if (detail === 'params') {
-    out.name = entry.id;
+    // 中文名与界面同源（`catalog-info.ts`）。退回 id 只在目录漏登记时发生，
+    // `transition-catalog-info.test.ts` 会把那种情况变红。
+    out.name = TRANSITION_CATALOG[id] ? resolveLabel(TRANSITION_CATALOG[id]!.nameKey, tr) : entry.id;
     out.author = entry.author;
     out.license = entry.license;
     out.params = entry.params.map((p) => ({
@@ -261,6 +266,9 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
       .filter((t) => keep(t.id))
       .map((t) => transitionCapability(t.id, detail)),
     blendModes: [...BLEND_MODES.map((b) => b.id)],
+    // 别名 → id（中文显示名 + 手工同义词）。两档都给：它和参数表无关，
+    // 而 `ids` 档正是模型第一次选 def 时看的那一份。
+    defAliases: defAliasTables(),
     fits: [...FITS],
     curveModes: [...CURVE_MODES],
     sourceTypes: [...SOURCE_TYPES],
@@ -269,8 +277,10 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
       shapes: Object.fromEntries(SHAPES.map((def) => [def.type, def.params.map((p) => p.key)])),
       // 生成器 id → 参数键（`layout3d/generators.ts`）。只能挂在形状下面。
       generators: Object.fromEntries(GENERATORS.map((def) => [def.type, def.params.map((p) => p.key)])),
+      // 元素式光源：类型 / 字段区间 / 每种灯的默认值 / 单位（点光强度不是百分比）。
+      lights: layoutLightCatalog(),
       ops: [
-        'add', 'update', 'generator', 'bake', 'meshMove', 'meshExtrude', 'meshDelete',
+        'add', 'addLight', 'update', 'generator', 'bake', 'meshMove', 'meshExtrude', 'meshDelete',
         'remove', 'group', 'ungroup', 'boolean', 'camera', 'scene', 'replace',
       ],
       boolOps: ['union', 'subtract', 'intersect', 'xor'],

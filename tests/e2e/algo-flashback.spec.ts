@@ -31,7 +31,8 @@ const DIFFERENT = 300;
 interface StageApi {
   __artmatic: {
     store: {
-      addTrack: (kind: 'visual', name?: string) => string;
+      project: { tracks: { id: string }[] };
+      addTrack: (kind: 'visual', name?: string, at?: number) => string;
       addClip: (trackId: string, clip: unknown) => void;
       commit: (
         label: string,
@@ -41,12 +42,18 @@ interface StageApi {
   };
 }
 
-/** 在源轨**下面**垫一条全幅素材（`addTrack` 是 push ⇒ 后加的 z 更低）。 */
+/**
+ * 在源轨**下面**垫一条全幅素材。
+ *
+ * 用 `at` 把新轨插到源轨之后：`addTrack` 缺省把视觉轨放到最前（z 最高），
+ * 那样垫底素材会盖住被测的闪回层，用例测到的就是它自己的 feed。
+ */
 async function addFeed(page: Page, sourceTrack: string, generator: string, params: Record<string, string | number>): Promise<void> {
   await page.evaluate(
     ({ sourceTrack, generator, params }) => {
       const A = (window as never as StageApi).__artmatic;
-      const track = A.store.addTrack('visual', 'FEED');
+      const at = A.store.project.tracks.findIndex((t) => t.id === sourceTrack) + 1;
+      const track = A.store.addTrack('visual', 'FEED', at);
       A.store.addClip(track, {
         id: 'fb-feed',
         label: 'feed',

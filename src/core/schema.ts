@@ -1257,9 +1257,12 @@ function resolveStrayThemeRefs(p: Project, custom: readonly TypographyTheme[]): 
              （`new Color('@accent1')` 解析失败得到白色），比品红更难发现。
              组没有材质，遍历时跳过。 */
           walkLayoutNodes(c.source.doc.nodes, (n) => {
-            if (n.kind === 'shape' || n.kind === 'bool') {
+            if (n.kind === 'shape' || n.kind === 'bool' || n.kind === 'mesh') {
               n.material.color = String(resolve(n.material.color));
               if (n.material.emissive) n.material.emissive = String(resolve(n.material.emissive));
+            } else if (n.kind === 'light') {
+              // 灯的色也是取色卡的入口：留在工程里一个 `@accent1`，three 只会拿到白色。
+              n.light.color = String(resolve(n.light.color));
             }
           });
         } else if (c.source.type === 'subtitle') {

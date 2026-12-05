@@ -76,6 +76,35 @@ describe('sanitizeAgentSession / sanitizeAgentSessions', () => {
     expect(out[0]!.messages).toHaveLength(MAX_MESSAGES);
     expect(out[0]!.messages[0]!.text).toHaveLength(MAX_TEXT);
   });
+
+  it('搜索出处：只留 http(s)、逐条补标题、上限 12 条', () => {
+    const out = sanitizeAgentSession({
+      id: 'src',
+      messages: [
+        {
+          role: 'tool',
+          text: '{"ok":true}',
+          toolName: 'web_search',
+          toolStatus: 'ok',
+          sources: [
+            { title: '  一篇好文 ', url: 'https://example.com/a', kind: 'search' },
+            // 没有标题 ⇒ 用 URL 顶上，别在界面上留一个空 chip。
+            { url: 'https://example.com/b' },
+            // 非 http 协议直接丢：这个值最终会进 `openExternal`。
+            { title: '坏东西', url: 'javascript:alert(1)' },
+            { title: '文件', url: 'file:///C:/secret' },
+            ...Array.from({ length: 12 }, (_, i) => ({ title: `x${i}`, url: `https://e.com/${i}`, kind: 'fetch' })),
+          ],
+        },
+      ],
+    })!;
+    const sources = out.messages[0]!.sources!;
+    expect(sources).toHaveLength(12);
+    expect(sources[0]).toEqual({ title: '一篇好文', url: 'https://example.com/a', kind: 'search' });
+    expect(sources[1]).toEqual({ title: 'https://example.com/b', url: 'https://example.com/b', kind: 'search' });
+    expect(sources.some((s) => s.url.startsWith('javascript:'))).toBe(false);
+    expect(sources.some((s) => s.url.startsWith('file:'))).toBe(false);
+  });
 });
 
 describe('upsertAgentSession', () => {

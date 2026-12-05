@@ -550,6 +550,11 @@
       miss: fmtTokens(c.miss),
       hit: fmtTokens(c.hit),
       out: fmtTokens(c.out),
+      extra: c.perRequest
+        ? tr('agent.costTipExtra', {
+            amount: `${currencySymbol(c.currency)}${c.perRequest.toFixed(4)}`,
+          })
+        : '',
     });
   });
 </script>

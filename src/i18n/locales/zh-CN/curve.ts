@@ -23,7 +23,7 @@ export const curve = {
 
   'curve.addHint': '点击「{label}」在播放头处新建曲线',
   'curve.addCurve': '新建曲线',
-  'curve.empty': '这个片段还没有关键帧',
+  'curve.empty': '该片段还没有关键帧',
   'curve.emptyHint': '从左侧列表选择一个参数添加曲线',
 
   'curve.interp': '插值',
@@ -45,7 +45,7 @@ export const curve = {
   'curve.time': '时间',
   'curve.value': '值',
   'curve.selected': '已选 {n}',
-  'curve.hint': '单击图内加点 · 双击关键帧删除 · 拖动移动 · Shift 多选 · Alt 关闭吸附',
+  'curve.hint': '单击图内加点 双击关键帧删除 拖动移动 Shift 多选 / Alt 关闭吸附',
   'curve.handleOut': '出向贝塞尔手柄',
   'curve.handleIn': '入向贝塞尔手柄',
   'curve.graphAria': '关键帧曲线图',

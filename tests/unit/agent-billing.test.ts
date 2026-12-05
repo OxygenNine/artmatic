@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   PRICE_BOOKS,
+  balanceRequest,
   beijingClock,
   costOf,
   isPeak,
@@ -8,6 +9,7 @@ import {
   priceEntryOf,
   tokensOf,
 } from '../../src/agent/llm/billing';
+import { DEFAULT_LLM_CONFIG } from '../../src/agent/llm/types';
 
 /**
  * 计费的守卫。三条判据都不难写错、也都不会报错：
@@ -102,6 +104,33 @@ describe('costOf', () => {
     const c = costOf('deepseek', 'deepseek-flash', { hit: 10, miss: 20, out: 30 }, peak)!;
     expect(c).toMatchObject({ currency: 'CNY', peak: true, hit: 10, miss: 20, out: 30 });
   });
+
+  it('搜索 / 抓取按次计费计入 total，且与 token 费用分列', () => {
+    const c = costOf(
+      'deepseek',
+      'deepseek-flash',
+      { hit: 0, miss: 1_000_000, out: 0 },
+      idle,
+      { search: 2, fetch: 1 },
+    )!;
+    // 官方 5 元 / 1000 次 = 0.005 元/次。
+    expect(c.perRequest).toBeCloseTo(0.015, 6);
+    expect(c.input).toBeCloseTo(1, 6);
+    expect(c.total).toBeCloseTo(1.015, 6);
+  });
+
+  it('没有按次费用时 total 与旧算法一致（不传次数也能算）', () => {
+    const c = costOf('deepseek', 'deepseek-flash', { hit: 10, miss: 20, out: 30 }, idle)!;
+    expect(c.perRequest).toBe(0);
+    expect(c.total).toBeCloseTo(c.input + c.output, 6);
+  });
+
+  it('按次计费与峰谷无关（峰段与谷段同一笔钱）', () => {
+    const tokens = { hit: 0, miss: 0, out: 0 };
+    const atPeak = costOf('deepseek', 'deepseek-flash', tokens, peak, { search: 1 })!;
+    const atIdle = costOf('deepseek', 'deepseek-flash', tokens, idle, { search: 1 })!;
+    expect(atPeak.perRequest).toBe(atIdle.perRequest);
+  });
 });
 
 describe('tokensOf（两种计费口径）', () => {
@@ -153,5 +182,20 @@ describe('parseBalance', () => {
     expect(
       parseBalance({ is_available: false, balance_infos: [{ currency: 'USD', total_balance: '0.00' }] })?.available,
     ).toBe(false);
+  });
+});
+
+describe('balanceRequest（余额请求必须携带鉴权头）', () => {
+  const deepseek = { ...DEFAULT_LLM_CONFIG, apiKey: 'sk-test-123' };
+
+  it('DeepSeek 走 GET /user/balance，且带 Authorization: Bearer <key> —— 漏掉就是 401', () => {
+    const req = balanceRequest(deepseek);
+    expect(req?.path).toBe('/user/balance');
+    expect(req?.init.method).toBe('GET');
+    expect(req?.init.headers).toEqual({ Authorization: 'Bearer sk-test-123' });
+  });
+
+  it('没有余额接口的提供商返回 null（面板据此不显示这一行）', () => {
+    expect(balanceRequest({ ...deepseek, providerId: 'openai' })).toBeNull();
   });
 });

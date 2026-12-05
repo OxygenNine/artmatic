@@ -57,10 +57,11 @@ function id(): string {
 
 /**
  * 文档版本。3：可编辑网格（`kind:'mesh'`）与半边结构的生成器（倒角 / 线框）。
+ * 4：元素式光源（`kind:'light'`，点 / 平行 / 聚光）。
  * 旧版打开新版工程时这些节点会**静默消失**（它的清洗不认），所以抬一版留个记号；
  * 清洗永远写当前版本，不读旧值做迁移。
  */
-export const LAYOUT_DOC_VERSION = 3;
+export const LAYOUT_DOC_VERSION = 4;
 
 /** 单份草稿的节点上限（含生成器）。它不是审美限制，是「一次重建别把主线程占住」的上限。 */
 export const LAYOUT_MAX_NODES = 400;
@@ -152,7 +153,47 @@ export interface LayoutBool extends LayoutNodeBase {
   material: LayoutMaterial;
 }
 
-export type LayoutNode = LayoutGroup | LayoutShape | LayoutBool | LayoutGen | LayoutMesh;
+/* ---------------------------------------------------------------- 光源 */
+
+export type LayoutLightType = 'point' | 'directional' | 'spot';
+
+/**
+ * 元素式光源的参数。
+ *
+ * 与场景级的太阳 / 环境光（`LayoutSceneSettings`）分工：
+ * 太阳与环境光回答「整体氛围」，元素光源回答「这一盏打在哪」——
+ * 补光、轮廓光、台灯这类**有位置**的灯只能靠它，太阳的方位角做不到
+ * 「从左边这盏灯打过来」（那是方向，不是位置，近处的衰减也就没有了）。
+ *
+ * 单位与 three 一致（它们会原样变成构造参数）：
+ * - `intensity` **不是百分比**：点光 / 聚光在物理衰减下按距离平方掉，同一盏灯
+ *   在两倍距离上只剩四分之一。所以点光的常用区间比平行光高一个量级。
+ * - `distance` 是**世界单位**（0 = 不截断）；`decay` 是 three 的衰减指数
+ *   （2 = 物理正确）。
+ * - `angle` 是**度**（聚光锥的半角，内部转弧度）；`penumbra` 是 0..1 的边缘软化。
+ *
+ * 方向：点光只有位置；平行光与聚光照**本地 -Z**（与相机的「看哪儿」同一约定），
+ * 由 `transform.rot` 决定 —— 检查器里转一下元素就能把灯甩向别处。
+ */
+export interface LayoutLightSettings {
+  type: LayoutLightType;
+  /** `#rrggbb`。 */
+  color: string;
+  intensity: number;
+  distance: number;
+  decay: number;
+  /** 聚光半角（度，1..89）。 */
+  angle: number;
+  /** 聚光边缘软化（0..1）。 */
+  penumbra: number;
+}
+
+export interface LayoutLight extends LayoutNodeBase {
+  kind: 'light';
+  light: LayoutLightSettings;
+}
+
+export type LayoutNode = LayoutGroup | LayoutShape | LayoutBool | LayoutGen | LayoutMesh | LayoutLight;
 
 export interface LayoutSceneSettings {
   /** 天空（= 渲染背景）颜色。 */
@@ -200,6 +241,46 @@ export function defaultTransform(): LayoutTransform {
 export function defaultMaterial(color = '#ced3dc'): LayoutMaterial {
   return { color, opacity: 1, metalness: 0.05, roughness: 0.55, emissive: '#000000', emissiveIntensity: 1 };
 }
+
+/** 元素光源的默认参数。三种灯共用一套字段，用不上的留着不影响（与生成器同风格）。 */
+export function defaultLightSettings(type: LayoutLightType = 'point'): LayoutLightSettings {
+  return {
+    type,
+    color: '#ffffff',
+    /*
+     * 点光在物理衰减（decay 2）下按距离平方掉，所以常用值比平行光高一个量级：
+     * 8 在 3 个单位外只剩不到 1。默认值按「照清 2~4 单位外的一个盒子」取。
+     */
+    intensity: type === 'directional' ? 2.4 : 8,
+    distance: type === 'directional' ? 0 : 20,
+    decay: 2,
+    angle: 30,
+    penumbra: 0.35,
+  };
+}
+
+export const LIGHT_TYPES: readonly LayoutLightType[] = ['point', 'directional', 'spot'];
+
+export function isLightType(v: unknown): v is LayoutLightType {
+  return v === 'point' || v === 'directional' || v === 'spot';
+}
+
+/** 新建一个元素光源（名字按类型给，调用方负责去重）。 */
+export function makeLightNode(type: LayoutLightType, name?: string): LayoutLight {
+  return {
+    kind: 'light',
+    id: id(),
+    name: name?.trim() ? name.trim().slice(0, 64) : tr(LIGHT_LABEL_KEYS[type]),
+    transform: defaultTransform(),
+    light: defaultLightSettings(type),
+  };
+}
+
+export const LIGHT_LABEL_KEYS: Record<LayoutLightType, MessageKey> = {
+  point: 'l3d.light.point',
+  directional: 'l3d.light.directional',
+  spot: 'l3d.light.spot',
+};
 
 export function createLayoutDoc(seed = 0): Layout3DDoc {
   return {
@@ -310,8 +391,8 @@ export function childrenOf(nodes: LayoutNode[], parentId: string | null): Layout
     p.children ??= [];
     return p.children;
   }
-  // 生成器 / 网格不是容器；调用方本不该往它下面塞东西（写错了按根处理，别抛）
-  if (p.kind === 'gen' || p.kind === 'mesh') return nodes;
+  // 生成器 / 网格 / 光源不是容器；调用方本不该往它下面塞东西（写错了按根处理，别抛）
+  if (p.kind === 'gen' || p.kind === 'mesh' || p.kind === 'light') return nodes;
   return p.children;
 }
 
@@ -460,7 +541,9 @@ export function groupNodes(nodes: LayoutNode[], ids: readonly string[], name?: s
  */
 export function ungroupNode(nodes: LayoutNode[], id: string): string[] {
   const group = findNode(nodes, id);
-  if (!group || group.kind === 'shape' || group.kind === 'gen' || group.kind === 'mesh') return [];
+  if (!group || group.kind === 'shape' || group.kind === 'gen' || group.kind === 'mesh' || group.kind === 'light') {
+    return [];
+  }
   const parent = findParent(nodes, id);
   const parentId = parent ? parent.id : null;
   const gm = mat4Compose(group.transform.pos, group.transform.rot, group.transform.scl);
@@ -489,8 +572,13 @@ export function makeBoolean(
   op: LayoutBoolOp,
 ): string | null {
   if (ids.length < 2) return null;
-  // 生成器的「并集」没有意义，而且它没有材质可以继承
-  if (ids.some((id) => findNode(nodes, id)?.kind === 'gen')) return null;
+  // 生成器的「并集」没有意义，而且它没有材质可以继承；光源根本不是几何
+  if (ids.some((id) => {
+    const k = findNode(nodes, id)?.kind;
+    return k === 'gen' || k === 'light';
+  })) {
+    return null;
+  }
   const parent = commonParent(nodes, ids);
   if (parent === undefined) return null;
   const list = childrenOf(nodes, parent);
@@ -512,7 +600,10 @@ export function makeBoolean(
     children: [...ordered, ...rest],
     // 材质取第一个孩子的：布尔结果的表面看起来就像「从第一个形状上切下来的」，
     // 这也是用户对「先选的那个」的预期。
-    material: first.kind === 'group' || first.kind === 'gen' ? defaultMaterial() : { ...first.material },
+    material:
+      first.kind === 'group' || first.kind === 'gen' || first.kind === 'light'
+        ? defaultMaterial()
+        : { ...first.material },
   };
   attachNode(nodes, node, parent);
   return node.id;
@@ -583,6 +674,9 @@ export function cloneNodesForView(nodes: readonly LayoutNode[]): LayoutNode[] {
     if (n.kind === 'mesh') {
       // 顶点/面数组可能上万个数：界面只读 id / 名称，共享引用（不做深拷）
       return { ...base, kind: 'mesh', pos: n.pos, faces: n.faces, material: { ...n.material } } as LayoutNode;
+    }
+    if (n.kind === 'light') {
+      return { ...base, kind: 'light', light: { ...n.light } } as LayoutNode;
     }
     return {
       ...base,
@@ -753,6 +847,26 @@ export function sanitizeLayoutDoc(raw: unknown, seedFallback = 0): Layout3DDoc {
           pos: clean.pos,
           faces: clean.faces,
           material: sanitizeMaterial((n as LayoutMesh).material),
+          ...(n.hidden === true ? { hidden: true as const } : {}),
+        });
+      } else if (n.kind === 'light') {
+        const raw = (n as Partial<LayoutLight>).light as Partial<LayoutLightSettings> | undefined;
+        const type = isLightType(raw?.type) ? raw!.type : 'point';
+        const fallback = defaultLightSettings(type);
+        out.push({
+          kind: 'light',
+          id: nid,
+          name,
+          transform,
+          light: {
+            type,
+            color: typeof raw?.color === 'string' && HEX.test(raw.color) ? raw.color : fallback.color,
+            intensity: num(raw?.intensity, fallback.intensity, 0, 200),
+            distance: num(raw?.distance, fallback.distance, 0, 400),
+            decay: num(raw?.decay, fallback.decay, 0, 4),
+            angle: num(raw?.angle, fallback.angle, 1, 89),
+            penumbra: num(raw?.penumbra, fallback.penumbra, 0, 1),
+          },
           ...(n.hidden === true ? { hidden: true as const } : {}),
         });
       } else if (n.kind === 'shape') {

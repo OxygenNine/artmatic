@@ -79,7 +79,8 @@ interface StageIds {
 
 interface StageApi {
   store: {
-    addTrack: (kind: 'visual', name?: string) => string;
+    project: { tracks: { id: string }[] };
+    addTrack: (kind: 'visual', name?: string, at?: number) => string;
     addClip: (trackId: string, clip: unknown) => void;
     commit: (
       label: string,
@@ -104,16 +105,18 @@ async function buildAlphaStage(
   params: Record<string, number | string>,
 ): Promise<StageIds> {
   const clipId = `alpha-${gen}`;
-  await buildStage(page, {
+  const stage = await buildStage(page, {
     id: clipId,
     source: { type: 'algo', generator: gen, params },
     end: 8,
   });
   const underTrackId = await page.evaluate(
-    ({ clipId, under }) => {
+    ({ sourceTrack, clipId, under }) => {
       const A = (window as never as { __artmatic: StageApi }).__artmatic;
-      // `addTrack` 是 push ⇒ 新轨落在数组末尾 = z 最低 = 在被测源**下面**。
-      const t = A.store.addTrack('visual', 'UNDER');
+      // 用 `at` 插到被测源之后 = z 更低 = 在它**下面**。缺省的 `addTrack` 会把
+      // 视觉轨放到最前（z 最高），那样纯红垫底会盖住生成器，两条断言都会失去意义。
+      const at = A.store.project.tracks.findIndex((t) => t.id === sourceTrack) + 1;
+      const t = A.store.addTrack('visual', 'UNDER', at);
       A.store.addClip(t, {
         fadeSec: 0,
         curves: {},
@@ -133,7 +136,7 @@ async function buildAlphaStage(
       });
       return t;
     },
-    { clipId, under: UNDER },
+    { sourceTrack: stage.sourceTrack, clipId, under: UNDER },
   );
   return { clipId, underTrackId };
 }

@@ -1456,6 +1456,12 @@ test('联网搜索：工具表里有 web_search，结果按官方形状回灌下
   const toolText = JSON.stringify(llm.bodies()[1]!.messages);
   expect(toolText).toContain('EXT_color_buffer_float makes RGBA16F renderable');
   expect(toolText).not.toContain('rerank');
+
+  // ④ 出处进对话：工具卡**不展开**也显示来源（「这句话是查来的」不该藏在折叠区里）
+  const sources = page.getByTestId('agent-tool-sources');
+  await expect(sources).toHaveCount(1);
+  await expect(sources).toContainText('WebGL2 EXT_color_buffer_float');
+  await expect(sources).toContainText('developer.mozilla.org');
 });
 
 test('余额与计价：设置页显示余额，轮末显示按峰谷价估算的费用', async ({ page }) => {

@@ -26,6 +26,8 @@
  * 一个文件坏掉只丢那一个会话。工程只记「工程」。
  */
 
+import type { ToolSource } from './types';
+
 export type AgentStoredRole = 'user' | 'assistant' | 'tool' | 'error' | 'reasoning' | 'image';
 
 /** 一张图的远程引用（`file-api-...`）。过期时间缺失 = 不过期。 */
@@ -49,6 +51,12 @@ export interface AgentStoredMessage {
   caption?: string;
   /** 图片的远程引用（Files API）。没有 = 这张图只有内存里的 base64，恢复后看不到。 */
   files?: StoredFileRef[];
+  /**
+   * 联网检索的出处（`web_search` / `web_fetch`）。**跟着工具卡一起存**：
+   * 「这句话是查来的」是这一轮对话里唯一能追溯的东西，重开工程后不该消失。
+   * 每条只有标题 + URL，体积可以忽略。
+   */
+  sources?: ToolSource[];
 }
 
 export interface AgentSessionRecord {
@@ -101,6 +109,34 @@ function sanitizeFiles(raw: unknown): StoredFileRef[] {
   return out;
 }
 
+const MAX_SOURCES = 12;
+const MAX_SOURCE_URL = 2048;
+const MAX_SOURCE_TITLE = 300;
+
+/**
+ * 逐条清洗出处：只留 http(s) 的标题 + URL。
+ *
+ * `href` 最终会进 `<a>` / `openExternal`，所以这里的协议白名单是**安全边界**，
+ * 不是数据美化 —— 磁盘上的会话文件是可被手改的。
+ */
+function sanitizeSources(raw: unknown): ToolSource[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ToolSource[] = [];
+  for (const item of raw) {
+    if (out.length >= MAX_SOURCES) break;
+    if (!isRecord(item)) continue;
+    const url = typeof item.url === 'string' ? item.url.trim().slice(0, MAX_SOURCE_URL) : '';
+    if (!/^https?:\/\//i.test(url)) continue;
+    const title = typeof item.title === 'string' && item.title.trim() ? item.title.trim() : url;
+    out.push({
+      title: title.slice(0, MAX_SOURCE_TITLE),
+      url,
+      kind: item.kind === 'fetch' ? 'fetch' : 'search',
+    });
+  }
+  return out;
+}
+
 /**
  * 单条会话的清洗。**永不抛**：文件坏了只丢这一个会话，别的照常。
  *
@@ -116,6 +152,7 @@ export function sanitizeAgentSession(raw: unknown): AgentSessionRecord | null {
     if (!isRecord(m)) continue;
     if (typeof m.text !== 'string' || !ROLES.has(m.role as AgentStoredRole)) continue;
     const files = sanitizeFiles(m.files);
+    const sources = sanitizeSources(m.sources);
     messages.push({
       role: m.role as AgentStoredRole,
       text: m.text.slice(0, MAX_TEXT),
@@ -127,6 +164,7 @@ export function sanitizeAgentSession(raw: unknown): AgentSessionRecord | null {
       ...(Number.isFinite(Number(m.ms)) ? { ms: Number(m.ms) } : {}),
       ...(typeof m.caption === 'string' ? { caption: m.caption.slice(0, MAX_CAPTION) } : {}),
       ...(files.length ? { files } : {}),
+      ...(sources.length ? { sources } : {}),
     });
     if (messages.length >= MAX_MESSAGES) break;
   }

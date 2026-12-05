@@ -370,7 +370,13 @@ export const AGENT_TOOLS: ToolSpec[] = [
     description:
       'Edit a 3D sketch in ONE undo step. op is required: ' +
       "add {type, params?, path?, name?, parentId?, position?, rotation?, scale?, material?}; " +
-      "update {nodeId, name?|hidden?|transform?|material?|params?|path?}; " +
+      "addLight {lightType: point|directional|spot, name?, parentId?, position?, rotation?, light?} " +
+      '(an ELEMENT light, distinct from the global scene.sun / scene.ambient; get the field ranges and ' +
+      'per-type defaults from get_capabilities().layout3d.lights — point/spot intensity is absolute and ' +
+      'falls off with distance, so it is about an order of magnitude above a directional light); ' +
+      "update {nodeId, name?|hidden?|transform?|material?|light?|params?|path?} (light: {type?, color?, " +
+      'intensity?, distance?, decay?, angle?, penumbra?}; directional/spot shine along the node local -Z, ' +
+      'so transform.rot aims them); ' +
       "generator {nodeId: shapeId, genType: array|twist|bevel|wireframe, params?, name?} (attach a " +
       'node UNDER that shape; applied in tree order); ' +
       'bake {nodeId: shape|bool} (turn it into an editable mesh of vertices + faces); ' +
@@ -383,8 +389,10 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'resulting node / mesh / generator counts so you can confirm it landed.',
     params: [
       CLIP_ID,
-      req('op', 'string', 'add | update | generator | bake | meshMove | meshExtrude | meshDelete | remove | group | ungroup | boolean | camera | scene | replace.'),
+      req('op', 'string', 'add | addLight | update | generator | bake | meshMove | meshExtrude | meshDelete | remove | group | ungroup | boolean | camera | scene | replace.'),
       p('type', 'string', 'add: shape type from layout3d_read detail=shapes.'),
+      p('lightType', 'string', 'addLight: point | directional | spot.', { enum: ['point', 'directional', 'spot'] }),
+      p('light', 'json', 'addLight/update: { type?, color? (#rrggbb), intensity?, distance?, decay?, angle? (deg), penumbra? }.'),
       p('params', 'json', 'add/update/generator: params (merged over the defaults, clamped to range).'),
       p('path', 'string', 'add/update: SVG path (d) for extrude / text3d outlines.'),
       p('parentId', 'string', 'add: container node id (omit = scene root).'),
@@ -597,7 +605,8 @@ export const AGENT_TOOLS: ToolSpec[] = [
     name: 'add_clip',
     description:
       "Add a source clip. kind: solid | algo | image | video | text | subtitle | three. For algo pass `generator` + " +
-      '`params` (keys from get_capabilities). For text, `doc` is optional: an empty document is created ' +
+      '`params` (keys from get_capabilities; `generator` also accepts the display-name aliases in ' +
+      'get_capabilities.defAliases.generators). For text, `doc` is optional: an empty document is created ' +
       'and you fill it with typo_* tools. For subtitle, pass `text` (one line, no typography document) and ' +
       'optionally `subtitleStyle` (keys: fontFamily / size / weight / color / align / lineHeight / tracking / ' +
       'strokeWidth / strokeColor / shadow; sizes are px at a 1080-high reference frame). ' +
@@ -727,7 +736,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       req('trackId', 'string', 'Visual track id.'),
       req('start', 'number', 'Start time in seconds.'),
       req('end', 'number', 'End time in seconds.'),
-      p('chain', 'json', 'Array of { defId, values? } (defIds from get_capabilities).'),
+      p('chain', 'json', 'Array of { defId, values? } (defIds or aliases from get_capabilities).'),
       p('label', 'string', 'Clip label.'),
       p('fadeSec', 'number', 'Fade duration in seconds.'),
       p('affectDepth', 'integer', 'Only the nearest N enabled tracks below (0 = all). Not with boundClipId.'),
@@ -888,7 +897,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'Returns the stored generator + params.',
     params: [
       CLIP_ID,
-      req('generator', 'string', 'Generator id (get_capabilities.generators).'),
+      req('generator', 'string', 'Generator id, or an alias from get_capabilities.defAliases.generators.'),
       p('params', 'scalars', 'Parameter overrides for the new generator.'),
     ],
     writes: true,
@@ -1035,7 +1044,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'expects for this instance (e.g. "b7f0…-4a.amount"), so there is no need to re-read the clip.',
     params: [
       CLIP_ID,
-      req('defId', 'string', 'Effect def id.'),
+      req('defId', 'string', 'Effect def id, or an alias from get_capabilities.defAliases.effects.'),
       p('values', 'scalars', 'Parameter overrides (defaults are filled in).'),
       p('index', 'integer', 'Insert position (default: end).'),
       p('enabled', 'boolean', 'Create the instance disabled (default true).'),
@@ -1063,7 +1072,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'so an intro/outro transition still works. Duration is clamped by both sides.',
     params: [
       CLIP_ID,
-      req('defId', 'string', 'Transition id.'),
+      req('defId', 'string', 'Transition id, or an alias from get_capabilities.defAliases.transitions.'),
       req('duration', 'number', 'Duration in seconds.'),
       p('values', 'scalars', 'Transition parameter overrides.'),
       p('side', 'string', 'in | out (default out)', { enum: ['in', 'out'] }),

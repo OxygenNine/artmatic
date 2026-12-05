@@ -124,10 +124,12 @@ import {
   type DraftStore,
 } from './plugin-author';
 import { helpText } from './plugin-spec';
+import { resolveDefId } from './def-aliases';
 import {
   applyLayoutEdit,
   layoutEditFromArgs,
   layoutGeneratorCatalog,
+  layoutLightCatalog,
   layoutReadView,
   layoutShapeCatalog,
   type LayoutEditInput,
@@ -430,7 +432,12 @@ export interface AgentControlPlane {
   ): Promise<
     ControlResult<
       | LayoutReadView
-      | { shapes: ReturnType<typeof layoutShapeCatalog>; generators: ReturnType<typeof layoutGeneratorCatalog> }
+      | {
+          shapes: ReturnType<typeof layoutShapeCatalog>;
+          generators: ReturnType<typeof layoutGeneratorCatalog>;
+          /** 元素式光源的字段区间 / 每种灯的默认值（3D 打光之前先查这张表）。 */
+          lights: ReturnType<typeof layoutLightCatalog>;
+        }
     >
   >;
   /**
@@ -446,7 +453,7 @@ export interface AgentControlPlane {
       changed: string[];
       nodeId?: string;
       nodeIds?: string[];
-      counts: { nodes: number; meshes: number; generators: number };
+      counts: LayoutReadView['counts'];
     }>
   >;
   /**
@@ -1798,7 +1805,9 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       return input;
     }
     if (input.kind === 'algo') {
-      const def = getGenerator(input.generator ?? '');
+      // 别名先折回 id；落库的 `generator` 永远是 id（工程文件里不能出现中文）。
+      input.generator = resolveDefId('generator', input.generator ?? '');
+      const def = getGenerator(input.generator);
       if (!def) {
         throw new ControlFailure(
           'not-found',
@@ -2021,11 +2030,15 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     async layout3dRead(clipId, opt) {
       return run<
         | LayoutReadView
-        | { shapes: ReturnType<typeof layoutShapeCatalog>; generators: ReturnType<typeof layoutGeneratorCatalog> }
+        | {
+            shapes: ReturnType<typeof layoutShapeCatalog>;
+            generators: ReturnType<typeof layoutGeneratorCatalog>;
+            lights: ReturnType<typeof layoutLightCatalog>;
+          }
       >(() => {
         const detail = opt?.detail ?? 'tree';
         if (detail === 'shapes') {
-          return { shapes: layoutShapeCatalog(), generators: layoutGeneratorCatalog() };
+          return { shapes: layoutShapeCatalog(), generators: layoutGeneratorCatalog(), lights: layoutLightCatalog() };
         }
         const store = needStore();
         const found = layoutClip(store, clipId);
@@ -2297,6 +2310,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           throw new ControlFailure('invalid-argument', tr('agent.track.cannotHost', { id: trackId, kind: 'effect' }));
         }
         for (const c of input.chain ?? []) {
+          // 中文别名先折回 id（「辉光」→ `glow`），落库的永远是 id。
+          c.defId = resolveDefId('effect', c.defId);
           if (!getEffect(c.defId)) {
             throw new ControlFailure('not-found', tr('agent.fx.notFound', { id: c.defId }), {
               validIds: getCapabilities().effects.map((e) => e.id),
@@ -2893,6 +2908,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         if (clip.source.type !== 'algo') {
           throw new ControlFailure('unsupported', tr('agent.algo.notAlgo', { id: clipId, type: clip.source.type }));
         }
+        generator = resolveDefId('generator', generator);
         const def = getGenerator(generator);
         if (!def) {
           throw new ControlFailure('not-found', tr('agent.algo.notFound', { id: generator }), {
@@ -3221,6 +3237,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       return run(() => {
         const store = beforeWrite();
         const clip = needEffectClip(store, clipId);
+        defId = resolveDefId('effect', defId);
         const def = getEffect(defId);
         if (!def) {
           throw new ControlFailure('not-found', tr('agent.fx.notFound', { id: defId }), {
@@ -3295,6 +3312,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     async setTransition(clipId, defId, duration, values, side = 'out') {
       return run(() => {
         const store = beforeWrite();
+        defId = resolveDefId('transition', defId);
         if (!getTransition(defId)) {
           throw new ControlFailure('not-found', tr('agent.tr.notFound', { id: defId }), {
             validIds: getCapabilities().transitions.map((t) => t.id),

@@ -108,6 +108,17 @@ describe('getCapabilities', () => {
     const b = getCapabilities({ detail: 'params' });
     expect(a.effects[0]).not.toBe(b.effects[0]);
   });
+
+  it('两档都带别名表（模型第一次选 def 时就要能用中文名）', () => {
+    for (const detail of ['ids', 'params'] as const) {
+      const caps = getCapabilities({ detail });
+      expect(caps.defAliases.effects['辉光']).toBe('glow');
+      expect(caps.defAliases.generators['生命游戏']).toBe('game-of-life');
+      // 转场的中文名来自 `catalog-info.ts`，与界面同源。
+      expect(Object.values(caps.defAliases.transitions)).toContain('CrossZoom');
+      expect(JSON.parse(JSON.stringify(caps.defAliases))).toEqual(caps.defAliases);
+    }
+  });
 });
 
 describe('getTypographyCapabilities', () => {

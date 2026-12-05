@@ -6,7 +6,7 @@
  */
 export const grade = {
   'grade.title': '调色',
-  'grade.reset': '复位这个轮盘',
+  'grade.reset': '复位轮盘',
   'grade.resetShort': '复位',
   'grade.resetAll': '全部复位',
   'grade.before': '看原片',
@@ -21,7 +21,7 @@ export const grade = {
   'grade.panelExpand': '展开{name}面板',
   'grade.panelCollapse': '收起{name}面板',
   'grade.masterShort': 'Y',
-  'grade.moduleDisabled': '这个模块已停用，改动不会影响画面。',
+  'grade.moduleDisabled': '该模块已停用，改动不会影响画面。',
   'grade.enableModule': '启用',
   'grade.splitPanels': '拖动调整宽度',
   'grade.splitDock': '拖动调整高度',

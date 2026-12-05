@@ -20,17 +20,36 @@
   }
   const { pick, ondone }: Props = $props();
 
+  /**
+   * **在初始化时就把清单取出来。**
+   *
+   * Svelte 5 的 props 不是快照，是父组件状态的 getter
+   * （`get pick() { return $.get(pending) }`）。而两个调用点的 `ondone` 干的
+   * 恰恰是把那个 `pending` 清成 null —— 于是：
+   *
+   *   ondone();              // pending = null
+   *   confirmImport(pick);   // 读到的 pick 是 null → pick.name 抛
+   *                          // TypeError: Cannot read properties of null
+   *
+   * 症状是「用面板的导入按钮一定失败，而把同一个文件拷进 plugins/ 却正常
+   * 加载」（后者根本不经过这个组件）。所以值必须在 `ondone` 之前就固定下来，
+   * 模板里的 `pick.name` 同理（清空后子组件还会再渲一次）。
+   */
+  // 固化初始值**正是目的**，不是漏了响应式。
+  // svelte-ignore state_referenced_locally
+  const source: PickedPlugin = pick;
+
   async function onConfirm(): Promise<void> {
     // 先收起再导入：导入是异步的（可能几百毫秒），弹窗留在屏幕上会让人
     // 以为没点上而再点一次。
     ondone();
-    await confirmImport(pick);
+    await confirmImport(source);
   }
 </script>
 
 <ConfirmDialog
   title={tr('pl.risk.title')}
-  message={`${tr('pl.risk.body')}\n\n${tr('pl.risk.file', { name: pick.name })}`}
+  message={`${tr('pl.risk.body')}\n\n${tr('pl.risk.file', { name: source.name })}`}
   confirmLabel={tr('pl.risk.ok')}
   cancelLabel={tr('pl.risk.cancel')}
   testid="plugin-risk"

@@ -496,6 +496,45 @@ describe('shapeToMultiPolygon（元素 → 文档坐标）', () => {
       3,
     );
   });
+
+  it('frame.rot 绕框心转进多边形（布尔不再按没转的框算）', () => {
+    const el = createShapeElement(SIZE, 'rect', {
+      frame: { x: 200, y: 300, w: 100, h: 50, rot: Math.PI / 2 },
+    });
+    // 100×50 转 90° ⇒ 外接框 50×100，中心不动（250, 325）。
+    const b = boundsOfMulti(shapeToMultiPolygon(el))!;
+    expect(b.x).toBeCloseTo(225, 6);
+    expect(b.y).toBeCloseTo(275, 6);
+    expect(b.w).toBeCloseTo(50, 6);
+    expect(b.h).toBeCloseTo(100, 6);
+    expect(totalArea(shapeToMultiPolygon(el))).toBeCloseTo(5000, 3);
+  });
+
+  it('转 45° 的方块外接框按对角线放大', () => {
+    const el = createShapeElement(SIZE, 'rect', {
+      frame: { x: 0, y: 0, w: 100, h: 100, rot: Math.PI / 4 },
+    });
+    const b = boundsOfMulti(shapeToMultiPolygon(el))!;
+    // 顶点落在 (50±50√2/2, 50±50√2/2) ⇒ 边长 100/√2 × 2 ≈ 141.42。
+    expect(b.w).toBeCloseTo(100 * Math.SQRT2, 4);
+    expect(b.h).toBeCloseTo(100 * Math.SQRT2, 4);
+    expect(b.x).toBeCloseTo(50 - 50 * Math.SQRT2, 4);
+  });
+
+  it('flipX / flipY 也烘焙进去（镜像后的覆盖区换了角）', () => {
+    // 不对称三角形：未翻转时右半边多、翻转后左半边多。
+    const base = {
+      frame: { x: 0, y: 0, w: 100, h: 100, rot: 0 },
+      path: 'M0,0 H100 L80,100 Z',
+    };
+    const plain = createShapeElement(SIZE, 'svg', { ...base });
+    const flipped = createShapeElement(SIZE, 'svg', { ...base });
+    flipped.flipX = true;
+    expect(covered(shapeToMultiPolygon(plain), 90, 20)).toBe(true);
+    expect(covered(shapeToMultiPolygon(plain), 10, 20)).toBe(false);
+    expect(covered(shapeToMultiPolygon(flipped), 90, 20)).toBe(false);
+    expect(covered(shapeToMultiPolygon(flipped), 10, 20)).toBe(true);
+  });
 });
 
 describe('multiToPath', () => {

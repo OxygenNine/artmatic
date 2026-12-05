@@ -84,7 +84,7 @@ export const pool = {
      用 tooltip 挂一个 info 图标，不占行宽（硬约束 1.6）。 */
   'pool.downscaledHint': '宽度超过本机上限 {edge}px，画面按 {edge}px 宽采样',
   'pool.relinkMismatch': '选择的文件内容与这条素材不一致，已取消（要换内容请作为新素材导入）',
-  'pool.relinkUnsupported': '这个环境暂时只能重新链接图片 / 音频 / 带文件句柄的视频',
+  'pool.relinkUnsupported': '当前环境仅支持重新链接图片 / 音频 / 带文件句柄的视频',
   'pool.relinked': '「{name}」已重新链接',
   /*
    * 单条图片 / 音频超过容量预算（`capacity.inlineAssetMB`）时的确认。
@@ -119,9 +119,9 @@ export const pool = {
 
   /* ------------------------------------------------ 拖拽落点 */
   /* 从系统文件夹里把文件拖到抽屉上时，盖在列表上的那块提示。 */
-  'pool.dropHint': '松开鼠标，导入成这个工程的素材',
+  'pool.dropHint': '松开鼠标，导入为本工程的素材',
 
   /* ------------------------------------------------ 空状态 */
-  'pool.empty': '这个工程还没有素材',
+  'pool.empty': '工程尚无素材',
   'pool.emptyHint': '把视频 / 图片 / 音频拖进来，或在时间轴上右键导入。',
 } as const;

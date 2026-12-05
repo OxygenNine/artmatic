@@ -674,6 +674,20 @@ export interface UndoState {
   canRedo: boolean;
 }
 
+/**
+ * 联网检索的**出处**：一条 = 一次 `web_search` / `web_fetch` 真的碰到的页面。
+ *
+ * 它不进模型的上下文（模型看到的是工具结果里的 JSON），只走 UI 与历史 ——
+ * 用途只有一个：让用户看出「这一句话是查来的，查的是这几篇」。所以：
+ * - `kind` 区分「在搜索结果里出现过」与「这一页被真正读过」；
+ * - 只留标题 + URL，不留正文（正文已经在 `text` 里，再存一份就是双份体积）。
+ */
+export interface ToolSource {
+  title: string;
+  url: string;
+  kind: 'search' | 'fetch';
+}
+
 export interface Capabilities {
   generators: GeneratorCapability[];
   effects: EffectCapability[];
@@ -682,6 +696,18 @@ export interface Capabilities {
   fits: ('contain' | 'cover' | 'stretch')[];
   curveModes: ('keyframe' | 'impulse' | 'follower')[];
   sourceTypes: SourceType[];
+  /**
+   * 别名 → 合法 id（`def-aliases.ts`）。三张表都是「写哪一个都能被认」：
+   * 显示名（中文）与常见同义词都收，id 本身仍然合法且优先。
+   *
+   * 少了它，模型拿着「辉光」「老电视」这类词只能自己猜英文 id，而猜错的
+   * 代价是 `not-found`（写入侧）或一层静默不出的画面（工程里已存的错 id）。
+   */
+  defAliases: {
+    effects: Record<string, string>;
+    generators: Record<string, string>;
+    transitions: Record<string, string>;
+  };
   /**
    * 已安装插件声明的面板与动作（manifest v3）。
    *
@@ -697,6 +723,18 @@ export interface Capabilities {
     shapes: Record<string, string[]>;
     /** 生成器 id → 参数键（挂在形状下面，`op:'generator'`）。 */
     generators: Record<string, string[]>;
+    /**
+     * 元素式光源（`op:'addLight'`，改参数走 `update.light`）。
+     *
+     * 与 `scene.sun` / `scene.ambient` 是两层：那两盏是全局氛围，这里的光源有
+     * **位置**（点光按距离平方衰减、聚光成锥、平行光按元素朝向打）。
+     */
+    lights: {
+      types: string[];
+      fields: Record<string, { type: string; min?: number; max?: number }>;
+      defaults: Record<string, Record<string, number | string>>;
+      units: Record<string, string>;
+    };
     ops: string[];
     boolOps: string[];
     units: { transform: string; camera: string; material: string; lighting: string; generators: string; mesh: string };

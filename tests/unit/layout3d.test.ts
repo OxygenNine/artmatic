@@ -11,11 +11,13 @@ import {
   groupNodes,
   makeBoolean,
   makeGenNode,
+  makeLightNode,
   makeShapeNode,
   sanitizeLayoutDoc,
   ungroupNode,
   walkNodes,
   type LayoutGroup,
+  type LayoutLight,
   type LayoutShape,
 } from '../../src/layout3d/document';
 import { defaultShapeParams, mergeShapeParams, shapeDef, SHAPES } from '../../src/layout3d/primitives';
@@ -27,7 +29,13 @@ import {
 } from '../../src/layout3d/generators';
 import { buildShapeGeometry } from '../../src/layout3d/geometry';
 import { booleanGeometry } from '../../src/layout3d/csg';
-import { buildLayoutScene, GeometryCache, docSignature } from '../../src/layout3d/build';
+import {
+  applyElementLights,
+  buildLayoutScene,
+  docSignature,
+  elementLightSignature,
+  GeometryCache,
+} from '../../src/layout3d/build';
 import {
   bevelGeometry,
   edgeAngleDeg,
@@ -95,6 +103,41 @@ describe('sanitizeLayoutDoc', () => {
     expect(doc.camera.fov).toBe(160);
     expect(doc.camera.pos).toEqual([6.4, 4.6, 7.6]);
     expect(doc.scene.sky).toBe('#12141a');
+  });
+
+  it('元素光源：未知类型回落点光、数值夹紧、坏色值回落默认', () => {
+    const doc = sanitizeLayoutDoc({
+      nodes: [
+        { kind: 'light', id: 'l1', light: { type: 'laser', intensity: 1e9, angle: -5, color: 'red' } },
+        { kind: 'light', id: 'l2', light: { type: 'spot', intensity: 4, angle: 200, penumbra: 2 } },
+      ],
+    });
+    const a = doc.nodes[0] as LayoutLight;
+    expect(a.kind).toBe('light');
+    expect(a.light.type).toBe('point');
+    expect(a.light.intensity).toBe(200);
+    expect(a.light.angle).toBe(1);
+    expect(a.light.color).toBe('#ffffff');
+    const b = doc.nodes[1] as LayoutLight;
+    expect(b.light.type).toBe('spot');
+    expect(b.light.intensity).toBe(4);
+    expect(b.light.angle).toBe(89);
+    expect(b.light.penumbra).toBe(1);
+  });
+
+  it('光源不是形状的子节点：挂在形状下面时静默丢弃（形状只收生成器）', () => {
+    const doc = sanitizeLayoutDoc({
+      nodes: [
+        {
+          kind: 'shape',
+          id: 's',
+          shape: { type: 'box' },
+          children: [{ kind: 'light', id: 'l', light: { type: 'point' } }],
+        },
+      ],
+    });
+    expect(doc.nodes).toHaveLength(1);
+    expect((doc.nodes[0] as LayoutShape).children ?? []).toHaveLength(0);
   });
 });
 
@@ -302,6 +345,86 @@ describe('buildLayoutScene', () => {
     cache.dispose();
   });
 
+  it('元素光源：造出对应的 three 灯，藏在组里也跟着组的变换', () => {
+    const doc = createLayoutDoc();
+    const box = makeShapeNode('box');
+    attachNode(doc.nodes, box, null);
+    const gid = groupNodes(doc.nodes, [box.id])!;
+    const point = makeLightNode('point');
+    point.transform.pos = [1, 2, 3];
+    const spot = makeLightNode('spot');
+    // 本地 -Z 经 rot 之后应当朝下（绕 X 轴 -90° 把 -Z 甩到 -Y... 这里只断言方向可被
+    // transform 改，具体角度交给 `lightAim` 单测）。
+    spot.transform.rot = [0, 0, 0];
+    attachNode(doc.nodes, point, gid);
+    attachNode(doc.nodes, spot, null);
+    const cache = new GeometryCache();
+    const built = buildLayoutScene(doc, { cache });
+    const group = built.objects.get(gid)!;
+    const p = built.objects.get(point.id) as THREE.PointLight;
+    expect(p.isPointLight).toBe(true);
+    expect(p.parent).toBe(group);
+    expect([p.position.x, p.position.y, p.position.z]).toEqual([1, 2, 3]);
+    const s = built.objects.get(spot.id) as THREE.SpotLight;
+    expect(s.isSpotLight).toBe(true);
+    // 聚光锥的半角是度存、弧度算。
+    expect(s.angle).toBeCloseTo((30 * Math.PI) / 180, 6);
+    expect(s.target.parent).toBe(built.root);
+    // 光源不进几何统计（它不是网格）。
+    expect(built.stats.meshes).toBe(1);
+    built.dispose();
+    cache.dispose();
+  });
+
+  it('同步光源是原地更新（同一个对象），改类型才换实例', () => {
+    const doc = createLayoutDoc();
+    const light = makeLightNode('point');
+    attachNode(doc.nodes, light, null);
+    const cache = new GeometryCache();
+    const built = buildLayoutScene(doc, { cache });
+    const first = built.objects.get(light.id)!;
+    expect(first.userData.isElementLight).toBe(true);
+
+    light.transform.pos = [1, 1, 1];
+    light.light.intensity = 5;
+    applyElementLights(built.root, doc, built.objects);
+    const again = built.objects.get(light.id)!;
+    // 换对象 = 拖 gizmo 时手柄脱手（见 `applyElementLights` 的注释）。
+    expect(again).toBe(first);
+    expect((again as THREE.PointLight).intensity).toBe(5);
+    expect(again.position.toArray()).toEqual([1, 1, 1]);
+
+    // 类型变了必须换实例：PointLight 没有张角，硬复用会丢掉它。
+    light.light.type = 'spot';
+    applyElementLights(built.root, doc, built.objects);
+    const spot = built.objects.get(light.id) as THREE.SpotLight;
+    expect(spot).not.toBe(first);
+    expect(spot.isSpotLight).toBe(true);
+    expect(first.parent).toBeNull();
+
+    // 文档里删掉 → 灯也从树与表里消失（含它的 target）。
+    detachNode(doc.nodes, light.id);
+    applyElementLights(built.root, doc, built.objects);
+    expect(built.objects.get(light.id)).toBeUndefined();
+    expect(spot.parent).toBeNull();
+    built.dispose();
+    cache.dispose();
+  });
+
+  it('元素光源参数不进视口的「内容」签名，但进光照签名', () => {
+    const doc = createLayoutDoc();
+    const light = makeLightNode('point');
+    attachNode(doc.nodes, light, null);
+    const contentA = docSignature(doc, { lightParams: false });
+    const litA = elementLightSignature(doc);
+    light.light.intensity = 33;
+    light.transform.pos = [3, 0, 0];
+    expect(docSignature(doc, { lightParams: false })).toBe(contentA);
+    expect(elementLightSignature(doc)).not.toBe(litA);
+    // 片段渲染（默认参数）必须因为改灯而重建，否则出图用的是上一版的光。
+    expect(docSignature(doc)).not.toBe(docSignature(doc, { lightParams: false }));
+  });
+
   it('文档签名对相机/节点都敏感', () => {
     const doc = createLayoutDoc();
     const a = makeShapeNode('box');
@@ -349,6 +472,25 @@ describe('草稿 → three 片段', () => {
     expect(res.code).toContain('baked(');
     expect(compileThreeCode(res.code).ok).toBe(true);
   });
+
+  it('元素光源转成 three 灯（含 target），代码能过编译守卫', () => {
+    const doc = createLayoutDoc();
+    const box = makeShapeNode('box');
+    attachNode(doc.nodes, box, null);
+    const point = makeLightNode('point');
+    point.transform.pos = [1, 2, 3];
+    const spot = makeLightNode('spot');
+    attachNode(doc.nodes, point, null);
+    attachNode(doc.nodes, spot, null);
+    const res = layoutToThreeCode(doc);
+    expect(res.ok).toBe(true);
+    expect(res.code).toContain('new THREE.PointLight(');
+    expect(res.code).toContain('new THREE.SpotLight(');
+    // 聚光靠 target 定方向，target 必须进场景图（否则方向恒指向原点）。
+    expect(res.code).toContain('.target.position.set(');
+    const compiled = compileThreeCode(res.code);
+    expect(compiled.ok, compiled.ok ? '' : compiled.error).toBe(true);
+  });
 });
 
 /* --------------------------------------------------------------- Agent 操作层 */
@@ -374,6 +516,33 @@ describe('applyLayoutEdit', () => {
 
     applyLayoutEdit(doc, { op: 'remove', nodeIds: [r1.nodeId!] });
     expect(doc.nodes).toHaveLength(0);
+  });
+
+  it('addLight 建灯、update.light 改参并夹紧、拼错字段报错', () => {
+    const doc = createLayoutDoc();
+    const boxA = applyLayoutEdit(doc, { op: 'add', add: { type: 'box' } }).nodeId!;
+    const boxB = applyLayoutEdit(doc, { op: 'add', add: { type: 'box' } }).nodeId!;
+    const gid = applyLayoutEdit(doc, { op: 'group', nodeIds: [boxA, boxB] }).nodeId!;
+    const r = applyLayoutEdit(doc, {
+      op: 'addLight',
+      addLight: { lightType: 'spot', parentId: gid, position: [2, 3, 4], light: { intensity: 12, angle: 500 } },
+    });
+    const light = findNode(doc.nodes, r.nodeId!) as LayoutLight;
+    expect(light.kind).toBe('light');
+    expect(light.light.type).toBe('spot');
+    expect(light.light.angle).toBe(89); // 夹到上限
+    expect(light.transform.pos).toEqual([2, 3, 4]);
+
+    const boxId = applyLayoutEdit(doc, { op: 'add', add: { type: 'box' } }).nodeId!;
+    // 灯只能挂在组下面：挂到形状 / 布尔上等于「存了但不亮」。
+    expect(() => applyLayoutEdit(doc, { op: 'addLight', addLight: { lightType: 'point', parentId: boxId } })).toThrow();
+
+    applyLayoutEdit(doc, { op: 'update', nodeId: light.id, light: { intensity: 999, color: '#ff0000' } });
+    expect(light.light.intensity).toBe(200);
+    expect(light.light.color).toBe('#ff0000');
+    expect(() => applyLayoutEdit(doc, { op: 'update', nodeId: light.id, light: { brightness: 2 } as never })).toThrow();
+    // 材质面在灯上是明确拒绝，而不是静默忽略。
+    expect(() => applyLayoutEdit(doc, { op: 'update', nodeId: light.id, material: { color: '#ffffff' } })).toThrow();
   });
 
   it('未知参数键 / 未知形状 / 坏父级都抛（不静默）', () => {

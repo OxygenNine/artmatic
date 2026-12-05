@@ -26,6 +26,8 @@
     if (n.kind === 'group') return 'layers';
     if (n.kind === 'bool') return 'combine';
     if (n.kind === 'mesh') return 'grid-3x3';
+    // 不新增 Lucide 图标（bundle 预算是按个数的）：已注册的三个拿来区分三种灯。
+    if (n.kind === 'light') return n.light.type === 'spot' ? 'highlighter' : n.light.type === 'point' ? 'sparkles' : 'sun';
     if (n.kind === 'gen') {
       if (n.gen.type === 'array') return 'layout-grid';
       if (n.gen.type === 'twist') return 'wand-sparkles';

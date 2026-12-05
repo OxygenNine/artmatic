@@ -3,6 +3,9 @@
  *
  * 打包走 `platform.saveStream`（FSA 流式写），内存峰值与包大小无关；
  * 导入先校验清单与 CRC，再落到用户选的空目录，最后按普通工程打开。
+ *
+ * **导入拆成两个函数（选包 / 选目录）**：浏览器一次用户手势只够开一个选择器，
+ * 理由与代价见 `pickProjectPackage` 的注释。
  */
 
 import { appState } from './app-state.svelte';
@@ -73,19 +76,45 @@ export async function packProjectNow(): Promise<boolean> {
   }
 }
 
+/** 用户选好的包。两步之间只是把它从界面传回 `importProjectPackage`。 */
+export interface PickedPackage {
+  name: string;
+  blob: Blob;
+}
+
 /**
- * 导入一个 `.artmatic` 包：选包 → 选空目录 → 校验并解包 → 按普通工程打开。
+ * 导入的第一半：选 `.artmatic` 包。**不碰目录选择器。**
+ *
+ * 分成两半不是排版口味，是浏览器的硬约束：`showDirectoryPicker`（见
+ * `project/fs.ts::pickDirectory`）要求**瞬时用户激活**，一次手势只够开一个
+ * 选择器。而选包走的是 `<input type=file>`，它 resolve 时那次手势已经用掉了 ——
+ * 所以在同一个调用栈里接着开目录选择器必然抛：
+ *
+ *   SecurityError: Failed to execute 'showDirectoryPicker' on 'Window':
+ *   Must be handling a user gesture to show a file picker.
+ *
+ * 修法只能是「两次手势」：这一半只选文件，把结果交回界面；界面弹一个确认框，
+ * 用户点确认（新的手势）才进 `importProjectPackage`。那个确认框顺带把「下一步
+ * 要选一个空文件夹」说清楚 —— 否则突然冒出一个目录选择器，用户会以为自己点错。
+ */
+export async function pickProjectPackage(): Promise<PickedPackage | null> {
+  if (appState.projectBusy) return null;
+  if (!hasDirectoryPicker()) {
+    appState.flash(tr('err.platform.openDirUnsupported'), 'error');
+    return null;
+  }
+  return platform.pickArchiveFile();
+}
+
+/**
+ * 导入的第二半：选空目录 → 校验并解包 → 按普通工程打开。
+ *
+ * ⚠️ `pickDirectory()` 必须是下面**第一个 `await`**，前面不许插任何异步步骤
+ * （读包、申请权限都会用掉刚拿到的那次手势）。写完一段代码想往前挪东西时先看这里。
  *
  * **不自动执行包里的插件**：`unpackProject` 只会跳过并告警。
  */
-export async function importProjectPackage(): Promise<boolean> {
-  if (appState.projectBusy) return false;
-  if (!hasDirectoryPicker()) {
-    appState.flash(tr('err.platform.openDirUnsupported'), 'error');
-    return false;
-  }
-  const picked = await platform.pickArchiveFile();
-  if (!picked) return false;
+export async function importProjectPackage(picked: PickedPackage): Promise<boolean> {
   const dest = await pickDirectory({ mode: 'readwrite', id: 'artmatic-import' });
   if (!dest) return false;
 

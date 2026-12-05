@@ -53,7 +53,7 @@ export const app = {
   'app.previewCollapse': '收起',
   /* 全屏预览：放大到铺满屏幕（受 2× 上限约束，见 preview-size.ts）。 */
   'app.previewFullscreen': '全屏预览',
-  'app.previewFullscreenTip': '放大到铺满整个屏幕（Esc 退出）',
+  'app.previewFullscreenTip': '放大至全屏（Esc 退出）',
   'app.previewExitFullscreen': '退出全屏',
 
   /* ------------------------------------------------ 面板调校（拖拽热区） */
@@ -72,7 +72,7 @@ export const app = {
   /* 有 WebCodecs 但没有可用 H.264 profile：诊断与上一条不同。 */
   'app.exportMp4NoH264': '当前没有可用的 H.264 编码器，只能导出 PNG 序列。',
   /* 落到 baseline = 走 OpenH264 软件编码：能编，但比硬编慢一个量级。 */
-  'app.exportMp4Software': '当前无硬件编码器（软件编码），导出会明显变慢。',
+  'app.exportMp4Software': '当前无硬件编码器（软件编码），导出明显变慢。',
   'app.exportPng': 'PNG 序列',
   /* 真实采样估算：导出面板打开时渲当前帧、量真实 PNG 字节再乘帧数（见 samplePngFrameBytes）。
      会随画面内容波动，所以是「约」而不是承诺。 */
@@ -134,12 +134,12 @@ export const app = {
   'app.unusedRestore': '恢复',
   'app.unusedTrash': '移到回收站',
   'app.unusedDelete': '彻底删除',
-  'app.unusedTrashConfirm': '把「{name}」移到 assets/.trash/？（它仍然在你的硬盘上）',
+  'app.unusedTrashConfirm': '将「{name}」移至 assets/.trash/？（文件仍保留在磁盘上）',
   'app.unusedDeleteConfirm': '确定要彻底删除「{name}」的源文件吗？这一步无法撤销。',
   'app.unusedTrashed': '「{name}」已移到回收站',
   'app.unusedDeleted': '已删除「{name}」的源文件',
   'app.unusedRestored': '「{name}」已恢复为工程素材',
-  'app.unusedFailed': '「{name}」处理失败（文件可能已被移走或没有权限）',
+  'app.unusedFailed': '「{name}」处理失败（文件可能已移动或无权限）',
   /* 清理链路：占用统计与批量动作。 */
   'app.storageUsage': '占用',
   'app.usageProject': '工程内副本',
@@ -147,15 +147,15 @@ export const app = {
   'app.usageTrash': '回收站',
   'app.usageOrphans': '未跟踪文件',
   'app.trashAll': '全部移入回收站',
-  'app.trashAllConfirm': '把 {n} 个未使用素材（{size}）全部移到 assets/.trash/？（它们仍然在你的硬盘上）',
+  'app.trashAllConfirm': '将 {n} 个未使用素材（{size}）移至 assets/.trash/？（文件仍保留在磁盘上）',
   'app.deleteAll': '全部彻底删除',
-  'app.deleteAllConfirm': '确定要彻底删除 {n} 个未使用素材（{size}）的源文件吗？这一步无法撤销。',
+  'app.deleteAllConfirm': '确定彻底删除 {n} 个未使用素材（{size}）的源文件？此操作无法撤销。',
   'app.clearTrash': '清空回收站',
-  'app.clearTrashConfirm': '确定要清空 assets/.trash/ 里的 {n} 个文件（{size}）吗？这一步无法撤销。',
+  'app.clearTrashConfirm': '确定清空 assets/.trash/ 中的 {n} 个文件（{size}）？此操作无法撤销。',
   'app.trashCleared': '已清空回收站（{n} 个文件，{size}）',
   'app.cleanupOrphans': '清理未跟踪文件',
   'app.cleanupOrphansConfirm':
-    'assets/ 里有 {n} 个文件不属于当前工程（{size}）。永久删除它们？',
+    'assets/ 中有 {n} 个文件不属于当前工程（{size}）。永久删除？',
   'app.trashAllDone': '{n} 个素材已移到回收站',
   'app.deleteAllDone': '{n} 个素材已彻底删除',
   'app.orphansDone': '已清理 {n} 个未跟踪文件',
@@ -178,8 +178,12 @@ export const app = {
   'app.packNoStream': '当前环境不支持流式保存，无法打包大工程',
   'app.packFailed': '打包失败：{detail}',
   'app.importingPack': '正在校验并导入工程包…',
+  // 选包与选目录之间那一次确认：它同时是「下一步是目录选择器」的告知点。
+  'app.importPackTitle': '导入工程包',
+  'app.importPackConfirm': '即将导入「{name}」。下一步选一个空文件夹，工程会解包到那里。',
+  'app.importPackChooseDir': '选择文件夹…',
   'app.imported': '已导入「{name}」（{n} 个素材）',
-  'app.importNotEmpty': '目标目录里已经有一份工程（project.json），请换一个空目录',
+  'app.importNotEmpty': '目标目录已存在工程（project.json），请选择空目录',
   'app.importPackFailed': '导入工程包失败：{detail}',
   'app.newBlank': '新建空白',
   'app.loadDemo': '载入演示',
@@ -200,7 +204,7 @@ export const app = {
   'app.cleanupNoDir': '还没有连接磁盘目录：回收站与未跟踪文件只存在于磁盘上的工程里。',
   'app.cleanupTrashHint': '{n} 个文件，共 {size}。清空后无法找回。',
   'app.cleanupOrphansHint': '{n} 个文件，共 {size}。工程从未引用这些文件。',
-  'app.actionPackDesc': '生成自包含全部素材的单文件（.artmatic），以便分享或合作。',
+  'app.actionPackDesc': '生成包含全部素材的单文件（.artmatic），便于分享与协作。',
   'app.actionImportDesc': '打开 .artmatic 文件。',
   /*
    * 工程目录说明被三个 <code> 元素打断，所以拆成四段。
@@ -260,7 +264,7 @@ export const app = {
   /* 彩蛋。文案刻意只说「是什么」，不说「怎么玩」—— 捏一下的乐趣在于自己发现。 */
   'app.mascot': '看板娘',
   'app.mascotEnable': '启用',
-  'app.mascotTip': '在左下角放一只可以捏的看板娘。捏太急她会坏掉。',
+  'app.mascotTip': '在左下角放一只可以捏的看板娘。',
   'app.mascotPoke': '捏一下',
 
   /* —— 操作习惯 —— */
@@ -283,7 +287,7 @@ export const app = {
   'app.keyframes': '关键帧',
   'app.beatAnchorNew': '新关键帧默认锚到拍',
   'app.previewCache': '预览渲染缓存',
-  'app.previewCacheHint': '空闲时把画面烘成片段落盘，播放时直接解码。改完反复审阅才受益，正在调参时是纯负担。',
+  'app.previewCacheHint': '空闲时将片段渲染成可播放文件。可能影响界面流畅性，请谨慎启用。',
   'app.previewCacheClear': '清空预览缓存',
   'app.beatAnchorTip': '锚到拍：改 BPM / offset 时卡点自动跟随',
   'app.inspector': '检查器',
@@ -328,9 +332,9 @@ export const app = {
   'app.discardMessage': '「{name}」有未保存的改动，放弃改动会丢失工作内容。',
   'app.discardConfirm': '放弃改动并关闭',
   'app.back': '返回',
-  'app.projectGone': '找不到工程',
+  'app.projectGone': '工程未找到',
   'app.agentTaskTitle': '有未完成的 Agent 任务',
-  'app.agentTaskMessage': '「{name}」的 Agent 还在跑，关闭这份工程会中断它。已经改动的部分留在工程里，可以撤销。',
+  'app.agentTaskMessage': '「{name}」有仍在运行的 Agent 任务，关闭这份工程会中断它。已经改动的部分留在工程里，可以撤销。',
   'app.agentTaskConfirm': '中断并关闭',
 
   /* ------------------------------------------------ 首页（一份工程都没开） */
@@ -348,21 +352,21 @@ export const app = {
   'app.fpsTip': '预览帧率',
 
   /* ------------------------------------------------ 快捷键冲突提示（App.svelte） */
-  'app.noTrackFits': '上下都没有能装下这个片段的轨道了',
+  'app.noTrackFits': '上下方都没有空闲的轨道',
   'app.targetOccupied': '目标轨没有多余空间',
 
   /* ------------------------------------------------ 品牌色预置名 */
   /* 只在设置面板的色块 aria-label 与「当前品牌」文字里出现。 */
-  'app.accentViolet': '紫',
-  'app.accentCyan': '青',
+  'app.accentViolet': '岩蓝',
+  'app.accentCyan': '天青',
   'app.accentLime': '黄绿',
   'app.accentAmber': '琥珀',
 
   /* ------------------------------------------------ 启动能力闸门（main.ts） */
   /* 缺 WebGL2 / 目录选择时只渲染这段说明，不挂主应用。 */
-  'app.capabilityGate.title': '这个浏览器跑不了 Artmatic',
-  'app.capabilityGate.noWebgl2': '它需要 WebGL2 来做预览与导出，而这个浏览器没有可用的 WebGL2 上下文。',
+  'app.capabilityGate.title': '当前浏览器无法完整运行 Artmatic',
+  'app.capabilityGate.noWebgl2': 'Artmatic 依赖 WebGL2 来做预览与导出，而当前浏览器没有可用的 WebGL2 上下文。',
   'app.capabilityGate.noDirPicker':
-    '它需要 File System Access（选择本地目录）来保存工程，而这个浏览器不支持它。',
+    'Artmatic 依赖 File System Access 选择本地目录保存工程，当前浏览器不支持。',
   'app.capabilityGate.hint': '请改用桌面版，或最新版 Chrome / Edge。',
 } as const;

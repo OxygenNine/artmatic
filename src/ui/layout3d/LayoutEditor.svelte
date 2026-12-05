@@ -27,7 +27,7 @@
   import { SHAPES } from '../../layout3d/primitives';
   import type { ShapeType } from '../../layout3d/primitives';
   import { GENERATORS } from '../../layout3d/generators';
-  import type { LayoutBoolOp } from '../../layout3d/document';
+  import { LIGHT_LABEL_KEYS, LIGHT_TYPES, type LayoutBoolOp } from '../../layout3d/document';
   import { listLayouts, loadLayout, saveLayout, layoutDisplayName } from '../../layout3d/storage';
   import { convertLayoutDocToThree } from './convert';
   import { textToPath, defaultTextFamily } from './text-path';
@@ -185,10 +185,28 @@
       })),
     };
 
+    // 元素光源：点 / 平行 / 聚光三盏。它是一个节点（有自己的位置与朝向），
+    // 所以列在「添加」旁边而不是塞进形状目录里。
+    const light: MenuItem = {
+      id: 'light',
+      label: tr('l3d.menu.addLight'),
+      icon: 'sun',
+      testid: 'l3d-menu-light',
+      children: LIGHT_TYPES.map((t) => ({
+        id: `light-${t}`,
+        label: tr(LIGHT_LABEL_KEYS[t]),
+        testid: `l3d-menu-light-${t}`,
+        onselect: () => {
+          layoutUi.addLight(t, { parentId: layoutUi.selectionParent });
+          menu = null;
+        },
+      })),
+    };
+
     const sel = layoutUi.selection;
     const has = sel.length > 0;
-    // 生成器没有几何：组合 / 布尔 / 复制都只算元素（与 `layoutUi` 里的过滤同一口径）
-    const solids = layoutUi.selectedNodes.filter((n) => n.kind !== 'gen');
+    // 生成器没有几何、光源没有表面：组合 / 布尔 / 复制都只算元素（与 `layoutUi` 的过滤同一口径）
+    const solids = layoutUi.selectedNodes.filter((n) => n.kind !== 'gen' && n.kind !== 'light');
     const anyGroup = layoutUi.selectedNodes.some((n) => n.kind === 'group' || n.kind === 'bool');
     const ops: { op: LayoutBoolOp; label: string }[] = [
       { op: 'union', label: tr('l3d.bool.union') },
@@ -199,6 +217,7 @@
 
     return [
       add,
+      light,
       { id: 'svg', label: tr('l3d.menu.addSvg'), icon: 'spline', onselect: () => pickSvg() },
       { id: 'text', label: tr('l3d.menu.addText'), icon: 'type', onselect: () => (textOpen = true, menu = null) },
       gen,

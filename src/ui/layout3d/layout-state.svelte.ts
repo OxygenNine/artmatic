@@ -33,9 +33,12 @@ import {
   ungroupNode,
   uniqueName,
   walkNodes,
+  makeLightNode,
   type Layout3DDoc,
   type LayoutBoolOp,
   type LayoutCameraSettings,
+  type LayoutLightSettings,
+  type LayoutLightType,
   type LayoutMaterial,
   type LayoutMesh,
   type LayoutNode,
@@ -328,6 +331,53 @@ class LayoutState {
     return id;
   }
 
+  /* ---------------------------------------------------------------- 光源 */
+
+  /**
+   * 新建一盏元素光源。
+   *
+   * 位置默认取「相机与原点之间偏上」的位置：放在原点会被自己照亮的那一堆物体
+   * 挡住，用户第一眼看不到它是干什么的。加进来就选中它 —— 光源没有几何，除了
+   * 检查器没有任何可见入口。
+   */
+  addLight(type: LayoutLightType, opts: { parentId?: string | null } = {}): string | null {
+    if (this.nodeBudgetLeft <= 0) {
+      this.notice = tr('l3d.msg.maxNodes', { max: LAYOUT_MAX_NODES });
+      return null;
+    }
+    const node = makeLightNode(type);
+    if (!this.pivotAtOrigin) node.transform.pos = [2.2, 3.4, 2.2];
+    let id: string | null = null;
+    this.commit('l3d.menu.addLight', (doc) => {
+      const parentId = opts.parentId ?? null;
+      const parent = parentId ? findNode(doc.nodes, parentId) : null;
+      // 灯只住在根与组里（形状只收生成器、布尔是几何容器）
+      const target = parent && parent.kind === 'group' ? parentId : null;
+      node.name = uniqueName(doc.nodes, node.name);
+      attachNode(doc.nodes, node, target);
+      id = node.id;
+    });
+    if (id) {
+      if (opts.parentId) this.expand(opts.parentId);
+      this.setSelection([id], 'replace');
+    }
+    return id;
+  }
+
+  /** 光源参数（颜色同样要先把主题引用解析成 hex）。 */
+  setLight(id: string, patch: Partial<LayoutLightSettings>, live = false): void {
+    const next: Partial<LayoutLightSettings> = { ...patch };
+    if (patch.color !== undefined && !patch.color.startsWith('#')) {
+      next.color = resolveProjectColor(patch.color);
+    }
+    const write = (doc: Layout3DDoc): void => {
+      const n = findNode(doc.nodes, id);
+      if (n && n.kind === 'light') n.light = { ...n.light, ...next };
+    };
+    if (live) this.liveWrite(write);
+    else this.commit('l3d.insp.light', write);
+  }
+
   /* ---------------------------------------------------------------- 生成器 */
 
   /**
@@ -591,7 +641,13 @@ class LayoutState {
   }
 
   boolean(op: LayoutBoolOp): void {
-    const ids = this.solidSelection;
+    /*
+     * 光源不是几何：混进布尔只会让 `makeBoolean` 返回 null（那条「需要两个元素」的
+     * 提示会把人引向错的方向），所以在**这里**先摘掉它。分组仍然允许带灯 ——
+     * 「把灯和它照的东西放一组」是常见用法（一起移动）。
+     */
+    const doc0 = this.doc;
+    const ids = this.solidSelection.filter((id) => doc0 && findNode(doc0.nodes, id)?.kind !== 'light');
     if (ids.length < 2) {
       this.notice = tr('l3d.bool.needTwo');
       return;
@@ -680,8 +736,8 @@ class LayoutState {
     if (emissive !== undefined) resolved.emissive = emissive;
     const write = (doc: Layout3DDoc): void => {
       const apply = (n: LayoutNode): void => {
-        // 生成器没有材质，补丁下发时跳过它（组则继续下钻）
-        if (n.kind === 'gen') return;
+        // 生成器与光源没有材质，补丁下发时跳过它们（组则继续下钻）
+        if (n.kind === 'gen' || n.kind === 'light') return;
         if (n.kind === 'group') {
           for (const c of n.children) apply(c);
           return;

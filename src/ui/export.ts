@@ -129,8 +129,8 @@ export async function probeMp4Availability(): Promise<Mp4Availability> {
  *  2. **先保存再置 `exportProgress`。** 两把锁互不相干：`projectBusy` 是保存的，
  *     `exportProgress` 是导出的。反过来会让 `saveProjectNow()` 里的
  *     `if (appState.projectBusy) return false` 直接短路。
- *  3. **await 之后调用方要复查 `exportProgress`**：两次快速点击会都穿过
- *     函数开头的互斥判断，而保存是异步的。
+ *  3. **连点由闸门挡**：`tryAcquireExport` 在第一个 `await` 之前同步获取，
+ *     所以调用方不必在它之后复查 `exportProgress`。
  */
 async function saveBeforeExport(): Promise<void> {
   if (appState.projectBusy) return;
@@ -192,6 +192,11 @@ function baseName(): string {
  * 而不是「渲染完 → 再问存哪」。缺点是流式路必须由用户选位置；
  * 好处是**中途取消时目标文件保持原样**（FSA 的 siloed 写入只在 close 时落盘）。
  *
+ * 「开始之前」是字面意思：**保存工程 / 编码器探测 / 视频音轨预热也要排在它后面**。
+ * 那三步在重工程上能耗掉几十秒（第一次保存要写全部新素材、音轨要逐段解码），
+ * 一旦超过瞬时激活的几秒窗口，这个对话框就再也弹不出来了 —— 症状是重工程导出
+ * 永远「失败」，而小工程照常。调用方见 `exportMp4Inner` / `exportPngSequenceInner`。
+ *
  * 拿不到流式出口（Firefox/Safari）时**明确告诉用户风险并继续**，而不是拒绝导出：
  * 短片段在那些浏览器上一直是好的，一刀切禁用反而更糟。
  */
@@ -227,6 +232,24 @@ async function pickOutput(
     'info',
   );
   return null;
+}
+
+/**
+ * 把「已经问过位置、但这次导出没走成」的写入丢掉。
+ *
+ * 位置前移的代价：over-budget 的工程先弹了保存对话框，随后仍可能因为探测失败 /
+ * 取消 / 异常而没有产物。`abort()` 让 FSA 的 siloed 写入不落盘 —— 用户选的那个
+ * 文件保持原样，不会躺一个空壳。
+ *
+ * 失败吞掉：此时已经在报第一条原因了，`abort` 再抛（句柄已被关掉之类）只会
+ * 把那条原因盖成一句更难懂的话。
+ */
+async function discardStream(stream: SaveStream | null): Promise<void> {
+  try {
+    await stream?.abort();
+  } catch {
+    /* 见上 */
+  }
 }
 
 /** PNG 序列的峰值倍数：帧 + zip + Blob 拷贝（见 `estimatePngBytes`）。 */
@@ -347,50 +370,58 @@ async function exportMp4Inner(name?: string, onlyTrackId?: string): Promise<void
     appState.flash(tr('err.export.noWebCodecs'), 'error');
     return;
   }
-  await saveBeforeExport();
-  // 保存是异步的：两次快速点击都能穿过上面的判断，所以这里要复查。
-  if (appState.exportProgress !== null) return;
 
-  // 阶梯探测在开跑之前做。全不支持时说的是「没有可用 H.264」，
-  // 不是「不支持 WebCodecs」—— 后者是误诊。
-  const choice = await probeMp4Codec({
-    w: appState.store.project.resolution.w,
-    h: appState.store.project.resolution.h,
-    fps: appState.store.project.fps,
-  });
-  if (!choice) {
-    appState.flash(tr('err.export.noH264'), 'error');
-    return;
-  }
-
-  const project = appState.store.project;
   /*
-   * 视频内嵌音轨是**异步**解码的，而 `mixdown` 是同步的：先把用到的视频音轨
-   * 全部解出来并注册进 player，混流的 resolver 才有东西可取。失败 → 静音，
-   * 不影响导出（与预览同一条降级路径）。
+   * 落盘位置**必须在最前面要来**：`showSaveFilePicker` 要求瞬时激活，而下面
+   * 的保存 / 编码器探测 / 视频音轨预热在重工程上能耗掉几十秒（第一次保存要把
+   * 新素材整份写盘，音轨预热要把每个视频片段的音轨解出来）—— 之后再去弹只会
+   * 拿到 `SecurityError: Must be handling a user gesture`，用户看到的是
+   * 「导出失败：Failed to execute 'showSaveFilePicker'…」。
+   *
+   * 代价：over-budget 的工程即使随后发现没有可用的 H.264，也先问过一次位置。
+   * 那种情况用 `discardStream()` 把这次写入作废（siloed 写入下目标文件原样）。
    */
-  await prepareProjectVideoAudio(project, (id, buf) => appState.player.register(id, buf));
-  const audio = mixdown(
-    project,
-    (id) => appState.player.buffer(id),
-    (t) => appState.audio.musicAt(t),
-  );
-  if (audio && audio.peak < 1e-4) {
-    // 全静音还给用户一个带音轨的 MP4，会让人以为混流坏了。
-    appState.flash(tr('err.export.silentAudio'), 'info');
-  }
-
   const ctrl = new AbortController();
-  appState.exportAbort = ctrl;
-  appState.exportProgress = 0;
-
+  let stream: SaveStream | null = null;
   try {
-    // 落盘方式在开跑之前定：估算体积超内存预算就先要一个写入位置（见 pickOutput）。
-    const stream = await pickOutput('mp4', safeBase(name), estimateMp4PeakBytes());
-    if (ctrl.signal.aborted) {
-      await stream?.abort();
+    stream = await pickOutput('mp4', safeBase(name), estimateMp4PeakBytes());
+    await saveBeforeExport();
+
+    // 阶梯探测在开跑之前做。全不支持时说的是「没有可用 H.264」，
+    // 不是「不支持 WebCodecs」—— 后者是误诊。
+    const choice = await probeMp4Codec({
+      w: appState.store.project.resolution.w,
+      h: appState.store.project.resolution.h,
+      fps: appState.store.project.fps,
+    });
+    if (!choice) {
+      await discardStream(stream);
+      appState.flash(tr('err.export.noH264'), 'error');
       return;
     }
+
+    const project = appState.store.project;
+    /*
+     * 视频内嵌音轨是**异步**解码的，而 `mixdown` 是同步的：先把用到的视频音轨
+     * 全部解出来并注册进 player，混流的 resolver 才有东西可取。失败 → 静音，
+     * 不影响导出（与预览同一条降级路径）。
+     */
+    await prepareProjectVideoAudio(project, (id, buf) => appState.player.register(id, buf));
+    const audio = mixdown(
+      project,
+      (id) => appState.player.buffer(id),
+      (t) => appState.audio.musicAt(t),
+    );
+    if (audio && audio.peak < 1e-4) {
+      // 全静音还给用户一个带音轨的 MP4，会让人以为混流坏了。
+      appState.flash(tr('err.export.silentAudio'), 'info');
+    }
+
+    // 进度与取消键到这里才有意义：上面几步还没有画面可显示（取消也只会
+    // 打断保存 / 探测，而它们本来就不该被半路丢下）。
+    appState.exportAbort = ctrl;
+    appState.exportProgress = 0;
+
     const sink = new Mp4Sink({ audio, stream });
     // 只导某视觉轨时音轨照常混入（音频不属视觉轨，见 onlyTrackId 语义）。
     const result = await runExport(appState.renderer, project, {
@@ -414,6 +445,8 @@ async function exportMp4Inner(name?: string, onlyTrackId?: string): Promise<void
       await platform.download(result, `${safeBase(name)}.mp4`);
     }
   } catch (e) {
+    // 出错（含用户取消）时把已经问过位置的写入丢掉：目标文件保持原样。
+    await discardStream(stream);
     if (!(e instanceof ExportCancelled)) {
       appState.flash(tr('err.export.failed', { detail: e instanceof Error ? e.message : String(e) }), 'error');
     }
@@ -437,19 +470,22 @@ export async function exportPngSequence(name?: string, onlyTrackId?: string): Pr
 async function exportPngSequenceInner(name?: string, onlyTrackId?: string): Promise<void> {
   if (appState.exportProgress !== null) return;
   if (blockedByTypoScripts()) return;
-  await saveBeforeExport();
-  if (appState.exportProgress !== null) return;
 
+  /*
+   * 与 MP4 同一条纪律：位置**先要**（保存工程在重工程上能耗掉几十秒，位置就
+   * 再也弹不出来了，见 `pickOutput`）。采样只渲一帧量字节，几十到几百毫秒。
+   *
+   * ⚠️ 这两步的顺序也不能反过来：`samplePngFrameBytes` 在 `exportProgress !== null`
+   * 时会直接返回 null（导出中不许动 renderer），先置进度就等于放弃实测。
+   */
   const ctrl = new AbortController();
-  appState.exportAbort = ctrl;
-  appState.exportProgress = 0;
-
+  let stream: SaveStream | null = null;
   try {
-    const stream = await pickOutput('png', safeBase(name), await estimatePngBytes(totalFrames(), onlyTrackId));
-    if (ctrl.signal.aborted) {
-      await stream?.abort();
-      return;
-    }
+    stream = await pickOutput('png', safeBase(name), await estimatePngBytes(totalFrames(), onlyTrackId));
+    await saveBeforeExport();
+    appState.exportAbort = ctrl;
+    appState.exportProgress = 0;
+
     const result = await runExport(appState.renderer, appState.store.project, {
       sink: new PngSequenceSink({ stream }),
       onlyTrackId,
@@ -464,6 +500,7 @@ async function exportPngSequenceInner(name?: string, onlyTrackId?: string): Prom
       await platform.download(result, `${safeBase(name)}-png.zip`);
     }
   } catch (e) {
+    await discardStream(stream);
     if (!(e instanceof ExportCancelled)) {
       appState.flash(tr('err.export.failed', { detail: e instanceof Error ? e.message : String(e) }), 'error');
     }

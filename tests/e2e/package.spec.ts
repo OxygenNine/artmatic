@@ -132,6 +132,38 @@ test('打包 → 删掉本机原文件 → 在另一个目录导入：素材来�
   expect(await page.evaluate((aid) => (window as never as W).__artmatic.appState.isAssetOffline(aid!), id!)).toBe(false);
 });
 
+/*
+ * 面板导入被拆成两次用户手势（选包 / 选目录），因为 `showDirectoryPicker`
+ * 要求瞬时激活，而选包那次 `<input type=file>` 已经把上一次手势用掉了。
+ *
+ * 这条断言的是**拆分本身**：确认框存在 ⇔ 目录选择器不会在选包的回包里被调。
+ * 合成一步的话，这里连框都看不到（控制台是一句 SecurityError）。
+ * 包内容故意是垃圾字节 —— 校验发生在选目录之后，与这条用例无关。
+ */
+test('面板导入：选完包先确认一次，再让用户选目录', async ({ page }) => {
+  await boot(page);
+  await page.getByTestId('rail-project').click();
+  await page.getByTestId('project-nav-actions').click();
+
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByTestId('project-import-pack').click();
+  await (await chooser).setFiles({
+    name: 'ui-demo.artmatic',
+    mimeType: 'application/zip',
+    buffer: Buffer.from([1, 2, 3, 4]),
+  });
+
+  // 框上写的是用户选的那个文件名（下一步才选存放位置）。
+  const dialog = page.getByTestId('confirm-import-pack');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('ui-demo.artmatic');
+
+  // 取消 = 什么都没发生：不建目录、不报错、面板照常。
+  await page.getByTestId('confirm-import-pack-cancel').click();
+  await expect(page.getByTestId('confirm-import-pack')).toHaveCount(0);
+  await expect(page.getByTestId('project-import-pack')).toBeEnabled();
+});
+
 test('不是工程包：明确拒绝，不产生半成品工程', async ({ page }) => {
   await boot(page);
   await page.evaluate((d) => (window as never as W).__artmatic.project.wipe(d), IMPORTED);

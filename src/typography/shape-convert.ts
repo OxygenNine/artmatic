@@ -95,7 +95,13 @@ export function booleanResultFrom(
     kind: 'shape',
     shape: 'svg',
     path: shaped.path,
+    /*
+     * 角度与翻转都是**已经烘焙进顶点**的：`shapeToMultiPolygon` 绕框心转完再
+     * 取轴对齐外接框，结果元素上再留一份就是转两次 / 翻两次。
+     */
     frame: { x: shaped.frame.x, y: shaped.frame.y, w: shaped.frame.w, h: shaped.frame.h, rot: 0 },
+    flipX: undefined,
+    flipY: undefined,
     pathUnit: undefined,
     clipFrame: undefined,
     radius: undefined,

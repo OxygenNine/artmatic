@@ -803,6 +803,20 @@ Svelte 跑满 1000 次才抛 `effect_update_depth_exceeded` —— 主线程被�
 > 写法是 `let seq = 0; let tick = $state(0); const bump = () => { seq += 1; tick = seq; };`
 > 同理，任何 `$state` 的 `++` / `+=` 都不许出现在会以它为依赖的 effect 体里。
 
+**根因五：props 是父组件状态的 getter，不是快照。**
+`<Child pick={pending} />` 编译成 `{ get pick() { return $.get(pending); } }`。于是子组件
+「先调父组件回调收起自己、再读另一个 prop」这个**看起来很自然的顺序**会读到 null：
+
+```js
+ondone();                    // 父组件把 pending 清成 null
+await confirmImport(pick);   // pick 是 getter → null → 抛 TypeError
+```
+
+症状是「弹窗里点确认一定失败」，而同一份数据换条入口进来完全正常（`PluginImportDialog`
+2026-12-05 就这样让「导入插件」整条路不通，且只在 `pick.name` 上报一句看不懂的类型错误）。
+> **规则：`ondone` / `onclose` 之前先把要用的 prop 固化成 `const`。**
+> 模板里读同一个 prop 的地方也要一起换 —— 清空之后子组件还会再渲一次。
+
 **配套的测试纪律（比上面三条更重要）**：
 
 > **E2E 只负责「操作」，不看「UI 表现」—— 所以上面这一整类 bug 它一条都抓不到。**
@@ -841,7 +855,18 @@ Svelte 跑满 1000 次才抛 `effect_update_depth_exceeded` —— 主线程被�
 8. **浮层里不要用 `transform` / `filter` / `backdrop-filter`**：它们会让祖先成为 `position:
    fixed` 后代的**包含块**，于是 `Select` 弹层按视口算出的坐标被当成「相对祖先」解释 ——
    表现是弹层整体偏到一边。居中请用 `left/right: 0 + margin-inline: auto + width: fit-content`。
-9. **取色卡给的是「主题色引用」，只有排版能存引用。** `ColorField` / `ColorPickerPanel`
+9. **一次用户手势只够开一个选择器，而且选择器必须是调用链里的第一个 `await`。**
+   `showDirectoryPicker` / `showOpenFilePicker` / `showSaveFilePicker` 要求**瞬时激活**
+   （约 5 s，且被一次选择器用掉）；`<input type=file>` 那条路则在用户选完文件、
+   回包 resolve 时早就没了。两种咬法：
+   - **两步流程不能写成一次点击**：「选包 → 选目录」必须由用户在新的一层确认里再点一下
+     （`ProjectModal` 的导入工程包，见 `package-actions.ts::pickProjectPackage`）；
+   - **中间的重活会吃掉窗口**：导出把 `showSaveFilePicker` 排在保存工程 / 探测编码器 /
+     解码视频音轨之后，重工程必然超窗（`export.ts::pickOutput`，2026-12-05 修）。
+   超窗的报错只有一句 `SecurityError: Must be handling a user gesture`，界面上是「点了没反应」。
+   而 E2E 因为 `setFiles` 快到激活还没过期，一步写法反而可能「看起来能跑」——
+   别用 E2E 绿不绿来判断这条。
+10. **取色卡给的是「主题色引用」，只有排版能存引用。** `ColorField` / `ColorPickerPanel`
    对所有颜色入口一视同仁地提供 `@accent1` 这类槽位引用，而**只有排版文档**会在渲染时
    调用 `resolveThemeColor`。算法参数 / 特效参数 / 纯色片段的颜色都直接进
    `hexToRgba()` —— 引用在那里算坏颜色，回退成**品红**（`#ff00ff`）。
@@ -852,7 +877,7 @@ Svelte 跑满 1000 次才抛 `effect_update_depth_exceeded` —— 主线程被�
    它**只碰** `source.color` / algo `params` / effect `values`，`source.doc` 一个字不动。
    守卫：`tests/e2e/color-picker-refs.spec.ts`（落库是 hex + 画面无品红）、
    `tests/unit/schema.test.ts`（含「排版文档里的引用不能被动」）。
-   10. **非排版入口一律用 `ui/ProjectColorField.svelte`，不要直接用 `controls/ColorField`。**
+11. **非排版入口一律用 `ui/ProjectColorField.svelte`，不要直接用 `controls/ColorField`。**
    它只多做两件事，而这两件都是「各入口各写一遍必然漏掉」的：
     - 配色方案读**工程级**（`Project.typographyTheme` + `customThemes`，唯一读取口在
       `ui/project-theme.ts::projectTheme()`）。直接 `ColorField` 不传 `theme` 就是

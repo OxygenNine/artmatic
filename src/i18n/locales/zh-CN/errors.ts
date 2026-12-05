@@ -66,20 +66,20 @@ export const errors = {
   'err.io.untrackedFile': 'assets/{name} 不在工程的素材表里，已标为未跟踪',
 
   /* ------------------------------------------------ 工程包（.artmatic） */
-  'err.pack.notZip': '这个文件不是工程包（不是 ZIP，或文件已损坏）',
-  'err.pack.noManifest': '这个文件不是 Artmatic 工程包（缺少 manifest.json）',
+  'err.pack.notZip': '文件不是工程包（非 ZIP 或已损坏）',
+  'err.pack.noManifest': '文件不是 Artmatic 工程包（缺少 manifest.json）',
   'err.pack.badManifest': '工程包的清单损坏或不受支持',
   'err.pack.tooNew': '工程包格式版本 {format} 比本应用新，请升级 Artmatic',
   'err.pack.noProject': '工程包里没有 project.json',
-  'err.pack.corruptProject': '工程包里的 project.json 校验失败（文件可能损坏）',
-  'err.pack.corruptAsset': '工程包里的素材「{path}」校验失败（文件可能损坏）',
+  'err.pack.corruptProject': '工程包中 project.json 校验失败（文件可能损坏）',
+  'err.pack.corruptAsset': '工程包中素材「{path}」校验失败（文件可能损坏）',
   'err.pack.missingAsset': '工程包缺少素材「{path}」',
   'err.pack.unsafePath': '工程包里有不安全的路径：{path}',
   'err.pack.unknownEntry': '工程包里有无法识别的文件：{path}',
   'err.pack.tooLarge': '工程包解压后 {size}，超过上限 {limit}',
-  'err.pack.pluginsIgnored': '已跳过包里的 {n} 个插件文件（导入他人工程不执行代码）',
+  'err.pack.pluginsIgnored': '已跳过包中的 {n} 个插件文件（导入他人工程不执行代码）',
   'err.pack.duplicatePath': '工程包里有重复的素材路径：{path}',
-  'err.file.readFailed': '读不了「{name}」：{detail}',
+  'err.file.readFailed': '读「{name}」失败：{detail}',
   'err.io.openFailed': '打开失败：{detail}',
   'err.io.saveFailed': '保存失败：{detail}',
   'err.io.deleteFailed': '删除失败：{detail}',
@@ -88,13 +88,13 @@ export const errors = {
   'err.fs.backupFailed': '备份失败（继续保存）：{detail}',
   'err.fs.writeMismatch': '写入后校验失败：{name} 期望 {want} 字节，磁盘上是 {got}',
   'err.fs.writeCorrupt': '写入后校验失败：{name} 内容与预期不一致',
-  'err.fs.dirNoIterator': '目录句柄不支持遍历（既没有 values() 也没有 entries()）',
-  'err.fs.noDirPicker': '此浏览器不支持选择本地目录（需要 Chrome / Edge）',
+  'err.fs.dirNoIterator': '目录句柄不支持遍历（无 values() / entries()）',
+  'err.fs.noDirPicker': '当前浏览器不支持选取本地目录（需 Chrome / Edge）',
 
   /* ------------------------------------------------ 素材台账（project/ledger.ts） */
   /* 前四条来自 parseLedger 的警告，后五条是 auditLedger 的 issue.message，
      会直接渲染在 Rail 的「素材检查」里。 */
-  'err.ledger.badJson': 'assets.json 不是合法 JSON，已按空台账处理（将从 assets/ 重建）',
+  'err.ledger.badJson': 'assets.json 不是合法 JSON，已按空台账处理（从 assets/ 重建）',
   'err.ledger.notObject': 'assets.json 不是对象，已按空台账处理',
   'err.ledger.versionTooNew': 'assets.json 的 layoutVersion {found} 高于本应用支持的 {supported}',
   'err.ledger.badEntry': 'assets.json 里的 {id} 形状不对，已忽略',
@@ -112,9 +112,9 @@ export const errors = {
   'err.export.noWebCodecs': '本机浏览器不支持 WebCodecs，请改用 PNG 序列导出',
   /* 有 WebCodecs、但四档 H.264 profile 全被拒——
      不要与上一条混用：那是「编不了」，这是「编不动这个 profile」。 */
-  'err.export.noH264': '本机没有可用的 H.264 编码器（Main / Baseline 都被拒），只能导出 PNG 序列',
+  'err.export.noH264': '本机没有可用的 H.264 编码器（Main / Baseline 均被拒），只能导出 PNG 序列',
   /* 导出前会先保存工程。还没落地到目录时只提示，不拦导出。 */
-  'err.export.saveFirstHint': '这个工程还没有保存到目录：导出期间如果崩溃，未保存的改动会丢，建议先保存一次',
+  'err.export.saveFirstHint': '工程尚未保存到目录：导出期间崩溃可能导致未保存的改动丢失，建议先保存。',
   'err.export.silentAudio': '音轨混流结果是静音，本次只导出画面',
   'err.export.mp4Done': '已导出 MP4 ，共 {size}',
   /* 导出落盘方式：预估体积超过内存预算时改成「先选保存位置，再边编边写」
@@ -128,7 +128,7 @@ export const errors = {
   'err.export.sinkCodec': 'Mp4Sink 只支持 {want}，收到 {got}',
   'err.export.sinkNoCanvas': 'Mp4Sink.configure 需要真实 canvas（见 frame-sink 的 FrameSinkConfigureOptions）',
   'err.export.canvasSizeMismatch':
-    'canvas 尺寸 {cw}×{ch} 与声明的 {dw}×{dh} 不一致（是不是忘了先 renderer.setExportSize？）',
+    'canvas 尺寸 {cw}×{ch} 与声明的 {dw}×{dh} 不一致（请先调用 renderer.setExportSize）',
   'err.export.pngBlobNull': 'canvas.toBlob 返回 null',
   'err.export.notConfigured': 'configure 还没调用',
   'err.export.noBuffer': 'mediabunny 没有产出 buffer',
@@ -137,12 +137,12 @@ export const errors = {
   'err.export.gifNo2d': 'GIF 编码需要一张 2D 暂存 canvas，getContext("2d") 返回了 null',
   /* gifenc 是惰性写头的：一帧都没写就 finish，得到的是只有 trailer 的 1 字节文件。
      那种「成功」的空下载比报错更难排查，所以在这里挡死。 */
-  'err.export.gifEmpty': 'GIF 一帧都没有写出（工程时长为 0，或抽帧步长不合理）',
+  'err.export.gifEmpty': 'GIF 未写出任何帧（工程时长为 0 或抽帧步长不合理）',
 
   /* ------------------------------------------------ 视频素材 */
   /* 进底栏的 flash。容器认得、轨里没视频、或者编码本机解不动，都归这条 ——
      对用户来说下一步动作是同一个：换一个文件。 */
-  'err.video.unreadable': '「{name}」不是能读的视频文件（容器或编码不支持）',
+  'err.video.unreadable': '「{name}」不是可读取视频（容器或编码不支持）',
   /* 播放中（导入之后）解码失败。与上面那条分开：素材已经进工程了，
      下一步动作是「换掉这个片段 / 重新链接」，不是「重新导入」。 */
   'err.video.playbackFailed': '「{name}」解码失败，这一层不出画面：{reason}',
@@ -156,12 +156,12 @@ export const errors = {
 
   /* ------------------------------------------------ 拖进来的文件 */
   /* 拖拽才会遇到：一整个文件夹里混着 pdf / txt / zip 是常态。 */
-  'err.file.unsupported': '「{name}」不是能读的素材（支持视频 / 图片 / 音频）',
+  'err.file.unsupported': '「{name}」不是可读取素材（支持视频 / 图片 / 音频）',
   'err.subtitle.empty': '「{name}」里没有可用的字幕条目',
   'err.subtitle.dropOnTimeline': '「{name}」要拖到轨道区才能建字幕轨',
 
   /* ------------------------------------------------ 平台能力 */  
-  'err.platform.openDirUnsupported': '这个浏览器不支持打开本地目录（需要 Chrome / Edge）',
-  'err.platform.saveDirUnsupported': '这个浏览器不支持保存到本地目录（需要 Chrome / Edge）',
+  'err.platform.openDirUnsupported': '当前浏览器不支持打开本地目录（需要 Chrome / Edge）',
+  'err.platform.saveDirUnsupported': '当前浏览器不支持保存到本地目录（需要 Chrome / Edge）',
   'err.platform.webgl2': '此浏览器没有 WebGL2',
 } as const;

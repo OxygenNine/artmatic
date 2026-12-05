@@ -23,14 +23,14 @@
  */
 
 import * as THREE from 'three';
-import type { Layout3DDoc, LayoutNode, LayoutMaterial } from './document';
+import type { Layout3DDoc, LayoutLight, LayoutNode, LayoutMaterial } from './document';
 import { nodeChildren } from './document';
 import type { ShapeType } from './primitives';
 import { mergeShapeParams } from './primitives';
 import { buildShapeGeometry, type GenSpec } from './geometry';
 import { soupToGeometry } from './half-edge';
 import { booleanGeometry } from './csg';
-import { nodeSeed, GeometryCache } from './build';
+import { nodeSeed, GeometryCache, lightAim } from './build';
 import { THREE_CODE_MAX_CHARS } from '../three/code';
 
 export interface CodegenResult {
@@ -160,6 +160,34 @@ export function layoutToThreeCode(doc: Layout3DDoc): CodegenResult {
     lines.push(`  ${parentVar ?? 'scene'}.add(${varName});`);
   };
 
+  /**
+   * 元素光源：一行构造器 + 目标点。数值来自 `build.ts::lightAim`（与视口同一组
+   * 数字），所以转出来的片段里灯打的方向与编辑器里看到的一模一样。
+   */
+  const emitLight = (node: LayoutLight, parentVar: string | null): void => {
+    const varName = `o${counter++}`;
+    const l = node.light;
+    const color = hexColor(hexOrDefault(l.color, '#ffffff'));
+    const aim = lightAim(node);
+    const ctor =
+      l.type === 'directional'
+        ? `new THREE.DirectionalLight(${color}, ${f(l.intensity)})`
+        : l.type === 'spot'
+          ? `new THREE.SpotLight(${color}, ${f(l.intensity)}, ${f(l.distance)}, ${f((l.angle * Math.PI) / 180)}, ${f(l.penumbra)}, ${f(l.decay)})`
+          : `new THREE.PointLight(${color}, ${f(l.intensity)}, ${f(l.distance)}, ${f(l.decay)})`;
+    const host = parentVar ?? 'scene';
+    lines.push(`  const ${varName} = ${ctor};`);
+    lines.push(`  ${varName}.name = ${JSON.stringify(node.name)};`);
+    lines.push(`  ${varName}.position.set(${aim.pos.map(f).join(', ')});`);
+    // 点光没有方向；方向光 / 聚光靠 target 定方向，target 必须进场景图。
+    if (l.type !== 'point') {
+      lines.push(`  ${varName}.target.position.set(${aim.target.map(f).join(', ')});`);
+      lines.push(`  ${host}.add(${varName}.target);`);
+    }
+    if (node.hidden) lines.push(`  ${varName}.visible = false;`);
+    lines.push(`  ${host}.add(${varName});`);
+  };
+
   const emit = (node: LayoutNode, parentVar: string | null): void => {
     if (node.kind === 'group') {
       const varName = `o${counter++}`;
@@ -185,6 +213,10 @@ export function layoutToThreeCode(doc: Layout3DDoc): CodegenResult {
     }
     // 生成器没有独立对象（产物在所属形状的顶点里）
     if (node.kind === 'gen') return;
+    if (node.kind === 'light') {
+      emitLight(node, parentVar);
+      return;
+    }
     // 可编辑网格：没有参数，只能烘成顶点
     if (node.kind === 'mesh') {
       pushMesh(node, null, soupToGeometry({ pos: node.pos, faces: node.faces }), true, parentVar);
@@ -308,7 +340,8 @@ function collectParts(
     out.push({ geo: res.geo, matrix: world });
     return ok && res.ok;
   }
-  if (node.kind === 'gen') return true;
+  // 生成器已吃进所属形状；光源不是几何（CSG 的输入里不能有它）
+  if (node.kind === 'gen' || node.kind === 'light') return true;
   let ok = true;
   for (const child of node.children) ok = collectParts(child, world, doc, out) && ok;
   return ok;
