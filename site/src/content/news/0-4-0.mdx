@@ -1,0 +1,158 @@
+---
+version: '0.4.0'
+title: '许愿式 PV 一键成真'
+date: 2026-12-05
+summary: '调色台、three.js 片段、3D 草稿、Agent 插件与排版镜头一起进同一条时间轴。0.4.0 同时提供 Windows 与 Linux 桌面版，WebUI 可以直接 npm 装。'
+lede: '今天我们发布 Artmatic 的 0.4.0 版本，并提供对 Windows、Linux 平台的支持，亦可通过 npm 直接安装 WebUI。'
+banner: '../../assets/news/banner-0-4-0.webp'
+cover: '../../assets/news/layout3d-editor.webp'
+---
+
+import Figure from '../../components/news/Figure.astro';
+import Grid from '../../components/news/Grid.astro';
+
+import grade from '../../assets/news/grade-page.webp';
+import layout3d from '../../assets/news/layout3d-editor.webp';
+import mv from '../../assets/news/mv-world-execute-me.webp';
+import genNoise from '../../assets/news/gen-noise.webp';
+import genKinetic from '../../assets/news/gen-kinetic.webp';
+import genCloud from '../../assets/news/gen-cloud.webp';
+import genParticles from '../../assets/news/gen-particles.webp';
+import genFluid from '../../assets/news/gen-fluid.webp';
+import genBlackhole from '../../assets/news/gen-blackhole.webp';
+import genTunnel from '../../assets/news/gen-tunnel.webp';
+import genPolyhedron from '../../assets/news/gen-polyhedron.webp';
+import fxLensFlare from '../../assets/news/fx-lens-flare.webp';
+import fxLcd from '../../assets/news/fx-lcd.webp';
+import fxSoviet from '../../assets/news/fx-soviet.webp';
+import fxKaleido from '../../assets/news/fx-kaleido.webp';
+
+Artmatic 是浏览器原生的非线性剪辑软件，并对故障艺术、算法艺术、Agent 操控等方面进行了功能特化。作为我们首个公开宣传的版本，Artmatic 0.4.0 在稳定性、功能丰富度和专业度，以及实际工程中的表现都有了长足进步。
+
+你可以通过命令 `npm i -g artmatic` 安装 Artmatic 的 WebUI，或前往 [GitHub Release](https://github.com/OxygenNine/artmatic/releases) 下载桌面版。
+
+## 新增功能
+
+### 调色子系统：达芬奇宁有种乎
+
+<Figure src={grade} wide eager caption="一级校色、曲线、示波器、查找表在同一页。预览、调色、蒙版都不离开这一屏。" />
+
+Artmatic 现在具备准专业级别的调色能力。通过选择「基础调色」/「曲线」/「查找表」特效，你可以进入熟悉的调色子系统界面：校色轮、颜色曲线、直方图和 LUT（使用 `.cube` 文件）一应俱全，同样可以选择将调色应用于特定蒙版。
+
+相较 0.3，0.4 引入了全新的颜色管线和色彩管理，以 sRGB 传输函数作为色彩源。
+
+### three.js 片段与 3D 草稿：一切皆代码
+
+<Figure src={layout3d} wide caption="3D 草稿编辑器：左边元素树、中间视口、右边检查器。齿轮上挂了倒角生成器，纽结和星形多面体是同一份草稿里的兄弟节点。" />
+
+Artmatic 添加了对 three.js 的完全支持：Agent 现在可以直接写出 three.js 代码动画片段，它像普通的视频或排版片段一样能够被裁剪、拖动、被特效影响。此外，还可通过一套标准化的协议让 three.js 片段具有可通过 UI 互动快速修改的各类参数。
+
+一些早期的生成器已经重置为 three.js 片段，有更强的性能和画面表现。未来 Artmatic 新的 3D 算法艺术生成器基本上都将使用 three.js。
+
+3D 草稿页让你不离开 Artmatic 就能用到一个高度简化版的 Blender。它内置 30 种参数化形状，支持并、交、差、异或四种布尔运算，元素下还能挂阵列、扭曲、倒角和线框生成器。草稿能一键转成 three.js 片段，交由 Agent 细化画面、设置运镜和渲染风格。
+
+### Agent & 插件系统：多快好省，全面升级
+
+<Figure src={mv} wide caption="完全由 DeepSeek V4.1 Flash 1017 生成的 world.execute(me) MV。完整版在B站：https://www.bilibili.com/video/BV1ba1XzcEYK" />
+
+我们引入了多个自研 Skill，让性能远逊于一线旗舰的模型也能创建出有审美的画面。同时也加入导入第三方 Skill 的支持。
+
+新增了子代理、斜杠菜单、网页搜索、恢复历史会话功能，并将插件的 API 升级到了 Manifest V3。插件现在可以自定义面板，并利用宿主提供的 API 执行动作。Artmatic 内的 Agent 可以获取 UI 截图并通过内置工具调试插件，全程不需要任何终端，保证数据安全。不过，仍需注意插件可执行任意 JS 代码（浏览器环境），不要信任来源不明的插件。
+
+我们特别针对 DeepSeek 优化了 Agent 能力，并原生适配了峰谷定价和缓存机制。由于测试能力（或者说，财力）限制，我们尽可能支持了主流的 LLM 提供商，但不能确保所有提供商的 API 都可以在 0.4.0 版本中顺利使用。不过，你仍然可以通过 MCP 让任意提供商的任意 Coding Agent 去调用 Artmatic 的功能。
+
+### 排版子系统：掌握了 PV 的核心
+
+排版子系统现在提供 2.5D 视差和镜头旋转，并扩充了 40 余条动画预设。格式刷和动画刷能跨元素复制样式与关键帧。
+
+新增了将文字转为路径图形的功能；新增了脚本功能，可每帧同步求值，并确保插件能够通过钩子修改排版编辑器的内容。内置了四种西文字体，并将 snapDOM 依赖升级到了 3.9.0，现在排版编辑器的渲染性能比 0.3 版本强了一倍左右，单次捕获用时减少 40% 到 52%。同时也加入了（可能不是很好用的）文件级渲染代理缓存功能。
+
+### 生成器 & 特效：加量不加价
+
+<Grid
+  cols={4}
+  items={[
+    { src: genNoise, alt: '噪声生成器', label: '噪声' },
+    { src: genKinetic, alt: '跃动几何生成器', label: '跃动几何' },
+    { src: genCloud, alt: '体积云生成器', label: '体积云' },
+    { src: genParticles, alt: '粒子生成器', label: '粒子' },
+    { src: genFluid, alt: '流体生成器', label: '流体' },
+    { src: genBlackhole, alt: '黑洞生成器', label: '黑洞' },
+    { src: genTunnel, alt: '3D 隧道生成器', label: '3D 隧道' },
+    { src: genPolyhedron, alt: '正多面体生成器', label: '正多面体' },
+  ]}
+/>
+
+新生成器包括噪声、跃动几何、体积云、地平线、粒子、流体、3D 格式化、体积烟雾、黑洞、3D 隧道、正多面体、二维码、流线和闪回。20 个算法艺术现在支持透明背景，能直接叠在别的层上。
+
+<Grid
+  cols={4}
+  items={[
+    { src: fxLensFlare, alt: '镜头光晕特效', label: '镜头光晕' },
+    { src: fxLcd, alt: '液晶屏幕特效', label: '液晶屏幕' },
+    { src: fxSoviet, alt: '苏联画质特效', label: '苏联画质' },
+    { src: fxKaleido, alt: '万花筒特效', label: '万花筒圆形对称' },
+  ]}
+/>
+
+特效侧新增镜头光晕（九种样式，自动布光）、液晶屏幕（子像素只发自己那一通道）、苏联画质、抽帧、动态模糊和万花筒圆形对称。缩小居中特效按等比或等距步进，带多层衰减。
+
+### 时间轴：剪辑的主舞台，焕然一新
+
+时间轴新增了「节拍器」和「打点计时」，后者允许你手敲出节奏点，适合做卡点剪辑时对齐音符或者歌词音节。现在即使两端没有片段也能添加转场；视频在拖入时间轴之前，可以在媒体池进行预剪辑，并支持分离音频、视频/轨道静音。
+
+### Bug 修复
+
+0.3.0 到 0.4.0 之间 134 次提交，和修复有关的这些：
+
+#### 工程与数据安全
+
+- 保存校验降级（只比长度、或完全没校验）不再假装成功，改成中性色提示
+- 撤销栈除步数外按字节裁，默认 64 MB，保底留两步
+- 大素材导入前明说，可一键改成引用本机文件
+- 缺素材可在媒体池就地重新链接，选文件后用内容指纹比对
+- IndexedDB 打不开会在 4 秒后报 blocked；最近工程的目录句柄丢了就地重选
+- 自动保存：连续变更只写一次，手动保存进行中让路，写入期间的新变更合并成一次
+- 导出加了占用闸门：同一时刻只允许一个占用者，重复释放不会清掉新的占用者
+- 视频源 `forget` 之后解码回来的一帧不再上传纹理（删素材、换轨后的野帧）
+- 排版运行时：同键预览在飞时等它，`dispose` 之后回来的捕获不再上传纹理
+- 烘焙客户端：Worker 崩溃不会把请求永久挂在 pending，报错之后不再每帧重发
+- 音频播放：`await resume` 期间 `stop()` 之后旧的 play 不会复活；连续两次 play 只有最后一次生效
+- 插件改名失败时保持「停用」，不再谎报已启用
+
+#### 画面与渲染
+
+- 调色曲线无法实时预览，以及偶发的滑块无响应
+- 播放时排版整层消失
+- 排版布尔运算故障
+- 穿梭镜头上向量退化导致画面转 180°；球堆改为只在 XZ 平面飞
+- 预览渲染缓存默认关闭（烘焙失败时不再拿旧帧冒充）
+- 新建视觉轨默认插到最前
+- 播放期视频解码失败进底栏，同一素材只报一次
+- 超过上限被夹小时给提示
+
+#### 排版
+
+- 字体族名含数字词时整条 `font-family` 声明失效、字体静默回退
+- 「转为图片」合成一笔撤销（换源与素材登记不再分成两步）
+- 「缩小居中」补上拼音条目
+
+#### Agent 与插件
+
+- 请求体按字节算，不再拿 token 估算超限
+- 传输层失败且没吐出字节时，用同一份请求体重发，最多 4 次
+- 插件着色器校验改后台异步队列，打开工程不再卡死
+- 插件迁移链加「不前进」检测
+- 删素材、打开工程时，插件引用的修复跟进插件键
+
+## 致谢
+
+感谢Site-CN-179群友以及本项目的PR贡献者！
+
+## 开始使用
+
+安装 WebUI：`npm i -g artmatic`。请确保你使用基于 Chromium 的浏览器（如 Chrome、Edge）以保证 WebUI 能够正常解码和导出视频。
+
+安装桌面版：[GitHub Release](https://github.com/OxygenNine/artmatic/releases)。
+
+项目以 Apache-2.0 开源，源码位于 [GitHub](https://github.com/OxygenNine/artmatic)。

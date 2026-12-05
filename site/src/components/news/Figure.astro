@@ -1,0 +1,50 @@
+---
+/**
+ * Figure — 新闻正文里的插图。
+ *
+ * 图片走 `ImageMetadata`（`import shot from '../../assets/…'`），宽高直接取
+ * 资产的真值：写死数字在换图之后会静默错位（CLS 也一起回来）。
+ */
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  caption?: string;
+  /** 通栏：比正文宽一档，用在章节开头的整幅画面。 */
+  wide?: boolean;
+  /** 首屏以下一律懒加载；`eager` 给页顶那张。 */
+  eager?: boolean;
+  /** 界面图默认可以点开原图 —— 900px 一栏里看不清检查器里的字。 */
+  zoomable?: boolean;
+}
+
+const { src, alt, caption, wide = false, eager = false, zoomable = true } = Astro.props;
+---
+
+<figure class:list={['nw-figure', { 'nw-figure--wide': wide }]}>
+  {
+    zoomable ? (
+      <a href={src.src} target="_blank" rel="noreferrer">
+        <img
+          src={src.src}
+          alt={alt}
+          width={src.width}
+          height={src.height}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+        />
+      </a>
+    ) : (
+      <img
+        src={src.src}
+        alt={alt}
+        width={src.width}
+        height={src.height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    )
+  }
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

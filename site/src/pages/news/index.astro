@@ -1,20 +1,54 @@
 ---
-/** 新闻占位页。没有内容就不编内容，只指向真正在更新的地方。 */
+/** 新闻列表。数据来自 `content/news/`，按日期倒序，加一篇稿子不用动这里。 */
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { GITHUB } from '../../data/site';
+import { GITHUB, url } from '../../data/site';
+import { publishedNews } from '../../lib/news';
+
+const posts = await publishedNews();
+
+const monthDay = (d: Date): string =>
+  `${d.getUTCFullYear()} 年 ${d.getUTCMonth() + 1} 月 ${d.getUTCDate()} 日`;
 ---
 
 <SiteLayout title="新闻 · Artmatic" description="Artmatic 的更新与发布记录。">
-  <div class="mk">
-    <section class="news">
-      <div class="news-inner">
-        <p class="news-kicker">News</p>
-        <h1>新闻</h1>
-        <p>
-          暂时没有需要单独发稿的消息。版本变更与构建产物在
-          <a href={`${GITHUB}/releases`} target="_blank" rel="noreferrer">GitHub Releases</a>。
-        </p>
+  <div class="nw-list">
+    <div class="nw-list-inner">
+      <p class="nw-kicker">News</p>
+      <h1>新闻</h1>
+      <p class="nw-list-note">
+        版本变更与构建产物也在 <a href={`${GITHUB}/releases`} target="_blank" rel="noreferrer">GitHub Releases</a>。
+      </p>
+
+      <div class="nw-posts">
+        {
+          posts.map((post) => {
+            const cover = post.data.cover ?? post.data.banner;
+            return (
+              <a class="nw-card" href={url(`/news/${post.id}/`)}>
+                <div class="nw-card-media">
+                  <img
+                    src={cover.src}
+                    alt=""
+                    width={cover.width}
+                    height={cover.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div class="nw-card-body">
+                  <p class="nw-card-meta">
+                    <span>Release {post.data.version}</span>
+                    <span>{monthDay(post.data.date)}</span>
+                  </p>
+                  <h2>{post.data.title}</h2>
+                  <p>{post.data.summary}</p>
+                  <span class="nw-card-more">阅读全文 →</span>
+                </div>
+              </a>
+            );
+          })
+        }
       </div>
-    </section>
+    </div>
   </div>
 </SiteLayout>

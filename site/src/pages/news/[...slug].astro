@@ -1,0 +1,24 @@
+---
+/**
+ * 一篇文章一个路由。`id` 就是文件名（`0-4-0`），URL 是 `/news/0-4-0/`。
+ *
+ * `draft: true` 的稿子在这里就被滤掉 —— 不进列表、不生成页面，两条口径
+ * 只在 `publishedNews()` 一处（见 `lib/news.ts`）。
+ */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import NewsLayout from '../../layouts/NewsLayout.astro';
+import { publishedNews } from '../../lib/news';
+
+export const getStaticPaths = (async () => {
+  const posts = await publishedNews();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<NewsLayout post={post}>
+  <Content />
+</NewsLayout>

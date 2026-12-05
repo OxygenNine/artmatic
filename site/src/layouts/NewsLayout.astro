@@ -1,0 +1,49 @@
+---
+/**
+ * NewsLayout — 一篇发布稿的外壳：通栏图 + 返回 + 版本/日期 + 标题 + 导语 + 正文。
+ *
+ * 版式（哪块占多宽、字号多大）在这里，**文字在 `content/news/*.mdx` 里**。
+ * 加一篇稿子 = 加一个 mdx 文件，不动这个文件。
+ */
+import type { CollectionEntry } from 'astro:content';
+import SiteLayout from './SiteLayout.astro';
+import { GITHUB, url } from '../data/site';
+
+interface Props {
+  post: CollectionEntry<'news'>;
+}
+
+const { post } = Astro.props;
+const { version, title, date, lede, banner, summary } = post.data;
+
+const iso = date.toISOString().slice(0, 10);
+const shown = `${date.getUTCFullYear()} 年 ${date.getUTCMonth() + 1} 月 ${date.getUTCDate()} 日`;
+---
+
+<SiteLayout title={`${version}：${title} · Artmatic`} description={summary}>
+  <article class="nw-art">
+    <figure class="nw-banner">
+      <img src={banner.src} alt="" width={banner.width} height={banner.height} decoding="async" />
+    </figure>
+
+    <div class="nw-art-in">
+      <header class="nw-art-head">
+        <a class="nw-back" href={url('/news/')}>← 所有新闻</a>
+        <p class="nw-kicker">
+          <span>Release {version}</span>
+          <time datetime={iso}>{shown}</time>
+        </p>
+        <h1>{title}</h1>
+        <p class="nw-lede">{lede}</p>
+        <div class="nw-art-cta">
+          <a class="nw-btn" href={`${GITHUB}/releases`}>下载 {version}</a>
+          <a class="nw-btn nw-btn--ghost" href={url('/guide/')}>使用指南</a>
+        </div>
+      </header>
+
+      <div class="nw-body">
+        <slot />
+      </div>
+    </div>
+  </article>
+</SiteLayout>

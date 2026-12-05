@@ -1375,18 +1375,38 @@
   letter-spacing: 0.02em;
 }
 
-/* -------------------------------------------------------------- 新闻占位 */
+/* ------------------------------------------------------------------ 新闻 */
 
-.news {
+.nw-list,
+.nw-art {
   min-height: calc(100svh - var(--mk-head-h) - 200px);
-  padding: clamp(90px, 13vw, 160px) var(--mk-gutter) clamp(120px, 16vw, 200px);
   background: var(--mk-bg);
 }
-.news-inner {
-  max-width: 700px;
+.nw-list {
+  padding: clamp(72px, 10vw, 130px) var(--mk-gutter) clamp(110px, 14vw, 180px);
+}
+.nw-art {
+  padding-bottom: clamp(110px, 14vw, 180px);
+}
+/* 通栏图铺满整宽，正文仍然是 900px 一栏。 */
+.nw-banner {
+  margin: 0;
+}
+.nw-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(46vh, 440px);
+  object-fit: cover;
+}
+.nw-art-in {
+  padding: clamp(56px, 8vw, 96px) max(var(--mk-gutter), calc((100vw - 900px) / 2)) 0;
+}
+.nw-list-inner {
+  max-width: var(--mk-frame);
   margin-inline: auto;
 }
-.news-kicker {
+.nw-kicker {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1396,23 +1416,283 @@
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
-.news h1 {
+.nw-kicker time {
+  color: var(--mk-fg-3);
+}
+.nw-kicker span + time::before {
+  content: '·';
+  margin-right: 12px;
+}
+.nw-list h1,
+.nw-art h1 {
   margin-top: 18px;
   font-family: var(--font-display);
   font-size: clamp(38px, 5vw, 68px);
   font-weight: 700;
   letter-spacing: -0.03em;
 }
-.news p {
+.nw-list-note {
   margin-top: 26px;
   color: var(--mk-fg-2);
   font-size: 15px;
   line-height: 1.9;
 }
-.news a {
+.nw-list a,
+.nw-art a {
   color: var(--brand);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+}
+
+/* 列表卡片 */
+.nw-posts {
+  display: grid;
+  gap: 22px;
+  margin-top: clamp(44px, 6vw, 72px);
+}
+.nw-card {
+  display: grid;
+  grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--mk-line);
+  border-radius: 16px;
+  background: var(--mk-bg);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.nw-card:hover {
+  border-color: var(--brand-3);
+  transform: translateY(-2px);
+}
+.nw-card-media {
+  overflow: hidden;
+  background: var(--brand-wash);
+}
+.nw-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 210px;
+  object-fit: cover;
+}
+.nw-card-body {
+  padding: clamp(24px, 3vw, 38px);
+}
+.nw-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  color: var(--brand);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.nw-card-meta span + span {
+  color: var(--mk-fg-3);
+}
+.nw-card h2 {
+  margin-top: 14px;
+  color: var(--mk-fg);
+  font-family: var(--font-display);
+  font-size: clamp(21px, 2.4vw, 29px);
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+.nw-card-body > p:not(.nw-card-meta) {
+  margin-top: 14px;
+  color: var(--mk-fg-2);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.nw-card-more {
+  display: inline-block;
+  margin-top: 20px;
+  color: var(--brand);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* 文章正文 */
+.nw-art-head {
+  max-width: 780px;
+}
+.nw-back {
+  display: inline-block;
+  margin-bottom: 34px;
+  color: var(--mk-fg-3) !important;
+  font-size: 13px;
+  text-decoration: none !important;
+}
+.nw-back:hover {
+  color: var(--brand) !important;
+}
+.nw-lede {
+  margin-top: 28px;
+  color: var(--mk-fg-2);
+  font-size: clamp(16px, 1.6vw, 19px);
+  line-height: 1.85;
+}
+.nw-art-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+.nw-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 0 20px;
+  border: 1px solid var(--brand);
+  border-radius: 9px;
+  background: var(--brand);
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none !important;
+}
+.nw-btn--ghost {
+  background: transparent;
+  color: var(--brand) !important;
+}
+.nw-btn:hover {
+  border-color: var(--brand-2);
+  opacity: 0.9;
+}
+.nw-body > :first-child {
+  /* 导语与按钮属于「刊头」，正文从这里重新起一段距离。 */
+  margin-top: clamp(44px, 5vw, 60px);
+}
+.nw-art h2 {
+  margin-top: clamp(58px, 7vw, 84px);
+  font-family: var(--font-display);
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.nw-art h3 {
+  margin-top: 36px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.nw-art h4 {
+  margin-top: 34px;
+  color: var(--mk-fg);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.nw-art p {
+  margin-top: 20px;
+  color: var(--mk-fg-2);
+  font-size: 15px;
+  line-height: 1.95;
+}
+.nw-art ul {
+  margin-top: 14px;
+  padding-inline-start: 1.1em;
+  color: var(--mk-fg-2);
+  font-size: 15px;
+  line-height: 1.85;
+}
+.nw-art li {
+  margin-top: 9px;
+}
+.nw-art li::marker {
+  color: var(--brand-3);
+}
+.nw-art strong {
+  color: var(--mk-fg);
+  font-weight: 700;
+}
+.nw-art p code {
+  padding: 2px 6px;
+  border: 1px solid var(--mk-line);
+  border-radius: 5px;
+  background: var(--mk-bg);
+  color: var(--mk-fg);
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+.nw-figure {
+  margin-top: 34px;
+}
+.nw-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--mk-line);
+  border-radius: 12px;
+}
+.nw-figure a {
+  display: block;
+}
+.nw-figure--wide {
+  /* 章节开头的整幅画面比正文宽一档，但不出血到屏幕边缘。 */
+  margin-inline: calc(-1 * clamp(0px, 3.4vw, 72px));
+}
+.nw-figure--wide img {
+  border-radius: 14px;
+}
+.nw-figure figcaption {
+  margin-top: 12px;
+  color: var(--mk-fg-3);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.nw-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 34px;
+}
+.nw-pair .nw-figure {
+  margin-top: 0;
+}
+
+/* 缩略图墙 */
+.nw-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--nw-cols, 4), minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 30px;
+}
+.nw-thumb {
+  margin: 0;
+}
+.nw-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--mk-line);
+  border-radius: 10px;
+  background: var(--brand-wash);
+}
+.nw-thumb figcaption {
+  margin-top: 8px;
+  color: var(--mk-fg-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 720px) {
+  .nw-card {
+    grid-template-columns: 1fr;
+  }
+  .nw-card-media img {
+    min-height: 0;
+    aspect-ratio: 16 / 9;
+  }
+  .nw-pair {
+    grid-template-columns: 1fr;
+  }
+  .nw-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

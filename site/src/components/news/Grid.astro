@@ -1,0 +1,41 @@
+---
+/**
+ * Grid — 一组等宽缩略图（生成器 / 特效的样张墙）。
+ *
+ * 每个格子是 `{ src, alt, label }`，而不是让调用方自己拼 `<img>`：
+ * 缩略图要的是「图 + 一行小字」，各写一份的形态是有的带说明、有的不带。
+ */
+import type { ImageMetadata } from 'astro';
+
+interface Item {
+  src: ImageMetadata;
+  alt: string;
+  label: string;
+}
+
+interface Props {
+  items: Item[];
+  /** 一行几格。窄屏自动降到两格。 */
+  cols?: 2 | 3 | 4;
+}
+
+const { items, cols = 4 } = Astro.props;
+---
+
+<div class="nw-grid" style={`--nw-cols:${cols}`}>
+  {
+    items.map((item) => (
+      <figure class="nw-thumb">
+        <img
+          src={item.src.src}
+          alt={item.alt}
+          width={item.src.width}
+          height={item.src.height}
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption>{item.label}</figcaption>
+      </figure>
+    ))
+  }
+</div>

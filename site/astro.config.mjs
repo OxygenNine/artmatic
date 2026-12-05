@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import svelte from '@astrojs/svelte';
+import mdx from '@astrojs/mdx';
 
 /*
  * `BASE_PATH` 由部署方注入（GitHub Actions 的 configure-pages 输出）：
@@ -58,5 +59,9 @@ export default defineConfig({
       tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 3 },
       editLink: { baseUrl: 'https://github.com/OxygenNine/artmatic/edit/main/site/' },
     }),
+    // 新闻正文是 MDX：版式归 `layouts/NewsLayout`，正文归写稿的人。
+    // **必须排在 starlight 之后**：Starlight 带进来的 astro-expressive-code 要在
+    // mdx 之前注册，否则 MDX 里的代码块用不上它的高亮（构建直接报错）。
+    mdx(),
   ],
 });
