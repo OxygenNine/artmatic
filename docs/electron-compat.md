@@ -454,3 +454,29 @@ dev 走 `../scripts`、打包后走 `resources/app/scripts`，`desktop/build.mjs
 [capacity] 来源 node+nvidia-smi｜内存 5261/16065 MB｜显存 8188 MB
 ｜预算：视频 819 MB、排版 307 MB、特效池 512 MB、模拟 205 MB、导出内存 1315 MB、撤销 164 步
 ```
+
+### 8.7 `install-electron` 报 `fetch failed`（0.4.0 补）
+
+症状：`pnpm run desktop:artifact` 第一步就死在 `@electron/get` 的 `FetchDownloader`，
+栈里没有任何项目代码；而 `node_modules/electron/dist/` 明明已经有解压好的 44.9.3。
+
+原因：`electron/install.js::isInstalled()` 拿 `path.txt` 的**全文**和 `electron.exe`
+逐字节比。那个文件末尾只要多一个换行（13 字节而非 12），判定就是「没装」→ 走下载 →
+GitHub releases 在部分网络下不可达 → `TypeError: fetch failed`。**它不会先说
+「dist 其实在」**，所以看起来像网络问题，实际是缓存判定问题。
+
+处理：
+
+1. `printf 'electron.exe' > node_modules/electron/path.txt`（不带换行）。之后
+   `install-electron` 变成零网络的 no-op。
+2. 真要重下（`pnpm install` 重链过 electron）时配镜像：
+   `ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/`。npmmirror 的 zip 与
+   官方 `checksums.json` 逐字节一致（实测 44.9.3-win32-x64 的 sha256 相同），
+   `install.js` 的本地校验能过。
+3. 该镜像**必须走环境变量**。写进 `.npmrc` 的 `electron_mirror` 对 `pnpm run` 无效
+   —— pnpm 不把自定义键注入成 `npm_config_*`，而 `@electron/get` 只读那几组变量。
+
+顺带一条只在本机成立的现象：宿主进程若带 `ELECTRON_RUN_AS_NODE=1`（Electron 应用里
+起的子进程常见），`Artmatic.exe --host-smoke` 会退化成纯 Node，把所有开关当成自己的
+CLI 选项报 `bad option: --host-smoke`，且 `--version` 输出的是 Node 版本而不是
+Electron 版本。跑 `desktop:smoke` 前先 `env -u ELECTRON_RUN_AS_NODE`。

@@ -483,8 +483,12 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
   - 已有 `beat-sync-edit` / `frame-diagnosis` / `poster-layout`。
   - 还缺：构图、平面设计风格、动态设计原则、故障艺术调参、生成器选型、转场、动静结合。
   - 每册附「用哪几个 def + 什么参数区间」，不要写抽象形容词。
-- [ ] **def 别名表**
+- [x] **def 别名表**
   - 每个 def 一个中文别名 + 一句用法，随 `get_capabilities` 返回。手写文档里写「黑洞」时，模型要能落到 `black-hole`。这一条很小，但没有它手写 skill 会反复写错 defId，而错 defId 在渲染层是静默的。
+  - 2026-12-05：`agent/def-aliases.ts`（显示名自动派生 + 口语同义词表在
+    `i18n/locales/zh-CN/aliases.ts`），`getCapabilities().defAliases` 两档都给；
+    `add_effect` / `add_effect_clip` / `set_generator` / `add_clip(algo)` / `set_transition`
+    都先折回 id。同名（归档版 / 插件版）按「在用优先」让位，歧义由单测挡。
 - [x] **插件独立性**
   - manifest v3（v2 已被排版钩子占用）：浮窗 / Modal / 停靠面板、Rail icon、「无 icon 面板」走管理器。
   - 注入式宿主 API（只读快照 + `typography.command` 白名单写入）、动作对 Agent 可达
@@ -502,8 +506,11 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
 - [x] **DeepSeek 网页搜索 API、峰谷定价、余额显示**
   - `web_search` / `web_fetch`（appOnly，按 `ProviderDef.apis` 过滤）、`GET /user/balance`、
     峰谷价目表与轮末估算费用、截图改走 Files API 的 `file_id`（顺带把 48 MiB 请求体撑爆的问题解掉）。
-- [ ] **搜索的来源标注**：`web_search` 的结果回到对话里没有出处脚注，用户看不到「这句话是查来的」。要
+- [x] **搜索的来源标注**：`web_search` 的结果回到对话里没有出处脚注，用户看不到「这句话是查来的」。要
   在助手气泡里标出引用了哪几条结果（数据已经在 tool 结果里，缺的是 UI 与一段整理规则）。
+  - 2026-12-05：`ToolOutcome.sources`（search / fetch 各带标题 + URL）→ 工具卡**不展开也显示**
+    「来源」一排 chip（点击走 `openExternal`）→ 跟着会话历史落盘（`AgentStoredMessage.sources`，
+    只收 http(s)、最多 12 条）。助手气泡里的「哪句话引用了哪条」没有做：那要靠模型自觉标注。
 
 ---
 
@@ -549,9 +556,14 @@ type ModSlot = { ref: string; gain: number; mode: 'add' | 'mul' };
       codegen 都只认最终顶点）。两条上限：单次 48 份、生成后 24 万面
 - [x] 材质：纯色 + 不透明度 + 金属度 + 粗糙度 + **自发光**；仍无 UV / 贴图编辑器
       （这是功能定义，不是缺口）
-- [ ] **场景光源**：太阳与环境光的**颜色**已可设；元素式的灯（点 / 平行 / 聚光）仍未做 ——
+- [x] **场景光源**：太阳与环境光的**颜色**已可设；元素式的灯（点 / 平行 / 聚光）仍未做 ——
       要能选中、能在检查器里调颜色 / 强度 / 衰减 / 角度，并跟随文档保存
       （`LayoutNode.kind` 增加 `light`）。太阳保持现在的语义（一个全局方向光），灯是补充
+  - 2026-12-05：`kind:'light'`（`document.ts`，`LAYOUT_DOC_VERSION = 4`）+ 右键「添加灯光」；
+      位置 / 朝向走元素自己的变换（平行光与聚光沿本地 -Z 打）；参数是颜色 / 强度 / 范围 /
+      衰减 / 张角 / 边缘。视口把灯参数从内容签名里剔除（`lightParams:false`），拖滑杆只换灯；
+      片段渲染与 codegen 走完整签名。Agent 面 `op:'addLight'` + `update.light`，
+      目录在 `get_capabilities().layout3d.lights`
 
 ### Chore
 

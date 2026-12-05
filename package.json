@@ -1,6 +1,6 @@
 {
   "name": "artmatic",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "description": "面向算法艺术与故障艺术的 Web 原生剪辑软件",
   "license": "Apache-2.0",
   "type": "module",

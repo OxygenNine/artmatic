@@ -11,9 +11,9 @@
 | 级 | 条数 | 能不能发 |
 |---|---|---|
 | **A 数据安全** | 3 | 三条已修（2026-12-05） |
-| **B 静默错误** | 6 | 六条已修 / 已归因（2026-12-05） |
+| **B 静默错误** | 7 | 已修 / 已归因（2026-12-05）；B7 里三条只记档 |
 | **C 打磨** | 3 | 可发版后再做 |
-| **D 功能缺口** | 15 | 逐项判，默认不进 0.4.0 |
+| **D 功能缺口** | 15 | 逐项判；本轮做了 3 条（2026-12-05） |
 | **E 文档** | 3 | 官网两条进 0.4.0（发版说明要指向它们） |
 
 ---
@@ -167,6 +167,54 @@
 点完把这条素材的问题从列表里去掉（整份重扫要探全目录，代价不值这个点击）。
 `unhashed` / `untracked` 不给 —— 那两个没有「重新链接」这个动作。
 
+### B7｜需要用户手势的调用：三处已修，三处只记档
+
+浏览器把一批能力绑在**瞬时用户激活**上（Chrome 约 5 s，且一次手势只够开一个选择器）：
+三个 FSA 选择器、`clipboard.write*`、`requestPermission`、`queryLocalFonts`。
+超窗的报错都是一句英文 `SecurityError: Failed to execute …`，界面上表现为「点了没反应」
+或「失败：Failed to execute…」。触发点是一次「导入插件报 `Cannot read properties of null`」，
+顺着查出来的。
+
+**已修（2026-12-05）：**
+
+- **导入插件**（`ui/plugin-manager/PluginImportDialog.svelte`）—— 不是手势问题：
+  Svelte 5 的 props 是父组件状态的 **getter**，`ondone()` 把 `pending` 清成 null 之后再读
+  `pick` 得到 null，`pick.name` 抛 TypeError。整条 UI 导入路一直不通，而把同一个文件
+  拷进 `plugins/` 一切正常（那条路不经过这个组件）。
+- **导入工程包**（`ui/package-actions.ts`）—— 选包走 `<input type=file>`，用户挑完文件时
+  那次手势早已过期，紧接着的 `showDirectoryPicker` 必抛。拆成「选包 → 确认框 → 选目录」，
+  第二步由确认框的点击提供新手势。
+- **导出 MP4 / PNG 的流式保存**（`ui/export.ts::pickOutput`）—— 原来排在
+  `saveBeforeExport`（第一次保存要写全部新素材）、`probeMp4Codec`、
+  `prepareProjectVideoAudio`（逐段解码视频音轨）之后，重工程必然超窗；而**恰恰只有
+  over-budget 的大工程才走这条路**。现在位置先要，之后失败 / 取消用 `discardStream()`
+  作废这次写入（siloed 写入下目标文件原样，不留空壳）。
+
+**只记档、暂不改（都有可接受的降级或只影响边界）：**
+
+- **截图到剪贴板**（`ui/Transport.svelte`）：`snapshotFrame` 要先渲一帧，极端工程
+  （首次编译 SDF 4–7 s）会超窗；已有明确降级（写不进就转成下载并提示一句）。
+- **本机字体轮廓**（`typography/local-fonts.ts::resolveLocalFont`）：用户没点过「本机字体」时，
+  文字转路径会在非手势上下文里第一次 `queryLocalFonts()` → `failed` → 读不到轮廓（已有提示）。
+  根治要让它只用缓存记录，没缓存就提示先点那颗按钮。
+- **打开工程时 `requestReadPermission`**（`project/asset-handles.ts` ←
+  `ui/project-actions.ts::resolveLocalHandles`）：在 `readProject` 之后，大工程可能超窗 →
+  该 fsa: 素材变脱机（有 issue 记录 + 「重新链接」入口）。
+
+**顺带记两笔：**
+
+- 控制平面的 `saveProject` / `openProject()` 目前没有任何工具调用它（`tools.ts` 与
+  `mcp/tools.mjs` 里都没有）。接上 Agent 那天，「工程还没有保存位置」会去弹目录选择器 ——
+  那条路上没有手势，必定失败且回给模型的是一句英文浏览器异常。接工具时应先拒绝成
+  `ControlFailure('unsupported', …)`（属于 §1.9 允许的壳层例外）。
+- `platform.saveProject` / `openProject`（`browser.ts` 里内联了 `showSaveFilePicker` 与
+  `<input>`）全仓无调用方，是死代码。另外 `openRecentProject` 在弹选择器前已有
+  `dirForKey` / `queryPermission` 两个 await（毫秒级），与 `relocateRecentProject` 注释里
+  「选择器必须先弹」略有出入 —— 目前安全。
+
+纪律写在 `src/ui/AGENTS.md`「前端实现坑」§9：**选择器必须是调用链里的第一个 await，
+而且一次手势只够开一个**。
+
 ---
 
 ## C. 打磨（不阻塞）
@@ -189,18 +237,49 @@
 | 排版层的 `mask` 属性 | P2 收尾 | 小（CPU 侧，不用 GL） | 押后：蒙版现有的三个消费者（`grade-qualifier` / `tile-shuffle` / 3D 深度）已经够用，排版这一档是扩展不是缺口 |
 | 景深（按 depth 分 3 桶） | P5 后置 | 中 | 不进：镜头已经能用 |
 | 3D 自由镜头与曲线轨迹 | P4 | 中 | 不进 |
-| 元素式场景光源（点 / 平行 / 聚光） | P4 | 中 | 不进：太阳与环境光已有颜色 |
+| 元素式场景光源（点 / 平行 / 聚光） | P4 | 中 | **已做（2026-12-05）** |
 | ASCII 的「字形外」策略 | 效果打磨 | 小 | 押后：现在是有字形的格子涂字、无字形处填 `u_bgColor`（或 `keepOriginal` 时填原图），TODO 里那条要的是「透明」这第三个选项 ⇒ 一个新参数，不是修 bug |
 | 在面上绘制 2D 形状并挤出 | 3D 网格 | 大 | 不进 |
 | 3D 对象的 UV / 贴图 | 3D 网格 | 大 | 不进 |
 | 跨工程插件（全局目录 + 优先级） | P8 | 中 | 不进 |
 | 工程记忆 / 跨工程记忆 | P8 | 中 | 不进：`.artmatic/` 的格式还没定 |
 | 生图 MCP、本机字体列表、生成器源码可见 | P8 | 小~中 | 生图 MCP 单独判；后两项是工具面补齐，进 |
-| 搜索的来源标注（对话里有出处） | P8 | 小 | 进：现在「这句话是查来的」用户看不出来 |
-| `def` 别名表（中文别名进能力清单） | P8 | 小 | 进：错 defId 在渲染层是**静默**的 |
+| 搜索的来源标注（对话里有出处） | P8 | 小 | **已做（2026-12-05）** |
+| `def` 别名表（中文别名进能力清单） | P8 | 小 | **已做（2026-12-05）** |
 | 内置 skill 内容（构图 / 平面 / 动效 / 调参 / 选型 / 转场） | P8 | 人写 | 进 2–3 册，不追全量 |
 | 数值上限审计（逐 def 过 `max`） | P6 | 小 | 进：判据是「拉到上限还有没有意义」 |
 | 杀掉防御性文案（硬约束 1.6） | P9 | 小 | 进，和发版说明一起做 |
+
+### D 本轮实际做的三条（2026-12-05）
+
+**D-a｜`def` 别名表。** `agent/def-aliases.ts`：显示名（`fx.<id>` / `algo.<id>` /
+`tns.name.*`）自动变成别名，口语同义词（「马赛克」「老电视」「生命游戏」）住在
+`i18n/locales/zh-CN/aliases.ts`（别名是语言相关的用户词汇，不是 def 的属性）。
+`getCapabilities().defAliases` 两档都给；五个写入入口先折回 id，**落库的永远是 id**。
+同名冲突（`黑洞` 同时是 SDF 版与 three 版）按「在用、内置优先」让位，歧义由
+`tests/unit/agent-def-aliases.test.ts` 挡。
+
+**D-b｜搜索来源标注。** `web_search` / `web_fetch` 的 `ToolOutcome` 带 `sources`
+（标题 + URL），工具卡**不展开也显示**一排 chip（点击走 `openExternal`），并跟着
+会话历史落盘（只收 http(s)、最多 12 条）。助手气泡里「哪句话引用了哪一条」没有做
+—— 那要模型自己标注，而模型不标注时我们无法从文本反推。
+
+**D-c｜元素式场景光源。** `kind:'light'`（`LAYOUT_DOC_VERSION` 3 → 4）：点 / 平行 /
+聚光，位置与朝向走元素自己的变换（平行光与聚光沿本地 -Z），参数是颜色 / 强度 /
+范围 / 衰减 / 张角 / 边缘。右键「添加灯光」，检查器给灯的参数面，`codegen` 输出
+`THREE.PointLight` / `DirectionalLight` / `SpotLight` + `target`。视口把灯参数从
+内容签名里剔出去（拖滑杆只换灯，不重建布尔）；片段渲染与离屏烘焙走完整签名。
+Agent 面 `op:'addLight'` + `update.light`，目录在 `getCapabilities().layout3d.lights`
+（写清「点光强度不是百分比」）。
+
+### 附带修：排版布尔忽略旋转
+
+`path-ops.ts::shapeToMultiPolygon` 原来把 `frame.rot` 与 `flipX/flipY` 丢掉了
+（注释里写着「旋转不参与」）。表现是「转了 30° 再布尔，结果按没转的样子算」，
+不报错。现在绕框心把旋转与镜像烘焙进顶点（顺序与 `css.ts::elementStyle` 的
+transform 列表一致：先转再镜像），结果元素的 `rot: 0` + 翻转清空（已在顶点里，
+再留一份就是转两次）。`transform3d` 仍然不参与：透视 / 斜切 / 非中心原点不是
+平面多边形能表示的变换。
 
 ---
 
@@ -273,12 +352,17 @@
 3. `pnpm run build` 通过（含 `scripts/check-bundle.mjs` 的产物守卫）。
 4. **npm 发布形态**：`pnpm run serve` 起 `dist/`，页面能开工程、能导出；`package.json`
    的 `dependencies` 仍为空；`files` 白名单含 `CREDITS.md`（MPL-2.0 的分发义务）。
-5. **桌面产物**：`desktop:artifact` + `desktop:smoke`；`sandbox: true` 需要在干净机器上
-   再验一次（本机渲染进程崩溃，产物冒烟带 `--nosandbox`，见 `electron-compat.md`）。
+5. **桌面产物**：`desktop:artifact` + `desktop:smoke` —— **已验（2026-12-06）**，
+   `release/Artmatic-0.4.0-win32-x64` 362.4 MB，冒烟 PASS（bridge / Range 206 / 本机路径
+   工程写入与删除守卫）。`sandbox: true` 仍需在干净机器上再验一次（本机渲染进程崩溃，
+   产物冒烟带 `--nosandbox`，见 `electron-compat.md`）。
 6. **官网**：`site:build` 通过（`scripts/check-content.mjs` 会抓缺失的 slug）；
    子路径部署用 `MSYS_NO_PATHCONV=1 BASE_PATH=/artmatic`。
-7. **版本号**：`package.json` 是唯一真源（→ `0.4.0`）；`core/schema.ts::SCHEMA_VERSION`
-   是否需要抬，取决于 0.4.0 是否改了文档模型（新源类型 / 可选字段都要抬，为了让旧版明确报错）。
+7. **版本号**：`package.json` 是唯一真源 —— **已抬到 `0.4.0`（2026-12-06）**。
+   `SCHEMA_VERSION` **不用再动**：0.4.0 期间已因 `layout` 源类型从 24 抬到 **25**
+   （`890c084`）；`three` 片段按 `schema.ts` 的注释**有意不抬**（旧版打开时那一层
+   不出图、数据无损往返）。`layout3d` 的 `LAYOUT_DOC_VERSION` 4 是嵌套文档版本，
+   与工程 schema 无关。
 8. 打 tag；`TODO.md` 里这一版的条目同步勾掉，未做的移到下个版本标题下。
 
 ---
@@ -290,3 +374,5 @@
 | 日期 | 结果 | 备注 |
 |---|---|---|
 | 2026-12-02 | 697 条：696 绿 / 1 红 | snapdom 3.9.0 之后首次全量；红的是 `algo-three.spec` 的顺序假设，当天改成按 id 定位并复验 |
+| 2026-12-05 | 分片全绿（agent 50 / layout3d 6 / typo-ribbon 71） | D 类三条 + 排版布尔旋转修复之后；`pnpm run test` 262 文件 / 5183 条、`pnpm run check` 0 error。**未跑全量**：改到的子系统（排版几何、3D 构建、Agent 工具面）都覆盖到了 |
+| 2026-12-06 | 全量 E2E 697 条全绿 | 15 条假警报已改用例：14 条是 `addTrack` 默认插到 `tracks[0]`（B4）之后的旧假设，1 条纯文案。`check` / `test` / `build` / `serve` / `site:build` 全过；桌面产物 362.4 MB + 冒烟 PASS |

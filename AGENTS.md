@@ -218,7 +218,8 @@ src/
 │                  （独立上下文 → 每消费方一张纹理），见 `src/three/AGENTS.md`
 ├── layout3d/      3D 草稿：参数化元素树 → 场景（编辑器与片段渲染共用一份构建），
 │                  布尔 / 30 种参数化形状 / 生成器（阵列·扭曲·倒角·线框，元素的子节点）
-│                  / 半边结构 + 可编辑网格 / 草稿→three 片段。见 `src/layout3d/AGENTS.md`
+│                  / 元素式光源（点·平行·聚光）/ 半边结构 + 可编辑网格 / 草稿→three 片段。
+│                  见 `src/layout3d/AGENTS.md`
 ├── audio/         离线 FFT · BPM/offset 估计 · 波形桶 · 播放器
 ├── typography/    TypographyDocument 模型 + 光栅化后端 + 字体注册表 / HarfBuzz 子集化
 │                  + `text-outline.ts`（文字转路径：Range 布局 + 字形轮廓）
@@ -416,28 +417,13 @@ pnpm run site:build  # 产出 site/dist（CI 里由 .github/workflows/pages.yml 
 
 ## 7. 未决问题
 
-1. ~~`ProjectStore.addTrack` 的命名与位置自相矛盾~~ —— **已修（0.4.0）**：
-   视觉轨默认插到**最前**（`tracks[0]` = 最前景，与 `V${n}` 的语义一致），音频轨接末尾；
-   第三个参数 `at` 可指定插入下标，轨道右键菜单给了「在上方 / 下方建立新轨道」。
-   Agent 侧 `add_track` 也有 `index`，工具描述写明「`tracks[0]` 是最前景 = 最后合成」。
-2. ~~有状态模拟的 seek 回放与顺序播放不一致~~ —— **已归因（0.4.0）**：
-   `algos.spec` 那条偶发的 `diff = 102` 属于 §1.3 第 1 条那只 GPU 采样鬼影
-   （sim 状态哈希逐字节相同，只差非整数倍缩放采样的低位），不是 `seek` 回放坏了；
-   单测里 `seek ≡ 顺序推进` 仍逐字节成立。断言**没有放松**，只是按 §1.3 的约定在取样前
-   多渲一帧丢弃。复现：`for i in 1 2 3; do node scripts/e2e.mjs algos.spec; done`。
-3. ~~素材重定位缺的是入口~~ —— **已修（0.4.0）**：工程面板的审计列表在 `missing` /
-   `changed` 那一行直接给「重新链接」（`relinkAsset`：选文件 → 指纹比对 → 不匹配报
-   `pool.relinkMismatch`），点完把这条素材的问题从列表里去掉。
+此为未决问题列表，为节约上下文已删除彻底解决的问题，因此序号可能不连贯。
+
 4. **打开工程时图片 / 音频仍是全量读进内存的（视频已解决）**：视频在导入 / 打开时
    只留 `File` / 句柄 / 本地路径（linked），保存走 `writeStreamAtomic`。但图片 / 音频
    仍整份读回 —— 它们本来就要整份喂给 `createImageBitmap` / `decodeAudioData`。
    大音频（几百 MB 的 WAV）仍会顶到堆；流式解码不在本轮范围。
 5. **`analysis/` 仍是个空目录**：`ANALYSIS_DIR` 在 `project/layout.ts` 有声明、无引用。
-   `thumbs/` 已落地（`refreshProjectCover` 在手动保存时写盘）。要么实现分析缓存，
-   要么把这条声明删掉 —— 一个空目录会让人以为功能已经在跑。
-6. ~~视频解码失败没有兜底文案~~ —— **已修（0.4.0）**：`video-source` 的粘性失败经
-   `RenderCoreOpts.onVideoFailure` 回到宿主，底栏报一次 `err.video.playbackFailed`
-   （同一 `assetId` 只报一次）。`stats().failures` 照旧保留给诊断。
 7. **OPFS 的配额**：E2E 跑在 OPFS 上，而 OPFS 受浏览器存储配额约束（用户选的目录不受限）。
    现在只有几 KB 假素材所以没碰到；将来给 E2E 塞真实视频素材前先看
    `navigator.storage.estimate()`。
