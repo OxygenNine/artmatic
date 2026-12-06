@@ -911,6 +911,24 @@ export const TOOLS = [
     },
   },
   {
+    name: 'artmatic_import_media',
+    kind: 'write',
+    description:
+      '把一份文件带进工程（素材 + 默认一条片段）。**这是把音频带进来的唯一办法**：' +
+      'analyze_music / estimate_beat_grid 要的是音频**片段**，没有它就永远只能报 no-audio。\n' +
+      'path 是本机绝对路径（网关直接读盘、把字节转进页面，所以客户端在哪个机器上都成立）；' +
+      'url 是 http/https 下载。文件类型由**名字的扩展名**决定，URL 没扩展名时请自己给 name。\n' +
+      '同内容会复用已有素材（reused:true）。一次一份，上限 64 MiB。字幕文件不是素材，' +
+      '只能由用户在时间轴上导入。',
+    args: {
+      path: F.string({ description: '本机绝对路径（MCP 网关读盘转发）。与 url 二选一。' }),
+      url: F.string({ description: 'http/https 地址。与 path 二选一。' }),
+      name: F.string({ description: '显示名；它的扩展名决定类型。省略 = 从 path / url 取。' }),
+      trackId: F.string({ description: '片段落在哪条轨。省略 = 自动（需要时补一条音轨）。' }),
+      start: F.number({ description: '片段起点（秒）。省略 = 0。' }),
+    },
+  },
+  {
     name: 'artmatic_rename_asset',
     kind: 'write',
     description:

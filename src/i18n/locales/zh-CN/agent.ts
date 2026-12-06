@@ -66,8 +66,19 @@ export const agent = {
   'agent.media.needAsset': '动作 {op} 需要 assetId',
   'agent.media.needsApproval': '媒体池操作 {op} {name} 会改动磁盘文件，需要你确认',
 
+  /* ------------------------------------------------------------ 媒体导入 */
+  'agent.media.importUnsupported': '当前宿主未接媒体导入（无工程或未初始化）',
+  'agent.media.needSource': '要给 path（本机路径）或 url（http/https）之一',
+  'agent.media.badUrl': '{url} 不是 http/https 地址',
+  'agent.media.importTooBig': '{name} 有 {size}，超过单份上限 {max}',
+  'agent.media.importNoPathHost': '这个宿主读不到本机路径（{path}）：改用 url，或让用户在应用里导入',
+  'agent.media.importNoPath': '读不到 {path}：文件不在、或这条路径不在允许集合里',
+  'agent.media.importFetchFailed': '下载 {url} 失败（{detail}）',
+  'agent.media.importBadFile': '{name} 不是能识别的音频 / 图片 / 视频：名字里要有扩展名（URL 没扩展名时自己给 name），或字节解不开',
+  'agent.media.importSubtitle': '{name} 是字幕文件，不是素材（要字幕请让用户在时间轴上导入）',
+
   /* ------------------------------------------------------------ 拍网格 */
-  'agent.beat.noAudio': '工程中没有可解码音频，无法估算 BPM（音频需用户导入）',
+  'agent.beat.noAudio': '工程中没有可解码音频，无法估算 BPM（先 import_media 把音频带进来）',
   'agent.beat.failed': '无法估算稳定 BPM（静音 / 过短 / 拍点不明显）；可手动写 beatGrid',
   'agent.music.noClip': '未找到待分析的音频片段',
   'agent.music.failed': '分析结果为空：音频太短，或没有可用的分析数据',

@@ -33,6 +33,8 @@ import { imageSourceFor, registerImageBytes, registerVideoMedia } from '../engin
 import { probeVideo } from '../engine/video-source';
 import { mimeForImageFilename, putImageBytes } from '../typography/image-assets';
 import { getLimits, mbToBytes } from '../core/capacity';
+import { formatBytes } from '../core/format';
+import { MAX_AGENT_IMPORT_BYTES, type ImportMediaOutcome, type ImportMediaRequest } from '../agent/types';
 import { appState } from './app-state.svelte';
 import { insertAssetClip, kindOfFile, type PoolItem, type PoolKind } from './media-pool';
 import { tr } from '../i18n/index.svelte';
@@ -55,6 +57,8 @@ export interface ImportedFile {
   kind: PoolKind;
   /** 落下来的片段末尾（秒）。只进池子、或落点被拒时是 null。 */
   end: number | null;
+  /** 落下来的片段 id（与 `end` 同生同灭）。Agent 的 `import_media` 要它。 */
+  clipId: string | null;
 }
 
 /** 登记完成后的收尾：建片段（可选）+ 选中 + 回传末尾。 */
@@ -65,7 +69,7 @@ function finish(
   meta: { durationSec?: number; size?: { w: number; h: number } },
   target: ImportTarget,
 ): ImportedFile {
-  if (target.trackId === undefined) return { assetId, kind, end: null };
+  if (target.trackId === undefined) return { assetId, kind, end: null, clipId: null };
 
   const item: PoolItem = {
     id: assetId,
@@ -84,10 +88,15 @@ function finish(
     grid: appState.store.project.beatGrid,
     preferredTrackId: target.trackId,
   });
-  if (!clipId) return { assetId, kind, end: null };
+  if (!clipId) return { assetId, kind, end: null, clipId: null };
 
   appState.selectedClipId = clipId;
-  return { assetId, kind, end: appState.store.findClip(clipId)?.clip.end ?? null };
+  return {
+    assetId,
+    kind,
+    end: appState.store.findClip(clipId)?.clip.end ?? null,
+    clipId,
+  };
 }
 
 /**
@@ -559,46 +568,242 @@ export async function importFiles(
   let ok = 0;
 
   for (let i = 0; i < files.length; i++) {
-    const file = files[i]!;
-    /*
-     * 字幕 / 歌词文件在「认素材类型」之前拦下来：它不是素材，走的是另一条路
-     * （新建一条字幕轨）。混在素材循环里只是因为它同样来自一次拖入 ——
-     * 拖进来一个文件夹、里面夹着一份 .srt 是常态。
-     */
-    if (subtitleFormatOf(file.name)) {
-      if ((await importSubtitleFile(file, target)) > 0) ok += 1;
-      continue;
-    }
-    const kind = kindOfFile(file.name, file.type);
-    if (!kind) {
-      appState.flash(tr('err.file.unsupported', { name: file.name }), 'error');
-      continue;
-    }
-    const step: ImportTarget = { ...target, start };
-    const path = paths[i];
-
-    // 桌面版拖入：默认 linked（与右键「导入」同一条模型）。
-    // 路径导入失败时退回字节导入 —— 用户已经松手了，不该什么都不发生。
-    const done = path
-      ? ((await importLinkedPath(kind, file.name, path, file.size, step)) ??
-        (await importFromBytes(file, kind, step)))
-      : await importFromBytes(file, kind, step);
-
+    const done = await importOne(files[i]!, paths[i] ?? null, { ...target, start });
     if (!done) continue;
     ok += 1;
-    if (done.end !== null) start = done.end;
+    if (done !== 'subtitle' && done.end !== null) start = done.end;
   }
 
   return ok;
 }
 
-/** 没有本机路径时的兜底：字节导入（拖拽 / 剪贴板 / 浏览器）。 */
+/** `importOne` 的三种结果：落成素材 / 落成字幕轨 / 什么都没发生。 */
+export type ImportOutcome = ImportedFile | 'subtitle' | null;
+
+/**
+ * 落下一个文件。`importFiles` 与 Agent 的 `import_media` 共用这一份 —— 两条
+ * 路上「认类型 / linked 还是复制 / 建不建片段」的判据必须是同一个。
+ */
+export async function importOne(
+  file: File,
+  path: string | null,
+  target: ImportTarget = {},
+): Promise<ImportOutcome> {
+  /*
+   * 字幕 / 歌词文件在「认素材类型」之前拦下来：它不是素材，走的是另一条路
+   * （新建一条字幕轨）。混在素材循环里只是因为它同样来自一次拖入 ——
+   * 拖进来一个文件夹、里面夹着一份 .srt 是常态。
+   */
+  if (subtitleFormatOf(file.name)) {
+    return (await importSubtitleFile(file, target)) > 0 ? 'subtitle' : null;
+  }
+  const kind = kindOfFile(file.name, file.type);
+  if (!kind) {
+    appState.flash(tr('err.file.unsupported', { name: file.name }), 'error');
+    return null;
+  }
+
+  // 桌面版拖入：默认 linked（与右键「导入」同一条模型）。
+  // 路径导入失败时退回字节导入 —— 用户已经松手了，不该什么都不发生。
+  if (path) {
+    const done = await importLinkedPath(kind, file.name, path, file.size, target);
+    if (done) return done;
+  }
+  return importFromBytes(file, kind, target);
+}
+
+/** 没有本机路径时的兜底：字节导入（拖拽 / 剪贴板 / 浏览器 / Agent）。 */
 async function importFromBytes(
   file: File,
   kind: PoolKind,
   target: ImportTarget,
 ): Promise<ImportedFile | null> {
+  // 视频**先走**：它不整份读（`probeVideo` / 解码器都从 `File` 里 stream），
+  // 在这里先 `arrayBuffer()` 就等于把「导入 2 GB 视频 = 2 GB JS 堆」又装回去了。
   if (kind === 'video') return importVideoFile(file, target);
   const data = await file.arrayBuffer();
   return (kind === 'image' ? importImageBlob : importAudioBlob)(file.name, data, target);
+}
+
+/* ------------------------------------------------- Agent 媒体导入（v7） */
+
+/**
+ * `import_media` 的落地实现：把一份**不在媒体池里**的东西带进工程。
+ *
+ * 三条来源，优先级 `bytes` → `path` → `url`：
+ *  · `bytes`：MCP 网关在自己的进程里读盘，再把字节直接交给控制平面（渲染进程
+ *    根本碰不到盘，二进制也不走 JSON-RPC）；
+ *  · `path`：桌面壳（`platform.readFileAt` / 按范围读，仍受主进程允许集合约束）；
+ *  · `url`：页面自己 fetch。**这是纯静态 / 浏览器宿主唯一成立的那条**。
+ *
+ * 失败一律**返回**而不是抛：控制平面把它翻成 `invalid-argument` 之类，模型看到的
+ * 是「太大了 / 认不出来 / 路径读不到」，而不是一句内部错误。
+ */
+export async function importMedia(req: ImportMediaRequest): Promise<ImportMediaOutcome> {
+  const fail = (
+    code: 'invalid-argument' | 'unsupported' | 'not-found',
+    message: string,
+  ): ImportMediaOutcome => ({ ok: false, code, message });
+
+  const raw = req.bytes ?? null;
+  if (raw && raw.byteLength > MAX_AGENT_IMPORT_BYTES) {
+    return fail(
+      'invalid-argument',
+      tr('agent.media.importTooBig', {
+        name: req.name ?? 'bytes',
+        size: formatBytes(raw.byteLength),
+        max: formatBytes(MAX_AGENT_IMPORT_BYTES),
+      }),
+    );
+  }
+
+  let name = req.name?.trim() || (req.path ? baseNameOf(req.path) : '') || (req.url ? baseNameOf(urlPathOf(req.url)) : '');
+  if (!name) name = 'imported';
+
+  const target: ImportTarget = {
+    // 不给 trackId 也要建片段：`analyze_music` 要的是片段，不是素材。
+    trackId: req.trackId ?? null,
+    start: req.start ?? 0,
+  };
+
+  let file: File | null = null;
+  /** 导入前的素材 id 集合：拿它判「复用已有素材」，不用再猜指纹。 */
+  const before = new Set(appState.assets.ids());
+
+  if (raw) {
+    file = new File([raw as unknown as BlobPart], name);
+  } else if (req.path) {
+    const nodeFs = platform.fs;
+    if (!nodeFs) {
+      // 浏览器 / 纯静态：读不到本机路径。这不是「文件坏了」，是宿主没这个能力。
+      return fail('unsupported', tr('agent.media.importNoPathHost', { path: req.path }));
+    }
+    const st = platform.statPath ? await platform.statPath(req.path).catch(() => null) : null;
+    if (!st) {
+      return fail('not-found', tr('agent.media.importNoPath', { path: req.path }));
+    }
+    if (st.size > MAX_AGENT_IMPORT_BYTES) {
+      return fail(
+        'invalid-argument',
+        tr('agent.media.importTooBig', { name, size: formatBytes(st.size), max: formatBytes(MAX_AGENT_IMPORT_BYTES) }),
+      );
+    }
+    /*
+     * 视频不整份读：桌面壳有按范围读的能力，`importLinkedPath` 会把它接成
+     * linked 素材（解码 seek 读、保存流式写）。这里直接走它，省掉一次全量读。
+     */
+    if (kindOfFile(name, '') === 'video' && platform.readPath) {
+      return settled(await importLinkedPath('video', name, req.path, st.size, target), name, before);
+    }
+    const bytes = platform.readFileAt ? await platform.readFileAt(req.path).catch(() => null) : null;
+    if (!bytes) return fail('not-found', tr('agent.media.importNoPath', { path: req.path }));
+    file = new File([bytes as unknown as BlobPart], name);
+  } else if (req.url) {
+    let res: Response;
+    try {
+      res = await fetch(req.url, { redirect: 'follow' });
+    } catch (e) {
+      return fail('invalid-argument', tr('agent.media.importFetchFailed', { url: req.url, detail: msgOf(e) }));
+    }
+    if (!res.ok) {
+      return fail('invalid-argument', tr('agent.media.importFetchFailed', { url: req.url, detail: `HTTP ${res.status}` }));
+    }
+    const len = Number(res.headers.get('content-length') ?? 0);
+    if (Number.isFinite(len) && len > MAX_AGENT_IMPORT_BYTES) {
+      return fail(
+        'invalid-argument',
+        tr('agent.media.importTooBig', { name, size: formatBytes(len), max: formatBytes(MAX_AGENT_IMPORT_BYTES) }),
+      );
+    }
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    if (bytes.byteLength > MAX_AGENT_IMPORT_BYTES) {
+      return fail(
+        'invalid-argument',
+        tr('agent.media.importTooBig', { name, size: formatBytes(bytes.byteLength), max: formatBytes(MAX_AGENT_IMPORT_BYTES) }),
+      );
+    }
+    // 名字里的扩展名决定类型（`kindOfFile` 用它），所以缺省名要留一份能看出来的。
+    if (!req.name?.trim()) name = nameFromUrl(req.url) || name;
+    file = new File([bytes as unknown as BlobPart], name, { type: res.headers.get('content-type') ?? '' });
+  }
+
+  if (!file) return fail('invalid-argument', tr('agent.media.needSource'));
+
+  /*
+   * `path` 一律传 null = 按**字节复制进工程**（不是 linked）：agent 导入的那份
+   * 文件不该成为工程的外部依赖 —— 用户可能下一秒就把源文件挪走。视频那一支已经
+   * 单独走了 linked（它本来就不整份读）。
+   */
+  const done = await importOne(file, null, target);
+  return settled(done, name, before);
+}
+
+/** 把 `importOne` 的结果翻成 agent 看到的视图。 */
+function settled(done: ImportOutcome, name: string, before?: Set<string>): ImportMediaOutcome {
+  if (done === 'subtitle') {
+    return {
+      ok: false,
+      code: 'invalid-argument',
+      message: tr('agent.media.importSubtitle', { name }),
+    };
+  }
+  if (!done) {
+    return {
+      ok: false,
+      code: 'invalid-argument',
+      message: tr('agent.media.importBadFile', { name }),
+    };
+  }
+  const declared = appState.store.project.assets[done.assetId];
+  // 时长只有音频 / 视频有；图片的 `durationSec` 字段根本不存在。
+  const timed = declared?.kind === 'audio' || declared?.kind === 'video';
+  return {
+    ok: true,
+    view: {
+      assetId: done.assetId,
+      clipId: done.clipId,
+      kind: done.kind,
+      name: declared?.name ?? name,
+      bytes: appState.assets.size(done.assetId) ?? 0,
+      end: done.end,
+      durationSec: timed ? (declared.durationSec ?? null) : null,
+      reused: before ? before.has(done.assetId) : false,
+    },
+  };
+}
+
+/** 路径 / URL 的最后一段，去掉查询串。 */
+function baseNameOf(s: string): string {
+  const clean = s.split(/[?#]/)[0]!.replace(/[\\/]+$/, '');
+  const i = Math.max(clean.lastIndexOf('/'), clean.lastIndexOf('\\'));
+  return (i >= 0 ? clean.slice(i + 1) : clean).trim();
+}
+
+function urlPathOf(url: string): string {
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * 从 URL 猜一个带扩展名的文件名。
+ *
+ * 签名 URL（`?X-Amz-...`）与 CDN 路径常常没有扩展名，而 `kindOfFile` 只看扩展名
+ * —— 猜不出来就该让 `name` 参数说话，别在这里硬塞一个 `.bin`。
+ */
+function nameFromUrl(url: string): string {
+  const base = baseNameOf(urlPathOf(url));
+  if (!/\.[a-z0-9]{2,5}$/i.test(base)) return '';
+  try {
+    return decodeURIComponent(base);
+  } catch {
+    // 百分号被截断的 URL（少见）不该让整次导入失败，原样用。
+    return base;
+  }
+}
+
+function msgOf(e: unknown): string {
+  return e instanceof Error ? e.message : String(e);
 }

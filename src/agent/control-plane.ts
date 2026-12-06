@@ -179,6 +179,8 @@ import {
   type RenderOnly,
   type MediaPoolOp,
   type MediaPoolSnapshot,
+  type ImportMediaRequest,
+  type ImportMediaView,
   type SceneDetail,
   type SceneIdSnapshot,
   type SceneSectionView,
@@ -493,6 +495,13 @@ export interface AgentControlPlane {
     assetId?: string;
     confirm?: boolean;
   }): Promise<ControlResult<{ op: string; changed: number; bytes?: number }>>;
+  /**
+   * 导入一份素材（v7）。**音频分析唯一的入口**：`analyze_music` 要的是音频片段，
+   * 而在此之前客户端没有办法把音频带进工程。
+   *
+   * 默认顺手建一条片段（否则拿到素材也没法分析）；同内容复用已有素材。
+   */
+  importMedia(req: ImportMediaRequest): Promise<ControlResult<ImportMediaView>>;
   /**
    * 改素材的**展示名**（媒体池里显示的那个名字）。
    *
@@ -2172,6 +2181,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'estimateBeatGrid'
     | 'analyzeMusic'
     | 'mediaPoolOp'
+    | 'importMedia'
     | 'renameAsset'
     | 'loadScene'
     | 'beginTx'
@@ -3951,6 +3961,43 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         }
         const result = await ctx.mediaPool.run(op as MediaPoolOp, assetId || undefined);
         return { op, ...result };
+      });
+    },
+
+    /**
+     * 导入一份素材（v7）。**音频分析的入口就在这一步**：没有音频片段，
+     * `analyze_music` / `estimate_beat_grid` 全部落在 `not-found` 上。
+     *
+     * 不碰用户的源文件：`path` 只读、`url` 只下载，落地的只有工程自己的一份。
+     */
+    async importMedia(req) {
+      return run(async () => {
+        const store = beforeWrite();
+        if (!ctx.importMedia) {
+          throw new ControlFailure('unsupported', tr('agent.media.importUnsupported'));
+        }
+        if (!isRecord(req)) {
+          throw new ControlFailure('invalid-argument', tr('agent.args.notObject', { what: 'importMedia' }));
+        }
+        const path = typeof req.path === 'string' ? req.path.trim() : '';
+        const url = typeof req.url === 'string' ? req.url.trim() : '';
+        const bytes = req.bytes instanceof Uint8Array ? req.bytes : null;
+        if (!path && !url && !bytes) {
+          throw new ControlFailure('invalid-argument', tr('agent.media.needSource'));
+        }
+        if (url && !/^https?:\/\//i.test(url)) {
+          throw new ControlFailure('invalid-argument', tr('agent.media.badUrl', { url }));
+        }
+        const outcome = await ctx.importMedia({
+          ...(path ? { path } : {}),
+          ...(url ? { url } : {}),
+          ...(bytes ? { bytes } : {}),
+          ...(typeof req.name === 'string' && req.name.trim() ? { name: req.name.trim() } : {}),
+          ...(typeof req.trackId === 'string' && req.trackId ? { trackId: req.trackId } : {}),
+          ...(typeof req.start === 'number' && Number.isFinite(req.start) ? { start: req.start } : {}),
+        });
+        if (!outcome.ok) throw new ControlFailure(outcome.code, outcome.message);
+        return outcome.view;
       });
     },
 

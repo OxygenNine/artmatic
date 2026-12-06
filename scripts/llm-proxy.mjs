@@ -9,6 +9,8 @@
  *  1. **只转发注册表里的 provider**，路径 `/__llm/<providerId>/<端点>`。
  *     转发目标取自路由表（由 `providers/registry.ts` 派生），不是请求里带的 URL ——
  *     所以这不是通用反代，也就没有「拿它去刷别家站点」的口子。
+ *     **唯一例外是 `custom`**：端点本来就是用户填的，路由表里不可能有它，目标
+ *     由 `UPSTREAM_HEADER` 带过来，只对这一家生效（其余 id 带头也没用）。
  *  2. **不落 key、不写日志**：鉴权头从请求头原样透传，进程里不留副本。
  *  3. **三个宿主都挂**：Vite dev / preview（`vite.config.ts`，路由表直接从 TS 注册表取）
  *     与 npm 版的本地服务（`server/serve.mjs`，路由表读生成的 `server/llm-routes.json` ——
@@ -21,6 +23,18 @@
  */
 
 const DEFAULT_PREFIX = '/__llm';
+
+/**
+ * 「代理要转发到哪」的请求头。**只对 `custom` 有效。**
+ *
+ * 与 `src/agent/llm/transport.ts::UPSTREAM_HEADER` 同值（那个文件是 TS，进不了
+ * 这里的 import 图）。其余 provider 的目标一律来自路由表，这个头会被忽略 ——
+ * 否则任何人都能拿本机服务当通用反代。
+ */
+export const UPSTREAM_HEADER = 'x-artmatic-upstream';
+
+/** 端点由用户填的那一家。只有它会读 `UPSTREAM_HEADER`。 */
+const DYNAMIC_PROVIDER = 'custom';
 
 /** 需要透传给上游的请求头。别的（cookie / referer / origin）一概不带。 */
 const FORWARD_HEADERS = [
@@ -57,6 +71,51 @@ export function pickForwardHeaders(headers) {
     if (typeof value === 'string' && value) out[name] = value;
   }
   return out;
+}
+
+/**
+ * 取一个请求头，**大小写不敏感**。
+ *
+ * Node 的 `req.headers` 已经小写，但 Electron 的 `protocol.handle` 拿到的是
+ * `Headers`，两边的键大小写不保证一致 —— 少了这一步，「自定义端点」在桌面壳里
+ * 会静默变成「没有目标」。
+ */
+function headerValue(headers, name) {
+  const direct = headers?.[name];
+  if (typeof direct === 'string' && direct) return direct;
+  for (const [key, value] of Object.entries(headers ?? {})) {
+    if (key.toLowerCase() === name && typeof value === 'string' && value) return value;
+  }
+  return undefined;
+}
+
+/**
+ * 这一条路径要转发到哪个 origin。
+ *
+ * 两条来源：
+ *  · 路由表（注册表派生）—— 绝大多数 provider；
+ *  · `UPSTREAM_HEADER` —— **只有 `custom`**：端点本来就是用户填的，注册表里没有它。
+ *
+ * 返回 `null` = 不代转（未知 id / 目标不合法）。纯函数，便于单测。
+ */
+export function resolveUpstream({ routes, providerId, headers }) {
+  const fixed = routes?.[providerId];
+  if (typeof fixed === 'string' && fixed) return fixed;
+  if (providerId !== DYNAMIC_PROVIDER) return null;
+  const raw = headerValue(headers, UPSTREAM_HEADER);
+  if (!raw) return null;
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  // 只收 http(s)，且不吃 URL 里的凭据 —— baseUrl 是根，查询串由尾巴自己带。
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+  if (url.username || url.password) return null;
+  url.search = '';
+  url.hash = '';
+  return url.toString().replace(/\/+$/, '');
 }
 
 function readBody(req) {
@@ -109,7 +168,7 @@ export function createLlmProxyHandler({ routes = {}, prefix = DEFAULT_PREFIX } =
       return fail(res, 405, 'method', 'only POST and GET are proxied');
     }
 
-    const base = routes[parsed.providerId];
+    const base = resolveUpstream({ routes, providerId: parsed.providerId, headers: req.headers });
     if (!base) return fail(res, 404, 'not-found', `provider ${parsed.providerId} is not proxied`);
 
     let target;

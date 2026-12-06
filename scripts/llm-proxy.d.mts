@@ -29,3 +29,16 @@ export function pickForwardHeaders(headers: Record<string, unknown>): Record<str
 
 /** 上游 URL = `baseUrl` + `tail`（纯拼接：保留 baseUrl 自带的路径）。 */
 export function proxyTargetUrl(base: string, tail: string): URL;
+
+/** 「代理要转发到哪」的请求头（`custom` 专用）。 */
+export const UPSTREAM_HEADER: string;
+
+/**
+ * 这一条路径要转发到哪个 origin。`custom` 读请求头里的端点，其余一律走路由表。
+ * 返回 `null` = 不代转。
+ */
+export function resolveUpstream(args: {
+  routes?: Record<string, string>;
+  providerId: string;
+  headers?: Record<string, unknown>;
+}): string | null;

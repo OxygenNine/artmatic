@@ -253,6 +253,27 @@ describe('传输计划跟着模型走', () => {
       `${base}/openai/v1/chat/completions`,
     );
   });
+
+  /**
+   * 自定义端点：注册表里没有它的白名单条目，所以**必须**带上 `upstream`
+   * —— 代理侧靠这个头才知道转发到哪。直连仍然排第一（能直连就别多转一手）。
+   */
+  it('自定义端点：直连在前，代理在后且带 upstream', () => {
+    const custom = providerOf('custom');
+    const plans = planTransports(
+      config({ providerId: 'custom', baseUrl: 'https://gw.example.com/v1', model: 'any' }),
+      custom,
+    );
+    expect(plans.map((p) => p.kind)).toEqual(['direct', 'proxy']);
+    expect(plans[0]!.url).toBe('https://gw.example.com/v1/chat/completions');
+    expect(plans[1]!.url).toBe('/__llm/custom/chat/completions');
+    expect(plans[1]!.upstream).toBe('https://gw.example.com/v1');
+  });
+
+  it('自定义端点没填就不出计划（不发一个必然失败的请求）', () => {
+    const custom = providerOf('custom');
+    expect(planTransports(config({ providerId: 'custom', baseUrl: '', model: 'any' }), custom)).toEqual([]);
+  });
 });
 
 /* ------------------------------------------------------------ 思考预算 */

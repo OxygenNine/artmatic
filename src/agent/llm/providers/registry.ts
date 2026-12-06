@@ -534,8 +534,12 @@ export const PROVIDERS: readonly ProviderDef[] = [
       effortMap: { low: 'low', high: 'high', max: 'high' },
     },
     compat: openAiCompat,
-    // 目标不可信：不代转。
-    transport: { browserDirect: true, proxy: false },
+    /*
+     * 端点由用户填，所以转发目标也由请求带过去（`x-artmatic-upstream`）——
+     * 代理只对 `custom` 认这个头。不给它代理，等于「自建网关 / 中转站」这一类
+     * 端点只能直连，而那些站点通常不给 CORS，直连必然失败。
+     */
+    transport: { browserDirect: true, proxy: true },
   },
 ];
 
@@ -552,9 +556,12 @@ export const PROVIDER_BY_ID: ReadonlyMap<string, ProviderDef> = new Map(
  *
  * 由注册表**派生**而不是手写第二份 —— 手写的那份一定会在加第 17 家时漏掉，
  * 而漏掉的表现是「这家在 dev 里就是连不上」，且错误信息是 404 而不是人话。
+ *
+ * **只收有固定端点的那些**：`custom` 的 baseUrl 是用户填的，进不了这张表 ——
+ * 它走的是请求头（`x-artmatic-upstream`，见 `scripts/llm-proxy.mjs`）。
  */
 export const PROXY_ROUTES: Readonly<Record<string, string>> = Object.fromEntries(
-  PROVIDERS.filter((p) => p.transport.proxy).map((p) => [p.id, p.baseUrl]),
+  PROVIDERS.filter((p) => p.transport.proxy && p.baseUrl).map((p) => [p.id, p.baseUrl]),
 );
 
 /** 未知 id 不该静默回落到 DeepSeek —— 那会让「配置没生效」看起来像「模型答得不对」。 */

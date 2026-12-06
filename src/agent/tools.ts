@@ -1267,6 +1267,28 @@ export const AGENT_TOOLS: ToolSpec[] = [
     writes: true,
   },
   {
+    name: 'import_media',
+    description:
+      'Bring ONE file into the project as an asset, and by default also drop a clip for it. This is ' +
+      'the ONLY way to get audio into the project — `analyze_music` / `estimate_beat_grid` need an ' +
+      'audio CLIP, so without this they can only report "no audio".\n' +
+      'Give `path` (absolute local path; only works where the app can read files — desktop shell, or ' +
+      'the MCP gateway which forwards the bytes) or `url` (http/https; works everywhere). Keep the ' +
+      'file extension in `name` when the URL has none — the extension is what decides the kind.\n' +
+      'Same content is deduped (an existing asset is reused, `reused: true`). One file per call; max ' +
+      '64 MiB. Returns `assetId` / `clipId` / `kind` / `durationSec` — pass `clipId` to the music ' +
+      'tools. Read the media back with `media_list`. Subtitle files are not media: they only import ' +
+      'through the timeline UI.',
+    params: [
+      p('path', 'string', 'Absolute local path (desktop / gateway only).'),
+      p('url', 'string', 'http(s) URL to download from.'),
+      p('name', 'string', 'Display name; its extension decides the kind. Omit = take it from path / url.'),
+      p('trackId', 'string', 'Track to place the clip on. Omit = let the app pick (adds an audio track if needed).'),
+      p('start', 'number', 'Clip start in SECONDS. Omit = 0.'),
+    ],
+    writes: true,
+  },
+  {
     name: 'rename_asset',
     description:
       'Rename an asset\'s DISPLAY name (what the media pool shows). Only project.assets[id].name ' +

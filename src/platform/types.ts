@@ -253,6 +253,17 @@ export interface NodeFs {
   readonly sep: string;
   /** 原生目录选择器。返回 null = 用户取消。选中的目录**同时进入允许集合**。 */
   pickProjectDir(): Promise<string | null>;
+  /**
+   * 把一条**以前选过的**工程根接回本会话的允许集合。返回 false = 主进程不认识它
+   * （从没选过）或目录已经不在。
+   *
+   * 允许集合是会话级的（重启即空），而「最近工程」里存的是跨会话的路径 ——
+   * 少了这一步，打开最近工程会在 `stat` 拿到 null，表现成「不是一个 Artmatic
+   * 工程目录」。**这条不是「任意路径可读」的开关**：主进程只认自己账本里的路径。
+   *
+   * 可选：旧壳没有这条 IPC。
+   */
+  admitRoot?(path: string): Promise<boolean>;
   list(dir: string): Promise<NodeFsEntry[]>;
   /** 按范围读。文件不存在返回 null（不抛：IPC 会把错误名吃掉）。 */
   read(file: string, start: number, end: number): Promise<Uint8Array | null>;

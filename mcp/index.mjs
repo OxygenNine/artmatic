@@ -32,7 +32,7 @@
  */
 
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { writeFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -688,6 +688,30 @@ async function dispatch(name, args, extra) {
     case 'artmatic_rename_asset':
       // 只改显示名，不碰磁盘文件 —— 所以不经过媒体池动作的确认闸门。
       return unwrap(await bridge.call('renameAsset', [args.assetId, args.name]));
+
+    case 'artmatic_import_media': {
+      const extra = {
+        ...(args.trackId ? { trackId: args.trackId } : {}),
+        ...(typeof args.start === 'number' ? { start: args.start } : {}),
+      };
+      if (args.path) {
+        /*
+         * 本机路径：**网关读盘**，字节经一次临时路由交给页面（见 `bridge.importFromPath`）。
+         * 这条是外部客户端最主要的那条 —— 渲染进程没有磁盘权限，而用户在本地
+         * 放着的音频正是「拿不到」的那一类。
+         */
+        const name = args.name ?? basename(String(args.path));
+        return unwrap(await bridge.importFromPath(String(args.path), name, extra));
+      }
+      if (args.url) {
+        // URL 由页面自己下载（同源 fetch，不经网关中转）。
+        return unwrap(await bridge.call('importMedia', [{ ...extra, url: args.url, ...(args.name ? { name: args.name } : {}) }]));
+      }
+      return errResult({
+        code: 'invalid-argument',
+        message: '要给 path（本机路径）或 url（http/https）之一',
+      });
+    }
 
     case 'artmatic_edit_sections': {
       const op = args.op;

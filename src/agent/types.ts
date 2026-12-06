@@ -54,8 +54,12 @@ import type { PluginCheckResult } from './plugin-check';
  * v6（2026-11-30）：新增 `newProject` 写接口。外部客户端（MCP / CLI）冷启动时
  * 手上没有任何工程，而此前**没有任何方法能建一份** —— 除 `newProject` 之外
  * 每个写方法都会落在 `no-project` 上。
+ *
+ * v7（2026-12-06）：新增 `importMedia` 写接口。此前**没有任何方法把素材带进来**，
+ * 于是外部客户端永远拿不到音频片段，`analyze_music` / `estimate_beat_grid` 这类
+ * 音频工具全部不可达（症状是 `not-found` / `unsupported`，看起来像工具坏了）。
  */
-export const CONTROL_API_VERSION = 6;
+export const CONTROL_API_VERSION = 7;
 
 /**
  * 新建工程的初始值。缺省 = `core/demo-project.ts::createBlankProject()`。
@@ -965,6 +969,24 @@ export interface Capabilities {
         uiEditable: boolean;
       };
     };
+    /**
+     * 媒体导入（v7）。把一份素材带进工程，**顺带建一条片段** —— 之后才有得分析：
+     * `analyze_music` / `estimate_beat_grid` 要的是音频片段，不是素材。
+     *
+     * 来源两种：`url`（http/https）与 `path`（本机绝对路径）。`path` 只在能读盘的
+     * 那一侧成立：桌面壳（渲染进程有 `platform.readFileAt`，仍受主进程允许集合
+     * 约束）与 MCP 网关（node 直接读，再把字节带进页面）。
+     */
+    mediaImport: {
+      kinds: ('audio' | 'image' | 'video')[];
+      sources: ('url' | 'path')[];
+      /** 落成素材之后是否默认建片段。 */
+      createsClip: true;
+      /** 单份上限（字节）；超过按 `invalid-argument` 拒绝，不悄悄截断。 */
+      maxBytes: number;
+      /** 同内容（指纹相同）再次导入复用已有素材，不会多出一份。 */
+      dedupes: true;
+    };
   };
 }
 
@@ -1834,6 +1856,14 @@ export interface ControlContext {
     rename?(assetId: string, name: string): boolean;
   };
   /**
+   * 把一份素材带进工程（`ui/media-import.ts`：要素材仓、播放器、片段落点）。
+   *
+   * 失败**返回**而不是抛：`code` 直接翻成 `ControlFailure`，于是模型看到的
+   * 是「这份文件认不出来 / 太大了 / 路径读不到」这类可行动的话，而不是一句
+   * 「内部错误」。
+   */
+  importMedia?: (req: ImportMediaRequest) => Promise<ImportMediaOutcome>;
+  /**
    * 「操作媒体池需用户确认」偏好（默认 true）。
    *
    * 这些动作会移动 / 删除用户磁盘上的文件。
@@ -1996,6 +2026,59 @@ export interface MediaPoolSnapshot {
     orphanBytes: number;
   } | null;
 }
+
+/* ------------------------------------------------------ 媒体导入（v7） */
+
+/**
+ * 单份素材的上限（字节）。与 `scripts/llm-proxy.mjs` 的 48 MiB 请求体上限同一个
+ * 数量级：再大的一份音频/视频过一遍 wire 就不划算了，让用户在应用里导入。
+ *
+ * 不截断、不降质：超过就是 `invalid-argument` + 实际大小，模型据此换一条路。
+ */
+export const MAX_AGENT_IMPORT_BYTES = 64 * 1024 * 1024;
+
+export interface ImportMediaRequest {
+  /** 本机绝对路径（桌面壳的 `platform.readFileAt`，或 MCP 网关的 node fs）。 */
+  path?: string;
+  /** http/https 地址。 */
+  url?: string;
+  /** 显示名。缺省取文件名 / URL 最后一段。 */
+  name?: string;
+  /** 落到哪条轨；省略 = 让 `insertAssetClip` 自己挑（音频没有音轨时会补一条）。 */
+  trackId?: string;
+  /** 片段起点（秒）。省略 = 0。 */
+  start?: number;
+  /**
+   * 已经读出来的字节。**不是给模型用的**，也过不了 JSON-RPC：MCP 网关在自己的
+   * 进程里读盘，然后用 `page.evaluate` 把 `Uint8Array` 直接交给控制平面（二进制
+   * 不进协议流，也就不存在 base64 的 1.37 倍膨胀与长度上限）。
+   */
+  bytes?: Uint8Array;
+}
+
+export interface ImportMediaView {
+  assetId: string;
+  /** 落下来的片段（`createClip:false` 或落点被拒时为 null）。 */
+  clipId: string | null;
+  kind: 'audio' | 'image' | 'video';
+  name: string;
+  /** 素材字节数（复用已有素材时是那一份的大小）。 */
+  bytes: number;
+  /** 片段末尾（秒）；没有片段时为 null。 */
+  end: number | null;
+  /** 时长（秒）：音频 / 视频才有。 */
+  durationSec: number | null;
+  /** true = 同内容已存在，复用了已有素材（没有新增字节）。 */
+  reused: boolean;
+}
+
+/**
+ * 媒体导入的**结果**（不是异常）：失败要能被翻成一句给模型看的话，
+ * 所以 `code` 用与 `ControlFailure` 同一套词表，`message` 已经是人话 + 本地化。
+ */
+export type ImportMediaOutcome =
+  | { ok: true; view: ImportMediaView }
+  | { ok: false; code: 'invalid-argument' | 'unsupported' | 'not-found'; message: string };
 
 /* ------------------------------------------------------ 排版写入的请求形状 */
 

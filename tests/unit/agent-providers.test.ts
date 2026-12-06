@@ -11,7 +11,13 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { parseProxyPath, pickForwardHeaders, proxyTargetUrl } from '../../scripts/llm-proxy.mjs';
+import {
+  UPSTREAM_HEADER,
+  parseProxyPath,
+  pickForwardHeaders,
+  proxyTargetUrl,
+  resolveUpstream,
+} from '../../scripts/llm-proxy.mjs';
 import {
   PROVIDERS,
   PROVIDER_BY_ID,
@@ -179,8 +185,10 @@ describe('提供商注册表', () => {
 /* ------------------------------------------------------------- 代理路由 */
 
 describe('代理路由（由注册表派生）', () => {
-  it('键集合恰好等于允许代理的那些', () => {
-    const expected = PROVIDERS.filter((p) => p.transport.proxy).map((p) => p.id).sort();
+  it('键集合恰好等于允许代理、且有固定端点的那些', () => {
+    const expected = PROVIDERS.filter((p) => p.transport.proxy && p.baseUrl)
+      .map((p) => p.id)
+      .sort();
     expect(Object.keys(PROXY_ROUTES).sort()).toEqual(expected);
   });
 
@@ -190,8 +198,33 @@ describe('代理路由（由注册表派生）', () => {
     }
   });
 
-  it('自定义服务商不进代理（目标不可信）', () => {
+  /**
+   * `custom` 不进路由表（端点由用户填，表里不可能有），但**要能代转**：
+   * 不给它代理，自建网关 / 中转站这类端点就只能直连，而那些站点通常不给 CORS。
+   * 目标由 `x-artmatic-upstream` 带过去，只对这一家生效。
+   */
+  it('自定义服务商不进路由表，但能靠请求头代转', () => {
     expect(PROXY_ROUTES.custom).toBeUndefined();
+    const urls = [
+      resolveUpstream({ routes: {}, providerId: 'custom', headers: { [UPSTREAM_HEADER]: 'https://gw.example.com/v1' } }),
+      resolveUpstream({ routes: {}, providerId: 'custom', headers: { 'X-Artmatic-Upstream': 'https://gw.example.com/v1/' } }),
+    ];
+    expect(urls).toEqual(['https://gw.example.com/v1', 'https://gw.example.com/v1']);
+    // 别的 provider 带头也没用：目标是白名单说了算，不然就是一台通用反代。
+    expect(
+      resolveUpstream({ routes: {}, providerId: 'deepseek', headers: { [UPSTREAM_HEADER]: 'https://evil.example.com' } }),
+    ).toBeNull();
+    // 非 http(s) / 带凭据的端点一律拒。
+    expect(
+      resolveUpstream({ routes: {}, providerId: 'custom', headers: { [UPSTREAM_HEADER]: 'file:///etc/passwd' } }),
+    ).toBeNull();
+    expect(
+      resolveUpstream({ routes: {}, providerId: 'custom', headers: { [UPSTREAM_HEADER]: 'https://u:p@gw.example.com' } }),
+    ).toBeNull();
+    // 白名单命中时不受请求头影响。
+    expect(
+      resolveUpstream({ routes: { deepseek: 'https://api.deepseek.com' }, providerId: 'deepseek', headers: {} }),
+    ).toBe('https://api.deepseek.com');
   });
 
   it('parseProxyPath 认合法路径、挡穿越与未知形状', () => {

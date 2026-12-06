@@ -163,7 +163,7 @@ export interface TransportPolicy {
    * `false` = 官方明确拒绝带 `Origin` 的请求（目前只有 OpenAI），只走代理。
    */
   browserDirect: boolean;
-  /** 允许经 `/__llm/<id>/...` 转发。`custom` 为 false：目标不可信，不代转。 */
+  /** 允许经 `/__llm/<id>/...` 转发。`custom` 也开了：目标由请求头带给代理。 */
   proxy: boolean;
 }
 

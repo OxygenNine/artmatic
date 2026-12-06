@@ -374,6 +374,9 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - **媒体池**：`media_list` / `media_op` 经 `ctx.mediaPool` 注入（实现需要目录句柄
   与播放器）。默认要用户确认（偏好 `mediaPoolConfirm`）：未确认 = `needs-approval`，
   `confirm:true` 只由会话层在用户点过之后传。返回值是「真的改了几条」，0 = 什么都没做。
+- **媒体导入**：`import_media` 经 `ctx.importMedia` 注入（`ui/media-import.ts`）。
+  这是音频进工程的**唯一**通道 —— `analyze_music` 要的是片段，没有它就只剩 no-audio。
+  `bytes` 那一支只给 MCP 网关（node 读盘 → 页面内直传），模型只能给 `path` / `url`。
 - **动画是文档的一部分**：`typo_set_animation` / `typo_add_element.animation` 写的是
   `typography/animation.ts` 的 CSS 动画（预览与导出同一条求值路径）。
   `keys[].at` 收 0..1 或 `{ beat: n }`（换算在 `control-plane.ts`，文档模型只收 0..1）；

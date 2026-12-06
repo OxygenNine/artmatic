@@ -55,6 +55,9 @@ call changes the actual project, and every write is undoable.
 - Anything music-driven starts with \`analyze_music\`: it fixes the beat grid and returns
   bar-aligned sections with letters, measured energy, and a drop timetable.
   \`render_music_map\` shows the same map as a picture — look at it before planning shots.
+- No audio in the project? \`import_media({ path })\` (a local file) or \`{ url }\` brings
+  one in as an asset plus a clip. That is the only way audio gets onto the timeline —
+  do not fake a beat grid for music you cannot hear.
 - \`role\` in that map is an INFERRED hint, not a measurement. Say what was measured
   ("the energy rises across this boundary"), not "this is the chorus".
 - Prefer one continuous gesture per section (modulators / curves) over a new generator

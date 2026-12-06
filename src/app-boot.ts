@@ -62,6 +62,7 @@ import {
   importAudioBlob,
   importImageBlob,
   importLinkedPath,
+  importMedia,
   importVideoFile,
 } from './ui/media-import';
 import { applyMachine, currentCapacity, resetCapacity, setLimits } from './core/capacity';
@@ -515,6 +516,7 @@ const controlContext: ControlContext = {
    * 偏好关掉时控制平面直接执行（见 `mediaPoolOp`）。
    */
   mediaPool: { list: listMediaPool, run: runMediaPoolOp, rename: renameMediaAsset },
+  importMedia,
   getMediaPoolConfirm: () => agentState.prefs.mediaPoolConfirm,
   // 打字是直接改 doc.runs，不经过手势事务；agent 写文档前必须先停掉。
   stopTextEditing: () => editorState.stopEditing(),

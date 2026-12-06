@@ -105,7 +105,11 @@ happened** (no project directory, asset not retained, source gone), so never
 report success without it. Prefer \`trash\` over \`delete\` unless the user asked for
 permanent removal.
 
-## Music (\`analyze_music\` / \`render_music_map\`)
+## Music (\`import_media\` / \`analyze_music\` / \`render_music_map\`)
+
+No audio yet? \`import_media({ path })\` (a local file, when the host can read files) or
+\`{ url }\` (http/https) brings one in and drops a clip. It returns \`assetId\` / \`clipId\` /
+\`kind\` / \`durationSec\`; a music track has to be a CLIP, so pass that \`clipId\` around.
 
 \`analyze_music\` is the only way to know what the song is doing. It ensures the beat
 grid, then returns a BAR-LEVEL map:

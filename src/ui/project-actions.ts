@@ -157,12 +157,38 @@ function putDirHandle(key: string, dir: FsDirHandle, raw?: unknown): void {
   if (native) void putHandle(key, native);
 }
 
+/**
+ * 桌面壳：把上次记下的路径重新登记进主进程的**本会话**允许集合。
+ *
+ * 允许集合是会话级的，而「最近工程」里的路径是跨会话的 —— 不重新登记，打开工程
+ * 会在 `stat` 那一步拿到 null，`readTextIfExists` 于是返回 null，最终报成
+ * 「XX 不是一个 Artmatic 工程目录」（而同一个目录现选一次就正常）。
+ *
+ * 返回 false = 主进程账本里没有这条路径 / 目录已经不在，调用方应当让用户重选。
+ * 旧壳没有这条 IPC 时按「登记成功」处理：行为回到这一版之前（能不能开另说）。
+ */
+async function admitNativePath(p: string): Promise<boolean> {
+  const nodeFs = platform.fs;
+  if (!nodeFs) return false;
+  if (!nodeFs.admitRoot) return true;
+  try {
+    return await nodeFs.admitRoot(p);
+  } catch {
+    return false;
+  }
+}
+
 /** 从 key 拿回目录句柄（最近工程用）。权限**不在这里申请** —— 那需要用户手势。 */
 async function dirForKey(key: string): Promise<FsDirHandle | null> {
   const raw = await getHandle(key);
   if (!raw) return null;
   const p = pathFromHandle(raw);
-  if (p) return platform.fs ? pathDir(p, platform.fs) : null;
+  if (p) {
+    const nodeFs = platform.fs;
+    if (!nodeFs) return null;
+    if (!(await admitNativePath(p))) return null;
+    return pathDir(p, nodeFs);
+  }
   return adoptNativeDir(raw);
 }
 
@@ -194,8 +220,11 @@ async function pickProjectDirectory(id: string): Promise<{ dir: FsDirHandle; key
  */
 export async function openProjectFolder(ref: ProjectRef): Promise<void> {
   if (ref.path && platform.fs) {
-    await platform.fs.reveal(ref.path);
-    return;
+    // 重启之后这条路径还没回到允许集合里，`reveal` 会静默什么都不做。
+    if (await admitNativePath(ref.path)) {
+      await platform.fs.reveal(ref.path);
+      return;
+    }
   }
   const already = appState.projects.find((p) => p.key === ref.key);
   if (already) {
@@ -232,7 +261,7 @@ export async function deleteProjectFromDisk(ref: ProjectRef): Promise<boolean> {
 
   appState.projectBusy = true;
   try {
-    if (ref.path && platform.fs) {
+    if (ref.path && platform.fs && (await admitNativePath(ref.path))) {
       await platform.fs.remove(ref.path, true);
     } else {
       const dir = await dirForKey(ref.key);
@@ -258,6 +287,12 @@ export async function deleteProjectFromDisk(ref: ProjectRef): Promise<boolean> {
           }
         }
         if (failed.length) throw new Error(failed.join(', '));
+      } else {
+        /*
+         * 路径与句柄都拿不到（主进程账本里没有它 / 目录已经不在）：**不能报「已删除」**。
+         * 这条以前会静默成功 —— 列表清空了，磁盘上一个字节没动。
+         */
+        throw new Error(tr('proj.credentialExpired', { name: ref.name }));
       }
     }
     appState.recentProjects = forgetProject(ref.key);
@@ -707,6 +742,12 @@ async function writeTo(p: OpenProject, dir: FsDirHandle, key: string): Promise<b
       appState.autosaveFatal = false;
     }
     void discardDraft(p.draftKey);
+    /*
+     * 句柄入库。**保存这条路上也必须写一次**：`rememberProject` 只记展示字段，
+     * 而「最近工程」真正打开靠的是 `getHandle(key)`。首次保存（还没有句柄）时漏了
+     * 这一步，表现是「保存过的工程在最近列表里点了没反应 / 又弹一次目录选择器」。
+     */
+    putDirHandle(key, dir);
     appState.recentProjects = rememberProject({
       key,
       // 用**写下去的那份**的名字（`save` 钩子可能改过），与磁盘上的一致。

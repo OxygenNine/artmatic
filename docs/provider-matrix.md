@@ -59,10 +59,13 @@ anthropic-dangerous-direct-browser-access: true
 `transport.browserDirect` 的语义是「**先试直连**」而不是「禁止直连」。未实测的不要
 写成 `false` —— 那会把本来可用的直连路径无谓地砍掉，而且用户看到的是「多转一手」。
 
-代理（`scripts/llm-proxy.mjs`）挂在三个宿主上 —— dev、preview 与 npm 版的本地服务
-（`server/serve.mjs`，路由表读生成的 `server/llm-routes.json`）。路径
-`/__llm/<providerId>/<端点>`，转发目标取自注册表、**不接受请求里带的 URL**。
-纯静态部署没有这条路由。
+代理（`scripts/llm-proxy.mjs`）挂在四个宿主上 —— dev、preview、npm 版的本地服务
+（`server/serve.mjs`，路由表读生成的 `server/llm-routes.json`）与桌面壳的 `app://`
+（`desktop/host.mjs`，规则仍是同一份脚本）。路径 `/__llm/<providerId>/<端点>`，
+转发目标取自注册表、**不接受请求里带的 URL**；唯一例外是 `custom`：端点本来就是
+用户填的，目标由 `x-artmatic-upstream` 头带过去，只对这一家生效。纯静态部署没有
+这条路由，`transport.ts` 会把「拿到 HTML」的同源应答记成「这个宿主没有代理」，
+之后不再白撞。
 
 ---
 
@@ -267,7 +270,9 @@ auth: 'bearer' | 'anthropic' | { header: 'api-key' | 'cf-aig-authorization', sch
 1. `providers/ids.ts`：id（同时是代理路径段 / localStorage 键 / i18n 键段）；
 2. `providers/registry.ts`：一条 `ProviderDef`（端点、鉴权、模型、思考、方言）；
 3. `src/assets/providers/<id>.svg` + `agent.provider.<id>` 文案；
-4. 若 `baseUrl` 由用户填：`baseUrlRequired: true` + `transport.proxy: false`；
+4. 若 `baseUrl` 由用户填：`baseUrlRequired: true`；是否 `transport.proxy: true` 看
+   这条端点要不要经同源中转 —— `custom` 是「要」（目标由请求头带过去），Azure /
+   自建网关这类固定端点不进白名单；
 5. 若与已有结论不同：优先写 `compat` / `ModelRule`，**不要**动适配器；
 6. 跑 `tests/unit/agent-providers.test.ts`（守卫）+ `agent-provider-compat.test.ts`（胶水）；
 7. 改了代理白名单才需要 `pnpm run gen:llm-routes`（Azure / 网关不进白名单）。

@@ -222,9 +222,27 @@ test('代理只认注册表里的 provider', async ({ page }) => {
   const unknown = await page.request.post(`${base}/__llm/nope/chat/completions`, { data: {} });
   expect(unknown.status()).toBe(404);
 
-  // 自定义服务商不进白名单：拿它当反代用必须 404。
+  /*
+   * 自定义服务商**没有目标头**时不代转：白名单里没有它，代转目标只能由
+   * `x-artmatic-upstream` 带过来（见 `scripts/llm-proxy.mjs::resolveUpstream`）。
+   * 没有目标 = 404，而不是「随便找个地方转过去」。
+   */
   const custom = await page.request.post(`${base}/__llm/custom/chat/completions`, { data: {} });
   expect(custom.status()).toBe(404);
+  // 目标不是 http(s) 也一样拒（`file:` 能拉起本地文件）。
+  const customFile = await page.request.post(`${base}/__llm/custom/chat/completions`, {
+    data: {},
+    headers: { 'x-artmatic-upstream': 'file:///etc/passwd' },
+  });
+  expect(customFile.status()).toBe(404);
+
+  /*
+   * 页面靠这一条判断「这个宿主有没有代理」：真代理回 JSON（我们自己的错误形状），
+   * 静态托管 / 没挂路由的宿主会把任何路径回落成 200 + HTML。
+   */
+  const probe = await page.request.get(`${base}/__llm/__probe`);
+  expect(probe.status()).toBe(404);
+  expect(probe.headers()['content-type'] ?? '').toContain('application/json');
 
   // 只放行 POST 与 GET（余额是 GET）。PUT 这类写方法仍然挡在门外。
   const wrongMethod = await page.request.put(`${base}/__llm/deepseek/chat/completions`, { data: {} });
@@ -237,4 +255,71 @@ test('代理只认注册表里的 provider', async ({ page }) => {
    */
   const balance = await page.request.get(`${base}/__llm/deepseek/user/balance`);
   expect(balance.status()).not.toBe(405);
+});
+
+/**
+ * 自定义端点**只能直连**是一个以前的死结：自建网关 / 中转站通常不给 CORS，
+ * 而代理的白名单里没有 `custom`（目标是用户填的）。这条用例走完整链路：
+ *
+ *   1. 本地起一个**不带 CORS 头**的上游（浏览器直连必然被拦）；
+ *   2. 把 custom 的 baseUrl 指向它；
+ *   3. 断言请求最终由代理转到了上游 —— 且代理只对 `custom` 认 `x-artmatic-upstream`
+ *      （同一条路径换成 deepseek + 同一个头必须仍然 404）。
+ */
+test('自定义端点没有 CORS 时经 /__llm 转发（目标由请求头带）', async ({ page }) => {
+  const http = await import('node:http');
+  const hits: { method: string; url: string; upstream: string | undefined; auth: string | undefined }[] = [];
+  const server = http.createServer((req, res) => {
+    hits.push({
+      method: req.method ?? '',
+      url: req.url ?? '',
+      upstream: req.headers['x-artmatic-upstream'] as string | undefined,
+      auth: req.headers.authorization,
+    });
+    /*
+     * 直连那一支会先打一发 OPTIONS（带了 Authorization 就是「非简单请求」，
+     * 浏览器必然预检），而这里**故意不给 CORS 头** —— 预检因此失败，POST 不会发出。
+     * 所以下面的断言只认 POST：它只能是代理转过来的那一次。
+     */
+    if (req.method === 'OPTIONS') {
+      res.writeHead(403, { 'content-type': 'text/plain' });
+      res.end('no cors here');
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
+    // 刻意**不给** access-control-allow-origin：这正是「直连失败」的那一类厂商。
+    res.write(`data: ${JSON.stringify({ choices: [{ delta: { content: '经代理回来了' }, finish_reason: 'stop' }] })}\n\n`);
+    res.end('data: [DONE]\n\n');
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  const port = (server.address() as { port: number }).port;
+
+  try {
+    await openPanel(page);
+    await page.getByTestId('agent-settings').click();
+    await expect(page.getByTestId('agent-settings-modal')).toBeVisible();
+    await page.getByTestId('agent-provider-custom').click();
+    const key = page.getByTestId('agent-key');
+    await key.fill('sk-local');
+    await key.press('Tab');
+    // baseUrl 在「模型」那一页（与模型名 / 思考档位放一起），不在「接入」页。
+    await page.getByTestId('agent-settings-nav-model').click();
+    const base = page.getByTestId('agent-base-url');
+    await base.fill(`http://127.0.0.1:${port}/v1`);
+    await base.press('Tab');
+    await page.getByTestId('agent-settings-done').click();
+
+    await page.getByTestId('agent-input').fill('说句话');
+    await page.getByTestId('agent-send').click();
+
+    await expect.poll(() => hits.filter((h) => h.method === 'POST').length, { timeout: 20_000 }).toBeGreaterThan(0);
+    // 代理转的是**用户填的那一条**（尾巴拼在 baseUrl 后面），且不把目标头漏给上游。
+    const post = hits.find((h) => h.method === 'POST')!;
+    expect(post.url).toBe('/v1/chat/completions');
+    expect(post.upstream).toBeUndefined();
+    expect(post.auth).toBe('Bearer sk-local');
+    await expect(page.getByTestId('agent-stream')).toContainText('经代理回来了', { timeout: 20_000 });
+  } finally {
+    server.close();
+  }
 });

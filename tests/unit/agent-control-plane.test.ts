@@ -1816,3 +1816,61 @@ describe('格式刷 / 动画刷（typo_copy_style）', () => {
     expect(JSON.stringify(h.store.project)).toBe(before);
   });
 });
+
+/* --------------------------------------------------------- 媒体导入（v7） */
+
+describe('import_media', () => {
+  it('把路径 / URL / 字节原样交给注入的实现，并回显它的视图', async () => {
+    const seen: unknown[] = [];
+    const h = harness(createBlankProject('import-test'), {
+      importMedia: async (req) => {
+        seen.push(req);
+        return {
+          ok: true,
+          view: {
+            assetId: 'a1',
+            clipId: 'c1',
+            kind: 'audio',
+            name: 'song.wav',
+            bytes: 1024,
+            end: 12,
+            durationSec: 12,
+            reused: false,
+          },
+        };
+      },
+    });
+    const view = await ok(h.cp.importMedia({ path: 'D:/music/song.wav', trackId: 'tr-a', start: 2 }));
+    expect(view.clipId).toBe('c1');
+    expect(seen[0]).toEqual({ path: 'D:/music/song.wav', trackId: 'tr-a', start: 2 });
+  });
+
+  it('一条来源都不给 / URL 不是 http(s) 都是可判别错误', async () => {
+    const h = harness(createBlankProject('import-test'), {
+      importMedia: async () => ({ ok: false, code: 'not-found', message: 'never called' }),
+    });
+    expect(await code(h.cp.importMedia({}))).toBe('invalid-argument');
+    expect(await code(h.cp.importMedia({ url: 'file:///etc/passwd' }))).toBe('invalid-argument');
+  });
+
+  it('注入实现的失败原样翻成错误码（不是一句内部错误）', async () => {
+    const h = harness(createBlankProject('import-test'), {
+      importMedia: async () => ({
+        ok: false,
+        code: 'unsupported',
+        message: '这个宿主读不到本机路径',
+      }),
+    });
+    const r = await h.cp.importMedia({ path: 'D:/x.wav' });
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.error.code).toBe('unsupported');
+      expect(r.error.message).toContain('本机路径');
+    }
+  });
+
+  it('没有注入实现时是 unsupported（浏览器壳没接这一层）', async () => {
+    const h = harness();
+    expect(await code(h.cp.importMedia({ url: 'https://x.test/a.mp3' }))).toBe('unsupported');
+  });
+});

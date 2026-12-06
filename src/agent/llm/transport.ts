@@ -108,16 +108,36 @@ export function createSseParser(): { push(chunk: string): string[]; flush(): str
 export interface TransportPlan {
   kind: 'direct' | 'proxy';
   url: string;
+  /**
+   * 代理要转发到哪 —— 只有**端点由用户填**的 provider（`custom`）带这个字段。
+   *
+   * 代理的转发白名单是从注册表派生的，而注册表里没有自定义端点；这种情况下目标
+   * 只能由请求带过去（`UPSTREAM_HEADER`），代理侧只对 `custom` 认这个头。
+   */
+  upstream?: string;
 }
+
+/**
+ * 带着「代理要转发到哪」的那个请求头。
+ *
+ * 必须与 `scripts/llm-proxy.mjs::UPSTREAM_HEADER` 同值（那个文件是裸 JS，进不了 TS
+ * 的 import 图）。改了这里要一起改，否则自定义端点会被代理当成「没有目标」拒掉。
+ */
+export const UPSTREAM_HEADER = 'x-artmatic-upstream';
 
 const trimSlash = (s: string): string => s.replace(/\/+$/, '');
 
 /**
  * 候选传输路径，按优先顺序。
  *
- * `proxy` 只在**用户的 baseUrl 就是注册表里那个端点**时才给：代理的转发目标
- * 来自注册表，baseUrl 被改到别处还硬走代理，会静默打到默认 host —— 用户会看到
- * 「我明明改了地址，怎么还是那家的回答」。
+ * `proxy` 的转发目标来自注册表，所以默认只在「用户的 baseUrl 就是注册表里那个端点」
+ * 时才给 —— baseUrl 被改到别处还硬走代理，会静默打到默认 host（用户会看到
+ * 「我明明改了地址，怎么还是那家的回答」）。
+ *
+ * **例外是 `custom`（注册表里 baseUrl 为空的那一家）**：目标本来就是用户填的，
+ * 白名单里不可能有它，而「不给 CORS 的厂商」恰恰多半是自建网关 / 中转站 —— 不给它
+ * 代理等于让这一类端点只能直连、直连又必然失败。所以带上 `upstream`，由代理
+ * （`scripts/llm-proxy.mjs`）只为 `custom` 认这个头。
  */
 export function planTransports(config: LlmConfig, def: ProviderDef): TransportPlan[] {
   // 网关按模型切协议：`anthropic/*` 与 `gpt-*` 可能不是同一条端点。
@@ -126,15 +146,21 @@ export function planTransports(config: LlmConfig, def: ProviderDef): TransportPl
   if (!baseUrl) return [];
 
   const stock = def.baseUrl !== '' && baseUrl === trimSlash(def.baseUrl);
+  /** 端点由用户填、注册表里没有固定的那一条（目前只有 `custom`）。 */
+  const ownEndpoint = def.baseUrl === '' && def.transport.proxy;
   const plans: TransportPlan[] = [];
 
   // 官方明确拒绝浏览器直连（OpenAI）时，只有用户自己换了端点才敢试直连。
   if (def.transport.browserDirect || !stock) {
     plans.push({ kind: 'direct', url: adapter.endpoint(baseUrl, def, config.model) });
   }
-  if (def.transport.proxy && config.proxyPath && stock) {
+  if (def.transport.proxy && config.proxyPath && (stock || ownEndpoint)) {
     const tail = endpointTail(def, config.model, ruleFor(def, config.model));
-    plans.push({ kind: 'proxy', url: `${trimSlash(config.proxyPath)}/${def.id}${tail}` });
+    plans.push({
+      kind: 'proxy',
+      url: `${trimSlash(config.proxyPath)}/${def.id}${tail}`,
+      ...(ownEndpoint ? { upstream: baseUrl } : {}),
+    });
   }
   return plans;
 }
@@ -167,6 +193,88 @@ export function resetTransportPreference(providerId?: string): void {
   else preferProxy.clear();
 }
 
+/* ------------------------------------------------------------ 代理存不存在 */
+
+/**
+ * 已经确认「同源路径上没有代理」的 `proxyPath`。
+ *
+ * 判据来自一次真实的坏应答：静态托管（以及没有挂路由的桌面壳）会把
+ * `/__llm/<provider>/...` 回落成 **200 + index.html**。这种应答没有状态码可看，
+ * 只能从 content-type 认出来 —— 认出来之后再把它当代理用，只会让每一次请求都
+ * 白白撞一次墙（用户的观感是「Agent 一直报网络错误」）。
+ *
+ * 记的是**路径**不是完整 URL：这条路走不通说明整个宿主没有代理，与哪一家无关。
+ */
+const deadProxies = new Set<string>();
+
+/** 探测结果缓存（`proxyPath` → 有没有代理）。 */
+const proxyProbes = new Map<string, Promise<boolean>>();
+
+function markProxyDead(proxyPath: string | null): void {
+  if (proxyPath) deadProxies.add(trimSlash(proxyPath));
+}
+
+/** 测试用：忘掉「这个宿主没有代理」的记忆。 */
+export function resetProxyMemory(): void {
+  deadProxies.clear();
+  proxyProbes.clear();
+}
+
+/**
+ * 同源路径上到底有没有代理。
+ *
+ * **不探测就只能靠撞**：静态托管与没挂路由的桌面壳会把 `/__llm/<provider>/...`
+ * 回落成 200 + index.html，页面于是「以为」代理可用，每一次请求都拿回一段 HTML。
+ * 判据是一次 `GET <proxyPath>/__probe` —— 真代理不认识这个 provider id，回
+ * 404 + JSON（`scripts/llm-proxy.mjs::fail` 的形状）；SPA 回落是 200 + HTML。
+ * 所以只看 content-type 就够了，不需要为探测新增一个端点。
+ *
+ * 每个路径一次，失败也记住（同一个宿主不会中途长出代理）。
+ */
+export function proxyUsable(proxyPath: string): Promise<boolean> {
+  const key = trimSlash(proxyPath);
+  const hit = proxyProbes.get(key);
+  if (hit) return hit;
+  const probe = (async () => {
+    try {
+      const res = await fetch(`${key}/__probe`, { method: 'GET', cache: 'no-store' });
+      const ct = (res.headers.get('content-type') ?? '').toLowerCase();
+      return ct.includes('json');
+    } catch {
+      return false;
+    }
+  })();
+  proxyProbes.set(key, probe);
+  return probe;
+}
+
+/** 去掉已知走不通的代理路径。代理不在时剩下什么就是什么（可能为空）。 */
+function usablePlans(plans: readonly TransportPlan[], proxyPath: string | null): TransportPlan[] {
+  if (!proxyPath || !deadProxies.has(trimSlash(proxyPath))) return [...plans];
+  return plans.filter((p) => p.kind !== 'proxy');
+}
+
+/**
+ * 真正可用的候选路径：先按「撞过墙」的记忆筛，再在**第一次**要用代理时探一次。
+ *
+ * 探针只在计划里真有代理时才发 —— 纯直连的配置（浏览器 + 可直连的厂商）一个
+ * 多的请求都不发。
+ */
+async function livePlans(
+  plans: readonly TransportPlan[],
+  proxyPath: string | null,
+): Promise<TransportPlan[]> {
+  const filtered = usablePlans(plans, proxyPath);
+  if (!proxyPath || !filtered.some((p) => p.kind === 'proxy')) return filtered;
+  if (await proxyUsable(proxyPath)) return filtered;
+  return filtered.filter((p) => p.kind !== 'proxy');
+}
+
+/** 代理请求要带的额外头（目前只有「自定义端点转发到哪」这一条）。 */
+function proxyHeaders(plan: TransportPlan): Record<string, string> {
+  return plan.upstream ? { [UPSTREAM_HEADER]: plan.upstream } : {};
+}
+
 /** 把候选路径按「上次成功过哪种」重排。 */
 function orderPlans(plans: TransportPlan[], providerId: string, proxyFirst = false): TransportPlan[] {
   if (!proxyFirst && !preferProxy.has(providerId)) return plans;
@@ -190,7 +298,7 @@ export async function providerFetch(
 ): Promise<Response> {
   if (!config.apiKey.trim()) throw new LlmError('no-key', 'missing api key');
   const def = providerOf(config.providerId);
-  const plans = orderPlans(auxPlans(config, def, path), def.id);
+  const plans = orderPlans(await livePlans(auxPlans(config, def, path), config.proxyPath), def.id);
   if (!plans.length) {
     throw new LlmError('transport', `provider ${def.id} has no reachable endpoint for ${path}`);
   }
@@ -200,13 +308,27 @@ export async function providerFetch(
     try {
       const res = await fetch(plan.url, {
         method: init.method,
-        headers: init.headers ?? {},
+        headers: { ...(init.headers ?? {}), ...proxyHeaders(plan) },
         ...(init.body === undefined ? {} : { body: init.body }),
         ...(signal ? { signal } : {}),
       });
       if (!res.ok) {
         const detail = await res.text().catch(() => '');
         throw classifyHttpError(res.status, detail.slice(0, 800));
+      }
+      /*
+       * 代理被回落成 SPA 首页时状态码是 200 —— `res.ok` 为真，错的是**内容**。
+       * 不在这里拦，后面 `JSON.parse` 会报一句与真正原因无关的语法错。
+       */
+      if (isHtml(res)) {
+        const snippet = await res.text().catch(() => '');
+        if (plan.kind === 'proxy') markProxyDead(config.proxyPath);
+        throw new LlmError(
+          'bad-response',
+          `expected JSON, got ${res.headers.get('content-type') ?? 'unknown'}`,
+          res.status,
+          snippet.slice(0, 400),
+        );
       }
       if (plan.kind === 'proxy' && plans.some((p) => p.kind === 'direct')) preferProxy.add(def.id);
       return res;
@@ -282,6 +404,11 @@ function looksLikeStream(res: Response): boolean {
   return ct.includes('event-stream') || ct.includes('ndjson');
 }
 
+/** SPA 回落的判据。与 `looksLikeStream` 成对：一个认「这是页面」，一个认「这是流」。 */
+function isHtml(res: Response): boolean {
+  return (res.headers.get('content-type') ?? '').toLowerCase().includes('html');
+}
+
 /**
  * 发一次请求并读完 SSE。
  *
@@ -311,7 +438,7 @@ async function once(
     try {
       res = await fetch(plan.url, {
         method: 'POST',
-        headers: adapter.headers(config, def, config.model),
+        headers: { ...adapter.headers(config, def, config.model), ...proxyHeaders(plan) },
         body,
         signal: ctrl.signal,
       });
@@ -334,12 +461,13 @@ async function once(
     if (!res.body) throw new LlmError('bad-response', 'response has no body');
 
     /*
-     * **静态站点把 `/__llm/*` 回落成 200 + index.html** 时，没有任何一处会报错：
+     * **静态站点 / 桌面壳把 `/__llm/*` 回落成 200 + index.html** 时，没有任何一处会报错：
      * reducer 收到一堆 `<` 开头的帧全部跳过，用户看到的是一条空回答。
      * 这条守卫把「看起来成功了其实什么都没收到」变成一个明确的错误。
      */
     if (!looksLikeStream(res)) {
       const snippet = await res.text().catch(() => '');
+      if (plan.kind === 'proxy') markProxyDead(config.proxyPath);
       throw new LlmError(
         'bad-response',
         `expected text/event-stream, got ${res.headers.get('content-type') ?? 'unknown'}`,
@@ -396,9 +524,12 @@ export async function streamChat(
 
   // 未知 provider 立刻炸：静默回落到某一家的后果是「配置没生效」看起来像「模型答得不对」。
   const def = providerOf(config.providerId);
-  const plans = planTransports(config, def);
+  const plans = await livePlans(planTransports(config, def), config.proxyPath);
   if (!plans.length) {
-    throw new LlmError('transport', `provider ${def.id} has no reachable endpoint (needs a base URL or a local /__llm proxy)`);
+    throw new LlmError(
+      'transport',
+      `provider ${def.id} has no reachable endpoint (needs a base URL or a working /__llm proxy)`,
+    );
   }
 
   /*

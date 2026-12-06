@@ -46,6 +46,7 @@ import { layoutLightCatalog } from './layout3d-ops';
 import type { ParamDef } from '../effects/types';
 import { isRandomizable } from '../core/randomize';
 import type { ExprFnView } from './types';
+import { MAX_AGENT_IMPORT_BYTES } from './types';
 import { resolveLabel } from '../i18n/label';
 import { tr } from '../i18n/index.svelte';
 import { BUILTIN_THEMES, THEME_SLOTS, themeDisplayName, themeIds, type TypographyTheme } from '../typography/theme';
@@ -418,6 +419,18 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
         // v15：片段级静音（set_clip_audio.muted）与轨道级静音（set_track.muted）。
         muted: true,
         trackMute: 'visual tracks only',
+      },
+      /*
+       * 媒体导入（v7）。`import_media` 是「拿到音频的唯一办法」：`analyze_music` /
+       * `estimate_beat_grid` 要的是工程里的音频**片段**，而不是某个文件。
+       * `path` 只在能读盘的那一侧成立（桌面壳 / MCP 网关）。
+       */
+      mediaImport: {
+        kinds: ['audio', 'image', 'video'],
+        sources: ['url', 'path'],
+        createsClip: true,
+        maxBytes: MAX_AGENT_IMPORT_BYTES,
+        dedupes: true,
       },
       /*
        * 片段级开关（`ClipBase.hidden`）。三条模型容易猜错的：①它**不删片段**，

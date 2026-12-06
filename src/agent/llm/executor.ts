@@ -854,6 +854,21 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             }),
           );
 
+        case 'import_media':
+          /*
+           * 应用内 Agent 只会给 `path` / `url`：字节那条（`bytes`）是 MCP 网关读盘
+           * 之后的私有通道，模型不该能凭空塞一段字节进工程。
+           */
+          return unwrap(
+            await control.importMedia({
+              ...(typeof args.path === 'string' ? { path: args.path } : {}),
+              ...(typeof args.url === 'string' ? { url: args.url } : {}),
+              ...(typeof args.name === 'string' ? { name: args.name } : {}),
+              ...(typeof args.trackId === 'string' ? { trackId: args.trackId } : {}),
+              ...(typeof args.start === 'number' ? { start: args.start } : {}),
+            }),
+          );
+
         case 'rename_asset':
           return unwrap(
             await control.renameAsset(String(args.assetId ?? ''), String(args.name ?? '')),

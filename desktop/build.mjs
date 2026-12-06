@@ -2,7 +2,8 @@
  * desktop/build.mjs — 打一个**免安装的便携目录**，不引 electron-builder。
  *
  * 产物：release/Artmatic-<version>-win32-x64/Artmatic.exe
- *   resources/app/{main.mjs, preload.cjs, host.mjs, icon.ico, package.json, dist/}
+ *   resources/app/{main.mjs, preload.cjs, host.mjs, permit.mjs, icon.ico, package.json, dist/}
+ *                  + scripts/{capacity,llm-proxy}.mjs + llm-routes.json
  *
  * 为什么不用 electron-builder：这一步只是「让现有 web 产物在桌面壳里真的跑起来」，
  * 需要的是可复现、可 diff 的最小结构。安装包 / 签名 / 自动更新属于发行流程，
@@ -146,12 +147,16 @@ for (const name of fs.readdirSync(localesDir)) {
 // 3. 应用：入口 + 清单 + 产物
 //    `icon.ico` 与 main.mjs 同目录（`main.mjs` 按 `__dirname/icon.ico` 找），
 //    由 `scripts/make-icon.mjs` 从品牌 SVG 生成。
-for (const f of ['main.mjs', 'preload.cjs', 'host.mjs', 'icon.ico']) {
+for (const f of ['main.mjs', 'preload.cjs', 'host.mjs', 'permit.mjs', 'icon.ico']) {
   fs.copyFileSync(path.join(__dirname, f), path.join(APP, f))
 }
 // 容量探测：`host.mjs` 的 `artmatic:capacity` 要 import 它（dev 走 `../scripts`）。
+// 同源 LLM 中转同理：规则只有 `scripts/llm-proxy.mjs` 一份，路由表由
+// `scripts/gen-llm-routes.mjs` 生成（`pnpm run build` 的第一步）。
 fs.mkdirSync(path.join(APP, 'scripts'), { recursive: true })
 fs.copyFileSync(path.join(ROOT, 'scripts', 'capacity.mjs'), path.join(APP, 'scripts', 'capacity.mjs'))
+fs.copyFileSync(path.join(ROOT, 'scripts', 'llm-proxy.mjs'), path.join(APP, 'scripts', 'llm-proxy.mjs'))
+fs.copyFileSync(path.join(ROOT, 'server', 'llm-routes.json'), path.join(APP, 'llm-routes.json'))
 fs.cpSync(WEB_DIST, path.join(APP, 'dist'), { recursive: true })
 // 许可与第三方归属随发行目录一起走（Apache-2.0 §4(a) 要求随分发附带许可副本）。
 for (const f of ['LICENSE', 'CREDITS.md']) {

@@ -553,6 +553,12 @@ export const WRITE_TARGETS: Record<string, (args: Record<string, unknown>) => st
   set_active_range: () => ['media'],
   rename_asset: () => ['media'],
   media_op: () => ['media'],
+  /*
+   * 导入：**新增一条素材 + 可能新增一条片段和一条轨道**，所以既是 media 也是
+   * 结构（`add_clip` / `add_track` 的那两个域）。只报 media 会让两个代理同时往
+   * 同一条音轨上落东西而没有任何报错。
+   */
+  import_media: () => ['media', 'structure'],
 
   /* ---- 工程属性 / 整工程 ---- */
   set_project: () => ['project'],

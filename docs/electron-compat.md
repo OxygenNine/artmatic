@@ -480,3 +480,33 @@ GitHub releases 在部分网络下不可达 → `TypeError: fetch failed`。**�
 起的子进程常见），`Artmatic.exe --host-smoke` 会退化成纯 Node，把所有开关当成自己的
 CLI 选项报 `bad option: --host-smoke`，且 `--version` 输出的是 Node 版本而不是
 Electron 版本。跑 `desktop:smoke` 前先 `env -u ELECTRON_RUN_AS_NODE`。
+
+### 8.8 两条「重启之后才出现」的桌面问题（0.4.1 补）
+
+**A. 「最近工程」打不开，报「XX 不是一个 Artmatic 工程目录」**
+
+主进程的允许集合是**会话级**的（`pickProjectDir` 加一条，进程退出就没了），而渲染层
+的「最近工程」是跨会话的（IndexedDB 里的路径句柄）。重启后点一条最近工程，`fsStat`
+返回 null → `readTextIfExists` 拿不到 `project.json` → 报成「不是工程目录」，而同一个
+目录现选一次就正常。同一条链路上 linked 素材也会集体变成「源文件不见了」。
+
+修法：`desktop/permit.mjs` 把「用户亲手选过哪些根 / 文件」记进
+`userData/permitted-paths.json`；`preload.cjs` 加 `fs.admitRoot()` → 主进程
+`artmatic:fsAdmitRoot`，只认账本里有的路径（所以不是「任意路径可读」的开关），
+目录已经不在就返回 false，渲染层当场弹选择器重选。渲染层在 `dirForKey` /
+`openProjectFolder` / `deleteProjectFromDisk` 三处先登记再动手。
+
+顺带修掉的一个假成功：删除工程时路径与句柄都拿不到的情况下，以前会**清空列表并报
+「已删除」**而磁盘一个字节没动。
+
+**B. `/__llm` 没有路由，代理看着可用、请求全拿 HTML**
+
+`app://` 只服务 `dist/` + SPA 回落，`/__llm/<provider>/...` 一律回 200 + `index.html`。
+页面里「代理存在」是假的：OpenAI 这种只敢走代理的端点完全不可用，其余家退化成的
+「先直连、失败再代理」也在代理这一跳静默拿到一段 HTML。
+
+修法：`desktop/host.mjs::handleLlmProxy` 在 `serve()` 里**先于** SPA 回落接管
+`/__llm/*`，规则取自 `scripts/llm-proxy.mjs`（与 dev / preview / npm 版同一份），
+路由表 `llm-routes.json` 由 `desktop/build.mjs` 带进产物。渲染层另加一次
+`GET <proxyPath>/__probe`：真代理回 404 + JSON，SPA 回落是 200 + HTML —— 后者被记成
+「这个宿主没有代理」，之后的请求不再白撞。

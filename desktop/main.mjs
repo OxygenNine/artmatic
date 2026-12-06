@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import fsSync from 'node:fs'
 import fs from 'node:fs/promises'
-import { installHost, installWindowShell, toggleDevTools, TITLEBAR_H, ASSET_SCHEME } from './host.mjs'
+import { installHost, installWindowShell, toggleDevTools, TITLEBAR_H, ASSET_SCHEME, handleLlmProxy } from './host.mjs'
 
 const require = createRequire(import.meta.url)
 const { app, BrowserWindow, Menu, protocol, session, dialog, ipcMain, shell, nativeImage } =
@@ -105,8 +105,13 @@ function resolvePath(pathname) {
 async function serve(request) {
   try {
     const url = new URL(request.url)
-    console.log('[serve]', request.url)
     if (url.host !== 'bundle') return new Response('bad host', { status: 400 })
+    /*
+     * 同源 LLM 中转。**必须排在这里**：`app://` 对不认识的路径一律回落到
+     * `index.html`（SPA），而 200 + HTML 会让页面以为代理是活的。
+     */
+    if (url.pathname.startsWith('/__llm/')) return handleLlmProxy(request)
+    console.log('[serve]', request.url)
     let file = resolvePath(url.pathname)
     if (!file) return new Response('bad path', { status: 400 })
 

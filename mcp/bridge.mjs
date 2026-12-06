@@ -30,7 +30,8 @@
 
 import { spawn } from 'node:child_process';
 import { realpathSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { chromium } from '@playwright/test';
@@ -52,6 +53,35 @@ const REPO_ROOT = realpathSync.native(fileURLToPath(new URL('..', import.meta.ur
 const VITE_BIN = join(REPO_ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
 
 const LOOPBACK = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * 导入通道的 content-type。
+ *
+ * 只影响页面里那个 `File` 的 `type` 字段：素材类型由**扩展名**决定（`kindOfFile`），
+ * 解码器（mediabunny / `decodeAudioData`）也读字节自身。所以这里给不准也没关系，
+ * 给个 octet-stream 就够了 —— 但给对能让页面少一次「类型未知」的分支。
+ */
+const MIME = {
+  '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
+  '.m4a': 'audio/mp4',
+  '.flac': 'audio/flac',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+  '.avif': 'image/avif',
+  '.svg': 'image/svg+xml',
+  '.mp4': 'video/mp4',
+  '.m4v': 'video/mp4',
+  '.mov': 'video/quicktime',
+  '.webm': 'video/webm',
+  '.mkv': 'video/x-matroska',
+};
+
+const mimeOf = (name) => MIME[extname(String(name ?? '')).toLowerCase()] ?? 'application/octet-stream';
 
 /**
  * 跑一条会结束的命令（目前只有 `vite build`）。
@@ -289,6 +319,49 @@ export class Bridge {
         },
       };
     }, args);
+  }
+
+  /**
+   * 本机路径导入（`import_media` 的 `path` 那一支）。
+   *
+   * 网关读盘、**在页面内**把字节交给控制平面：二进制不进 JSON-RPC（`Uint8Array`
+   * 过不了序列化，base64 又要多背 1.37 倍），也不占 CDP 的参数通道。
+   * 交给页面的方式是 `page.route` 临时接管一个只在本页存在的 URL —— 用完就撤，
+   * 那个地址在真实服务端上不存在（路由先于服务器命中）。
+   *
+   * 渲染进程因此**不需要磁盘权限**：它拿到的只是一次 fetch 的响应。
+   */
+  async importFromPath(path, name, extra = {}) {
+    const page = await this.page();
+    let bytes;
+    try {
+      bytes = await readFile(path);
+    } catch (e) {
+      return { ok: false, error: { code: 'not-found', message: `读不到 ${path}：${e?.message ?? e}` } };
+    }
+    this.importSeq = (this.importSeq ?? 0) + 1;
+    const token = `imp${this.importSeq}`;
+    const route = `**/__artmatic_import__/${token}`;
+    await page.route(route, (r) =>
+      r.fulfill({ status: 200, body: bytes, contentType: mimeOf(name) }),
+    );
+    try {
+      return await page.evaluate(
+        async ({ token, name, extra }) => {
+          const C = window.__artmatic?.control;
+          if (!C) return { ok: false, error: { code: 'not-ready', message: '页面里没有 __artmatic.control' } };
+          const res = await fetch(`/__artmatic_import__/${token}`, { cache: 'no-store' });
+          if (!res.ok) {
+            return { ok: false, error: { code: 'network', message: `导入通道返回 ${res.status}` } };
+          }
+          const bytes = new Uint8Array(await res.arrayBuffer());
+          return C.importMedia({ ...extra, name, bytes });
+        },
+        { token, name, extra },
+      );
+    } finally {
+      await page.unroute(route).catch(() => {});
+    }
   }
 
   /**
