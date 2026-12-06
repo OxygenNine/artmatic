@@ -21,6 +21,8 @@ artmatic.capacity.json
 bun.lock*
 package-lock.json
 yarn.lock
+# 一次性探针 / 调试产物（scratch/*.ts、pcm.f32、out/*.png 之类），不入库。
+scratch/
 # 本地探针/临时日志（desktop 探针与一次性脚本用）
 .tmp-*
 .tmp/
