@@ -107,6 +107,12 @@ async function serve(request) {
     const url = new URL(request.url)
     console.log('[serve]', request.url)
     if (url.host !== 'bundle') return new Response('bad host', { status: 400 })
+    // 桌面端没有 /__llm 反代（那是 dev / npm 版本地服务的事）。显式 404，
+    // 否则静态兜底会把 index.html 以 200 返回，客户端会当成代理可用。
+    if (url.pathname === '/__llm' || url.pathname.startsWith('/__llm/')) {
+      return new Response('not found', { status: 404 })
+    }
+
     let file = resolvePath(url.pathname)
     if (!file) return new Response('bad path', { status: 400 })
 
