@@ -15,6 +15,7 @@ import { createRenderCore, type RenderCore } from '../src/render/render-core';
 import { SCRUB_CATCHUP_BUDGET_MS, SCRUB_STEP_BUDGET_MS } from '../src/algos/runtime';
 import { PatternRenderer, PATTERNS, isPatternId } from './patterns';
 import { createLabSpectrum } from './spectrum';
+import { createLabWaveform } from './waveform';
 import { createLabFeatures } from './features';
 import {
   buildLabProject,
@@ -268,6 +269,7 @@ class LabState {
       // 根本没法目视验收（与 patterns.ts 给合成测试图同一个思路）。
       // 合成特征同理：场景生成器要靠它才动起来。
       spectrum: createLabSpectrum(),
+      waveform: createLabWaveform(),
       features: this.labFeatures,
     });
     this.core = core;

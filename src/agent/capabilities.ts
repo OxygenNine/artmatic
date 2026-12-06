@@ -36,7 +36,7 @@ import { ISSUE_COLORS, ISSUE_DEFAULT_W, ISSUE_MAX_NOTE, ISSUE_MIN_SIZE } from '.
 import { EXPR_FUNCS } from '../core/expr';
 import { MAX_MODULATORS, MOD_DEFAULT_GAIN } from '../core/modulation';
 import { MEMO_MAX_CHARS } from './memo';
-import { EFFECT_CATALOG, structuralTags } from '../effects/catalog';
+import { EFFECT_CATALOG, isEffectArchived, structuralTags } from '../effects/catalog';
 import { effectRegistryRevision, getEffect, listEffects } from '../effects/registry';
 import { algoRegistryRevision, getGenerator, listGenerators } from '../algos/registry';
 import { listTransitions } from '../effects/transitions/registry';
@@ -260,8 +260,13 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
        */
       .filter((g) => keep(g.id) && (wantAll ? !g.archived : true))
       .map((g) => generatorCapability(g.id, detail)),
+    /*
+     * 归档的特效与归档的生成器同一条判据（见上面 generators 那段注释）：
+     * 全量清单里不列，按 id 查得到。`audio-bars` 就是第一个落进来的 ——
+     * 它被生成器「音频可视化」取代之后不该再被模型拿来搭新画面。
+     */
     effects: listEffects()
-      .filter((e) => keep(e.id))
+      .filter((e) => keep(e.id) && (wantAll ? !isEffectArchived(e.id) : true))
       .map((e) => effectCapability(e.id, detail)),
     transitions: listTransitions()
       .filter((t) => keep(t.id))

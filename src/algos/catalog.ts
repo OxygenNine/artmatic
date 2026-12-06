@@ -242,6 +242,18 @@ export const ALGO_CATALOG: Record<string, AlgoCatalogEntry> = {
    */
   'kinetic-shapes': rt('geometry', 'algo.desc.kineticShapes'),
 
+  /*
+   * 音频可视化：频谱与波形都不随 `t` 变（缩略图给的是同一张合成频谱），所以
+   * 采样时刻只决定滚动归一化器预热到什么程度 —— 4 秒足够让它稳定。
+   * 缩略图打开镜像：条形左右对称时一眼能认出「这是音频可视化」。
+   */
+  'audio-vis': {
+    descKey: 'algo.desc.audioVis',
+    group: 'special',
+    previewT: 4,
+    previewParams: { intRes: '720', mirror: 1, glow: 0.55 },
+  },
+
   'scene-ripple': rt('geometry', 'algo.desc.sceneRipple'),
   /*
    * 场景家族里「几何形状本身就是画面」的四个也归「几何图形」：尘场是一层层

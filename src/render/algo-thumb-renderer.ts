@@ -29,6 +29,7 @@ import {
 } from '../core/schema';
 import { getGenerator } from '../algos/registry';
 import type { SpectrumSource } from '../engine/spectrum-texture';
+import type { WaveformSource } from '../engine/waveform-texture';
 import { SPECTRUM_BINS } from '../audio/spectrum';
 import type { AudioFeatureSource } from '../algos/feature-source';
 import { createRenderCore, type RenderCore } from './render-core';
@@ -72,8 +73,33 @@ function staticSpectrum(): SpectrumSource {
 }
 
 /**
- * 缩略图用的**合成**音频特征。
+ * 缩略图用的**合成**波形。
  *
+ * 与 `staticSpectrum` 同一条理由：定格画面不需要它随时间动，但不给的话示波器
+ * 样式会静默退化成一条静止中线 —— 卡片上看不出这条生成器在做什么。
+ *
+ * 形状取「衰减的三重正弦」：中间振幅大、两端收敛，读起来像一段被截断的乐句，
+ * 而不是一条均匀的条纹。
+ */
+function staticWaveform(): WaveformSource {
+  return {
+    waveAt(_t, out) {
+      const half = out.length >> 1;
+      for (let i = 0; i < out.length; i += 1) {
+        const x = (i - half) / out.length;
+        const env = Math.exp(-Math.abs(x) * 2.6);
+        const s =
+          (Math.sin(x * 46) * 0.62 + Math.sin(x * 97 + 1.3) * 0.26 + Math.sin(x * 181 + 2.1) * 0.12) *
+          env;
+        out[i] = Math.round(Math.max(0, Math.min(1, s * 0.5 + 0.5)) * 255);
+      }
+      return true;
+    },
+  };
+}
+
+/**
+ * 缩略图用的**合成**音频特征。 *
  * 数值取向是「一段中等强度、低频偏重的音乐」：`rms` 0.62，频段从 sub 到 air
  * 递减，`centroid` 偏低，并给三个「刚发生过」的 onset 年龄 —— 冲量是闭式
  * `exp(-年龄/decay)`（kick .085 / hit .075 / bar .30 s），所以这三个年龄
@@ -261,6 +287,7 @@ export class AlgoThumbRenderer {
       getProject: () => ({ beatGrid: { bpm: 120, offset: 0, beatsPerBar: 4 }, seed: THUMB_SEED, fps: THUMB_FPS }),
       onAlgoReady: () => {},
       spectrum: staticSpectrum(),
+      waveform: staticWaveform(),
       features: staticFeatures(0.62),
     });
     this.core = core;

@@ -33,6 +33,16 @@ import type { ThumbBaseId } from './thumbnails/bases';
 
 export type EffectCategory = 'color' | 'geometry' | 'glitch' | 'style' | 'blur' | 'signal';
 
+/**
+ * 归档组。与生成器那边的 `ARCHIVE_ALGO_GROUP` 同一条语义：不是并列分类，
+ * 而是「已归档」那一个单独成组、默认折叠、永远排在最后。
+ *
+ * 它**不进** `EFFECT_CATEGORIES` —— 写进去会让「六个分类」这个既有判据变成
+ * 「有归档就七个」的条件式布局。
+ */
+export const ARCHIVE_EFFECT_GROUP = 'archive' as const;
+export type EffectGroupId = EffectCategory | typeof ARCHIVE_EFFECT_GROUP;
+
 /** 分类的展示顺序 —— 也是「按分类排序」时的分组顺序。 */
 export const EFFECT_CATEGORIES: EffectCategory[] = [
   'color',
@@ -70,6 +80,14 @@ export interface EffectCatalogEntry {
   /** 叠加型：在输入之上加东西，而不是改写输入。 */
   overlay?: boolean;
   /**
+   * 已归档：**不再维护，只为老工程保留**。与 `GeneratorDef.archived` 同义。
+   *
+   * 判据同样是「有没有被更好的实现替换」：`audio-bars` 被生成器「音频可视化」
+   * 取代之后进归档 —— 老工程里那一层照常渲染，选择器里沉到最后那个默认折叠的
+   * 归档组，Agent 能力清单里不列。
+   */
+  archived?: true;
+  /**
    * 缩略图的参数覆盖（与该特效的默认值合并）。
    *
    * **「默认参数下这张定格画面看不出特效」的才要写。** 时域特效是典型：`stutter`
@@ -91,7 +109,14 @@ export interface EffectCatalogEntry {
  */
 export const EFFECT_CATALOG: Record<string, EffectCatalogEntry> = {
   ascii: { base: 'ramp', descKey: 'fx.desc.ascii', category: 'style' },
-  'audio-bars': { base: 'grid', descKey: 'fx.desc.audioBars', category: 'signal', overlay: true },
+  'audio-bars': {
+    base: 'grid',
+    descKey: 'fx.desc.audioBars',
+    category: 'signal',
+    overlay: true,
+    // 被生成器「音频可视化」取代（那是一个画面来源，不需要底轨）。老工程照常渲染。
+    archived: true,
+  },
   'beat-pulse': {
     base: 'mandel',
     descKey: 'fx.desc.beatPulse',
@@ -230,6 +255,11 @@ export const EFFECT_CATALOG: Record<string, EffectCatalogEntry> = {
   wobble: { base: 'grid', descKey: 'fx.desc.wobble', category: 'geometry' },
   zoom: { base: 'grid', descKey: 'fx.desc.zoom', category: 'geometry' },
 };
+
+/** 目录里的归档标记。没条目的（插件）一律不算归档。 */
+export function isEffectArchived(id: string): boolean {
+  return EFFECT_CATALOG[id]?.archived === true;
+}
 
 /**
  * 结构标签：**从 shader def 推导**，不手工维护。

@@ -84,3 +84,9 @@
    脚本的承诺是「同一 t 同结果」，要在光栅化这一层断言（见
    `tests/e2e/typography-script.spec.ts`）。开关用 `appState.setRunTypoScripts()`，
    测完关回去 —— 偏好会写 localStorage，残留会污染后续用例。
+7. **测音频驱动的源，必须把播放头一起推进**（`appState.playT = t` 与 `renderFrame(t)`
+   同步）。主应用自己的 rAF 循环一直在渲 `playT`，只调 `renderFrame(t)` 会让同一个片段
+   在 `0` 与 `t` 两个时刻交替求值；而频谱归一化器按 `|Δt| > 0.25 s` 判 seek 并重置，
+   于是每帧重置、高度恒为 0。表现是「画面一条平线」，而产物本身完全正常
+   （`algo-audio-vis.spec.ts` 的 `warmTo` 是现成写法）。
+   这类图是**细线**，`spread`（16 点采样）读不出差别，判据要用 4×4 **分块均值的 L1**。

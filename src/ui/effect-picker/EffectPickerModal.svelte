@@ -36,6 +36,7 @@
     type PickerView,
   } from './picker-model';
   import type { EffectCategory, EffectTag } from '../../effects/catalog';
+  import { ARCHIVE_EFFECT_GROUP } from '../../effects/catalog';
   import { tr } from '../../i18n/index.svelte';
   import { registryRevision } from '../registry-revision.svelte';
 
@@ -225,29 +226,61 @@
         </p>
       {:else}
         {#each groups as g (g.id)}
-          <section class="fxp-group" data-testid={`effect-picker-group-${g.id}`}>
-            <h3 class="fxp-group-head">
-              <span class="fxp-group-name">{g.label}</span>
-              <span class="fxp-group-n">{g.cards.length}</span>
-            </h3>
-            <div
-              class="fxp-tiles"
-              class:fxp-tiles-grid={view === 'grid'}
-              class:fxp-tiles-list={view === 'list'}
-            >
-              {#each g.cards as c (c.item.id)}
-                <div class="fxp-slot">
-                  <EffectCard
-                    item={c.item}
-                    {view}
-                    thumb={c.thumb}
-                    selected={selected.includes(c.item.id)}
-                    onpick={toggleSelect}
-                  />
-                </div>
-              {/each}
-            </div>
-          </section>
+          {#if g.id === ARCHIVE_EFFECT_GROUP}
+            <!--
+              归档组：默认折叠、永远排在最后。用原生 `<details>` 而不是自己写折叠
+              状态 —— 键盘可达性与 `aria-expanded` 都是免费的（与生成器选择器同一形态）。
+            -->
+            <details class="fxp-group fxp-archive" data-testid={`effect-picker-group-${g.id}`}>
+              <summary class="fxp-group-head fxp-archive-head">
+                <span class="fxp-archive-chevron" aria-hidden="true"><Icon name="chevron-right" size={14} /></span>
+                <span class="fxp-group-name">{g.label}</span>
+                <span class="fxp-group-n">{g.cards.length}</span>
+              </summary>
+              <p class="fxp-archive-hint">{tr('fx.archiveHint')}</p>
+              <div
+                class="fxp-tiles"
+                class:fxp-tiles-grid={view === 'grid'}
+                class:fxp-tiles-list={view === 'list'}
+              >
+                {#each g.cards as c (c.item.id)}
+                  <div class="fxp-slot">
+                    <EffectCard
+                      item={c.item}
+                      {view}
+                      thumb={c.thumb}
+                      selected={selected.includes(c.item.id)}
+                      onpick={toggleSelect}
+                    />
+                  </div>
+                {/each}
+              </div>
+            </details>
+          {:else}
+            <section class="fxp-group" data-testid={`effect-picker-group-${g.id}`}>
+              <h3 class="fxp-group-head">
+                <span class="fxp-group-name">{g.label}</span>
+                <span class="fxp-group-n">{g.cards.length}</span>
+              </h3>
+              <div
+                class="fxp-tiles"
+                class:fxp-tiles-grid={view === 'grid'}
+                class:fxp-tiles-list={view === 'list'}
+              >
+                {#each g.cards as c (c.item.id)}
+                  <div class="fxp-slot">
+                    <EffectCard
+                      item={c.item}
+                      {view}
+                      thumb={c.thumb}
+                      selected={selected.includes(c.item.id)}
+                      onpick={toggleSelect}
+                    />
+                  </div>
+                {/each}
+              </div>
+            </section>
+          {/if}
         {/each}
       {/if}
     </div>
@@ -408,6 +441,39 @@
   }
   .fxp-slot {
     min-width: 0;
+  }
+
+  /* ------------------------------------------------------------ 归档组 */
+  .fxp-archive {
+    margin-top: var(--sp-4);
+    border-top: 1px solid var(--border);
+    padding-top: var(--sp-3);
+  }
+  /* 原生三角换成图标：与其它小标题的排版对齐（默认那个三角会把文字推右）。 */
+  .fxp-archive-head {
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+    margin-bottom: 0;
+  }
+  .fxp-archive-head::-webkit-details-marker {
+    display: none;
+  }
+  .fxp-archive[open] > .fxp-archive-head {
+    margin-bottom: var(--sp-3);
+  }
+  .fxp-archive-chevron {
+    display: inline-flex;
+    transition: transform 0.15s ease;
+  }
+  .fxp-archive[open] > .fxp-archive-head .fxp-archive-chevron {
+    transform: rotate(90deg);
+  }
+  .fxp-archive-hint {
+    margin: 0 0 var(--sp-3);
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
   }
 
   .fxp-none {

@@ -58,6 +58,7 @@ import type { LutTextures } from '../engine/lut-texture';
 import type { Kit, Target } from '../engine/kit';
 import type { SourceManager } from '../engine/sources';
 import type { SpectrumTextures } from '../engine/spectrum-texture';
+import type { WaveformTextures } from '../engine/waveform-texture';
 import { buildStack, transitionSources, walkOps } from '../engine/stack';
 import { modTable } from '../core/modulation';
 import type { VideoSourceManager } from '../engine/video-source';
@@ -101,6 +102,8 @@ export interface RecallArgs {
   bake: BakeClient;
   features: AudioFeatureSource | null;
   spectrum: SpectrumTextures | null;
+  /** 波形纹理（`u_wave`）。回放帧里的示波器样式同样要读到它。 */
+  wave: WaveformTextures | null;
   glyphs: GlyphAtlases | null;
   curves: CurveTextures | null;
   luts: LutTextures | null;
@@ -173,6 +176,12 @@ export function createRecallService(a: RecallArgs): RecallService {
    */
   const algos = new AlgoRuntime(a.kit, a.bake);
   algos.setFeatureSource(a.features);
+  /*
+   * 频谱与波形在回放帧里也要绑：漏了的表现是「闪回里的音频可视化是一张静止
+   * 的静音图」，而主画面完全正常。—— 与 `setThreeSource` 同一条纪律。
+   */
+  algos.setSpectrumTextures(a.spectrum);
+  algos.setWaveformTextures(a.wave);
   // 回放帧里的粒子也可能绑了精灵 / 发射密度图：解析器与主 runtime 同一份。
   // 漏装的表现是「闪回里粒子贴图丢了」，而主画面完全正常。
   algos.setAssetResolver((assetId) => a.sources.resolveAssetImage(assetId));

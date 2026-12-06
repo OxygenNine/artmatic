@@ -20,6 +20,8 @@ import type { BeatGrid } from '../core/time';
 import type { SourceClip } from '../core/schema';
 import type { Kit, Program, Target } from '../engine/kit';
 import type { SourceTexture } from '../engine/compositor';
+import type { SpectrumTextures } from '../engine/spectrum-texture';
+import type { WaveformTextures } from '../engine/waveform-texture';
 import {
   ALGO_HEAD,
   FIT_GLSL,
@@ -307,6 +309,17 @@ export class AlgoRuntime {
   private featureSource: AudioFeatureSource | null = null;
   /** 从 `featureSource` 摘出来的音频量采样（见 `setFeatureSource`）。 */
   private musicSampler: MusicSampler | null = null;
+  /**
+   * 频谱纹理（`u_spectrum`）。由 `render-core` 注入，与特效那条**同一份**池子 ——
+   * 音频可视化的柱 / 环 / 包络与 `audio-bars` 读的是同一帧归一化频谱。
+   * 没装时声明了 `u_spectrum` 的生成器读一张零纹理（静音）。
+   */
+  private spectrum: SpectrumTextures | null = null;
+  /**
+   * 波形纹理（`u_wave`）。频谱丢了相位就还原不出波形，示波器那类样式只能从原始
+   * 样本读 —— 这两条数据各有各的消费方，不能合成一条。
+   */
+  private wave: WaveformTextures | null = null;
   /** `recall` 型（闪回）的求值出口。没装时那类生成器恒缺席。 */
   private recall: RecallProvider | null = null;
   /**
@@ -338,6 +351,21 @@ export class AlgoRuntime {
      * 音乐动」，不报错。
      */
     this.musicSampler = source?.musicAt ? (t: number) => source.musicAt!(t) : null;
+  }
+
+  /**
+   * 注入音频频谱纹理池（`u_spectrum`）。
+   *
+   * 与特效共用**同一个** `SpectrumTextures` 实例：归一化器是有状态的滚动窗，
+   * 两条路径各建一份会让「同一条工程音频在特效里和生成器里高度不一样」。
+   */
+  setSpectrumTextures(spectrum: SpectrumTextures | null): void {
+    this.spectrum = spectrum;
+  }
+
+  /** 注入波形纹理（`u_wave`）。没装时声明了它的生成器读一条静音中线。 */
+  setWaveformTextures(wave: WaveformTextures | null): void {
+    this.wave = wave;
   }
 
   /**
@@ -750,6 +778,17 @@ export class AlgoRuntime {
     // 特征与顺序播放一致 —— 这正是硬约束 1.1 要的（逐帧累加器做不到）。
     const uctx = this.makeCtx(t, frame, seed, w, h, fps, grid, clip, auxMap);
     def.setUniforms(this.kit.gl, prog.uniforms, params, uctx);
+    /*
+     * 音频数据在**参数之后**绑：两个 bindTo 都可能上传纹理（要先切到 scratch
+     * 单元再切回来），而 `Program.tex()` 会把采样本依次分配到下一个单元 ——
+     * 放在 `prog.use()` 之后是前提，放在 setUniforms 之后是让「声明了但这一帧
+     * 没数据」的零纹理覆盖掉上一次留下的绑定。
+     *
+     * 没声明对应 sampler 的 program 里两个 bindTo 都直接返回，其余十几条
+     * realtime 生成器因此零开销。
+     */
+    this.spectrum?.bindTo(prog, clip.id, t, fps > 0 ? 1 / fps : 0, params);
+    this.wave?.bindTo(prog, t);
     this.kit.pass(prog, out);
     return { tex: out.tex, w, h };
   };

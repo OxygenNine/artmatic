@@ -3155,6 +3155,7 @@ class AppState {
       // 频谱 + 特征来源：读当前工程的音频片段。`player.buffer()` 解码好之前返回 null，
       // 那时是静音的，解码完成后的首次请求会触发一次离线分析（之后按 t 查表）。
       spectrum: this.audio,
+      waveform: this.audio,
       features: this.audio,
       /*
        * 「脱机媒体」判据：仓里没有这个素材的字节、运行期也没登记过。

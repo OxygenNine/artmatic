@@ -229,13 +229,21 @@ test('选择器：每张卡片都有缩略图，且真的显示出来了', async
 });
 
 
-test('选择器：分类变成小标题 + 分隔线，六个分组按分类表顺序', async ({ page }) => {
+test('选择器：分类变成小标题 + 分隔线，六个分组按分类表顺序，归档组排在最后', async ({ page }) => {
   await boot(page);
   await openPicker(page);
 
   const heads = page.locator('[data-testid^="effect-picker-group-"] .fxp-group-name');
-  await expect(heads).toHaveCount(6);
-  expect(await heads.allInnerTexts()).toEqual(['调色', '几何', '故障', '风格化', '模糊与光', '信号']);
+  await expect(heads).toHaveCount(7);
+  expect(await heads.allInnerTexts()).toEqual([
+    '调色',
+    '几何',
+    '故障',
+    '风格化',
+    '模糊与光',
+    '信号',
+    '归档',
+  ]);
   // 分组只切小标题、不筛东西：卡片总数仍等于命中数读数
   await expect(items(page)).toHaveCount(await hitCount(page));
 

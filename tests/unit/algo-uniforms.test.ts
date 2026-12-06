@@ -33,6 +33,14 @@ const HEAD_OWNED = new Set(['u_time', 'u_delta', 'u_seed', 'u_resolution', 'u_as
 const AUX_OWNED = new Set(['u_logo', 'u_logoArt']);
 
 /**
+ * 由运行时按「program 声明了没有」绑的音频 sampler（`u_spectrum` / `u_wave`）。
+ *
+ * 与 aux 的区别是它们**不由 def 声明**：绑定点是 `AlgoRuntime.resolve` 里那两行
+ * `bindTo`，所以在这一层也不该算成「漏写」。
+ */
+const AUDIO_SAMPLERS = new Set(['u_spectrum', 'u_wave']);
+
+/**
  * **运行期**统一派发、但不属于 `ALGO_HEAD` 的 uniform。
  *
  * `u_bgMode`（透明背景开关）就是这一档：派发点在 `AlgoRuntime.resolve`，全家族
@@ -42,7 +50,7 @@ const AUX_OWNED = new Set(['u_logo', 'u_logoArt']);
  *
  * 所以各 def 自己声明、运行期统一写，这里也不能算作「漏写」。
  */
-const RUNTIME_OWNED = new Set([...HEAD_OWNED, 'u_bgMode', ...AUX_OWNED]);
+const RUNTIME_OWNED = new Set([...HEAD_OWNED, 'u_bgMode', ...AUX_OWNED, ...AUDIO_SAMPLERS]);
 
 interface Probe {
   /** fragment **自己**声明的 uniform（不含 head）。 */

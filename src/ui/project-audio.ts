@@ -36,15 +36,23 @@ function audioClipAt(project: Project, t: number): AudioClip | null {
 }
 
 /**
- * 实现 `SpectrumSource` 与 `AudioFeatureSource` 两个接口。
+ * 实现 `SpectrumSource` / `AudioFeatureSource` / `WaveformSource` 三个接口。
  *
- * 两者都由**同一次** `computeSpectrum` 产出，所以合成一个类 —— 拆成两个类的话
+ * 前两者都由**同一次** `computeSpectrum` 产出，所以合成一个类 —— 拆成两个类的话
  * 要么各算一遍（两倍的 FFT），要么为了共享而互相持有，两条都不如现在清楚。
+ * 波形不走分析：它要的就是解码后的原始样本，读一遍数组就够了。
  */
 export class ProjectAudio implements AudioFeatureSource {
   private readonly frames = new SpectrumFrames(SPECTRUM_BINS, (t, out) => this.rawAt(t, out));
-  /** 已经挂上「算完就重置归一化器」的那些素材。没有它，每帧都会挂一个新的微任务。 */
-  private readonly hooked = new Set<string>();
+  /**
+   * 已经在算、或者算过的那份**缓冲对象**，按素材 id 记。
+   *
+   * 不能写成 `Set<assetId>`：缓存（`audio/analysis.ts`）是按 `buffer` 的**对象身份**
+   * 命中的，而同一个素材的缓冲会被替换（重新导入、示例音频重新生成）。只记 id 的话，
+   * 换缓冲之后这次分析永远「在途」，`analysisFor` 就一直返回 null ——
+   * 表现是「这段音频的频谱和波形整段是静音」，而且不报错、重启工程才恢复。
+   */
+  private readonly analyzed = new Map<string, object>();
   private lastProject: Project | null = null;
   /** `musicAt` 的出参（复用，与 `features.ts` 的 `at(t, out)` 同一约束）。 */
   private readonly musicScratch: MusicAudioSample = {
@@ -93,6 +101,36 @@ export class ProjectAudio implements AudioFeatureSource {
     this.frames.drop(instanceId);
   }
 
+  /* ------------------------------------------------------------ WaveformSource */
+
+  /**
+   * 工程时间 `t` 附近的一段原始样本（长度 = `out.length`），编码成 0..255。
+   *
+   * **只取第一声道**：示波器看的是「一条信号的时间形状」，两声道再混一次视觉上
+   * 没有区别，而平均会让左右反相的低频直接消失。
+   *
+   * 素材范围外读 0（出境之后该是一条中线，不是「上一次的波形卡住」）。
+   * 返回 false 只表示**这一帧没有素材**，由调用方绑静音纹理。
+   *
+   * 与频谱不同，这里**不做归一化**：示波器的振幅就该跟着响度走，整首轨归一化
+   * 会让安静段落的波形被放大到同样高。
+   */
+  waveAt(t: number, out: Uint8Array): boolean {
+    const clip = audioClipAt(this.getProject(), t);
+    if (!clip) return false;
+    const buffer = this.bufferFor(clip.assetId);
+    if (!buffer || buffer.length === 0) return false;
+    const data = buffer.getChannelData(0);
+    const sr = buffer.sampleRate || 44100;
+    const center = Math.round((clip.srcIn + (t - clip.start)) * sr);
+    const half = out.length >> 1;
+    for (let i = 0; i < out.length; i += 1) {
+      const s = data[center - half + i] ?? 0;
+      out[i] = Math.round(Math.max(0, Math.min(1, s * 0.5 + 0.5)) * 255);
+    }
+    return true;
+  }
+
   /**
    * 素材消失（关工程 / 删素材）时忘掉它的频谱分析。
    *
@@ -105,7 +143,7 @@ export class ProjectAudio implements AudioFeatureSource {
    */
   forget(assetId: string): void {
     forgetAnalysis(assetId);
-    this.hooked.delete(assetId);
+    this.analyzed.delete(assetId);
     // 地图是从分析结果派生的，分析没了地图也必须重算。
     clearMusicMaps();
     this.lastMusicT = Number.NaN;
@@ -214,12 +252,16 @@ export class ProjectAudio implements AudioFeatureSource {
     if (!buffer) return null;
     const ready = peekAnalysis(assetId, buffer);
     if (ready) return ready;
-    if (!this.hooked.has(assetId)) {
-      this.hooked.add(assetId);
+    // 按缓冲对象去重（不是按 id）—— 换过缓冲就要重算，见 `analyzed` 的注释。
+    if (this.analyzed.get(assetId) !== buffer) {
+      this.analyzed.set(assetId, buffer);
       // 频谱换了，归一化器要重新播种（旧的地板属于另一段素材）。
       void analyzeAsset(assetId, buffer).then(
         () => this.frames.reset(),
-        () => this.hooked.delete(assetId),
+        () => {
+          // 失败**不缓存结论**：解码 / 算力可能是暂时的，下一帧再问就有了。
+          if (this.analyzed.get(assetId) === buffer) this.analyzed.delete(assetId);
+        },
       );
     }
     return null;

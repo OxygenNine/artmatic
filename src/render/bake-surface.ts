@@ -31,6 +31,7 @@ import { Compositor, type EffectRunner, type SourceResolver, type TransitionRunn
 import type { Kit, Target } from '../engine/kit';
 import type { SourceManager } from '../engine/sources';
 import type { SpectrumTextures } from '../engine/spectrum-texture';
+import type { WaveformTextures } from '../engine/waveform-texture';
 import type { GlyphAtlases } from '../engine/glyph-atlas';
 import type { CurveTextures } from '../engine/curve-texture';
 import type { LutTextures } from '../engine/lut-texture';
@@ -49,6 +50,8 @@ export interface BakeSurfaceArgs {
   bake: BakeClient;
   features: AudioFeatureSource | null;
   spectrum: SpectrumTextures | null;
+  /** 波形纹理（`u_wave`）。烘焙帧里的示波器样式同样要读到它。 */
+  wave: WaveformTextures | null;
   glyphs: GlyphAtlases | null;
   curves: CurveTextures | null;
   luts: LutTextures | null;
@@ -102,6 +105,10 @@ export function createBakeSurface(a: BakeSurfaceArgs): BakeSurface {
    */
   const algos = new AlgoRuntime(a.kit, a.bake);
   algos.setFeatureSource(a.features);
+  // 音频可视化读的两条数据：烘焙帧与预览必须一样，否则导出的那一版比预览少
+  // 一层反应（频谱 / 波形漏装 = 整层静止在静音态，不报错）。
+  algos.setSpectrumTextures(a.spectrum);
+  algos.setWaveformTextures(a.wave);
   algos.setAssetResolver((assetId) => a.sources.resolveAssetImage(assetId));
   algos.setAssetPixelsResolver((assetId) => a.sources.resolveAssetPixels(assetId));
   // 闪回（`recall`）：烘焙帧里也可能有闪回片段。那台服务自己就是独立的，

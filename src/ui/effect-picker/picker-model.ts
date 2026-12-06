@@ -7,6 +7,7 @@
  */
 
 import {
+  ARCHIVE_EFFECT_GROUP,
   DEFAULT_EFFECT_CATEGORY,
   EFFECT_CATALOG,
   EFFECT_CATEGORIES,
@@ -14,6 +15,7 @@ import {
   effectTags,
   pluginEffectTags,
   type EffectCategory,
+  type EffectGroupId,
   type EffectTag,
 } from '../../effects/catalog';
 import { getEffect, listEffects } from '../../effects/registry';
@@ -40,6 +42,8 @@ export interface EffectItem {
   haystack: string;
   /** 提供者：`null` = 内置，否则是插件 id。卡片据此打「插件」标。 */
   pluginId: string | null;
+  /** 已归档（见 `EffectCatalogEntry.archived`）：选择器里只出现在折叠的归档组。 */
+  archived: boolean;
 }
 
 export type PickerView = 'grid' | 'list';
@@ -108,6 +112,7 @@ export function buildItems(tr: Translate): EffectItem[] {
         .join(' ')
         .toLowerCase(),
       pluginId,
+      archived: meta?.archived === true,
     });
   }
   return out;
@@ -149,9 +154,9 @@ export function sortItems(items: readonly EffectItem[], sort: PickerSort): Effec
   return out;
 }
 
-/** 一组卡片 + 它的小标题。 */
+/** 一组卡片 + 它的小标题。`id` 可能是归档组（见 `groupItems`）。 */
 export interface EffectGroup {
-  id: EffectCategory;
+  id: EffectGroupId;
   label: string;
   items: EffectItem[];
 }
@@ -162,19 +167,31 @@ export interface EffectGroup {
  * **空组不出现**：筛到只剩「故障」时，界面上不该留五个空标题占位置。
  * 组序恒为 `EFFECT_CATEGORIES`（调色 → 几何 → 故障 → 风格化 → 模糊与光 → 信号），
  * 与排序无关 —— 排序只决定组内顺序。小标题是**结构**，不该跟着排序跳来跳去。
+ *
+ * 归档条目**不进分类组**，统一落到最后那个归档组（与生成器选择器同一形态）。
  */
 export function groupItems(items: readonly EffectItem[], tr: Translate): EffectGroup[] {
-  const byId = new Map<EffectCategory, EffectItem[]>();
+  const byId = new Map<EffectGroupId, EffectItem[]>();
   for (const it of items) {
-    const list = byId.get(it.category);
+    const key: EffectGroupId = it.archived ? ARCHIVE_EFFECT_GROUP : it.category;
+    const list = byId.get(key);
     if (list) list.push(it);
-    else byId.set(it.category, [it]);
+    else byId.set(key, [it]);
   }
-  return EFFECT_CATEGORIES.filter((c) => byId.has(c)).map((c) => ({
+  const groups: EffectGroup[] = EFFECT_CATEGORIES.filter((c) => byId.has(c)).map((c) => ({
     id: c,
     label: tr(`fx.cat.${c}` as MessageKey),
     items: byId.get(c)!,
   }));
+  const archived = byId.get(ARCHIVE_EFFECT_GROUP);
+  if (archived) {
+    groups.push({
+      id: ARCHIVE_EFFECT_GROUP,
+      label: tr('fx.groupArchive'),
+      items: archived,
+    });
+  }
+  return groups;
 }
 
 /** 当前筛选条件里有几项是「非默认」的 —— 用来在「条件筛选」按钮上打计数。 */

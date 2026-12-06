@@ -11,7 +11,7 @@ import {
   toggleIn,
   type EffectItem,
 } from '../../src/ui/effect-picker/picker-model';
-import { EFFECT_CATEGORIES, EFFECT_TAGS } from '../../src/effects/catalog';
+import { EFFECT_CATEGORIES, EFFECT_TAGS, ARCHIVE_EFFECT_GROUP } from '../../src/effects/catalog';
 import { LOCALES } from '../../src/i18n/locales';
 import type { MessageKey } from '../../src/i18n/locales';
 
@@ -156,17 +156,34 @@ describe('选择器模型：排序', () => {
 });
 
 describe('选择器模型：分组', () => {
-  it('组序恒为分类表顺序，且把全部条目**恰好一次**分完', () => {
+  it('组序恒为分类表顺序，归档组排在最后，且把全部条目**恰好一次**分完', () => {
     const groups = groupItems(ITEMS, tr);
-    expect(groups.map((g) => g.id)).toEqual([...EFFECT_CATEGORIES]);
+    const ids = groups.map((g) => g.id);
+    expect(ids[ids.length - 1]).toBe(ARCHIVE_EFFECT_GROUP);
+    expect(ids.slice(0, -1)).toEqual([...EFFECT_CATEGORIES]);
     expect(groups.reduce((n, g) => n + g.items.length, 0)).toBe(ITEMS.length);
     for (const g of groups) {
-      for (const it of g.items) expect(it.category).toBe(g.id);
+      for (const it of g.items) {
+        if (g.id === ARCHIVE_EFFECT_GROUP) expect(it.archived).toBe(true);
+        else {
+          expect(it.archived).toBe(false);
+          expect(it.category).toBe(g.id);
+        }
+      }
+    }
+  });
+
+  it('归档条目不进任何分类组', () => {
+    const archived = new Set(ITEMS.filter((i) => i.archived).map((i) => i.id));
+    expect(archived.size).toBeGreaterThan(0);
+    for (const g of groupItems(ITEMS, tr)) {
+      if (g.id === ARCHIVE_EFFECT_GROUP) continue;
+      for (const it of g.items) expect(archived.has(it.id)).toBe(false);
     }
   });
 
   it('空组不出现，且组内保持传入顺序（排序只决定组内顺序）', () => {
-    const only = ITEMS.filter((i) => i.category === 'glitch');
+    const only = ITEMS.filter((i) => i.category === 'glitch' && !i.archived);
     const groups = groupItems(only, tr);
     expect(groups.map((g) => g.id)).toEqual(['glitch']);
     expect(groups[0]!.items.map((i) => i.id)).toEqual(only.map((i) => i.id));

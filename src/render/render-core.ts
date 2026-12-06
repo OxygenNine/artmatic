@@ -23,6 +23,7 @@
 import { Renderer } from '../engine/renderer';
 import { SourceManager } from '../engine/sources';
 import { SpectrumTextures, type SpectrumSource } from '../engine/spectrum-texture';
+import { WaveformTextures, type WaveformSource } from '../engine/waveform-texture';
 import { BoxTracker } from '../engine/box-tracker';
 import { GlyphAtlases } from '../engine/glyph-atlas';
 import { CurveTextures } from '../engine/curve-texture';
@@ -75,6 +76,11 @@ export interface RenderCoreOpts {
    */
   spectrum?: SpectrumSource | null;
   /**
+   * 波形来源（`u_wave`）：示波器那类样式要的是**原始样本**，频谱还原不出来
+   * （相位已丢）。与 `spectrum` 同一条注入路径，不传 = 静音中线。
+   */
+  waveform?: WaveformSource | null;
+  /**
    * 音频**特征**来源（rms / 分频 / onset 年龄 / 累积行程），供场景生成器读。
    * 与 `spectrum` 同样以接口注入（本文件依然不 import `audio/`）。
    * 不传也能跑：声明了这些 uniform 的场景会读到静音特征（画面偏暗、不脉动）。
@@ -106,6 +112,8 @@ export interface RenderCore {
   kit: Kit;
   /** 频谱纹理池。宿主换音频来源时调 `setSource`。 */
   spectrumTextures: SpectrumTextures;
+  /** 波形纹理（`u_wave`）。与频谱同一条注入路径；没有来源时恒为静音中线。 */
+  waveformTextures: WaveformTextures;
   /**
    * 斑点追踪服务（`u_overlay`）。宿主**必须**在关工程时 `clear()` ——
    * 它持有每实例的探针目标与叠层纹理（见 `src/core/AGENTS.md` 的生命周期一条）。
@@ -231,6 +239,14 @@ export function createRenderCore(
   const spectrumTextures = new SpectrumTextures(renderer.kit);
   spectrumTextures.setSource(opts.spectrum ?? null);
   renderer.setSpectrumTextures(spectrumTextures);
+  /*
+   * 波形：生成器侧的 `u_wave`。与频谱共用「谁供数」的注入方式，但**不给合成器** ——
+   * 特效那边没有读波形的消费方，多绑一条就是白上传。
+   */
+  const waveformTextures = new WaveformTextures(renderer.kit);
+  waveformTextures.setSource(opts.waveform ?? null);
+  algos.setSpectrumTextures(spectrumTextures);
+  algos.setWaveformTextures(waveformTextures);
 
   /*
    * 字形图集（`u_atlas`）：无条件建。它是纯 CPU 数据 + 一张纹理，没有跨帧
@@ -315,6 +331,7 @@ export function createRenderCore(
     bake,
     features: opts.features ?? null,
     spectrum: spectrumTextures,
+    wave: waveformTextures,
     glyphs,
     curves,
     luts,
@@ -339,6 +356,7 @@ export function createRenderCore(
     bake,
     features: opts.features ?? null,
     spectrum: spectrumTextures,
+    wave: waveformTextures,
     glyphs,
     curves,
     luts,
@@ -355,6 +373,7 @@ export function createRenderCore(
     video,
     kit: renderer.kit,
     spectrumTextures,
+    waveformTextures,
     tracker,
     glyphs,
     curves,

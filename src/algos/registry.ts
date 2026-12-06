@@ -52,6 +52,8 @@ import { blackHoleThreeDef } from './black-hole-three';
 // 闪回：`recall` 型 —— 内容来自时间轴上更早的那一帧，不是算法（见 flashback.ts）
 import { flashbackDef } from './flashback';
 import { barsDef } from './bars';
+// 音频可视化：频谱（条 / 折线 / 环 / 轮廓）与原始波形（示波器）的同一份实现
+import { audioVisDef } from './audio-vis';
 import { gridDef } from './grid';
 import { gradientDef } from './gradient';
 // 黑边：四条边各给一个百分比，压在画面之上改画幅（realtime）
@@ -118,6 +120,8 @@ const DEFS = new Map<string, GeneratorDef>(
     barsDef,
     gridDef,
     gradientDef,
+    // 音频可视化：五种样式共用一份 fragment，数据来自 u_spectrum / u_wave
+    audioVisDef,
     // 黑边：不是图案而是画幅遮罩，压在别的轨上把画面裁成别的比例
     letterboxDef,
     // 噪声场：三族 × 2D/3D 的灰度噪声，噪声库在 noise-lib.ts
