@@ -965,6 +965,11 @@ export interface Capabilities {
         types: string[];
         writeVia: string;
         readVia: string;
+        /**
+         * 哪些参数能打关键帧（曲线键 = 参数键，与算法参数同一个 `clip.curves`
+         * 空间）。`rebuild:true` 的除外：它们每帧变就等于每帧重建场景。
+         */
+        keyframable: string;
         /** 参数面板由 `params()` 驱动。代码里没声明就没有对应控件。 */
         uiEditable: boolean;
       };

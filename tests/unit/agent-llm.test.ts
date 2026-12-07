@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   createSseParser,
   isTransportFailure,
+  LLM_IDLE_MS,
   LLM_RECONNECT,
+  LLM_THINKING_MS,
   reconnectDelay,
   shouldReconnect,
+  silenceBudget,
 } from '../../src/agent/llm/transport';
 import {
   advanceStreak,
@@ -70,7 +73,7 @@ describe('断线重连的判据', () => {
     for (const code of ['auth', 'balance', 'rate-limit', 'context', 'bad-response'] as const) {
       expect(isTransportFailure(new LlmError(code, 'x')), code).toBe(false);
     }
-    // 超时也不重试：单请求 300 s，再试两次就是把「卡死」拉长到十几分钟
+    // 超时也不重试：静默已经判死，再等一轮预算只是把「卡死」拉得更长
     expect(isTransportFailure(new LlmError('timeout', 'timeout'))).toBe(false);
     // 不是 LlmError 的东西（例如上层 bug）不该被当成网络问题
     expect(isTransportFailure(new TypeError('boom'))).toBe(false);
@@ -89,6 +92,19 @@ describe('断线重连的判据', () => {
   it('总退避有界：重连配额加到 6 次就该被这条挡住', () => {
     const waits = Array.from({ length: LLM_RECONNECT.attempts - 1 }, (_, i) => reconnectDelay(i + 1));
     expect(waits.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(8_000);
+  });
+});
+
+/* ------------------------------------------------------------ 静默超时 */
+
+describe('超时是静默判据，不是总时长', () => {
+  it('首字节前按思考预算等，远长于流式静默', () => {
+    // 守卫的意图：「思考五分钟」本身不能被判超时（按总时长计时就会）
+    expect(silenceBudget('first-byte')).toBe(LLM_THINKING_MS);
+    expect(silenceBudget('first-byte')).toBeGreaterThan(300_000);
+    // 流已经开始之后，卡住 5 分钟就算死
+    expect(silenceBudget('stream')).toBe(LLM_IDLE_MS);
+    expect(silenceBudget('stream')).toBeLessThan(silenceBudget('first-byte'));
   });
 });
 

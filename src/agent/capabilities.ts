@@ -411,6 +411,11 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
           types: ['range', 'select', 'checkbox', 'color'],
           writeVia: 'set_params({ clipId, target: "source", params })',
           readVia: 'get_scene -> clips[].source.params (values); the schema is params() inside source.code',
+          /*
+           * 曲线键 = 参数键（与算法参数同一个 `clip.curves` 空间）。`rebuild:true`
+           * 的参数不能关键帧：它们每帧变就等于每帧重建场景。
+           */
+          keyframable: 'range params with rebuild !== true; curve key = param key; set_curve writes them',
           uiEditable: true,
         },
       },

@@ -78,6 +78,12 @@ function params() {
 值每帧**就地**写进 `ctx.params` —— 代码在 `create` 里存下的引用一直有效，不必
 自己缓存。`rebuild: true` 的参数改了会整份重建场景（几何分段数那类），其余只改值。
 
+`range` 参数的值每帧经 `core/modulation.ts::resolveParam` 求值（曲线键就是参数键，
+与算法参数同一个 `clip.curves` 空间），所以它们**能打关键帧、也能绑调制器**；
+`select` / `checkbox` / `color` / `asset` 始终是静态值。`rebuild: true` 的参数不参与
+求值（也不给关键帧）：值每帧变就等于每帧重建场景。曲线求值后仍走 `coerceThreeValue`
+夹取，与静态值那条路是同一份规则。
+
 **不要为了「显得可调」而加参数。** 判据是人真的会想拧、而代码自己猜不到答案：
 光强 / 颜色、镜头（距离、FOV、滚转）、程序化外观的密度与调色。动画本身驱动的量
 不该开成参数（那是 `update(t)` 的活）。

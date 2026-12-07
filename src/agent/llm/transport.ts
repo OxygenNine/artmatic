@@ -32,8 +32,34 @@ import { protocolFor, ruleFor } from './providers/routing';
 import type { ProviderDef } from './providers/types';
 import { LlmError, type ChatResult, type LlmConfig, type WireMessage } from './types';
 
-/** 单次请求的超时（毫秒）。开思考的长回答 + 长工具循环需要留足。 */
-export const LLM_TIMEOUT_MS = 300_000;
+/**
+ * 流式期间**两块数据之间**允许的最长静默（毫秒）。
+ *
+ * **不是一次请求的总预算。** 思考模型先想五分钟再开口是常态，按「从发请求算起
+ * 的总时长」计时，等于「它只要想得久就必然被判超时」—— 而那时上游完全正常。
+ * 判据只能是「有没有新字节」，见 `once()` 里的 `arm()`。
+ */
+export const LLM_IDLE_MS = 300_000;
+
+/**
+ * 首字节之前允许的最长静默（毫秒）。
+ *
+ * 有的模型与网关**在思考阶段一个字节都不发**：没有 reasoning 增量、没有
+ * keep-alive，连 Header 都要等想完才回。这段静默是它正常工作的一部分，
+ * 不能按 5 分钟判死 —— 只能给一个足够长的上限（超过它才说明不是在想，是挂了）。
+ *
+ * 与子代理的 `SUBAGENT_WALL_MS`（30 分钟）是两件事：那是**整个 run** 的上限，
+ * 这里是单次请求里「一个字都没吐」的上限。
+ */
+export const LLM_THINKING_MS = 900_000;
+
+/** 静默判据的两个阶段：等第一个字节（含头）/ 流已经开始。 */
+export type SilencePhase = 'first-byte' | 'stream';
+
+/** 这一阶段该等多久。纯函数，单测钉着「思考五分钟不许被判超时」这条意图。 */
+export function silenceBudget(phase: SilencePhase): number {
+  return phase === 'first-byte' ? LLM_THINKING_MS : LLM_IDLE_MS;
+}
 
 /**
  * 断线重连的预算。
@@ -364,8 +390,8 @@ export function isTransportFailure(e: unknown): boolean {
  * 断线重连的判据（纯函数，单测钉着）。三条同时成立才重连：
  *
  *  1. **传输层失败**。401 / 402 / 429 / 400 / 上下文超限都是上游**给出**的答复，
- *     再发一遍只会拿到同一个答复，却把报错拖慢 5 秒。超时也不重试 —— 单请求
- *     300 s，再试两次就是 15 分钟看起来像卡死。
+ *     再发一遍只会拿到同一个答复，却把报错拖慢 5 秒。**超时也不重试** —— 静默
+ *     判死之后再等一轮预算，只是把「已经卡住」拉得更长。
  *  2. **一个字节都还没收到**。已经吐过字再重发会把半截回答重放一遍；
  *     `emitted` 由 `streamChat` 按 onText / onReasoning 记账。
  *  3. **请求体不变**。重发的是首次那份 body **字符串本身**（见 `streamChat`
@@ -425,15 +451,26 @@ async function once(
   handlers: StreamHandlers,
 ): Promise<ChatResult> {
   const ctrl = new AbortController();
-  let timedOut = false;
-  const timer = setTimeout(() => {
-    timedOut = true;
-    ctrl.abort();
-  }, LLM_TIMEOUT_MS);
+  /** 触发超时的那份预算（0 = 没超时）。错误文案要照原样说是**哪一段**静默判死的。 */
+  let timedOutMs = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * 重新起表。**每收到数据就续一次** —— 判据是「还有没有进展」，而不是「从发请求
+   * 算起过了多久」。只起一次表的写法会让「想五分钟再答」被当成卡死。
+   */
+  const arm = (phase: SilencePhase): void => {
+    const ms = silenceBudget(phase);
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      timedOutMs = ms;
+      ctrl.abort();
+    }, ms);
+  };
   const onAbort = (): void => ctrl.abort();
   signal?.addEventListener('abort', onAbort, { once: true });
 
   try {
+    arm('first-byte');
     let res: Response;
     try {
       res = await fetch(plan.url, {
@@ -443,11 +480,13 @@ async function once(
         signal: ctrl.signal,
       });
     } catch (e) {
-      if (timedOut) throw new LlmError('timeout', `timeout after ${LLM_TIMEOUT_MS} ms`);
+      if (timedOutMs) throw new LlmError('timeout', `no data for ${timedOutMs} ms`, undefined, undefined, timedOutMs);
       if (signal?.aborted) throw new LlmError('cancelled', 'aborted');
       // 浏览器把 CORS / DNS / 断网都报成 TypeError（没有可读的 status）。
       throw new LlmError('network', e instanceof Error ? e.message : String(e), undefined, plan.url);
     }
+    // 头到了不等于正文开始了：思考阶段可能连头一起押后，这一段仍按首字节预算等。
+    arm('first-byte');
 
     if (!res.ok) {
       let detail = '';
@@ -485,6 +524,8 @@ async function once(
     while (!done) {
       const chunk = await reader.read();
       if (chunk.done) break;
+      // 流已经开始：之后只按「两块数据之间的静默」判死（keep-alive 注释帧也算进展）。
+      arm('stream');
       const text = decoder.decode(chunk.value, { stream: true });
       for (const event of parser.push(text)) {
         if (reducer.push(event)) {
@@ -502,11 +543,11 @@ async function once(
     return reducer.finish();
   } catch (e) {
     if (e instanceof LlmError) throw e;
-    if (timedOut) throw new LlmError('timeout', `timeout after ${LLM_TIMEOUT_MS} ms`);
+    if (timedOutMs) throw new LlmError('timeout', `no data for ${timedOutMs} ms`, undefined, undefined, timedOutMs);
     if (signal?.aborted) throw new LlmError('cancelled', 'aborted');
     throw new LlmError('network', e instanceof Error ? e.message : String(e));
   } finally {
-    clearTimeout(timer);
+    if (timer) clearTimeout(timer);
     signal?.removeEventListener('abort', onAbort);
   }
 }

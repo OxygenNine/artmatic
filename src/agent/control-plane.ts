@@ -2981,9 +2981,18 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           }), { hint: 'edit the plugin with plugin_edit; a referencing clip has no code of its own' });
         }
         const next = checkThreeCode(code);
+        /*
+         * 旧代码里有、新代码里没有的参数键：它们上的曲线在新参数表里没有对应物，
+         * 留着既不生效、又会让 `set_curve` 的可读名解析多出一批死键。
+         * **同名键保留** —— 改代码通常只是改实现，不该顺手删掉用户做的动画
+         * （与 `set_generator` 的全删不同：那是换了一整个生成器）。
+         */
+        const staleKeys = new Set(readThreeParams(target.source.code ?? '').map((d) => d.key));
+        for (const d of readThreeParams(next)) staleKeys.delete(d.key);
         store.updateClip(clipId, label('set_three_code'), (c) => {
           if (c.kind !== 'source' || c.source.type !== 'three') return;
           c.source.code = next;
+          for (const key of staleKeys) delete c.curves[key];
         });
         /*
          * 试跑用**落库后**的对象：`updateClip` 里可能还有校验侧的清洗，
@@ -4131,6 +4140,20 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         .filter((p) => p.type === 'range')
         .map((p) => p.key);
       return [...SOURCE_KEYS, ...algoKeys];
+    }
+    /*
+     * three 片段：参数表住在代码里。只收 `range` 且非 `rebuild` 的键（那两类
+     * 每帧变就是每帧重建场景），并跳过片段级键 —— 同名时让位给 `opacity` /
+     * `transform.*`（与曲线编辑器同一份判据，见 `curve-meta.ts::CLIP_KEYS`）。
+     */
+    if (clip.source.type === 'three') {
+      const code = threeCodeOf(clip.source);
+      if (!code) return SOURCE_KEYS;
+      const threeKeys = readThreeParams(code)
+        .filter((d) => d.type === 'range' && !d.rebuild)
+        .map((d) => d.key)
+        .filter((k) => !SOURCE_KEYS.includes(k));
+      return [...SOURCE_KEYS, ...threeKeys];
     }
     // 视频变速：`speed` 与 opacity / transform.* 同构，**允许负值**（倒放）。
     if (clip.source.type === 'video') return [...SOURCE_KEYS, 'speed'];

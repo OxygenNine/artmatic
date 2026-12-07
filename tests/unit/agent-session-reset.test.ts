@@ -5,7 +5,6 @@ import { deferred } from './_deferred';
 const streamChatMock = vi.hoisted(() => vi.fn());
 
 vi.mock('../../src/agent/llm/transport', () => ({
-  LLM_TIMEOUT_MS: 1,
   streamChat: streamChatMock,
 }));
 

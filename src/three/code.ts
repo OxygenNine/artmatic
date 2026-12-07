@@ -316,6 +316,33 @@ export function mergeThreeParams(
 }
 
 /**
+ * 求值后的参数表：**只含定义表里的键**，每个都夹过。
+ *
+ * `range` 且非 `rebuild` 的键交给调用方注入的求值器（曲线 + 调制，见
+ * `core/modulation.ts::resolveParam`），其余一律取静态值。
+ *
+ * `rebuild: true` 的参数**不参与求值**：它们的值变了要重建场景，而曲线每帧
+ * 都在变 —— 求值等于每帧重建（面板一拖就卡）；不求值又会让「值在变但没人
+ * 消费」。界面也不给这些参数打关键帧（`curve-meta.ts` 同一条判据）。
+ *
+ * 先求值后夹取，与生成器那条路（`evalParams` → `three-source.ts` →
+ * `mergeThreeParams`）**逐位一致**：两条路各夹一次才会出现两个答案。
+ */
+export function resolveThreeParams(
+  defs: readonly ThreeParamDef[],
+  values: Record<string, number | string> | undefined,
+  evalRange: (key: string, base: number) => number,
+): Record<string, number | string> {
+  const out: Record<string, number | string> = {};
+  for (const d of defs) {
+    const base = values?.[d.key] ?? d.defaultValue;
+    const raw = d.type === 'range' && !d.rebuild ? evalRange(d.key, Number(base)) : base;
+    out[d.key] = coerceThreeValue(d, raw);
+  }
+  return out;
+}
+
+/**
  * 需要重建场景的那几个键的签名。值变了 → 重建；其余参数变了 → 只改 `ctx.params`。
  * 用字符串而不是对象比较：调用方每帧都要判断，深比较不值。
  */

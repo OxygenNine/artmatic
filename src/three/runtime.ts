@@ -36,10 +36,11 @@
 import type { Kit } from '../engine/kit';
 import type { SourceTexture } from '../engine/compositor';
 import type { SourceClip } from '../core/schema';
+import { resolveParam, type ResolveCtx } from '../core/modulation';
 import {
   compileThreeCode,
-  mergeThreeParams,
   readThreeParams,
+  resolveThreeParams,
   threeRebuildSignature,
   type ThreeApiContext,
   type ThreeParamDef,
@@ -164,6 +165,14 @@ export function createThreeRuntime(
     getFps: () => number;
     getSeed: () => number;
     /**
+     * 参数求值上下文（拍网格 · 帧率 · 种子 · 调制器表 · 音频）。
+     *
+     * 与 `AlgoRuntime.resolve` 收的那一组同源。调用方必须从「**这一帧渲哪份
+     * 工程**」（`renderer.currentProject`）取：闪回重渲的是历史时刻，拿当前
+     * 工程会给它一条按播放头算的曲线。
+     */
+    getResolveCtx: () => Omit<ResolveCtx, 'clipStart'>;
+    /**
      * 已解码的**图片**素材（`engine/media-assets.ts::ImageEntry`）。
      *
      * 返回的是「主链那份已解码的源」，不是纹理 —— three 有自己的上下文，
@@ -276,6 +285,23 @@ export function createThreeRuntime(
     return tex;
   }
 
+  /**
+   * 这一刻每个参数真正给代码看的值。
+   *
+   * `t` 是**绝对秒**：曲线的基准点用 `clip.start`，与 `engine/stack.ts`、
+   * `algos/runtime.ts` 同一条约定（`update()` 收到的才是片段内秒）。
+   * 夹取在 `resolveThreeParams` 里做，与静态值那条路径共用 `coerceThreeValue`。
+   */
+  function paramValuesFor(
+    defs: readonly ThreeParamDef[],
+    clip: SourceClip,
+    t: number,
+  ): Record<string, number | string> {
+    const raw = clip.source.type === 'three' ? clip.source.params : undefined;
+    const rctx: ResolveCtx = { ...opts.getResolveCtx(), clipStart: clip.start };
+    return resolveThreeParams(defs, raw, (key, base) => resolveParam(clip, key, base, t, rctx));
+  }
+
   function build(clip: SourceClip, code: string, w: number, h: number): Inst {
     const defs = readThreeParams(code);
     const values = clip.source.type === 'three' ? clip.source.params : undefined;
@@ -314,7 +340,8 @@ export function createThreeRuntime(
       clipId: clip.id,
       renderer,
       // 同一个对象每帧就地改：`create` 里存下的引用一直有效。
-      params: mergeThreeParams(defs, values),
+      // 建场景时取片段起点那一刻的值；之后 `bind()` 每帧就地覆盖。
+      params: paramValuesFor(defs, clip, clip.start),
       texture: (assetId: string) => assetTexture(inst, assetId),
     };
     inst.ctx = ctx;
@@ -525,7 +552,7 @@ export function createThreeRuntime(
        * 参数**每帧就地更新**（同一个对象）：代码在 `create` 里存下的
        * `ctx.params` 引用一直有效，不必自己缓存。这里只写定义表里的键。
        */
-      const merged = mergeThreeParams(inst.defs, clip.source.type === 'three' ? clip.source.params : undefined);
+      const merged = paramValuesFor(inst.defs, clip, t);
       const sig = paramsSignature(merged);
       syncParams(inst, merged);
 
@@ -591,7 +618,7 @@ export function createThreeRuntime(
       if (inst.err) {
         return { ok: false, error: inst.err, checked: 'render', drawCalls: 0, filled: 0 };
       }
-      syncParams(inst, mergeThreeParams(inst.defs, clip.source.type === 'three' ? clip.source.params : undefined));
+      syncParams(inst, paramValuesFor(inst.defs, clip, clip.start));
       try {
         renderInst(inst, 0, 0, pw, ph);
       } catch (err) {

@@ -13,6 +13,7 @@ import {
   mergeThreeParams,
   normalizeThreeParams,
   readThreeParams,
+  resolveThreeParams,
   threeRebuildSignature,
 } from '../../src/three/code';
 
@@ -133,6 +134,41 @@ describe('coerceThreeValue / mergeThreeParams', () => {
     const sig = threeRebuildSignature(withRebuild, { segs: 32, hue: 0.9 });
     expect(sig).toBe('segs=32;');
     expect(threeRebuildSignature(withRebuild, { segs: 32, hue: 0.1 })).toBe(sig);
+  });
+});
+
+describe('resolveThreeParams', () => {
+  const defs = normalizeThreeParams([
+    { key: 'hue', type: 'range', min: 0, max: 1, defaultValue: 0.5 },
+    { key: 'segs', type: 'range', min: 1, max: 64, defaultValue: 16, rebuild: true },
+    { key: 'mode', type: 'select', options: [{ value: 'a' }, { value: 'b' }], defaultValue: 'a' },
+  ]);
+
+  it('range 走求值器，其余取静态值，结果仍然夹取', () => {
+    const seen: string[] = [];
+    const out = resolveThreeParams(defs, { hue: 0.25, mode: 'b' }, (key, base) => {
+      seen.push(key);
+      return base + 10; // 越界：1 之后被 max 夹回
+    });
+    expect(seen).toEqual(['hue']);
+    expect(out.hue).toBe(1);
+    expect(out.mode).toBe('b');
+    expect(Object.keys(out).sort()).toEqual(['hue', 'mode', 'segs']);
+  });
+
+  it('rebuild 参数不求值（曲线每帧变 = 每帧重建场景）', () => {
+    const seen: string[] = [];
+    const out = resolveThreeParams(defs, { segs: 32 }, (key) => {
+      seen.push(key);
+      return 8;
+    });
+    expect(seen).toEqual(['hue']);
+    expect(out.segs).toBe(32);
+  });
+
+  it('求值器给出 NaN 时退回默认值（不把一整帧变成黑）', () => {
+    const out = resolveThreeParams(defs, { hue: 0.75 }, () => Number.NaN);
+    expect(out.hue).toBe(0.5);
   });
 });
 

@@ -15,6 +15,8 @@ import type { RangeParam } from '../../effects/types';
 import { getGenerator } from '../../algos/registry';
 import { isAnimatableParam } from '../../algos/types';
 import { getEffect } from '../../effects/registry';
+import { readThreeParams } from '../../three/code';
+import { resolveThreeCode, type ThreeCodeResolver } from '../../three/ref';
 import { resolveLabel } from '../../i18n/label';
 import { tr } from '../../i18n/index.svelte';
 
@@ -52,6 +54,13 @@ const CLIP_LABELS: Record<string, 'insp.opacity' | 'insp.posX' | 'insp.posY' | '
   'transform.rot': 'insp.rotate',
 };
 
+/**
+ * 片段级曲线键（`engine/stack.ts::resolveSource` 无条件读，对所有源生效）。
+ * 源自己的参数撞上这些名字时**让位** —— 否则「改层不透明度」会顺手改到
+ * 插件参数上，而两边都不报错。
+ */
+const CLIP_KEYS = new Set(CLIP_PARAMS.map((p) => p.key));
+
 /** 片段自身的基值（与 `ui/clip-edit.ts::baseOf` 同一份数据，但不依赖它）。 */
 function clipBase(clip: AnyClip, key: string): number {
   if (clip.kind !== 'source') return 0;
@@ -66,9 +75,16 @@ function clipBase(clip: AnyClip, key: string): number {
 /**
  * 一个片段上**全部**可关键帧参数（含尚未建曲线的）。
  *
- * 顺序 = 界面里的顺序：片段 → 生成器 → 特效链 → 音频。
+ * 顺序 = 界面里的顺序：片段 → 生成器 → three 片段参数 → 特效链 → 音频。
+ *
+ * `resolveCode` 是**引用型 three 片段**的代码解析口（`source.ref`）：参数表住在
+ * 代码里，而插件宿主不认识本模块，所以由调用方注入（与 `render/` 同一手法）。
+ * 不传 = 引用型片段没有参数可列（内联型不受影响）。
  */
-export function animatableParams(clip: AnyClip): CurveParam[] {
+export function animatableParams(
+  clip: AnyClip,
+  resolveCode?: ThreeCodeResolver | null,
+): CurveParam[] {
   const out: CurveParam[] = [];
   const seen = new Set<string>();
   const push = (p: CurveParam): void => {
@@ -124,6 +140,32 @@ export function animatableParams(clip: AnyClip): CurveParam[] {
           step: p.step,
           base: Number(clip.source.params[p.key] ?? p.defaultValue),
           animatable,
+        });
+      }
+    }
+  }
+
+  if (clip.kind === 'source' && clip.source.type === 'three') {
+    const code = resolveThreeCode(clip.source, resolveCode);
+    if (code) {
+      const group = tr('curve.group.three');
+      for (const p of readThreeParams(code)) {
+        /*
+         * `rebuild: true` 不可关键帧：曲线每帧变，而它每帧重建场景
+         * （面板一拖就卡）。与生成器那条判据同源（`algos/types.ts::isAnimatableParam`）。
+         */
+        if (p.type !== 'range' || p.rebuild) continue;
+        // 撞上片段级键就让位（见 `CLIP_KEYS`）。
+        if (CLIP_KEYS.has(p.key)) continue;
+        push({
+          key: p.key,
+          label: resolveLabel(p.label, tr),
+          group,
+          min: p.min ?? 0,
+          max: p.max ?? 1,
+          step: p.step ?? 0.01,
+          base: Number(clip.source.params?.[p.key] ?? p.defaultValue),
+          animatable: true,
         });
       }
     }
@@ -194,7 +236,11 @@ function rangeParam(p: RangeParam, group: string, key: string, base: number): Cu
 }
 
 /** 按键名找参数定义；找不到时给一个 0..1 的兜底（与 `animatableParams` 的尾部一致）。 */
-export function curveParamOf(clip: AnyClip, key: string | null): CurveParam | null {
+export function curveParamOf(
+  clip: AnyClip,
+  key: string | null,
+  resolveCode?: ThreeCodeResolver | null,
+): CurveParam | null {
   if (!key) return null;
-  return animatableParams(clip).find((p) => p.key === key) ?? null;
+  return animatableParams(clip, resolveCode).find((p) => p.key === key) ?? null;
 }

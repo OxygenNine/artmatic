@@ -252,6 +252,13 @@ export class LlmError extends Error {
     message: string,
     readonly status?: number,
     readonly detail?: string,
+    /**
+     * `timeout` 专用：是**哪一份静默预算**判死的（毫秒）。
+     *
+     * 上游自报的 408 / 504 也是 `timeout`，但它跟本地的静默阈值无关，所以缺席 ——
+     * 面板据此分成两句话，否则「网关超时」会被说成「模型 5 分钟没响应」。
+     */
+    readonly timeoutMs?: number,
   ) {
     super(message);
     this.name = 'LlmError';

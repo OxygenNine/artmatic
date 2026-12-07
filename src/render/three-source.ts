@@ -38,8 +38,20 @@ export function threeGeneratorProvider(resolve: ThreeResolver | null | undefined
     frame: number,
   ): SourceTexture | null => {
     if (!resolve) return null;
-    // 只换 source：id / start / end 是实例缓存与时间换算的依据，必须保留。
-    const asThree: SourceClip = { ...clip, source: { type: 'three', code, params } };
+    /*
+     * 只换 source：id / start / end 是实例缓存与时间换算的依据，必须保留。
+     *
+     * **曲线与调制槽要一起剥掉**：`params` 已经在 `AlgoRuntime.evalParams` 里
+     * 求值过一轮，而 three 运行时对 `range` 参数还会再走一次 `resolveParam`。
+     * 留着它们就是求值两遍 —— 曲线是「覆盖 base」所以看不出，调制是「在 base
+     * 上叠加」所以静默变成两倍。
+     */
+    const asThree: SourceClip = {
+      ...clip,
+      curves: {},
+      mods: undefined,
+      source: { type: 'three', code, params },
+    };
     return resolve(asThree, t, frame);
   };
 }

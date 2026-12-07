@@ -47,7 +47,7 @@ import { uploadImage, fileStillValid } from './files';
 import { cacheStatsOf, mergeCacheStats } from './usage';
 import { TOOL_BY_NAME, toolsFor, type ToolSpec } from '../tools';
 import { RESUME_NOTE, SUMMARY_SYSTEM, SYSTEM_PROMPT, summaryRequest } from './prompt';
-import { LLM_TIMEOUT_MS, streamChat } from './transport';
+import { streamChat } from './transport';
 import { parseToolArguments } from './tool-args';
 import { apisOf, contextLimitOf, supportsImages } from './providers/registry';
 import type { ToolExecutor } from './executor';
@@ -1681,7 +1681,10 @@ function describeError(e: unknown): string {
       case 'network':
         return tr('agent.llm.network', { detail: e.detail ?? e.message });
       case 'timeout':
-        return tr('agent.llm.timeout', { ms: LLM_TIMEOUT_MS });
+        // 本地静默判死带预算；上游自报的 408 / 504 没有，不能借用本地阈值去说它。
+        return e.timeoutMs
+          ? tr('agent.llm.timeout', { min: Math.round(e.timeoutMs / 60_000) })
+          : tr('agent.llm.timeoutRemote');
       case 'cancelled':
         return tr('agent.llm.cancelled');
       case 'transport':

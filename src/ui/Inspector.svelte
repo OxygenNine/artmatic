@@ -319,17 +319,26 @@ import { hashSeed, mulberry32 } from '../core/prng';
     rememberRecentAlgo(genId);
   }
 
-  function paramKeyableProps(clip: AnyClip, p: RangeParam) {
+  /**
+   * 可关键帧参数的公共 props（算法参数 · three 片段参数）。
+   *
+   * 基值都住在 `source.params`：那是「没有曲线时取的值」，曲线一旦存在就
+   * **覆盖**它（不是相加）—— 与渲染侧唯一入口 `resolveParam` 的语义一致。
+   */
+  function paramKeyableProps(clip: AnyClip, p: { key: string; defaultValue: number | string }) {
     return {
       base:
-        clip.kind === 'source' && clip.source.type === 'algo'
-          ? Number(clip.source.params[p.key] ?? p.defaultValue)
-          : p.defaultValue,
+        clip.kind === 'source' && (clip.source.type === 'algo' || clip.source.type === 'three')
+          ? Number(clip.source.params?.[p.key] ?? p.defaultValue)
+          : Number(p.defaultValue),
       curve: clip.curves[p.key],
       clipStart: clip.start,
       clipId: clip.id,
       curveKey: p.key,
-      onBase: (v: number) => setAlgoParam(clip, p.key, v),
+      onBase: (v: number) => {
+        if (clip.kind === 'source' && clip.source.type === 'three') setThreeParam(clip, p.key, v);
+        else setAlgoParam(clip, p.key, v);
+      },
       onKey: (v: number, anchor: { beat: number } | null) =>
         upd(clip, tr('insp.keyframe'), (c) => upsertCurveKey(c, p.key, v, appState.playT, anchor, appState.project.beatGrid)),
       onRemoveKey: (i: number) =>
@@ -1449,16 +1458,32 @@ import { hashSeed, mulberry32 } from '../core/prng';
           {#each threeParams as p (p.key)}
             {@const val = clip.source.params?.[p.key] ?? p.defaultValue}
             {#if p.type === 'range'}
-              <NumericField
-                label={resolveLabel(p.label, tr)}
-                min={p.min ?? 0}
-                max={p.max ?? 1}
-                step={p.step ?? 0.01}
-                value={Number(val)}
-                sliderTestid="three-param-slider"
-                numberTestid={`three-param-${p.key}`}
-                oninput={(v) => setThreeParam(clip, p.key, v)}
-              />
+              {#if p.rebuild}
+                <!-- 改了要重建场景，所以不给关键帧（与生成器同一条判据） -->
+                <NumericField
+                  label={resolveLabel(p.label, tr)}
+                  min={p.min ?? 0}
+                  max={p.max ?? 1}
+                  step={p.step ?? 0.01}
+                  value={Number(val)}
+                  tipText={tr('insp.bakedParamTip', { label: resolveLabel(p.label, tr) })}
+                  sliderTestid="three-param-slider"
+                  numberTestid={`three-param-${p.key}`}
+                  oninput={(v) => setThreeParam(clip, p.key, v)}
+                />
+              {:else}
+                <!-- 曲线值每帧经 `resolveParam` 求值再夹取（`three/code.ts`），
+                     与静态值那条路共用同一份定义表。 -->
+                <KeyableField
+                  label={resolveLabel(p.label, tr)}
+                  min={p.min ?? 0}
+                  max={p.max ?? 1}
+                  step={p.step ?? 0.01}
+                  sliderTestid="three-param-slider"
+                  numberTestid={`three-param-${p.key}`}
+                  {...paramKeyableProps(clip, p)}
+                />
+              {/if}
             {:else if p.type === 'select'}
               <Field label={resolveLabel(p.label, tr)}>
                 <Select

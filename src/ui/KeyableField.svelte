@@ -73,6 +73,9 @@
     mods?: ModSlot[];
     /** 写入调制槽。`null` = 清空该参数的全部调制。 */
     onMods?: (next: ModSlot[] | null) => void;
+    /** 滑杆 / 数字框的 testid（与 `NumericField` 同名字段）。 */
+    sliderTestid?: string;
+    numberTestid?: string;
   }
   const {
     label,
@@ -93,6 +96,8 @@
     curveKey,
     mods,
     onMods,
+    sliderTestid,
+    numberTestid,
   }: Props = $props();
 
   const grid = $derived(appState.project.beatGrid);
@@ -261,6 +266,7 @@
       {scale}
       value={Math.max(min, Math.min(max, value))}
       ariaLabel={label}
+      testid={sliderTestid}
       oninput={beginSlide}
       onchange={() => appState.endEditKey()}
     />
@@ -271,6 +277,7 @@
       {step}
       width={58}
       ariaLabel={tr('ctl.valueAria', { label })}
+      testid={numberTestid}
       oninput={beginSlide}
       onchange={(v) => {
         slide(v);

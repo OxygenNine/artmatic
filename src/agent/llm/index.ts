@@ -64,7 +64,6 @@ export {
   createSseParser,
   planTransports,
   resetTransportPreference,
-  LLM_TIMEOUT_MS,
   type TransportPlan,
 } from './transport';
 export { parseToolArguments } from './tool-args';

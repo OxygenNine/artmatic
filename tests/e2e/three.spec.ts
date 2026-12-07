@@ -121,6 +121,30 @@ function create(THREE, ctx) {
 }
 `;
 
+/**
+ * 满屏白块 + 一个 `scale` 参数（正交相机，缩放多少就占多少画面）。
+ *
+ * 曲线用例专用：色带取样要能一值定生死 —— 满屏白 → 缩到 0.1 时左右两侧全红。
+ * 不用 `PARAM_CODE`：它的透视相机只让白块占中间约一半，边缘本来就是红的。
+ */
+const CURVE_CODE = `
+function params() {
+  return [{ key: 'scale', type: 'range', label: 'Scale', min: 0, max: 1, step: 0.01, defaultValue: 1 }];
+}
+function create(THREE, ctx) {
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 10);
+  camera.position.z = 1;
+  const quad = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.MeshBasicMaterial({ color: 0xffffff }),
+  );
+  quad.frustumCulled = false;
+  scene.add(quad);
+  return { scene, camera, update() { quad.scale.setScalar(Number(ctx.params.scale)); } };
+}
+`;
+
 interface StageApi {
   store: {
     addTrack: (kind: 'visual', name?: string) => string;
@@ -530,6 +554,41 @@ test('参数：代码里声明、Agent 改值、画面跟着变，检查器出�
   // 检查器按 params() 出控件（选中之后才渲染）
   await expect(page.getByTestId('three-param-tint')).toBeVisible();
   await expect(page.getByTestId('three-param-shrink')).toBeVisible();
+});
+
+test('曲线：three 片段的 range 参数可以打关键帧', async ({ page }) => {
+  /*
+   * 守的是「曲线键 = 参数键」这条接缝：值的来源从静态 `source.params` 换成
+   * `resolveParam`（曲线 + 调制）之后，同一个参数在两个时刻必须给出两个画面。
+   * 断了的表现极安静 —— 面板上的滑杆照常，画面只是不动。
+   */
+  await openDemo(page);
+  await stage(page, CURVE_CODE);
+  // 静态值 scale = 1：白块铺满，左右中段都是白。
+  await waitForLayer(page, 0, (s) => isWhite(s.left) && isWhite(s.right), 'scale=1');
+
+  // `set_curve` 是 Agent 与 UI 共用的写入路径（曲线键就是参数键）。
+  const set = await page.evaluate(async () => {
+    const A = (window as never as {
+      __artmatic: {
+        control: {
+          setCurve: (clipId: string, param: string, curve: unknown) => Promise<{ ok: boolean; error?: unknown }>;
+        };
+      };
+    }).__artmatic;
+    return A.control.setCurve('e2e-three', 'scale', {
+      keys: [
+        { t: 0, v: 1, interp: 'linear' },
+        { t: 2, v: 0.1, interp: 'linear' },
+      ],
+    });
+  });
+  expect(set.ok).toBe(true);
+
+  // t=2 时缩到 0.1：左右两侧必须透出底层纯红（中心仍是白块）。
+  const shrunk = await waitForLayer(page, 2, (s) => isRed(s.left) && isRed(s.right), 'scale 曲线到 0.1');
+  expect(isRed(shrunk.left)).toBe(true);
+  expect(isRed(shrunk.right)).toBe(true);
 });
 
 test('素材：ctx.texture 把工程图片贴上来', async ({ page }) => {

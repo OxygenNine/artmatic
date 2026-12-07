@@ -84,6 +84,38 @@ describe('animatableParams', () => {
     expect(p[0]).toMatchObject({ key: 'gain', min: 0, max: 2, base: 1, animatable: true });
   });
 
+  it('three 片段的可关键帧参数来自代码里的 params()：rebuild / 非 range / 片段级同名键除外', () => {
+    const code = `
+      function params() {
+        return [
+          { key: 'scale', type: 'range', min: 0, max: 2, step: 0.01, defaultValue: 1 },
+          { key: 'segs', type: 'range', min: 1, max: 64, step: 1, defaultValue: 16, rebuild: true },
+          { key: 'tint', type: 'color', defaultValue: '#ff0000' },
+          { key: 'opacity', type: 'range', min: 0, max: 1, defaultValue: 0.5 },
+        ];
+      }
+      function create() { return { scene: {}, camera: {} }; }
+    `;
+    const p = animatableParams(source({ type: 'three', code }), null);
+    expect(p.find((x) => x.key === 'scale')).toMatchObject({ min: 0, max: 2, base: 1, animatable: true });
+    // 片段级 `opacity` 已经在列表里：three 参数撞名时让位，只剩一条且基值是片段的
+    expect(p.filter((x) => x.key === 'opacity')).toHaveLength(1);
+    expect(p.find((x) => x.key === 'opacity')!.base).toBe(0.8);
+    // rebuild 每帧变 = 每帧重建场景；color 不在 `resolveParam` 的求值范围里
+    expect(p.some((x) => x.key === 'segs')).toBe(false);
+    expect(p.some((x) => x.key === 'tint')).toBe(false);
+  });
+
+  it('引用型 three 片段靠注入的解析口拿参数表（解析不到 = 没有参数行）', () => {
+    const clip = source({ type: 'three', ref: { plugin: 'p', name: 'n' } });
+    expect(animatableParams(clip, null).some((x) => x.key === 'scale')).toBe(false);
+    const p = animatableParams(
+      clip,
+      () => `function params(){ return [{key:'scale',type:'range',min:0,max:1,defaultValue:1}]; }`,
+    );
+    expect(p.find((x) => x.key === 'scale')).toMatchObject({ animatable: true, base: 1 });
+  });
+
   it('已有但已不可编辑的曲线仍然列出来（否则界面上删不掉）', () => {
     const clip = source({ type: 'solid', color: '#000' }, {
       curves: {

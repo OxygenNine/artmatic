@@ -296,6 +296,22 @@ export function createRenderCore(
     // 素材纹理：three 有自己的上下文，主链那张用不了 —— 给它**已解码的源**，
     // 由它自己上传一份（按 assetId 缓存，素材换了才重建）。
     getImage: (assetId) => sources.resolveImageEntry(assetId),
+    /*
+     * 参数曲线 / 调制的求值上下文（three 片段与生成器共用一个 `resolveParam`）。
+     * 取 `renderer.currentProject` 而不是 `opts.getProject()`：闪回（`recall`）
+     * 与预览缓存（`bake`）渲的是**历史时刻的工程**，拿当前工程会让它们按
+     * 播放头那一条曲线算 —— 而且只有回溯时才看得出来。
+     */
+    getResolveCtx: () => {
+      const p = renderer.currentProject ?? opts.getProject();
+      return {
+        grid: p.beatGrid,
+        fps: p.fps,
+        seed: p.seed,
+        mods: modTable(p.modulators),
+        music: musicSampler,
+      };
+    },
     ...(opts.getThreeCode ? { getThreeCode: (ref) => opts.getThreeCode!(ref.plugin, ref.name) } : {}),
   });
   sources.setThreeResolver(three.bind('main'));

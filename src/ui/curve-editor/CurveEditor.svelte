@@ -99,9 +99,13 @@
     if (!clip) closeCurveEditor(clipId);
   });
 
+  /** 引用型 three 片段的参数表住在插件代码里：解析口从这里注入。 */
+  const threeCode = (ref: { plugin: string; name: string }) =>
+    appState.plugins.threeCode(ref.plugin, ref.name);
+
   const params = $derived.by(() => {
     void appState.version;
-    return clip ? animatableParams(clip) : [];
+    return clip ? animatableParams(clip, threeCode) : [];
   });
 
   const groups = $derived.by(() => {
@@ -147,7 +151,7 @@
 
   const meta = $derived.by(() => {
     void appState.version;
-    return clip && activeKey ? curveParamOf(clip, activeKey) : null;
+    return clip && activeKey ? curveParamOf(clip, activeKey, threeCode) : null;
   });
 
   const grid = $derived(appState.project.beatGrid);

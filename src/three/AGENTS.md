@@ -33,6 +33,8 @@
 
 `algos/` 不认识 three，`three/` 也不认识算法生成器；接缝在 `render/three-source.ts`
 （`ThreeResolver` → `ThreeSourceProvider`，造一个只换 `source` 的临时 clip）。
+那个临时 clip **必须剥掉 `curves` / `mods`**：参数在 `evalParams` 里已经求值过，
+运行时对 `range` 还会再求一次 —— 曲线是覆盖（看不出），调制是叠加（静默翻倍）。
 合流点只有一处的原因：`bind()` 里每个 `clip.source.xxx` 与 `clip.start` 都是
 「这条片段的事实」，加一条平行的入参路径等于让它们全变成二选一 —— 漏掉任何一处
 都不会报错（最典型的是 `clip.start` 漏了，`update(t)` 拿到绝对秒，动画整体偏移）。
@@ -54,6 +56,13 @@
   只写定义表里的键（删掉的参数不能变成幽灵键）。
 - `rebuild: true` 的参数参与重建签名（`threeRebuildSignature`），其余只改值。
   拖滑杆重建场景 = 面板一拖就卡。
+- `range` 参数的值**每帧过 `resolveParam`**（曲线 + 调制，与 algo 同一条入口），
+  曲线键就是参数键；求值后仍在 `resolveThreeParams` 里过 `coerceThreeValue`。生成器
+  那条路（`evalParams` → `three-source.ts`）与片段这条路必须**夹同一份**，别在半路
+  自己 clamp。`rebuild` 参数**不求值**：曲线每帧变 = 每帧重建，界面也不给关键帧
+  （`curve-meta.ts` 跳过它）。
+- 求值上下文走 `getResolveCtx`，装配点取 `renderer.currentProject` —— 闪回与烘焙面
+  渲的是历史时刻，拿当前工程会给它一条按播放头算的曲线。
 - `ctx.texture(assetId)` 走的是**已解码的源**，three 在自己的上下文里上传一份；
   主链那张 `WebGLTexture` 在那边用不了。素材换身份（`ImageEntry` 换了）才 dispose 重建。
 - 素材是异步解码的：拿不到给 `null`，**不要把 null 缓存进闭包**。视频返回 null。

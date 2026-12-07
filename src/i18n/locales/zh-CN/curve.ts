@@ -16,6 +16,7 @@ export const curve = {
 
   'curve.group.clip': '片段',
   'curve.group.algo': '生成器参数',
+  'curve.group.three': 'three 参数',
   'curve.group.effect': '特效参数',
   'curve.group.audio': '音频',
   'curve.group.other': '其它',

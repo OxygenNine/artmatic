@@ -186,7 +186,7 @@
     if (!cv || cv.keys.length === 0) return null;
     const origin = cv.beatAnchor ? timeAtBeat(cv.beatAnchor.beat, grid) : clip.start;
     const keys = cv.keys.map((k) => ({ ...k, t: k.t + origin }));
-    const meta = curveParamOf(clip, key);
+    const meta = curveParamOf(clip, key, (r) => appState.plugins.threeCode(r.plugin, r.name));
     const box = { left: 0, top: 0, width: 100, height: 100 };
     const d = clipCurvePath(keys, clip.start, clip.end, meta?.min ?? -1, meta?.max ?? 1, box);
     if (!d) return null;
