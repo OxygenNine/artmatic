@@ -844,6 +844,13 @@ export const SHAPE_KINDS = [
   'ring',
   'frame',
   'pie',
+  /* 曲线类：弧 / 弦 / 月牙 */
+  'arc',
+  'chord',
+  'crescent',
+  /* 矩形变体：四角独立圆角 / 四角缺圆 */
+  'corner-rect',
+  'notched-rect',
   'svg',
 ] as const;
 
@@ -869,10 +876,17 @@ export interface ShapeElement extends ElementBase {
   sides?: number;
   /** star 的**谷半径比例**（0..1）。越小越锐利 —— 这就是「拖动控点改锐利度」的那个量。 */
   waist?: number;
-  /** ring / frame 的壁厚（文档 px）。 */
+  /** ring / frame 的壁厚、crescent 的月牙体宽（文档 px）。 */
   inner?: number;
-  /** pie 的张角（度）。 */
+  /** pie 的张角 / arc 的弧长 / chord 的弧角（度）。 */
   angle?: number;
+  /**
+   * `shape === 'corner-rect'` 的四角半径（px，顺序 = 左上 / 右上 / 右下 / 左下）。
+   *
+   * 可选字段 ⇒ 不抬 `SCHEMA_VERSION`（与 `groups` / `doc.theme` 同一条约定）；
+   * 缺失时回落成统一的 `radius`。
+   */
+  corners?: [number, number, number, number];
   /** shape === 'svg' 时的路径数据（默认按 0..100 authored，见 `pathUnit`）。 */
   path?: string;
   /**
@@ -1421,16 +1435,18 @@ export function createShapeElement(  size: Size,
   over: Partial<ShapeElement> = {},
 ): ShapeElement {
   const base = baseDefaults(size, over);
-  // 直线只该描边：默认给填充的话它什么都看不见（面积为零），
-  // 用户会以为「插入图形」坏了。
-  const strokeOnly = shape === 'line';
+  // 直线 / 圆弧只该描边：默认给填充的话，直线什么都看不见（面积为零），
+  // 圆弧则会被弦边一起涂成一个半圆饼 —— 用户会以为「插入图形」坏了。
+  const strokeOnly = shape === 'line' || shape === 'arc';
+  // 只有直线用「一条细横条」的默认框；圆弧需要正常的方形盒。
+  const thin = shape === 'line';
   const line = defaultShapeFrame(size);
   return {
     ...base,
     name: over.name ?? tr('typo.defaultShapeName'),
     frame:
       over.frame ??
-      (strokeOnly ? { ...line, y: Math.round(size.h / 2) - 1, h: 2 } : line),
+      (thin ? { ...line, y: Math.round(size.h / 2) - 1, h: 2 } : line),
     kind: 'shape',
     shape,
     fill: over.fill ?? (strokeOnly ? { kind: 'none' } : { kind: 'solid', color: '#6f64ef' }),
@@ -1440,6 +1456,7 @@ export function createShapeElement(  size: Size,
     waist: over.waist,
     inner: over.inner,
     angle: over.angle,
+    corners: over.corners,
     path: over.path,
     // 可选字段必须**逐项显式搬运**：不写就会静默丢弃（既有注释已警示过一次）。
     pathUnit: over.pathUnit,

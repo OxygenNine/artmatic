@@ -90,6 +90,53 @@ export function groupBox(doc: TypographyDocument, g: TypographyGroup): Rect | nu
   return { id: g.id, x: b.x - p, y: b.y - p, w: b.w + p * 2, h: b.h + p * 2 };
 }
 
+/**
+ * 对齐 / 分布的单位：**完整选中的组合算一个整体**。
+ *
+ * 逐个成员对齐会把组合内部排好的相对位置全部压到同一条中线上 ——
+ * 用户选的是「这个组合」，期望整块平移。所以组合先并成一个外框
+ * （`groupBox`，含内边距；没有可见成员时退回成员外接框），
+ * 算出目标位置之后整组按同一个位移移动。
+ *
+ * 只进入组、单选其中一个成员时不算整体（那是「在组内调这一个」）。
+ */
+export interface SelectionUnit {
+  /** 需要一起平移的元素。 */
+  ids: string[];
+  /** 参与对齐计算的外框（id 只是 Map 的键）。 */
+  rect: Rect;
+}
+
+export function selectionUnits(
+  doc: TypographyDocument,
+  elements: readonly TypographyElement[],
+): SelectionUnit[] {
+  const selected = new Set(elements.map((e) => e.id));
+  const units: SelectionUnit[] = [];
+  const groups = new Map<string, TypographyElement[]>();
+
+  for (const el of elements) {
+    const gid = el.groupId;
+    if (gid && isGroupFullySelected(doc, gid, selected)) {
+      const list = groups.get(gid);
+      if (list) list.push(el);
+      else groups.set(gid, [el]);
+      continue;
+    }
+    units.push({
+      ids: [el.id],
+      rect: { id: el.id, x: el.frame.x, y: el.frame.y, w: el.frame.w, h: el.frame.h },
+    });
+  }
+
+  for (const [gid, members] of groups) {
+    const g = groupById(doc, gid);
+    const box = (g ? groupBox(doc, g) : null) ?? boundsOf(toRects(members));
+    units.push({ ids: members.map((m) => m.id), rect: { ...box, id: gid } });
+  }
+  return units;
+}
+
 export function defaultGroup(name: string): TypographyGroup {
   return { id: newId(), name, fill: { kind: 'none' }, stroke: null, radius: 0, padding: 8 };
 }

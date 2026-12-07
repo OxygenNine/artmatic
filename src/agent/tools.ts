@@ -1422,7 +1422,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
     description:
       "Add a text / shape / image element. element.kind selects the variant: " +
       "{kind:'text', text, frame?, style?, fill?, boxFill?, boxStroke?} | " +
-      "{kind:'shape', shape, frame?, fill?, stroke?, radius?, sides?, waist?, inner?, angle?, path?} | " +
+      "{kind:'shape', shape, frame?, fill?, stroke?, radius?, sides?, waist?, inner?, angle?, corners?, path?} | " +
       "{kind:'image', assetId, frame?, fit?, crop?}. " +
       'Every variant also accepts `animation` (one) or `animations` (array) — same schema as ' +
       'typo_set_animation (preset / keys / custom css), so the element can arrive already ' +
@@ -1432,7 +1432,8 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'stroke — nothing is drawn unless you pass `fill` / `stroke` (the editor UI uses an accent ' +
       'fill, the agent path deliberately does not). For text, fill:{kind:\'solid\',color} is ' +
       'applied to style.color (gradient / radial / texture stay in `fill`). ' +
-      'Units: radius / inner in px, waist is 0..1, angle in degrees, fontSize / letterSpacing in px.',
+      'Units: radius / inner / corners in px, waist is 0..1, angle in degrees, ' +
+      'fontSize / letterSpacing in px.',
     params: [OPT_CLIP_ID, req('element', 'json', 'Element input (see description).')],
     writes: true,
   },
@@ -1507,7 +1508,8 @@ export const AGENT_TOOLS: ToolSpec[] = [
     description:
       'Patch one element: name, frame, blend, opacity, visible, locked, text, runs, style, fill, boxFill, ' +
       'boxStroke, glyphStroke (text only: {color, width}, -webkit-text-stroke), autoHeight ' +
-      '(text only), stroke, radius, sides, waist, inner, angle, evenOdd, fit, crop, ' +
+      '(text only), stroke, radius, sides, waist, inner, angle, corners (corner-rect only: ' +
+      '[top-left, top-right, bottom-right, bottom-left] px), evenOdd, fit, crop, ' +
       'runs (text only: inline rich text `[{ text, style? }]` — replaces the whole run list; style keys ' +
       'are fontFamily / fontSize / fontWeight / fontStyle / letterSpacing / color / textDecoration / ' +
       'highlight; runs wins over text when both are sent), ' +
@@ -1875,14 +1877,21 @@ export const AGENT_TOOLS: ToolSpec[] = [
     description:
       'Switch the color theme (null = default). Only elements whose colors are theme REFERENCES ' +
       '(`@accent1`, `@dk1.l80` …) recolor — raw hex stays as authored.\n' +
-      'scope:"clip" (default) changes this document; scope:"project" also writes the project ' +
-      'default and every text document in ONE undo entry (the "recolor the whole film" move). ' +
-      'Theme ids come from get_typography_capabilities().themes; unknown ids are rejected instead ' +
-      'of silently falling back to the default.',
+      'Three scopes, each ONE undo entry:\n' +
+      '- "clip" (default): this document only.\n' +
+      '- "default": the project default theme only — the palette non-typography color fields ' +
+      'resolve against, and what new text clips inherit. Existing documents are NOT touched ' +
+      '(same as the inspector color card\'s scheme picker).\n' +
+      '- "project": project default + EVERY text document (the "recolor the whole film" move).\n' +
+      'Per-clip isolation matters: use "clip" or "default" unless the user asked for the whole ' +
+      'project. Theme ids come from get_typography_capabilities().themes; unknown ids are ' +
+      'rejected instead of silently falling back to the default.',
     params: [
       OPT_CLIP_ID,
       p('theme', 'string', 'Theme id, or null for the default.'),
-      p('scope', 'string', 'clip (default) | project', { enum: ['clip', 'project'] }),
+      p('scope', 'string', 'clip (default) | default | project', {
+        enum: ['clip', 'default', 'project'],
+      }),
     ],
     writes: true,
   },
@@ -1892,7 +1901,9 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'Create or update a CUSTOM color theme, and immediately make it the current one (same as the ' +
       'editor). Custom themes live in the project (`customThemes`), built-ins are read-only.\n' +
       'Fields: { id?, base?, name?, colors?, scope? }.\n' +
-      '- id: update that existing custom theme (must exist). Omit to create a new one.\n' +
+      '- id: update that existing custom theme (must exist). With scope:"clip" and other text ' +
+      'clips still using it, a COPY is made for this clip (returned theme.id is the copy) so ' +
+      'one clip\'s theme never repaints another\'s. Omit to create a new one.\n' +
       '- base: clone this theme (built-in or custom) as the starting point. Omit = the theme the ' +
       'document uses now.\n' +
       '- colors: PARTIAL patch, e.g. { "dk1": "#0b0b0f", "accent1": "#ff8a00" }. Keys must be real ' +

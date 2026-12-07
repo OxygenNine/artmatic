@@ -90,6 +90,7 @@ export function shapeBoxOf(el: ShapeElement): ShapeBox {
     waist: el.waist,
     inner: el.inner,
     angle: el.angle,
+    corners: el.corners,
     path: el.path,
   };
 }
@@ -204,7 +205,11 @@ export function shapeHandles(el: ShapeElement): ShapeHandle[] {
     }
   }
 
-  if (support.angle) {
+  /*
+   * 角度把手只有扇形能用：它画在「弧的终点」上，而弧 / 弦的 `angle` 是
+   * **含在内的弧角**（不是终点方向），把手位置与参数对不上 —— 拖起来像乱跳。
+   */
+  if (support.angle && el.shape === 'pie') {
     const a = shapeParamValue(el, 'angle');
     const th = -Math.PI / 2 + (a * Math.PI) / 180;
     out.push({

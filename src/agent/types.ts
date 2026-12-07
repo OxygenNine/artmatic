@@ -1014,10 +1014,17 @@ export interface TypographyGeneratorCapability {
 export interface TypographyCapabilities {
   /** 全部 `ShapeKind`。 */
   shapeKinds: string[];
-  /** 每种图形支持哪些专属参数（圆角 / 边数 / 谷半径 / 壁厚 / 张角）。 */
+  /** 每种图形支持哪些专属参数（圆角 / 边数 / 谷半径 / 壁厚 / 角度 / 四角半径）。 */
   shapeParams: Record<
     string,
-    { radius: boolean; sides: boolean; waist: boolean; inner: boolean; angle: boolean }
+    {
+      radius: boolean;
+      sides: boolean;
+      waist: boolean;
+      inner: boolean;
+      angle: boolean;
+      corners: boolean;
+    }
   >;
   /**
    * 单位与语义。参数表只给键 / 区间 / 默认值，不给「这个 0.1 是比例还是
@@ -1030,6 +1037,8 @@ export interface TypographyCapabilities {
     /** 分组底板：`padding` / `radius` 是 px，填充与边框是 Paint / Stroke。 */
     groupBox: string;
     shapeRadius: string;
+    /** `corner-rect` 的四角半径（4 个 px 值，顺序 = 左上 / 右上 / 右下 / 左下）。 */
+    shapeCorners: string;
     shapeInner: string;
     shapeSides: string;
     shapeWaist: string;

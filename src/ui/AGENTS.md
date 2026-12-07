@@ -882,9 +882,12 @@ await confirmImport(pick);   // pick 是 getter → null → 抛 TypeError
     - 配色方案读**工程级**（`Project.typographyTheme` + `customThemes`，唯一读取口在
       `ui/project-theme.ts::projectTheme()`）。直接 `ColorField` 不传 `theme` 就是
       **默认方案**，工程换过方案之后色卡还画着 Office，且写入按 Office 解析、静默钉死；
-    - 取色卡里多一个「选择配色方案」，选中即**应用到整个项目**（
-      `project-theme.ts::applyProjectTheme()`，与排版 Ribbon 上那颗按钮同一个函数、
-      同一笔撤销：写 `Project.typographyTheme` + 所有文本片段的 `doc.theme`）。
+    - 取色卡里多一个「选择配色方案」，选中即换**工程默认方案**（
+      `project-theme.ts::setProjectDefaultTheme()`：只写 `Project.typographyTheme`
+      —— 它决定接下来挑的 `@accent` 按哪套解析、以及之后新建排版的默认）。
+      **不许从这里写各文本片段的 `doc.theme`**：那是排版 Ribbon 上「应用到整个项目」
+      （`applyProjectTheme()`）的事。合在一起就是用户报的「在检查器里挑个配色盘，
+      全工程的标题跟着换色」。
     排版编辑器**不用**它：那里的方案属于当前文档（`doc.theme`），换方案在图库上。
     守卫：`tests/e2e/color-picker-refs.spec.ts` 的「选择配色方案」一条。
 

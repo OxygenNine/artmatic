@@ -27,6 +27,7 @@
  */
 
 import type { AgentControlPlane } from '../../agent/control-plane';
+import * as typo from '../../agent/typography';
 import type { MaskRef } from '../../core/mask';
 import type {
   PluginCommandName,
@@ -85,7 +86,8 @@ export async function runPluginCommand(
         await control.setTypographyTheme(
           clipArg(args),
           typeof args.theme === 'string' ? args.theme : null,
-          args.scope === 'project' ? 'project' : 'clip',
+          // 三档（clip / default / project）的判据只有一处：`agent/typography.ts`
+          typo.themeScopeOf(args.scope),
         ),
       );
     default: {

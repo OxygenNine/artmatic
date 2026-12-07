@@ -1125,7 +1125,8 @@ import ColorField from '../controls/ColorField.svelte';
           <NumberInput
             value={model.boxStroke?.width ?? 0}
             min={0}
-            step={1}
+            step={0.1}
+            precision={2}
             width={62}
             suffix="px"
             ariaLabel={tr('typo.propStrokeWidth')}

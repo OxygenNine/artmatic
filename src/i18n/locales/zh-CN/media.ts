@@ -1916,6 +1916,8 @@ export const media = {
   /* ------------------------------------------------ 排版形状（typography/shapes） */
   'shape.rect': '矩形',
   'shape.roundRect': '圆角矩形',
+  'shape.cornerRect': '四角独立圆角',
+  'shape.notchedRect': '缺角矩形',
   'shape.ellipse': '椭圆',
   'shape.triangle': '三角形',
   'shape.star': '五角星',
@@ -1927,6 +1929,9 @@ export const media = {
   'shape.trapezoid': '梯形',
   'shape.parallelogram': '平行四边形',
   'shape.pie': '扇形',
+  'shape.arc': '圆弧',
+  'shape.chord': '弦形',
+  'shape.crescent': '新月形',
   'shape.ring': '圆环',
   'shape.frame': '方框',
   'shape.arrow': '箭头',

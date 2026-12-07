@@ -642,6 +642,54 @@ test('动画预设：在播放头增量插入，先前动画的关键帧一帧�
 });
 
 /**
+ * 「字距收拢」是 letter-spacing 动画，落在 `.typo-box` / `.typo-anim` 层上，
+ * 靠继承传给 `.typo-text`。
+ *
+ * 回归守卫：`css.ts::textStyle` 曾经无条件写 `letter-spacing: 0px`，把继承来的
+ * 动画值整条盖掉 —— 文档、样式表、关键帧面板全都正常，只有舞台不动
+ * （2026-12-07 修）。这里直接读 `.typo-text` 的计算值。
+ */
+test('字距收拢：letter-spacing 动画真的传到文字上（不被 0px 盖掉）', async ({ page }) => {
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+  await selectFirst(page);
+  await seekLocal(page, 0);
+  await page.getByTestId('ribbon-tab-anim').click();
+  await page.getByTestId('typo-anim-strip-card-tracking-in').click();
+
+  const doc = await readDoc(page);
+  expect(doc.elements[0]!.animations.map((a) => a.prop)).toContain('letter-spacing');
+
+  const spacingAt = (localSec: number): Promise<number> =>
+    page.evaluate(
+      ({ s }) =>
+        new Promise<number>((resolve, reject) => {
+          const A = (window as never as { __artmatic: Hooks }).__artmatic;
+          const id = A.appState.activeTypoClipId;
+          for (const t of A.store.project.tracks) {
+            for (const c of t.clips) {
+              if (c.id !== id) continue;
+              A.appState.seek(c.start + s);
+              requestAnimationFrame(() => {
+                const node = document.querySelector<HTMLElement>('.paper .typo-text');
+                if (!node) return reject(new Error('舞台上没有 .typo-text'));
+                resolve(parseFloat(getComputedStyle(node).letterSpacing) || 0);
+              });
+              return;
+            }
+          }
+          reject(new Error('找不到当前片段'));
+        }),
+      { s: localSec },
+    );
+
+  // 起点是 0.6em（远大于 0）；末帧是 0em。
+  expect(await spacingAt(0)).toBeGreaterThan(1);
+  expect(await spacingAt(0.8)).toBeLessThan(0.5);
+});
+
+/**
  * 新增预设的全链路（2026-10-25 大批扩充之后）。
  *
  * 三条代表性写法各走一遍 —— 它们分别落在**三种不同的轨道形状**上，坏掉的方式

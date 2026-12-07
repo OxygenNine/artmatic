@@ -16,6 +16,7 @@
 import type { AgentControlPlane } from '../control-plane';
 import { ControlFailure } from '../types';
 import { AGENT_TOOLS } from '../tools';
+import { themeScopeOf } from '../typography';
 import { shotSize } from '../shot-size';
 import { LlmError, type LlmConfig, type ToolOutcome } from './types';
 import type { ToolSource } from '../types';
@@ -1236,7 +1237,8 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             await control.setTypographyTheme(
               typeof args.clipId === 'string' ? args.clipId : undefined,
               typeof args.theme === 'string' ? args.theme : null,
-              args.scope === 'project' ? 'project' : 'clip',
+              // 三档（clip / default / project）的判据只有一处：`agent/typography.ts`
+              themeScopeOf(args.scope),
             ),
           );
 

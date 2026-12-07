@@ -110,6 +110,123 @@ function rectRing(w: number, h: number): Pt[] {
   ];
 }
 
+const clampNum = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
+
+/**
+ * 四角各自独立的圆角矩形（`corner-rect`）。
+ *
+ * 与 `roundPolygonPath` 的通用倒角不同：那套是「四个顶点共用一个半径」，
+ * 这里要**每个角各调各的**，所以直接按 4 段直边 + 4 段圆弧写。
+ *
+ * 半径先按短边一半与相邻两边之和归一：两个相邻半径加起来超过边长时
+ * 同时按比例缩（只缩其中一个会让另一角的弧心跑到图形外面）。
+ */
+function cornerRectPath(w: number, h: number, raw: readonly number[]): string {
+  const maxR = Math.min(w, h) / 2;
+  const r = [0, 1, 2, 3].map((i) => clampNum(Number(raw[i] ?? 0), 0, maxR));
+  let k = 1;
+  const fit = (a: number, b: number, span: number): void => {
+    const sum = a + b;
+    if (sum > 1e-6) k = Math.min(k, span / sum);
+  };
+  fit(r[0]!, r[1]!, w); // 上边
+  fit(r[3]!, r[2]!, w); // 下边
+  fit(r[0]!, r[3]!, h); // 左边
+  fit(r[1]!, r[2]!, h); // 右边
+  const [tl, tr, br, bl] = r.map((v) => v * k) as [number, number, number, number];
+  // 全 0 = 普通矩形（走同一条折线实现，路径字符串与 `rect` 逐字相同）。
+  if (!(tl > 1e-3) && !(tr > 1e-3) && !(br > 1e-3) && !(bl > 1e-3)) {
+    return roundPolygonPath(rectRing(w, h), 0);
+  }
+
+  let d = `M${n(tl)},0 L${n(w - tr)},0`;
+  if (tr > 0) d += ` A${n(tr)},${n(tr)} 0 0 1 ${n(w)},${n(tr)}`;
+  d += ` L${n(w)},${n(h - br)}`;
+  if (br > 0) d += ` A${n(br)},${n(br)} 0 0 1 ${n(w - br)},${n(h)}`;
+  d += ` L${n(bl)},${n(h)}`;
+  if (bl > 0) d += ` A${n(bl)},${n(bl)} 0 0 1 ${n(0)},${n(h - bl)}`;
+  d += ` L0,${n(tl)}`;
+  if (tl > 0) d += ` A${n(tl)},${n(tl)} 0 0 1 ${n(tl)},0`;
+  return `${d} Z`;
+}
+
+/**
+ * 缺角矩形：四角各挖掉一个以角点为圆心的四分之一圆。
+ *
+ * 边界是**凹进去**的四段圆弧（弧心在角点上、朝图内鼓），所以扫掠方向
+ * 与普通圆角相反 —— 全部是 `sweep=0`。
+ */
+function notchedRectPath(w: number, h: number, radius: number): string {
+  const r = clampNum(radius, 0, Math.min(w, h) / 2 - 0.01);
+  if (!(r > 0.01)) return roundPolygonPath(rectRing(w, h), 0);
+  return (
+    `M${n(r)},0 L${n(w - r)},0 A${n(r)},${n(r)} 0 0 0 ${n(w)},${n(r)} ` +
+    `L${n(w)},${n(h - r)} A${n(r)},${n(r)} 0 0 0 ${n(w - r)},${n(h)} ` +
+    `L${n(r)},${n(h)} A${n(r)},${n(r)} 0 0 0 ${n(0)},${n(h - r)} ` +
+    `L0,${n(r)} A${n(r)},${n(r)} 0 0 0 ${n(r)},0 Z`
+  );
+}
+
+/** 圆弧：从左端点顺时针（经上方）扫 `angle` 度的**开放**弧线。 */
+function arcPath(w: number, h: number, angleDeg: number): string {
+  const a = clampNum(angleDeg, 1, 359);
+  const rx = w / 2;
+  const ry = h / 2;
+  const cx = w / 2;
+  const cy = h / 2;
+  const end = Math.PI + (a * Math.PI) / 180;
+  const sx = cx + rx * Math.cos(Math.PI);
+  const sy = cy + ry * Math.sin(Math.PI);
+  const ex = cx + rx * Math.cos(end);
+  const ey = cy + ry * Math.sin(end);
+  const large = a > 180 ? 1 : 0;
+  return `M${n(sx)},${n(sy)} A${n(rx)},${n(ry)} 0 ${large} 1 ${n(ex)},${n(ey)}`;
+}
+
+/**
+ * 弦形：椭圆被一条水平弦切下的一块（上部）。
+ *
+ * `angle` 是**含在内的弧角**：90° 是一条浅月牙帽，180° 是半个椭圆，
+ * 359° 接近整圆。整条路径 = 顶部的弧 + 弦（直线）。
+ */
+function chordPath(w: number, h: number, angleDeg: number): string {
+  const a = clampNum(angleDeg, 1, 359);
+  const rx = w / 2;
+  const ry = h / 2;
+  const cx = w / 2;
+  const cy = h / 2;
+  const half = (a * Math.PI) / 360;
+  const t0 = -Math.PI / 2 - half;
+  const t1 = -Math.PI / 2 + half;
+  const sx = cx + rx * Math.cos(t0);
+  const sy = cy + ry * Math.sin(t0);
+  const ex = cx + rx * Math.cos(t1);
+  const ey = cy + ry * Math.sin(t1);
+  const large = a > 180 ? 1 : 0;
+  return `M${n(sx)},${n(sy)} A${n(rx)},${n(ry)} 0 ${large} 1 ${n(ex)},${n(ey)} Z`;
+}
+
+/**
+ * 新月形：两条都过上下两个端点的**左半椭圆弧**，外弧宽、内弧窄。
+ *
+ * `inner` 是月牙在中线处的**体宽**（文档 px）—— 内弧的横向半径就是 `rx − t`。
+ *
+ * 为什么不用「两个圆的差」：圆的一段弧要同时过两个端点时，半径至少是
+ * 半高；宽而扁的盒子上最小体宽被卡在 `rx − ry`，想描一条细月牙做不到
+ * （拖参数前一半没有反应）。改成缩窄的椭圆弧之后，体宽就是参数本身、
+ * 任何长宽比都对得上，两端自然收成尖。
+ */
+function crescentPath(w: number, h: number, thickness: number): string {
+  const rx = w / 2;
+  const ry = h / 2;
+  const t = clampNum(thickness, 0.5, rx * 0.98);
+  const irx = Math.max(0.01, rx - t);
+  return (
+    `M${n(rx)},0 A${n(rx)},${n(ry)} 0 0 0 ${n(rx)},${n(h)} ` +
+    `A${n(irx)},${n(ry)} 0 0 1 ${n(rx)},0 Z`
+  );
+}
+
 function ellipse(w: number, h: number): string {
   const rx = w / 2;
   const ry = h / 2;
@@ -210,8 +327,13 @@ export interface ShapeBox {
   inner?: number;
   /** 星形的谷半径比例（0..1，缺省 0.4）。 */
   waist?: number;
-  /** 扇形的张角（度，缺省 270）。 */
+  /** 扇形 / 圆弧 / 弦形的角度（度）。 */
   angle?: number;
+  /**
+   * `corner-rect` 的四角半径（px，顺序 = 左上 / 右上 / 右下 / 左下）。
+   * 其它图形忽略它。
+   */
+  corners?: readonly number[];
 }
 
 /**
@@ -230,6 +352,8 @@ export function shapeVertexRing(shape: ShapeKind, box: ShapeBox): Pt[] {
   switch (shape) {
     case 'rect':
     case 'frame':
+    case 'notched-rect':
+    case 'corner-rect':
       // 方框的圆角是**外框**的圆角，所以顶点环就是外接矩形。
       return rectRing(w, h);
     case 'triangle':
@@ -316,6 +440,23 @@ export function shapeGeometry(shape: ShapeKind, box: ShapeBox): ShapeGeometry {
       return { viewBox, d: frame(w, h, box.inner ?? short * 0.1, r), evenOdd: true };
     case 'pie':
       return { viewBox, d: pie(w, h, box.angle ?? 270) };
+    case 'notched-rect':
+      return { viewBox, d: notchedRectPath(w, h, box.radius ?? short * 0.2) };
+    case 'corner-rect':
+      return {
+        viewBox,
+        d: cornerRectPath(
+          w,
+          h,
+          box.corners ?? [r, r, r, r],
+        ),
+      };
+    case 'arc':
+      return { viewBox, d: arcPath(w, h, box.angle ?? 180) };
+    case 'chord':
+      return { viewBox, d: chordPath(w, h, box.angle ?? 180) };
+    case 'crescent':
+      return { viewBox, d: crescentPath(w, h, box.inner ?? (w / 2) * 0.35) };
     case 'svg':
       // 自定义路径默认按 0..100 authored，交给调用方包一层 scale 组。
       // `pathUnit === 'px'` 的（文本转路径）就写在元素像素盒里，不缩放。
@@ -345,11 +486,20 @@ export interface ShapePreset {
   radius?: number;
   waist?: number;
   angle?: number;
+  inner?: number;
+  corners?: [number, number, number, number];
 }
 
 export const SHAPE_PRESETS: ShapePreset[] = [
   { key: 'rect', labelKey: 'shape.rect', id: 'rect' },
   { key: 'round-rect', labelKey: 'shape.roundRect', id: 'rect', radius: 24 },
+  {
+    key: 'corner-rect',
+    labelKey: 'shape.cornerRect',
+    id: 'corner-rect',
+    corners: [24, 0, 24, 0],
+  },
+  { key: 'notched-rect', labelKey: 'shape.notchedRect', id: 'notched-rect', radius: 24 },
   { key: 'ellipse', labelKey: 'shape.ellipse', id: 'ellipse' },
   { key: 'triangle', labelKey: 'shape.triangle', id: 'triangle' },
   { key: 'pentagon', labelKey: 'shape.pentagon', id: 'polygon', sides: 5 },
@@ -361,15 +511,22 @@ export const SHAPE_PRESETS: ShapePreset[] = [
   { key: 'parallelogram', labelKey: 'shape.parallelogram', id: 'parallelogram' },
   { key: 'diamond', labelKey: 'shape.diamond', id: 'polygon', sides: 4 },
   { key: 'pie', labelKey: 'shape.pie', id: 'pie' },
+  { key: 'arc', labelKey: 'shape.arc', id: 'arc', angle: 180 },
+  { key: 'chord', labelKey: 'shape.chord', id: 'chord', angle: 180 },
+  { key: 'crescent', labelKey: 'shape.crescent', id: 'crescent', inner: 18 },
   { key: 'ring', labelKey: 'shape.ring', id: 'ring' },
   { key: 'frame', labelKey: 'shape.frame', id: 'frame', radius: 8 },
   { key: 'arrow', labelKey: 'shape.arrow', id: 'arrow' },
   { key: 'line', labelKey: 'shape.line', id: 'line' },
 ];
 
-/** 判断某个图形是否只该描边（默认填充为 none）。 */
+/**
+ * 判断某个图形默认只该描边（填充为 none）。
+ *
+ * 圆弧是**开放**路径：填色会把弦边一起涂上，看起来像个半圆饼而不是一条弧线。
+ */
 export function shapeDefaultsToStrokeOnly(shape: ShapeKind): boolean {
-  return shape === 'line';
+  return shape === 'line' || shape === 'arc';
 }
 
 /**
@@ -383,10 +540,12 @@ export interface ShapeParamSupport {
   sides: boolean;
   /** 星形的谷半径比例。 */
   waist: boolean;
-  /** 圆环 / 方框的壁厚。 */
+  /** 壁厚 / 月牙体宽（圆环 / 方框 / 新月）。 */
   inner: boolean;
-  /** 扇形的张角。 */
+  /** 角度（扇形张角 / 圆弧弧长 / 弦形的弧角）。 */
   angle: boolean;
+  /** 四角独立半径（corner-rect）。 */
+  corners: boolean;
 }
 
 export function shapeParamSupport(shape: ShapeKind): ShapeParamSupport {
@@ -400,10 +559,12 @@ export function shapeParamSupport(shape: ShapeKind): ShapeParamSupport {
       shape === 'polygon' ||
       shape === 'trapezoid' ||
       shape === 'parallelogram' ||
-      shape === 'arrow',
+      shape === 'arrow' ||
+      shape === 'notched-rect',
     sides: poly,
     waist: shape === 'star',
-    inner: shape === 'ring' || shape === 'frame',
-    angle: shape === 'pie',
+    inner: shape === 'ring' || shape === 'frame' || shape === 'crescent',
+    angle: shape === 'pie' || shape === 'arc' || shape === 'chord',
+    corners: shape === 'corner-rect',
   };
 }

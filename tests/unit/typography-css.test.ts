@@ -173,6 +173,12 @@ describe('textStyle', () => {
     expect(s['line-height']).toBe('1.5');
   });
 
+  it('字距为 0 时写 inherit —— 字距动画落在祖先层，写 0px 会把它盖掉', () => {
+    // 「字距收拢 / 展开」是 letter-spacing 动画，挂在外壳 / 内容层上，靠继承
+    // 传到 `.typo-text`；这里写死 0px 时动画静默不生效（2026-12-07 修）。
+    expect(textStyle({ ...base, letterSpacing: 0 })['letter-spacing']).toBe('inherit');
+  });
+
   it('垂直对齐映射到 flex 的 justify-content', () => {
     expect(textStyle({ ...base, vAlign: 'top' })['justify-content']).toBe('flex-start');
     expect(textStyle({ ...base, vAlign: 'middle' })['justify-content']).toBe('center');

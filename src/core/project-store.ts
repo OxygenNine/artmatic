@@ -1001,6 +1001,9 @@ export class ProjectStore {
    *   beatAnchor 曲线 —— 原样复制给两半（锚是绝对的，两半各自正确）；
    *   相对曲线 —— 左半保留 t ≤ 切点的 keys，右半 keys 平移 -切点，
    *               并在 0 处补一个边界 key 保住切点处的值。
+   *
+   * **右半段必须换一份独立的可变内容**：排版片段的 `source.doc` 是整份文档，
+   * 浅拷贝会让两半共用同一个对象（见下面的注释）。
    */
   splitClipAt(trackId: string, clipId: string, at: number): boolean {
     const track = this.track(trackId);
@@ -1046,8 +1049,19 @@ export class ProjectStore {
       track.clips = split.map((c) => {
         if (c.id === clipId) return { ...c, curves: leftCurves };
         if (c.start === at) {
-          const right = { ...c, curves: rightCurves };
-          if (!ti) return right;
+          const right = { ...c, curves: rightCurves } as AnyClip;
+          /*
+           * 排版片段的 `source.doc` 是**一份可变的整份文档**，而 `splitSpan` 是
+           * 浅拷贝（`{...clip}`）：不换一份的话，切出来的两半共用同一个 doc 对象，
+           * 在任意一半的编辑器里改配色 / 改文字，另一半跟着变（用户报的
+           * 「改了 A 的配色，B 也变了」）。其余源类型（纯色 / 算法 / 图片 / 视频 /
+           * three）的 source 是纯值，浅拷贝已经够。
+           */
+          const right2: AnyClip =
+            right.kind === 'source' && right.source.type === 'text'
+              ? { ...right, source: { ...right.source, doc: structuredClone(right.source.doc) } }
+              : right;
+          if (!ti) return right2;
           /*
            * 右半段的起点要前进「切点之前消耗掉的素材」—— 有速度曲线时是
            * 积分而不是 `atRel × speed`（见 `core/speed.ts`）。
@@ -1056,7 +1070,7 @@ export class ProjectStore {
             clip.kind === 'source' && clip.source.type === 'video'
               ? speedIntegralOf(clip, clip.start, at, p.beatGrid)
               : atRel * ti.speed;
-          return withTrimIn(right as AnyClip, ti.srcIn + consumed);
+          return withTrimIn(right2 as AnyClip, ti.srcIn + consumed);
         }
         return c;
       }) as typeof track.clips;

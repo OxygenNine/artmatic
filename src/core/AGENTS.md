@@ -414,6 +414,13 @@ placement pass（`src/engine/placement.frag.ts`）。
 **`splitClipAt` 是同一族的第三处落点**：右半段必须补 `srcIn += atRel × speed`，
 否则切开后后半段从头重放。
 
+**切分还得给右半段一份独立的可变内容**：`splitSpan` 是浅拷贝（`{...clip}`），
+而排版片段的 `source.doc` 是**一份可变的整份文档** —— 不 `structuredClone` 的话，
+两半共用一个 doc 对象，在任意一半里改配色（`doc.theme`）或改文字，另一半跟着变。
+表现是「改了 A 的配色，B 也变了，而我没按『应用到整个项目』」。其余源类型
+（纯色 / 算法 / 图片 / 视频 / three）的 source 是纯值，浅拷贝已经够。
+守卫：`tests/unit/typography-split-doc.test.ts`。
+
 ## 波纹删除（`core/ripple.ts`）
 
 删除后把**同一轨道**上起点落在被删区间之后（含贴边）的片段前移「被删长度」。

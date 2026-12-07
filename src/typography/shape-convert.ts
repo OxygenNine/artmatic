@@ -53,6 +53,7 @@ export function convertShapeToPath(el: ShapeElement): boolean {
     waist: el.waist,
     inner: el.inner,
     angle: el.angle,
+    corners: el.corners,
   });
   if (!geo.d) return false;
   const kx = 100 / Math.max(1, el.frame.w);
@@ -69,6 +70,7 @@ export function convertShapeToPath(el: ShapeElement): boolean {
   el.waist = undefined;
   el.inner = undefined;
   el.angle = undefined;
+  el.corners = undefined;
   // 参数化图形本来就不该带生成器元数据；真带上了（手改过的档）也一并清掉。
   el.gen = undefined;
   return true;
@@ -109,6 +111,7 @@ export function booleanResultFrom(
     waist: undefined,
     inner: undefined,
     angle: undefined,
+    corners: undefined,
     // 布尔结果是 `polygon-clipping` 的规范输出：外环逆时针、洞顺时针，
     // 按 nonzero 就一定对。继承来源的 evenOdd 会**多挖洞** —— 洞里再套一块
     // （例如圆环 ∪ 孔洞内的圆）在 evenodd 下会被当成偶数层挖掉。

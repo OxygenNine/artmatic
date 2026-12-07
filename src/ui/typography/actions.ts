@@ -115,6 +115,7 @@ import {
   groupElements,
   groupList,
   groupsInSelection,
+  selectionUnits,
   ungroupElements,
   type GroupedFragment,
 } from '../../typography/groups';
@@ -844,6 +845,10 @@ export interface TypographyActions {
   /**
    * 保存一份自定义配色方案（新建或改槽位），并设为当前文档的方案。
    * 一笔撤销；内置方案是只读数据表，要改先 `cloneAsCustomTheme` 复制。
+   *
+   * **传进来的 `theme.id` 就是最终落库的那一条**：要不要另存副本由调用方
+   * （`TypographyEditor` 的「编辑方案」）按「这份方案还有没有别的片段在用」决定，
+   * 这里只负责按 id 新增或替换 —— 见 `src/typography/AGENTS.md` §配色方案。
    */
   saveCustomTheme(theme: TypographyTheme): void;
   /**
@@ -1121,6 +1126,8 @@ export interface TypographyActions {
   setShapeRadius(radius: number): void;
   /** 形状参数（边数 / 锐利度 / 壁厚 / 张角）。所有图形共用一条写入路径。 */
   setShapeParam(key: 'sides' | 'waist' | 'inner' | 'angle', value: number): void;
+  /** 四角独立圆角矩形的单个角半径；`index` 顺序 = 左上 / 右上 / 右下 / 左下。 */
+  setShapeCorner(index: 0 | 1 | 2 | 3, value: number): void;
 
   /* 顶点 / 控制点编辑 */
   /** 进入 / 退出顶点编辑（Ribbon 按钮与快捷键共用同一个入口）。 */
@@ -1770,6 +1777,8 @@ export function createTypographyActions(): TypographyActions {
           sides: preset.sides,
           waist: preset.waist,
           angle: preset.angle,
+          inner: preset.inner,
+          corners: preset.corners,
         });
         doc.elements = [...doc.elements, el];
         queueMicrotask(() => editorState.selectOnly(el.id));
@@ -2452,6 +2461,24 @@ export function createTypographyActions(): TypographyActions {
       });
     },
 
+    setShapeCorner(index, value) {
+      editorState.commit(tr('typo.undo.shapeParam'), (doc) => {
+        for (const el of onlyShape(doc)) {
+          // 缺少 `corners` 时按统一 `radius` 补齐，再只改这一个角 —— 否则
+          // 「先调左上角」会把另外三个角一起抹成 0（看起来像形状被重置了）。
+          const base = el.corners ?? [el.radius ?? 0, el.radius ?? 0, el.radius ?? 0, el.radius ?? 0];
+          const next: [number, number, number, number] = [...base] as [
+            number,
+            number,
+            number,
+            number,
+          ];
+          next[index] = Math.max(0, value);
+          el.corners = next;
+        }
+      });
+    },
+
     /* ---------------------------------------------------- 顶点 / 控制点编辑 */
 
     toggleNodeEdit() {
@@ -2834,6 +2861,8 @@ export function createTypographyActions(): TypographyActions {
             sides: preset.sides,
             waist: preset.waist,
             angle: preset.angle,
+            inner: preset.inner,
+            corners: preset.corners,
             fill: { kind: 'none' },
             stroke: null,
           });
@@ -2867,31 +2896,59 @@ export function createTypographyActions(): TypographyActions {
     /* ---------------------------------------------------------- 对齐 */
 
     align(axis) {
-      const rects = toRects(editorState.selected.filter((e) => !e.locked));
-      if (!rects.length) return;
+      const doc = editorState.doc;
+      const elements = editorState.selected.filter((e) => !e.locked);
+      if (!doc || !elements.length) return;
+      const units = selectionUnits(doc, elements);
+      if (!units.length) return;
+
+      /** 单位 → 每个成员同一个位移（先按单位取整，组内相对位置逐位不变）。 */
+      const moves = new Map<string, { dx: number; dy: number }>();
 
       if (axis === 'distribute-h' || axis === 'distribute-v') {
         const axisShort = axis === 'distribute-h' ? 'h' : 'v';
-        const map = distribute(rects, axisShort);
+        const map = distribute(
+          units.map((u) => u.rect),
+          axisShort,
+        );
         if (!map.size) return;
-        editorState.commit(tr('typo.undo.distribute'), (doc) => {
-          for (const el of anyElement(doc)) {
-            const v = map.get(el.id);
-            if (v === undefined) continue;
-            if (axisShort === 'h') el.frame.x = r2(v);
-            else el.frame.y = r2(v);
+        for (const u of units) {
+          const v = map.get(u.rect.id);
+          if (v === undefined) continue;
+          const dx = axisShort === 'h' ? r2(v - u.rect.x) : 0;
+          const dy = axisShort === 'v' ? r2(v - u.rect.y) : 0;
+          for (const id of u.ids) moves.set(id, { dx, dy });
+        }
+        editorState.commit(tr('typo.undo.distribute'), (d) => {
+          for (const el of anyElement(d)) {
+            const m = moves.get(el.id);
+            if (!m) continue;
+            el.frame.x = r2(el.frame.x + m.dx);
+            el.frame.y = r2(el.frame.y + m.dy);
           }
         });
         return;
       }
 
-      const map = alignElements(rects, targetRect(), axis);
-      editorState.commit(tr('typo.undo.align'), (doc) => {
-        for (const el of anyElement(doc)) {
-          const p = map.get(el.id);
-          if (!p) continue;
-          el.frame.x = r2(p.x);
-          el.frame.y = r2(p.y);
+      const map = alignElements(
+        units.map((u) => u.rect),
+        targetRect(),
+        axis,
+      );
+      for (const u of units) {
+        const p = map.get(u.rect.id);
+        if (!p) continue;
+        const dx = r2(p.x - u.rect.x);
+        const dy = r2(p.y - u.rect.y);
+        for (const id of u.ids) moves.set(id, { dx, dy });
+      }
+
+      editorState.commit(tr('typo.undo.align'), (d) => {
+        for (const el of anyElement(d)) {
+          const m = moves.get(el.id);
+          if (!m) continue;
+          el.frame.x = r2(el.frame.x + m.dx);
+          el.frame.y = r2(el.frame.y + m.dy);
         }
       });
     },

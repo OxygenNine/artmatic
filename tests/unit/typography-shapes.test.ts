@@ -104,8 +104,9 @@ describe('SHAPE_PRESETS', () => {
 });
 
 describe('shapeDefaultsToStrokeOnly', () => {
-  it('只有直线是「只描边」', () => {
+  it('直线与圆弧是「只描边」（圆弧填色会被弦边涂成半圆饼）', () => {
     expect(shapeDefaultsToStrokeOnly('line')).toBe(true);
+    expect(shapeDefaultsToStrokeOnly('arc')).toBe(true);
     expect(shapeDefaultsToStrokeOnly('rect')).toBe(false);
     expect(shapeDefaultsToStrokeOnly('ellipse')).toBe(false);
   });
@@ -188,6 +189,53 @@ describe('新增图形', () => {
       expect(shapeGeometry(k, BOX).d).not.toContain('A');
       expect(shapeGeometry(k, { ...BOX, radius: 8 }).d).toContain('A');
     }
+  });
+
+  it('圆弧是开放路径（不闭合），弧角改变终点', () => {
+    const half = shapeGeometry('arc', { ...BOX, angle: 180 }).d;
+    expect(half.startsWith('M0,50')).toBe(true);
+    expect(half.endsWith('Z')).toBe(false);
+    expect(half).toContain('A100,50 0 0 1 200,50');
+    const quarter = shapeGeometry('arc', { ...BOX, angle: 90 }).d;
+    expect(quarter).not.toBe(half);
+    // 顺时针过了超过 180° 才需要 large-arc=1
+    expect(shapeGeometry('arc', { ...BOX, angle: 270 }).d).toContain('0 1 1');
+  });
+
+  it('弦形由弧 + 弦闭合，弧角改变形状', () => {
+    const half = shapeGeometry('chord', { ...BOX, angle: 180 }).d;
+    expect(half.endsWith('Z')).toBe(true);
+    expect(half.split('A').length).toBe(2); // 一段弧
+    expect(shapeGeometry('chord', { ...BOX, angle: 90 }).d).not.toBe(half);
+  });
+
+  it('新月形是两段弧，体宽参数真的改变形状', () => {
+    const thin = shapeGeometry('crescent', { ...BOX, inner: 16 }).d;
+    const thick = shapeGeometry('crescent', { ...BOX, inner: 48 }).d;
+    expect(thin.match(/A/g)!.length).toBe(2);
+    expect(thin).not.toBe(thick);
+    // 瘦高盒子不能把内弧鼓到外弧左边（那会变成反月牙）
+    const tall = shapeGeometry('crescent', { w: 60, h: 200, inner: 4 }).d;
+    expect(tall.length).toBeGreaterThan(10);
+  });
+
+  it('缺角矩形：四段凹弧（sweep=0），半径改变形状', () => {
+    const d = shapeGeometry('notched-rect', { ...BOX, radius: 20 }).d;
+    expect(d.match(/A20,20 0 0 0/g)!.length).toBe(4);
+    expect(shapeGeometry('notched-rect', { ...BOX, radius: 0 }).d).not.toBe(d);
+  });
+
+  it('四角矩形：四个角各自独立，缺省按 radius 统一', () => {
+    const diag = shapeGeometry('corner-rect', { ...BOX, corners: [24, 0, 24, 0] }).d;
+    expect(diag).toContain('A24,24');
+    expect(diag.match(/A\d/g)!.length).toBe(2);
+    // 四个角全为 0 = 普通矩形
+    expect(shapeGeometry('corner-rect', { ...BOX, corners: [0, 0, 0, 0] }).d).toBe(
+      shapeGeometry('rect', BOX).d,
+    );
+    // 相邻半径之和超过边长时按比例缩（不缩会画出 S 形）
+    const huge = shapeGeometry('corner-rect', { ...BOX, corners: [400, 0, 0, 0] }).d;
+    expect(huge).not.toContain('A400');
   });
 });
 

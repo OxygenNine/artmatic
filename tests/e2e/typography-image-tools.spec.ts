@@ -208,6 +208,31 @@ test('图片格式：裁剪预设 / 对齐画布 / 调整大小都写到 frame �
   expect(Math.round(centered.frame.y + centered.frame.h / 2)).toBe(Math.round(size.h / 2));
 });
 
+test('图片格式：裁剪菜单里可以输入自定义比例（宽比 : 高比）', async ({ page }) => {
+  await boot(page);
+  await insertAndSelectImage(page);
+
+  await page.getByTestId('ribbon-image-crop').click();
+  const rw = page.getByTestId('ribbon-crop-ratio-w');
+  const rh = page.getByTestId('ribbon-crop-ratio-h');
+  await expect(rw).toBeVisible();
+  await expect(rh).toBeVisible();
+
+  // 方图裁成 2:1 ⇒ 源窗口 1 × 0.5（与预设走同一条居中裁剪口径）。
+  await rw.fill('2');
+  await rw.press('Enter');
+  await rh.fill('1');
+  await rh.press('Enter');
+
+  await expect
+    .poll(async () => {
+      const el = await readElement(page);
+      return el.crop ? el.crop.w / el.crop.h : 0;
+    }, { timeout: 5000 })
+    .toBeCloseTo(2, 2);
+  expect((await readElement(page)).fit).toBe('cover');
+});
+
 test('图片格式：裁剪为形状 = 图形 + imageFill，SVG 里真有 <image>', async ({ page }) => {
   await boot(page);
   await insertAndSelectImage(page);

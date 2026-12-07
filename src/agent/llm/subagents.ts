@@ -432,7 +432,9 @@ function typoDomain(name: string, args: Record<string, unknown>): string[] {
   // 工程级主题 / 画布尺寸：即使带了 clipId 也不止影响这一个片段。
   if (name === 'typo_save_theme' || name === 'typo_remove_theme') return ['project'];
   if (name === 'typo_set_theme') {
-    if (argStr(args, 'scope') === 'project') return ['project'];
+    // `default` 写的是工程级字段（新片段默认 + 非排版取色卡），不比 `project` 窄。
+    const scope = argStr(args, 'scope');
+    if (scope === 'project' || scope === 'default') return ['project'];
     const id = argStr(args, 'clipId');
     return id ? [`typo:${id}`] : [];
   }

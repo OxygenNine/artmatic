@@ -44,7 +44,10 @@
     schemes?: readonly SchemeOption[];
     /** 当前方案 id（列表里高亮那一项）。 */
     themeId?: string;
-    /** 选了一个方案。换的是**整份工程**的方案，落库由宿主负责。 */
+    /**
+     * 选了一个方案。换的是**工程默认方案**（不碰各片段的 `doc.theme`），
+     * 落库由宿主负责 —— 见 `ProjectColorField` / `project-theme.ts`。
+     */
     onpicktheme?: (id: string) => void;
     onchange: (v: string) => void;
     testid?: string;

@@ -328,6 +328,20 @@ export function withSlotColor(theme: TypographyTheme, slot: ThemeSlot, hex: stri
 }
 
 /**
+ * 把一份方案复制成**另一份**（新 id / 新名字，10 个槽逐字照搬）。
+ *
+ * 与 `cloneAsCustomTheme` 的区别：那个是「从内置方案起步」，会把两个端点钉成
+ * 纯白 / 纯黑（Office 的约定）；这里复制的是**已经存在的自定义方案**，端点必须
+ * 原样保留 —— 暗色方案正是靠 `lt1` 是深色才成立的。
+ *
+ * 用途是「编辑方案」的**写时复制**：一份方案被多个文本片段共用时，从其中一个
+ * 片段编辑它必须另存一份，否则会静默改掉别人的画面（见 `ui/typography/AGENTS.md`）。
+ */
+export function copyTheme(base: TypographyTheme, id: string, name: string): TypographyTheme {
+  return { id, name, colors: { ...base.colors } };
+}
+
+/**
  * 局部色槽补丁 → 完整 colors（**agent 写自定义方案的唯一入口**）。
  *
  * 键必须是真槽位、值必须是 hex，否则返回 null（由调用方在改动之前报错）。允许

@@ -489,7 +489,15 @@ export function textStyle(style: TextStyle, theme?: ThemeArg): CssDecls {
     'font-size': px(style.fontSize),
     'font-weight': String(style.fontWeight),
     'font-style': style.fontStyle,
-    'letter-spacing': px(style.letterSpacing),
+    /*
+     * 没设字距时写 `inherit`，**不能写 `0px`**。
+     *
+     * 字距动画（「字距收拢」）落在 `.typo-anim` / `.typo-box` 这一层，靠继承
+     * 传给 `.typo-text`；这里写死 `0px` 会把动画值整条盖掉 —— 表现是
+     * 「预览里字距动画不跑，但关键帧面板、样式表全都正常」。
+     * 写 `inherit` 时没有动画就继承宿主默认值（= 0），静止画面逐像素不变。
+     */
+    'letter-spacing': style.letterSpacing ? px(style.letterSpacing) : 'inherit',
     'line-height': String(style.lineHeight),
     'text-align': style.align,
     color: resolveThemeColor(style.color, theme),

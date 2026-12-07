@@ -350,6 +350,14 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   不给样式壳不可见）、`typo_save_theme` / `typo_remove_theme` + `typo_set_theme({scope})`、
   `typo_reorder_element({op:'index'})`。配色的 `colors` 是**局部补丁**，槽位键从
   `get_typography_capabilities().themeSlots` 取；删方案要连引用一起抹。
+  `typo_save_theme` 带 `id` + `scope:'clip'` 时若**别的文本片段也在用那份方案**，
+  会另存副本（返回的 `theme.id` 是副本 id）—— 与 UI「编辑方案」同一条写时复制
+  判据（`core/schema.ts::textClipCountUsingTheme`）。要改所有用它的人就
+  `scope:'project'`。
+  `typo_set_theme` 的 `scope` 有三档（`clip` / `default` / `project`，判据
+  `typography.ts::themeScopeOf`）：`default` **只**写工程默认方案（新片段继承、
+  非排版取色卡按它解析），已有文本文档一个都不动 —— 与检查器取色卡那颗
+  「选择配色方案」同一口径。**除非用户明确要全工程换色，别用 `project`。**
 - 图片元素的 `key` / `quad` 与片段共用 `core/image-fx.ts` 的 `coerce*`：两处各写一份
   的形态是「同一个 `{tolerance}` 在时间轴有效、在排版里被静默丢掉」。
 - **路径族**（2026-10-22 P3）：`typo_boolean`（差集按 z 序，最底下的是被减数）、

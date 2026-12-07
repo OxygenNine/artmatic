@@ -198,3 +198,27 @@ test('细线：框外 2px 仍可点中，离远了就落空（模糊判定不能
   await page.mouse.click(bar.x + bar.width / 2, bar.y - 40);
   await expect(page.getByTestId('typo-selection')).toHaveCount(0);
 });
+
+test('选择框里的单击能改选上层元素（不必 Alt 轮询）', async ({ page }) => {
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+  // 两个形状默认落在同一个框上 ⇒ 完全重叠，上层是后插入的椭圆。
+  await insertShape(page, 'rect');
+  await insertShape(page, 'ellipse');
+
+  const els = await docEls(page);
+  const rect = els.find((e) => e.shape === 'rect')!;
+  const ellipse = els.find((e) => e.shape === 'ellipse')!;
+  expect(els.indexOf(ellipse)).toBeGreaterThan(els.indexOf(rect));
+
+  // 从图层面板选**下层**的矩形（画布上直接点会被上层椭圆接走）。
+  await page.locator(`[data-testid="typo-layer-row"][data-el-id="${rect.id}"]`).click();
+  await expect(selectedRow(page)).toHaveAttribute('data-el-id', rect.id);
+
+  // 指针在矩形（已选）的范围里、但最上层是椭圆：单击必须改选椭圆。
+  // 修复前这里被选择框吞掉，什么都不发生，只能 Alt 轮询。
+  const box = (await page.locator(`.paper [data-el-id="${rect.id}"]`).boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(selectedRow(page)).toHaveAttribute('data-el-id', ellipse.id);
+});

@@ -520,6 +520,8 @@ export interface NewShapeInput extends AnimationCarrier, ElementExtras {
   waist?: number;
   inner?: number;
   angle?: number;
+  /** `corner-rect` 的四角半径（px，[左上, 右上, 右下, 左下]）。 */
+  corners?: number[];
   path?: string;
   pathUnit?: 'px' | 'percent';
   clipFrame?: boolean;
@@ -545,6 +547,19 @@ export interface NewImageInput extends AnimationCarrier, ElementExtras {
 
 export function isShapeKind(v: unknown): v is ShapeKind {
   return typeof v === 'string' && (SHAPE_KINDS as readonly string[]).includes(v);
+}
+
+/**
+ * 四角半径：只接受**正好 4 个数**（[左上, 右上, 右下, 左下]，px）。
+ *
+ * 缺一项 / 多一项都整份丢弃（返回 null）而不是补 0：补 0 会把用户明确给出的
+ * 三个角抹平，而这是「读回来看着对、画面不对」的典型来源。
+ */
+export function coerceCorners(raw: unknown): [number, number, number, number] | null {
+  if (!Array.isArray(raw) || raw.length !== 4) return null;
+  const vals = raw.map((v) => Number(v));
+  if (vals.some((v) => !Number.isFinite(v))) return null;
+  return vals.map((v) => Math.max(0, v)) as [number, number, number, number];
 }
 
 const MIX_BLEND_IDS = new Set([
@@ -679,6 +694,8 @@ export function addShapeElement(doc: TypographyDocument, input: NewShapeInput): 
   if (Number.isFinite(Number(input.waist))) el.waist = Math.max(0.02, Math.min(1, Number(input.waist)));
   if (Number.isFinite(Number(input.inner))) el.inner = Math.max(0, Number(input.inner));
   if (Number.isFinite(Number(input.angle))) el.angle = Number(input.angle);
+  const corners = coerceCorners(input.corners);
+  if (corners) el.corners = corners;
   if (input.name) el.name = input.name;
   applyCommon(el, input);
   doc.elements = [...doc.elements, el];
@@ -944,6 +961,11 @@ export function patchElement(
     if (Number.isFinite(Number(raw.waist))) el.waist = Math.max(0.02, Math.min(1, Number(raw.waist)));
     if (Number.isFinite(Number(raw.inner))) el.inner = Math.max(0, Number(raw.inner));
     if (Number.isFinite(Number(raw.angle))) el.angle = Number(raw.angle);
+    if (raw.corners === null) delete el.corners;
+    else if (raw.corners !== undefined) {
+      const corners = coerceCorners(raw.corners);
+      if (corners) el.corners = corners;
+    }
     if (raw.evenOdd !== undefined) el.evenOdd = Boolean(raw.evenOdd);
     // 图片填充：`null` = 回到普通填充（与编辑器的「换填充方式」同一语义）。
     if (raw.imageFill === null) delete el.imageFill;
@@ -1737,6 +1759,8 @@ function elementView(el: TypographyElement): Record<string, unknown> {
       ...(el.waist !== undefined ? { waist: el.waist } : {}),
       ...(el.inner !== undefined ? { inner: el.inner } : {}),
       ...(el.angle !== undefined ? { angle: el.angle } : {}),
+      // 四角独立圆角：缺了它，「读一次再写回」会把四个角一起抹平。
+      ...(el.corners ? { corners: [...el.corners] } : {}),
       ...(el.evenOdd ? { evenOdd: true } : {}),
       ...(el.gen ? { gen: el.gen } : {}),
       // 图片填充（「裁剪为形状」的产物）：不给的话「读一次再写回」会把图丢了。
@@ -1915,7 +1939,7 @@ const ELEMENT_KEYS = new Set([
  */
 const KIND_KEYS: Record<string, string[]> = {
   text: ['text', 'runs', 'style', 'fill', 'boxFill', 'boxStroke', 'glyphStroke', 'autoHeight'],
-  shape: ['shape', 'path', 'pathUnit', 'clipFrame', 'fill', 'stroke', 'radius', 'sides', 'waist', 'inner', 'angle', 'evenOdd', 'gen', 'imageFill'],
+  shape: ['shape', 'path', 'pathUnit', 'clipFrame', 'fill', 'stroke', 'radius', 'sides', 'waist', 'inner', 'angle', 'corners', 'evenOdd', 'gen', 'imageFill'],
   image: ['assetId', 'fit', 'crop', 'radius', 'key', 'quad', 'adjust', 'recolor', 'border', 'filter'],
 };
 
@@ -2131,6 +2155,8 @@ export function coerceDocument(
       if (Number.isFinite(Number(item.waist))) el.waist = Math.max(0.02, Math.min(1, Number(item.waist)));
       if (Number.isFinite(Number(item.inner))) el.inner = Math.max(0, Number(item.inner));
       if (Number.isFinite(Number(item.angle))) el.angle = Number(item.angle);
+      const corners = coerceCorners(item.corners);
+      if (corners) el.corners = corners;
       const imageFill = coerceImageFill(item.imageFill);
       if (imageFill) el.imageFill = imageFill;
       doc.elements.push(el);

@@ -78,6 +78,12 @@ export const ribbon = {
   'rib.starWaist': '锐利度',
   'rib.borderWidth': '壁厚',
   'rib.pieAngle': '张角',
+  'rib.arcAngle': '弧角',
+  'rib.moonWidth': '月牙宽',
+  'rib.cornerTL': '左上',
+  'rib.cornerTR': '右上',
+  'rib.cornerBR': '右下',
+  'rib.cornerBL': '左下',
   'rib.nodeEdit': '编辑顶点',
   'rib.group.nodes': '顶点',
   'rib.toPath': '转为路径',
@@ -273,6 +279,8 @@ export const ribbon = {
   'rib.crop3x2': '3:2',
   'rib.crop2x3': '2:3',
   'rib.cropReset': '恢复整图',
+  'rib.cropRatioW': '宽比',
+  'rib.cropRatioH': '高比',
 
   /* ------------------------------------------------ 图片浮层（二次菜单） */
   'rib.imgBrightness': '亮度',

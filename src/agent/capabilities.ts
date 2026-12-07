@@ -624,13 +624,21 @@ export function getTypographyCapabilities(custom: readonly TypographyTheme[] | n
         'A typography group owns one backing box: fill (Paint), stroke (Stroke or null), radius ' +
         '(px) and padding (px, the shell is this much larger than the members). `typo_update_group` ' +
         'takes `{ name, fill, stroke, radius, padding }`; `stroke:null` removes the border.',
-      shapeRadius: 'corner / vertex radius in document px (not a ratio).',
+      shapeRadius:
+        'corner / vertex radius in document px (not a ratio). On `notched-rect` it is the ' +
+        'quarter-circle cut at each corner.',
+      shapeCorners:
+        '`corner-rect` only: four per-corner radii in document px as [top-left, top-right, ' +
+        'bottom-right, bottom-left]. Exactly four numbers; missing / extra entries are dropped.',
       shapeInner:
         'wall thickness in document px (not a ratio). Default = short side × 0.1 for ' +
-        '`frame`, × 0.18 for `ring`; clamped so the hole cannot collapse.',
+        '`frame`, × 0.18 for `ring`; clamped so the hole cannot collapse. On `crescent` it is ' +
+        'the moon body width at mid-height (px).',
       shapeSides: 'vertex count (3..64). Only polygon / star use it.',
       shapeWaist: 'star valley radius as a ratio of the outer radius (0..1).',
-      shapeAngle: 'pie sweep in degrees (1..360).',
+      shapeAngle:
+        'degrees (1..360). `pie` = sweep from 12 o\'clock; `arc` = open arc length; ' +
+        '`chord` = included arc angle of the circular segment.',
       generator:
         'Generator params are authored in a 0..100 square box that is then stretched to ' +
         'the element frame. Length-like values (width / tickWidth / bandWidth / gaps in ' +

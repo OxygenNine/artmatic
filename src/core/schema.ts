@@ -1567,3 +1567,30 @@ function isValidQuad(q: unknown): q is QuadCorners {
 export function cloneProject(p: Project): Project {
   return structuredClone(p);
 }
+
+/**
+ * 引用某份配色方案的**文本片段数**（不含 `exceptClipId` 那一条）。
+ *
+ * 这是「编辑方案」写时复制的唯一判据：> 0 就表示这份方案不止一个片段在用，
+ * 从某个片段里就地改它等于静默改掉别人的画面。工程默认方案
+ * （`Project.typographyTheme`）**不算一个用户**：它只影响将来新建的片段，
+ * 而「新片段跟我一个色」正是它存在的意义。
+ *
+ * 为什么不写在 `typography/theme.ts`：那里只认识方案本身，不认识 `Project`；
+ * 而这里已经拿着 `Project` 且已 import 过 theme.ts（构图方向不变）。
+ */
+export function textClipCountUsingTheme(
+  p: Project,
+  themeId: string,
+  exceptClipId?: string | null,
+): number {
+  let n = 0;
+  for (const track of p.tracks) {
+    for (const clip of track.clips) {
+      if (clip.kind !== 'source' || clip.source.type !== 'text') continue;
+      if (clip.id === exceptClipId) continue;
+      if (clip.source.doc.theme === themeId) n += 1;
+    }
+  }
+  return n;
+}

@@ -13,6 +13,7 @@ import {
   membersOf,
   moveBlockOne,
   pruneGroups,
+  selectionUnits,
   ungroupElements,
 } from '../../src/typography/groups';
 import { createShapeElement, createTextElement, type TypographyDocument } from '../../src/typography/document';
@@ -289,5 +290,41 @@ describe('layerRows', () => {
     doc.elements[0]!.groupId = 'ghost';
     const rows = layerRows(doc, new Set());
     expect(rows.every((r) => r.kind === 'element')).toBe(true);
+  });
+});
+
+describe('selectionUnits（对齐的整体单位）', () => {
+  it('完整选中的组并成一个单位，带内边距的外框', () => {
+    const doc0 = makeDoc(['a', 'b', 'c']);
+    const doc = groupElements(doc0, ids(doc0, ['a', 'b']), 'G');
+    const gid = groupList(doc)[0]!;
+    const sel = doc.elements.filter((e) => e.groupId === gid.id);
+    const units = selectionUnits(doc, sel);
+    expect(units).toHaveLength(1);
+    expect(units[0]!.ids).toHaveLength(2);
+    expect(units[0]!.rect.id).toBe(gid.id);
+    // groupBox 含 padding：比成员外接框每边多 8。
+    expect(units[0]!.rect.x).toBe(-8);
+    expect(units[0]!.rect.y).toBe(-8);
+    expect(units[0]!.rect.w).toBe(200 + 16);
+  });
+
+  it('只选组里一个成员 = 独立单位（进组编辑时不动整组）', () => {
+    const doc0 = makeDoc(['a', 'b', 'c']);
+    const doc = groupElements(doc0, ids(doc0, ['a', 'b']), 'G');
+    const one = doc.elements.find((e) => e.name === 'a')!;
+    const units = selectionUnits(doc, [one]);
+    expect(units).toHaveLength(1);
+    expect(units[0]!.ids).toEqual([one.id]);
+    expect(units[0]!.rect.id).toBe(one.id);
+  });
+
+  it('组 + 散元素混选：两类各自成单位', () => {
+    const doc0 = makeDoc(['a', 'b', 'c', 'd']);
+    const doc = groupElements(doc0, ids(doc0, ['a', 'b']), 'G');
+    const gid = groupList(doc)[0]!.id;
+    const sel = doc.elements.filter((e) => e.groupId === gid || e.name === 'd');
+    const units = selectionUnits(doc, sel);
+    expect(units.map((u) => u.ids.length).sort()).toEqual([1, 2]);
   });
 });

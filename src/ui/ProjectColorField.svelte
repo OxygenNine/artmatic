@@ -6,14 +6,16 @@
    *  1. 配色方案固定读**工程级**（`Project.typographyTheme` + `customThemes`），
    *     不由调用方逐个传 —— 传漏一处的表现是「色卡画着 Office、写入按 Office
    *     解析」，而且只在工程换过方案之后才看得出来，不报任何错；
-   *  2. 取色卡里多一个「选择配色方案」，选中即**应用到整个项目**（与排版
-   *     Ribbon 上那颗按钮同一语义、同一笔撤销）。
+   *  2. 取色卡里多一个「选择配色方案」，选中即换**工程默认方案**——它决定
+   *     接下来挑的 `@accent` 按哪套解析、以及之后新建排版的默认。**不写各文本
+   *     片段的 `doc.theme`**：那些方案归片段自己，全工程换色是排版 Ribbon 上
+   *     「应用到整个项目」那颗按钮（`applyProjectTheme`）的事。
    *
    * 排版编辑器不用它：那里的方案属于当前文档（`doc.theme`），换方案在图库上。
    */
   import ColorField from './controls/ColorField.svelte';
   import { schemeOptions } from './controls/scheme-options';
-  import { applyProjectTheme, projectTheme, projectThemes } from './project-theme';
+  import { projectTheme, projectThemes, setProjectDefaultTheme } from './project-theme';
 
   interface Props {
     /** 存的值（可能是 `@accent1` 这样的主题引用；空 = 无颜色）。 */
@@ -49,6 +51,6 @@
   theme={palette}
   {schemes}
   themeId={palette.id}
-  onpicktheme={applyProjectTheme}
+  onpicktheme={setProjectDefaultTheme}
   {onchange}
 />

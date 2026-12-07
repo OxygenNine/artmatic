@@ -154,12 +154,13 @@ export interface RibbonMenuSpec extends RibbonItemBase {
   icon: IconName;
   items: RibbonMenuItemSpec[];
   /**
-   * 弹层底部的数值输入（字符间距的「自定义」）。
+   * 弹层底部的数值输入（字符间距的「自定义」、裁剪的自定义比例）。
    *
    * 放在菜单底部而不是另开一个控件：预设与自定义是同一个属性的两种调法，
-   * 分开摆会让人以为它们是两件事。
+   * 分开摆会让人以为它们是两件事。**可以是数组**（裁剪比例是宽 / 高两个数）：
+   * 一组数值是一件事的多个分量时，都留在同一个弹层里。
    */
-  numeric?: RibbonMenuNumeric;
+  numeric?: RibbonMenuNumeric | RibbonMenuNumeric[];
 }
 
 export interface RibbonMenuNumeric extends RibbonLiveHooks {
@@ -170,6 +171,8 @@ export interface RibbonMenuNumeric extends RibbonLiveHooks {
   step?: number;
   precision?: number;
   suffix?: string;
+  /** 输入框自己的 testid（数组形态下给每个分量一个稳定的名字）。 */
+  testid?: string;
   onchange: (value: number) => void;
 }
 

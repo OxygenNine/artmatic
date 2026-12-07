@@ -173,6 +173,11 @@ export interface TypographyRibbonInput {
   /** 「仅选中可见元素」是否启用（命中时跳过计算样式不可见的元素）。 */
   visibleOnly: boolean;
   onToggleVisibleOnly: () => void;
+  /** 裁剪菜单里「自定义比例」的两个分量（宽 / 高）。 */
+  cropRatioW: number;
+  cropRatioH: number;
+  /** 自定义裁剪比例：改任意一个分量后按 `w / h` 重新裁剪。 */
+  onCropRatio: (w: number, h: number) => void;
 }
 
 const FONT_WEIGHTS = [300, 400, 500, 600, 700, 800, 900];
@@ -234,7 +239,8 @@ function shapeCards(): GalleryCard[] {
       sides: p.sides,
       waist: p.waist,
       angle: p.angle,
-      inner: p.id === 'ring' ? 16 : p.id === 'frame' ? 12 : undefined,
+      inner: p.inner ?? (p.id === 'ring' ? 16 : p.id === 'frame' ? 12 : undefined),
+      corners: p.corners,
     });
     return {
       id: p.key,
@@ -1473,7 +1479,9 @@ export function buildTypographyTabs(
               id: 'visible-only',
               label: tr('rib.visibleOnly'),
               icon: 'eye',
-              size: 'small',
+              // 大按钮（图标在上、文字在下）：这一格是「一个开关」，横排长条
+              // 会与旁边的数字控件混成同一种形态。
+              size: 'large',
               testid: 'typo-visible-only',
               active: input.visibleOnly,
               onchange: () => input.onToggleVisibleOnly(),
@@ -1740,7 +1748,9 @@ export function buildTypographyTabs(
               testid: 'ribbon-stroke-width',
               value: shape?.stroke?.width ?? 0,
               min: 0,
-              step: 1,
+              // 亚像素描边：整数步进把「更细的边」这条路堵死了（0.5px 才算细线）。
+              step: 0.1,
+              precision: 2,
               suffix: 'px',
               onchange: (v) => a.setShapeStrokeWidth(v),
             },
@@ -1814,7 +1824,8 @@ export function buildTypographyTabs(
                   {
                     kind: 'number' as const,
                     id: 'inner',
-                    label: tr('rib.borderWidth'),
+                    label:
+                      shape?.shape === 'crescent' ? tr('rib.moonWidth') : tr('rib.borderWidth'),
                     testid: 'ribbon-shape-inner',
                     value: shape?.inner ?? 0,
                     min: 0,
@@ -1829,9 +1840,10 @@ export function buildTypographyTabs(
                   {
                     kind: 'number' as const,
                     id: 'angle',
-                    label: tr('rib.pieAngle'),
+                    label:
+                      shape?.shape === 'pie' ? tr('rib.pieAngle') : tr('rib.arcAngle'),
                     testid: 'ribbon-shape-angle',
-                    value: shape?.angle ?? 270,
+                    value: shape?.angle ?? (shape?.shape === 'pie' ? 270 : 180),
                     min: 1,
                     max: 360,
                     step: 5,
@@ -1839,6 +1851,30 @@ export function buildTypographyTabs(
                     onchange: (v: number) => a.setShapeParam('angle', v),
                   },
                 ]
+              : []),
+            /*
+             * 四角独立圆角：四个输入各占一格。不合并成一个「统一半径」——
+             * 这个图形的意义就是「每边各调各的」，合并回去等于把这个功能删掉。
+             */
+            ...(support.corners
+              ? (
+                  [
+                    ['corner-tl', 'rib.cornerTL', 0],
+                    ['corner-tr', 'rib.cornerTR', 1],
+                    ['corner-br', 'rib.cornerBR', 2],
+                    ['corner-bl', 'rib.cornerBL', 3],
+                  ] as const
+                ).map(([id, labelKey, index]) => ({
+                  kind: 'number' as const,
+                  id,
+                  label: tr(labelKey),
+                  testid: `ribbon-shape-${id}`,
+                  width: 64,
+                  value: shape?.corners?.[index] ?? shape?.radius ?? 0,
+                  min: 0,
+                  step: 1,
+                  onchange: (v: number) => a.setShapeCorner(index, Math.max(0, v)),
+                }))
               : []),
           ],
         },
@@ -1982,7 +2018,9 @@ export function buildTypographyTabs(
               testid: 'ribbon-group-border-width',
               value: group?.stroke?.width ?? 0,
               min: 0,
-              step: 1,
+              // 与图形描边同口径：允许 0.5px 这类细线。
+              step: 0.1,
+              precision: 2,
               suffix: 'px',
               onchange: (v) => a.setGroupStrokeWidth(v),
             },
@@ -2090,7 +2128,9 @@ export function buildTypographyTabs(
               value: image?.border?.width ?? 0,
               min: 0,
               max: 200,
-              step: 1,
+              // 与其它描边同口径：允许 0.5px 这类细边（inset 阴影接受小数）。
+              step: 0.1,
+              precision: 2,
               suffix: 'px',
               onchange: (v) => a.patchImageBorder({ width: v }),
             },
@@ -2214,6 +2254,34 @@ export function buildTypographyTabs(
                   label: tr('rib.cropReset'),
                   icon: 'rotate-ccw' as const,
                   onselect: () => a.setImageCrop(null),
+                },
+              ],
+              /*
+               * 「自定义比例」放在同一个弹层底部（与字距的自定义输入同一条形态）：
+               * 裁剪比例是一次性动作，但它**可以不是整数预设**（2.35:1 这类）。
+               * 两个分量都改了才提交一次 —— 每次 onchange 各自按 w / h 算，
+               * 用户先改宽再改高会落到同一个比例上，撤销栈也只多一条。
+               */
+              numeric: [
+                {
+                  label: tr('rib.cropRatioW'),
+                  testid: 'ribbon-crop-ratio-w',
+                  value: input.cropRatioW,
+                  min: 0.1,
+                  max: 1000,
+                  step: 1,
+                  precision: 2,
+                  onchange: (v) => input.onCropRatio(v, input.cropRatioH),
+                },
+                {
+                  label: tr('rib.cropRatioH'),
+                  testid: 'ribbon-crop-ratio-h',
+                  value: input.cropRatioH,
+                  min: 0.1,
+                  max: 1000,
+                  step: 1,
+                  precision: 2,
+                  onchange: (v) => input.onCropRatio(input.cropRatioW, v),
                 },
               ],
             },

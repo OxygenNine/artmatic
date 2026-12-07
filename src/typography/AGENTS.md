@@ -396,6 +396,23 @@
 - **两个测试钩子**：`FontRegistry.subsetting` 可关（退回整体内联），
   `tests/e2e/typography-font.spec.ts` 用它断言**子集 vs 全量逐像素零差异** —— 这是唯一能证明
   「子集化没有改动字形或度量」的测试。光栅化另有 `typoRasterize`（不经过 GPU）。
+- **图形几何的唯一真源是 `shapes.ts::shapeGeometry`**（渲染 / 布尔 / 手绘 / 转路径 /
+  控制点 / 画廊缩略图全部从它取）。加一个图形 = `SHAPE_KINDS` + `shapeGeometry` +
+  `shapeVertexRing` + `shapeParamSupport` + `SHAPE_PRESETS` + 文案（`shape.*`）；
+  漏一处不会报错，只会「选择器里有、插进去是空路径」或「参数控件不出现」。
+  `shapeDefaultsToStrokeOnly` 里的 **`arc` 必须为 true**（开放路径填色会被弦边
+  涂成半圆饼）；它同时决定面板与插入时的默认填充。
+  **`corner-rect` 的四角半径是可选字段 `corners?`**：`[number, number,
+  number, number]`（左上 / 右上 / 右下 / 左下，px），缺省回落统一 `radius`；
+  可选字段 ⇒ 不抬 `SCHEMA_VERSION`。凡是构造 `ShapeBox` 的地方（渲染 / 布尔 /
+  手绘 / 转路径 / 控制点 / agent）都必须把它搬过去，漏一处就是「面板里调了角、
+  画面上没变」。
+  **角度把手的锚点只对 `pie` 成立**（它画在弧的终点）；`arc` / `chord` 的
+  `angle` 是含在内的弧角，把手位置与参数不是同一个映射，不要给它们画把手。
+- **`.typo-text` 的 `letter-spacing` 在 0 时必须写 `inherit`**（`css.ts::textStyle`）：
+  「字距收拢 / 展开」预设的 letter-spacing 动画落在 `.typo-anim` / `.typo-box`
+  上，靠继承传给文字节点；写死 `0px` 会把动画值整条盖掉，而样式表与关键帧
+  面板看起来完全正常。没有动画时继承到的就是默认 0，静止画面逐像素不变。
 - **插入图标 = 插入 `ShapeElement(shape:'svg')`**（`typography/icon-shapes.ts` +
   `typography/icon-library.ts` + `Agent` 的 `typo_add_icons` + `IconPickerModal.svelte`）。
   **清单 / 搜索 / 加载都在 `typography/icon-library.ts`**，不放在 `ui/`：Agent 控制平面
@@ -447,6 +464,22 @@
      `lumMod/lumOff`、纯黑纯白走固定灰阶、极亮色走亮度乘系数）的实测依据写在
      `theme.ts` 的文件头。改算法前先 `node scripts/extract-theme-colors.mjs analyze <取色卡截图>`
      对照 —— 常规色那 7 列的实测与预测是**逐通道误差 ≤ 1** 的。
+  4. **自定义方案是工程级的（`Project.customThemes`），但「改方案」必须按片段隔离**。
+     两个文本片段可能指向同一份自定义方案（复制片段、之前的「应用到整个项目」都会
+     那样）。这时从其中一个片段里「编辑方案」**就地改会静默改掉另一个片段的配色**
+     —— 用户明明没按那颗按钮。判据只有一条、只有一个实现：
+     `core/schema.ts::textClipCountUsingTheme(p, id, clipId)`，> 0 就**另存副本**
+     （`theme.ts::copyTheme`，10 个槽逐字搬，端点不重钉），只把当前文档指过去。
+     方案只有自己在用时才就地改（否则每次「编辑」都会多出一份副本）。
+     **`Project.typographyTheme`（工程默认）不算一个用户**：它只影响将来新建的片段。
+     要做全工程换色：先调好副本，再「应用到整个项目」（或 agent 的 `scope:'project'`）。
+  5. **「换方案」有三档作用域，各自对应一个真实入口，不许合并**：
+     `clip`（当前文档）/ `default`（只写工程默认方案：新片段继承它、非排版取色卡
+     按它解析 —— 检查器 / 粒子 / 3D 的「选择配色方案」走这档）/ `project`（默认 +
+     所有文本文档 —— 排版 Ribbon「应用到整个项目」与 `typo_set_theme({scope:'project'})`）。
+     判据唯一实现在 `agent/typography.ts::themeScopeOf`（agent 侧），UI 侧是
+     `ui/project-theme.ts` 的两个函数。把 `default` 并进 `project` 的形态就是
+     「在检查器里换个配色盘，全工程的标题跟着换色」。
 - **文字高亮走 `--typo-hl` 自定义属性下发到行内段**，不是给 `.typo-text` 上色：
   那个盒子是 flex 容器、撑满整个元素框，背景会连换行处的空白一起填满
   （看起来是「给文本框刷了底色」而不是「把字涂黄」）。背景**不继承**，所以元素级

@@ -70,7 +70,7 @@
   } from '../../typography/document';
 
   import { parsePathNodes, type SubPath } from '../../typography/path-nodes';
-  import { shapeGeometry } from '../../typography/shapes';
+  import { shapeDefaultsToStrokeOnly, shapeGeometry } from '../../typography/shapes';
   import {
     buildFreehandGeometry,
     type FreehandBrush,
@@ -92,9 +92,10 @@
   import IconPickerModal from './IconPickerModal.svelte';
   import SvgGenPickerModal from './SvgGenPickerModal.svelte';
   import type { IconInsert } from '../../typography/icon-shapes';
-  import { cloneAsCustomTheme, resolveThemeColor, themeById } from '../../typography/theme';
+  import { cloneAsCustomTheme, copyTheme, resolveThemeColor, themeById } from '../../typography/theme';
   import { canExportSvg } from '../../typography/element-export';
-  import { newId } from '../../core/schema';
+  import { newId, textClipCountUsingTheme } from '../../core/schema';
+  import type { MessageKey } from '../../i18n/locales';
   import {
     SNAP_PX,
     boundsOf,
@@ -140,8 +141,12 @@
   /**
    * 「配色方案编辑器」的初值：当前文档的方案（内置或自定义）。
    *
-   * 内置方案 → 弹窗打开即复制成自定义方案（`cloneAsCustomTheme` 在弹窗里做），
-   * 标题也随之换成「新建」。判据是「在不在工程的 customThemes 里」。
+   * 三条分支，判据都是「这份方案现在归谁」：
+   *  - 内置方案：弹窗打开即复制成自定义方案（`cloneAsCustomTheme`），标题是「新建」；
+   *  - 自定义、**只在本片段用**：就地改这一条（标题「编辑」）；
+   *  - 自定义、还被别的文本片段用着：**另存一份副本**给本片段（`copyTheme`，
+   *    标题「新建」）—— 否则「编辑方案」会静默改掉别的片段的配色，而它明明不是
+   *    「应用到整个项目」。要做全工程改色，先把副本调好再按那颗按钮。
    */
   const themeEditorDraft = $derived.by(() => {
     void appState.version;
@@ -149,8 +154,18 @@
     if (!d) return null;
     const custom = appState.project.customThemes ?? [];
     const cur = themeById(d.theme, custom);
-    return { theme: cur, isCustom: custom.some((t) => t.id === cur.id) };
+    const isCustom = custom.some((t) => t.id === cur.id);
+    const forked = isCustom && textClipCountUsingTheme(appState.project, cur.id, editorState.clipId) > 0;
+    return { theme: cur, isCustom, forked };
   });
+
+  /**
+   * 方案的显示名（自定义走用户命名，内置走文案键，都没有就退回 id）。
+   * 副本名在它基础上加后缀 —— 空名字的副本在图库里认不出来。
+   */
+  function themeDisplayNameOf(t: { id: string; name?: string; labelKey?: MessageKey }): string {
+    return t.name ?? (t.labelKey ? tr(t.labelKey) : t.id);
+  }
   let iconPickerOpen = $state(false);
   let genPickerOpen = $state(false);
   /** 中键拖拽平移中（只为光标形态）。 */
@@ -328,6 +343,21 @@
     if (!anchor) return;
     imageToolAnchor = anchor;
     imageTool = tool;
+  }
+
+  /**
+   * 裁剪菜单里的「自定义比例」。
+   *
+   * 两个分量存在 `editorState` 里（UI 状态、不进工程）：菜单是数据驱动的，
+   * 不存的话每次重建都会把输入框复位成默认值。提交仍走
+   * `setImageCropAspect` —— 与预设共用同一套居中裁剪口径。
+   */
+  function setCropRatio(w: number, h: number): void {
+    const cw = Math.max(0.01, w);
+    const ch = Math.max(0.01, h);
+    editorState.cropRatioW = cw;
+    editorState.cropRatioH = ch;
+    actions.setImageCropAspect(cw / ch);
   }
 
   /**
@@ -601,6 +631,9 @@
         painter: editorState.painter?.kind ?? null,
         visibleOnly: editorState.visibleOnly,
         onToggleVisibleOnly: () => (editorState.visibleOnly = !editorState.visibleOnly),
+        cropRatioW: editorState.cropRatioW,
+        cropRatioH: editorState.cropRatioH,
+        onCropRatio: setCropRatio,
         drawTool: editorState.drawBrush,
         drawColor: editorState.drawColor,
         drawWidth: editorState.drawWidth,
@@ -1299,6 +1332,19 @@
           if (hit) editorState.toggle(hit.id);
           return;
         }
+        /*
+         * 单击**另一个元素**（指针在已选元素的框里，但最上层是别人）= 改选它。
+         *
+         * 选择框吞掉了整片 pointerdown，所以这里不补的话只能靠 Alt 轮询 ——
+         * 而用户看到的明明是「上面那个图形」，点它却什么也不发生
+         * （用户 2026-12-07 报的就是这条）。拖动仍然拖当前选区：只有没拖动
+         * 的那一次（`onClick`）才换选中。
+         */
+        if (hit && !editorState.isSelected(hit.id)) {
+          if (el && !el.locked) editorState.pickElement(el);
+          else if (!el) editorState.selectOnly(hit.id);
+          return;
+        }
         if (el?.groupId) editorState.pickElement(el);
       },
     });
@@ -1472,8 +1518,10 @@
         sides: preset.sides,
         waist: preset.waist,
         angle: preset.angle,
+        inner: preset.inner,
+        corners: preset.corners,
       });
-      const strokeOnly = preset.id === 'line';
+      const strokeOnly = shapeDefaultsToStrokeOnly(preset.id);
       shapePreview = {
         path: geo.d,
         x: Math.round(r.x),
@@ -2605,13 +2653,21 @@
 {#if themeEditorOpen && themeEditorDraft}
   <ThemeEditorModal
     initialOf={() => {
-      const { theme: cur, isCustom } = themeEditorDraft;
-      // 内置方案打开即复制成自定义方案（内置数据表只读；id 新建、名字加「副本」）
+      const { theme: cur, isCustom, forked } = themeEditorDraft;
+      /*
+       * 内置方案（数据表只读）与「被别的片段共用」的自定义方案都**先复制**：
+       * 前者不能就地改，后者不该就地改（那会改掉别人的画面）。副本的名字在原名
+       * 后面加后缀，图库里才分得清哪份是哪份。
+       */
+      if (isCustom && !forked) return { ...cur, colors: { ...cur.colors } };
+      const copyName = `${themeDisplayNameOf(cur)}${tr('rib.themeCopySuffix')}`;
       return isCustom
-        ? { ...cur, colors: { ...cur.colors } }
-        : cloneAsCustomTheme(cur, newId(), `${tr(cur.labelKey!)}${tr('rib.themeCopySuffix')}`);
+        ? copyTheme(cur, newId(), copyName)
+        : cloneAsCustomTheme(cur, newId(), copyName);
     }}
-    title={themeEditorDraft.isCustom ? tr('rib.themeEditTitle') : tr('rib.themeNewTitle')}
+    title={themeEditorDraft.isCustom && !themeEditorDraft.forked
+      ? tr('rib.themeEditTitle')
+      : tr('rib.themeNewTitle')}
     onclose={() => (themeEditorOpen = false)}
     onsave={(t) => actions.saveCustomTheme(t)}
   />

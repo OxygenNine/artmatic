@@ -315,6 +315,7 @@ export function localOutline(el: ShapeElement): { d: string; scale: { x: number;
     waist: el.waist,
     inner: el.inner,
     angle: el.angle,
+    corners: el.corners,
     path: el.path,
     pathUnit: el.pathUnit,
     evenOdd: el.evenOdd,

@@ -41,7 +41,7 @@
     schemes?: readonly SchemeOption[];
     /** 当前方案 id（方案列表里高亮）。 */
     themeId?: string;
-    /** 选了一个方案（换整份工程的方案，落库由宿主负责）。 */
+    /** 选了一个方案（换工程默认方案，不动各片段自己的方案；落库由宿主负责）。 */
     onpicktheme?: (id: string) => void;
     /** 无障碍名（色块没有文字，必须给）。 */
     label: string;

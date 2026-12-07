@@ -110,6 +110,7 @@ import { exprFunctions, getCapabilities, getTypographyCapabilities } from './cap
 import { frameSignatureOf } from './frame-signature';
 import { buildClipView, buildSceneSnapshot, issueViews, projectStats, type ProjectStats } from './scene';
 import * as typo from './typography';
+import type { TypographyThemeScope } from './typography';
 import {
   checkPlugin,
   discardPlugin,
@@ -1054,14 +1055,16 @@ export interface AgentControlPlane {
     paint: unknown,
   ): Promise<ControlResult<{ changed: boolean }>>;
   /**
-   * 换配色方案。`scope:'project'` = 写 `Project.typographyTheme` + 所有文本文档
-   * （「一键全工程换色」，一笔撤销）；`null` = 回到默认方案。
+   * 换配色方案。`scope:'clip'` = 只改这一个片段；`'default'` = 只写
+   * `Project.typographyTheme`（新片段默认 + 非排版取色卡按它解析），已有片段不动；
+   * `'project'` = 默认 + 所有文本文档（「一键全工程换色」）。都是一笔撤销；
+   * `theme: null` = 回到默认方案。
    */
   setTypographyTheme(
     clipId: string | undefined,
     theme: string | null,
-    scope?: 'clip' | 'project',
-  ): Promise<ControlResult<{ changed: boolean; scope: 'clip' | 'project' }>>;
+    scope?: TypographyThemeScope,
+  ): Promise<ControlResult<{ changed: boolean; scope: TypographyThemeScope }>>;
   /** 新建 / 更新一份自定义方案（局部色槽合并），并立即设为当前方案。 */
   saveTypographyTheme(
     clipId: string | undefined,
@@ -5251,8 +5254,9 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     async setTypographyTheme(clipId, theme, scope) {
       return run(() => {
         const store = beforeWrite();
-        const resolvedScope = scope === 'project' ? 'project' : 'clip';
-        const id = resolvedScope === 'project' ? optionalTypoClipId(clipId) : typoClipId(clipId);
+        const resolvedScope = typo.themeScopeOf(scope);
+        // 只有 `clip` 档才需要「当前片段」：另外两档写的是工程级字段。
+        const id = resolvedScope === 'clip' ? typoClipId(clipId) : optionalTypoClipId(clipId);
         return { changed: typo.setTheme(store, id, theme, resolvedScope), scope: resolvedScope };
       });
     },

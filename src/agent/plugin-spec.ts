@@ -398,9 +398,12 @@ one undo entry. Three forms:
   \`{ name, fill, stroke, radius, padding }\` — \`stroke:null\` removes the border.
   Both \`typo_group\` and \`typo_update_group\` return the group (\`groupId\` /
   stored box) so you never need to re-read the document.
-- Themes: \`typo_set_theme({ theme, scope })\` switches; \`scope:'project'\` writes
-  the project default and EVERY text document in one undo entry. Only colors
-  written as theme refs (\`@accent1\`, \`@dk1.l80\`) follow — raw hex stays.
+- Themes: \`typo_set_theme({ theme, scope })\` switches. \`scope:'clip'\` (default)
+  touches one document, \`scope:'default'\` writes only the project default theme
+  (what new clips inherit / non-typography color cards resolve against — existing
+  documents stay), \`scope:'project'\` writes the default and EVERY text document
+  in one undo entry. Only colors written as theme refs (\`@accent1\`, \`@dk1.l80\`)
+  follow — raw hex stays.
   \`typo_save_theme({ base, name, colors })\` creates a custom theme from \`base\`
   (or the current one) with a PARTIAL slot patch; slot keys are
   \`get_typography_capabilities().themeSlots\`. \`typo_remove_theme\` deletes a

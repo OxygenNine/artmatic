@@ -17,7 +17,7 @@
  *    —— 否则正在打的字会在下一次编辑器提交时把 agent 的改动覆盖掉。
  */
 
-import { newId } from '../core/schema';
+import { newId, textClipCountUsingTheme } from '../core/schema';
 import { coerceKeySettings, coerceQuadCorners } from '../core/image-fx';
 import {
   coerceImageAdjust,
@@ -56,6 +56,7 @@ import { coerceRuns } from '../typography/rich-text';
 import { sanitizeScripts } from '../typography/script/model';
 import { checkScriptSyntax } from '../typography/script/compile';
 import {
+  copyTheme,
   isKnownTheme,
   mergeThemeColors,
   themeById,
@@ -1100,18 +1101,42 @@ export function setBackground(store: ProjectStore, clipId: string, paint: unknow
   });
 }
 
+/**
+ * `typo_set_theme` 的三档作用域。
+ *
+ * - `clip`：只改这一个文本片段（默认）；
+ * - `default`：只改**工程默认方案**（新片段默认 + 非排版取色卡按它解析），
+ *   已有片段一个都不动 —— 与检查器取色卡那颗「选择配色方案」同一口径；
+ * - `project`：默认 + 所有文本文档（「一键全工程换色」）。
+ *
+ * 三档必须都在：`clip` 之外的两档描述的是两件不同的事，合成一档就会变成
+ * 「想换个取色盘，结果全工程的标题跟着换色」（用户报过）。
+ */
+export type TypographyThemeScope = 'clip' | 'default' | 'project';
+
+/** 工具参数里的 scope 字符串 → 三档之一（缺省 / 未知 = `clip`）。 */
+export function themeScopeOf(v: unknown): TypographyThemeScope {
+  return v === 'project' ? 'project' : v === 'default' ? 'default' : 'clip';
+}
+
 /** `null` = 回到默认方案。 */
 export function setTheme(
   store: ProjectStore,
   clipId: string | null,
   theme: string | null,
-  scope: 'clip' | 'project' = 'clip',
+  scope: TypographyThemeScope = 'clip',
 ): boolean {
   const custom = store.project.customThemes ?? [];
   if (theme !== null && !isKnownTheme(theme, custom)) {
     // 未知 id 会被渲染静默回落默认方案 —— 那看起来就是「换了没反应」。
     throw new ControlFailure('not-found', tr('agent.typo.themeNotFound', { id: theme }), {
       validIds: themeIds(custom),
+    });
+  }
+  if (scope === 'default') {
+    return store.commit('agent:typo_theme_default', (p) => {
+      if (theme) p.typographyTheme = theme;
+      else delete p.typographyTheme;
     });
   }
   if (scope === 'project') {
@@ -1129,7 +1154,7 @@ export function setTheme(
   }
   if (!clipId) {
     throw new ControlFailure('invalid-argument', tr('agent.typo.noDoc', { id: '(none)' }), {
-      hint: 'pass clipId, or use scope:"project"',
+      hint: 'pass clipId, or use scope:"project" / scope:"default"',
     });
   }
   requireDoc(store, clipId);
@@ -1139,7 +1164,12 @@ export function setTheme(
 }
 
 export interface ThemeSaveInput {
-  /** 更新已有的自定义方案（必须存在）。省略 = 新建。 */
+  /**
+   * 更新已有的自定义方案（必须存在）。省略 = 新建。
+   *
+   * `scope:'clip'` 下若它还**被别的文本片段用着**，会另存一份副本（不改原来那份）
+   * —— 返回的 `theme.id` 是副本的 id。
+   */
   id?: string;
   /** 复制基准：内置或工程自定义方案的 id。省略 = 当前文档用的那套。 */
   base?: string;
@@ -1156,6 +1186,10 @@ export interface ThemeSaveInput {
  * 为什么 `colors` 是局部补丁而不是整份：模型不需要先读回整套颜色才能改一个槽，
  * 而「照着一份自己以为对的色表继续做」正是最容易偏的地方。基准优先级
  * 「id 指的那份 → `base` 指的 → 当前文档的方案 → 默认方案」。
+ *
+ * **`scope:'clip'` + 一份被别的片段共用的方案 ⇒ 另存副本**（返回值里是新 id）：
+ * 「只改这个片段」与「改掉所有用它的片段」是两件事，后者必须由
+ * `scope:'project'` 明确要求。
  */
 export function saveTheme(
   store: ProjectStore,
@@ -1191,7 +1225,20 @@ export function saveTheme(
   }
   const name =
     (typeof input.name === 'string' && input.name.trim()) || existing?.name || themeDisplayName(base);
-  const theme: TypographyTheme = { id: existing?.id ?? newId(), name, colors };
+  /*
+   * 写时复制：`scope:'clip'` 却指着一份**别的文本片段也在用**的方案时，就地改它
+   * 等于静默改掉别人的画面（与 UI「编辑方案」同一条判据，见
+   * `core/schema.ts::textClipCountUsingTheme`）。给当前片段另存一份副本。
+   * `scope:'project'` 是明确的「改整个工程」，照旧就地改。
+   */
+  const forked =
+    existing != null &&
+    scope === 'clip' &&
+    clipId !== null &&
+    textClipCountUsingTheme(store.project, existing.id, clipId) > 0;
+  const theme: TypographyTheme = forked
+    ? { id: newId(), name: `${name}${tr('rib.themeCopySuffix')}`, colors }
+    : { id: existing?.id ?? newId(), name, colors };
 
   store.commit('agent:typo_theme_save', (p) => {
     const list = Array.isArray(p.customThemes) ? [...p.customThemes] : [];

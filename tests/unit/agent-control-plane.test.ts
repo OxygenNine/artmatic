@@ -1336,6 +1336,97 @@ describe('自定义配色方案（typo_save_theme / remove / set scope）', () =
     expect(docs()).toEqual([undefined, undefined]);
   });
 
+  /*
+   * `scope:'default'`：只写工程默认方案（新片段默认 + 非排版取色卡按它解析）。
+   * 回归：把这两件事合成一档，就成了「在检查器里挑个配色盘，全工程的标题跟着换色」。
+   */
+  it('scope:default 只写工程默认方案，已有文本文档一个都不动（一笔撤销）', async () => {
+    const h = harness();
+    const clipA = await textClip(h);
+    await ok(
+      h.cp.addClip(visualTrackId(h), {
+        kind: 'text',
+        start: 3,
+        end: 5,
+        doc: createTypographyDocument({ w: 800, h: 600 }),
+      }),
+    );
+    const docs = (): (string | undefined)[] => {
+      const out: (string | undefined)[] = [];
+      for (const track of h.store.project.tracks) {
+        for (const c of track.clips) {
+          if (c.kind === 'source' && c.source.type === 'text') out.push(c.source.doc.theme);
+        }
+      }
+      return out;
+    };
+    const before = docs();
+    expect(before).toHaveLength(2);
+
+    // 不需要 clipId：这一档写的是工程级字段
+    const r = await ok(h.cp.setTypographyTheme(undefined, 'office-2007', 'default'));
+    expect(r.scope).toBe('default');
+    expect(h.store.project.typographyTheme).toBe('office-2007');
+    expect(docs()).toEqual(before);
+
+    h.store.undo();
+    expect(h.store.project.typographyTheme).toBeUndefined();
+    expect(docs()).toEqual(before);
+    void clipA;
+  });
+
+  /*
+   * 写时复制：`scope:'clip'` 改一份**别的片段也在用**的方案 ⇒ 给当前片段另存
+   * 副本。回归：就地改会静默改掉别人的画面，而调用方明明没要求「应用到整个项目」。
+   */
+  it('scope:clip 改被共用的方案 → 另存副本，原方案与别的片段都不动', async () => {
+    const h = harness();
+    const clipA = await textClip(h);
+    const clipB = (
+      await ok(
+        h.cp.addClip(visualTrackId(h), {
+          kind: 'text',
+          start: 3,
+          end: 5,
+          doc: createTypographyDocument({ w: 800, h: 600 }),
+        }),
+      )
+    ).clipId;
+    const saved = await ok(
+      h.cp.saveTypographyTheme(clipA, { base: 'office', name: 'X', colors: { accent1: '#111111' } }),
+    );
+    // B 也用同一份（复制片段 / 之前按过「应用到整个项目」都会这样）
+    await ok(h.cp.setTypographyTheme(clipB, saved.theme.id, 'clip'));
+
+    const forked = await ok(
+      h.cp.saveTypographyTheme(clipA, { id: saved.theme.id, colors: { accent1: '#222222' } }),
+    );
+    expect(forked.theme.id).not.toBe(saved.theme.id);
+    expect(forked.theme.colors.accent1).toBe('#222222');
+    // 名字挂后缀，图库里分得清哪份是哪份
+    expect(forked.theme.name).not.toBe('X');
+    expect((forked.theme.name ?? '').startsWith('X')).toBe(true);
+
+    // 原方案一个槽都没动
+    const original = (h.store.project.customThemes ?? []).find((t) => t.id === saved.theme.id)!;
+    expect(original.colors.accent1).toBe('#111111');
+    // 引用：A → 副本，B 还是原方案
+    const themes: (string | undefined)[] = [];
+    for (const track of h.store.project.tracks) {
+      for (const c of track.clips) {
+        if (c.kind === 'source' && c.source.type === 'text') themes.push(c.source.doc.theme);
+      }
+    }
+    expect(themes).toEqual([forked.theme.id, saved.theme.id]);
+
+    // 副本只有 A 在用 ⇒ 再改就就地改（不会越改越多份）
+    const again = await ok(
+      h.cp.saveTypographyTheme(clipA, { id: forked.theme.id, colors: { accent1: '#333333' } }),
+    );
+    expect(again.theme.id).toBe(forked.theme.id);
+    expect(h.store.project.customThemes ?? []).toHaveLength(2);
+  });
+
   it('未知方案 / 非法色值 / 删内置方案都是可判别错误', async () => {
     const h = harness();
     const clipId = await textClip(h);

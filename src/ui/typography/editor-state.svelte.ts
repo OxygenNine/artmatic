@@ -74,6 +74,16 @@ class TypographyEditorState {
    */
   visibleOnly = $state(false);
 
+  /**
+   * 裁剪菜单里「自定义比例」的两个分量（宽 : 高）。
+   *
+   * 直接写文档里的 `crop` 会让 `setImageCropAspect` 的居中裁剪口径在别处
+   * 重算一遍；这里只存**用户上次输入的比值**（UI 状态，不进工程）：改任意一个
+   * 就按 `w / h` 调一次 `setImageCropAspect`，与预设走同一条路径。
+   */
+  cropRatioW = $state(16);
+  cropRatioH = $state(9);
+
   /** 正在编辑文本的元素 id（P4 用）。 */
   editingTextId = $state<string | null>(null);
 

@@ -1666,11 +1666,14 @@ export const TOOLS = [
     kind: 'write',
     description:
       '切配色方案；只有用 @slot 引用的元素会换色（裸 hex 不跟）。theme 传 null = 默认方案。' +
-      'scope:"project" = 同时写工程默认方案 + 所有文本文档（一笔撤销）。未知 id 会被拒绝，不静默回落。',
+      '三档 scope（都是一笔撤销）：clip（缺省，只改这一份）/' +
+      'default（只改工程默认方案：非排版取色卡按它解析、新片段继承它，已有文本文档不动）/' +
+      'project（默认 + 所有文本文档）。除非用户要全工程换色，别用 project。' +
+      '未知 id 会被拒绝，不静默回落。',
     args: {
       clipId: F.string(),
       theme: F.string(),
-      scope: F.string({ enum: ['clip', 'project'] }),
+      scope: F.string({ enum: ['clip', 'default', 'project'] }),
     },
   },
   {
@@ -1679,7 +1682,9 @@ export const TOOLS = [
     description:
       '新建 / 更新一份自定义配色方案，并立即设为当前方案。colors 是**局部补丁**' +
       '（键见 get_typography_capabilities().themeSlots），省略的槽沿用 base 的值。' +
-      'base = 复制基准（内置或自定义 id）；id = 更新已有的自定义方案。',
+      'base = 复制基准（内置或自定义 id）；id = 更新已有的自定义方案' +
+      '（scope:"clip" 且还有别的文本片段在用它时会**另存副本**，只改当前片段；' +
+      '要改整个工程用 scope:"project"）。',
     args: {
       clipId: F.string(),
       id: F.string(),

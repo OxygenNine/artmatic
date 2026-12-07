@@ -28,7 +28,7 @@
     label: string;
     icon: IconName;
     items: RibbonMenuItemSpec[];
-    numeric?: RibbonMenuNumeric;
+    numeric?: RibbonMenuNumeric | RibbonMenuNumeric[];
     size?: RibbonItemSize;
     disabled?: boolean;
     testid?: string;
@@ -42,6 +42,9 @@
     disabled = false,
     testid,
   }: Props = $props();
+
+  /** 单值 / 多值统一成数组：裁剪比例是宽、高两个分量。 */
+  const numerics = $derived(numeric ? (Array.isArray(numeric) ? numeric : [numeric]) : []);
 
   let open = $state(false);
   let triggerEl = $state<HTMLButtonElement | undefined>(undefined);
@@ -140,25 +143,27 @@
       </button>
     {/each}
 
-    {#if numeric}
+    {#if numerics.length}
       <div class="sep"></div>
-      <div class="rmenu-num">
-        <span class="rmenu-num-label">{numeric.label}</span>
-        <NumberInput
-          value={numeric.value}
-          min={numeric.min}
-          max={numeric.max}
-          step={numeric.step ?? 1}
-          precision={numeric.precision}
-          suffix={numeric.suffix}
-          width={62}
-          ariaLabel={numeric.label}
-          testid={testid ? `${testid}-custom` : undefined}
-          oninput={numeric.oninput}
-          onliveend={numeric.onliveend}
-          onchange={numeric.onchange}
-        />
-      </div>
+      {#each numerics as n, i (n.testid ?? `${n.label}-${i}`)}
+        <div class="rmenu-num">
+          <span class="rmenu-num-label">{n.label}</span>
+          <NumberInput
+            value={n.value}
+            min={n.min}
+            max={n.max}
+            step={n.step ?? 1}
+            precision={n.precision}
+            suffix={n.suffix}
+            width={62}
+            ariaLabel={n.label}
+            testid={n.testid ?? (testid && i === 0 ? `${testid}-custom` : undefined)}
+            oninput={n.oninput}
+            onliveend={n.onliveend}
+            onchange={n.onchange}
+          />
+        </div>
+      {/each}
     {/if}
   </div>
 {/if}

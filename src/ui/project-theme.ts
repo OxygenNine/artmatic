@@ -45,11 +45,31 @@ export function resolveProjectColor(color: string): string {
 }
 
 /**
+ * 只换**工程默认方案**（`Project.typographyTheme`），**不动任何已有文本片段**。
+ *
+ * 这是非排版入口（检查器 / 粒子 / 3D 草稿）取色卡里那颗「选择配色方案」的口径：
+ * 它回答的是「我接下来挑的 `@accent` 按哪套方案解析」，顺带成为之后新建排版的
+ * 默认。把各片段的 `doc.theme` 一起写掉是另一件事（用户报的「在检查器里换个
+ * 方案，全工程的标题都变了色」正是那个越权分支）。
+ *
+ * **每个片段的方案归它自己**：要全工程换色请去排版页按「应用到整个项目」
+ * （`applyProjectTheme`），或在 Agent 侧用 `typo_set_theme({ scope: 'project' })`。
+ */
+export function setProjectDefaultTheme(id: string): void {
+  appState.store.commit(tr('typo.undo.themeProject'), (p) => {
+    p.typographyTheme = id;
+  });
+}
+
+/**
  * 「应用到整个项目」：**一笔撤销**换掉整份工程的配色方案。
  *
  * 写两处：`Project.typographyTheme`（新片段 / 新文档的默认）与每个文本片段的
  * `doc.theme`（已在时间轴上的那些）。只写前者的话，已有的文本片段继续用旧方案，
  * 「应用到整个项目」就名不副实；只写后者的话，之后新建的片段又回落到默认方案。
+ *
+ * **只有排版 Ribbon 上那颗按钮走这里**（非排版取色卡换方案只写默认，
+ * 见 `setProjectDefaultTheme`）。
  *
  * 反向依赖提醒：`agent/typography.ts` 里有一份等价实现（Agent 控制平面不许
  * import `ui/`），改这里的语义时那份要一起改。

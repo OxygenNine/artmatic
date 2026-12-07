@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { addTextClip, openDemo } from './_stage';
+import { addTextClip, openDemo, textClipIds } from './_stage';
 import { parsePathNodes } from '../../src/typography/path-nodes';
 
 /**
@@ -57,6 +57,8 @@ interface DocShape {
     sides?: number;
     inner?: number;
     angle?: number;
+    /** `corner-rect` 的四角半径（左上 / 右上 / 右下 / 左下）。 */
+    corners?: number[];
     shape?: string;
     path?: string;
     groupId?: string;
@@ -276,6 +278,36 @@ test('插入图形：圆角对非矩形图形也生效（不是矩形专属）',
     .first()
     .getAttribute('d');
   expect(d).toContain('A');
+});
+
+test('新增图形：圆弧 / 缺角 / 四角 / 弦 / 新月都能插入且参数落进文档', async ({ page }) => {
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+
+  const cases = [
+    { key: 'arc', shape: 'arc', params: { angle: 180 } },
+    { key: 'notched-rect', shape: 'notched-rect', params: { radius: 24 } },
+    { key: 'corner-rect', shape: 'corner-rect', params: { corners: [24, 0, 24, 0] } },
+    { key: 'chord', shape: 'chord', params: { angle: 180 } },
+    { key: 'crescent', shape: 'crescent', params: { inner: 18 } },
+  ] as const;
+
+  for (const c of cases) {
+    await insertShape(page, c.key);
+    const el = (await readDoc(page)).elements.at(-1)!;
+    expect(el.shape, `${c.key} 插入后的 shape`).toBe(c.shape);
+    for (const [k, v] of Object.entries(c.params)) {
+      expect(el[k as 'radius' | 'angle' | 'inner' | 'corners']).toEqual(v);
+    }
+    // 路径真的画出来了（圆弧类必须出现 A 命令）。
+    const d = await page.locator(`[data-el-id="${el.id}"] svg[viewBox] g path`).getAttribute('d');
+    expect(d, `${c.key} 的 path`).toContain('A');
+  }
+
+  // 圆弧是开放路径：默认不填充（填色会把弦边一起涂成半圆饼）。
+  const arcEl = (await readDoc(page)).elements.find((e) => e.shape === 'arc')!;
+  expect(arcEl.fill?.kind).toBe('none');
 });
 
 test('填充整体不透明度：落进文档，且即时反映到 <path> 的 fill-opacity', async ({ page }) => {
@@ -1232,6 +1264,36 @@ test('拖组合：整组一起走（不是只拖走一个成员）', async ({ pa
   await expect(page.locator('.paper .typo-group')).toHaveCount(1);
 });
 
+test('组合整体居中：成员相对位置不变（不是各自对齐中线）', async ({ page }) => {
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+
+  await insertShape(page, 'rect');
+  await insertShape(page, 'ellipse');
+  // 把最前景的椭圆往右挪 60px（Shift+方向键 = 10px/次）⇒ 组内有明确偏移。
+  for (let i = 0; i < 6; i++) await page.keyboard.press('Shift+ArrowRight');
+
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Control+g');
+  const grouped = await readDoc(page);
+  const minX = Math.min(...grouped.elements.map((e) => e.frame.x));
+  const relBefore = grouped.elements.map((e) => e.frame.x - minX);
+
+  await page.getByTestId('ribbon-tab-home').click();
+  await page.getByTestId('typo-center-h').click();
+
+  const after = await readDoc(page);
+  const x0 = Math.min(...after.elements.map((e) => e.frame.x));
+  const x1 = Math.max(...after.elements.map((e) => e.frame.x + e.frame.w));
+  // 组（含内边距的外框）的中心落在画布中线上；成员包围盒中心因此也在中线上。
+  expect(Math.abs((x0 + x1) / 2 - after.size.w / 2)).toBeLessThanOrEqual(1);
+  // 关键：组内相对位置一个像素都不能变（逐成员对齐会把它压成 0）。
+  after.elements.forEach((e, i) => {
+    expect(Math.abs(e.frame.x - x0 - relBefore[i]!)).toBeLessThanOrEqual(1);
+  });
+});
+
 test('布尔运算：并集把两个图形合成一个 svg 图形', async ({ page }) => {
   await boot(page);
   const clipId = await addTextClip(page);
@@ -2038,10 +2100,11 @@ test('形状缩略图：实心填充、不描边（描边会被 viewBox 边界�
   const attrs = await paths.evaluateAll((ns) =>
     ns.map((n) => ({ fill: n.getAttribute('fill'), stroke: n.getAttribute('stroke') })),
   );
-  // 只有**没有面积**的图形（直线）该走描边，其余全部实心填充。
+  // 只有**没有面积 / 开放**的图形（直线、圆弧）该走描边，其余全部实心填充。
+  // 圆弧填色会被弦边涂成半圆饼（`shapeDefaultsToStrokeOnly('arc')`）。
   const stroked = attrs.filter((a) => a.stroke !== 'none');
-  expect(stroked).toHaveLength(1);
-  expect(attrs.filter((a) => a.fill === 'currentColor')).toHaveLength(total - 1);
+  expect(stroked).toHaveLength(2);
+  expect(attrs.filter((a) => a.fill === 'currentColor')).toHaveLength(total - 2);
 });
 
 test('字体提示：导入一个字体之后不该再报「未就绪」（显示明明正常）', async ({ page }) => {
@@ -2586,6 +2649,99 @@ test('自定义配色方案：内置方案打开即复制，改槽位保存后�
   // 图库里出现了这一条（名字是用户文本）
   await page.getByTestId('ribbon-themes').click();
   await expect(page.getByTestId('ribbon-themes-pop')).toContainText('Office 副本');
+});
+
+test('编辑方案：被别的片段共用的方案会另存副本，不动别人的配色', async ({ page }) => {
+  /*
+   * 回归：`Project.customThemes` 是工程级的，两个片段可能指向同一份自定义方案。
+   * 「编辑方案」在这时若就地改，会**静默改掉另一个片段的配色** —— 而用户明明
+   * 没有按「应用到整个项目」。判据是「这份方案是不是只有我在用」：
+   * 只有我 → 就地改；还有别人 → 给当前片段另存副本。
+   */
+  await wide(page);
+  await boot(page);
+  const clipA = await addTextClip(page);
+  await openEditor(page, clipA);
+
+  // 1) 片段 A 先造一份自己的自定义方案（accent1 = 标准色纯红）
+  await page.getByTestId('ribbon-tab-design').click();
+  await page.getByTestId('ribbon-theme-edit').click();
+  await page.getByTestId('theme-editor-color-accent1').click();
+  await page.getByTestId('theme-editor-color-accent1-palette-std-ff0000').click();
+  await page.getByTestId('theme-editor-save').click();
+  await expect(page.getByTestId('theme-editor-modal')).toHaveCount(0);
+
+  const readThemes = (): Promise<{ id: string; name?: string; colors: Record<string, string> }[]> =>
+    page.evaluate(
+      () =>
+        (window as never as {
+          __artmatic: { appState: { store: { project: { customThemes?: { id: string; name?: string; colors: Record<string, string> }[] } } } };
+        }).__artmatic.appState.store.project.customThemes ?? [],
+    );
+  const shared = (await readThemes())[0]!;
+  expect(shared.colors.accent1).toBe('#ff0000');
+
+  // 2) 另一个排版片段（demo 的标题）也用同一份方案
+  const other = (await textClipIds(page)).find((id) => id !== clipA);
+  expect(other).toBeTruthy();
+  await page.evaluate(
+    ({ clipId, themeId }) => {
+      const A = (window as never as {
+        __artmatic: {
+          store: {
+            commit: (
+              label: string,
+              fn: (p: { tracks: { clips: { id: string; source?: { type?: string; doc?: { theme?: string } } }[] }[] }) => void,
+            ) => void;
+          };
+        };
+      }).__artmatic;
+      A.store.commit('e2e: 另一个片段也用同一份方案', (p) => {
+        for (const t of p.tracks) {
+          for (const c of t.clips) if (c.id === clipId && c.source?.type === 'text' && c.source.doc) c.source.doc.theme = themeId;
+        }
+      });
+    },
+    { clipId: other!, themeId: shared.id },
+  );
+
+  // 3) 回到片段 A 的编辑器再「编辑方案」：这次是「新建副本」
+  await page.evaluate((id) => {
+    const A = (window as never as { __artmatic: { appState: { openTypographyTab: (c: string) => void } } }).__artmatic;
+    A.appState.openTypographyTab(id);
+  }, clipA);
+  await expect(page.getByTestId('typo-editor')).toBeVisible();
+
+  await page.getByTestId('ribbon-tab-design').click();
+  await page.getByTestId('ribbon-theme-edit').click();
+  await expect(page.getByTestId('theme-editor-modal')).toBeVisible();
+  await expect(page.getByTestId('theme-editor-name')).toHaveValue(/副本/);
+
+  await page.getByTestId('theme-editor-color-accent2').click();
+  await page.getByTestId('theme-editor-color-accent2-palette-std-00b050').click();
+  await page.getByTestId('theme-editor-save').click();
+  await expect(page.getByTestId('theme-editor-modal')).toHaveCount(0);
+
+  // 4) 落库：两份方案；A 指向副本，B 还指着原来那份；原来那份一个槽都没动
+  const after = await readThemes();
+  expect(after).toHaveLength(2);
+  const copy = after.find((t) => t.id !== shared.id)!;
+  const original = after.find((t) => t.id === shared.id)!;
+  expect(original.colors.accent1).toBe('#ff0000');
+  expect(original.colors.accent2).toBe(shared.colors.accent2);
+  expect(copy.colors.accent1).toBe('#ff0000');
+  expect(copy.colors.accent2).toBe('#00b050');
+
+  const themeOf = (clipId: string): Promise<string | undefined> =>
+    page.evaluate((id) => {
+      const A = (window as never as {
+        __artmatic: { store: { findClip: (c: string) => { clip: { source?: { doc?: { theme?: string } } } } | null } };
+      }).__artmatic;
+      return A.store.findClip(id)?.clip.source?.doc?.theme;
+    }, clipId);
+  expect(await themeOf(clipA)).toBe(copy.id);
+  // 另一个片段仍是原方案 —— 这次编辑没有碰到它
+  expect(await themeOf(other!)).toBe(shared.id);
 });
 
 test('自定义配色方案：图库右键可移除，引用它的文档回落默认方案（一笔撤销）', async ({ page }) => {
