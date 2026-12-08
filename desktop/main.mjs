@@ -5,7 +5,7 @@
  *   1. `app://` standard + secure scheme（不能用 loadFile：file:// 是 null origin，
  *      会关掉 IndexedDB / OPFS / FSA）
  *   2. `file-system-access-restricted` 一律放行并打印（先看清它拦了什么）
- *   3. 权限显式放行（Electron 默认全放行，这里写出来是为了留下痕迹）
+ *   3. 权限按白名单放行（allowPermissions；名单外一律拒绝）
  *   4. 无菜单 + 隐藏标题栏：窗口顶栏就是应用自己的 `.topbar`
  *   5. `--probe` 模式：在页面里跑一遍能力探针，打印 JSON + 截图，然后退出
  */
@@ -248,9 +248,12 @@ const PROBE_SCRIPT = String.raw`(async () => {
 })()`
 
 function allowPermissions(ses) {
-  const allow = new Set(['fileSystem', 'local-fonts', 'clipboard-sanitized-write', 'clipboard-read', 'media'])
-  ses.setPermissionRequestHandler((_wc, permission, callback) => callback(allow.has(permission) || true))
-  ses.setPermissionCheckHandler(() => true)
+  // 白名单真判断：名单外（geolocation / usb / serial / notifications 等）一律拒绝。
+  // fullscreen / pointerLock 是应用实际用到的（Preview 的全屏按钮、NumberInput 的
+  // 拖拽调值）；check handler 与 request handler 同口径，同步查询不走全放行。
+  const allow = new Set(['fileSystem', 'local-fonts', 'clipboard-sanitized-write', 'clipboard-read', 'media', 'fullscreen', 'pointerLock'])
+  ses.setPermissionRequestHandler((_wc, permission, callback) => callback(allow.has(permission)))
+  ses.setPermissionCheckHandler((_wc, permission) => allow.has(permission))
   ses.on('file-system-access-restricted', (_e, details, callback) => {
     console.log('[restricted]', details.path, details.isDirectory ? '(dir)' : '(file)')
     callback('allow')
