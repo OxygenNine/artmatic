@@ -451,7 +451,10 @@ async function main() {
   protocol.handle('app', serve)
   installHost({ app, protocol, ipcMain, dialog, shell })
   allowPermissions(session.defaultSession)
-  watchDownloads()
+  // 下载拦截只服务探针 / 冒烟（driveExport 靠它把产物落到 test-results）。
+  // 产品模式不能挂：它会把 GIF / PNG 序列 / 小 MP4 导出静默改道 cwd/test-results，
+  // 用户没有保存对话框、也不知道文件去哪了（docs/electron-compat.md §3.3）。
+  if (PROBE || HOST_SMOKE) watchDownloads()
 
   console.log('[gpu]', JSON.stringify(app.getGPUFeatureStatus(), null, 2))
   console.log('[dist]', DIST, 'exists =', await fs.stat(DIST).then(() => true, () => false))
