@@ -23,6 +23,7 @@ import { Autosave, type AutosaveSnapshot } from '../project/autosave';
 import { opfsRoot, type FsDirHandle } from '../project/fs';
 import { listDraftFiles, readDraftFile, removeDraftFile, writeDraftFile, type DraftRecord } from '../project/drafts';
 import { saveProject } from '../project/io';
+import { stringifyProject } from '../core/project-json';
 import { AUTOSAVE_GAP_MS, refreshProjectCover } from './project-cover.svelte';
 import { tr } from '../i18n/index.svelte';
 
@@ -47,7 +48,8 @@ function draftsRoot(): Promise<FsDirHandle> {
 const lastWritten = new Map<string, string>();
 
 function projectText(project: unknown): string {
-  return `${JSON.stringify(project, null, 2)}\n`;
+  // 与 `saveProject` 的落盘文本同源：两边各写一份会让「内容没变」永远不成立。
+  return `${stringifyProject(project, 2)}\n`;
 }
 
 export const autosave = new Autosave({

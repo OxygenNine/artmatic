@@ -2,7 +2,7 @@
  * theme-apply.ts — 全项目**唯一**写 CSS 自定义属性的地方。
  *
  * 单独成文件有两个理由：
- *   1. AGENTS §7 要求单测只测纯函数，不能碰 DOM。tokens.ts 保持纯数据，
+ *   1. 单测只测纯函数，不能碰 DOM。tokens.ts 保持纯数据，
  *      所有 DOM 写入集中在这里，于是「token 解析」可以被单测完整覆盖。
  *   2. 想换注入方式（内联 style → CSSStyleSheet → style-src 头）只需改这里。
  */

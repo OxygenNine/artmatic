@@ -78,7 +78,7 @@
     /*
      * 显式 minmax(0, 1fr) 是必须的：隐式列是 auto，会被子项的**最小内容宽度**
      * 撑开，工具栏那一排 flex-shrink:0 的控件能把中间列顶到溢出去
-     * （主应用 .stage 踩过同一个坑，AGENTS §7 有记）。
+     *。
      */
     grid-template-columns: auto 248px minmax(0, 1fr) 300px;
     grid-template-rows: minmax(0, 1fr);

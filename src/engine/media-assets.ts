@@ -46,7 +46,7 @@ export interface ImageEntry {
  * mediabunny 从它 seek 读，几 GB 素材也不会把页面撑爆。
  *
  * `Uint8Array` 是为**打开工程**那条路准备的降级：`AssetStore.loadFrom` 会把
- * 素材读回内存（AGENTS §8 第 12 条的已知问题），此时再包一层 `Blob` 会多一份
+ * 素材读回内存，此时再包一层 `Blob` 会多一份
  * 拷贝，所以原样收下、用 mediabunny 的 `BufferSource` 零拷贝包住。
  */
 export interface VideoPathMedia {

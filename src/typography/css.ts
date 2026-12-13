@@ -942,7 +942,7 @@ export function textFillStyle(fill: Paint | undefined, theme?: ThemeArg): CssDec
  *  - **居中描边**：半个宽度压在字形里，所以「向外扩 N px」要设 2N。
  *  - `paint-order` 救不了：那是 SVG text 的属性，HTML 文字不认。
  *  - 名字带 `-webkit-` 且没有标准替身（`text-stroke` 未标准化）。Chromium 认；
- *    本项目已经不做 Firefox / Safari 适配（AGENTS §2），所以不写两遍。
+ *    本项目已经不做 Firefox / Safari 适配，所以不写两遍。
  *
  * **总是返回完整声明**：就地同步没有删除语义，宽度要能复位到 0。
  */

@@ -2034,7 +2034,7 @@ test('本机字体：授权后把系统字体并进下拉', async ({ page, conte
   /*
    * 显式给 30s：`window.queryLocalFonts()` 要枚举**本机全部字体**（本机实测
    * 上千个），整套并跑时机器一忙，默认 10s 会表现成「超时失败」而不是真违规
-   * —— 与 AGENTS §7「遍历全目录的用例要显式给超时」同一类。
+   * —— 与「遍历全目录的用例要显式给超时」同一类。
    */
   await expect(page.getByTestId('notice')).toContainText('本机字体', { timeout: 30_000 });
 

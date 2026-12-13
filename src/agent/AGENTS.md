@@ -731,4 +731,7 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
 - 纯逻辑（参数序列化 / 文档原语 / SSE / 裁剪 / 工具表）在 `tests/unit`。
 - 需要真 GL 与页面状态的在 `tests/e2e/agent*.spec.ts`：用 `page.route` 伪造 SSE，
   不依赖真 Key；插件那条走真编译（坏着色器 → `compile-failed`）。
-- 真 Key 冒烟脚本与日志放 `.codebuddy/tmp/<日期>/`，别提交。
+- 真 Key 冒烟脚本与日志放 `scratch/<日期>/`（已 gitignore），别提交。
+
+- **`analyze_music` 写段落用 `Section.source = 'auto'`**：可选字段 + 缺省语义唯一 ⇒ 不抬
+  `SCHEMA_VERSION`（先例是 `ClipBase.hidden`）。用户改过即转正。

@@ -163,7 +163,7 @@ export function bgModeOf(values: Record<string, number | string>): number {
  * 背景色参数的 `visibleWhen`：透明模式下底色不参与任何运算，**必须藏起来**。
  *
  * 留着它的代价不是多一个控件，而是「拖它画面不动」—— 那是本项目最不能接受
- * 的失效形态（见根 AGENTS §1.6 与各处的「静默无效」条目）。
+ * 的失效形态。
  */
 export function bgColorVisible(values: Record<string, number | string>): boolean {
   return values['bgMode'] !== 'transparent';

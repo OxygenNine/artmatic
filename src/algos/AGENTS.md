@@ -714,7 +714,7 @@ pass 链照 PavelDoGreat 的 Stable Fluids 流程重写（见 `CREDITS.md` §2�
 - **运行时代价**（headless Chrome / 4070 laptop / 1280×720，off → 2×2 → 4×4）：
   隧道 3.9 → 13.0 → 49.3 ms、Menger 0.9 → 2.4 → 8.3、挤出 0.8 → 2.0 → 7.1。
   **4×4 是静帧/导出档，预览上限是 2×2**；要再便宜只能换架构（把 AA 放到
-  内部/输出分辨率上做），调阈值做不到。探针：`.codebuddy/tmp/2026-11-08/`
+  内部/输出分辨率上做），调阈值做不到。探针是一次性的（未入库）
   的 `aa-probe.mjs`（计时用「渲一帧 + 读 1 像素」同步，`gl.finish()` 在 Chrome 上
   不保证完成；四档要交替测两轮取最小，否则会得到「x3 比 x2 快」这种不可能的数）、
   `compile-baseline.mjs`（首帧含编译的耗时，注意它必须**绘制**才算数 ——
@@ -1167,3 +1167,6 @@ brians-brain / cyclic-ca / sandpile / snowflake / lenia / wireworld / buddhabrot
 - **`musicAt` 必须复用同一个对象**。每帧每参数都会读一次，分配会让 GC 在
   60 fps 下持续抖动；`exprCtx` 拿到后立刻把 15 个数字拷进 `ExprCtx.music`，
   不持有引用，所以复用安全。
+
+- **实测不成立、因此没有注册**：`smoothlife`、Barkley 反应扩散、`kifs`。别照着论文重写一遍 ——
+  先看 git log 里那次实验的结论，它们在这套渲染路径下出不了可用的画面。

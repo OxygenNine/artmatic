@@ -40,6 +40,20 @@
 
 ---
 
+## 工程 JSON 的编解码（`project-json.ts`）
+
+**所有读写工程 JSON 的路径都必须走 `core/project-json.ts`**，不要裸
+`JSON.parse` / `JSON.stringify`：动画的 `iterations` 用 `Infinity` 表示循环，
+而 JSON 没有 Infinity（`JSON.stringify(Infinity)` 是 `null`，进 CSS 就是
+`iteration-count: 0` —— 整条动画不生效）。编解码在工程边界上把无限循环写成
+`"infinite"`、读回 Infinity，旧工程里的 null 也修回 Infinity。
+
+落盘（`project/io.ts`）、撤销快照（`ProjectStore`）、草稿（`project/drafts.ts`）、
+工程包（`project/package.ts`）、CLI（`cli/main.ts`）是同一份出口。新增一条
+「把工程写成文本」的路径时，先问一句它是不是也该走这里。
+
+---
+
 ## 数据模型与求值
 
 音频单独成轨。视觉轨道里混放画面来源与特效。

@@ -375,7 +375,7 @@ export async function providerFetch(
  * 第 n 次重连前的等待（n 从 1 起）：0.8 s / 1.6 s / 3.2 s，封顶 5 s。
  *
  * **不加抖动**：这里只有一个用户在打一个上游，「一群进程同时重试」的雪崩不
- * 存在；而随机会让「刚才到底卡了多久」变成不可复现的东西（根 AGENTS §1.2）。
+ * 存在；而随机会让「刚才到底卡了多久」变成不可复现的东西。
  */
 export function reconnectDelay(n: number): number {
   return Math.min(LLM_RECONNECT.baseMs * 2 ** (Math.max(1, n) - 1), LLM_RECONNECT.maxMs);

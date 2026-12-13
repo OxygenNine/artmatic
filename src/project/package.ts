@@ -31,6 +31,7 @@ import {
 } from './ledger';
 import { resolveDir, writeBytesAtomic, writeStreamAtomic, type FsDirHandle } from './fs';
 import { migrateProject, type Project } from '../core/schema';
+import { parseProject, stringifyProject } from '../core/project-json';
 import { formatBytes } from '../core/format';
 import { tr } from '../i18n/index.svelte';
 
@@ -103,7 +104,7 @@ export function packLedger(ledger: AssetLedger): AssetLedger {
 }
 
 export async function packProject(input: PackInput): Promise<PackReport> {
-  const projectText = `${JSON.stringify(input.project, null, 2)}\n`;
+  const projectText = `${stringifyProject(input.project, 2)}\n`;
   const projectBytes = new TextEncoder().encode(projectText);
   const sourceLedger = await input.store.buildLedger();
   const missing: string[] = [];
@@ -273,7 +274,7 @@ export async function unpackProject(
   }
   let rawProject: unknown;
   try {
-    rawProject = JSON.parse(new TextDecoder().decode(projectBytes));
+    rawProject = parseProject(new TextDecoder().decode(projectBytes));
   } catch {
     throw new Error(tr('err.pack.corruptProject'));
   }

@@ -342,3 +342,10 @@ uniform float u_glyphCols;   // 图集每行几格
   **参数名仍然不翻译**（`pixelSize` 是 GLSL uniform 的名字，翻了就对着文档找不到）。
   `tests/unit/transition-catalog-info.test.ts` 守「每条转场都有条目 / 没有孤儿条目 /
   名字与说明互不重复 / 语言表里没有孤儿键 / 规模恰好 = 转场数 × 2」。
+
+## 补记：两处不报错
+
+- **GLSL 矩阵是列优先**：`mat3` 按教科书行式抄（YIQ、色域转换这类 3×3）等于**转置**，
+  编译与链接全都通过，结果是把中灰染成 (126,133,155)。`sampler3D` 声明必须 `highp`。
+- **时域特效的权重从 `u_time` / `u_delta` 闭式算**，不跨帧攒状态。注意
+  `mix(1.0, box, shutter)` 在 `shutter = 0` 时结果是 1 —— 看着是「快门关掉」，实际**没冻住**。

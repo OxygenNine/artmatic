@@ -58,6 +58,7 @@ import {
   createCustomAnimation,
   createPresetAnimation,
   createTracksAnimation,
+  iterationsOf,
   parseCustomCss,
   presetLabel,
   type AnimPreset,
@@ -3020,7 +3021,7 @@ export function createTypographyActions(): TypographyActions {
             ? {
                 delay: prev.delay,
                 duration: prev.duration,
-                iterations: prev.iterations,
+                iterations: iterationsOf(prev.iterations),
                 easing: prev.easing,
                 direction: prev.direction,
                 fill: prev.fill,

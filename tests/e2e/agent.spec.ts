@@ -336,7 +336,7 @@ test('M2：同一 t 的指纹逐位相同，且上下方向正确', async ({ pag
   // 铺满整幅 ⇒ 没有「空背景」可言，lit 应当覆盖几乎所有像素
   // （上下两块交界处允许一行的线性插值，所以不写 ==）
   expect(result.lit).toBeGreaterThan(result.w * result.h * 0.99);
-  // 「这一帧有没有结构」用 spread，**不要用 mean**（AGENTS §5.6）
+  // 「这一帧有没有结构」用 spread，**不要用 mean**
   expect(result.spread).toBeGreaterThan(100);
   // 逐通道 mean：红蓝各占一半 ⇒ R 与 B 都该在 127.5 附近（用标量均值会看不出来）
   expect(result.mean[0]!).toBeGreaterThan(100);

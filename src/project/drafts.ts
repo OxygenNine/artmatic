@@ -21,6 +21,7 @@
 
 import { readTextIfExists, resolveDir, writeBytesAtomic, type FsDirHandle } from './fs';
 import { safeAssetId } from './layout';
+import { parseProject, stringifyProject } from '../core/project-json';
 
 export const DRAFTS_DIR = 'drafts';
 const FORMAT = 1;
@@ -56,7 +57,7 @@ export async function writeDraftFile(
   const segs = draftPathSegments(key);
   const file = segs.pop()!;
   const dir = await resolveDir(root, segs, true);
-  const payload = JSON.stringify({ format: FORMAT, key, name, savedAt: stamp(), project });
+  const payload = stringifyProject({ format: FORMAT, key, name, savedAt: stamp(), project });
   await writeBytesAtomic(dir, file, payload, { verify: true });
 }
 
@@ -118,7 +119,7 @@ export async function removeDraftFile(root: FsDirHandle, key: string): Promise<v
 function parseDraft(text: string, fallbackKey: string): DraftRecord | null {
   let raw: unknown;
   try {
-    raw = JSON.parse(text);
+    raw = parseProject(text);
   } catch {
     return null;
   }

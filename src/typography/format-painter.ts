@@ -34,7 +34,8 @@
  */
 
 import { newId } from '../core/schema';
-import type { AnimTiming, ElementAnimation } from './animation';
+import { stringifyProject } from '../core/project-json';
+import { iterationsOf, type AnimTiming, type ElementAnimation } from './animation';
 import type { TypographyElement } from './document';
 
 /** 深拷贝一份可选值（`undefined` / `null` 原样返回，不产生 `{}`）。 */
@@ -186,14 +187,15 @@ export function applyElementFormat(source: TypographyElement, target: Typography
  * 关键帧面板按 id 定位条目时会撞车。所以必须重新发号。
  *
  * 手写深拷贝而不是 `structuredClone` 整体过一遍：`iterations` 可能是 **Infinity**
- * （循环），任何走 JSON 的深拷贝都会把它变成 null（CSS 里就是「播 1 次」）。
+ * （循环），而任何走裸 JSON 的深拷贝都会把它变成 null（CSS 里就是「播 0 次」，
+ * 整条动画不生效）。工程 JSON 的编解码在 `core/project-json.ts`，这里不走它。
  */
 export function cloneAnimations(list: readonly ElementAnimation[]): ElementAnimation[] {
   return list.map((a) => {
     const base: AnimTiming = {
       delay: a.delay,
       duration: a.duration,
-      iterations: a.iterations,
+      iterations: iterationsOf(a.iterations),
       easing: Array.isArray(a.easing) ? ([...a.easing] as AnimTiming['easing']) : a.easing,
       direction: a.direction,
       fill: a.fill,
@@ -240,8 +242,9 @@ export function applyElementAnimations(source: TypographyElement, target: Typogr
  * 两组动画的**内容**是否一样（忽略 id）。
  *
  * id 每次复制都会换新的（见 `cloneAnimations`），所以「重复刷一次」在字节层面
- * 永远不同。判断要不要真写库时看内容：一样就别开一笔空撤销。
- * `JSON.stringify` 会把 Infinity 变成 null，但两边同规则，比较依然正确。
+ * 永远不同。判断要不要真写库时看内容：一样就别开一笔空撤销。比较用工程 JSON
+ * 编解码而不是裸 `JSON.stringify`：null（旧数据里丢掉的 Infinity）与 Infinity
+ * 必须被视为同一个值，否则刷一次会开出一笔「看起来没变」的撤销。
  */
 export function animationsEquivalent(
   a: readonly ElementAnimation[],
@@ -252,5 +255,5 @@ export function animationsEquivalent(
       const { id: _id, ...rest } = item;
       return rest;
     });
-  return JSON.stringify(strip(a)) === JSON.stringify(strip(b));
+  return stringifyProject(strip(a)) === stringifyProject(strip(b));
 }

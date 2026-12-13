@@ -83,7 +83,7 @@
 
 | 地基 | 位置 | 对 agent 的意义 |
 |---|---|---|
-| 工程是纯 JSON，且是唯一真相 | `core/schema.ts` 的 `Project`；`AGENTS §5.1` | 读写契约天然存在，agent 可直接生成 / diff |
+| 工程是纯 JSON，且是唯一真相 | `core/schema.ts` 的 `Project`（见 `src/core/AGENTS.md`） | 读写契约天然存在，agent 可直接生成 / diff |
 | 每次改动都是一笔快照事务 | `core/commands.ts`（`commit` / `beginTx` / `endTx` / `cancelTx`，`UNDO_MAX = 80`） | agent 的每一步天然可撤销 |
 | 求值确定且可复现 | `core/prng.ts:39 withSeededRandom` / `:44 frameSeed`；`renderer.renderFrame(project, t)` | 反馈可回放，agent 能做严格的 A/B |
 
@@ -163,7 +163,7 @@ E2E 与 `scripts/gen-*-thumbs.mjs` 依赖那些键，动它们等于把仓库里
 1. **复用 `renderer.renderFrame` / `runExport`，不许新开渲染路径**（硬约束 1.1）。
    出图/导出只准「临时钉尺寸 + 用完还原」，不许改写出帧逻辑。
 2. **写操作一律走 `ProjectStore.commit(label, fn)`**（或 `beginTx`→`endTx`），**不许裸改 `project` 对象**。
-   裸改的后果不是「看起来不对」，是撤销栈整个错乱 —— agent 的改动用户撤不掉（`AGENTS §4.2`
+   裸改的后果不是「看起来不对」，是撤销栈整个错乱 —— agent 的改动用户撤不掉（`src/core/AGENTS.md`
    的 `pendingGestureCancel` 悬空是同一类病）。
 3. **读接口紧凑且确定**：返回 `getScene()` 而非整个 `project.json`；视觉反馈**优先给数值指纹**，
    仅在确需看图时取 PNG（见 §5）。
@@ -211,7 +211,7 @@ interface SceneSnapshot {
     kind: 'visual' | 'audio'
     name: string
     enabled: boolean
-    /** z 序 = 视觉轨数 - 1 - 视觉轨下标（AGENTS §4.1），由控制平面算好直接给 */
+    /** z 序 = 视觉轨数 - 1 - 视觉轨下标（`src/core/AGENTS.md`），由控制平面算好直接给 */
     z: number | null
     clips: ClipView[]
   }[]
@@ -223,7 +223,7 @@ interface ClipView {
   label: string
   start: number; end: number   // 秒
   fadeSec: number
-  /** t 时刻是否命中（含出画转场窗口，转场窗口以 clip.end 为中心，见 AGENTS §5.5） */
+  /** t 时刻是否命中（含出画转场窗口，转场窗口以 clip.end 为中心，见 `src/effects/AGENTS.md`） */
   active: boolean
   source?: { type: 'video'|'image'|'algo'|'text'|'solid'; /* 判别字段按 type 给 */ }
   blend?: BlendMode
@@ -239,7 +239,7 @@ interface ClipView {
 
 设计要点：
 
-- **`z` 由控制平面算好给出**。`AGENTS §4.1` 记着「写反的表现是特效完全无效且不报错」——
+- **`z` 由控制平面算好给出**。`src/core/AGENTS.md` 记着「写反的表现是特效完全无效且不报错」——
   这个换算不该让每个 agent 各自推一遍（`z = 视觉轨数 - 1 - 视觉轨下标`，只数视觉轨）。
 - **`active` 由控制平面算好给出**：判断 t 是否命中片段要处理转场窗口（`transitionAt` 必须在
   span 过滤**之前**判）。让 agent 自己判会引入一整类边界 bug。
@@ -298,7 +298,7 @@ makeSourceClip({
 }) → AnyClip
 ```
 
-特效参数的默认值取自 `effects/types.ts` 的 `defaultValues`（`AGENTS §5.5`）；生成器默认参数走
+特效参数的默认值取自 `effects/types.ts` 的 `defaultValues`（`src/effects/AGENTS.md`）；生成器默认参数走
 `algos/registry.ts` 的 `defaultParams`（已在 `__artmatic.algo` 暴露）。
 
 **id 由控制平面生成**：默认 `crypto.randomUUID()`；同时**允许调用方显式传 `id`** ——
@@ -317,7 +317,7 @@ agent 写的脚本要能复跑，固定 id 是重放的前提之一。
 
 - **`Renderer.readPixels()` 返回 `{ data: Uint8Array; w; h }`，且是自下而上的**（GL 原点在左下，
   `ImageData` 第 0 行在顶部）。**控制平面负责翻行**，把正的 RGBA 交给上层 —— 否则 agent 拿到的
-  图是倒的（`AGENTS §5.5` 有专条，`render/effect-thumb-renderer.ts` 的 `pixelsToCanvas` 是现成实现）。
+  图是倒的（`src/effects/AGENTS.md` 有专条，`render/effect-thumb-renderer.ts` 的 `pixelsToCanvas` 是现成实现）。
 - **出图会改渲染尺寸，必须还原**。正确范式在 `src/main.ts:234-235` 与 `:267-268`：
   ```
   renderer.setExportSize(w, h)
@@ -341,13 +341,13 @@ agent 写的脚本要能复跑，固定 id 是重放的前提之一。
 - **`ExportOptions` 的实际字段**：`sink` / `codec?` / `size?` / `frameStep?` / `frameRange?` /
   `yieldEvery?` / `onProgress?` / `onFrame?` / `signal?`。
   **没有 `canvas` 字段** —— canvas 由 `runExport` 内部注入给 `sink.configure` 的
-  `FrameSinkConfigureOptions.canvas`（`frame-sink.ts:18-26`），这是 `AGENTS §5.8` 那条
+  `FrameSinkConfigureOptions.canvas`（`frame-sink.ts:18-26`），这是 `src/exporters/AGENTS.md` 那条
   「`setExportSize` 必须早于 `configure`」顺序纪律的载体。
 - **进度是回调，没有 `ExportProgress` 类型**：`onProgress(frac)` + `onFrame(ms, index)`。
   控制平面应把它们转成**事件流**（网关侧转成 MCP 的 progress notification）。
 - **`runExport` 返回 `Promise<Blob | string>`**（`Blob` 用于内存后端，`string` 用于序列后端）。
 - **取消走 `AbortSignal`**，抛出的是 `ExportCancelled`（`export-runner.ts:23-28`）。
-- **GIF 的自带约定**（`size` / `frameStep` / `frameRange`）在 `AGENTS §5.8` 有专条：区间传**帧号**
+- **GIF 的自带约定**（`size` / `frameStep` / `frameRange`）在 `src/exporters/AGENTS.md` 有专条：区间传**帧号**
   （左闭右开），秒 → 帧号只在 `gif-plan.ts` 换算。agent 传区间一律用帧号。
 
 ### 3.6 路径取舍：逐方法调用 vs 整体 JSON 改写
@@ -359,7 +359,7 @@ agent 有两种编辑姿态，控制平面**两条都要支持**：
 | **A. 语义调用** | 逐条调 `addClip` / `setClipProps` / `setCurve` … | 增量编辑；要细粒度撤销 | 往返次数多 |
 | **B. 整体改写** | 生成完整 `Project` JSON → `loadScene(project)`（= `loadFrom`） | 生成式创作；批量重排 | **整次只有一笔撤销**；JSON 大、费上下文 |
 
-路径 B 之所以重要：`Project` 是纯 JSON 且是唯一真相（`AGENTS §5.1`），agent 在外部直接
+路径 B 之所以重要：`Project` 是纯 JSON 且是唯一真相（`src/core/AGENTS.md`），agent 在外部直接
 diff / 生成 / 版本管理一份 `project.json` 是最自然的工作方式。`loadFrom` 是**可撤销**的
 （区别于 `replaceProject`），所以它作为 agent 的批量写入口是安全的。
 
@@ -425,7 +425,7 @@ MCP 的 `content`（结构化 JSON 或图片块）。写类工具的 `label` 统
 | `artmatic_open_project` / `artmatic_save_project` | `{ path? }` | 结果 |
 | `artmatic_compile_all` | — | `{ okCount, total, failures }`（着色器体检，复用现有 `compileAll`） |
 
-> `artmatic_compile_all` 值得单列：`AGENTS §5.5` 说「着色器是惰性编译的，语法错误在你点到它之前
+> `artmatic_compile_all` 值得单列：`src/effects/AGENTS.md` 说「着色器是惰性编译的，语法错误在你点到它之前
 > 不报」。agent 在挂一批特效之后自查一次，是它**唯一**能提前发现自己选错特效的手段。
 
 ### 4.4 工具切分原则
@@ -491,7 +491,7 @@ interface FrameSignature {
 }
 ```
 
-> **两条实测过的判据陷阱**（`AGENTS §5.6` 有完整记录，必须继承）：
+> **两条实测过的判据陷阱**（`tests/e2e/AGENTS.md` 有完整记录，必须继承）：
 > 1. **把颜色压成一个标量之后，有些调色板会退化成常量**（余弦调色板三通道恒差 2π/3 ⇒ 均值恒 127.5）。
 >    所以 `mean` 要**逐通道**。
 > 2. **分块均值对「铺满整幅的彩色渐变」不敏感**。要按图的统计特性选判据 ——「有没有结构」用
@@ -499,7 +499,7 @@ interface FrameSignature {
 
 ### 5.3 分辨率与确定性
 
-- **指纹默认小尺寸**（如 320×180），**截图默认工程分辨率**。理由同 `AGENTS §5.6`：性能类测量
+- **指纹默认小尺寸**（如 320×180），**截图默认工程分辨率**。理由同 `tests/e2e/AGENTS.md`：性能类测量
   只能从小尺寸做，且小尺寸下 agent 的往返更快。
 - **指纹与截图都必须走 `renderer.renderFrame` / `runExport` 的同一条求值路径**，且 `t` 必须是
   **吸附到帧栅格**的（`round(t·fps)/fps`）—— 否则反馈帧与导出帧不是同一帧。
@@ -541,7 +541,7 @@ writeFile(OUT_DIR/<id>.webp)                                      :139
 **MCP 网关只要把「工具调用」翻译成 `page.evaluate`** 即可，页面里跑的就是控制平面。
 好处：**生产代码零改动**（控制平面也可以只在 dev/lab 构建里注册），安全面最小。
 
-**必须继承的约束**（`AGENTS §6` + `scripts/e2e.mjs:2-7`）：
+**必须继承的约束**（`tests/e2e/AGENTS.md` + `scripts/e2e.mjs:2-7`）：
 
 > `test:e2e` **不走** playwright 的 `webServer` 配置：它经 shell spawn 长驻进程，在部分沙箱里
 > 整个进程树会收到 SIGTERM（runner 零输出暴毙）。`scripts/e2e.mjs` 全部用 `process.execPath`
@@ -577,7 +577,7 @@ interface ControlContext {
 - **有头**：`pnpm run dev` 打开页面，同一个 `window.__artmatic.control`，网关（或 IDE 的 MCP 客户端）
   连上去。
 
-> ⚠️ **`appState.store` 是 getter**（`AGENTS §5.2`）：多工程下它永远指向当前前台那份。
+> ⚠️ **`appState.store` 是 getter**（`src/core/AGENTS.md`）：多工程下它永远指向当前前台那份。
 > `ControlContext.getStore()` **每次调用都重新取**，绝不能缓存成 `const store = ...` 后跨工程切换用。
 
 ### 6.4 安全边界（硬性）
@@ -620,7 +620,7 @@ CLI **有位置，但不是「编辑器 CLI」**。定位：**工程文件工具
 
 | 里程碑 | 内容 | 验收 | 需补的守卫 |
 |---|---|---|---|
-| **M0 只读骨架** | `src/agent/control-plane.ts`（`describe` / `getScene` / `getCapabilities` / `canUndo`），挂到 `__artmatic.control` | 起 `pnpm run dev`，`page.evaluate` 拿到一份合法 `SceneSnapshot`；`z` 序与 `active` 与 `AGENTS §4.1` 一致 | `tests/unit/scene-snapshot.test.ts`：纯函数构造快照，断言 z 序、转场窗口内的 `active`、`detail:'ids'` 的裁剪 |
+| **M0 只读骨架** | `src/agent/control-plane.ts`（`describe` / `getScene` / `getCapabilities` / `canUndo`），挂到 `__artmatic.control` | 起 `pnpm run dev`，`page.evaluate` 拿到一份合法 `SceneSnapshot`；`z` 序与 `active` 与 `src/core/AGENTS.md` 一致 | `tests/unit/scene-snapshot.test.ts`：纯函数构造快照，断言 z 序、转场窗口内的 `active`、`detail:'ids'` 的裁剪 |
 | **M1 写操作 + 撤销** | 全部 write 方法（§3.3 映射表）+ 片段工厂 | agent 加片段 → 用户 Ctrl+Z 能撤掉；`live*`/`settle*` 未暴露 | `tests/unit/clip-factory.test.ts`（默认值完整、validate 通过）+ e2e：写一次 → `undo()` → `getScene` 回到原状 |
 | **M2 视觉反馈** | `renderFrame` / `readPixels` / `frameSignature` / `snapshotPng`，含翻行与 `onSeek` | 同一 t 取两次指纹**逐位相同**；PNG 方向正确（上半与下半可区分） | e2e 读回：指纹复用 `_stage.ts` 的 `gridStats` 口径对拍；`renderTwiceDiff === 0` |
 | **M3 MCP 薄壳** | `mcp/` 网关（Node + TS），路径 A 驱动，工具表按 §4 | 一个真实 MCP 客户端能 `get_scene` → `add_clip` → `frame_signature` | 网关的 schema 校验单测（非法 `defId` / 越界 `frameRange` 被拒） |
@@ -652,13 +652,13 @@ CLI **有位置，但不是「编辑器 CLI」**。定位：**工程文件工具
 `@lucide/svelte` / `@zumer/snapdom` / `fflate` / `gifenc` / `gl-transitions` / `harfbuzzjs` /
 `mediabunny` / `polygon-clipping`）。
 
-- 引入 **MCP TypeScript SDK（MIT）** 是允许的（`AGENTS §1.8` 只禁 AGPL/GPL）。
+- 引入 **MCP TypeScript SDK（MIT）** 是允许的（根 `AGENTS.md` 的许可一节只禁 AGPL/GPL）。
   **必须在 `CREDITS.md` 登记**，含用途与来源。
 - Playwright（Apache-2.0）已是 devDependency（`@playwright/test ^1.55.0`）。
 - 若将来引入别的传输库，一律先过 §1.8 的许可闸门。
 - **不得**为了 agent 功能引入 AGPL/GPL 实现（例如别拿某个 AGPL 的 headless renderer 来「补渲染」）。
 
-### 9.3 术语纪律（`AGENTS §5.2` / §5.3）
+### 9.3 术语纪律（`src/core/AGENTS.md`）
 
 - Artmatic 产出的目录一律叫「**工程**」，不叫「项目」。「项目」只指这个软件本身。工具命名用
   `project` / `Project`。
@@ -719,7 +719,7 @@ CLI **有位置，但不是「编辑器 CLI」**。定位：**工程文件工具
 3. **不给 agent「任意代码执行」口**（§6.4）—— 工具面白名单，没有 `eval`。
 4. **不删 / 不改 `window.__artmatic` 现有键**（§2.3）—— E2E 与缩略图脚本依赖它们。
 5. **不让控制平面 import `ui/`**（§2.2）—— 用 `ControlContext` 注入。
-6. **不做「跨轨道转场 / 转场参数打关键帧 / transitionIn」**（`AGENTS §5.5` 已明确不做）——
+6. **不做「跨轨道转场 / 转场参数打关键帧 / transitionIn」**（`src/effects/AGENTS.md` 已明确不做）——
    agent 走的是同一套能力边界，不因为「是 agent」而开新口子。
 7. **不把整个 `project.json` 当工具返回值**（§4.4）。
 
@@ -938,7 +938,7 @@ executor.ts   工具名 → 控制平面调用（唯一的应用内映射表）
 - 单测 `tests/unit/agent-providers.test.ts`（注册表守卫 / 思考矩阵 / 错误归一 /
   配置迁移 / 代理路径解析）与 `tests/unit/agent-protocol.test.ts`
   （DeepSeek 请求体 golden · 两个协议的序列化与流式归约）。
-- 真 Key 冒烟脚本与日志放 `.codebuddy/tmp/<日期>/`，不提交。
+- 真 Key 冒烟脚本与日志放 `scratch/<日期>/`（已 gitignore），不提交。
 
 ### 10.8 已知限制 / 下一轮
 

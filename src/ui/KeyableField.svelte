@@ -7,7 +7,7 @@
    *   有曲线：它们改的是**播放头处那个关键帧**（upsertKey）。
    *   ◆ 按钮：播放头处有 key 就删，没有就打（值取当前求值结果）。
    *   「锚到拍」勾选切换 beatAnchor——锚定后曲线的 t=0 对齐 anchor 拍，
-   *   改 BPM / offset 时卡点自动跟随（AGENTS.md §5）。
+   *   改 BPM / offset 时卡点自动跟随。
    *
    * 硬契约：滑杆拖动时数字框必须与 store 逐帧一致（|shown - stored| < 1e-6）。
    * 两者读同一个 `value` 派生，所以天然 lock-step；别在这里给滑杆加节流。

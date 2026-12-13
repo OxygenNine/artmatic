@@ -250,7 +250,7 @@
    *
    * **返回新对象**：文档是原地改的普通对象，`$derived` 靠 `===` 传播 —— 直接返回
    * `doc.size` 会在「改画布之后对象引用没变」的那条路上静默断更（舞台不重排、
-   * 读数还是旧值，而工程里已经是新尺寸）。见 AGENTS §7「界面实时性」。
+   * 读数还是旧值，而工程里已经是新尺寸）。「界面实时性」。
    */
   const docSize = $derived.by(() => {
     void appState.version;
@@ -511,7 +511,7 @@
    *
    * 包一层 `$derived` 并读 version：`editorState.quadEdit` 返回的是元素本身
    * （原地改），直接读它不会在 `el.quad` 变化时更新 —— 与 `nodeEdit` 同一套
-   * 理由，见 AGENTS §7「界面实时性」。
+   * 理由，「界面实时性」。
    */
   const quadEditEl = $derived.by(() => {
     void appState.version;
@@ -522,7 +522,7 @@
    * 每个选中元素的框 —— **返回新对象**，且带上 rot。
    *
    * 不能直接在模板里读 `el.frame.x`：元素是原地改的，Svelte 5 的模板 effect
-   * 靠 `===` 判断传播，对象引用没变就静默不更新。见 AGENTS §7。
+   * 靠 `===` 判断传播，对象引用没变就静默不更新。
    */
   const selectionRects = $derived.by(() => {
     void appState.version;
@@ -2327,7 +2327,7 @@
           <!--
             用 selectionRects（每项是**新对象**）而不是 selection（元素本身原地改）。
             Svelte 5 的模板 effect 靠 `===` 判断传播，直接读 `el.frame.x` 会因为
-            对象引用没变而**静默不更新** —— 这是本项目的常客，见 AGENTS §7。
+            对象引用没变而**静默不更新** —— 这是本项目的常客。
           -->
           {#each selectionRects as r (r.id)}
             <i

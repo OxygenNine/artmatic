@@ -4,6 +4,8 @@ import { resetCapacity, setLimits } from '../../src/core/capacity';
 import { ProjectStore } from '../../src/core/project-store';
 import { defaultProject, newId, type SourceClip } from '../../src/core/schema';
 import { evalCurve } from '../../src/core/curve';
+import { createTypographyDocument, createTextElement } from '../../src/typography/document';
+import { createTracksAnimation } from '../../src/typography/animation';
 
 function makeStack() {
   let state = { n: 0 };
@@ -320,6 +322,48 @@ describe('ProjectStore 片段操作', () => {
     const before = store.version;
     expect(store.splitClipAt(v, store.track(v)!.clips[0]!.id, 0.001)).toBe(false);
     expect(store.version).toBe(before);
+  });
+});
+
+/*
+ * 回归：撤销快照是整工程 JSON，而动画的 `iterations: Infinity`（循环）会被裸
+ * JSON 写成 null —— 恢复到 live project 后就是「iteration-count: 0」，元素
+ * 停在基础样式。快照必须走 core/project-json.ts 的编解码。
+ */
+describe('撤销快照保留循环动画的 Infinity', () => {
+  function projectWithLoop(): { store: ProjectStore; clipId: string } {
+    const store = new ProjectStore(defaultProject('t'));
+    const v = store.addTrack('visual');
+    const doc = createTypographyDocument();
+    const anim = createTracksAnimation('a1', 'opacity', [
+      { t: 0, v: 0 },
+      { t: 1, v: 1 },
+    ]);
+    anim.iterations = Infinity;
+    doc.elements = [createTextElement(doc.size, { id: 'e1', animations: [anim] })];
+    const clip: SourceClip = { ...solidClip(0, 4), source: { type: 'text', doc } };
+    store.addClip(v, clip);
+    return { store, clipId: clip.id };
+  }
+
+  const docOf = (store: ProjectStore, clipId: string) => {
+    const found = store.findClip(clipId)!.clip;
+    return found.kind === 'source' && found.source.type === 'text' ? found.source.doc : null;
+  };
+
+  it('undo / redo 之后 iterations 仍是 Infinity', () => {
+    const { store, clipId } = projectWithLoop();
+    expect(docOf(store, clipId)!.elements[0]!.animations[0]!.iterations).toBe(Infinity);
+
+    store.commit('改个名字', () => {
+      store.project.name = '改过';
+    });
+    expect(store.serialize()).toContain('"iterations": "infinite"');
+
+    store.undo();
+    expect(docOf(store, clipId)!.elements[0]!.animations[0]!.iterations).toBe(Infinity);
+    store.redo();
+    expect(docOf(store, clipId)!.elements[0]!.animations[0]!.iterations).toBe(Infinity);
   });
 });
 

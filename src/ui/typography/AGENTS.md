@@ -85,8 +85,9 @@
   - **跨种类有映射**：图形的 `fill` / `stroke` ↔ 文本框的 `boxFill` / `boxStroke`；
     圆角在图形与图片之间照搬；目标没有的字段**静默跳过**；
   - `animation` 是**整份替换**并**重新发号**（`data-anim-id` 是 CSS 规则的命名空间，
-    共用 id 会把两个元素的动画绑成一份）。深拷贝手写，`structuredClone` 之外的任何
-    JSON 路径都会把 `iterations: Infinity` 变成 `null`（= 只播一次）。
+    共用 id 会把两个元素的动画绑成一份）。深拷贝手写，别用裸 JSON 路径 ——
+    `iterations: Infinity` 会在那里变成 null（渲染层按循环兼容它，但存回磁盘要
+    走 `core/project-json.ts` 写成 `"infinite"`）。
 - **刷子是持续状态，提示走 `statusHint.setGesture`** 而不是一次性 toast：用户可能
   过几秒才点目标。清扫放在 `$effect` 的清理函数里，于是所有取消路径都不必各自记得清。
 
@@ -319,7 +320,8 @@
   = 一个属性，循环是**这条轨道**的属性；顶栏那种「作用于哪条轨道」的歧义正是被删掉的
   Ribbon「时序」组的病根（显示值取选区里第一个动画、写入按 `kfPanel.animId` 扫全文档，
   两者可以不一致）。时序现在只由关键帧本身表达，**不要再往 Ribbon 加回时长 / 次数 /
-  方向 / 填充那一组**。
+  方向 / 填充那一组**。读写 `iterations` 一律过 `animation.ts::iterationsOf`：旧数据
+  里的 null（JSON 丢掉的 Infinity）按循环解释，别写成 `=== Infinity`。
 - ⚠️ **修饰符类名不能与同组件的块类名重名**：`.beat` 上加过 `class:bar`，而顶栏也叫
   `.bar`（Svelte 的 scoped class 会一起命中），于是每条小节线上长出一个 12×27 的方块
   （用户报的「标尺上的小方块」）。现在叫 `is-bar`。这条同样适用于 `on` / `sel` 这类

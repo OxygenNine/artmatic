@@ -24,7 +24,7 @@ import { bitmapFromRows, encodePattern } from '../../src/algos/pattern-codec';
  * 已确认 `renderer.onSeek()` 只清特效反馈、**不动 sim**，所以不是模拟侧的不确定。
  *
  * 这与本项目已经踩过的同一类问题同源：`typography-export.spec.ts` 也**刻意不做
- * 逐像素相等**，改断结构量，理由记在 AGENTS §7（GPU 边界采样竞态）。
+ * 逐像素相等**，改断结构量，理由记在（GPU 边界采样竞态）。
  * 于是**确定性这条断言放在它真正成立的那一层**：
  *   - `tests/unit/reaction-diffusion.test.ts` / `cellular-automata.test.ts` /
  *     `lenia-wireworld.test.ts` 里的 `seek(f) ≡ 顺序 step f 次`、`seek(0)`、

@@ -15,7 +15,7 @@
  * 三处的表现都一样：**看起来没错，只是下层永远出不来**。
  *
  * 断言写成不变量（`tests/e2e/AGENTS.md`）：不逐点比色 —— 预览尺寸随窗口变，
- * 启动窗口内 GPU 还有两个稳定态（AGENTS §1.3），计数对那点噪声免疫。
+ * 启动窗口内 GPU 还有两个稳定态，计数对那点噪声免疫。
  */
 
 import { expect, test } from '@playwright/test';
@@ -144,7 +144,7 @@ async function buildAlphaStage(
 /**
  * 改 `bgMode` → 渲一帧 → 数红色像素。
  *
- * 渲之前先 `onSeek()` + 预热几帧：跨过启动窗口的双稳定态（AGENTS §1.3）。
+ * 渲之前先 `onSeek()` + 预热几帧：跨过启动窗口的双稳定态。
  */
 async function shoot(
   page: import('@playwright/test').Page,

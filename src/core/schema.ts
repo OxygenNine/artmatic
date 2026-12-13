@@ -1,5 +1,5 @@
 /**
- * schema.ts — 工程数据模型（AGENTS.md §5 的落地）+ schemaVersion + 迁移。
+ * schema.ts — 工程数据模型+ schemaVersion + 迁移。
  *
  * 判别联合就是「轨道不区分内容」的实现：
  *   Track = VisualTrack | SoundTrack（命名避开 WebAudio 的 AudioTrack）
@@ -26,6 +26,7 @@ import {
 import { tr } from '../i18n/index.svelte';
 import type { MessageKey } from '../i18n/locales';
 import { migrateProjectAnimations, pinAnimationTargets } from '../typography/animation-migrate';
+import { normalizeDocAnimationTiming } from '../typography/animation';
 import { sanitizeSections } from './sections';
 import { sanitizeBeatMarks } from './beat-marks';
 import { sanitizeIssues, type IssueMarker } from './issues';
@@ -1435,6 +1436,13 @@ function validateClip(c: AnyClip, trackKind: Track['kind'], projectSeed: number)
             throw new SchemaError(tr('err.schema.typographyBadTextRuns', { id: c.id }));
           }
         }
+        /*
+         * 动画的 `iterations` 归一。JSON 没有 Infinity，旧工程 / 旧快照里
+         * 循环轨道读回来是 null（拼进 CSS 就是 iteration-count 0 —— 整条动画
+         * 不生效）；`'infinite'` 是 `core/project-json.ts` 的持久化写法，手改
+         * 工程也可能直接写它。两种都还原成 Infinity，其余非法值回落 1。
+         */
+        normalizeDocAnimationTiming(doc);
       }
       /*
        * 字幕源（v24）：**坏值回落，不抛**。文本与样式各自清洗到默认值 ——

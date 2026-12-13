@@ -13,7 +13,7 @@ import { listBuiltinEffects } from '../../src/effects/registry';
  * 反过来，删了特效而资源留在仓库里，就会一直躺在构建产物里没人发现。
  *
  * 两条都会**明确报错**，而修法只有一条命令：去 lab 点「批量导出缩略图」，
- * 解压进这个目录（见 AGENTS §5.5）。
+ * 解压进这个目录。
  *
  * ⚠️ 这个目录与 `src/ui/effect-picker/thumb-assets.ts` 的 glob 是**一对**，
  * 改目录名要同时改两处。

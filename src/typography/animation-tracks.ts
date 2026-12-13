@@ -9,7 +9,7 @@
  * 时间存**绝对秒（相对片段起点）**：关键帧钉在片段时间轴上，改时长只移动最后一帧。
  * 发射时再归一化成 `@keyframes` 的百分比（见 `animation.ts::emitTracks`）。
  *
- * 本文件不碰 DOM、不读时钟（AGENTS §1.1）；时间换算只发生在发射处一次。
+ * 本文件不碰 DOM、不读时钟；时间换算只发生在发射处一次。
  */
 
 import type { AnimTiming, Easing } from './animation';

@@ -113,7 +113,7 @@ import { tr } from '../i18n/index.svelte';
 /* ------------------------------------------------------------ UI 偏好持久化
  *
  * 只存「跟内容无关、丢了只是回到默认值」的东西。工程真相永远只在磁盘
- * （AGENTS §1.7），所以这里绝不能放工程数据。
+ *，所以这里绝不能放工程数据。
  */
 const UI_KEY = 'artmatic.ui';
 
@@ -718,7 +718,7 @@ class AppState {
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
   /**
-   * 预览帧率。**只用于 UI 展示**，不参与任何渲染求值——AGENTS §1.1 规定渲染
+   * 预览帧率。**只用于 UI 展示**，不参与任何渲染求值—— 规定渲染
    * 时间的唯一来源是 t，这里读 performance.now() 仅仅是统计显示，不喂给 renderFrame。
    */
   fps = $state(0);
@@ -2767,7 +2767,7 @@ class AppState {
    * 只被全屏那条路打开：1080p 的工程在全屏铺满一块 1440p 的屏幕时，
    * 不放大就是「拿 1080 个像素去填 1440 个格子」，画面是糊的。
    * **绝不能**走 `setExportSize` —— 那会让 `syncSize` 永久短路，
-   * 退出全屏后再也不会重新适配（AGENTS §5.9 那条纪律）。
+   * 退出全屏后再也不会重新适配。
    */
   setPreviewUpscale(on: boolean): void {
     if (!this.servicesReady) return;
@@ -3021,7 +3021,7 @@ class AppState {
    * 记录一条会话（轮末调用）。内存立即更新，磁盘排队写。
    *
    * 没有目录（工程还没保存过）时**只留在内存**：与「工程没保存，内容也只活在内存」
-   * 同一条约定，不在 localStorage 里偷偷存一份（AGENTS §1.7）。
+   * 同一条约定，不在 localStorage 里偷偷存一份。
    */
   saveAgentSession(projectId: string, record: AgentSessionRecord): void {
     const p = this.projectById(projectId);

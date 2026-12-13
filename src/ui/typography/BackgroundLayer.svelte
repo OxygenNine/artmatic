@@ -6,7 +6,7 @@
    * 存在理由：排版片段通常是**叠加层**，用户需要边排版边看它压到画面上是什么样。
    * 舞台本身只有排版元素（透明底），没有它就没法对齐版式。
    *
-   * ## 取帧纪律（照 `ui/export.ts::samplePngFrameBytes`，AGENTS §5.9）
+   * ## 取帧纪律（`ui/export.ts::samplePngFrameBytes`）
    *
    * 必须**用同一个 renderer** 且走**同一套顺序**：`setExportSize` → `onSeek()`
    * → `enterExportMode()` → `await prepareFrame` → `renderFrame` → `canvas.toBlob`，

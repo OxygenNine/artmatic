@@ -44,7 +44,7 @@ export interface ExportOptions {
    *
    * 只给**自身帧率低于工程帧率**的格式用（GIF：12.5fps 的产物没必要按 60fps 渲 4 倍）。
    * 每个被渲的帧仍然用**绝对帧号**求值，所以「seek(f) ≡ 顺序 step f 次」那套
-   * （AGENTS §1.3）不受影响 —— 受影响的是**反馈类特效的帧历史**（`u_feedback` 的
+   * 不受影响 —— 受影响的是**反馈类特效的帧历史**（`u_feedback` 的
    * ping-pong），它的步长会跟着变大。与预览的降帧率档位是同一件事，代价已知。
    */
   frameStep?: number;

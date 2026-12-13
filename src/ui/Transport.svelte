@@ -4,7 +4,7 @@
    *
    * 只放**逐帧/逐拍**的操作（播放、拍网格、吸附、时长、缩放、重叠策略）。
    * 导出属于工程级动作，已搬去窄侧栏的面板；一次性提示（notice）搬去了底栏。
-   * 这条划分见 AGENTS.md §5 的布局约定。
+   * 这条划分 的布局约定。
    */
   import Icon from './Icon.svelte';
   import IconButton from './controls/IconButton.svelte';

@@ -296,7 +296,7 @@ export class AlgoRuntime {
    * 而 `Program.tex()` 会把采样本依次绑到 0..n 并留下最后一个为激活态；
    * 采样器没被编译器保留时 `tex()` 还会提前返回**且不递增单元号**。
    * 于是任何不经切换的创建/上传都可能把某个 sampler 指到错的纹理上
-   * （事故形态：整片发红 / 采到上一层的图，见 AGENTS §5.5）。
+   *。
    * 取 `MAX_COMBINED_TEXTURE_IMAGE_UNITS - 1` 而不是写死 31：WebGL2 只保证 ≥32。
    */
   private readonly scratchUnit: number;

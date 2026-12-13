@@ -16,7 +16,7 @@
  *    于是撤销栈、脏标记、`coerceDocument` 的唯一性都不必复制第二份。
  * 3. **没有逐帧事件**。`on()` 只收 `project` / `typography` / `save` 三种
  *    （内容版本级别），且回调按微任务合并。暴露播放头等于把插件拉进 rAF 循环，
- *    直接违反根 AGENTS §1.4。
+ *    直接违反「主线程每帧只做 rAF 与 uniform 写入」。
  */
 
 import type { Label } from '../i18n/label';

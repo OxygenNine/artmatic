@@ -30,7 +30,7 @@ interface LabHandle {
 type LabWindow = { __lab?: LabHandle };
 
 async function boot(page: Page): Promise<void> {
-  // 必须带尾斜杠（`/lab` 是给人手敲地址用的 302 兜底），见 AGENTS §3.1。
+  // 必须带尾斜杠（`/lab` 是给人手敲地址用的 302 兜底）。
   await page.goto('/lab/');
   await page.waitForFunction(() => {
     const L = (window as unknown as LabWindow).__lab;

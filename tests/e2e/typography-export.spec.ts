@@ -4,7 +4,7 @@ import { openDemo } from './_stage';
 /**
  * 排版：光栅化 → 纹理 → 合成的闭环。
  *
- * ⚠️ 本文件刻意**不使用 demo 工程**。AGENTS §7 记录在案：determinism / algos /
+ * ⚠️ 本文件刻意**不使用 demo 工程**。 记录在案：determinism / algos /
  * effects 里「同一 t 多次求值逐像素一致」的断言有 60–75% 失败率，根因疑似
  * 特效栈（echo 反馈 + glitch）在 GPU 侧的边界采样竞态，与代码版本无关。
  * 所以这里：

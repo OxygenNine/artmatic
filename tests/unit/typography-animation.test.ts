@@ -6,12 +6,15 @@ import {
   animationStyleSheet,
   createCustomAnimation,
   createPresetAnimation,
+  createTracksAnimation,
   customSubAnimations,
   defaultTiming,
   docIsAnimated,
   isAnimationActiveAt,
   isValidCustomCss,
+  iterationsOf,
   keyframeBodyOf,
+  normalizeDocAnimationTiming,
   parseAnimationShorthand,
   parseCustomCss,
   presetKeyframes,
@@ -70,6 +73,53 @@ describe('isAnimationActiveAt', () => {
   it('无限循环永远激活', () => {
     const a = createPresetAnimation('spin', 'a1', { iterations: Infinity });
     expect(isAnimationActiveAt(a, 1e6)).toBe(true);
+  });
+});
+
+/*
+ * 回归：JSON 没有 Infinity，循环动画经旧快照 / 旧工程读回来是 null。
+ * 渲染层若原样拼进 `animation` 简写就会得到 `iteration-count: 0` —— 整条动画
+ * 不生效（元素停在基础样式）。null 必须按「循环」解释，而不是「不播」。
+ */
+describe('iterationsOf', () => {
+  it('Infinity / "infinite" / null 都是无限循环', () => {
+    expect(iterationsOf(Infinity)).toBe(Infinity);
+    expect(iterationsOf('infinite')).toBe(Infinity);
+    expect(iterationsOf(null)).toBe(Infinity);
+  });
+
+  it('非法值与 0 回落 1（宁可少播，不要让动画整条消失）', () => {
+    expect(iterationsOf(0)).toBe(1);
+    expect(iterationsOf(-3)).toBe(1);
+    expect(iterationsOf(Number.NaN)).toBe(1);
+    expect(iterationsOf(undefined)).toBe(1);
+  });
+
+  it('有限次数原样保留', () => {
+    expect(iterationsOf(3)).toBe(3);
+    expect(iterationsOf('2')).toBe(2);
+  });
+
+  it('null 的条目发射成 infinite，激活判定也按循环算', () => {
+    const a = createPresetAnimation('spin', 'a1');
+    (a as { iterations: unknown }).iterations = null;
+    expect(animationShorthand(a)).toContain(' infinite ');
+    expect(isAnimationActiveAt(a, 1e6)).toBe(true);
+  });
+
+  it('normalizeDocAnimationTiming 把旧文档里的 null / "infinite" 修成 Infinity', () => {
+    const a = createPresetAnimation('spin', 'a1');
+    (a as { iterations: unknown }).iterations = null;
+    const d = docWith([a]);
+    const cam = createTracksAnimation('cam1', 'zoom', [
+      { t: 0, v: 1 },
+      { t: 1, v: 2 },
+    ]);
+    (cam as { iterations: unknown }).iterations = 'infinite';
+    d.animations = [cam];
+    normalizeDocAnimationTiming(d);
+    expect(d.elements[0]!.animations[0]!.iterations).toBe(Infinity);
+    expect(d.animations[0]!.iterations).toBe(Infinity);
   });
 });
 

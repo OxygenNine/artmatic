@@ -56,7 +56,7 @@
     y: number;
   }
 
-  /** 文档坐标里的四角（含 rot、含 zoom）。`version` 是必须的依赖，见 AGENTS §7。 */
+  /** 文档坐标里的四角（含 rot、含 zoom）。`version` 是必须的依赖。 */
   const cornersDoc = $derived.by((): Record<CornerKey, Point> => {
     void appState.version;
     void zoom;

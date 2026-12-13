@@ -37,7 +37,7 @@
    * 纠正回去，否则面板会整个空掉。
    *
    * 纠正写回父组件要放 queueMicrotask：在 effect 的同步阶段写别的 rune 会抛
-   * state_unsafe_mutation，这是本项目踩过三次的坑（AGENTS §7 坑 2）。
+   * state_unsafe_mutation，这是本项目踩过三次的坑。
    */
   $effect(() => {
     const next = resolved.activeId;
@@ -167,7 +167,7 @@
   .ribbon {
     display: grid;
     grid-template-rows: var(--ribbon-tab-h) var(--ribbon-body-h);
-    /* 显式约束列：隐式列是 auto，会被子项的最小内容宽度撑爆（AGENTS §7 坑 3）。 */
+    /* 显式约束列：隐式列是 auto，会被子项的最小内容宽度撑爆。 */
     grid-template-columns: minmax(0, 1fr);
     min-width: 0;
     background: var(--ribbon-bg);

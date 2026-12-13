@@ -20,7 +20,7 @@
  * （1 = 一个「场景单位」），片段上屏尺寸由 `SourceClip.transform` 决定。
  * 相机 `pos` / `target` 也是这套坐标。
  *
- * 本文件不 import three（它被 `core/schema.ts` 的清洗链用到，见根 AGENTS §3）。
+ * 本文件不 import three（`core/schema.ts` 的清洗链要用它）。
  */
 
 import { tr } from '../i18n/index.svelte';

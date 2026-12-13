@@ -335,7 +335,7 @@ GPU 双线性放大 —— 而**直通 alpha 的位图被线性放大时字边�
 
 ### 6.1 复测方法
 
-`.codebuddy/tmp/2026-11-06/perf.mjs`（同脚本跑改前 / 改后，各自 `vite build` +
+一次性探针（同脚本跑改前 / 改后，各自 `vite build` +
 `vite preview` + 无头 Chrome，视口 1600×900 ⇒ 预览渲染尺寸 878×494）：
 
 - 单次捕获：`typoRasterize(doc, 1280, 720, t)` 串行 6 次取中位数（前两遍预热丢弃）。
@@ -540,7 +540,7 @@ CHANGELOG 在这一段里密集地动了**捕获的固定开销**，而且针对
 内容斜率也变了：3.4.0 里 4 文本 + 2 图形比空文档贵 4–5 ms，3.9.0 里贵 3–4 ms ——
 固定成本砍掉一半，内容那部分只小了一点点。
 
-复测方法（脚本在 `.codebuddy/tmp/2026-12-02/perf.mjs`，钩子是 `__artmatic.typoRasterizeMs`）：
+复测方法（一次性探针，未入库；钩子是 `__artmatic.typoRasterizeMs`）：
 
 - 走 `rasterizeOnce → backend.rasterize`，与预览同一条路；**不含** `getImageData`
   回读（1280×720 上固定 ≈3 ms，混进去会把「快了多少」读小一半，所以那个钩子单独一个）。

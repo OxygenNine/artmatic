@@ -15,7 +15,7 @@
  *     → fn(canvas)
  *   finally: clearExportSize → onSeek → exitExportMode
  *
- * 三件不能省的事（AGENTS §5.9）：
+ * 三件不能省的事：
  *  - **钉尺寸必须还原**：`setExportSize` 之后 `syncSize` 会直接 return，
  *    不还原预览会**停在工程分辨率**上且不报错。调用方在 `finally` 里
  *    还要 `refreshPreview()`（那属于 UI 层的活，这里不 import appState）。
@@ -129,7 +129,7 @@ async function withExportFrameNow<T>(
       /*
        * 单帧取材：**渲两帧、取第二帧**。
        *
-       * 第一次求值落在「启动窗口」里（AGENTS §1.3：非整数倍缩放采样时同一帧会出现
+       * 第一次求值落在「启动窗口」里（：非整数倍缩放采样时同一帧会出现
        * 两个稳定态，预热几十帧后消失），多渲一帧就能跨过它。代价是一帧 ——
        * 与「截图偶尔和预览差一点点」相比完全划得来。
        * 无跨帧历史时两次渲染在数学上等价，所以这一步是纯收益。

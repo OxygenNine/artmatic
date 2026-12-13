@@ -28,7 +28,7 @@ import { defaultTransitionValues, getTransition, listTransitions } from '../../s
  *
  * 这里守的是**准入**而不是渲染：转场是第三方代码，125 条不可能逐条读。
  * 所以用一组机械检查把「不该进来的东西」挡在目录之外：
- *   1. 许可白名单（AGENTS §1.8：不在禁止清单 ≠ 查过）
+ *   1. 许可白名单
  *   2. 名字唯一（`defId` 是工程里存的值，重名 = 存的转场会飘）
  *   3. 入口形状（`vec4 transition(vec2)`）
  *   4. **uniform 覆盖一致性** —— 这一条最重要：body 里声明了但 `paramsTypes`

@@ -68,7 +68,7 @@
    * 把「切点前一帧 / 切点后一帧」并排摊出来；松手收起。真正的取帧与拼图在
    * `appState.renderSplit`（走同一个 `renderFrame`），这里只负责把「在拖」这件事告诉它。
    *
-   * 阈值 6px：与拖拽排序同一套纪律（AGENTS §6.7），免得 1~2px 抖动就把浮层闪出来。
+   * 阈值 6px：与拖拽排序同一套纪律，免得 1~2px 抖动就把浮层闪出来。
    */
   const SPLIT_DRAG_MIN_PX = 6;
   let armed = false;

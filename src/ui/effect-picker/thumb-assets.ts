@@ -11,7 +11,7 @@
  *
  * 试炼场的「批量导出缩略图」按目录底图逐个渲好、打成 zip（`lab/export-thumbs.ts`），
  * 解压进 `src/assets/effect-thumbnails/`。文件名就是特效 id。
- * 重做一遍的完整流程见 AGENTS §5.5。
+ * 重做一遍的完整流程。
  *
  * ## 为什么用 `import.meta.glob` 而不是手写 73 行 import
  *

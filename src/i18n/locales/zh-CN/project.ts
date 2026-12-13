@@ -4,7 +4,7 @@
  *
  * 前缀：`proj.*`
  *
- * > 用词约定（AGENTS §5）：Artmatic 产出的那个目录一律叫「工程」，不叫「项目」。
+ * > 用词约定：Artmatic 产出的那个目录一律叫「工程」，不叫「项目」。
  */
 
 export const project = {

@@ -1,6 +1,6 @@
 <script lang="ts">
   /**
-   * EulerBall — 相机角度球（设计图见 `.workbuddy/user-ui-design/euler_controller.png`）。
+   * EulerBall — 相机角度球（设计稿在仓库外）。
    *
    * 三样东西住在同一个 SVG 里，因为它们必须共用一套投影：
    *  - **球面**：拖动 = 绕目标点转相机；点六个方向的顶点 = 对齐到该轴。

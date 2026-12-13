@@ -460,7 +460,7 @@ test('文本框边框的填充方式：渐变走 border-image', async ({ page })
  * 但「DOM 里有 inline filter」不等于「截图里真的画了」：snapDOM 丢效果时
  * 不报错，只会安静地少画一层（与 3D 那次排查同源）。
  *
- * 断言走结构量（墨迹数 / 平均通道），不做逐像素相等（AGENTS §7 的 flaky 区）。
+ * 断言走结构量（墨迹数 / 平均通道），不做逐像素相等。
  */
 test('光栅化：阴影多出墨迹、虚化把边缘摊开、渐变描边不是白色', async ({ page }) => {
   await boot(page);

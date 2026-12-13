@@ -1300,7 +1300,7 @@ export async function restoreDraftProject(key: string): Promise<boolean> {
   }
 }
 
-/* ------------------------------------------------- Agent 媒体池桥（AGENTS §1.9） */
+/* ------------------------------------------------- Agent 媒体池桥 */
 
 /**
  * 媒体池快照（`media_list`）。

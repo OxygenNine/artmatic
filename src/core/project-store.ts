@@ -24,6 +24,7 @@ import {
   type VisualTrack,
 } from './schema';
 import { nextSectionName, sortSections } from './sections';
+import { parseProject, stringifyProject } from './project-json';
 import { sanitizeBeatMarks } from './beat-marks';
 import {
   DEFAULT_ISSUE_COLOR,
@@ -202,11 +203,14 @@ export class ProjectStore {
      * 曾经这里要剔除 `agentSessions`（聊天记录不该进撤销栈）。历史搬去
      * `agent/sessions/` 之后这条特例消失了 —— 工程之外的日志一开始就不该
      * 出现在工程的快照里。**别把「跟工程一起保存」误读成「属于工程」**。
+     *
+     * 编解码走 `project-json` 而不是裸 `JSON.stringify`：动画的 `iterations`
+     * 用 Infinity 表示循环，裸 JSON 会把它写成 null，撤销一次就变成「播 0 次」。
      */
     this.stack = new CommandStack(
-      () => JSON.stringify(this.project),
+      () => stringifyProject(this.project),
       (json) => {
-        this.project = JSON.parse(json) as Project;
+        this.project = parseProject(json) as Project;
       },
       () => this.bump(true),
     );
@@ -2061,7 +2065,7 @@ export class ProjectStore {
   /* ------------------------------------------------------------ 序列化 */
 
   serialize(): string {
-    return JSON.stringify(this.project, null, 2);
+    return stringifyProject(this.project, 2);
   }
 
   loadFrom(project: Project): void {

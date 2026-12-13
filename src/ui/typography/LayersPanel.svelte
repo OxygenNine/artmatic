@@ -67,7 +67,7 @@
   /**
    * 行模型。元素/组都是**原地改的对象**，所以这里返回浅拷贝而不是直接给引用 ——
    * Svelte 5 的 `$derived` 与 `{#each}` 都靠 `===` 判断要不要往下传播，
-   * 给同一批引用会让派生重跑了但值没变、模板静默断更（AGENTS §7 的老朋友）。
+   * 给同一批引用会让派生重跑了但值没变、模板静默断更。
    */
   const rows = $derived.by<LayerRow[]>(() => {
     void appState.version;
@@ -190,7 +190,7 @@
     const target = renaming;
     // target 为空就**什么都不写**：Enter 提交后输入框被移除，浏览器可能再补一个
     // blur；那次进来 target 已是 null，提前 return 避免在 Svelte 的 flush 里
-    // 又写一次 rune（同类风险见 AGENTS §6.5）。
+    // 又写一次 rune。
     if (!target) return;
     renaming = null;
     const value = renameDraft.trim();

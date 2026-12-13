@@ -151,7 +151,7 @@
     const dpr = window.devicePixelRatio || 1;
     const cssW = CANVAS.w;
     const cssH = CANVAS.h;
-    // canvas.width 是整数，dpr 非整数时直接比会永远不等（AGENTS §6.4.2）。
+    // canvas.width 是整数，dpr 非整数时直接比会永远不等。
     const bw = Math.round(cssW * dpr);
     const bh = Math.round(cssH * dpr);
     if (c.width !== bw || c.height !== bh) {

@@ -320,7 +320,7 @@ test.beforeEach(async ({ page }) => {
 test('朝向与出图：上红下蓝，说明翻转与上传都对了', async ({ page }) => {
   await stage(page, SPLIT_CODE);
   const s = await waitForLayer(page, 0.5, (v) => isRed(v.top) && isBlue(v.bottom), '上红下蓝');
-  // 再渲一帧确认稳定（启动窗口内 GPU 有两个稳定态，AGENTS §1.3）。
+  // 再渲一帧确认稳定。
   const again = await sample(page, 0.5);
   expect(isRed(again.top) && isBlue(again.bottom)).toBe(true);
   expect(s.top[0]).toBeGreaterThan(s.top[2]);

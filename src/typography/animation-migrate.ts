@@ -18,6 +18,7 @@
 import {
   createTracksAnimation,
   isPresetId,
+  iterationsOf,
   keyframeBlocksOf,
   parseAnimationShorthand,
   parseCustomCss,
@@ -367,7 +368,7 @@ function tracksFromFrames(
 
 function timingOf(anim: AnimTiming): Partial<AnimTiming> {
   return {
-    iterations: anim.iterations,
+    iterations: iterationsOf(anim.iterations),
     easing: anim.easing,
     direction: anim.direction,
     fill: anim.fill,
@@ -475,7 +476,7 @@ export function migrateAnimations(raw: unknown[], report: MigrationReport): unkn
     const timing: AnimTiming = {
       delay: Number(a.delay) || 0,
       duration: Number(a.duration) || 0,
-      iterations: a.iterations === Infinity || a.iterations === 'infinite' ? Infinity : Number(a.iterations) || 1,
+      iterations: iterationsOf(a.iterations),
       easing: (a.easing as AnimTiming['easing']) ?? 'ease-out',
       direction: (a.direction as AnimTiming['direction']) ?? 'normal',
       fill: (a.fill as AnimTiming['fill']) ?? 'both',

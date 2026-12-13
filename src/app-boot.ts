@@ -426,7 +426,7 @@ function projectList(): OpenProjectView[] {
  */
 const controlContext: ControlContext = {
   // `store` / `assets` 是 getter，永远指向当前前台那份；**每次调用都重新取**
-  // （多工程下缓存它必然错，见 AGENTS §5.2 的纪律）。
+  // （多工程下缓存它必然错）。
   getStore: () => (appState.hasProject ? appState.store : null),
   getRenderer: () => (appState.renderer as Renderer | undefined) ?? null,
   // 取帧的离屏面：有它时 agent 截图不再改可见画布（见 `render/capture-surface.ts`）。
@@ -1018,7 +1018,7 @@ void appState.plugins.attachRuntime(createPluginRuntime());
    * E2E 专用：直接调排版光栅化，**不经过 compositor / GPU**。
    *
    * 这样测的是「光栅化本身确定不确定」，而不是「整条 GPU 链路确定不确定」——
-   * 后者是 AGENTS §7 记录在案的 flaky 区（echo/glitch 的边界采样竞态，
+   * 后者是记录在案的 flaky 区（echo/glitch 的边界采样竞态，
    * 60–75% 失败率，与代码版本无关）。P7 验证「子集字体 vs 全量字体逐像素
    * 零差异」也走这个入口。
    */

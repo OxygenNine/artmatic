@@ -1,7 +1,7 @@
 /**
  * curve.ts — 关键帧曲线求值。
  *
- * AGENTS.md §5：beatAnchor 必须在 Curve 结构本身里，不是事后补。
+ *：beatAnchor 必须在 Curve 结构本身里，不是事后补。
  * 改了 BPM 或微调 offset 之后，所有卡点自动跟着走，不用重排。
  * → 实现红线：beatAnchor 只在求值入口处换算一次，禁止把「拍转秒」的结果
  *   物化回数据（否则改 BPM 不跟随，等于白做）。

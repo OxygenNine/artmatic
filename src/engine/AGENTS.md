@@ -375,3 +375,6 @@ render() → buildStack() → gradePlan(ops) → gradePrecision(...) → ensure(
     量它之前先想清楚是哪个量在限制（`tests/e2e/ui-ux.spec.ts` 的全屏用例记着这一条）。
   - **headless 里 `Esc` 不触发浏览器级退出全屏**（键盘是 CDP 合成的），E2E 的退出
     走我们自己的按钮（`document.exitFullscreen()`，不需要手势）。
+
+- **视频取帧的调度只许「一个在跑 + 一个待办」**：待办只留**最新**那条。按 `ts` 去重是无效的
+  （同一素材的两个请求 `ts` 可以相同）⇒ 队列无界 ⇒ 崩页。另外**预览 fps 就是渲染帧率**。

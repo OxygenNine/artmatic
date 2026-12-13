@@ -336,7 +336,7 @@ export interface TrackView {
    */
   muted?: boolean;
   /**
-   * z 序 = 视觉轨数 − 1 − 视觉轨下标（AGENTS §4.1）。音频轨是 `null`。
+   * z 序 = 视觉轨数 − 1 − 视觉轨下标。音频轨是 `null`。
    *
    * 由控制平面算好给出。
    */
@@ -1649,7 +1649,7 @@ export interface PluginCheckView extends PluginCheckResult {
  *
  * @remarks
  * 一张图像输入约合上千 token，数值指纹只有几十个数字。
- * 判据（AGENTS §5.6，继承 `tests/e2e/_stage.ts::gridStats`）：
+ * 判据（`tests/e2e/_stage.ts::gridStats`）：
  *  1. 把颜色压成一个标量之后有些调色板会退化成常量（余弦调色板三通道恒差
  *     2π/3 ⇒ 均值恒 127.5），所以 `mean` 逐通道。
  *  2. 分块均值对「铺满整幅的彩色渐变」不敏感。要判「有没有结构」用 `spread`，
@@ -1679,7 +1679,7 @@ export type ExportFormat = 'mp4' | 'png' | 'gif';
 
 export interface ExportRequest {
   format: ExportFormat;
-  /** **帧号**，左闭右开（与 `ExportOptions.frameRange` 同一约定，见 AGENTS §5.8）。 */
+  /** **帧号**，左闭右开（`ExportOptions.frameRange`）。 */
   frameRange?: { from: number; to: number };
   size?: { w: number; h: number };
   /** 抽帧步进（GIF 用得上），默认 1。 */
@@ -1731,7 +1731,7 @@ export interface ExportArtifactBase64 extends Omit<ExportArtifact, 'blob'> {
  * 注入而非直接 import `ui/app-state.svelte`：`appState` 是 `ui/` 层的 `$state`
  * 类，`src/agent/` 直接 import 它就被 `ui/` 反向绑住，将来 `/lab/` 或独立入口
  * 想复用控制平面时会成环。注入点只有一处（`main.ts`）。
- * `appState.store` 是 getter，多工程下它永远指向当前前台那份（AGENTS §5.2）。
+ * `appState.store` 是 getter，多工程下它永远指向当前前台那份。
  */
 /**
  * three 片段试跑的结果（`three/runtime.ts::probe`）。

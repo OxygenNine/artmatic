@@ -753,7 +753,7 @@
         <!--
           壳层动作。应用菜单已被关掉（主进程的 `Menu.setApplicationMenu(null)`），
           这三个入口没有别的地方可放；它们也都不属于工程，所以不进 Agent 工具表
-          （AGENTS §1.9 的例外条款）。
+。
         -->
         <div class="set-actions">
           <Button

@@ -2,7 +2,7 @@
  * Stryker 配置 —— 变异测试。
  *
  * 目的：自动回答「这条守卫是不是假测试」。与 Google 的实践对齐 ——
- * 只变异**本次改动**涉及的文件，而不是整个代码库（见 AGENTS §6 的守卫一节）。
+ * 只变异**本次改动**涉及的文件，而不是整个代码库（见 AGENTS.md 的守卫一节）。
  *
  * 用法：
  *   pnpm exec stryker run --mutate src/core/bitmask.ts # 探针

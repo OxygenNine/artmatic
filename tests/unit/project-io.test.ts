@@ -14,7 +14,17 @@ import {
 } from '../../src/project/io';
 import { contentOfBytes } from '../../src/project/fingerprint';
 import { createLedger, projectPath, type AssetLedger } from '../../src/project/ledger';
-import { defaultProject, SCHEMA_VERSION, type Project } from '../../src/core/schema';
+import {
+  defaultProject,
+  newId,
+  SCHEMA_VERSION,
+  type AnyClip,
+  type Project,
+  type SourceClip,
+} from '../../src/core/schema';
+import { ProjectStore } from '../../src/core/project-store';
+import { createTextElement, createTypographyDocument } from '../../src/typography/document';
+import { createTracksAnimation } from '../../src/typography/animation';
 
 const enc = new TextEncoder();
 const dec = (b: Uint8Array) => new TextDecoder().decode(b);
@@ -255,6 +265,48 @@ describe('openProject', () => {
     const r = await openProject(f.dir);
     expect(r.project).toEqual(f.project);
     expect(r.issues).toHaveLength(0);
+  });
+
+  /*
+   * 回归：`iterations: Infinity`（循环）不能经 JSON 变成 null —— 那样重开工程
+   * 之后 `animation-iteration-count` 是 0，整条动画不生效。
+   */
+  it('循环动画的 iterations 写成 "infinite"，重开仍是 Infinity', async () => {
+    const f = await fixture();
+    const store = new ProjectStore(f.project);
+    const v = store.addTrack('visual');
+    const doc = createTypographyDocument();
+    const anim = createTracksAnimation('a1', 'opacity', [
+      { t: 0, v: 0 },
+      { t: 1, v: 1 },
+    ]);
+    anim.iterations = Infinity;
+    doc.elements = [createTextElement(doc.size, { id: 'e1', animations: [anim] })];
+    const clip: SourceClip = {
+      kind: 'source',
+      id: newId(),
+      start: 0,
+      end: 2,
+      label: '循环',
+      fadeSec: 0,
+      curves: {},
+      source: { type: 'text', doc },
+      blend: 'normal',
+      opacity: 1,
+      transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 },
+      fit: 'contain',
+    };
+    store.addClip(v, clip);
+
+    await saver(f);
+    expect(dec(f.root.inspect('p/project.json')!)).toContain('"iterations": "infinite"');
+
+    const r = await openProject(f.dir);
+    const clipBack = r.project.tracks.flatMap((t) => t.clips as AnyClip[]).find((c) => c.id === clip.id);
+    expect(clipBack?.kind === 'source' && clipBack.source.type === 'text').toBe(true);
+    if (clipBack?.kind === 'source' && clipBack.source.type === 'text') {
+      expect(clipBack.source.doc.elements[0]!.animations[0]!.iterations).toBe(Infinity);
+    }
   });
 
   it('台账与素材都对得上时没有任何 issue', async () => {

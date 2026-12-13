@@ -7,7 +7,7 @@
  * 类名纪律：本目录自己的类名一律 `lab-` 前缀。
  * `src/app.css` 与 `src/ui/controls/controls.css` 是全局表，`.btn .field .sel
  * .cbx .sld .num .swatch .menu-item` 这些名字一旦撞上就会继承到不该有的
- * 背景与边框，而且没有任何控制台提示（AGENTS §7 记过这坑，排版画布的
+ * 背景与边框，而且没有任何控制台提示（排版画布的老坑，
  * 选中框曾经因为 `.sel` 变成一个不透明白块）。`tests/unit/css-namespace.test.ts`
  * 的扫描范围已包含本目录，撞了会被单测挡住。
  */

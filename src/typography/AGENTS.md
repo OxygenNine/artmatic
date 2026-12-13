@@ -90,6 +90,13 @@
     （`animationCurrentTimeMs`），**不许再减 `delay`**。再减一次 = 起点变成 2×delay
     （3s 起的元素 6s 才动），而延迟期被 fill 停在首帧 —— 不报错、不闪，只在回头比对
     时间时看得出（2026-10-24 修，守卫在 `tests/e2e/typography-keyframes.spec.ts`）。
+  - **`iterations: Infinity` 只能活在内存里**。JSON 没有 Infinity，裸
+    `JSON.stringify` 会写成 null，而 null 进 `animation` 简写等于
+    `iteration-count: 0` —— 整条动画不生效（元素停在基础样式）。所以：
+    落盘 / 快照 / 草稿 / 打包一律走 `core/project-json.ts`（写成 `"infinite"`）；
+    读的时候一律过 `animation.ts::iterationsOf`（`null` 按循环解释，别写
+    `=== Infinity`）。`validateProject` 里还有一次 `normalizeDocAnimationTiming`
+    兜手改过的 JSON。
 
   agent 侧入口是 `agent-ops.ts::parseAnimationInput` / `animationsFromInput` /
   `setAnimation` + `typo_set_animation` / `typo_add_element.animation`。五条不能破：
@@ -208,7 +215,7 @@
 - **元素阴影用 `filter: drop-shadow()`，不是 `box-shadow`**（`document.ts::ElementShadow`
   + `css.ts::elementFilter`）。`box-shadow` **有** `spread`（能「调大小」），但它永远投
   元素的**边框盒**：星形 / 圆环得到一块方影子，裸文字（没有文本框背景）会把整块框影出来。
-  实测（`.codebuddy/tmp/2026-10-21/shadow-spread.mjs`）：星形 + `box-shadow:0 0 0 10px`
+  实测（一次性探针，未入库）：星形 + `box-shadow:0 0 0 10px`
   时框角 `(36,36)` 是纯黑；`drop-shadow` 同一位置是透明白。
   **`drop-shadow()` 没有 `spread`**（规范只允许 `offset-x offset-y blur? color?`）：
   写 `drop-shadow(0 0 0 10px)` 不是「忽略多出来的那个长度」，而是**整条 `filter` 失效**，
@@ -225,7 +232,7 @@
   4. `filter` 是分组属性：它会让 `transform-style: preserve-3d` 失效（跨元素深度排序本来
      也未验证）。设了阴影 / 虚化的元素不能指望与兄弟元素穿插，这与 3D 那一节的已知限制同源。
   5. snapDOM 对 `box-shadow` / `drop-shadow` / `blur` / `text-shadow` / `border-image`
-     / `-webkit-text-stroke` 全部保真（`.codebuddy/tmp/2026-10-21/snapdom-effects.mjs`
+     / `-webkit-text-stroke` 全部保真（一次性探针，未入库
      与同目录 `text-stroke.mjs`），所以这里是取舍不是限制。
 - **描边分三条路，按对象选，别混**（这是被推翻过一轮的结论）：
   | 对象 | 用什么 | 入口 |
@@ -349,7 +356,7 @@
      （`contain` + `isolation` + `overflow:hidden`）、用四角单应写的 `matrix3d`、
      `<img>`、文字、外层 `scale()` —— 全部正确出图）。**旧注释「snapDOM 会丢
      `matrix3d`」是误判，已删**；当时看到的现象另有原因（未定位）。
-     复现脚本在 `.codebuddy/tmp/2026-10-21/`。跨元素 `preserve-3d` 的深度排序
+     复现脚本是一次性探针（未入库）。跨元素 `preserve-3d` 的深度排序
      **仍未验证**。抠图 / 四角仍走 CPU，所以有 `key` 或非恒等 `quad` 的图片元素
      内容节点是 `<canvas>` 而不是 `<img>`（`render-dom.ts::buildImageNode`）——
      这是逐像素处理的要求，不是 3D 的要求。
@@ -585,7 +592,7 @@
   `text-decoration-thickness: auto` 恒为 **0.1em**，下划线位置恒为基线下
   **0.05em**（Inter 的 `post.underlinePosition` 是 -0.17em，照抄会低 10 多像素）；
   删除线位置才读字体的 `OS/2 yStrikeoutPosition`（Inter 671/2048，实测吻合）。
-  取数脚本在 `.codebuddy/tmp/2026-10-21/underline-rule.mjs`；改这里先重跑它。
+  取数脚本是一次性探针（未入库）；改这里先重跑一次。
 - **`TextStyle.shadow` 映射到 `ElementShadow`**（字号倍数 × fontSize → px），
   顺序是「文字阴影在前、元素阴影在后」：`filter` 链里后面的会连前面的影子
   一起再投一次。多层阴影的复合观感与 CSS `text-shadow` 不完全等价（见
@@ -781,3 +788,6 @@ PNG（位图快照）或 SVG（矢量快照），落地方式有「保存到本�
     （canvas 与 DOM 两个出口共用，各画各的会出现「时间轴上是暗红、排版里是玫红」）。
   - DOM 侧（`render-dom`）状态迁移**不走 `docSignature`**（素材就绪/消失不改文档
     结构签名），所以 `syncElement` 里用 `data-typo-offline` 标记就地换节点。
+
+- **`doc.size` 是设计分辨率，`clip.transform.sx/sy` 才是上屏缩放**。`fit:contain` 会**等比放大**
+  而只缩到画布内 ⇒ 同比例改像素时上屏大小不变；量「改尺寸有没有效果」之前先想清楚量的是哪一个。

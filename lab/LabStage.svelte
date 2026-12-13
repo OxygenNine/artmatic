@@ -98,7 +98,7 @@
     <!--
       旁路按钮是 lab 本地实现，不用 ui/controls/Button：那个组件只透出
       onclick，而「按住看原图」要的是 pointerdown/up。写法上也不去蹭全局的
-      `.btn` 类名 —— 蹭了会踩 AGENTS §7 的全局类名坑（单测的扫描范围包含 lab/）。
+      `.btn` 类名 —— 蹭了会踩全局类名坑（单测的扫描范围包含 lab/）。
     -->
     <button
       type="button"

@@ -333,7 +333,7 @@ export function startClipDrag(e: PointerEvent, store: ProjectStore, opts: DragOp
         const found = store.findClip(m.id);
         if (!found) continue;
         if (!store.settlePlacement(found.track.id, m.id, found.clip.start)) {
-          // reject：落点非法就整次不动（AGENTS.md §5 的语义）
+          // reject：落点非法就整次不动
           store.cancelTx();
           // 内容已回到手势起点：只需重绘，不能再把内容版本推上去（那会留下脏标记）。
           store.invalidate();

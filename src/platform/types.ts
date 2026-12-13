@@ -90,7 +90,7 @@ export type ClipboardWriteResult = 'ok' | 'unsupported' | 'denied' | 'failed';
  * 「桌面」那一页设置（`platform.shell` 缺席 = 没有窗口可管）。
  *
  * 只有主进程做得到的事才进这里：窗口按钮的配色、开发者工具、重新加载、退出。
- * 全是壳层动作，所以**不进 Agent 工具表**（AGENTS §1.9 的例外条款）。
+ * 全是壳层动作，所以**不进 Agent 工具表**。
  */
 export interface ShellActions {
   /**

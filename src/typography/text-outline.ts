@@ -448,7 +448,7 @@ export async function outlineTextElement(
            *    `post.underlinePosition` 是 -0.17em，照抄会低 10 多像素；
            *  - 删除线位置倒是读字体的 `OS/2 yStrikeoutPosition`（实测中心
            *    0.331em 与 Inter 的 671/2048 对得上）。
-           * 见 `.codebuddy/tmp/2026-10-21/underline-rule.mjs` 的取数。
+           * 取数见一次性探针（未入库）。
            */
           const thickness = Math.max(0.5, fontSize * 0.1);
           for (const r of rects) {

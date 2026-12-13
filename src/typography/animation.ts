@@ -1,7 +1,7 @@
 /**
  * animation.ts — CSS 动画模型（纯数据 + 纯函数，**不碰 DOM**）。
  *
- * 时间全部相对**片段起点**。唯一时钟是 t（AGENTS §1.1），这里绝不出现
+ * 时间全部相对**片段起点**。唯一时钟是 t，这里绝不出现
  * Date.now() / performance.now()。
  *
  * 求值与渲染的分工：
@@ -174,7 +174,7 @@ export interface AnimTiming {
   delay: number;
   /** 单次时长，秒。 */
   duration: number;
-  /** 有限次数；Infinity → CSS 的 'infinite'。 */
+  /** 有限次数；Infinity → CSS 的 'infinite'（工程 JSON 里写作 `"infinite"`，见 `core/project-json.ts`）。 */
   iterations: number;
   easing: Easing;
   direction: 'normal' | 'reverse' | 'alternate' | 'alternate-reverse';
@@ -282,6 +282,44 @@ export function defaultTiming(): AnimTiming {
   };
 }
 
+/**
+ * `iterations` 的运行期口径（**唯一的归一函数**）。
+ *
+ *  - `Infinity` / `'infinite'` → 无限循环。字符串是工程 JSON 与 agent 读回的形状
+ *    （JSON 没有 Infinity，见 `core/project-json.ts`）；
+ *  - `null` → 同样是无限循环：旧快照 / 旧工程里 JSON 把 Infinity 丢成了 null。
+ *    不认它的话 `animation-iteration-count` 会变成 0，整条动画不生效 ——
+ *    表现就是「撤销一次，元素一直停在基础样式，像没渲染」；
+ *  - 其余非法值（NaN / 0 / 负数 / 缺字段）→ 1（CSS 的缺省次数）：
+ *    宁可少播几次，也不要让动画整条消失。
+ */
+export function iterationsOf(raw: unknown): number {
+  if (raw === Infinity || raw === 'infinite' || raw === null) return Infinity;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : 1;
+}
+
+/**
+ * 把文档里所有动画条目的 `iterations` 归一（原地改）。
+ *
+ * 调用点是校验链（`schema.ts::validateProject`）：手改过的 JSON、旧工程、
+ * 跨版本迁移都在那里收口。渲染层**不依赖**它 —— `animationShorthand` /
+ * `isAnimationActiveAt` 自己也会过 `iterationsOf`，漏了一步只少一次归一，
+ * 不会把动画画没。
+ */
+export function normalizeDocAnimationTiming(doc: TypographyDocument): void {
+  for (const el of doc.elements) {
+    // 很早的工程（v1）里元素还没有 `animations`；校验层不要求它存在。
+    if (!Array.isArray(el.animations)) continue;
+    for (const a of el.animations) {
+      if (a && typeof a === 'object') a.iterations = iterationsOf(a.iterations);
+    }
+  }
+  for (const a of Array.isArray(doc.animations) ? doc.animations : []) {
+    if (a && typeof a === 'object') a.iterations = iterationsOf(a.iterations);
+  }
+}
+
 export function animationName(anim: ElementAnimation): string {
   return `${ANIM_NAME_PREFIX}${anim.id}`;
 }
@@ -308,8 +346,9 @@ export function animationCurrentTimeMs(localSec: number): number {
 export function isAnimationActiveAt(anim: ElementAnimation, localSec: number): boolean {
   const elapsed = localSec - anim.delay;
   if (elapsed < 0) return false;
-  if (anim.iterations === Infinity) return true;
-  return elapsed <= anim.duration * anim.iterations + 1e-9;
+  const iterations = iterationsOf(anim.iterations);
+  if (iterations === Infinity) return true;
+  return elapsed <= anim.duration * iterations + 1e-9;
 }
 
 /**
@@ -370,7 +409,7 @@ export function keyframeBodyOf(anim: ElementAnimation): string {
 
 /**
  * 自定义 CSS 被拒绝的原因。**只给编码** —— 组件负责翻成可读文案
- * （面向用户文案一律走 `tr()`，见 AGENTS §5.3）。
+ * （面向用户文案一律走 `tr()`）。
  */
 export type CustomCssError =
   | 'unbalanced' // 花括号未配平 / 空
@@ -722,7 +761,7 @@ export function customSubAnimations(anim: ElementAnimation): ParsedAnimPart[] {
     name: animationName(anim),
     delay: anim.delay,
     duration: anim.duration,
-    iterations: anim.iterations,
+    iterations: iterationsOf(anim.iterations),
   };
   if (anim.kind !== 'custom' || !anim.animation) return [fallback];
   const parsed = parseAnimationShorthand(anim.animation);
@@ -760,7 +799,7 @@ export function animationShorthand(anim: ElementAnimation): string {
     `${round(anim.duration, 4)}s`,
     easingCss(anim.easing),
     `${round(anim.delay, 4)}s`,
-    iterationsCss(anim.iterations),
+    iterationsCss(iterationsOf(anim.iterations)),
     anim.direction,
     anim.fill,
   ].join(' ');

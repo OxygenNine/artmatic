@@ -56,7 +56,7 @@ import { floats, HASH_FAST_GLSL, type EffectShaderDef } from '../shader-def';
  * 整列常亮成绿 / 蓝 / 红是液晶面板最典型的损坏形态，所以按**列**（不是子像素）
  * 掷随机。哈希是列号的纯函数、**不掺 `u_seed`** —— 坏点是面板的属性，不能
  * 逐帧重掷（那会闪成雪花）。`u_time` 只用来给坏道加一点轻微的呼吸，
- * 相位先 `mod` 归约到一圈内（大参数 sin 的精度坑见 AGENTS §1.3）。
+ * 相位先 `mod` 归约到一圈内。
  *
  * 没有 feedback / pre-pass / u_original：一张画面只依赖 t 与参数。
  */

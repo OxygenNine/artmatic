@@ -1,7 +1,7 @@
 /**
  * gestures.ts — 画布上的三种手势：移动 / 缩放 / 旋转。
  *
- * 都遵守项目统一的两段式约定（见 AGENTS §5 与 timeline/drag.ts 的同款注释）：
+ * 都遵守项目统一的两段式约定：
  *   pointermove —— 只做实时变更（editorState.live，走 store.touch，不入撤销栈）
  *   pointerup   —— settle 一次（endGesture 结算成一笔撤销）
  *

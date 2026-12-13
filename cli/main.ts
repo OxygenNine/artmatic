@@ -18,7 +18,7 @@
  * ## 为什么不写「第二套片段几何」
  *
  * 编辑全部走 `ProjectStore` —— 与界面同一条路径。`core/clips.ts` 里 trim-in /
- * push / trim 那套时序是这个项目里最容易写错的东西（AGENTS §4.3 整节都在讲它），
+ * push / trim 那套时序是这个项目里最容易写错的东西，
  * 在 CLI 里再实现一遍等价于「同一件事有两个真相」，而且是那个没人测的真相。
  */
 
@@ -26,6 +26,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from '
 import { join } from 'node:path';
 import { ProjectStore } from '../src/core/project-store';
 import { SCHEMA_VERSION, defaultProject, migrateProject, newId, type AnyClip, type Project } from '../src/core/schema';
+import { parseProject, stringifyProject } from '../src/core/project-json';
 
 /* ------------------------------------------------------------------ 输出 */
 
@@ -108,7 +109,7 @@ function readProject(dir: string): { project: Project; fromVersion: number } {
   if (!existsSync(path)) fail(`「${dir}」里没有 ${PROJECT_FILE}`);
   let raw: Record<string, unknown>;
   try {
-    raw = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>;
+    raw = parseProject(readFileSync(path, 'utf8')) as Record<string, unknown>;
   } catch (e) {
     fail(`${path} 不是合法 JSON：${e instanceof Error ? e.message : String(e)}`);
   }
@@ -129,7 +130,7 @@ function readProject(dir: string): { project: Project; fromVersion: number } {
  */
 function writeProject(dir: string, project: Project): void {
   const path = projectPath(dir);
-  const body = `${JSON.stringify(project, null, 2)}\n`;
+  const body = `${stringifyProject(project, 2)}\n`;
   if (existsSync(path)) {
     try {
       writeFileSync(join(dir, BAK_FILE), readFileSync(path));
@@ -146,9 +147,9 @@ function writeProject(dir: string, project: Project): void {
 function editProject(dir: string, fn: (store: ProjectStore) => void): boolean {
   const { project } = readProject(dir);
   const store = new ProjectStore(project);
-  const before = JSON.stringify(store.project);
+  const before = stringifyProject(store.project);
   fn(store);
-  if (JSON.stringify(store.project) === before) return false;
+  if (stringifyProject(store.project) === before) return false;
   writeProject(dir, store.project);
   return true;
 }

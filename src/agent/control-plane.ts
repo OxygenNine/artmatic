@@ -541,7 +541,7 @@ export interface AgentControlPlane {
   /**
    * 着色器体检：把上下文里**所有**着色器编一遍（特效 + realtime 算法 + 全部转场）。
    *
-   * 为什么 agent 需要它：着色器是**惰性编译**的（AGENTS §5.5），一个语法错误的
+   * 为什么 agent 需要它：着色器是**惰性编译**的，一个语法错误的
    * GLSL 在它被用到之前不报任何错。agent 在一次挂完一批特效之后自查一遍，是它
    * **唯一**能提前发现自己选错了特效 / 参数的手段（`effects/compile-all.ts`）。
    */
@@ -2746,7 +2746,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         const pool = wanted ? defs.filter((d) => wanted.has(d.key)) : defs;
 
         /* 种子取墙上时间：这是一次**编辑动作**，不是逐帧求值，所以不涉及
-         * 根 AGENTS §1.2 的「预览与导出一致」。用 `mulberry32` 而不是
+         * 「预览与导出一致」。用 `mulberry32` 而不是
          * `Math.random()` 是为了「同一个种子点两次得到同一组值」可复现。 */
         const picked = randomizeValues(pool, mulberry32(hashSeed(Date.now() % 2147483647)));
         if (!Object.keys(picked).length) {
@@ -4117,7 +4117,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     },
   };
 
-  /** 片段上「能打关键帧」的参数键（AGENTS §5.6 的键约定）。 */
+  /** 片段上「能打关键帧」的参数键。 */
   function curveKeysOf(clip: AnyClip): string[] {
     const SOURCE_KEYS = [
       'opacity',

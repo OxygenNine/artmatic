@@ -131,7 +131,7 @@ function hash2(ix: number, iy: number, seed: number): number {
 /**
  * 二维值噪声（双线性 + smoothstep）。
  *
- * 不用 `sin` 家族：大参数下的低位不稳（见根 AGENTS §1.3 的第二只鬼）。
+ * 不用 `sin` 家族：大参数下的低位不稳。
  * 值噪声的插值本身已经是 C1 连续，足够做「平滑手抖」。
  */
 export function valueNoise2D(x: number, y: number, seed: number): number {

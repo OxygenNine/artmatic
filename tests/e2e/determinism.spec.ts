@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { openDemo, SETTLE_FRAMES, waitForSourceReady } from './_stage';
 
 /**
- * 确定性测试——本项目最有价值的一类测试（AGENTS.md §6.1 / §6.2）。
+ * 确定性测试——本项目最有价值的一类测试。
  * 逐像素断言在 page 内做完 reduce 再回传标量，不要把几 MB 像素传回 Node。
  */
 
@@ -48,7 +48,7 @@ test('同一工程同一 t，连续求值 100 次逐像素一致', async ({ page
     /*
      * warm-up：渲到「连续 SETTLE 帧完全一致」为止。
      *
-     * 实测存在一个**一次性**过渡（刻画与结论见 AGENTS §7）：
+     * 实测存在一个**一次性**过渡：
      * 页面加载后的头几次求值之内，画面水平正中的**一个像素**会翻到另一个值
      * （量级 110），然后彻底稳定。它的触发时机随机器负载浮动（5 次加载里
      * 3 次出现，落在第 2–3 次求值之间），所以不能用「空渲固定 N 帧」这种

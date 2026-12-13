@@ -71,7 +71,6 @@ export interface EffectCatalogEntry {
    * `src/assets/effect-thumbnails/` 里那套是**逐张手挑**过的（会连同参数一起
    * 调，比如 `bleach` 拉到完全去色才是它最好的示意）。
    * 所以「批量导出缩略图」会得到**另一套**，别当成重建同名的资源直接覆盖。
-   * 见 AGENTS §5.5 的「缩略图资源」。
    */
   base: ThumbBaseId;
   /** 一句话说明。存**文案键**，理由同 `effects/types.ts` 的 `labelKey`。 */

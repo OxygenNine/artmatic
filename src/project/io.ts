@@ -77,6 +77,7 @@ import {
   type AssetLedger,
 } from './ledger';
 import { migrateProject, type Project } from '../core/schema';
+import { parseProject, stringifyProject } from '../core/project-json';
 import { readSessionFile, type ProjectSession } from './session';
 import { formatBytes } from '../core/format';
 
@@ -192,7 +193,7 @@ export async function saveProject(input: SaveInput): Promise<SaveReport> {
   await writeBytesAtomic(dir, ASSET_LEDGER_FILE, ledgerText, { verify: true });
 
   // ③ 工程本体。
-  const projectJson = `${JSON.stringify(project, null, 2)}\n`;
+  const projectJson = `${stringifyProject(project, 2)}\n`;
   const pr = await writeBytesAtomic(dir, PROJECT_FILE, projectJson, {
     // 自动保存不轮转 .bak（见 SaveInput.backup）。
     backup: input.backup === false ? null : PROJECT_BACKUP,
@@ -247,7 +248,7 @@ export async function openProject(dir: FsDirHandle): Promise<OpenResult> {
 
   let raw: Record<string, unknown>;
   try {
-    raw = JSON.parse(rawText) as Record<string, unknown>;
+    raw = parseProject(rawText) as Record<string, unknown>;
   } catch (e) {
     throw new Error(
       tr('err.io.badJson', { file: PROJECT_FILE, detail: e instanceof Error ? e.message : String(e) }),

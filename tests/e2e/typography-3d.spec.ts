@@ -4,7 +4,7 @@ import { addTextClip, openDemo } from './_stage';
 /**
  * 排版元素的 3D 变换（元素属性面板 → CSS transform）。
  *
- * 断言分两层（AGENTS §6.3）：
+ * 断言分两层：
  *   1. **光栅化**（`typoRasterize`，不经过 GPU）：透视压缩 / 靠近放大真的改变了
  *      墨迹数 —— 单测只钉字符串，这一条钉「浏览器真的这么渲」；
  *   2. **DOM**：勾选「启用 3D 变换」后 `.typo-el` 的内联 transform 变成预期字符串，

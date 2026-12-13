@@ -1,7 +1,7 @@
 /**
  * document.ts — 排版文档模型（纯数据 + 纯函数，**不碰 DOM**）。
  *
- * 三条边界（AGENTS §1 / 本模块的设计前提）：
+ * 三条边界：
  *  1. 坐标系独立：左上原点、y 向下、单位 px —— 就是 CSS 坐标系。
  *     dom-snap 后端本质是「序列化 DOM 再截图」，自造数学坐标系只会多一层
  *     换算并与 snapDOM 的 width/height/dpr 语义打架。
@@ -79,7 +79,7 @@ export function normalizeStops(stops: readonly PaintStop[] | undefined): PaintSt
 
 /**
  * 程序化纹理的图案。都是**参数化生成**的 SVG `<pattern>`，不是位图 ——
- * 位图要么进工程文件变成大 blob（违反 AGENTS §1.7 的「素材用引用而非拷贝」），
+ * 位图要么进工程文件变成大 blob（素材用引用而非拷贝），
  * 要么就要一套内嵌素材表。程序化生成还顺带解决了「缩放不糊」。
  */
 export type TexturePattern = 'dots' | 'grid' | 'diagonal' | 'cross' | 'checker' | 'wave';
@@ -126,7 +126,7 @@ export type Paint =
  * `Paint.opacity`（四种带色变体共有的可选字段，0..1）说明：
  *
  * 缺省（`undefined`）= 1，即完全不透明 —— **可选字段不进 `SCHEMA_VERSION`**，
- * 老工程没有这个键，运行期逐键合并即可（见 AGENTS §5.5）。
+ * 老工程没有这个键，运行期逐键合并即可。
  *
  * 语义是「把这份填充整体淡出」，不是「给每个色标各调一次 alpha」，所以它
  * 作用在**填充层**上：SVG 图形走 `fill-opacity` 属性（一处就覆盖纯色 / 渐变 /
@@ -206,7 +206,7 @@ export const MIX_BLENDS: { id: MixBlend; labelKey: MessageKey }[] = [
  *  - `drop-shadow` 取元素**实际画出来的那片墨迹**（字形 / 路径 / 图片 alpha），
  *    四种元素都只投该投的影。
  *
- * 实测（`.codebuddy/tmp/2026-10-21/snapdom-effects.mjs`）两者在 snapDOM 的
+ * 实测（一次性探针，未入库）两者在 snapDOM 的
  * 光栅化里都保真，所以这是**取舍**而不是限制。代价是 CSS 的 `spread` / `inset`
  * 表达不出来（drop-shadow 没有这两个参数）；需要「硬描边」时用 4 层零模糊的
  * 阴影模拟（见 `SHADOW_PRESETS` 的 `outline`）。
@@ -982,7 +982,7 @@ export interface ImageElement extends ElementBase {
 export type TypographyElement = TextElement | ShapeElement | ImageElement;
 
 /**
- * 字体引用。**字体字节绝不进 project.json**（AGENTS §1.7「素材用引用
+ * 字体引用。**字体字节绝不进 project.json**（素材用引用
  * 而非拷贝」）：9 MB 的中文字体会把工程文件变成不可用的大 blob。
  *
  * 注意 Project.assets 的 Asset.kind 目前只有 'audio' | 'image'，**没有 'font'** ——

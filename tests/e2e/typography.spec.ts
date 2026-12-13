@@ -304,7 +304,7 @@ async function readElements(page: Page) {
  * 图层面板里**选中**的元素 id（读 DOM，不读 store）。
  *
  * 选中行带 `selected` 类。这里刻意读界面而不是 store：这一整类 bug 正是
- * 「store 对了、界面没跟上」，只有读界面才抓得到（见文件头与 AGENTS §6.3）。
+ * 「store 对了、界面没跟上」，只有读界面才抓得到。
  * 返回的是**列表顺序**（从上到下 = 从前景到后景），断言里一般先排序再比。
  */
 async function selectedRowIds(page: Page): Promise<string[]> {

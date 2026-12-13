@@ -205,3 +205,6 @@ node scripts/mutate-triage.mjs --diff HEAD             # 只看本次改动命�
 - 环境：`node_modules/.bin` 里有 pnpm 生成的 `stryker` shim —— 走
   `pnpm run test:mutate` 或 `pnpm exec stryker`，别在 shell 里裸敲 `stryker`。
   `.stryker-tmp/` 与报告产物已 gitignore。
+
+- **Windows 上两件事会假失败**：`Write` 偶尔 `EBUSY`（重试一次即可，别把它记成用例失败）；
+  Playwright 的绝对路径写成 `D:/tmp/x.png`（反斜杠在 JSON 里会被吃掉一层）。

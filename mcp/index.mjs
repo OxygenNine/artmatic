@@ -28,7 +28,7 @@
  * ## 单位
  *
  * `t` 是**秒**（控制平面吸附到帧栅格）；`frameRange` / `frameStep` 是**帧号**
- * （AGENTS §5.8：秒 → 帧号只在 `gif-plan.ts` 换算一次）。
+ * （`gif-plan.ts`）。
  */
 
 import { tmpdir } from 'node:os';

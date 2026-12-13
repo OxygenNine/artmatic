@@ -39,7 +39,7 @@
     type AnimChannel,
     type TracksAnimation,
   } from '../../typography/animation-tracks';
-  import { animTargetOf, type AnimTarget } from '../../typography/animation';
+  import { animTargetOf, iterationsOf, type AnimTarget } from '../../typography/animation';
   import {
     CAMERA_CHANNELS,
     CAMERA_CHANNEL_META,
@@ -897,11 +897,11 @@
               {#if !cameraKeyOf(a.prop)}
                 <IconButton
                   icon="repeat"
-                  label={tr(a.iterations === Infinity ? 'typo.kfLoopOn' : 'typo.kfLoopOff')}
+                  label={tr(iterationsOf(a.iterations) === Infinity ? 'typo.kfLoopOn' : 'typo.kfLoopOff')}
                   size="sm"
-                  active={a.iterations === Infinity}
+                  active={iterationsOf(a.iterations) === Infinity}
                   testid="typo-kf-loop"
-                  onclick={() => actions.setTrackLoop(a.id, a.iterations !== Infinity)}
+                  onclick={() => actions.setTrackLoop(a.id, iterationsOf(a.iterations) !== Infinity)}
                 />
               {/if}
             </div>

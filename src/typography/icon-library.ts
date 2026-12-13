@@ -5,7 +5,7 @@
  *
  * 排版编辑器（`IconPickerModal`）与 **Agent 控制平面**（`typo_search_icons` /
  * `typo_add_icons`）要用同一份清单、同一套搜索与同一个转换结果。控制平面不许
- * import `ui/`（见根 AGENTS §3），所以这两件事必须待在 `typography/` 这一层 ——
+ * import `ui/`，所以这两件事必须待在 `typography/` 这一层 ——
  * 各写一份的形态是「选择器里搜得到、Agent 里搜不到」，而且两边都不会报错。
  *
  * 唯一留在 UI 侧的是**选择器本身**（网格、可见性观察、确认按钮）。

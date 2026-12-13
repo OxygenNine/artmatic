@@ -23,7 +23,7 @@
    * 现在留白多一点没关系。
    *
    * 「导出」从轨道工具条搬到了这里（属于工程级动作，与保存同类）；工具条只留
-   * 逐帧/逐拍的操作。这条划分见 AGENTS.md §5。
+   * 逐帧/逐拍的操作。这条划分。
    */
   import IconButton from './controls/IconButton.svelte';
   import Modal from './controls/Modal.svelte';

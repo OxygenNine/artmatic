@@ -25,7 +25,7 @@
  *
  * 反过来，有状态**算法**（生命游戏那类）不走这条：它们由 `AlgoRuntime` 管，
  * `onSeek()` 里的 `alignSims()` 会把句柄与帧号对齐，单帧取材本身就是对的
- * （AGENTS §1.3 的 `seek(f) ≡ 从 0 顺序 step f 次`）。
+ * （seek(f) ≡ 从 0 顺序 step f 次`）。
  */
 
 import type { Project } from '../core/schema';

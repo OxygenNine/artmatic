@@ -18,6 +18,7 @@
  */
 
 import type { Project } from '../core/schema';
+import { parseProject, stringifyProject } from '../core/project-json';
 import type { TypographyDocument } from './document';
 import { coerceDocument } from './agent-ops';
 import type { TypoHookContext, TypoHookDef, TypoHookPhase } from './hook-types';
@@ -141,7 +142,7 @@ function frozenCopy(doc: TypographyDocument): TypographyDocument {
   const copy =
     typeof structuredClone === 'function'
       ? structuredClone(doc)
-      : (JSON.parse(JSON.stringify(doc)) as TypographyDocument);
+      : (parseProject(stringifyProject(doc)) as TypographyDocument);
   return deepFreeze(copy);
 }
 
@@ -253,7 +254,7 @@ export function runProjectDocHooks(
     phase === 'save'
       ? typeof structuredClone === 'function'
         ? structuredClone(project)
-        : (JSON.parse(JSON.stringify(project)) as Project)
+        : (parseProject(stringifyProject(project)) as Project)
       : project;
 
   let appliedHooks = 0;

@@ -70,6 +70,7 @@ import {
   createPresetAnimation,
   createTracksAnimation,
   isPresetId,
+  iterationsOf,
   parseCustomCss,
   type AnimTiming,
   type CustomCssError,
@@ -1657,6 +1658,7 @@ export function animationsFromInput(raw: unknown): ElementAnimation[] | null {
  * 的名字），自定义动画的 `css` / `animation` 也是原样给出。
  */
 export function animationView(a: ElementAnimation): Record<string, unknown> {
+  const iterations = iterationsOf(a.iterations);
   return {
     id: a.id,
     kind: a.kind,
@@ -1684,7 +1686,7 @@ export function animationView(a: ElementAnimation): Record<string, unknown> {
       : {}),
     duration: a.duration,
     delay: a.delay,
-    iterations: a.iterations === Infinity ? 'infinite' : a.iterations,
+    iterations: iterations === Infinity ? 'infinite' : iterations,
     easing: a.easing,
     direction: a.direction,
     fill: a.fill,

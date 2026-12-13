@@ -13,6 +13,7 @@ import {
 } from '../../src/core/schema';
 import { resolveThemeColor } from '../../src/typography/theme';
 import { createTextElement, createTypographyDocument } from '../../src/typography/document';
+import { createTracksAnimation } from '../../src/typography/animation';
 
 describe('validateProject', () => {
   it('defaultProject 通过校验', () => {
@@ -425,6 +426,31 @@ describe('排版片段的校验', () => {
   it('文档尺寸非法被拒', () => {
     const bad = { size: { w: 0, h: 100 }, elements: [], fonts: [] };
     expect(() => validateProject(withClip(textClip(bad)))).toThrow(/尺寸非法/);
+  });
+
+  /*
+   * 回归：JSON 没有 Infinity，循环动画的 iterations 在旧工程 / 旧快照里是 null。
+   * 校验链必须把它归一成 Infinity（渲染层按循环处理），而不是让它带着 null
+   * 去拼 `iteration-count: 0` —— 那样整条动画不生效。
+   */
+  it('动画 iterations 的脏值归一：null / "infinite" → Infinity，0 → 1', () => {
+    const doc = createTypographyDocument();
+    const a = createTracksAnimation('a1', 'opacity', [{ t: 0, v: 0 }, { t: 1, v: 1 }]);
+    const b = createTracksAnimation('a2', 'x', [{ t: 0, v: 0 }, { t: 1, v: 1 }]);
+    const c = createTracksAnimation('a3', 'y', [{ t: 0, v: 0 }, { t: 1, v: 1 }]);
+    (a as { iterations: unknown }).iterations = null;
+    (b as { iterations: unknown }).iterations = 'infinite';
+    (c as { iterations: unknown }).iterations = 0;
+    doc.elements = [createTextElement(doc.size, { id: 'e1', animations: [a, b, c] })];
+
+    const out = validateProject(withClip(textClip(doc)));
+    const clip = out.tracks[0]!.clips[0]!;
+    if (clip.kind !== 'source' || clip.source.type !== 'text') throw new Error('unreachable');
+    expect(clip.source.doc.elements[0]!.animations.map((x) => x.iterations)).toEqual([
+      Infinity,
+      Infinity,
+      1,
+    ]);
   });
 });
 

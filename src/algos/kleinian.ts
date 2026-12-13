@@ -19,7 +19,7 @@
  * 出处是 **Unity Graphics Programming 第 4 卷第 2 章「Limit sets of Kleinian
  * groups」**（Jos Leys 的算法）。原文把每一步都写出来了，包括 Line3 那串看起来
  * 像魔数的常数 —— 所以这里**不是凭记忆写的**（`apollonian` 那条 DE 就是凭记忆
- * 写错的，见 AGENTS §5.6）。
+ * 写错的）。
  *
  * ⚠️ **但这些常数（1.95 / 7.2 / 15）是按 `u ≈ 1.94` 标定的**：Line3 的分界线
  * 公式在 `u` 偏离这个值时会逐渐失去意义，画面从「圆链」退化成一片条纹。

@@ -94,7 +94,7 @@ const KINDS = {
       return null;
     },
   },
-  /** `{ from, to }`：**帧号**，左闭右开（AGENTS §5.8 的约定）。 */
+  /** `{ from, to }`：**帧号**，左闭右开。 */
   frameRange: {
     json: () => ({
       type: 'object',
@@ -234,7 +234,7 @@ export function validateArgs(tool, raw) {
  * 某个 id 必须在能力清单里（`defId` / `generator` / `blend`）。
  *
  * **必须在网关拦一次**：agent 最容易犯的错就是凭印象写 `defId`，而着色器是
- * 惰性编译的，拼错的特效在作用到画面之前不会有任何提示（AGENTS §5.5）。
+ * 惰性编译的，拼错的特效在作用到画面之前不会有任何提示。
  * 控制平面也会拦（那里有注册表），这里提前拦的好处是**连往返都省了**。
  */
 export function checkIdInList(value, list, what) {

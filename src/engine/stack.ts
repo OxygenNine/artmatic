@@ -1,7 +1,7 @@
 /**
  * stack.ts — buildStack(project, t)：把工程在时刻 t 的渲染操作排成 z 序。
  *
- * AGENTS.md §5 合成求值：
+ * 合成求值：
  *   1. 收集所有命中 t 的 SourceClip，轨道序 → 轨道内序决定 z
  *   2. 按 z 序合成（blend / opacity / transform / 曲线求值）
  *   3. 命中的 EffectClip 的 chain 依 z 序插入（adjustment layer 语义：

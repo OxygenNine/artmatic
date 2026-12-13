@@ -5,7 +5,7 @@
  * 纯函数（只碰文档模型 + `path-ops` / `shapes` / `path-nodes`），**不碰 DOM**，
  * 所以编辑器与 agent 控制平面共用同一份实现。原先这几段住在
  * `ui/typography/actions.ts` 里，agent 够不着 —— 那正是「用户能做、Agent 不能做」
- * 的典型形态（见根 AGENTS §1.9）。
+ * 的典型形态。
  *
  * 两条约定与 UI 一字不差：
  *  - 布尔 / 拆分结果的坐标系恒为 0..100 authored（`multiToShape` 的输出），

@@ -261,7 +261,7 @@ export async function addEffectViaPicker(page: Page, defId: string): Promise<voi
 /**
  * warm-up 的收敛判据：连续这么多帧完全一致就认为「稳定了」。
  *
- * 起因是一个**一次性过渡**（刻画与结论见 AGENTS §7）：页面加载后的头几次求值
+ * 起因是一个**一次性过渡**：页面加载后的头几次求值
  * 之内，画面水平正中的一个像素会翻到
  * 另一个值（量级 110），然后彻底稳定。它触发在**第 2–3 次求值之间**，
  * 时机随机器负载浮动。
@@ -331,7 +331,7 @@ export interface TwiceStats {
  *
  * ## 判据用**差异比例**（`bytes / total < 1%`），不要用「逐字节相等」，也不要用 `maxDelta`
  *
- * 逐字节相等在 GPU 上做不到。已知的那只鬼见 AGENTS §1.3 与
+ * 逐字节相等在 GPU 上做不到。已知的那只鬼 与
  * `compositor.ts::placeLayer`：源尺寸 → 帧尺寸**不是整数比**时（生命游戏 64×64 →
  * 558×314、lab 的 853×480 → 640×360），同一 t 会间歇地给出两个稳定态 ——
  * mandelbrot 在临界点上差一次逃逸、生命游戏在格子边界差一次量化。
@@ -372,7 +372,7 @@ export async function renderTwiceStats(page: Page, t: number, clearFeedback = tr
        * 字节、单通道差可到 158 —— 是 mandelbrot 迭代在临界点上差一次逃逸，
        * 不是"噪声"，所以调阈值救不了），而它与「有没有跨帧状态残留」**无关**，
        * 后者才是这条断言要守的东西。多渲十几帧就跨过去了；真有残留的话，
-       * 预热之后照样有残留。细节见 AGENTS §1.3 与 `compositor.ts::placeLayer`。
+       * 预热之后照样有残留。细节 与 `compositor.ts::placeLayer`。
        */
       if (clearFeedback) A.renderer.onSeek();
       for (let k = 0; k < 16; k++) A.renderFrame(t);

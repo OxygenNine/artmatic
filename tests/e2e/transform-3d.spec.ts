@@ -26,7 +26,7 @@ import { openDemo, rgbaAt, setTrackEnabled, settle } from './_stage';
  *      并给出用户实际看到的退化。
  *
  * 底图刻意用高饱和纯色（screen(red, blue) = 品红，一眼区别于 blue），
- * 判据取分通道 L1 / 单通道标量（AGENTS §6.1），不压成亮度。
+ * 判据取分通道 L1 / 单通道标量，不压成亮度。
  *
  * ## 实测（本机 Chrome，默认参数 rotY=25 / edge='none' / zoom=1）
  *
@@ -172,7 +172,7 @@ async function setEdge(page: Page, trackId: string, edge: string): Promise<void>
   );
 }
 
-/** 分通道 L1（0 = 三通道全同）。不压成亮度 —— 见 AGENTS §6.1 / `_stage.ts::GridStats.samples`。 */
+/** 分通道 L1（0 = 三通道全同）。不压成亮度，见 `_stage.ts::GridStats.samples`。 */
 function l1(a: readonly number[], b: readonly number[]): number {
   return Math.abs(a[0]! - b[0]!) + Math.abs(a[1]! - b[1]!) + Math.abs(a[2]! - b[2]!);
 }
