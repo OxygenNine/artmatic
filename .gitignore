@@ -1,5 +1,7 @@
 .workbuddy/
 .codebuddy/
+.vscode/
+.vs/
 node_modules/
 dist/
 release/
