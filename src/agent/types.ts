@@ -1123,6 +1123,8 @@ export interface TypographyCapabilities {
     transform3d: string;
     /** agent 造元素时的默认值（透明填充 / 无描边 / 无动画）。 */
     defaults: string;
+    /** `typo_layout`：margin 单位、哪些 op 接受它、缺省值公式。 */
+    layout: string;
   };
   /**
    * 图片元素的效果与图形的图片填充。
@@ -2363,7 +2365,13 @@ export interface TypographyElementPatch {
 }
 
 export type TypographyLayoutRequest =
-  | { op: 'align'; axis: AlignAxis; target?: 'canvas' | 'selection'; elementIds?: string[] }
+  | {
+      op: 'align';
+      axis: AlignAxis;
+      target?: 'canvas' | 'selection';
+      margin?: number;
+      elementIds?: string[];
+    }
   | { op: 'distribute'; axis: 'h' | 'v'; elementIds?: string[] }
   | { op: 'grid'; cols: number; rows?: number; gap?: number; margin?: number; elementIds?: string[] }
   | { op: 'row' | 'column'; gap?: number; margin?: number; elementIds?: string[] };

@@ -5006,8 +5006,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         .map((e) => ({
           id: e.id,
           name: resolveLabel(e.nameKey, tr),
-          desc: EFFECT_CATALOG[e.id]?.descKey
-            ? tr(EFFECT_CATALOG[e.id]!.descKey)
+          desc: EFFECT_CATALOG[e.id]
+            ? tr(EFFECT_CATALOG[e.id]!.agentDescKey)
             : getEffect(e.id)?.meta?.desc
               ? resolveLabel(getEffect(e.id)!.meta!.desc!, tr)
               : '',

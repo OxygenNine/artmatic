@@ -7,6 +7,7 @@ import {
   imageStyle,
   paintCss,
   paintToBackground,
+  scriptLayerStyle,
   shapePaintAttrs,
   spanStyle,
   strokePaintDefId,
@@ -152,6 +153,30 @@ describe('elementStyle', () => {
     const el = createTextElement(d.size, { transform3d: t });
     expect(elementStyle(el).transform).toBe('rotateY(15deg)');
   });
+
+  it('autoHeight：外壳与动画层留在正常流里、高度 auto（高度随内容）', () => {
+    const d = createTypographyDocument(SIZE);
+    const el = createTextElement(d.size, { frame: { x: 10, y: 20, w: 300, h: 40, rot: 0 } });
+    const s = elementStyle(el, undefined, { autoHeight: true });
+    expect(s.position).toBe('absolute');
+    expect(s.height).toBe('auto');
+    expect(s.width).toBe('300px');
+    // 外层有 .typo-box 时外壳必须是 relative，才能把真实高度传给外层
+    const boxed = elementStyle(el, undefined, { autoHeight: true, inset: true });
+    expect(boxed.position).toBe('relative');
+    expect(boxed.height).toBe('auto');
+    expect(boxed.width).toBe('100%');
+
+    const anim = animLayerStyle(true);
+    expect(anim.position).toBe('relative');
+    expect(anim.height).toBe('auto');
+    const script = scriptLayerStyle(true);
+    expect(script.position).toBe('relative');
+    expect(script.height).toBe('auto');
+    // 默认（非 autoHeight）保持原声明
+    expect(animLayerStyle().position).toBe('absolute');
+    expect(scriptLayerStyle().height).toBe('100%');
+  });
 });
 
 describe('animLayerStyle', () => {
@@ -210,6 +235,13 @@ describe('textStyle', () => {
     expect(s.width).toBe('100%');
     expect(s.height).toBe('100%');
     expect(s.position).toBe('absolute');
+  });
+
+  it('autoHeight：内容层改回正常流、高度随内容（不再 100% + hidden 裁掉两行标题）', () => {
+    const s = textStyle(base, undefined, true);
+    expect(s.position).toBe('relative');
+    expect(s.height).toBe('auto');
+    expect(s.overflow).toBe('hidden');
   });
 
   it('族名必须加引号 —— 「HYPixel 11px」裸拼会让整条声明失效', () => {

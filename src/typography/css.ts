@@ -307,10 +307,11 @@ function parallaxTransform(
 export function elementStyle(
   el: TypographyElement,
   theme?: ThemeArg,
-  opts: { inset?: boolean; camera?: CameraDoc } = {},
+  opts: { inset?: boolean; camera?: CameraDoc; autoHeight?: boolean } = {},
 ): CssDecls {
   const t3 = el.transform3d;
   const inset = opts.inset === true;
+  const autoHeight = opts.autoHeight === true;
   const base = t3
     ? transform3dCss(el.frame.rot, t3)
     : el.frame.rot
@@ -329,11 +330,16 @@ export function elementStyle(
       : `${flip.join(' ')} ${base}`
     : base;
   return {
-    position: 'absolute',
+    /*
+     * `autoHeight`：文本外壳高度交给内容决定。没有 box 动画层时外壳仍是
+     * absolute（left/top/width 固定、height:auto，所以绝对定位框向下撑开）；
+     * 外面有 `.typo-box` 时外壳改成 relative，才能把真实高度传给外层。
+     */
+    position: autoHeight && inset ? 'relative' : 'absolute',
     left: inset ? '0' : px(el.frame.x),
     top: inset ? '0' : px(el.frame.y),
     width: inset ? '100%' : px(el.frame.w),
-    height: inset ? '100%' : px(el.frame.h),
+    height: autoHeight ? 'auto' : inset ? '100%' : px(el.frame.h),
     transform: parallaxTransform(el, opts.camera, own),
     'transform-origin': t3 ? `${pct(t3.origin.x)} ${pct(t3.origin.y)}` : '50% 50%',
     'backface-visibility': t3?.backface ?? 'visible',
@@ -358,13 +364,13 @@ export function elementStyle(
  * 不写 `transform` / `opacity` / `filter`：它们要么归动画（CSS 动画自带），
  * 要么归外壳（`elementStyle`）。同步时只 set 不 delete，写了就会盖掉别的层。
  */
-export function boxWrapStyle(el: TypographyElement): CssDecls {
+export function boxWrapStyle(el: TypographyElement, autoHeight = false): CssDecls {
   return {
     position: 'absolute',
     left: px(el.frame.x),
     top: px(el.frame.y),
     width: px(el.frame.w),
-    height: px(el.frame.h),
+    height: autoHeight ? 'auto' : px(el.frame.h),
     'transform-origin': '50% 50%',
     'box-sizing': 'border-box',
     'pointer-events': 'none',
@@ -372,14 +378,19 @@ export function boxWrapStyle(el: TypographyElement): CssDecls {
   };
 }
 
-/** 内层：动画的落点。每个动画一层，嵌套排列，这样多个 transform 动画可以叠加。 */
-export function animLayerStyle(): CssDecls {
+/**
+ * 内层：动画的落点。每个动画一层，嵌套排列，这样多个 transform 动画可以叠加。
+ *
+ * `autoHeight`：文本高度随内容走时，层链必须留在正常流里（relative + height:auto），
+ * 否则绝对定位的 100% 高祖先撑不起来自内容的真实高度（见 `textStyle`）。
+ */
+export function animLayerStyle(autoHeight = false): CssDecls {
   return {
-    position: 'absolute',
+    position: autoHeight ? 'relative' : 'absolute',
     left: '0',
     top: '0',
     width: '100%',
-    height: '100%',
+    height: autoHeight ? 'auto' : '100%',
     'transform-origin': '50% 50%',
     'box-sizing': 'border-box',
   };
@@ -392,13 +403,13 @@ export function animLayerStyle(): CssDecls {
  * 动画占用，脚本再写 transform 会把它们顶掉（「加了旋转之后动画位置全乱」）。
  * 单独一层让三者**复合**，也让撤销日志只包住脚本自己的写入。
  */
-export function scriptLayerStyle(): CssDecls {
+export function scriptLayerStyle(autoHeight = false): CssDecls {
   return {
-    position: 'absolute',
+    position: autoHeight ? 'relative' : 'absolute',
     left: '0',
     top: '0',
     width: '100%',
-    height: '100%',
+    height: autoHeight ? 'auto' : '100%',
     'transform-origin': '50% 50%',
     'box-sizing': 'border-box',
   };
@@ -458,18 +469,26 @@ function textShadow(style: TextStyle, theme: ThemeArg): string {
     .join(', ');
 }
 
-export function textStyle(style: TextStyle, theme?: ThemeArg): CssDecls {
+/**
+ * 文本框内容层。
+ *
+ * `autoHeight`：宽固定、高随内容。这里必须把内容层改回正常流（relative +
+ * height:auto），否则 `height:100%; overflow:hidden` 会把高出 `frame.h` 的文字
+ * 上下裁掉（默认 16% 高的框装两行 9% 字号的标题就是必然发生）。
+ * 光栅化与舞台走同一份声明，导出不会再出现截断。
+ */
+export function textStyle(style: TextStyle, theme?: ThemeArg, autoHeight = false): CssDecls {
   // 竖排时「垂直对齐」在视觉上变成了水平方向，所以主轴翻转。
   const vertical = style.writingMode === 'vertical-rl';
   const vAlign =
     style.vAlign === 'middle' ? 'center' : style.vAlign === 'bottom' ? 'flex-end' : 'flex-start';
 
   return {
-    position: 'absolute',
+    position: autoHeight ? 'relative' : 'absolute',
     left: '0',
     top: '0',
     width: '100%',
-    height: '100%',
+    height: autoHeight ? 'auto' : '100%',
     display: 'flex',
     'flex-direction': vertical ? 'row' : 'column',
     'justify-content': vAlign,

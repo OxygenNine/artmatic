@@ -1,7 +1,7 @@
 # 0.4.1：将自由交还智能 —— Agent Harness V2
 
 > 状态：**部分已实现**（2026-12-15）。基线 `0.4.0`。
-> 已实现：Layer 1 感知层（除 `look_library`）、Layer 2 工程色板 / Design Token / 分镜与意图声明 / 字体三档清单；其余仍为设计稿。
+> 已实现：Layer 1 感知层（除 `look_library`）、Layer 2 工程色板 / Design Token / 分镜与意图声明 / 字体三档清单 / Agent 特效描述（§6.5）与分组（§6.6）；其余仍为设计稿。
 > 约束真源：根 `AGENTS.md` §1.9 + `src/agent/AGENTS.md`；本文只写取舍与部件，不复制约束原文。
 > 证据标注：标「已复核」的结论读过源码并能给出 `file:line`；标「未复核」的来自统计或估算，落地前要自己量一遍。
 
@@ -30,7 +30,7 @@ Artmatic 的 Agent Harness 在**操作**这件事上已经是同类里最扎实�
 | 工具面 | 改造：核心集 + 按需挂载；意图分组；默认值 provenance |
 | 提示词 | 改造：去锚定、删探针禁令、taste 提前、来源标记 |
 | 感知层 | **新造（已实现，除 `look_library`）**：`variant_sheet`（兼静态 `def_gallery`）/ `param_sweep` / `layer_sheet` / `time_sheet`（既有 `render_sequence`）/ `font_sheet` / `palette_sheet` |
-| 资产层 | **新造（部分已实现）**：已实现工程色板、Design Token、分镜与意图声明、字体三档清单；待实现 Agent 描述、范例库、数值配方 |
+| 资产层 | **新造（部分已实现）**：已实现工程色板、Design Token、分镜与意图声明、字体三档清单、Agent 特效描述；待实现范例库、数值配方 |
 | 批评层 | **新造**：美术指导 critic（三分类判据 + 意图声明） |
 | 创作面 | 扩展：预设路径加 provenance；代码路径加沙盒片段；排版加意图级 API |
 | 编排 | 改造：模式轴改为「自主度」，吞掉 plan / goal |
@@ -108,6 +108,13 @@ Artmatic 的产物是一张由 260 个它没见过的预设组成的图谱，名
   `defaultMargin()` 已存在但未暴露（`agent-ops.ts:2224`）。
 - 所有 `kind:'json'` 参数被降级成「任意 JSON」（`tools.ts:2156`），排版文档的形状只活在英文散文里。
 - 写一个带样式标题之前的文档地板：约 18–22k token（估算，未复核）。
+
+> 已修复（2026-12-15）：`autoHeight` 渲染侧生效（文本层 / 动画层 / 脚本层走正常流，
+> `typo_measure` 对 autoHeight 的 `overflowY` 记 0、相交 / 出画按内容高度算）；
+> 能力清单补字体清单与主题色值（§6.4 / §6.1）；元素阴影 px 与文字阴影字号倍数分别写清；
+> `typo_layout` 的 `align` 支持 `margin` 并在能力清单暴露 `defaultMargin` 公式；
+> `ToolParam.schema` 给 `kind:'json'` 补真实 JSON Schema（排版文档 / 元素 / Paint / Stroke）；
+> `typo_replace_doc` 的图形默认值改成与 `typo_add_element` 一致（没给 fill = none、stroke = null）。
 
 ### 2.4 Skill（统计，未逐条复核）
 
@@ -280,10 +287,24 @@ Artmatic 的产物是一张由 260 个它没见过的预设组成的图谱，名
 - 写在 catalog 里（与 def 同处），守卫要求每个 def 都有 —— 与缩略图守卫同形。
 - 生成器 / 转场的现成 `descKey` 优先接进能力清单（约 20 行）。
 
+> 已实现（2026-12-15）：两套描述彻底分开。界面选择器继续用 `EFFECT_CATALOG[].descKey`
+> → `fx.desc.*` 短 gloss（保持原样）；Agent 读 `EFFECT_CATALOG[].agentDescKey` →
+> `fx.agentDesc.*`（`src/i18n/locales/zh-CN/effects.ts`，92 个内置特效逐条重写）。
+> 每条除输入条件外，还写清**参数离开默认值后的质变**：三段色阶三色可任意设置、
+> 鱼眼 `reverse` 切到向内凹的逆向映射、很多参数的 0 并非恒等或单点采样等。
+> `get_capabilities({detail:'params'})` 与 `variant_sheet` 的 effect 候选格返回详细版；
+> 守卫在 `tests/unit/effect-catalog.test.ts`（每条都有、非空、不与短 gloss 相同、
+> 不重复、≥40 字）。生成器（`ALGO_CATALOG`）与转场（`TRANSITION_CATALOG`）的现成
+> `descKey` 也已接进能力清单。
+
 ### 6.6 分组
 
 特效 / 生成器 / 转场都分组，方向更细。**分组是检索索引**：模型不该浏览全库，
 它该按意图查组、再拉那一组的拼图。
+
+> 已实现（2026-12-15）：特效按画面意图（`effects/taxonomy.ts`，14 组）、转场按转场意图
+> （10 组）、生成器按浏览分组（`algos/catalog.ts`）；`get_capabilities().intents` 给出
+> 组 id / 名称 / 说明 / 计数，`variant_sheet` 按组取拼图。
 
 ### 6.7 Look library 与数值配方
 

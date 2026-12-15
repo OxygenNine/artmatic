@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getCapabilities, getTypographyCapabilities, serializeParam } from '../../src/agent/capabilities';
+import { ALGO_CATALOG } from '../../src/algos/catalog';
+import { EFFECT_CATALOG } from '../../src/effects/catalog';
+import { LOCALES } from '../../src/i18n/locales';
 import type { ParamDef } from '../../src/effects/types';
 
 describe('参数表序列化', () => {
@@ -103,6 +106,18 @@ describe('getCapabilities', () => {
     expect(caps.transitions).toEqual([]);
   });
 
+  it('特效读的是 Agent 详细说明；生成器与转场接目录 descKey', () => {
+    const zh = LOCALES['zh-CN'] as Record<string, string>;
+    const caps = getCapabilities({ detail: 'params', ids: ['blur', 'game-of-life', 'fade'] });
+    const blur = caps.effects.find((e) => e.id === 'blur');
+    expect(blur?.desc).toBe(zh[EFFECT_CATALOG.blur!.agentDescKey]);
+    expect(blur?.desc).not.toBe(zh[EFFECT_CATALOG.blur!.descKey]);
+    expect(caps.generators.find((g) => g.id === 'game-of-life')?.desc).toBe(
+      zh[ALGO_CATALOG['game-of-life']!.descKey],
+    );
+    expect(caps.transitions.find((t) => t.id === 'fade')?.desc).toBeTruthy();
+  });
+
   it('缓存会随 detail 切换（不会把 ids 档的结果当成 params 档）', () => {
     const a = getCapabilities();
     const b = getCapabilities({ detail: 'params' });
@@ -139,6 +154,15 @@ describe('getTypographyCapabilities', () => {
     expect(caps.units.shapeInner).toContain('px');
     expect(caps.units.shapeWaist).toContain('ratio');
     expect(caps.units.generator).toContain('0..100');
+    // 两套阴影单位在能力清单里分开写清楚（元素 px / 文字字号倍数）
+    expect(caps.units.text).toContain('DOCUMENT PX');
+    expect(caps.units.text).toContain('MULTIPLES OF fontSize');
+    // 布局 margin 与默认边距可查
+    expect(caps.units.layout).toContain('margin');
+    expect(caps.units.layout).toContain('0.06');
+    // 主题带完整槽位色值、字体三档清单存在
+    expect(Object.keys(caps.themes[0]!.colors).length).toBeGreaterThan(0);
+    expect(caps.fonts.builtin.length).toBeGreaterThan(0);
 
     const rings = caps.generators.find((g) => g.id === 'rings');
     expect(rings?.notes).toBeTruthy();

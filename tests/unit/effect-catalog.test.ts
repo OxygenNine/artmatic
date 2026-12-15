@@ -45,6 +45,22 @@ describe('特效目录：覆盖完整', () => {
     expect(orphans, '目录里有已被删除/改名的特效').toEqual([]);
   });
 
+  it('每条目录都有 Agent 专用详细说明，不是界面短 gloss 的复读', () => {
+    const locale = LOCALES['zh-CN'] as Record<string, string>;
+    const problems: string[] = [];
+    const seen = new Map<string, string>();
+    for (const [id, entry] of Object.entries(EFFECT_CATALOG)) {
+      const agent = locale[entry.agentDescKey];
+      const gloss = locale[entry.descKey];
+      if (!agent || !agent.trim()) problems.push(`${id}: 缺 ${entry.agentDescKey}`);
+      else if (agent === gloss) problems.push(`${id}: 与短 gloss 相同`);
+      else if (agent.length < 40) problems.push(`${id}: 太短（${agent.length} 字）`);
+      else if (seen.has(agent)) problems.push(`${id}: 与 ${seen.get(agent)} 重复`);
+      else seen.set(agent, id);
+    }
+    expect(problems, 'Agent 描述缺失 / 照抄 / 过短').toEqual([]);
+  });
+
   it('每个内置特效恰好落在一个合法画面意图上，且没有未知组', () => {
     const valid = new Set(EFFECT_INTENTS.map((x) => x.id));
     for (const id of EFFECTS) {

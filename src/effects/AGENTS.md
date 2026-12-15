@@ -16,6 +16,11 @@
   通道分离 / 画面撕裂 / …）而不是算法手段分组，选择器与 Agent 共用。新增特效/转场必须在
   `EFFECT_INTENT_BY_ID` / `TRANSITION_INTENT_BY_ID` 里登记，漏了由覆盖单测明确报错。
   旧的 `category` / `tags` / `structuralTags` 已删除；真实的结构事实只通过能力清单 `flags` 暴露。
+- **两种说明分开写**（`effects/catalog.ts`）：`descKey`（`fx.desc.*`）是界面短 gloss；
+  `agentDescKey`（`fx.agentDesc.*`）是 Agent 能力清单 / 拼图候选用详细版，必须写清
+  **输入条件**（什么素材无效 / 需要暗底或运动等）与**参数离开默认值后的质变**
+  （反向、模式切换、颜色可任意、归零是否恒等）。新增特效两条都补；守卫
+  `effect-catalog.test.ts` 要求每条都有、非空、不照抄短 gloss 且不重复。
 - **跨帧历史判据在 `effects/history.ts`**：`shaderNeedsHistory()` 同时给静态缩略图渲染器
   与 Agent 拼图用；`sheetWarmupFrames()` / `warmupTimesFor()` 决定现场预热帧。新增
   feedback / pre-pass feedback / stateful 特效不用另写一套预热，漏判的表现是

@@ -291,10 +291,14 @@ A text clip owns a \`TypographyDocument\`:
   \`filter: blur()\`) and \`transform3d\` (element-level 3D; a patch MERGES, \`null\`
   removes it — order is perspective → translate → rotate → skew → scale, degrees
   for angles). A stroke's optional \`paint\` (same Paint shape) fills it with a
-  gradient / texture instead of \`color\`. Text elements have \`autoHeight\` (fixed
-  width, height follows content); \`shape:"svg"\` elements have \`path\` +
+  gradient / texture instead of \`color\`. Text elements have \`autoHeight\` (default
+  true: fixed width, height follows content; text is not clipped vertically and
+  \`typo_measure\` reports overflowY 0); \`shape:"svg"\` elements have \`path\` +
   \`pathUnit\` (\`"px"\` for text-outline paths) — writing \`path\` bakes away the
   generator binding.
+- \`style.shadow\` (text-shadow, one object or an array of \`{ color, dx, dy, blur }\`)
+  uses **multiples of fontSize** (0.05 = 5% of the font size, e.g. default
+  \`{ dx: 0, dy: 0.045, blur: 0.09 }\`), unlike element \`shadows\` which are document px.
 - \`frame\` is the unrotated bounding box: \`{ x, y, w, h, rot }\` in document px.
   Rotation is around the box centre (radians).
 - \`Paint\`: \`{ kind: 'none' }\` | \`{ kind:'solid', color }\` |
@@ -305,7 +309,11 @@ A text clip owns a \`TypographyDocument\`:
 
 Layout: prefer \`typo_layout\` over hand-computing coordinates. It supports
 \`align\` (canvas or selection), \`distribute\` (>=3 elements), \`grid\`, \`row\`,
-\`column\` with \`gap\` / \`margin\`. Use \`typo_add_generated_shape\` for the 22
+\`column\` with \`gap\` / \`margin\`. \`margin\` is in document px and applies to
+\`align\` (target \`"canvas"\`), \`grid\`, \`row\` and \`column\`; \`align\` touches the
+canvas edge when margin is omitted, while \`grid\` / \`row\` / \`column\` default to
+\`round(min(doc.size.w, doc.size.h) * 0.06)\` (65 at 1920×1080). Use
+\`typo_add_generated_shape\` for the 22
 procedural SVG generators (rings, barcodes, contours, ...) - they accept
 \`{ genId, params, seed }\` and become ordinary shape elements afterwards.
 
@@ -321,7 +329,8 @@ wider than a bar and neighbouring outlines merge into a solid plate).
 
 Defaults for agent-created elements: shapes and generated shapes get
 \`fill:{kind:'none'}\` and no stroke unless you pass them (nothing is drawn by
-accident). No animation is attached unless you ask for one.
+accident; the same defaults apply in \`typo_replace_doc\`). No animation is
+attached unless you ask for one.
 
 ## Animation
 

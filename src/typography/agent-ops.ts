@@ -1177,7 +1177,7 @@ export function normalizeAfterWrite(doc: TypographyDocument): void {
 /* --------------------------------------------------------------- 布局 */
 
 export type LayoutRequest =
-  | { op: 'align'; axis: AlignAxis; target?: 'canvas' | 'selection'; elementIds?: string[] }
+  | { op: 'align'; axis: AlignAxis; target?: 'canvas' | 'selection'; margin?: number; elementIds?: string[] }
   | { op: 'distribute'; axis: 'h' | 'v'; elementIds?: string[] }
   | { op: 'grid'; cols: number; rows?: number; gap?: number; margin?: number; elementIds?: string[] }
   | { op: 'row' | 'column'; gap?: number; margin?: number; elementIds?: string[] };
@@ -1194,8 +1194,25 @@ export function applyLayout(doc: TypographyDocument, req: LayoutRequest): number
 
   if (req.op === 'align') {
     const rects = toRects(targets);
-    const canvas: Rect = { id: 'canvas', x: 0, y: 0, w: doc.size.w, h: doc.size.h };
-    const anchor = req.target === 'selection' && rects.length > 1 ? boundsOf(rects) : canvas;
+    /*
+     * 画布对齐默认贴边；`margin` 把画布锚框四边内缩（agent 要安全区时传
+     * `defaultMargin(doc)` 或自己的 px）。`target:'selection'` 的参照物是选区
+     * 自己的外接框，没有「画布边距」可言，忽略 margin。
+     */
+    const margin = Math.max(
+      0,
+      Math.min(finite(req.margin, 0), Math.max(0, Math.min(doc.size.w, doc.size.h) / 2 - 1)),
+    );
+    const anchor: Rect =
+      req.target === 'selection' && rects.length > 1
+        ? boundsOf(rects)
+        : {
+            id: 'canvas',
+            x: margin,
+            y: margin,
+            w: Math.max(1, doc.size.w - margin * 2),
+            h: Math.max(1, doc.size.h - margin * 2),
+          };
     if (req.axis === 'distribute-h' || req.axis === 'distribute-v') {
       return applyDistribute(doc, targets, req.axis === 'distribute-h' ? 'h' : 'v');
     }
@@ -1213,7 +1230,7 @@ export function applyLayout(doc: TypographyDocument, req: LayoutRequest): number
 
   // grid / row / column：先算格子，再把元素中心放进去（尺寸保持不变）。
   const gap = Math.max(0, finite(req.gap, Math.round(Math.min(doc.size.w, doc.size.h) * 0.03)));
-  const margin = Math.max(0, finite(req.margin, Math.round(Math.min(doc.size.w, doc.size.h) * 0.06)));
+  const margin = Math.max(0, finite(req.margin, defaultMargin(doc)));
   const cols = req.op === 'grid'
     ? Math.max(1, Math.min(12, Math.round(finite(req.cols, Math.max(1, targets.length)))))
     : req.op === 'row' ? targets.length : 1;
@@ -2149,9 +2166,14 @@ export function coerceDocument(
         ...(item.clipFrame === true ? { clipFrame: true } : {}),
         ...(item.evenOdd === true ? { evenOdd: true } : {}),
       });
-      if (item.fill !== undefined) el.fill = coercePaint(item.fill, el.fill);
-      else if (item.stroke !== undefined && item.stroke !== null) el.fill = { kind: 'none' };
-      if (item.stroke !== undefined) el.stroke = coerceStroke(item.stroke, el.stroke);
+      /*
+       * **与 `addShapeElement` / `addGeneratedShape` 同一条 agent 默认值**：
+       * 没写 fill ⇒ none，没写 stroke ⇒ null。`createShapeElement` 的实心紫
+       * 是给面板路径的；`typo_replace_doc` 用同一份工厂，如果不在这里覆盖，
+       * 「新建图形是空的、整份替换后图形变紫」会差在一条看不见的默认值上。
+       */
+      el.fill = item.fill === undefined ? { kind: 'none' } : coercePaint(item.fill, { kind: 'none' });
+      el.stroke = item.stroke === undefined ? null : coerceStroke(item.stroke, null);
       if (Number.isFinite(Number(item.radius))) el.radius = Math.max(0, Number(item.radius));
       if (Number.isFinite(Number(item.sides))) el.sides = Math.max(3, Math.min(64, Math.round(Number(item.sides))));
       if (Number.isFinite(Number(item.waist))) el.waist = Math.max(0.02, Math.min(1, Number(item.waist)));
@@ -2220,7 +2242,10 @@ function commonFrame(
 
 /* --------------------------------------------------------------- 默认值导出 */
 
+/** 默认安全边距占画布短边的比例（`defaultMargin` 与能力清单共用这一份）。 */
+export const DEFAULT_MARGIN_RATIO = 0.06;
+
 /** 常用留白 / 安全区（agent 给它「按边距排版」时不用自己猜数字）。 */
 export function defaultMargin(doc: TypographyDocument): number {
-  return Math.round(Math.min(doc.size.w, doc.size.h) * 0.06);
+  return Math.round(Math.min(doc.size.w, doc.size.h) * DEFAULT_MARGIN_RATIO);
 }

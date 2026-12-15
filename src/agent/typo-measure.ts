@@ -152,7 +152,11 @@ export function estimateTextContent(el: TextElement): TextContentMeasure {
     lines,
     contentHeight,
     contentWidth,
-    overflowY: round1(contentHeight - box.h),
+    /*
+     * autoHeight 的框宽固定、高随内容 —— 高度方向没有裁切可言。
+     * 只有水平方向的溢出仍然成立（竖排时「宽」才是行轴，不套用这条）。
+     */
+    overflowY: el.autoHeight && !vertical ? 0 : round1(contentHeight - box.h),
     overflowX: round1(contentWidth - box.w),
     estimated: true,
   };
@@ -218,7 +222,8 @@ export function measureTextWithDom(el: TextElement): TextContentMeasure | null {
     lines,
     contentHeight: round1(contentHeight),
     contentWidth: round1(contentWidth),
-    overflowY: round1(contentHeight - box.h),
+    // autoHeight：高随内容，高度方向不报裁切（宽仍是文案换行用的固定约束）。
+    overflowY: el.autoHeight && !vertical ? 0 : round1(contentHeight - box.h),
     overflowX: round1(contentWidth - box.w),
     estimated: false,
   };
@@ -253,7 +258,10 @@ export function measureDocument(
   const resolves = opt.fontResolves ?? ((family: string) => familyRenders(family));
   const unresolved: string[] = [];
 
-  const elements: MeasuredElement[] = picked.map((el) => {
+  const elements: MeasuredElement[] = [];
+  /** 参与相交 / 出画计算的实际框（autoHeight 文本的高度随内容）。 */
+  const rects = new Map<string, MeasureRect>();
+  for (const el of picked) {
     const out: MeasuredElement = {
       id: el.id,
       kind: el.kind,
@@ -262,8 +270,20 @@ export function measureDocument(
       visible: el.visible,
       locked: el.locked,
     };
+    let effective = { ...el.frame } as MeasureRect;
     if (el.kind === 'text') {
-      out.text = measureText(el) ?? estimateTextContent(el);
+      const measured = measureText(el) ?? estimateTextContent(el);
+      const autoGrow = el.autoHeight && el.style.writingMode !== 'vertical-rl';
+      out.text = autoGrow ? { ...measured, overflowY: 0 } : measured;
+      if (autoGrow) {
+        const border = Math.max(0, el.boxStroke?.width ?? 0) * 2;
+        effective = {
+          x: el.frame.x,
+          y: el.frame.y,
+          w: el.frame.w,
+          h: Math.max(1, measured.contentHeight + border),
+        };
+      }
       out.fontFamily = el.style.fontFamily;
       // 行内覆盖的字体也算：只查元素级会漏掉「那一段换了个没装的字体」。
       const families = new Set<string>([el.style.fontFamily]);
@@ -275,13 +295,14 @@ export function measureDocument(
       for (const f of bad) if (!unresolved.includes(f)) unresolved.push(f);
     }
 
-    const left = clampPositive(-el.frame.x);
-    const top = clampPositive(-el.frame.y);
-    const right = clampPositive(el.frame.x + el.frame.w - doc.size.w);
-    const bottom = clampPositive(el.frame.y + el.frame.h - doc.size.h);
+    const left = clampPositive(-effective.x);
+    const top = clampPositive(-effective.y);
+    const right = clampPositive(effective.x + effective.w - doc.size.w);
+    const bottom = clampPositive(effective.y + effective.h - doc.size.h);
     if (left || top || right || bottom) out.outside = { left, top, right, bottom };
-    return out;
-  });
+    elements.push(out);
+    rects.set(el.id, effective);
+  }
 
   const visible = picked.filter((e) => e.visible);
   const overlaps: MeasuredOverlap[] = [];
@@ -289,7 +310,7 @@ export function measureDocument(
     for (let j = i + 1; j < visible.length; j++) {
       const a = visible[i]!;
       const b = visible[j]!;
-      const rect = intersect(a.frame, b.frame);
+      const rect = intersect(rects.get(a.id)!, rects.get(b.id)!);
       if (!rect) continue;
       overlaps.push({
         a: a.id,

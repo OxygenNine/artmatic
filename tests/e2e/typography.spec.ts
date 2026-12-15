@@ -546,3 +546,82 @@ test('转为图片：源变 image、素材已登记、且是一笔撤销', async
   expect(undone!.type, '撤销一次没回到文字 → 那次操作被拆成了多笔').toBe('text');
   expect(undone!.stillRegistered, '撤销后素材登记还在 → 留下一条孤儿').not.toBe(true);
 });
+
+/**
+ * autoHeight（默认 true）：文本框宽固定、高随内容；两行标题不再被 100% 高的
+ * 文本层上下裁掉。autoHeight:false 时必须仍按 frame.h 裁切（回归对照）。
+ */
+test('autoHeight：两行标题按内容撑高不被裁，关闭后仍按框高裁', async ({ page }) => {
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+
+  const ids = await page.evaluate(async (id) => {
+    const C = (window as never as {
+      __artmatic: {
+        control: {
+          addTypographyElements: (
+            clipId: string,
+            elements: unknown[],
+          ) => Promise<{ ok: boolean; data?: { elementIds: string[] } }>;
+        };
+      };
+    }).__artmatic.control;
+    const r = await C.addTypographyElements(id, [
+      {
+        kind: 'text',
+        text: 'FIRST LINE\nSECOND LINE',
+        frame: { x: 100, y: 100, w: 420, h: 60 },
+        style: { fontSize: 44 },
+      },
+      {
+        kind: 'text',
+        text: 'FIRST LINE\nSECOND LINE',
+        frame: { x: 100, y: 260, w: 420, h: 60 },
+        style: { fontSize: 44 },
+        autoHeight: false,
+      },
+    ]);
+    if (!r.ok) throw new Error('addTypographyElements failed');
+    return r.data!.elementIds;
+  }, clipId);
+  const [autoId, fixedId] = ids as [string, string];
+
+  const read = () =>
+    page.evaluate(
+      ([a, b]) => {
+        const one = (id: string) => {
+          const shell = document.querySelector<HTMLElement>(`.typo-el[data-el-id="${id}"]`);
+          const text = shell?.querySelector<HTMLElement>('.typo-text');
+          if (!shell || !text) return null;
+          const sr = shell.getBoundingClientRect();
+          return {
+            shellHeight: sr.height,
+            styleHeight: shell.style.height,
+            textStyleHeight: text.style.height,
+            textClientHeight: text.clientHeight,
+            textScrollHeight: text.scrollHeight,
+          };
+        };
+        return { auto: one(a), fixed: one(b) };
+      },
+      [autoId, fixedId] as const,
+    );
+
+  await expect
+    .poll(async () => {
+      const r = await read();
+      return r.auto?.shellHeight ?? 0;
+    })
+    .toBeGreaterThan(0);
+
+  const r = await read();
+  // autoHeight 的内容层高度是 auto，外壳也被内容撑得比 60px 的提示框高。
+  expect(r.auto!.styleHeight).toBe('auto');
+  expect(r.auto!.textStyleHeight).toBe('auto');
+  expect(r.auto!.textScrollHeight).toBeLessThanOrEqual(r.auto!.textClientHeight + 1);
+  expect(r.auto!.shellHeight).toBeGreaterThan(r.fixed!.shellHeight);
+  // 关闭 autoHeight 仍按 60px 的框裁（两行 44px×1.2 本就装不下）。
+  expect(r.fixed!.textStyleHeight).toBe('100%');
+  expect(r.fixed!.textScrollHeight).toBeGreaterThan(r.fixed!.textClientHeight + 1);
+});

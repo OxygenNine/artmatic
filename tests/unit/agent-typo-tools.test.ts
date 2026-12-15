@@ -14,6 +14,7 @@ import { ProjectStore } from '../../src/core/project-store';
 import { createBlankProject } from '../../src/core/demo-project';
 import type { Project } from '../../src/core/schema';
 import { ICON_STROKE_WIDTH } from '../../src/typography/icon-shapes';
+import { TOOL_BY_NAME, toolParameters } from '../../src/agent/tools';
 
 interface Harness {
   store: ProjectStore;
@@ -143,6 +144,8 @@ describe('typo_measure', () => {
           text: 'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG AND KEEPS RUNNING',
           frame: { x: 100, y: 100, w: 220, h: 20 },
           style: { fontSize: 20 },
+          // autoHeight 会让高随内容、vertical overflow 记为 0；要测溢出就钉死高度。
+          autoHeight: false,
         },
         // 与上一块相交。
         { kind: 'shape', shape: 'rect', frame: { x: 150, y: 110, w: 120, h: 120 } },
@@ -505,5 +508,35 @@ describe('排版图标', () => {
     // 多个图标走 iconGridFrames 的居中网格，`frame` 不会被套在每一格上。
     expect(spots.every((f) => !(f.x === 10 && f.y === 20 && f.w === 64))).toBe(true);
     expect(spots[0]!.x).not.toBe(spots[1]!.x);
+  });
+});
+
+describe('排版嵌套 payload 的 JSON Schema', () => {
+  it('typo_replace_doc.doc / typo_add_element.element 给出真实对象形状而不是任意 JSON', () => {
+    const docParam = (toolParameters(TOOL_BY_NAME.get('typo_replace_doc')!).properties as Record<string, { doc?: unknown }>).doc as {
+      type?: unknown;
+      properties?: Record<string, unknown>;
+    };
+    expect(docParam.type).toBe('object');
+    expect(docParam.properties?.elements).toBeTruthy();
+    expect(docParam.properties?.size).toBeTruthy();
+    expect(docParam.properties?.background).toBeTruthy();
+
+    const addParam = (toolParameters(TOOL_BY_NAME.get('typo_add_element')!).properties as Record<string, unknown>)
+      .element as { properties?: Record<string, unknown> } | undefined;
+    expect(addParam?.properties?.kind).toBeTruthy();
+    expect(addParam?.properties?.frame).toBeTruthy();
+    expect(addParam?.properties?.style).toBeTruthy();
+    expect(addParam?.properties?.autoHeight).toBeTruthy();
+    // 阴影单位在 schema 描述里也能看到
+    expect(JSON.stringify(addParam)).toContain('MULTIPLES of fontSize');
+  });
+
+  it('typo_layout 的 margin 描述覆盖 align 与默认边距', () => {
+    const spec = TOOL_BY_NAME.get('typo_layout')!;
+    expect(spec.description).toContain('align');
+    expect(spec.description).toContain('0.06');
+    const margin = spec.params.find((p) => p.key === 'margin');
+    expect(margin?.desc).toContain('align');
   });
 });

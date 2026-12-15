@@ -42,6 +42,11 @@ export interface ToolParam {
   desc: string;
   required?: boolean;
   enum?: readonly string[];
+  /**
+   * `kind:'json'` 的真实 JSON Schema 片段（`properties` / `items` / `required` …）。
+   * 缺省时 `json` 只能退化成「任意 JSON」—— 模型看得见字段名与否全凭散文描述。
+   */
+  schema?: Record<string, unknown>;
 }
 
 export interface ToolSpec {
@@ -137,9 +142,276 @@ const REGION = p(
   'region',
   'json',
   'Zoom into a part of the frame: { x, y, w, h } in 0..1 of the rendered image. The crop is ' +
-    'upscaled (nearest neighbour, to >=480px wide) so fine detail (ASCII, halftone, small type) ' +
-    'is readable without rendering the whole frame at a huge size.',
+  'upscaled (nearest neighbour, to >=480px wide) so fine detail (ASCII, halftone, small type) ' +
+  'is readable without rendering the whole frame at a huge size.',
 );
+
+/* ------------------------------------------------------- 嵌套 payload 的 Schema */
+
+/*
+ * `kind:'json'` 的形状以前只活在英文散文里（模型看得见参数名，却看不见嵌套字段）。
+ * 下面是紧凑 JSON Schema：只写字段名 / 类型 / 关键单位，不给校验加 `required` /
+ * `additionalProperties:false`（校验仍由控制平面做，旧字段要向前兼容）。
+ */
+const PAINT_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description: 'Paint: kind none|solid|linear|radial|texture; colors may be @theme refs; extra angle/opacity/bg/pattern/scale/thickness/stops.',
+  properties: {
+    kind: { type: 'string', enum: ['none', 'solid', 'linear', 'radial', 'texture'] },
+    color: { type: 'string' },
+    angle: { type: 'number' },
+    stops: { type: 'array', items: { type: 'object', properties: { offset: { type: 'number' }, color: { type: 'string' } } } },
+  },
+};
+
+const STROKE_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description: 'Stroke { color, width (px), style?: solid|dashed|dotted, paint?: Paint }; null removes it.',
+  properties: {
+    color: { type: 'string' },
+    width: { type: 'number' },
+    style: { type: 'string', enum: ['solid', 'dashed', 'dotted'] },
+  },
+};
+
+const FRAME_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description: '{ x, y, w, h, rot } in document px; rot is radians.',
+  properties: {
+    x: { type: 'number' },
+    y: { type: 'number' },
+    w: { type: 'number' },
+    h: { type: 'number' },
+    rot: { type: 'number' },
+  },
+};
+
+const TEXT_STYLE_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description:
+    'fontSize / letterSpacing in px; lineHeight is a fontSize multiplier; shadow dx/dy/blur are ' +
+    'MULTIPLES of fontSize (not px); element shadows are document px.',
+  properties: {
+    fontFamily: { type: 'string' },
+    fontSize: { type: 'number' },
+    fontWeight: { type: 'number' },
+    fontStyle: { type: 'string', enum: ['normal', 'italic'] },
+    letterSpacing: { type: 'number' },
+    lineHeight: { type: 'number' },
+    align: { type: 'string', enum: ['left', 'center', 'right', 'justify'] },
+    vAlign: { type: 'string', enum: ['top', 'middle', 'bottom'] },
+    color: { type: 'string' },
+    textDecoration: { type: 'string', enum: ['none', 'underline', 'line-through'] },
+    textTransform: { type: 'string' },
+    highlight: { type: 'string' },
+    shadow: { description: 'One { color, dx, dy, blur } or an array; sizes are multiples of fontSize.' },
+    writingMode: { type: 'string', enum: ['horizontal-tb', 'vertical-rl'] },
+  },
+};
+
+const ANIMATION_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description:
+    'Animation: structured { prop, keys:[{ t (absolute seconds), v, ease?, color? }], target?: box|content } | ' +
+    '{ css, animation? } | { preset, duration?, delay?, loop?, easing? } | legacy { keys:[{ at, ... }] }; null clears.',
+  properties: {
+    prop: { type: 'string' },
+    keys: { type: 'array', items: { type: 'object' } },
+    target: { type: 'string', enum: ['box', 'content'] },
+    css: { type: 'string' },
+    animation: { type: 'string' },
+    preset: { type: 'string' },
+    duration: { type: 'number' },
+    delay: { type: 'number' },
+    loop: { description: '"once" | "infinite" | number' },
+    iterations: { description: 'read-back alias: "infinite" | number' },
+    easing: { description: 'keyword or [x1,y1,x2,y2]' },
+    direction: { type: 'string' },
+    fill: { type: 'string' },
+    params: { type: 'object' },
+  },
+};
+
+const SCRIPTS_SCHEMA: Record<string, unknown> = {
+  type: 'array',
+  items: {
+    type: 'object',
+    properties: {
+      id: { type: 'string' },
+      name: { type: 'string' },
+      code: { type: 'string' },
+      enabled: { type: 'boolean' },
+      targets: { type: 'array', items: { type: 'string' } },
+      needs: { type: 'array', items: { type: 'string', enum: ['chars', 'canvas'] } },
+    },
+    required: ['code'],
+  },
+};
+
+const CAMERA_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description: '{ x, y (document px), zoom (0.05..40), rot (degrees) } — partial in patches; null resets.',
+  properties: {
+    x: { type: 'number' },
+    y: { type: 'number' },
+    zoom: { type: 'number' },
+    rot: { type: 'number' },
+  },
+};
+
+const CAMERA_KEYS_SCHEMA: Record<string, unknown> = {
+  type: 'array',
+  description: '[{ t (absolute seconds), v, ease?, color? }] (>=1 key); null or [] removes the track.',
+  items: {
+    type: 'object',
+    properties: {
+      t: { type: 'number' },
+      v: { type: 'number' },
+      ease: { description: 'keyword | [x1,y1,x2,y2] | { steps, jump }' },
+      color: { type: 'string' },
+    },
+    required: ['t', 'v'],
+  },
+};
+
+const GROUP_PATCH_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description: '{ name?, fill? (Paint), stroke? (Stroke or null), radius? (px), padding? (px) }.',
+  properties: {
+    name: { type: 'string' },
+    fill: PAINT_SCHEMA,
+    stroke: STROKE_SCHEMA,
+    radius: { type: 'number' },
+    padding: { type: 'number' },
+  },
+};
+
+const THEME_COLORS_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description: 'Partial slot -> hex patch (slots in get_typography_capabilities().themeSlots).',
+  additionalProperties: { type: 'string' },
+};
+
+const ELEMENT_PROPERTIES: Record<string, unknown> = {
+  id: { type: 'string' },
+  kind: { type: 'string', enum: ['text', 'shape', 'image'] },
+  name: { type: 'string' },
+  frame: FRAME_SCHEMA,
+  blend: { type: 'string' },
+  opacity: { type: 'number' },
+  visible: { type: 'boolean' },
+  locked: { type: 'boolean' },
+  depth: { type: 'number' },
+  flipX: { type: 'boolean' },
+  flipY: { type: 'boolean' },
+  shadows: {
+    type: 'array',
+    description: 'Element shadows in document px.',
+    items: {
+      type: 'object',
+      properties: {
+        color: { type: 'string' },
+        dx: { type: 'number' },
+        dy: { type: 'number' },
+        blur: { type: 'number' },
+      },
+    },
+  },
+  blur: { type: 'number' },
+  transform3d: { type: 'object' },
+  animations: { type: 'array', items: { type: 'object' } },
+  animation: { type: 'object' },
+  text: { type: 'string' },
+  runs: {
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: { text: { type: 'string' }, style: { type: 'object' } },
+    },
+  },
+  style: TEXT_STYLE_SCHEMA,
+  fill: PAINT_SCHEMA,
+  boxFill: PAINT_SCHEMA,
+  boxStroke: STROKE_SCHEMA,
+  glyphStroke: { type: 'object' },
+  autoHeight: { type: 'boolean', description: 'Text default true: fixed width, height follows content.' },
+  shape: { type: 'string' },
+  stroke: STROKE_SCHEMA,
+  radius: { type: 'number' },
+  sides: { type: 'integer' },
+  waist: { type: 'number' },
+  inner: { type: 'number' },
+  angle: { type: 'number' },
+  corners: { type: 'array', items: { type: 'number' } },
+  path: { type: 'string' },
+  pathUnit: { type: 'string', enum: ['percent', 'px'] },
+  clipFrame: { type: 'boolean' },
+  evenOdd: { type: 'boolean' },
+  gen: { type: 'object' },
+  imageFill: { type: 'object' },
+  assetId: { type: 'string' },
+  fit: { type: 'string', enum: ['fill', 'contain', 'cover', 'none'] },
+  crop: { type: 'object' },
+  key: { type: 'object' },
+  quad: { type: 'object' },
+  adjust: { type: 'object' },
+  recolor: { type: 'object' },
+  border: { type: 'object' },
+  filter: { type: 'object' },
+};
+
+const ELEMENT_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description:
+    'Element input (omitted shape fill = none, omitted stroke = null on the agent path).',
+  properties: ELEMENT_PROPERTIES,
+  required: ['kind'],
+};
+
+const PATCH_PROPERTIES: Record<string, unknown> = { ...ELEMENT_PROPERTIES };
+delete PATCH_PROPERTIES.kind;
+delete PATCH_PROPERTIES.id;
+const ELEMENT_PATCH_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description: 'Whitelisted patch fields (same names as element input); omitted = unchanged.',
+  properties: PATCH_PROPERTIES,
+};
+
+const DOCUMENT_SCHEMA: Record<string, unknown> = {
+  type: 'object',
+  description:
+    'Complete TypographyDocument: size, background, elements (array order = z order), groups, fonts, theme, camera, ' +
+    'cameraTracks, scripts. Unknown keys are reported in droppedKeys.',
+  properties: {
+    clipId: { type: 'string' },
+    size: {
+      type: 'object',
+      properties: { w: { type: 'integer' }, h: { type: 'integer' } },
+      required: ['w', 'h'],
+    },
+    background: PAINT_SCHEMA,
+    elements: { type: 'array', items: ELEMENT_SCHEMA },
+    groups: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          name: { type: 'string' },
+          fill: PAINT_SCHEMA,
+          stroke: STROKE_SCHEMA,
+          radius: { type: 'number' },
+          padding: { type: 'number' },
+        },
+      },
+    },
+    fonts: { type: 'array', items: { type: 'object' } },
+    theme: { type: 'string' },
+    camera: CAMERA_SCHEMA,
+    cameraTracks: { type: 'object', description: 'Channel -> [{ t, v, ease?, color? }].' },
+    scripts: SCRIPTS_SCHEMA,
+  },
+};
 
 export const AGENT_TOOLS: ToolSpec[] = [
   /* ---------------------------------------------------------------- 读 */
@@ -1043,7 +1315,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'replaces affectDepth (they are mutually exclusive). ' +
       'Returns `applied` with the stored value of each field you sent (null = the effect is off; ' +
       'hidden is always a boolean).',
-    params: [CLIP_ID, req('patch', 'json', 'Whitelisted fields only.')],
+    params: [CLIP_ID, req('patch', 'json', 'Whitelisted fields only.', { schema: GROUP_PATCH_SCHEMA })],
     writes: true,
   },
   {
@@ -1657,9 +1929,11 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'stroke — nothing is drawn unless you pass `fill` / `stroke` (the editor UI uses an accent ' +
       'fill, the agent path deliberately does not). For text, fill:{kind:\'solid\',color} is ' +
       'applied to style.color (gradient / radial / texture stay in `fill`). ' +
+      '`autoHeight:true` (text default) keeps width fixed and lets height follow the content. ' +
       'Units: radius / inner / corners in px, waist is 0..1, angle in degrees, ' +
-      'fontSize / letterSpacing in px.',
-    params: [OPT_CLIP_ID, req('element', 'json', 'Element input (see description).')],
+      'fontSize / letterSpacing in px; element `shadows` are document px while text `style.shadow` ' +
+      'uses fontSize multiples.',
+    params: [OPT_CLIP_ID, req('element', 'json', 'Element input (see description and schema).', { schema: ELEMENT_SCHEMA })],
     writes: true,
   },
   {
@@ -1671,7 +1945,9 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'with the stored values.',
     params: [
       OPT_CLIP_ID,
-      req('elements', 'json', 'Array of element inputs (same shape as typo_add_element.element).'),
+      req('elements', 'json', 'Array of element inputs (same shape as typo_add_element.element).', {
+        schema: { type: 'array', items: ELEMENT_SCHEMA },
+      }),
     ],
     writes: true,
   },
@@ -1687,10 +1963,10 @@ export const AGENT_TOOLS: ToolSpec[] = [
       req('genId', 'string', 'Generator id (get_typography_capabilities).'),
       p('params', 'scalars', 'Generator parameters.'),
       p('seed', 'integer', 'Unsigned 32-bit seed (deterministic output).'),
-      p('frame', 'json', 'Optional { x, y, w, h, rot }.'),
+      p('frame', 'json', 'Optional { x, y, w, h, rot }.', { schema: FRAME_SCHEMA }),
       p('name', 'string', 'Element name.'),
-      p('fill', 'json', 'Paint object.'),
-      p('stroke', 'json', 'Stroke object or null.'),
+      p('fill', 'json', 'Paint object.', { schema: PAINT_SCHEMA }),
+      p('stroke', 'json', 'Stroke object or null.', { schema: STROKE_SCHEMA }),
     ],
     writes: true,
   },
@@ -1723,8 +1999,10 @@ export const AGENT_TOOLS: ToolSpec[] = [
     params: [
       OPT_CLIP_ID,
       req('names', 'stringArray', 'Icon names, e.g. ["arrow-up","search"]. One element per name.'),
-      p('frame', 'json', 'Optional { x, y, w, h, rot } in document px (single icon only).'),
-      p('stroke', 'json', 'Optional Stroke object overriding the default one.'),
+      p('frame', 'json', 'Optional { x, y, w, h, rot } in document px (single icon only).', {
+        schema: FRAME_SCHEMA,
+      }),
+      p('stroke', 'json', 'Optional Stroke object overriding the default one.', { schema: STROKE_SCHEMA }),
     ],
     writes: true,
   },
@@ -1738,7 +2016,8 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'runs (text only: inline rich text `[{ text, style? }]` — replaces the whole run list; style keys ' +
       'are fontFamily / fontSize / fontWeight / fontStyle / letterSpacing / color / textDecoration / ' +
       'highlight; runs wins over text when both are sent), ' +
-      'shadows (array of {color, dx, dy, blur}, document px), blur (px), ' +
+      'shadows (array of {color, dx, dy, blur}, DOCUMENT PX), blur (px), ' +
+      'text style.shadow ({color, dx, dy, blur} or array; dx/dy/blur are MULTIPLES OF fontSize), ' +
       'depth (0..1: how much this element follows the camera — 0 = infinitely far / never moves, ' +
       '1 = glued to it; null removes it), ' +
       'transform3d (MERGES — send only {rotate:{y:35}} to tilt; null removes 3D), ' +
@@ -1755,7 +2034,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'Returns the whole element ' +
       "as stored, so you don't need to re-read the document to confirm it landed. " +
       "For text, fill:{kind:'solid',color} writes style.color (same field, one semantics).",
-    params: [OPT_CLIP_ID, ELEMENT_ID, req('patch', 'json', 'Whitelisted fields.')],
+    params: [OPT_CLIP_ID, ELEMENT_ID, req('patch', 'json', 'Whitelisted fields.', { schema: ELEMENT_PATCH_SCHEMA })],
     writes: true,
   },
   {
@@ -1766,7 +2045,19 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'stored values — use this to restyle a whole set (e.g. 21 layers) without 21 round trips.',
     params: [
       OPT_CLIP_ID,
-      req('updates', 'json', 'Array of { elementId, patch } (same patch keys as typo_update_element).'),
+      req('updates', 'json', 'Array of { elementId, patch } (same patch keys as typo_update_element).', {
+        schema: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              elementId: { type: 'string' },
+              patch: { type: 'object', description: 'Same patch keys as typo_update_element.patch.' },
+            },
+            required: ['elementId', 'patch'],
+          },
+        },
+      }),
     ],
     writes: true,
   },
@@ -1820,7 +2111,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
     params: [
       OPT_CLIP_ID,
       ELEMENT_ID,
-      p('animation', 'json', 'Animation object (schema above), or null to clear.'),
+      p('animation', 'json', 'Animation object (schema above), or null to clear.', { schema: ANIMATION_SCHEMA }),
       p('mode', 'string', 'replace (default) | add', { enum: ['replace', 'add'] }),
     ],
     writes: true,
@@ -1870,7 +2161,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'them instead of assuming the effect is visible.',
     params: [
       OPT_CLIP_ID,
-      req('scripts', 'json', 'Array of script objects (schema above); [] clears the list.'),
+      req('scripts', 'json', 'Array of script objects (schema above); [] clears the list.', { schema: SCRIPTS_SCHEMA }),
     ],
     writes: true,
   },
@@ -1881,11 +2172,12 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'height / line count / clipped overflow, how far elements stick out of the canvas, and ' +
       'pairwise overlaps (text-on-text flagged). Use it instead of guessing pixels when text ' +
       'overflows its box or elements collide, and before moving things around by trial and error. ' +
-      'Text sizes are measured in the browser; `estimated:true` means no DOM was available. For ' +
-      'text elements `fontResolved` is false when a declared font family (element or inline run) ' +
-      'does not render on this machine — the measurement is then in a fallback face; ' +
-      'summary.unresolvedFonts lists those families. Check get_typography_capabilities().fonts ' +
-      'for valid families.',
+      'Text sizes are measured in the browser; `estimated:true` means no DOM was available. ' +
+      'For `autoHeight:true` text (the default) the height follows content: `overflowY` is reported ' +
+      'as 0 (no vertical clipping), while `overflowX` stays real. For text elements `fontResolved` ' +
+      'is false when a declared font family (element or inline run) does not render on this machine ' +
+      '— the measurement is then in a fallback face; summary.unresolvedFonts lists those families. ' +
+      'Check get_typography_capabilities().fonts for valid families.',
     params: [OPT_CLIP_ID, p('elementIds', 'stringArray', 'Only these elements. Omit = all.')],
     writes: false,
   },
@@ -1944,7 +2236,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       '({ color, width, style, paint? }) or null (null removes the border). radius / padding are ' +
       'document px; padding is how far the shell extends beyond the members. ' +
       'Returns the stored group.',
-    params: [OPT_CLIP_ID, req('groupId', 'string', 'Group id (from typo_group / get_typography_doc).'), req('patch', 'json', 'Whitelisted fields only.')],
+    params: [OPT_CLIP_ID, req('groupId', 'string', 'Group id (from typo_group / get_typography_doc).'), req('patch', 'json', 'Whitelisted fields only.', { schema: GROUP_PATCH_SCHEMA })],
     writes: true,
   },
   {
@@ -2050,7 +2342,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'canvas edge. Returns the stored base camera, or null when it is identity.',
     params: [
       OPT_CLIP_ID,
-      req('camera', 'json', '{ x?, y?, zoom?, rot? } (partial ok), or null to reset.'),
+      req('camera', 'json', '{ x?, y?, zoom?, rot? } (partial ok), or null to reset.', { schema: CAMERA_SCHEMA }),
     ],
     writes: true,
   },
@@ -2070,7 +2362,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
     params: [
       OPT_CLIP_ID,
       req('channel', 'string', '"x" | "y" | "zoom" | "rot".'),
-      req('keys', 'json', '[{ t, v, ease? }] (>= 1 key), or null / [] to remove the track.'),
+      req('keys', 'json', '[{ t, v, ease? }] (>= 1 key), or null / [] to remove the track.', { schema: CAMERA_KEYS_SCHEMA }),
     ],
     writes: true,
   },
@@ -2079,7 +2371,10 @@ export const AGENT_TOOLS: ToolSpec[] = [
     description:
       "Arrange elements. op: align (axis left|center-h|right|top|middle|bottom; target canvas|selection) | " +
       "distribute (axis h|v, needs >=3) | grid (cols, rows?, gap?, margin?) | row | column. " +
-      'Omit elementIds to lay out every unlocked element.',
+      'Omit elementIds to lay out every unlocked element. margin is in document px and applies to ' +
+      'align (target:"canvas"), grid, row and column; align touches the canvas edge when omitted, ' +
+      'while grid / row / column default to round(min(w, h) * 0.06) (65 at 1920x1080). ' +
+      'Pass margin ~round(min(w, h) * 0.06) or more to keep aligned type off the edge.',
     params: [
       OPT_CLIP_ID,
       req('op', 'string', 'align | distribute | grid | row | column', {
@@ -2091,14 +2386,14 @@ export const AGENT_TOOLS: ToolSpec[] = [
       p('cols', 'integer', 'grid columns.'),
       p('rows', 'integer', 'grid rows.'),
       p('gap', 'number', 'Gap in px.'),
-      p('margin', 'number', 'Outer margin in px.'),
+      p('margin', 'number', 'Outer margin in document px (applies to align/grid/row/column).'),
     ],
     writes: true,
   },
   {
     name: 'typo_set_background',
     description: "Set the document background Paint (kind none | solid | linear | radial | texture).",
-    params: [OPT_CLIP_ID, req('paint', 'json', 'Paint object.')],
+    params: [OPT_CLIP_ID, req('paint', 'json', 'Paint object.', { schema: PAINT_SCHEMA })],
     writes: true,
   },
   {
@@ -2145,7 +2440,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       p('id', 'string', 'Existing custom theme id (update instead of create).'),
       p('base', 'string', 'Theme id to clone as the base (built-in or custom).'),
       p('name', 'string', 'Display name.'),
-      p('colors', 'json', 'Partial slot → hex patch.'),
+      p('colors', 'json', 'Partial slot → hex patch.', { schema: THEME_COLORS_SCHEMA }),
       p('scope', 'string', 'clip (default) | project', { enum: ['clip', 'project'] }),
     ],
     writes: true,
@@ -2167,8 +2462,12 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'failed validation come back in `droppedAnimations` (e.g. "elements[2].animations[0]") — ' +
       'nothing is silently normalised away. Animations (preset, keys AND custom css), inline runs ' +
       'and `scripts` (omit the field to keep them) are preserved, so a document read with ' +
-      'detail:full can be edited and written straight back.',
-    params: [OPT_CLIP_ID, req('doc', 'json', 'A complete TypographyDocument.')],
+      'detail:full can be edited and written straight back. Shape elements follow the same agent ' +
+      'defaults as typo_add_element (omitted fill = none, omitted stroke = null).',
+    params: [
+      OPT_CLIP_ID,
+      req('doc', 'json', 'A complete TypographyDocument.', { schema: DOCUMENT_SCHEMA }),
+    ],
     writes: true,
   },
 
@@ -2341,6 +2640,12 @@ export const TOOL_BY_NAME = new Map(AGENT_TOOLS.map((t) => [t.name, t]));
 
 function paramSchema(param: ToolParam): Record<string, unknown> {
   const base: Record<string, unknown> = { description: param.desc };
+  if (param.kind === 'json' && param.schema) {
+    Object.assign(base, param.schema);
+    base.description = param.desc;
+    if (param.enum) base.enum = [...param.enum];
+    return base;
+  }
   switch (param.kind) {
     case 'string':
       base.type = 'string';

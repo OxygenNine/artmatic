@@ -348,6 +348,10 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 
 ## 能力清单（`getCapabilities`）
 
+- **说明文本按读者分**：内置特效的 `desc` 来自 `EFFECT_CATALOG[].agentDescKey`（Agent 详细版，
+  含输入条件与参数离开默认值后的质变；界面短 gloss 是 `descKey`）；内置生成器 / 转场用各自
+  目录的 `descKey`（`ALGO_CATALOG` / `TRANSITION_CATALOG`）。插件自带 `meta.desc`。
+  `variant_sheet` 的 effect 候选格同样回传详细版。
 - `detail:'ids'` 只给 id；`params` 给完整参数表（键 / 类型 / 区间 / 选项 / 默认值 /
   能否打关键帧）。**参数表可以很大**，所以支持 `ids` 过滤。
 - **`defAliases` 是「中文名 → id」的反向索引**（`def-aliases.ts`），两档都给：
@@ -393,6 +397,13 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - **生成器用 `fill` 画**：`barcode` / `hudticks` 这类是密集的闭合矩形，`stroke`
   会描每一根的轮廓，宽度一过就煳成实心板。这条写进了各自 spec 的 `notes`。
 - 布局优先走 `typo_layout`，别让模型手算坐标。布局结果回显每个元素的新 frame。
+  `margin` 是文档 px，对 `align`（target `'canvas'`）、`grid`、`row`、`column` 生效；
+  `align` 省略时贴画布边，其余默认 `round(shortSide × 0.06)`（`defaultMargin(doc)`，
+  公式与比例 `DEFAULT_MARGIN_RATIO` 在能力清单 `units.layout` 里，不另写第二份）。
+- `ToolParam.schema` 给 `kind:'json'` 的嵌套 payload 提供真实 JSON Schema（不写就退回
+  「任意 JSON」，字段形状只剩散文）；排版文档 / 元素已带 schema，改字段时同步
+  `mcp/tools.mjs` 的 `schema`（`fieldSchema` 已支持）。schema 仍只是给模型看的形状，
+  校验仍由控制平面前置做。
 - **画幅 / 组框 / 配色 / 图层下标**（2026-10-22 P2）：`typo_set_canvas_size`
   （`scaleContent` 决定要不要过 `resizeDocument`）、`typo_update_group`（成组只建壳，
   不给样式壳不可见）、`typo_save_theme` / `typo_remove_theme` + `typo_set_theme({scope})`、

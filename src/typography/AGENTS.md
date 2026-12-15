@@ -119,6 +119,14 @@
      补恒等值 —— CSS 里「这帧没写 transform」是「从基础样式插值」，不是「保持上一帧」。
   6. **任意属性要过闸**：属性名 `^(--)?[A-Za-z][A-Za-z0-9-]*$`、值拒 `; { } < > url( !important`。
      它们会被拼进唯一那份 `<style>`，一个 `}` 就能闭合 `[data-anim-id]` 规则。
+- **`autoHeight` 是渲染契约，不是提示字段**：文本元素默认 `autoHeight:true`（宽固定、高随内容）。
+  文本内容层与动画 / 脚本层必须保持正常流（`.typo-el` 无 box 动画时 absolute + `height:auto`，
+  有 box 动画时 relative；内层 relative + `height:auto`），否则 `height:100%; overflow:hidden`
+  会把默认 16% 高框里的两行标题上下裁掉。`typo_measure` 对 autoHeight 文本的 `overflowY`
+  记 0、相交 / 出画按实际内容高度算；`autoHeight:false` 仍按 `frame.h` 裁切。
+- **整份替换的图形默认值与新增一致**：`agent-ops.ts::coerceDocument` 里没给 `fill` 写
+  `{kind:'none'}`、没给 `stroke` 写 `null`（覆盖 `createShapeElement` 给面板用的实心紫与
+  `line` 的默认白描边），否则 `typo_add_element` 与 `typo_replace_doc` 的图形外观会分家。
 - **`fontFamily` 写进 CSS 必须过 `cssFamily()`**（`font/css-family.ts`），`css.ts::textStyle` /
   `spanStyle` 是仅有的两个出口。族名里的「数字开头的词」会让裸拼的声明**整条非法**
   （`font-family: HYPixel 11px` 中的 `11px` 是 dimension 不是 ident）⇒ 浏览器丢弃这条声明，

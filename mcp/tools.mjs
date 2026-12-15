@@ -153,7 +153,8 @@ const ID = (what) => F.string({ required: true, description: `${what} id。` });
 
 /** 字段声明 → JSON Schema 片段。 */
 export function fieldSchema(spec) {
-  const base = KINDS[spec.kind].json();
+  // `schema` 是给 `any`（控制平面自校验的嵌套 payload）补真实 JSON Schema 形状。
+  const base = spec.schema ? { ...spec.schema } : KINDS[spec.kind].json();
   const out = { ...base };
   if (spec.description) out.description = spec.description;
   if (spec.enum) {
@@ -289,6 +290,221 @@ const t = (v) => F.number({ description: '秒。会被吸附到帧栅格。', ..
  * 工具表。`kind` 只用于文档与统计，网关不据此改行为。
  * `call` 字段没有 —— 映射写在 `index.mjs`（那里才有 bridge 与控制平面的接线）。
  */
+const TYPO_PAINT_SCHEMA = {
+  type: 'object',
+  description: 'Paint：{kind:"none"} | {kind:"solid",color} | {kind:"linear",angle?,stops} | {kind:"radial",stops} | {kind:"texture",pattern,color,bg?}。',
+  properties: {
+    kind: { type: 'string', enum: ['none', 'solid', 'linear', 'radial', 'texture'] },
+    color: { type: 'string' },
+    bg: { type: 'string' },
+    angle: { type: 'number' },
+    opacity: { type: 'number' },
+    pattern: { type: 'string' },
+    scale: { type: 'number' },
+    thickness: { type: 'number' },
+    stops: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { offset: { type: 'number' }, color: { type: 'string' } },
+        required: ['offset', 'color'],
+      },
+    },
+  },
+};
+
+const TYPO_STROKE_SCHEMA = {
+  type: 'object',
+  description: 'Stroke：{color,width(px),style?,paint?}；null 去掉描边。',
+  properties: {
+    color: { type: 'string' },
+    width: { type: 'number' },
+    style: { type: 'string', enum: ['solid', 'dashed', 'dotted'] },
+    paint: TYPO_PAINT_SCHEMA,
+  },
+};
+
+const TYPO_FRAME_SCHEMA = {
+  type: 'object',
+  description: '{x,y,w,h,rot}：文档 px，rot 为弧度。',
+  properties: {
+    x: { type: 'number' },
+    y: { type: 'number' },
+    w: { type: 'number' },
+    h: { type: 'number' },
+    rot: { type: 'number' },
+  },
+};
+
+const TYPO_ELEMENT_SCHEMA = {
+  type: 'object',
+  description:
+    '排版元素：kind 选 text（runs/text + style + fill/boxFill/boxStroke/glyphStroke + autoHeight）|' +
+    'shape（shape + fill/stroke + radius/sides/waist/inner/angle/corners + path/pathUnit）|' +
+    'image（assetId + fit/crop/key/quad/adjust/recolor/border/filter）。agent 造图形缺省 fill:none、stroke:null；' +
+    'style.shadow 的 dx/dy/blur 是字号倍数，元素 shadows 是文档 px。',
+  properties: {
+    id: { type: 'string' },
+    kind: { type: 'string', enum: ['text', 'shape', 'image'] },
+    name: { type: 'string' },
+    frame: TYPO_FRAME_SCHEMA,
+    opacity: { type: 'number' },
+    visible: { type: 'boolean' },
+    locked: { type: 'boolean' },
+    depth: { type: 'number' },
+    blend: { type: 'string' },
+    shadows: { type: 'array', items: { type: 'object' } },
+    blur: { type: 'number' },
+    transform3d: { type: 'object' },
+    animations: { type: 'array', items: { type: 'object' } },
+    animation: { type: 'object' },
+    text: { type: 'string' },
+    runs: { type: 'array', items: { type: 'object' } },
+    style: { type: 'object' },
+    fill: TYPO_PAINT_SCHEMA,
+    boxFill: TYPO_PAINT_SCHEMA,
+    boxStroke: TYPO_STROKE_SCHEMA,
+    glyphStroke: { type: 'object' },
+    autoHeight: { type: 'boolean', description: 'text 缺省 true：宽固定、高随内容。' },
+    shape: { type: 'string' },
+    stroke: TYPO_STROKE_SCHEMA,
+    radius: { type: 'number' },
+    sides: { type: 'integer' },
+    waist: { type: 'number' },
+    inner: { type: 'number' },
+    angle: { type: 'number' },
+    corners: { type: 'array', items: { type: 'number' } },
+    path: { type: 'string' },
+    pathUnit: { type: 'string', enum: ['percent', 'px'] },
+    clipFrame: { type: 'boolean' },
+    evenOdd: { type: 'boolean' },
+    gen: { type: 'object' },
+    imageFill: { type: 'object' },
+    assetId: { type: 'string' },
+    fit: { type: 'string', enum: ['fill', 'contain', 'cover', 'none'] },
+    crop: { type: 'object' },
+    key: { type: 'object' },
+    quad: { type: 'object' },
+    adjust: { type: 'object' },
+    recolor: { type: 'object' },
+    border: { type: 'object' },
+    filter: { type: 'object' },
+  },
+  required: ['kind'],
+};
+
+const TYPO_PATCH_SCHEMA = {
+  type: 'object',
+  description: '白名单纯量补丁（与元素字段同名）；省略 = 不改。',
+  properties: (() => {
+    const p = { ...TYPO_ELEMENT_SCHEMA.properties };
+    delete p.kind;
+    delete p.id;
+    return p;
+  })(),
+};
+
+const TYPO_ANIMATION_SCHEMA = {
+  type: 'object',
+  description: '动画：{prop,keys:[{t,v,ease?,color?}],target?:box|content} | {css} | {preset,duration?,delay?,loop?}；null 清空。',
+  properties: {
+    prop: { type: 'string' },
+    keys: { type: 'array', items: { type: 'object' } },
+    target: { type: 'string', enum: ['box', 'content'] },
+    css: { type: 'string' },
+    preset: { type: 'string' },
+    duration: { type: 'number' },
+    delay: { type: 'number' },
+    loop: { description: 'once | infinite | number' },
+    easing: { type: 'string' },
+    direction: { type: 'string' },
+    fill: { type: 'string' },
+  },
+};
+
+const TYPO_SCRIPTS_SCHEMA = {
+  type: 'array',
+  items: {
+    type: 'object',
+    properties: {
+      id: { type: 'string' },
+      name: { type: 'string' },
+      code: { type: 'string' },
+      enabled: { type: 'boolean' },
+      targets: { type: 'array', items: { type: 'string' } },
+      needs: { type: 'array', items: { type: 'string', enum: ['chars', 'canvas'] } },
+    },
+    required: ['code'],
+  },
+};
+
+const TYPO_CAMERA_SCHEMA = {
+  type: 'object',
+  description: '{x?, y?(文档 px), zoom?(0.05..40), rot?(度)}；null 复位。',
+  properties: {
+    x: { type: 'number' },
+    y: { type: 'number' },
+    zoom: { type: 'number' },
+    rot: { type: 'number' },
+  },
+};
+
+const TYPO_CAMERA_KEYS_SCHEMA = {
+  type: 'array',
+  description: '[{t(片段内绝对秒), v, ease?, color?}]（至少 1 帧）；null / [] 删轨道。',
+  items: {
+    type: 'object',
+    properties: {
+      t: { type: 'number' },
+      v: { type: 'number' },
+      ease: { description: '关键字 | [x1,y1,x2,y2] | {steps,jump}' },
+      color: { type: 'string' },
+    },
+    required: ['t', 'v'],
+  },
+};
+
+const TYPO_GROUP_PATCH_SCHEMA = {
+  type: 'object',
+  description: '{name?, fill?(Paint), stroke?(Stroke|null), radius?(px), padding?(px)}。',
+  properties: {
+    name: { type: 'string' },
+    fill: TYPO_PAINT_SCHEMA,
+    stroke: TYPO_STROKE_SCHEMA,
+    radius: { type: 'number' },
+    padding: { type: 'number' },
+  },
+};
+
+const TYPO_COLORS_SCHEMA = {
+  type: 'object',
+  description: '局部槽位 → hex 补丁。',
+  additionalProperties: { type: 'string' },
+};
+
+const TYPO_DOC_SCHEMA = {
+  type: 'object',
+  description:
+    '完整 TypographyDocument：size / background / elements（数组顺序 = z 序）/ groups / fonts / theme / camera /' +
+    ' cameraTracks / scripts。',
+  properties: {
+    clipId: { type: 'string' },
+    size: {
+      type: 'object',
+      properties: { w: { type: 'integer' }, h: { type: 'integer' } },
+      required: ['w', 'h'],
+    },
+    background: TYPO_PAINT_SCHEMA,
+    elements: { type: 'array', items: TYPO_ELEMENT_SCHEMA },
+    groups: { type: 'array', items: { type: 'object' } },
+    fonts: { type: 'array', items: { type: 'object' } },
+    theme: { type: 'string' },
+    camera: { type: 'object' },
+    cameraTracks: { type: 'object' },
+    scripts: TYPO_SCRIPTS_SCHEMA,
+  },
+};
+
 export const TOOLS = [
   /* --------------------------------------------------------------- 读 */
   {
@@ -1452,11 +1668,12 @@ export const TOOLS = [
       '加排版元素。element.kind 决定形态：text{text,frame?,style?,fill?,boxFill?,boxStroke?,autoHeight?} |' +
       'shape{shape,frame?,fill?,stroke?,radius?,sides?,waist?,inner?,angle?,path?,pathUnit?,clipFrame?} |' +
       'image{assetId,frame?,fit?,crop?}。frame = {x,y,w,h,rot}（文档 px，左上原点）。' +
+      'agent 造图形缺省 fill:none、stroke:null；text 的 autoHeight 缺省 true（宽固定、高随内容）。' +
       '三者都接受 animation / animations（与 typo_set_animation 同 schema，含自定义 css）' +
       '与 transform3d（元素级 3D）。',
     args: {
       clipId: F.string(),
-      element: F.any({ required: true, description: '元素对象（见 description）。' }),
+      element: F.any({ required: true, description: '元素对象（见 description）。', schema: TYPO_ELEMENT_SCHEMA }),
     },
   },
   {
@@ -1467,7 +1684,11 @@ export const TOOLS = [
       '返回 { elementIds, elements }（含落库后的值）。',
     args: {
       clipId: F.string(),
-      elements: F.any({ required: true, description: '元素对象数组（形状同 typo_add_element.element）。' }),
+      elements: F.any({
+        required: true,
+        description: '元素对象数组（形状同 typo_add_element.element）。',
+        schema: { type: 'array', items: TYPO_ELEMENT_SCHEMA },
+      }),
     },
   },
   {
@@ -1479,10 +1700,10 @@ export const TOOLS = [
       genId: F.string({ required: true }),
       params: F.scalars(),
       seed: F.integer({ description: '32 位无符号种子。' }),
-      frame: F.any({ description: '{x,y,w,h,rot}。' }),
+      frame: F.any({ description: '{x,y,w,h,rot}。', schema: TYPO_FRAME_SCHEMA }),
       name: F.string(),
-      fill: F.any(),
-      stroke: F.any(),
+      fill: F.any({ schema: TYPO_PAINT_SCHEMA }),
+      stroke: F.any({ schema: TYPO_STROKE_SCHEMA }),
     },
   },
   {
@@ -1508,8 +1729,8 @@ export const TOOLS = [
     args: {
       clipId: F.string(),
       names: F.stringArray({ required: true, description: '图标名数组（= 每个元素的 name）。' }),
-      frame: F.any({ description: '{x,y,w,h,rot}（只对单个图标生效）。' }),
-      stroke: F.any({ description: 'Stroke 对象，覆盖默认描边。' }),
+      frame: F.any({ description: '{x,y,w,h,rot}（只对单个图标生效）。', schema: TYPO_FRAME_SCHEMA }),
+      stroke: F.any({ description: 'Stroke 对象，覆盖默认描边。', schema: TYPO_STROKE_SCHEMA }),
     },
   },
   {
@@ -1527,7 +1748,7 @@ export const TOOLS = [
     args: {
       clipId: F.string(),
       elementId: F.string({ required: true }),
-      patch: F.any({ required: true }),
+      patch: F.any({ required: true, schema: TYPO_PATCH_SCHEMA }),
     },
   },
   {
@@ -1538,7 +1759,18 @@ export const TOOLS = [
       '所有 id 在改动之前校验。返回改后的 elements。',
     args: {
       clipId: F.string(),
-      updates: F.any({ required: true, description: '[{ elementId, patch }]' }),
+      updates: F.any({
+        required: true,
+        description: '[{ elementId, patch }]',
+        schema: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { elementId: { type: 'string' }, patch: TYPO_PATCH_SCHEMA },
+            required: ['elementId', 'patch'],
+          },
+        },
+      }),
     },
   },
   {
@@ -1573,7 +1805,7 @@ export const TOOLS = [
     args: {
       clipId: F.string(),
       elementId: F.string({ required: true }),
-      animation: F.any({ description: '动画对象，或 null 清空。' }),
+      animation: F.any({ description: '动画对象，或 null 清空。', schema: TYPO_ANIMATION_SCHEMA }),
       mode: F.string({ enum: ['replace', 'add'] }),
     },
   },
@@ -1614,7 +1846,7 @@ export const TOOLS = [
       '不要假定效果已经可见。',
     args: {
       clipId: F.string(),
-      scripts: F.any({ required: true, description: '脚本对象数组；[] 清空。' }),
+      scripts: F.any({ required: true, description: '脚本对象数组；[] 清空。', schema: TYPO_SCRIPTS_SCHEMA }),
     },
   },
   {
@@ -1679,7 +1911,7 @@ export const TOOLS = [
     args: {
       clipId: F.string(),
       groupId: F.string({ required: true }),
-      patch: F.any({ required: true, description: '{ name?, fill?, stroke?, radius?, padding? }' }),
+      patch: F.any({ required: true, description: '{ name?, fill?, stroke?, radius?, padding? }', schema: TYPO_GROUP_PATCH_SCHEMA }),
     },
   },
   {
@@ -1756,7 +1988,7 @@ export const TOOLS = [
       '且不改变图层矩形：被推出画布的内容由画布边缘裁掉。',
     args: {
       clipId: F.string(),
-      camera: F.camera({ required: true, description: '{ x?, y?, zoom?, rot? }（可以只给一部分）或 null。' }),
+      camera: F.camera({ required: true, description: '{ x?, y?, zoom?, rot? }（可以只给一部分）或 null。', schema: TYPO_CAMERA_SCHEMA }),
     },
   },
   {
@@ -1773,7 +2005,7 @@ export const TOOLS = [
       clipId: F.string(),
       channel: F.string({ required: true, description: '"x" | "y" | "zoom" | "rot"。' }),
       // 结构由控制平面校验（ease 有四种写法，JSON Schema 表达不了）。
-      keys: F.any({ required: true, description: '[{ t, v, ease? }]（至少 1 帧），或 null / [] 删除。' }),
+      keys: F.any({ required: true, description: '[{ t, v, ease? }]（至少 1 帧），或 null / [] 删除。', schema: TYPO_CAMERA_KEYS_SCHEMA }),
     },
   },
   {
@@ -1781,7 +2013,9 @@ export const TOOLS = [
     kind: 'write',
     description:
       '排版布局：align（axis + target canvas|selection）| distribute（axis h|v，至少 3 个）|' +
-      'grid（cols, rows?, gap?, margin?）| row | column。省略 elementIds = 所有未锁定元素。',
+      'grid（cols, rows?, gap?, margin?）| row | column。省略 elementIds = 所有未锁定元素。' +
+      'margin 单位文档 px，对 align（target:"canvas"）、grid、row、column 生效：align 省略时贴画布边，' +
+      'grid/row/column 省略时默认 round(min(w,h)*0.06)（1920×1080 为 65）。',
     args: {
       clipId: F.string(),
       op: F.string({ required: true, enum: ['align', 'distribute', 'grid', 'row', 'column'] }),
@@ -1798,7 +2032,7 @@ export const TOOLS = [
     name: 'artmatic_typo_set_background',
     kind: 'write',
     description: '文档背景（Paint：none | solid | linear | radial | texture）。',
-    args: { clipId: F.string(), paint: F.any({ required: true }) },
+    args: { clipId: F.string(), paint: F.any({ required: true, schema: TYPO_PAINT_SCHEMA }) },
   },
   {
     name: 'artmatic_typo_set_theme',
@@ -1829,7 +2063,7 @@ export const TOOLS = [
       id: F.string(),
       base: F.string(),
       name: F.string(),
-      colors: F.any({ description: '局部色槽 → hex。' }),
+      colors: F.any({ description: '局部色槽 → hex。', schema: TYPO_COLORS_SCHEMA }),
       scope: F.string({ enum: ['clip', 'project'] }),
     },
   },
@@ -1846,9 +2080,9 @@ export const TOOLS = [
       '整体替换文档（一笔撤销）。坏元素整条丢弃而不是整次失败 —— 看返回的 dropped；' +
       '不认识的键逐条列在 droppedKeys，非法动画条目列在 droppedAnimations' +
       '（如 elements[2].animations[0]），都不是静默归一化。动画（预设 / keys / 自定义 css）' +
-      '会被保留，所以 detail:full 读出来的文档改完可以直接写回。text 是纯文本，' +
-      '逐段行内格式不在这条路上。',
-    args: { clipId: F.string(), doc: F.any({ required: true }) },
+      '会被保留，所以 detail:full 读出来的文档改完可以直接写回。图形沿用 typo_add_element 的默认值' +
+      '（省略 fill = none、省略 stroke = null）。text 是纯文本，逐段行内格式不在这条路上。',
+    args: { clipId: F.string(), doc: F.any({ required: true, schema: TYPO_DOC_SCHEMA }) },
   },
 
   /* ------------------------------------------------------------ 插件 */

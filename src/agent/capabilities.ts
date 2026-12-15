@@ -47,7 +47,7 @@ import {
 } from '../effects/taxonomy';
 import { effectRegistryRevision, getEffect, listEffects } from '../effects/registry';
 import { algoRegistryRevision, getGenerator, listGenerators } from '../algos/registry';
-import { algoGroupOf, type AlgoGroupId } from '../algos/catalog';
+import { ALGO_CATALOG, algoGroupOf, type AlgoGroupId } from '../algos/catalog';
 import { listTransitions } from '../effects/transitions/registry';
 import { TRANSITION_CATALOG } from '../effects/transitions/catalog-info';
 import type { MessageKey } from '../i18n/locales';
@@ -83,6 +83,7 @@ import {
   SHAPE_KINDS,
   TEXTURE_PATTERNS,
 } from '../typography/document';
+import { DEFAULT_MARGIN_RATIO } from '../typography/agent-ops';
 import { SHAPES } from '../layout3d/primitives';
 import { GENERATORS } from '../layout3d/generators';
 import type {
@@ -178,7 +179,10 @@ function generatorCapability(id: string, detail: CapabilityDetail): GeneratorCap
   const out: GeneratorCapability = { id, kind: entry.kind, pluginId: entry.pluginId };
   if (detail === 'params') {
     out.name = resolveLabel(entry.nameKey, tr);
-    if (entry.desc) out.desc = resolveLabel(entry.desc, tr);
+    // 内置用目录的现成 descKey，插件自带 desc（目录里没有插件条目）。
+    const descKey = ALGO_CATALOG[id]?.descKey;
+    if (descKey) out.desc = tr(descKey);
+    else if (entry.desc) out.desc = resolveLabel(entry.desc, tr);
     out.group = algoGroupOf(id);
     out.params = serializeParams(getGenerator(id)?.params);
   }
@@ -192,9 +196,10 @@ function effectCapability(id: string, detail: CapabilityDetail): EffectCapabilit
   if (detail === 'params') {
     out.name = resolveLabel(entry.nameKey, tr);
     out.intent = def?.meta?.intent ?? effectIntentOf(id);
-    const descKey = EFFECT_CATALOG[id]?.descKey;
+    // Agent 读的是详细版（输入条件 + 参数质变），不是界面短 gloss。
+    const catalog = EFFECT_CATALOG[id];
     if (def?.meta?.desc) out.desc = resolveLabel(def.meta.desc, tr);
-    else if (descKey) out.desc = tr(descKey);
+    else if (catalog) out.desc = tr(catalog.agentDescKey);
     out.params = serializeParams(def?.params);
     if (def) {
       out.flags = {
@@ -757,14 +762,24 @@ export function getTypographyCapabilities(
       text:
         'fontSize is px. letterSpacing is px (NOT em): 8 means 8px between glyphs. ' +
         'lineHeight is a MULTIPLIER of fontSize (1.2 = 120%), not px. fontWeight is 100..900. ' +
-        'glyphStroke.width and boxStroke.width are px. shadows dx/dy/blur are document px. ' +
+        'glyphStroke.width and boxStroke.width are px. Element `shadows[]` (drop-shadow) dx / dy / blur ' +
+        'are DOCUMENT PX; text `style.shadow` (text-shadow, one object or an array) dx / dy / blur are ' +
+        'MULTIPLES OF fontSize (0.05 = 5% of the font size; e.g. default { dx: 0, dy: 0.045, blur: 0.09 }), ' +
+        'not px — resizeDocument is a no-op for it because it follows fontSize. ' +
         'rot on a frame is radians, but a text element has no rotation field of its own — ' +
         'frame.rot is the only rotation and it is applied around the box centre. ' +
-        'autoHeight:true means the box width is fixed and the height follows the text. ' +
+        'autoHeight:true (default) means the box width is fixed and the height follows the text; ' +
+        'text is no longer clipped vertically, and typo_measure treats overflowY as 0 (frame.h is a hint). ' +
         'Inline rich text lives in `runs: [{ text, style? }]`; style keys are fontFamily / fontSize (px) / ' +
         'fontWeight / fontStyle / letterSpacing (px) / color / textDecoration / highlight — anything ' +
         'omitted inherits the element style. `runs` is only returned when a run overrides something; ' +
         'otherwise send `text`.',
+      layout:
+        '`typo_layout` margin is DOCUMENT PX. align (target:"canvas"), grid, row and column accept margin; ' +
+        'align to the canvas touches the edge when margin is omitted, while grid / row / column default to ' +
+        `round(min(doc.size.w, doc.size.h) × ${DEFAULT_MARGIN_RATIO}) (65 at 1920×1080) — pass ` +
+        '`margin: round(min(w, h) × 0.06)` (or wider) when aligning to keep a safe margin. ' +
+        'target:"selection" ignores margin. gap is document px (row/column/grid default = short side × 0.03).',
       shapePath:
         '`path` is only read when `shape:"svg"`. Default coordinate space is 0..100 authored and ' +
         'stretched to the frame; `pathUnit:"px"` means the path is already in the element\'s own ' +

@@ -48,3 +48,49 @@ describe('typo_measure 的字体存在性判据', () => {
     expect(r.summary.unresolvedFonts).toEqual(['Missing Run Face']);
   });
 });
+
+describe('typo_measure 的 autoHeight', () => {
+  const tall = () => ({
+    chars: 500,
+    lines: 4,
+    contentHeight: 240,
+    contentWidth: 300,
+    overflowY: 200,
+    overflowX: 0,
+    estimated: false,
+  });
+
+  it('autoHeight 文本高随内容：overflowY 归零，不相交/出画按实际内容高度算', () => {
+    const doc = createTypographyDocument({ w: 800, h: 600 });
+    const auto = createTextElement({ w: 800, h: 600 }, { text: 'a\nb\nc\nd' });
+    auto.frame = { x: 40, y: 400, w: 300, h: 80, rot: 0 };
+    auto.autoHeight = true;
+    const below = createTextElement({ w: 800, h: 600 }, { text: 'x' });
+    below.frame = { x: 40, y: 520, w: 300, h: 40, rot: 0 };
+    below.autoHeight = false;
+    doc.elements.push(auto, below);
+
+    const r = measureDocument(doc, 'c1', {
+      measureText: tall,
+      fontResolves: () => true,
+    });
+    const m = r.elements.find((e) => e.id === auto.id)!;
+    expect(m.text!.overflowY).toBe(0);
+    expect(r.summary.textOverflow).not.toContain(auto.id);
+    // 内容高 240px：auto 文本盖到 y=520 之后，与 y=520 的框相交
+    expect(r.overlaps.some((p) => p.a === auto.id && p.b === below.id)).toBe(true);
+    // 40 + 240 = 640 > 600，按实际内容高度出画
+    expect(r.summary.outside).toContain(auto.id);
+  });
+
+  it('autoHeight:false 时仍报垂直溢出', () => {
+    const doc = createTypographyDocument({ w: 800, h: 600 });
+    const fixed = createTextElement({ w: 800, h: 600 }, { text: 'a\nb\nc\nd' });
+    fixed.frame = { x: 40, y: 40, w: 300, h: 80, rot: 0 };
+    fixed.autoHeight = false;
+    doc.elements.push(fixed);
+    const r = measureDocument(doc, 'c1', { measureText: tall, fontResolves: () => true });
+    expect(r.elements[0]!.text!.overflowY).toBe(200);
+    expect(r.summary.textOverflow).toContain(fixed.id);
+  });
+});

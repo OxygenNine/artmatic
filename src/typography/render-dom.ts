@@ -300,6 +300,11 @@ function buildGroupShell(
   return shell;
 }
 
+/** 文本元素的 autoHeight 标记：宽固定、高随内容（渲染侧与写侧共享同一个字段）。 */
+function isAutoHeight(el: TypographyElement): boolean {
+  return el.kind === 'text' && el.autoHeight;
+}
+
 function buildElement(
   el: TypographyElement,
   doc: TypographyDocument,
@@ -309,6 +314,7 @@ function buildElement(
 ): HTMLElement | null {
   // `target: 'box'` 的动画层包在外壳**之外**（见文件头），所以外壳这时退化成
   // 「铺满外层」的一层，几何由最外层承担。
+  const autoHeight = isAutoHeight(el);
   const boxAnims = el.animations.filter((a) => animTargetOf(a) === 'box');
   const contentAnims = el.animations.filter((a) => animTargetOf(a) !== 'box');
 
@@ -316,7 +322,7 @@ function buildElement(
   shell.className = `typo-el typo-el-${el.kind}`;
   shell.setAttribute(EL_ID_ATTR, el.id);
   // theme 是给阴影色用的（阴影色可以是配色方案引用）。
-  applyDecls(shell, elementStyle(el, theme, { inset: boxAnims.length > 0, camera: doc }));
+  applyDecls(shell, elementStyle(el, theme, { inset: boxAnims.length > 0, camera: doc, autoHeight }));
   // 文本框背景 / 边框画在**外壳**上，在文字之下；字形填充在内层另一个节点
   // （`background-clip: text`），两者互不干扰 —— 见 css.ts::textBoxStyle。
   if (el.kind === 'text') applyDecls(shell, textBoxStyle(el, theme));
@@ -328,7 +334,7 @@ function buildElement(
     const layer = document.createElement('div');
     layer.className = 'typo-anim';
     layer.setAttribute(ANIM_ID_ATTR, anim.id);
-    applyDecls(layer, animLayerStyle());
+    applyDecls(layer, animLayerStyle(autoHeight));
     cursor.appendChild(layer);
     cursor = layer;
   }
@@ -341,7 +347,7 @@ function buildElement(
   const scriptLayer = document.createElement('div');
   scriptLayer.className = 'typo-script';
   scriptLayer.setAttribute(SCRIPT_LAYER_ATTR, '1');
-  applyDecls(scriptLayer, scriptLayerStyle());
+  applyDecls(scriptLayer, scriptLayerStyle(autoHeight));
   cursor.appendChild(scriptLayer);
   cursor = scriptLayer;
 
@@ -365,7 +371,7 @@ function buildElement(
     wrap.className = 'typo-box';
     wrap.setAttribute(BOX_ATTR, el.id);
     wrap.setAttribute(ANIM_ID_ATTR, anim.id);
-    applyDecls(wrap, i === 0 ? boxWrapStyle(el) : animLayerStyle());
+    applyDecls(wrap, i === 0 ? boxWrapStyle(el, autoHeight) : animLayerStyle(autoHeight));
     wrap.appendChild(node);
     node = wrap;
   }
@@ -425,7 +431,7 @@ function buildContent(
   if (el.kind === 'text') {
     const box = document.createElement('div');
     box.className = 'typo-text';
-    applyDecls(box, textStyle(el.style, theme));
+    applyDecls(box, textStyle(el.style, theme, isAutoHeight(el)));
     // 字形填充（渐变 / 径向 / 纹理）。放在 textStyle **之后** —— 它要能覆盖
     // textStyle 里的 `color`（裁切填充时字形本身是透明的）。
     applyDecls(box, textFillStyle(textFillOf(el), theme));
@@ -690,7 +696,7 @@ function unwrapShell(node: HTMLElement): HTMLElement {
  * 只有**最外层**承担 frame 定位（`boxWrapStyle`），内层是 `inset: 0` 的填充层：
  * 每层都写 left/top 的话偏移会被累加（拖一下元素，动画层跑出两倍距离）。
  */
-function syncBoxLayers(shell: HTMLElement, el: TypographyElement): void {
+function syncBoxLayers(shell: HTMLElement, el: TypographyElement, autoHeight: boolean): void {
   const layers: HTMLElement[] = [];
   let p = shell.parentElement;
   while (p && p.hasAttribute(BOX_ATTR)) {
@@ -699,7 +705,7 @@ function syncBoxLayers(shell: HTMLElement, el: TypographyElement): void {
   }
   for (let i = 0; i < layers.length; i++) {
     const isOutermost = i === layers.length - 1;
-    applyDecls(layers[i]!, isOutermost ? boxWrapStyle(el) : animLayerStyle());
+    applyDecls(layers[i]!, isOutermost ? boxWrapStyle(el, autoHeight) : animLayerStyle(autoHeight));
   }
 }
 
@@ -730,8 +736,9 @@ function syncElement(
   needs?: ElementScriptNeeds,
 ): void {
   const boxCount = el.animations.filter((a) => animTargetOf(a) === 'box').length;
-  syncBoxLayers(shell, el);
-  applyDecls(shell, elementStyle(el, theme, { inset: boxCount > 0, camera: doc }));
+  const autoHeight = isAutoHeight(el);
+  syncBoxLayers(shell, el, autoHeight);
+  applyDecls(shell, elementStyle(el, theme, { inset: boxCount > 0, camera: doc, autoHeight }));
   // 与 buildElement 同一份声明：就地同步时切回「无填充」由它复位。
   if (el.kind === 'text') applyDecls(shell, textBoxStyle(el, theme));
 
@@ -741,12 +748,12 @@ function syncElement(
   for (let i = 0; i < contentCount; i++) {
     const layer = cursor as HTMLElement | null;
     if (!layer || !layer.hasAttribute(ANIM_ID_ATTR)) return;
-    applyDecls(layer, animLayerStyle());
+    applyDecls(layer, animLayerStyle(autoHeight));
     cursor = layer.firstElementChild;
   }
   const scriptLayer = cursor as HTMLElement | null;
   if (scriptLayer?.hasAttribute(SCRIPT_LAYER_ATTR)) {
-    applyDecls(scriptLayer, scriptLayerStyle());
+    applyDecls(scriptLayer, scriptLayerStyle(autoHeight));
     syncScriptCanvas(scriptLayer, el);
     cursor = scriptLayer.firstElementChild;
   }
@@ -754,7 +761,7 @@ function syncElement(
   if (!content) return;
 
   if (el.kind === 'text') {
-    applyDecls(content, textStyle(el.style, theme));
+    applyDecls(content, textStyle(el.style, theme, autoHeight));
     // 与 buildContent 同一份声明：切回纯色时这里负责**复位**上一次的裁切。
     applyDecls(content, textFillStyle(textFillOf(el), theme));
     // 同理：关掉描边时靠这份声明把宽度写回 0。

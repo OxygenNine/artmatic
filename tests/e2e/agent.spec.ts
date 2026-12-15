@@ -488,6 +488,7 @@ test('v4：typo_measure 量真实文字，only 隔离只渲一层且不改工程
         text: 'THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG AGAIN AND AGAIN AND AGAIN',
         frame: { x: 16, y: 16, w: 150, h: 16 },
         style: { fontSize: 16 },
+        autoHeight: false,
       },
       { kind: 'shape', shape: 'rect', frame: { x: 30, y: 20, w: 80, h: 80 } },
       { kind: 'shape', shape: 'rect', frame: { x: 310, y: 0, w: 100, h: 40 } },

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DEFAULT_MARGIN_RATIO,
   addGeneratedShape,
   addShapeElement,
   addTextElement,
@@ -9,6 +10,7 @@ import {
   applyTextFill,
   coerceDocument,
   coercePaint,
+  defaultMargin,
   docView,
   elementViewById,
   findTextDoc,
@@ -225,6 +227,27 @@ describe('布局', () => {
     expect(el.frame.x).toBe(400);
   });
 
+  it('align 支持 margin（画布锚框内缩）；省略时仍贴画布边', () => {
+    const d = doc({ w: 1000, h: 1000 });
+    const el = addTextElement(d, { text: 'x', frame: { x: 10, y: 10, w: 200, h: 100 } });
+    applyLayout(d, { op: 'align', axis: 'left', elementIds: [el.id] });
+    expect(el.frame.x).toBe(0);
+    applyLayout(d, { op: 'align', axis: 'left', margin: 40, elementIds: [el.id] });
+    expect(el.frame.x).toBe(40);
+    applyLayout(d, { op: 'align', axis: 'right', margin: 40, elementIds: [el.id] });
+    expect(el.frame.x).toBe(1000 - 40 - 200);
+    applyLayout(d, { op: 'align', axis: 'bottom', margin: 40, elementIds: [el.id] });
+    expect(el.frame.y).toBe(1000 - 40 - 100);
+    // margin 过大时夹住，不让锚框宽高变成负数（元素仍保持原尺寸）
+    applyLayout(d, { op: 'align', axis: 'left', margin: 99999, elementIds: [el.id] });
+    expect(el.frame.x).toBe(499);
+  });
+
+  it('defaultMargin 是短边 6%，grid/row/column 与能力清单共用它', () => {
+    expect(defaultMargin(doc({ w: 1920, h: 1080 }))).toBe(65);
+    expect(DEFAULT_MARGIN_RATIO).toBe(0.06);
+  });
+
   it('distribute 少于 3 个元素时不动', () => {
     const d = doc();
     const a = addTextElement(d, { text: 'a' });
@@ -308,6 +331,36 @@ describe('不可信文档的降级', () => {
     expect(coercePaint({ kind: 'wat' })).toEqual({ kind: 'none' });
     expect(coercePaint(null)).toEqual({ kind: 'none' });
     expect(coercePaint({ kind: 'solid', color: '#ff0000' })).toEqual({ kind: 'solid', color: '#ff0000' });
+  });
+
+  it('整份替换里的 shape 也遵守 agent 默认值：没给 fill = none、没给 stroke = null', () => {
+    const out = coerceDocument(
+      {
+        size: { w: 800, h: 600 },
+        elements: [
+          { kind: 'shape', shape: 'rect' },
+          { kind: 'shape', shape: 'line' },
+          {
+            kind: 'shape',
+            shape: 'rect',
+            fill: { kind: 'solid', color: '#ff0000' },
+            stroke: { color: '#00ff00', width: 3 },
+          },
+        ],
+      },
+      doc(),
+    );
+    const [bareRect, bareLine, explicit] = out.elements as Extract<
+      (typeof out.elements)[number],
+      { kind: 'shape' }
+    >[];
+    expect(bareRect!.fill).toEqual({ kind: 'none' });
+    expect(bareRect!.stroke).toBeNull();
+    // line 在工厂里默认带白描边，整份替换走 agent 默认值时必须覆盖成 null
+    expect(bareLine!.fill).toEqual({ kind: 'none' });
+    expect(bareLine!.stroke).toBeNull();
+    expect(explicit!.fill).toEqual({ kind: 'solid', color: '#ff0000' });
+    expect(explicit!.stroke).toMatchObject({ color: '#00ff00', width: 3 });
   });
 });
 
