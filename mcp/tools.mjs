@@ -1246,12 +1246,14 @@ export const TOOLS = [
     name: 'artmatic_font_sheet',
     kind: 'view',
     description:
-      '字体样张：按当前系统（Windows / macOS）的常见预装字体目录，经真实渲染校验后每页 20 个族' +
-      '拼成图，标注族名 / 角色 / 语言覆盖，并按覆盖选择拉丁或中文样张。不弹 Local Font Access ' +
-      '授权。省略 page = 第 1 页；越界会返回 pageCount。未知系统退回内置字体并标 source:"builtin"。',
+      '字体样张：scope 取 system（默认，当前系统预装目录，经真实渲染校验剔除缺的）、builtin（内置四族）、' +
+      'all（两者合并）或 user（本机用户自装字体——需用户先在界面里读取本机字体）。每页 20 个族，标注' +
+      '族名 / 角色 / 语言覆盖，按覆盖选拉丁或中文样张。传 families 时逐个做渲染校验，没装的进 missing，' +
+      '对应格标 resolved:false 并显示 MISSING（不会静默画成回落字体）。不弹 Local Font Access 授权；' +
+      '省略 page = 第 1 页；越界返回 pageCount。',
     args: {
       page: F.integer({ minimum: 1, description: '页码，默认 1。' }),
-      scope: F.string({ enum: ['system', 'builtin', 'all'], description: '来源范围，默认 system。' }),
+      scope: F.string({ enum: ['system', 'builtin', 'all', 'user'], description: '来源范围，默认 system。' }),
       sample: F.string({ description: '自定义样张文本。' }),
       families: F.stringArray({ description: '显式字体族名列表（替代系统目录）。' }),
     },
@@ -1342,7 +1344,9 @@ export const TOOLS = [
     kind: 'read',
     description:
       '排版能力：图形种类（及各自的专属参数）、22 个程序化生成器（含语义 notes）、配色方案、' +
-      '填充形态、布局操作，以及 units（px / 0..1 比例 / rot 弧度 / 生成器坐标系）。',
+      '填充形态、布局操作，以及 units（px / 0..1 比例 / rot 弧度 / 生成器坐标系）。fonts 给字体三档' +
+      '清单（内置 / 本机可渲染的平台预装 / 本机用户自装）+ 每个族角色、语言覆盖、性格与适用场景、' +
+      '字重 + recommended 按角色候选 + 可移植性说明（平台 / 本机字体换机器会回落）。',
     args: {},
   },
   {
@@ -1618,7 +1622,8 @@ export const TOOLS = [
     kind: 'read',
     description:
       '排版几何体检（不渲染）：每个元素的框、文字实际内容高度 / 行数 / 被裁掉多少、' +
-      '出画距离、元素两两相交（文本压字单独标出）。适合「正文溢出 / 元素叠在一起」时先量再挪。',
+      '出画距离、元素两两相交（文本压字单独标出）。文本元素的 fontResolved=false 表示声明的' +
+      '字体族（含行内覆盖）在本机渲染不出来、读数来自回落字体，summary.unresolvedFonts 列这些族。',
     args: {
       clipId: F.string(),
       elementIds: F.stringArray({ description: '只看这些元素（省略 = 全部）。' }),

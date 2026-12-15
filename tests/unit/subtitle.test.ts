@@ -8,6 +8,7 @@ import {
   decodeSubtitleBytes,
   parseSubtitle,
   parseSubtitleTime,
+  planSubtitleTracks,
   readSubtitleParam,
   sanitizeSubtitleStyle,
   sanitizeSubtitleText,
@@ -78,28 +79,28 @@ describe('parseSubtitle (srt)', () => {
     expect(r.dropped).toBe(2);
   });
 
-  it('重叠条目压成相邻（同轨不装重叠片段）', () => {
+  it('重叠条目保留各自区间（导入时再分轨，不再压成相邻）', () => {
     const raw = [
       '1', '00:00:01,000 --> 00:00:05,000', 'long', '',
       '2', '00:00:02,000 --> 00:00:06,000', 'other', '',
     ].join('\n');
     const r = parseSubtitle('a.srt', raw)!;
-    expect(r.cues.map((c) => [c.start, c.end])).toEqual([
-      [1, 2],
-      [2, 6],
+    expect(r.cues.map((c) => [c.start, c.end, c.text])).toEqual([
+      [1, 5, 'long'],
+      [2, 6, 'other'],
     ]);
+    expect(r.dropped).toBe(0);
   });
 
-  it('被完全盖住的那条丢弃并计入 dropped', () => {
+  it('被完全盖住的条目也保留（双语字幕常见，由导入分轨）', () => {
     const raw = [
       '1', '00:00:01,000 --> 00:00:05,000', 'a', '',
       '2', '00:00:02,000 --> 00:00:03,000', 'b', '',
       '3', '00:00:02,000 --> 00:00:04,000', 'c', '',
     ].join('\n');
     const r = parseSubtitle('a.srt', raw)!;
-    // a 被压到 2s；b 与 c 同起点，b 被压成 2..2（长度 0）→ 丢弃，留更长的 c。
-    expect(r.cues.map((c) => c.text)).toEqual(['a', 'c']);
-    expect(r.dropped).toBe(1);
+    expect(r.cues.map((c) => c.text)).toEqual(['a', 'b', 'c']);
+    expect(r.dropped).toBe(0);
   });
 });
 
@@ -144,9 +145,13 @@ describe('parseSubtitle (lrc)', () => {
     expect(r.cues[0]!.end).toBeCloseTo(2.5, 6);
   });
 
-  it('同一时刻重复行只留第一条', () => {
-    const r = parseSubtitle('a.lrc', ['[00:01.00]a', '[00:01.00]b'].join('\n'))!;
-    expect(r.cues.map((c) => c.text)).toEqual(['a']);
+  it('同一时刻的多行保留（双语歌词原文 + 译文）并共享到下一不同时刻', () => {
+    const r = parseSubtitle('a.lrc', ['[00:01.00]a', '[00:01.00]b', '[00:03.00]c'].join('\n'))!;
+    expect(r.cues.map((c) => [c.start, c.end, c.text])).toEqual([
+      [1, 3, 'a'],
+      [1, 3, 'b'],
+      [3, 9, 'c'],
+    ]);
   });
 
   it('增强 LRC 的行内时间戳不留在文本里', () => {
@@ -158,6 +163,76 @@ describe('parseSubtitle (lrc)', () => {
     const r = parseSubtitle('a.lrc', ['[offset:-5000]', '[00:01.00]x'].join('\n'))!;
     expect(r.cues).toHaveLength(0);
     expect(r.dropped).toBe(1);
+  });
+});
+
+describe('planSubtitleTracks', () => {
+  it('不重叠条目只有一轨，默认底部', () => {
+    const plans = planSubtitleTracks([
+      { start: 0, end: 1, text: 'a' },
+      { start: 1, end: 2, text: 'b' },
+    ]);
+    expect(plans).toHaveLength(1);
+    expect(plans[0]!.vertical).toBe('bottom');
+    expect(plans[0]!.cues.map((c) => c.text)).toEqual(['a', 'b']);
+  });
+
+  it('双语 LRC（同一时刻两行）分成两轨：默认位置不同、同轨不重叠、一条不丢', () => {
+    const raw = [
+      '[00:00:00] 何も無いけど寂しくなった',
+      '[00:03:00] 尽管一无所有还是感到寂寞',
+      '[00:03:00] 僕の心はアンティークの色',
+      '[00:05:00] 我的心已就此开始泛黄褪色',
+      '[00:05:00] だから旅に出る遠く旅に出る',
+      '[00:08:00] 所以我踏上旅程奔赴遥远之处',
+      '[00:08:00] オマジナイの衣装ひとつ抱いて',
+      '[00:11:00] 怀中只揣着那件魔法女仆的衣服',
+      '[00:11:00] ぽっかり空いた空白だけが',
+    ].join('\n');
+    const parsed = parseSubtitle('song.lrc', raw)!;
+    expect(parsed.cues).toHaveLength(9);
+
+    const plans = planSubtitleTracks(parsed.cues);
+    expect(plans).toHaveLength(2);
+    expect(plans.map((p) => p.vertical)).toEqual(['bottom', 'top']);
+    expect(plans.map((p) => p.cues.length)).toEqual([5, 4]);
+    for (const plan of plans) {
+      for (let i = 1; i < plan.cues.length; i++) {
+        expect(plan.cues[i]!.start).toBeGreaterThanOrEqual(plan.cues[i - 1]!.end);
+      }
+    }
+    // 同一时刻的两句必须落在不同轨道（否则画面叠成一行）。
+    for (let i = 1; i < parsed.cues.length; i++) {
+      if (Math.abs(parsed.cues[i]!.start - parsed.cues[i - 1]!.start) < 1e-6) {
+        const trackOf = (text: string) =>
+          plans.findIndex((p) => p.cues.some((c) => c.text === text));
+        expect(trackOf(parsed.cues[i]!.text)).not.toBe(trackOf(parsed.cues[i - 1]!.text));
+      }
+    }
+  });
+
+  it('SRT 部分重叠分轨，空出的旧轨会被复用', () => {
+    const plans = planSubtitleTracks([
+      { start: 1, end: 5, text: 'a' },
+      { start: 2, end: 6, text: 'b' },
+      { start: 5, end: 7, text: 'c' },
+    ]);
+    expect(plans.map((p) => p.cues.map((c) => c.text))).toEqual([['a', 'c'], ['b']]);
+    expect(plans.map((p) => p.vertical)).toEqual(['bottom', 'top']);
+  });
+
+  it('三路同时重叠：三条轨，位置依次为底 / 顶 / 中', () => {
+    const plans = planSubtitleTracks([
+      { start: 0, end: 2, text: 'a' },
+      { start: 0, end: 2, text: 'b' },
+      { start: 0, end: 2, text: 'c' },
+    ]);
+    expect(plans.map((p) => p.vertical)).toEqual(['bottom', 'top', 'middle']);
+    expect(plans.map((p) => p.cues[0]!.text)).toEqual(['a', 'b', 'c']);
+  });
+
+  it('空输入返回空列表', () => {
+    expect(planSubtitleTracks([])).toEqual([]);
   });
 });
 

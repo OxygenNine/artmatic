@@ -366,7 +366,14 @@ export const AGENT_TOOLS: ToolSpec[] = [
     description:
       'Shape kinds (with supported params), 22 procedural SVG generators (with parameter schemas ' +
       'and semantic notes), themes, paint forms, blend modes, layout ops, and a `units` block ' +
-      'that says what the numbers mean (px vs 0..1 ratios, rot in radians, generator box).',
+      'that says what the numbers mean (px vs 0..1 ratios, rot in radians, generator box). The ' +
+      '`fonts` block is the three-tier font inventory: builtin (ships with Artmatic, portable), ' +
+      'platform (OS preinstalled families verified to render on this machine, desktop-only), and ' +
+      'local.userInstalled (Local Font Access families that are NOT in the known OS preinstalled ' +
+      'catalog; only available after the user loaded local fonts in the UI). Each entry carries ' +
+      'role / scripts / personality-and-use description / weights; `fonts.recommended` maps ' +
+      'display / text / mono / cjkDisplay / cjkText to 2-3 candidates. Platform and local fonts ' +
+      'are NOT portable — prefer builtin for deliverables, or declare the dependency.',
     params: [],
     writes: false,
   },
@@ -596,16 +603,20 @@ export const AGENT_TOOLS: ToolSpec[] = [
   {
     name: 'font_sheet',
     description:
-      'Rendered specimen sheet of fonts the current OS is likely to have preinstalled (Windows / ' +
-      'macOS catalogs, checked with a real render test; missing families are dropped before ' +
-      'paging). No Local Font Access prompt. 20 families per page (4 columns × 5 rows), labelled with family / role / ' +
-      'script coverage and drawn with a Latin or CJK sample according to that coverage. Omit ' +
-      '`page` for page 1; out-of-range returns pageCount. On an unknown OS (or when none of the ' +
-      'catalog fonts render) it falls back to the bundled fonts and says source:"builtin". Pass ' +
-      '`families` to inspect explicit family names from the project instead.',
+      'Rendered specimen sheet of fonts. scope "system" (default) pages the OS preinstalled ' +
+      'catalog (Windows / macOS) after a real render check so missing families are dropped; ' +
+      '"builtin" pages the four bundled families; "all" combines both; "user" pages the ' +
+      'user-installed families identified from the local font list (requires the user to have ' +
+      'loaded local fonts in the UI first). 20 families per page (4 columns × 5 rows), labelled ' +
+      'with family / role / script coverage and drawn with a Latin or CJK sample. Pass `families` ' +
+      'to inspect explicit candidates: each cell is render-tested, and families that are not ' +
+      'installed are listed in `missing` with cells marked resolved:false (shown as MISSING — ' +
+      'never silently drawn in a fallback face). Omit `page` for page 1; out-of-range returns ' +
+      'pageCount. On an unknown OS (or when no catalog font renders) system falls back to the ' +
+      'bundled fonts and says source:"builtin".',
     params: [
       p('page', 'integer', 'Page number, default 1.'),
-      p('scope', 'string', 'system (default) | builtin | all.', { enum: ['system', 'builtin', 'all'] }),
+      p('scope', 'string', 'system (default) | builtin | all | user.', { enum: ['system', 'builtin', 'all', 'user'] }),
       p('sample', 'string', 'Custom sample text (overrides the language-aware default).'),
       p('families', 'stringArray', 'Explicit font family names to render instead of the system catalog.'),
     ],
@@ -723,9 +734,13 @@ export const AGENT_TOOLS: ToolSpec[] = [
   {
     name: 'plan_write',
     description:
-      'Overwrite the task plan (max 8000 chars). Write ## sections; mark work items as `- [ ]` / ' +
-      '`- [x]` — that checklist is what the periodic reminder counts, and what the user sees in the ' +
-      'plan panel. Tick items as you finish them instead of rewriting the whole plan.',
+      'Overwrite the task plan (max 16000 chars). Write ## sections; under ## Shots give each shot ' +
+      'a `### <start>–<end>s · <title>` heading (seconds, end exclusive) and `- hero:` / ' +
+      '`- support:` / `- motion:` / `- text:` / `- handoff:` / `- intent:` lines, where intent ' +
+      'states deliberate rule-breaking or none. Mark work items as `- [ ]` / `- [x]` — that ' +
+      'checklist is what the periodic reminder counts and what the plan panel shows; the active ' +
+      'shot card is also shown and editable in the preview. Tick items as you finish them instead ' +
+      'of rewriting the whole plan.',
     params: [req('text', 'string', 'Full markdown content (replaces the file).')],
     writes: false,
     appOnly: true,
@@ -1866,7 +1881,11 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'height / line count / clipped overflow, how far elements stick out of the canvas, and ' +
       'pairwise overlaps (text-on-text flagged). Use it instead of guessing pixels when text ' +
       'overflows its box or elements collide, and before moving things around by trial and error. ' +
-      'Text sizes are measured in the browser; `estimated:true` means no DOM was available.',
+      'Text sizes are measured in the browser; `estimated:true` means no DOM was available. For ' +
+      'text elements `fontResolved` is false when a declared font family (element or inline run) ' +
+      'does not render on this machine — the measurement is then in a fallback face; ' +
+      'summary.unresolvedFonts lists those families. Check get_typography_capabilities().fonts ' +
+      'for valid families.',
     params: [OPT_CLIP_ID, p('elementIds', 'stringArray', 'Only these elements. Omit = all.')],
     writes: false,
   },

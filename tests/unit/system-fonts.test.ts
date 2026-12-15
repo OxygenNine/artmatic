@@ -4,6 +4,7 @@ import {
   SYSTEM_FONTS_MACOS,
   SYSTEM_FONTS_WINDOWS,
   detectFontOs,
+  fontRoleRecommendations,
   fontSampleFor,
   sliceFontPage,
   sortFontDefs,
@@ -34,6 +35,7 @@ describe('系统字体候选目录', () => {
         family: `Font ${String(i + 1).padStart(2, '0')}`,
         role: 'text' as const,
         scripts: ['latin'] as const,
+        description: 'test',
       })),
     );
     const p1 = sliceFontPage(list, undefined)!;
@@ -57,6 +59,34 @@ describe('系统字体候选目录', () => {
     const rank = { display: 0, text: 1, mono: 2 } as const;
     for (let i = 1; i < sorted.length; i += 1) {
       expect(rank[sorted[i - 1]!.role]).toBeLessThanOrEqual(rank[sorted[i]!.role]);
+    }
+  });
+
+  it('每个目录条目都带性格 / 适用场景描述（模型按它选字体）', () => {
+    for (const list of [SYSTEM_FONTS_WINDOWS, SYSTEM_FONTS_MACOS]) {
+      expect(list.length).toBe(20);
+      for (const d of list) expect(d.description.trim().length, d.family).toBeGreaterThan(30);
+    }
+  });
+
+  it('能力清单里的推荐角色都是目录里真实存在的族', () => {
+    for (const os of ['windows', 'macos'] as const) {
+      const rec = fontRoleRecommendations(os);
+      const known = new Map(systemFontDefs(os).map((d) => [d.family, d]));
+      for (const role of ['display', 'text', 'mono', 'cjkDisplay', 'cjkText'] as const) {
+        expect(rec[role].length, `${os}.${role}`).toBeGreaterThanOrEqual(2);
+        expect(rec[role].length, `${os}.${role}`).toBeLessThanOrEqual(3);
+        for (const family of rec[role]) {
+          const def = known.get(family);
+          // 内置族由 font-inventory 合并；其余必须是平台目录里的族。
+          if (!['Inter', 'JetBrains Mono', 'Lora', 'Outfit'].includes(family)) {
+            expect(def, `${os}.${role} -> ${family}`).toBeTruthy();
+            if (role === 'cjkDisplay' || role === 'cjkText') {
+              expect(def!.scripts, `${family} 应覆盖中文`).toContain('cjk');
+            }
+          }
+        }
+      }
     }
   });
 

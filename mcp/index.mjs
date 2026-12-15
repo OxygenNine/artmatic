@@ -449,6 +449,8 @@ async function dispatch(name, args, extra) {
             srcIn: args.srcIn,
             speed: args.speed,
             doc: args.doc,
+            text: args.text,
+            subtitleStyle: args.subtitleStyle,
             code: args.code,
             ref: args.ref,
           },

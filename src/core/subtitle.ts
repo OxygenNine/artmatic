@@ -299,9 +299,50 @@ export interface SubtitleCue {
 
 export interface SubtitleParseResult {
   format: SubtitleFormat;
+  /**
+   * 条目之间**可以重叠**（双语字幕的同一时刻两句 / SRT 的重叠块）—— 导入时由
+   * `planSubtitleTracks` 分到互不重叠的多条轨道，解析层不负责压短或丢弃。
+   */
   cues: SubtitleCue[];
-  /** 被丢掉的时间块数（时间轴无效 / 空文本 / 超过上限）。 */
+  /** 被丢掉的时间块数（时间轴无效 / 空文本 / 时长过短 / 超过上限）。 */
   dropped: number;
+}
+
+/** 分轨结果：同轨不重叠，每条轨带一个默认纵向位置。 */
+export interface SubtitleTrackPlan {
+  cues: SubtitleCue[];
+  /** 该轨默认纵向位置（底部 / 顶部 / 居中），防止同帧多轨字幕叠在画面上同一处。 */
+  vertical: SubtitleVertical;
+}
+
+const SUBTITLE_LANE_VERTICALS: readonly SubtitleVertical[] = ['bottom', 'top', 'middle'];
+
+/**
+ * 把可能重叠的字幕条目分到若干条互不重叠的轨道（区间图着色）。
+ *
+ * 双语 LRC / SRT 常在**同一时刻**（或互相重叠的时间段）给原文与译文各一条：
+ * 解析层保留它们，这里按起始时间排序后放进第一条已经空出的轨道，否则新开一条。
+ * 轨道数 = 最大同时出现的条数，且保持「同轨不重叠」的不变量；每轨同时获得
+ * 不同的默认纵向位置（底部 / 顶部 / 居中），否则分轨后画面仍会叠在一起。
+ */
+export function planSubtitleTracks(cues: readonly SubtitleCue[]): SubtitleTrackPlan[] {
+  const sorted = [...cues].sort((a, b) => a.start - b.start || a.end - b.end);
+  const lanes: SubtitleTrackPlan[] = [];
+  const laneEnds: number[] = [];
+  for (const cue of sorted) {
+    let lane = laneEnds.findIndex((end) => end <= cue.start);
+    if (lane < 0) {
+      lane = lanes.length;
+      lanes.push({
+        cues: [],
+        vertical: SUBTITLE_LANE_VERTICALS[lane % SUBTITLE_LANE_VERTICALS.length] ?? 'bottom',
+      });
+      laneEnds.push(cue.end);
+    }
+    lanes[lane]!.cues.push(cue);
+    laneEnds[lane] = cue.end;
+  }
+  return lanes;
 }
 
 /** 扩展名 → 格式。不是字幕文件返回 null（调用方据此走普通素材导入）。 */
@@ -378,8 +419,10 @@ function parseTimedBlocks(body: string, format: 'srt' | 'vtt'): SubtitleParseRes
  * LRC 解析（歌词）。
  *
  * 三种真实存在的写法：一行一个时间戳、一行多个时间戳（副歌复用同一句）、
- * 以及 `[offset:±ms]` 全局位移（正数 = 整体更晚）。结束时间取**下一条的开始**
- * （歌词的语义就是一直唱到下一句），最后一条没有下一条，给 `LRC_TAIL_SEC`。
+ * 以及 `[offset:±ms]` 全局位移（正数 = 整体更晚）。结束时间取**下一条不同时刻**
+ * 的开始（歌词的语义就是一直唱到下一句）；同一时刻的多行（双语歌词的原文 /
+ * 译文）共享同一段，不在这里丢 —— 交给 `planSubtitleTracks` 分轨。最后一条
+ * 没有下一条，给 `LRC_TAIL_SEC`。
  */
 const LRC_TAIL_SEC = 6;
 
@@ -421,23 +464,25 @@ function parseLrc(body: string): SubtitleParseResult {
   raw.sort((a, b) => a.start - b.start);
   const cues: SubtitleCue[] = [];
   let dropped = 0;
-  for (let i = 0; i < raw.length; i++) {
-    const cur = raw[i]!;
-    if (cur.start < 0) {
-      dropped += 1;
+  for (let i = 0; i < raw.length; ) {
+    const start = raw[i]!.start;
+    // 同一时刻的一组（双语歌词的原文 + 译文）共享同一个结束时刻。
+    let j = i + 1;
+    while (j < raw.length && Math.abs(raw[j]!.start - start) < 1e-6) j++;
+    if (start < 0) {
+      dropped += j - i;
+      i = j;
       continue;
     }
-    // 同一时刻的重复行（多标签 / 重复戳）只留第一条：叠在一起读不出来。
-    const prev = cues[cues.length - 1];
-    if (prev && Math.abs(prev.start - cur.start) < 1e-6) continue;
-    const next = raw[i + 1];
-    const end = next && next.start > cur.start ? next.start : cur.start + LRC_TAIL_SEC;
-    cues.push({ start: cur.start, end, text: cur.text });
+    const next = raw[j];
+    const end = next && next.start > start ? next.start : start + LRC_TAIL_SEC;
+    for (let k = i; k < j; k++) cues.push({ start, end, text: raw[k]!.text });
+    i = j;
   }
   return finishCues('lrc', cues, dropped);
 }
 
-/** 统一收尾：排序、去重、**压掉重叠**、上限、丢弃计数。 */
+/** 统一收尾：排序、去重、时长检查、上限、丢弃计数。重叠条目原样保留（由导入层分轨）。 */
 function finishCues(format: SubtitleFormat, input: SubtitleCue[], dropped: number): SubtitleParseResult {
   const cues = [...input].sort((a, b) => a.start - b.start || a.end - b.end);
   const out: SubtitleCue[] = [];
@@ -453,18 +498,15 @@ function finishCues(format: SubtitleFormat, input: SubtitleCue[], dropped: numbe
     if (seen.has(key)) continue;
     seen.add(key);
     /*
-     * 同一条视觉轨不装重叠片段（`VisualTrack` 的不变量）。字幕文件里
-     * 「两行同时出现」是常见写法，直接把 end 压到下一条的开头即可 ——
-     * 硬塞重叠片段会让时间轴的邻接 / 转场逻辑拿到自相矛盾的几何。
-     * 被完全盖住的那条丢掉并计入 dropped（它本来也读不到）。
+     * **不压掉重叠**：同一条视觉轨不装重叠片段（`VisualTrack` 的不变量）在导入时
+     * 靠 `planSubtitleTracks` 分轨满足。双语字幕（同一时刻两句）与 SRT 的重叠块
+     * 都要保留下来；这里只挡真正零长 / 过短、剪不出片段的条目。
      */
-    const next = cues[i + 1];
-    const end = next && next.start < cue.end ? next.start : cue.end;
-    if (!(end - cue.start >= 0.02)) {
+    if (!(cue.end - cue.start >= 0.02)) {
       lost += 1;
       continue;
     }
-    out.push({ start: cue.start, end, text: cue.text.slice(0, MAX_SUBTITLE_TEXT) });
+    out.push({ start: cue.start, end: cue.end, text: cue.text.slice(0, MAX_SUBTITLE_TEXT) });
   }
   return { format, cues: out, dropped: lost };
 }

@@ -18,6 +18,7 @@
  */
 
 import type { TextElement, TypographyDocument, TypographyElement } from '../typography/document';
+import { familyRenders } from '../typography/font-registry';
 import { plainTextOf } from '../typography/rich-text';
 
 export interface MeasureRect {
@@ -51,6 +52,13 @@ export interface MeasuredElement {
   locked: boolean;
   /** 只有文本元素有。 */
   text?: TextContentMeasure;
+  /** 文本元素的首选族（元素级 `style.fontFamily`）。 */
+  fontFamily?: string;
+  /**
+   * 文本元素用到的每个族都能渲染吗。`false` = 声明了但本机没装，量到的是
+   * 回落字体的宽度（读数是**错的**，先改字体或装上）。
+   */
+  fontResolved?: boolean;
   /** 超出画布的像素数（正值 = 越界多少）。 */
   outside?: { left: number; top: number; right: number; bottom: number };
 }
@@ -81,6 +89,8 @@ export interface TypographyMeasure {
     overlapPairs: number;
     /** 带旋转的元素个数（相交按未旋转框算）。 */
     rotated: number;
+    /** 文档里声明了但本机渲染不出来的族（去重；空 = 全部有字体）。 */
+    unresolvedFonts: string[];
   };
 }
 
@@ -89,6 +99,8 @@ export interface MeasureOptions {
   elementIds?: string[];
   /** 覆盖文字度量（单测注入；省略 = DOM 或估算）。 */
   measureText?: (el: TextElement) => TextContentMeasure | null;
+  /** 族是否可渲染（测试注入；省略 = `familyRenders`，无 DOM 时恒 true）。 */
+  fontResolves?: (family: string) => boolean;
 }
 
 /* --------------------------------------------------------------- 小工具 */
@@ -238,6 +250,8 @@ export function measureDocument(
   const only = opt.elementIds && opt.elementIds.length ? new Set(opt.elementIds) : null;
   const picked: TypographyElement[] = doc.elements.filter((e) => !only || only.has(e.id));
   const measureText = opt.measureText ?? ((el: TextElement) => measureTextWithDom(el) ?? estimateTextContent(el));
+  const resolves = opt.fontResolves ?? ((family: string) => familyRenders(family));
+  const unresolved: string[] = [];
 
   const elements: MeasuredElement[] = picked.map((el) => {
     const out: MeasuredElement = {
@@ -248,7 +262,18 @@ export function measureDocument(
       visible: el.visible,
       locked: el.locked,
     };
-    if (el.kind === 'text') out.text = measureText(el) ?? estimateTextContent(el);
+    if (el.kind === 'text') {
+      out.text = measureText(el) ?? estimateTextContent(el);
+      out.fontFamily = el.style.fontFamily;
+      // 行内覆盖的字体也算：只查元素级会漏掉「那一段换了个没装的字体」。
+      const families = new Set<string>([el.style.fontFamily]);
+      for (const run of el.runs) {
+        if (run.style?.fontFamily) families.add(run.style.fontFamily);
+      }
+      const bad = [...families].filter((f) => f && !resolves(f));
+      out.fontResolved = bad.length === 0;
+      for (const f of bad) if (!unresolved.includes(f)) unresolved.push(f);
+    }
 
     const left = clampPositive(-el.frame.x);
     const top = clampPositive(-el.frame.y);
@@ -293,6 +318,7 @@ export function measureDocument(
       outside: elements.filter((e) => e.outside).map((e) => e.id),
       overlapPairs: overlaps.length,
       rotated: visible.filter((e) => Math.abs(e.frame.rot) > 1e-6).length,
+      unresolvedFonts: unresolved,
     },
   };
 }

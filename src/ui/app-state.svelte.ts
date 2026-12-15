@@ -36,7 +36,13 @@ import { withExportFrame } from '../render/export-frame';
 import { exportOwner } from '../exporters/export-gate';
 import { FontRegistry } from '../typography/font-registry';
 import { PluginHost } from '../plugins/host';
-import { localFontSource, queryLocalFontFamilies } from '../typography/local-fonts';
+import {
+  localFontSource,
+  normalizeFamilies,
+  profileLocalFontRecords,
+  queryLocalFontRecords,
+  type LocalFontProfile,
+} from '../typography/local-fonts';
 import { TypographyRuntime } from '../typography/runtime';
 import { PreviewCacheController } from './preview-cache';
 import { cachePieces, cacheRanges, type CachePiece } from '../core/preview-cache';
@@ -164,6 +170,8 @@ interface UiPrefs {
   previewCacheMB: number;
   /** 预览工具条收成一个悬浮球（画面小时很挡视线）。 */
   previewBarCollapsed: boolean;
+  /** 预览画面上的分镜说明卡（当前镜头的结构化字段；默认开，可在预览工具条关掉）。 */
+  shotNotes: boolean;
   /**
    * 吸附档位。存 UI 偏好而不是工程：它描述的是**这次剪辑的工作习惯**
    * （对手感而言「吸附到拍」还是「自由」是跨工程都一致的），与内容无关。
@@ -325,6 +333,7 @@ function loadUiPrefs(): UiPrefs {
     previewCache: false,
     previewCacheMB: 1024,
     previewBarCollapsed: false,
+    shotNotes: true,
     /*
      * 吸附只存**当前形态**那一份（`snap`），重启后另一份回到该形态的默认值。
      * 存一份而不是两份是刻意的：两份要在切形态时同时写，任何一条路径漏写
@@ -379,6 +388,7 @@ function loadUiPrefs(): UiPrefs {
         typeof p.previewBarCollapsed === 'boolean'
           ? p.previewBarCollapsed
           : fallback.previewBarCollapsed,
+      shotNotes: typeof p.shotNotes === 'boolean' ? p.shotNotes : fallback.shotNotes,
       // 档位必须是这个形态真有的（老偏好里可能存着 `frame` 而形态是节奏）。
       snap: snapFitsMode(savedSnap, timelineMode) ? savedSnap : defaultSnapForMode(timelineMode),
       timelineMode,
@@ -885,6 +895,7 @@ class AppState {
     await this.previewCacheCtl?.clear();
   }
   previewBarCollapsed = $state(false);
+  shotNotes = $state(true);
   /** 正在把当前帧导出成 PNG（挡住连点、禁用按钮；见 `snapshotFrame`）。 */
   snapshotting = $state(false);
   shortcutScheme = $state<ShortcutScheme>('artmatic');
@@ -1020,6 +1031,12 @@ class AppState {
    */
   localFontFamilies = $state<string[]>([]);
 
+  /** 本机字体的族级画像（字重 / 斜体），给 Agent 的字体清单用。 */
+  localFontProfiles = $state<LocalFontProfile[]>([]);
+
+  /** 这次会话里是否真的成功枚举过本机字体（区分「没点过」与「点了没有」）。 */
+  localFontsEnumerated = $state(false);
+
   /** 字体表变更后调一次（注册内置字体、用户导入之后）。 */
   refreshFontFamilies(): void {
     this.fontFamilies = this.fonts.families();
@@ -1038,12 +1055,16 @@ class AppState {
    * 还是该换个浏览器。
    */
   async loadLocalFonts(): Promise<void> {
-    const r = await queryLocalFontFamilies();
+    const r = await queryLocalFontRecords();
     switch (r.kind) {
-      case 'ok':
-        this.localFontFamilies = r.families;
-        this.flash(tr('typo.localFontsLoaded', { n: r.families.length }), 'success');
+      case 'ok': {
+        const families = normalizeFamilies(r.fonts.map((f) => f.family));
+        this.localFontFamilies = families;
+        this.localFontProfiles = profileLocalFontRecords(r.fonts);
+        this.localFontsEnumerated = true;
+        this.flash(tr('typo.localFontsLoaded', { n: families.length }), 'success');
         return;
+      }
       case 'denied':
         this.flash(tr('typo.localFontsDenied'), 'error');
         return;
@@ -2465,6 +2486,7 @@ class AppState {
     this.previewCacheMB = prefs.previewCacheMB;
     void this.previewCacheCtl?.setEnabled(this.previewCache);
     this.previewBarCollapsed = prefs.previewBarCollapsed;
+    this.shotNotes = prefs.shotNotes;
     this.timelineMode = prefs.timelineMode;
     /*
      * 只持久化了「当前形态」那一份档位；另一份回到该形态的默认值
@@ -2522,6 +2544,12 @@ class AppState {
   setPreviewBarCollapsed(v: boolean): void {
     if (this.previewBarCollapsed === v) return;
     this.previewBarCollapsed = v;
+    this.persistUi();
+  }
+
+  setShotNotes(v: boolean): void {
+    if (this.shotNotes === v) return;
+    this.shotNotes = v;
     this.persistUi();
   }
 
@@ -2789,6 +2817,7 @@ class AppState {
       previewCache: this.previewCache,
       previewCacheMB: this.previewCacheMB,
       previewBarCollapsed: this.previewBarCollapsed,
+      shotNotes: this.shotNotes,
       snap: this.snap,
       timelineMode: this.timelineMode,
       shortcutScheme: this.shortcutScheme,

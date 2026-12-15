@@ -156,6 +156,47 @@ export async function queryLocalFontRecords(
   }
 }
 
+/** 某族在本机的面概况（给 Agent 的「族名 / 字重 / 斜体」画像）。 */
+export interface LocalFontProfile {
+  family: string;
+  weights: number[];
+  italic: boolean;
+}
+
+/** 把记录归并成每族一条（weights 升序去重）。 */
+export function profileLocalFontRecords(fonts: readonly LocalFontData[]): LocalFontProfile[] {
+  const byFamily = new Map<string, { weights: Set<number>; italic: boolean }>();
+  for (const f of fonts) {
+    const family = f.family.trim();
+    if (!family) continue;
+    const face = styleTextToFace(String(f.style ?? ''));
+    let entry = byFamily.get(family);
+    if (!entry) {
+      entry = { weights: new Set<number>(), italic: false };
+      byFamily.set(family, entry);
+    }
+    entry.weights.add(face.weight);
+    if (face.italic) entry.italic = true;
+  }
+  return [...byFamily.entries()]
+    .map(([family, v]) => ({
+      family,
+      weights: [...v.weights].sort((a, b) => a - b),
+      italic: v.italic,
+    }))
+    .sort((a, b) => a.family.localeCompare(b.family));
+}
+
+/** 本机字体枚举的快照（注入控制平面的形状；UI 在用户点按钮后填它）。 */
+export interface LocalFontsSnapshot {
+  /** 当前环境有没有 Local Font Access。 */
+  supported: boolean;
+  /** 用户这次会话里是否真的成功枚举过一次。 */
+  enumerated: boolean;
+  families: string[];
+  profiles?: readonly LocalFontProfile[];
+}
+
 /** 只要族名时的薄包装（字体下拉用）。 */
 export async function queryLocalFontFamilies(
   source?: LocalFontSource | null,

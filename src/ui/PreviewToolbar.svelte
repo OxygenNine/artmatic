@@ -2,7 +2,7 @@
   /**
    * PreviewToolbar.svelte — 悬浮在预览画面上的**半透明**工具栏。
    *
-   * 只放「怎么看」的三个开关：帧率档、分辨率档、暂停回全质。
+   * 只放「怎么看」的几个开关：帧率档、分辨率档、暂停回全质、镜头说明。
    * 它们**只影响预览**：导出走 `Renderer.setExportSize`，那条路完全不过
    * 这些档位（`syncSize` 在导出尺寸钉死时会直接返回）。
    *
@@ -95,6 +95,16 @@
         onchange={(v) => appState.setPreviewRestoreOnPause(v)}
       />
       <span class="pv-lbl">{tr('app.previewRestore')}</span>
+    </span>
+
+    <span class="pv-item">
+      <Checkbox
+        checked={appState.shotNotes}
+        tipText={tr('app.previewShotNotesTip')}
+        testid="preview-shot-notes"
+        onchange={(v) => appState.setShotNotes(v)}
+      />
+      <span class="pv-lbl">{tr('app.previewShotNotes')}</span>
     </span>
 
     <!-- 全屏：放在收起按钮左边（同一族「工具栏自身的开关」）。

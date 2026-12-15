@@ -439,6 +439,13 @@ const controlContext: ControlContext = {
     if (s.includes('mac') || s.includes('darwin') || s.includes('iphone') || s.includes('ipad')) return 'macos';
     return 'other';
   },
+  // 本机字体枚举（用户点「载入本机字体」后由 Local Font Access 填上）。
+  getLocalFonts: () => ({
+    supported: appState.supportsLocalFonts,
+    enumerated: appState.localFontsEnumerated,
+    families: [...appState.localFontFamilies],
+    profiles: appState.localFontProfiles.map((p) => ({ ...p, weights: [...p.weights] })),
+  }),
   // 给模型看的笔记 / 计划（`<工程>/agent/*.md`）。无目录工程只活在内存里。
   readAgentMemo: (kind) => appState.readAgentMemo(kind),
   writeAgentMemo: (kind, text) => appState.writeAgentMemo(kind, text),

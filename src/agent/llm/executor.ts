@@ -565,7 +565,7 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
         case 'font_sheet': {
           const r = await control.fontSheet({
             ...(typeof args.page === 'number' ? { page: args.page } : {}),
-            ...(typeof args.scope === 'string' ? { scope: args.scope as 'system' | 'builtin' | 'all' } : {}),
+            ...(typeof args.scope === 'string' ? { scope: args.scope as 'system' | 'builtin' | 'all' | 'user' } : {}),
             ...(typeof args.sample === 'string' ? { sample: args.sample } : {}),
             ...(Array.isArray(args.families) ? { families: args.families.map(String) } : {}),
           });
@@ -724,6 +724,10 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
               ...(typeof args.srcIn === 'number' ? { srcIn: args.srcIn } : {}),
               ...(typeof args.speed === 'number' ? { speed: args.speed } : {}),
               ...(args.doc !== undefined ? { doc: args.doc } : {}),
+              ...(typeof args.text === 'string' ? { text: args.text } : {}),
+              ...(args.subtitleStyle && typeof args.subtitleStyle === 'object'
+                ? { subtitleStyle: args.subtitleStyle as never }
+                : {}),
               ...(typeof args.code === 'string' ? { code: args.code } : {}),
               ...(args.ref && typeof args.ref === 'object' ? { ref: args.ref as never } : {}),
               ...(typeof args.blend === 'string' ? { blend: args.blend as never } : {}),

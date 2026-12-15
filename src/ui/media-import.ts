@@ -23,7 +23,15 @@
  */
 
 import { newId, type SourceClip } from '../core/schema';
-import { defaultSubtitleStyle, decodeSubtitleBytes, parseSubtitle, subtitleFormatOf, subtitleLabel } from '../core/subtitle';
+import {
+  defaultSubtitleStyle,
+  decodeSubtitleBytes,
+  parseSubtitle,
+  planSubtitleTracks,
+  subtitleFormatOf,
+  subtitleLabel,
+  type SubtitleCue,
+} from '../core/subtitle';
 import { contentOfBlob, contentOfBytes, contentOfPath } from '../project/fingerprint';
 import { platform } from '../platform/index';
 import { adoptFileHandle } from '../project/fs';
@@ -515,26 +523,41 @@ export async function importSubtitleFile(file: File, target: ImportTarget): Prom
     return 0;
   }
   const base = file.name.replace(/\.[^.]+$/, '').trim() || tr('tl.clipSubtitle');
-  const clips: SourceClip[] = parsed.cues.map((cue) => ({
-    kind: 'source',
-    id: newId(),
-    start: cue.start,
-    end: cue.end,
-    label: subtitleLabel(cue.text),
-    fadeSec: 0,
-    curves: {},
-    source: { type: 'subtitle', text: cue.text, style: defaultSubtitleStyle() },
-    blend: 'normal',
-    opacity: 1,
-    transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 },
-    fit: 'contain',
+  /*
+   * 双语字幕（LRC 同一时刻的原文 / 译文、SRT 重叠块）在解析层原样保留，
+   * 这里按同轨不重叠分成多条轨道，并给每条轨一个默认纵向位置（底 / 顶 / 中）
+   * 防止它们画在画面同一处。单语文件只有一条轨，行为与以前一致。
+   */
+  const lanes = planSubtitleTracks(parsed.cues);
+  const tracks = lanes.map((lane, i) => ({
+    name: i === 0 ? base : `${base} ${i + 1}`,
+    clips: lane.cues.map(
+      (cue: SubtitleCue): SourceClip => ({
+        kind: 'source',
+        id: newId(),
+        start: cue.start,
+        end: cue.end,
+        label: subtitleLabel(cue.text),
+        fadeSec: 0,
+        curves: {},
+        source: {
+          type: 'subtitle',
+          text: cue.text,
+          style: { ...defaultSubtitleStyle(), vertical: lane.vertical },
+        },
+        blend: 'normal',
+        opacity: 1,
+        transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 },
+        fit: 'contain',
+      }),
+    ),
   }));
-  const end = clips.reduce((m, c) => Math.max(m, c.end), 0);
-  appState.store.addSubtitleTrack(base, clips, end);
+  const end = parsed.cues.reduce((m, cue) => Math.max(m, cue.end), 0);
+  appState.store.addSubtitleTracks(tracks, end);
   // 选中第一条：用户下一步几乎一定是改字体 / 字号，检查器就在那儿。
-  appState.selectedClipIds = [clips[0]!.id];
-  appState.flash(tr('tl.importSubtitleDone', { n: clips.length }), 'success');
-  return clips.length;
+  appState.selectedClipIds = [tracks[0]!.clips[0]!.id];
+  appState.flash(tr('tl.importSubtitleDone', { n: parsed.cues.length }), 'success');
+  return parsed.cues.length;
 }
 
 /* ------------------------------------------------------------------ 批量 */

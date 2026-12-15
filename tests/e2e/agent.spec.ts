@@ -801,3 +801,80 @@ test('计划：写文件 → 抽屉入口 → 弹窗读渲染 / 编辑 → 读�
   });
   expect(after).toBe(edited);
 });
+
+test('计划分镜：预览显示当前镜头卡、原地编辑写回 plan.md，工具条可开关', async ({ page }) => {
+  await boot(page);
+
+  const plan = [
+    '## Goal',
+    '测试分镜',
+    '',
+    '## Shots',
+    '### 0–4s · 开场',
+    '- hero: mandelbrot',
+    '- support: scanlines',
+    '- motion: 推进',
+    '- text: TITLE',
+    '- handoff: 硬切',
+    '- intent: 故意单色',
+    '',
+    '### 4–8s · 高潮',
+    '- hero: tunnel-3d',
+    '- support: none',
+    '- motion: 旋转',
+    '- text: none',
+    '- handoff: 叠化',
+    '- intent: none',
+  ].join('\n');
+
+  await page.evaluate(async (text) => {
+    const C = (window as never as { __artmatic: { control: ControlApi } }).__artmatic.control;
+    await C.writeAgentMemo('plan', text);
+  }, plan);
+
+  // 播放头 0s 落在第一镜：卡上显示时间段、标题与结构化字段。
+  await expect(page.getByTestId('plan-shot-card')).toBeVisible();
+  await expect(page.getByTestId('plan-shot-range')).toHaveText('0–4s');
+  await expect(page.getByTestId('plan-shot-title')).toHaveText('开场');
+  await expect(page.getByTestId('plan-shot-value-hero')).toHaveText('mandelbrot');
+  await expect(page.getByTestId('plan-shot-value-intent')).toHaveText('故意单色');
+
+  // 预览工具条开关：关掉隐藏、再点恢复。
+  await page.getByTestId('preview-shot-notes').click();
+  await expect(page.getByTestId('plan-shot-card')).toHaveCount(0);
+  await page.getByTestId('preview-shot-notes').click();
+  await expect(page.getByTestId('plan-shot-card')).toBeVisible();
+
+  // 播放头进入第二镜：卡跟着换。
+  await page.evaluate(() => {
+    const A = (window as never as { __artmatic: { appState: { playT: number } } }).__artmatic;
+    A.appState.playT = 5;
+  });
+  await expect(page.getByTestId('plan-shot-range')).toHaveText('4–8s');
+  await expect(page.getByTestId('plan-shot-title')).toHaveText('高潮');
+
+  // 原地编辑：改时间与字段 → 保存 → 卡立刻反映新值。
+  await page.getByTestId('plan-shot-edit').click();
+  await expect(page.getByTestId('plan-shot-editor')).toBeVisible();
+  await page.getByTestId('plan-shot-start').fill('4.5');
+  await page.getByTestId('plan-shot-end').fill('9');
+  await page.getByTestId('plan-shot-field-hero').fill('kaleidoscope');
+  await page.getByTestId('plan-shot-field-intent').fill('刻意留白');
+  await page.getByTestId('plan-shot-save').click();
+  await expect(page.getByTestId('plan-shot-editor')).toHaveCount(0);
+  await expect(page.getByTestId('plan-shot-range')).toHaveText('4.5–9s');
+  await expect(page.getByTestId('plan-shot-value-hero')).toHaveText('kaleidoscope');
+  await expect(page.getByTestId('plan-shot-value-intent')).toHaveText('刻意留白');
+
+  // 读回文件：只有改的那一镜变了，别的镜头原样保留。
+  const after = await page.evaluate(async () => {
+    const C = (window as never as { __artmatic: { control: ControlApi } }).__artmatic.control;
+    const r = (await C.readAgentMemo('plan')) as { ok: boolean; data: { text: string } | null };
+    return r.ok ? (r.data?.text ?? '') : '';
+  });
+  expect(after).toContain('### 4.5–9s · 高潮');
+  expect(after).toContain('- hero: kaleidoscope');
+  expect(after).toContain('- intent: 刻意留白');
+  expect(after).toContain('### 0–4s · 开场');
+  expect(after).toContain('- intent: 故意单色');
+});

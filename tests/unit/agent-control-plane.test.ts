@@ -109,6 +109,28 @@ describe('读接口', () => {
     expect(caps.curveModes).toEqual(['keyframe', 'impulse', 'follower']);
   });
 
+  it('getTypographyCapabilities 暴露字体三档清单（含本机用户自装与角色推荐）', async () => {
+    const h = harness(undefined, {
+      getPlatformOs: () => 'windows',
+      getLocalFonts: () => ({
+        supported: true,
+        enumerated: true,
+        families: ['Microsoft YaHei', '微软雅黑', 'My Custom Face', 'Inter'],
+        profiles: [{ family: 'My Custom Face', weights: [400, 600], italic: false }],
+      }),
+    });
+    const caps = await ok(h.cp.getTypographyCapabilities());
+    expect(caps.fonts.builtin.map((f) => f.family)).toEqual(['Inter', 'JetBrains Mono', 'Lora', 'Outfit']);
+    expect(caps.fonts.platform.os).toBe('windows');
+    expect(caps.fonts.platform.families.some((f) => f.family === 'Microsoft YaHei')).toBe(true);
+    expect(caps.fonts.recommended.cjkText[0]).toBe('Microsoft YaHei');
+    expect(caps.fonts.local.enumerated).toBe(true);
+    expect(caps.fonts.local.preinstalledCount).toBeGreaterThanOrEqual(2);
+    expect(caps.fonts.local.userInstalled.map((f) => f.family)).toEqual(['My Custom Face']);
+    expect(caps.fonts.local.userInstalled[0]!.weights).toEqual([400, 600]);
+    expect(JSON.parse(JSON.stringify(caps.fonts))).toEqual(caps.fonts);
+  });
+
   it('three_view 分页读内联代码（行号 + nextOffset）', async () => {
     const h = harness();
     const track = visualTrackId(h);
@@ -2084,3 +2106,33 @@ describe('工程色板与 Design Token（LAYER 2）', () => {
   });
 });
 
+
+describe('字幕片段（addClip / set_params）', () => {
+  it('addClip 接收 text + subtitleStyle，set_params 能改 text 与样式', async () => {
+    const h = harness();
+    const track = visualTrackId(h);
+    const added = await ok(
+      h.cp.addClip(track, {
+        kind: 'subtitle',
+        text: '第一句',
+        subtitleStyle: { size: 90, vertical: 'top' },
+        start: 0,
+        end: 2,
+        id: 'sub1',
+      }),
+    );
+    expect(added.clipId).toBe('sub1');
+    const clip = h.store.findClip('sub1')!.clip;
+    if (clip.kind !== 'source' || clip.source.type !== 'subtitle') throw new Error('应为字幕片段');
+    expect(clip.source.text).toBe('第一句');
+    expect(clip.source.style.size).toBe(90);
+    expect(clip.source.style.vertical).toBe('top');
+
+    const set = await ok(h.cp.setClipSourceParams('sub1', { text: '第二句', size: 120 }));
+    expect(set.values).toMatchObject({ text: '第二句', size: 120 });
+    const after = h.store.findClip('sub1')!.clip;
+    if (after.kind !== 'source' || after.source.type !== 'subtitle') throw new Error('应为字幕片段');
+    expect(after.source.text).toBe('第二句');
+    expect(after.source.style.size).toBe(120);
+  });
+});

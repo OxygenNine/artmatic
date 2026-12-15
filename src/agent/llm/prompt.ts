@@ -107,8 +107,11 @@ call changes the actual project, and every write is undoable.
   inventing a new scale per shot.
 - \`plan_read\` / \`plan_write\` own \`<project>/agent/plan.md\`. For multi-step work write the plan
   first (## Goal / ## Shots / ## Beats / ## Palette / ## Checklist with \`- [ ]\` items), then tick
-  items as you finish them. The plan is re-injected at the start of a turn and the user can open
-  and edit it from the top bar.
+  items as you finish them. Under ## Shots, each shot is a \`### <start>–<end>s · <title>\` heading
+  (seconds, end exclusive) plus \`- hero: / - support: / - motion: / - text: / - handoff: /
+  - intent:\` lines; \`intent\` declares deliberate rule-breaking ("intentionally monochrome").
+  The plan is re-injected at the start of a turn, the active shot card is shown and editable in
+  the preview, and the user can open and edit the full plan from the agent drawer.
 
 # Outside facts
 - \`web_search\` (only present when the provider offers it) is how you get current facts:

@@ -115,6 +115,8 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   整工程快照。
 - `typo_measure` 是**纯读**的几何体检（文字实际内容高度 / 溢出 / 相交 / 出画）。
   文字度量优先用 DOM，没有 DOM 时标 `estimated:true`；别把估算当实测。
+  `fontResolved:false` / `summary.unresolvedFonts` 报「声明了但没装」的族（含行内覆盖），
+  此时读数是回落字体的宽度。字体三档清单在 `get_typography_capabilities().fonts`。
 - `render_frame` / `frame_signature` 的 `only` 是**观察用**隔离（浅拷贝一个
   project 给渲染器，不改 store、不 bump version）。它只在出图这一帧生效。
   `trackId` / `elementId` 都接受数组。**隔离会连特效轨一起隐藏** —— 它是「看某一层
@@ -136,7 +138,7 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - **感知拼图（Layer 1）**：`variant_sheet`（按 `get_capabilities().intents` 选组；
   不传 `target` 是静态缩略图总览，传了才在工程浅拷贝上现场应用）、`param_sweep`
   （参数被曲线/关键帧覆盖时拒绝）、`layer_sheet`（逐层隔离 + 特效开关对照）、
-  `font_sheet`（系统字体目录校验后分页，未知系统退回内置）、`palette_sheet`
+  `font_sheet`（系统字体目录校验后分页，未知系统退回内置；显式 families 没装进 missing；scope:'user' 看本机用户自装）、`palette_sheet`
   （配色方案拼图：角色色带 + 明暗底样张 + WCAG 对比度；支持 `paletteIds` 与
   不落库的 `roles` 临时覆盖）。它们全部只读：
   不 commit、不抬版本、不改 `store.project`；现场批量取帧都在 `serialView` 锁内、
@@ -759,6 +761,13 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
 - **`<工程>/agent/project.md`（笔记）与 `plan.md`（计划）是过程，不是工程数据**：
   不进 `project.json`、不进撤销、不进 `.artmatic` 包（`project/agent-memo.ts`）。
   改它们不该让工程变脏，也不该抬 `SCHEMA_VERSION`。
+- **`plan.md` 的 `## Shots` 是结构化分镜**：每镜一个 `### <start>–<end>s · <title>`
+  标题（秒、结束开区间）+ `- hero:` / `- support:` / `- motion:` / `- text:` /
+  `- handoff:` / `- intent:` 行。解析与改一镜的纯函数在 `memo.ts::planShots` /
+  `activePlanShot` / `updatePlanShot`；**markdown 是唯一真源**，预览上的镜头卡
+  （`ui/agent/PlanShotOverlay.svelte`）与计划弹窗都只读它、写回也走
+  `updatePlanShot` → `writeAgentMemo`，不另存一份。新增字段键要同时改
+  `PLAN_SHOT_FIELDS` 与提示词 / `plan_write` / 能力清单。
 - **注入点在 user 消息尾部**（`session.memoText()`），不是系统提示：系统提示是整会话
   常量，改它等于让全部历史按未命中计费。去重靠**扫标记**（`[project memo — plan, rev X]`）
   而不是记账 —— 压缩与硬裁剪是唯一会让注入消失的两条路，扫描天然自愈。

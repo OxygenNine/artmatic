@@ -114,8 +114,10 @@ import {
 } from '../typography/theme';
 import { paletteDescription } from '../typography/palette-catalog';
 import { effectThumbUrl, transitionThumbUrl, algoThumbUrl } from '../assets/thumbnails';
-import { BUILTIN_FONTS, familyRenders } from '../typography/font-registry';
+import { familyRenders } from '../typography/font-registry';
+import { buildFontInventory, classifyLocalFamilies, inferFontTraits } from '../typography/font-inventory';
 import {
+  BUILTIN_FONT_DEFS,
   FONT_PAGE_SIZE,
   detectFontOs,
   fontSampleFor,
@@ -541,7 +543,7 @@ export interface LayerSheetRequest {
 
 export interface FontSheetRequest {
   page?: number;
-  scope?: 'system' | 'builtin' | 'all';
+  scope?: 'system' | 'builtin' | 'all' | 'user';
   sample?: string;
   families?: string[];
   size?: Size;
@@ -554,10 +556,12 @@ export interface FontSheetResult {
   page: number;
   pageCount: number;
   total: number;
-  /** 实际采用的来源（system 不可用时退回 builtin）。 */
-  source: 'system' | 'builtin';
+  /** 实际采用的来源（system 不可用时退回 builtin；user = 本机用户自装）。 */
+  source: 'system' | 'builtin' | 'user';
   os: FontOs;
-  cells: { index: number; family: string; role: string; scripts: string[] }[];
+  cells: { index: number; family: string; role: string; scripts: string[]; resolved: boolean }[];
+  /** 显式 `families` 里本机渲染不出来的族名（声明了但没装，绝不静默画成回落字体）。 */
+  missing: string[];
 }
 
 export interface PaletteSheetRequest {
@@ -1806,7 +1810,13 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     async getTypographyCapabilities() {
       return run<TypographyCapabilities>(() => {
         const store = needStore();
-        return getTypographyCapabilities(store.project.customThemes ?? null);
+        const os = ctx.getPlatformOs?.() ?? 'other';
+        const fonts = buildFontInventory({
+          os,
+          renderable: familyRenders,
+          local: ctx.getLocalFonts?.() ?? null,
+        });
+        return getTypographyCapabilities(store.project.customThemes ?? null, fonts);
       });
     },
 
@@ -5969,25 +5979,51 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     async fontSheet(opt) {
       return run<FontSheetResult>(async () => {
         const os = ctx.getPlatformOs?.() ?? detectFontOs(null);
-        const builtinDefs: SystemFontDef[] = [];
-        const seenBuiltin = new Set<string>();
-        for (const f of BUILTIN_FONTS) {
-          if (seenBuiltin.has(f.family)) continue;
-          seenBuiltin.add(f.family);
-          const role = f.family === 'JetBrains Mono' ? 'mono' : f.family === 'Outfit' ? 'display' : 'text';
-          builtinDefs.push({ family: f.family, role, scripts: ['latin'] });
-        }
+        const builtinDefs: SystemFontDef[] = [...BUILTIN_FONT_DEFS];
         const scope = opt?.scope ?? 'system';
         let defs: SystemFontDef[] = [];
-        let source: 'system' | 'builtin' = scope === 'builtin' ? 'builtin' : 'system';
+        let source: FontSheetResult['source'] = scope === 'builtin' ? 'builtin' : 'system';
+        /** 显式 families 时逐族记录能否渲染（false = 声明了但没装）。 */
+        let explicitResolved: Map<string, boolean> | null = null;
+        let missing: string[] = [];
 
         if (opt?.families && opt.families.length > 0) {
           const cleaned = [...new Set(opt.families.map((s) => String(s).trim()).filter(Boolean))];
           if (cleaned.length === 0) throw new ControlFailure('invalid-argument', tr('agent.sheet.fontFamily'));
           const known = new Map<string, SystemFontDef>();
           for (const d of [...SystemFontDefsAll(), ...builtinDefs]) known.set(d.family.toLowerCase(), d);
-          defs = cleaned.map((f) => known.get(f.toLowerCase()) ?? { family: f, role: 'text', scripts: ['latin'] });
+          const builtinKeys = new Set(builtinDefs.map((d) => d.family.toLowerCase()));
+          const resolvedMap = new Map<string, boolean>();
+          defs = cleaned.map((f) => {
+            const hit = known.get(f.toLowerCase());
+            const def: SystemFontDef = hit ?? { family: f, ...inferFontTraits(f), description: '' };
+            // 内置字体随包分发（可能尚未 load，不应误报缺失）；其余一律问渲染层。
+            const resolved = builtinKeys.has(f.toLowerCase()) || familyRenders(def.family);
+            resolvedMap.set(def.family, resolved);
+            if (!resolved) missing.push(def.family);
+            return def;
+          });
+          explicitResolved = resolvedMap;
           source = 'system';
+        } else if (scope === 'user') {
+          const local = ctx.getLocalFonts?.() ?? null;
+          if (!local || !local.supported) {
+            throw new ControlFailure('unsupported', tr('agent.sheet.localUnsupported'));
+          }
+          if (!local.enumerated) {
+            throw new ControlFailure('not-ready', tr('agent.sheet.localNotLoaded'));
+          }
+          const cls = classifyLocalFamilies(local.families, os);
+          const builtinKeys = new Set(builtinDefs.map((d) => d.family.toLowerCase()));
+          defs = cls.userInstalled
+            .filter((f) => !builtinKeys.has(f.toLowerCase()))
+            .map((family) => ({ family, ...inferFontTraits(family), description: '' }));
+          if (defs.length === 0) {
+            throw new ControlFailure('not-found', tr('agent.sheet.localEmpty'), {
+              preinstalled: cls.preinstalled.length,
+            });
+          }
+          source = 'user';
         } else if (scope === 'builtin') {
           defs = builtinDefs;
           source = 'builtin';
@@ -6031,35 +6067,44 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         const cells: FontSheetResult['cells'] = [];
         for (let i = 0; i < page.items.length; i += 1) {
           const def = page.items[i]!;
+          const resolved = explicitResolved ? explicitResolved.get(def.family) === true : true;
           const x = (i % cols) * (cellW + gap);
           const y = Math.floor(i / cols) * (cellH + gap);
-          c2d.fillStyle = '#1b1b1b';
+          c2d.fillStyle = resolved ? '#1b1b1b' : '#2a1b1b';
           c2d.fillRect(x, y, cellW, cellH);
-          c2d.strokeStyle = '#333333';
+          c2d.strokeStyle = resolved ? '#333333' : '#6b3a3a';
           c2d.lineWidth = 1;
           c2d.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
           c2d.fillStyle = '#dddddd';
           c2d.font = '12px system-ui, sans-serif';
           c2d.textBaseline = 'top';
-          const meta = `${def.family} · ${def.role} · ${def.scripts.join('+')}`;
+          const meta = `${def.family} · ${def.role} · ${def.scripts.join('+')}${resolved ? '' : ' · MISSING'}`;
           c2d.fillText(meta, x + 10, y + 10, cellW - 20);
-          const sample = fontSampleFor(def, opt?.sample);
-          const familyCss = def.family.replace(/"/g, '\\"');
           const maxW = cellW - 20;
-          let size = def.scripts.includes('cjk') ? 26 : 24;
-          c2d.font = `${size}px "${familyCss}", sans-serif`;
-          while (size > 12 && c2d.measureText(sample).width > maxW) {
-            size -= 1;
+          if (!resolved) {
+            c2d.fillStyle = '#c98b8b';
+            c2d.font = '13px system-ui, sans-serif';
+            c2d.textBaseline = 'middle';
+            c2d.fillText('not installed (would fall back)', x + 10, y + cellH / 2 + 20, maxW);
+          } else {
+            const sample = fontSampleFor(def, opt?.sample);
+            const familyCss = def.family.replace(/"/g, '\\"');
+            let size = def.scripts.includes('cjk') ? 26 : 24;
             c2d.font = `${size}px "${familyCss}", sans-serif`;
+            while (size > 12 && c2d.measureText(sample).width > maxW) {
+              size -= 1;
+              c2d.font = `${size}px "${familyCss}", sans-serif`;
+            }
+            c2d.fillStyle = '#ffffff';
+            c2d.textBaseline = 'middle';
+            c2d.fillText(sample, x + 10, y + cellH / 2 + 20, maxW);
           }
-          c2d.fillStyle = '#ffffff';
-          c2d.textBaseline = 'middle';
-          c2d.fillText(sample, x + 10, y + cellH / 2 + 20, maxW);
           cells.push({
             index: i + 1,
             family: def.family,
             role: def.role,
             scripts: [...def.scripts],
+            resolved,
           });
         }
         const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -6074,6 +6119,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           source,
           os,
           cells,
+          missing,
         };
       });
     },

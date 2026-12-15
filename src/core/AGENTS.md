@@ -168,6 +168,12 @@ interface Section {
 （按源对象 + 内容签名 + 渲染尺寸）：`createTextElement` 每次给新 id，而 `docHash`
 把 id 算进哈希 —— 不缓存就是每帧重新光栅化（画面闪烁 + CPU 打满）。
 
+**双语字幕（LRC 同一时刻原文 / 译文、SRT 重叠块）由解析层保留、导入层分轨**：
+`parseSubtitle` 的 `cues` 允许重叠（不再压短 `end` 或丢同一时刻的后续行）；
+`planSubtitleTracks` 按起始时间贪心分到同轨不重叠的多条轨道（轨道数 = 最大同时条数），
+并给每轨不同的默认 `vertical`（底 / 顶 / 中，防同帧叠在一起）。导入路径经
+`ProjectStore.addSubtitleTracks` 一次提交建多条最前景轨。
+
 样式里的 px 一律按 **1080 高的参考画布**计（`SUBTITLE_REF_HEIGHT`），渲染时按实际
 高度等比缩放：同一份字幕在 960×540 的预览与 1920×1080 的导出里占的画面比例相同。
 

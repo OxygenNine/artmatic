@@ -4,6 +4,7 @@
   import PreviewToolbar from './PreviewToolbar.svelte';
   import QuadHandles from './QuadHandles.svelte';
   import IssueOverlay from './issues/IssueOverlay.svelte';
+  import PlanShotOverlay from './agent/PlanShotOverlay.svelte';
   import { createIssueAt } from './issues/issue-actions';
   import { closeIssueNote, openIssueNote } from './issues/issue-state.svelte';
   import Menu from './controls/Menu.svelte';
@@ -303,6 +304,8 @@
 >
   <div class="pv-stage" class:key-pick={appState.keyPickClipId !== null} bind:this={stageEl}>
     <canvas bind:this={canvas} id="gl"></canvas>
+    <!-- 当前镜头的分镜卡：读 plan.md 的 ## Shots，点在预览工具条开关上。 -->
+    <PlanShotOverlay />
     <!--
       四角调整手柄层。绝对定位铺满 stage（canvas 的显示盒由 renderer 用 CSS 钉住，
       stage 跟着它收缩），`pointer-events` 只在手柄本身打开。

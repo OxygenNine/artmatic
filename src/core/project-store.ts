@@ -1160,27 +1160,41 @@ export class ProjectStore {
   }
 
   /**
-   * 字幕文件导入：新建一条视觉轨 + 整批字幕片段，**一笔撤销**。
+   * 字幕文件导入：新建若干条视觉轨 + 整批字幕片段，**一笔撤销**。
    *
-   * 轨道插到 `tracks[0]`：z 序里 0 是**最前景**，而字幕必须压在画面上。
+   * 轨道插到 `tracks[0]` 起（`tracks[0]` 最前景）：z 序里 0 是**最前景**，而字幕
+   * 必须压在画面上。多条轨道（双语字幕分轨）按传入顺序占 `tracks[0]`、`tracks[1]`…
    * （`addTrack` 现在默认也是这个位置，但这里要的是「只插轨、不先建空轨」的一笔撤销。）
    *
    * `extendTo` > 当前时长时顺带把工程时长撑到那里 —— 否则最后一句字幕落在
    * 工程末尾之外，时间轴上能看到片段、导出却没有它。
    */
-  addSubtitleTrack(name: string, clips: readonly SourceClip[], extendTo = 0): string {
-    const id = newId();
-    this.commit(tr('tl.importSubtitle', { name }), (p) => {
-      p.tracks.unshift({
-        kind: 'visual',
-        id,
-        name,
-        enabled: true,
-        clips: [...clips],
-      } as VisualTrack);
+  addSubtitleTracks(
+    tracks: readonly { name: string; clips: readonly SourceClip[] }[],
+    extendTo = 0,
+  ): string[] {
+    if (tracks.length === 0) return [];
+    const ids = tracks.map(() => newId());
+    this.commit(tr('tl.importSubtitle', { name: tracks[0]!.name }), (p) => {
+      const created = tracks.map(
+        (t, i) =>
+          ({
+            kind: 'visual',
+            id: ids[i]!,
+            name: t.name,
+            enabled: true,
+            clips: [...t.clips],
+          }) as VisualTrack,
+      );
+      p.tracks.splice(0, 0, ...created);
       if (Number.isFinite(extendTo) && extendTo > p.duration) p.duration = extendTo;
     });
-    return id;
+    return ids;
+  }
+
+  /** 单轨字幕导入：`addSubtitleTracks` 的单条形式。 */
+  addSubtitleTrack(name: string, clips: readonly SourceClip[], extendTo = 0): string {
+    return this.addSubtitleTracks([{ name, clips }], extendTo)[0]!;
   }
 
   /* ------------------------------------------------------------ 调制器 */

@@ -30,6 +30,8 @@ import type { MaskRef } from '../core/mask';
 import type { BlendMode } from '../core/schema';
 import type { SubtitleStyle } from '../core/subtitle';
 import type { AlignAxis } from '../typography/geometry';
+import type { FontInventory } from '../typography/font-inventory';
+import type { LocalFontsSnapshot } from '../typography/local-fonts';
 import type { UiContextSnapshot } from './context';
 import type { PluginCheckResult } from './plugin-check';
 
@@ -920,6 +922,10 @@ export interface Capabilities {
         writeVia: 'plan_write';
         maxChars: number;
         checklist: string;
+        /** `## Shots` 的结构化分镜：标题时间范围 + 六个字段行。 */
+        shots: string;
+        /** 预览上的当前镜头卡（可编辑、可在预览工具条开关）。 */
+        preview: string;
         editableByUser: true;
       };
       affectsProject: false;
@@ -1281,6 +1287,12 @@ export interface TypographyCapabilities {
   paletteRoles: string[];
   paletteRoleSlots: Record<string, string>;
   defaultFontFamily: string;
+  /**
+   * 字体三档清单（内置 / 平台预装校验后 / 本机用户自装）+ 角色推荐 + 可移植性说明。
+   * 模型从这里主动挑字体，不靠猜族名；检查某个族是否真的存在走 `typo_measure`
+   * 的 `fontResolved` 与 `font_sheet`。
+   */
+  fonts: FontInventory;
   paintKinds: ('none' | 'solid' | 'linear' | 'radial' | 'texture')[];
   texturePatterns: string[];
   mixBlends: string[];
@@ -1866,6 +1878,12 @@ export interface ControlContext {
   getLook?(): Record<string, string>;
   /** 宿主系统（用于字体目录筛选）。缺省 = 未知，字体样张退回内置字体。 */
   getPlatformOs?(): 'windows' | 'macos' | 'other';
+  /**
+   * 本机字体枚举快照（Local Font Access 在 UI 里由用户手势触发之后的状态）。
+   * 控制平面据此把枚举到的族分成预装 / 用户自装并暴露进能力清单。
+   * 缺省 = 这个宿主没有本机字体入口（headless / CLI）。
+   */
+  getLocalFonts?(): LocalFontsSnapshot | null;
   /**
    * three 片段运行时（`three/runtime.ts`）。没有预览 canvas 时为 null。
    *

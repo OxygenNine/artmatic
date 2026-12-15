@@ -237,3 +237,75 @@ test('拖入 SRT：新建最前景的字幕轨，按文件时间整批建片段'
     [3, 4],
   ]);
 });
+
+test('拖入双语 LRC：同一时刻两行分到两条字幕轨，默认位置不同且不丢行', async ({ page }) => {
+  await bootBlank(page);
+
+  await page.evaluate(() => {
+    const lrc = [
+      '[00:00:00] 何も無いけど寂しくなった',
+      '[00:03:00] 尽管一无所有还是感到寂寞',
+      '[00:03:00] 僕の心はアンティークの色',
+      '[00:05:00] 我的心已就此开始泛黄褪色',
+      '[00:05:00] だから旅に出る遠く旅に出る',
+      '[00:08:00] 所以我踏上旅程奔赴遥远之处',
+      '[00:08:00] オマジナイの衣装ひとつ抱いて',
+      '[00:11:00] 怀中只揣着那件魔法女仆的衣服',
+      '[00:11:00] ぽっかり空いた空白だけが',
+    ].join('\r\n');
+    const file = new File([lrc], 'song.lrc', { type: 'text/plain' });
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    const rows = document.querySelector('.rows')!;
+    rows.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: dt }));
+    rows.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: dt }));
+  });
+
+  const readTracks = () =>
+    page.evaluate(() => {
+      const A = (window as never as {
+        __artmatic: {
+          store: {
+            project: {
+              tracks: {
+                name: string;
+                clips: {
+                  start: number;
+                  end: number;
+                  source?: { type?: string; text?: string; style?: { vertical?: string } };
+                }[];
+              }[];
+            };
+          };
+        };
+      }).__artmatic;
+      return A.store.project.tracks.slice(0, 2).map((t) => ({
+        name: t.name,
+        verticals: t.clips.map((c) => c.source?.style?.vertical ?? ''),
+        texts: t.clips.map((c) => c.source?.text ?? ''),
+        spans: t.clips.map((c) => [c.start, c.end]),
+      }));
+    });
+
+  await expect
+    .poll(async () => (await readTracks()).map((t) => [t.name, t.texts.length]))
+    .toEqual([
+      ['song', 5],
+      ['song 2', 4],
+    ]);
+
+  const tracks = await readTracks();
+  expect(new Set(tracks[0]!.verticals)).toEqual(new Set(['bottom']));
+  expect(new Set(tracks[1]!.verticals)).toEqual(new Set(['top']));
+  // 同一时刻的两条分别落在两条轨上：9 行全部保留，没有丢日文行。
+  const all = tracks.flatMap((t) => t.texts);
+  expect(all).toHaveLength(9);
+  expect(all).toContain('何も無いけど寂しくなった');
+  expect(all).toContain('ぽっかり空いた空白だけが');
+  // 每条轨内部不重叠（同轨不重叠的不变量）。
+  for (const t of tracks) {
+    for (let i = 1; i < t.spans.length; i++) {
+      expect(t.spans[i]![0]).toBeGreaterThanOrEqual(t.spans[i - 1]![1]);
+    }
+  }
+});

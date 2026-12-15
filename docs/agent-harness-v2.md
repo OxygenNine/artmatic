@@ -212,7 +212,17 @@ Artmatic 的产物是一张由 260 个它没见过的预设组成的图谱，名
 - **可移植性写进描述**：系统字体只在本机成立；工程要外发时优先内置字体，或在 note 里声明依赖；
 - `typo_measure` 在族名不存在时返回 `fontResolved: false`（现在它会自信地量错）。
 
+> 已实现（2026-12-15）：`typography/system-fonts.ts`（两张目录 + 性格描述 + 别名 + 角色推荐）、
+> `typography/font-inventory.ts`（三档清单，tier C 由 Local Font Access 枚举结果对预装目录做
+> 族名集合差得出，经 `ControlContext.getLocalFonts` 注入）、`get_typography_capabilities().fonts`、
+> `font_sheet`（`system` / `builtin` / `all` / `user`，显式 `families` 未安装进 `missing` 并标
+> `resolved:false`）、`typo_measure` 的 `fontResolved` / `summary.unresolvedFonts`。
+> 预装目录来源：Microsoft Learn「Windows 11 font list」+ 中文按需功能包、Apple Support
+> 「Fonts included with macOS Sequoia」。tier C 是启发式（其他软件附带的字体也会落入、
+> 同名替换无法识别），已在 `local.note` 中声明。
+
 ### 6.5 Agent 描述（两套）
+
 
 - UI 用短 gloss；Agent 用详细版，**必须包含输入条件**：
   「需要画面里有可追踪的运动物体」「需要暗背景」「对静态画面几乎无影响」「需要 alpha」。

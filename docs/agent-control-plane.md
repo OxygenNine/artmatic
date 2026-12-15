@@ -907,7 +907,8 @@ executor.ts   工具名 → 控制平面调用（唯一的应用内映射表）
 - `typo_add_elements` / `typo_update_elements`：一次调用 = 一笔撤销。新增的
   数组顺序即 z 序；所有输入在 `commit` 之前校验，绝不半途写入。上限 200 项
   （一条 undo 快照里的合理体积）。
-- `typo_measure`：**纯读**的几何体检 —— 每个元素的框、文字实际内容高度 / 行数 /
+- `typo_measure`：**纯读**的几何体检（文本元素带 `fontResolved` / `summary.unresolvedFonts`；
+  没有 DOM 时标 `estimated:true`）—— 每个元素的框、文字实际内容高度 / 行数 /
   溢出、出画距离、元素两两相交（文本压字单独标出）。文字优先用 DOM 量；
   没有 DOM 时退回估算并标 `estimated:true`。相交按**未旋转**框算，
   `summary.rotated` 给出带旋转的元素个数。

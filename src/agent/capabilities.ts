@@ -35,7 +35,7 @@ import { MAX_SUBTITLE_TEXT, SUBTITLE_PARAMS, SUBTITLE_REF_HEIGHT } from '../core
 import { ISSUE_COLORS, ISSUE_DEFAULT_W, ISSUE_MAX_NOTE, ISSUE_MIN_SIZE } from '../core/issues';
 import { EXPR_FUNCS } from '../core/expr';
 import { MAX_MODULATORS, MOD_DEFAULT_GAIN } from '../core/modulation';
-import { MEMO_MAX_CHARS } from './memo';
+import { MEMO_MAX_CHARS, PLAN_SHOT_FIELDS } from './memo';
 import { EFFECT_CATALOG, isEffectArchived } from '../effects/catalog';
 import {
   EFFECT_INTENTS,
@@ -69,6 +69,7 @@ import {
   type TypographyTheme,
 } from '../typography/theme';
 import { paletteDescription } from '../typography/palette-catalog';
+import { buildFontInventory, type FontInventory } from '../typography/font-inventory';
 import { ANIM_PRESETS } from '../typography/animation';
 import { ANIM_CHANNELS, CHANNEL_META } from '../typography/animation-tracks';
 import { SCRIPT_LIMITS } from '../typography/script/model';
@@ -469,6 +470,14 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
           writeVia: 'plan_write',
           maxChars: MEMO_MAX_CHARS.plan,
           checklist: '- [ ] / - [x] items; the count drives the periodic reminder and the plan panel',
+          shots:
+            'under ## Shots, one "### <start>–<end>s · <title>" heading per shot (seconds, end ' +
+            'exclusive) plus `- key: value` lines; fields: ' +
+            PLAN_SHOT_FIELDS.join(' / ') +
+            ' (intent = deliberate rule-breaking, or none)',
+          preview:
+            'the active shot card is shown on the preview while the playhead is inside [start, end); ' +
+            'the user can edit it there and toggle it from the preview bar',
           editableByUser: true,
         },
         affectsProject: false,
@@ -694,7 +703,10 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
  * 与特效清单同理：`params` 是 agent 唯一能知道自己「能调什么」的地方。
  * **纯函数**（自定义配色由调用方传进来），可以在单测里跑。
  */
-export function getTypographyCapabilities(custom: readonly TypographyTheme[] | null): TypographyCapabilities {
+export function getTypographyCapabilities(
+  custom: readonly TypographyTheme[] | null,
+  fonts?: FontInventory,
+): TypographyCapabilities {
   return {
     shapeKinds: [...SHAPE_KINDS],
     shapeParams: Object.fromEntries(SHAPE_KINDS.map((k) => [k, shapeParamSupport(k)])),
@@ -828,6 +840,7 @@ export function getTypographyCapabilities(custom: readonly TypographyTheme[] | n
     paletteRoles: [...PALETTE_ROLES],
     paletteRoleSlots: { ...PALETTE_ROLE_SLOTS },
     defaultFontFamily: DEFAULT_FONT_FAMILY,
+    fonts: fonts ?? buildFontInventory({ os: 'other' }),
     paintKinds: ['none', 'solid', 'linear', 'radial', 'texture'],
     texturePatterns: TEXTURE_PATTERNS.map((p) => p.id),
     mixBlends: MIX_BLENDS.map((b) => b.id),

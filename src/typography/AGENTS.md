@@ -270,12 +270,18 @@
   不可用的大 blob。内置只有 OFL 的四族西文（Inter 无衬线 / JetBrains Mono 等宽 /
   Lora 衬线 / Outfit 装饰，各 400+700，只含 latin 子集，清单在
   `font-registry.ts::BUILTIN_FONTS`）；中文字体由用户自行导入或走本机字体。
-- **`font_sheet` 的系统字体目录是候选，不是已安装事实**（`system-fonts.ts`）：按
-  Windows / macOS 列出常见预装族（角色 + 语言覆盖），控制平面用 `familyRenders()` 校验后才
-  分页；未知系统退回内置字体并明说。**每页 20 族（4 列 × 5 行、284×126 格子）**，
-  样张字号按格子宽度自动缩到放得下；不要把页容量改回大格子少条目。不要把
-  `navigator` 读进控制平面 —— 系统经 `ControlContext.getPlatformOs` 注入；
-  也不要在 `font_sheet` 里调需要用户手势的 Local Font Access。
+- **字体三档清单在 `font-inventory.ts`**（内置 / 平台预装 / 本机用户自装）。目录真源是
+  `system-fonts.ts`：每系统 20 个样张族（角色 / 语言覆盖 / 性格与适用场景描述 + 本地化别名），
+  另有 `PREINSTALLED_EXTRA_*` 只参与「是不是系统自带」的匹配（不进样张）。`font_sheet`
+  的目录是**候选**不是已安装事实 —— 控制平面用 `familyRenders()` 校验后才分页，未知系统退回
+  内置并明说。显式 `families` 逐个校验，没装的进 `missing`、格子标 `resolved:false` 画成
+  MISSING，不静默用回落字体顶替。**每页 20 族（4 列 × 5 行、284×126 格子）**，样张字号按
+  格子宽度自动缩；不要把页容量改回大格子少条目。tier C（用户自装）靠 `local-fonts.ts` 的
+  Local Font Access 枚举（UI 用户手势触发）后做**族名集合差**，状态经
+  `ControlContext.getLocalFonts` 注入；它只是启发式（其他软件带的字体也进 tier C、同名替换
+  识别不了），说明写在 `local.note`，类别 / CJK 覆盖按族名猜。不要把 `navigator` 读进控制
+  平面；也不要在 `font_sheet` 里调需要手势的 API。`typo_measure` 的 `fontResolved` /
+  `unresolvedFonts` 是「声明了但没装」的唯一判据（含行内 run 覆盖）。
 - HarfBuzz 的 subset **只吃 SFNT（TTF/OTF）**，woff / woff2 走「原样内联」分支。
   四个 wasm 坑写在 `typography/font/subset-hb.ts`：`memory.buffer` 的视图会在 wasm 内存
   增长后 detach（每次用堆视图前都重取）、`hb_blob_get_data` 返回堆指针要先 `.slice()`、

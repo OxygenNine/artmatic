@@ -280,6 +280,28 @@ const DEV_ONLY_ALLOWED: Record<string, string[]> = {
     '这次不再继续淘汰（会删掉正在显示的画面）；',
     '素材规格与机器能力不匹配，可在 artmatic.capacity.json 里调大 videoTextureMB。',
   ],
+  /*
+   * 系统字体的本地化族名：是**匹配键**（中文 Windows 上 Local Font Access 会报
+   * 「微软雅黑」而不是 "Microsoft YaHei"），不是界面文案 —— 抽成 key 反而会让
+   * 字体识别随界面语言漂移。
+   */
+  'typography/system-fonts.ts': [
+    '微软雅黑',
+    '等线',
+    '宋体',
+    '新宋体',
+    '仿宋',
+    '黑体',
+    '楷体',
+    '微軟正黑體',
+    '微软正黑体',
+    '幼圆',
+    '隶书',
+    '华文新魏',
+    '华文行楷',
+    '华文琥珀',
+    '华文隶书',
+  ],
   'ui/app-state.svelte.ts': [
     '[tempo] 估计失败：',
     /*

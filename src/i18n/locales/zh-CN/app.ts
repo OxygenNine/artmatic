@@ -49,6 +49,8 @@ export const app = {
   'app.previewQuality': '画质',
   'app.previewRestore': '暂停回全质',
   'app.previewRestoreTip': '在暂停时不设置画质限制',
+  'app.previewShotNotes': '镜头说明',
+  'app.previewShotNotesTip': '在画面上显示当前镜头的分镜说明（计划文件里的 ## Shots）',
   'app.previewOptions': '预览选项',
   'app.previewCollapse': '收起',
   /* 全屏预览：放大到铺满屏幕（受 2× 上限约束，见 preview-size.ts）。 */

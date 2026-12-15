@@ -72,4 +72,24 @@ describe('ProjectStore.addSubtitleTrack', () => {
     expect(s.undo()).toBe(true);
     expect(s.project.tracks.length).toBe(before);
   });
+
+  it('多轨字幕（双语分轨）一起插到最前景，整批只占一笔撤销', () => {
+    const s = store();
+    const before = s.project.tracks.length;
+    const ids = s.addSubtitleTracks(
+      [
+        { name: 'song', clips: [subClip('a', 0, 3, 'a'), subClip('b', 3, 5, 'b')] },
+        { name: 'song 2', clips: [subClip('c', 3, 5, 'c')] },
+      ],
+      20,
+    );
+    expect(ids).toHaveLength(2);
+    expect(s.project.tracks.length).toBe(before + 2);
+    expect(s.project.tracks.slice(0, 2).map((t) => t.name)).toEqual(['song', 'song 2']);
+    expect(s.project.tracks[0]!.clips).toHaveLength(2);
+    expect(s.project.tracks[1]!.clips).toHaveLength(1);
+    expect(s.project.duration).toBe(20);
+    expect(s.undo()).toBe(true);
+    expect(s.project.tracks.length).toBe(before);
+  });
 });
