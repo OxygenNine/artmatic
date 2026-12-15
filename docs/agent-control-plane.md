@@ -436,14 +436,21 @@ MCP 的 `content`（结构化 JSON 或图片块）。写类工具的 `label` 统
 
 ### 4.5 工具集（`tools/list` 只公布一部分）
 
-116 个描述符 ≈ 52 KB JSON（折 1.5–2 万 token），**每个客户端每次请求都付**。
-排版 29 个、插件 12 个在剪片时用不到，所以分成三组，默认只公布 `core`（73 个）：
+2026-12 起统一为五组：`core` / `typography` / `plugin` / `layout3d` / `look`，默认只公布
+`core`；具体计数与归属以 `mcp/toolsets.mjs` 与 `src/agent/toolsets.ts` 为准。
 
-| 工具集 | 内容 | 归属判据 |
-|---|---|---|
-| `core` | 剪辑 / 渲染 / 导出 / 工程 / 媒体 / 音频分析 | 兜底组：不属于任何前缀的都归它 |
-| `typography` | 排版编辑器 29 个 | 前缀 `artmatic_typo_` |
-| `plugin` | 插件试挂 / 检查 / 安装 12 个 | 前缀 `artmatic_plugin_` |
+| 工具集 | 归属判据 |
+|---|---|
+| `core` | 兜底：不属于任何前缀 / look 名单的都在这里（含 appOnly） |
+| `typography` | 前缀 `typo_`（MCP 为 `artmatic_typo_`） |
+| `plugin` | 前缀 `plugin_` |
+| `layout3d` | 前缀 `layout3d_` |
+| `look` | 显式四个：`variant_sheet` / `param_sweep` / `layer_sheet` / `font_sheet` |
+
+**应用内 Agent 已对齐同一套分组**（`src/agent/toolsets.ts` + `AgentSession`）：默认只向模型
+发 `core` + meta 两工具；模型调 `use_toolset({ name, on? })` 后**下一次模型调用**立即按新
+清单发 schema（不需要重新开会话），`clear()` 重置回 `core`。子代理用 `opts.tools` 预设
+绕过工具集。两端组归属由 `tests/unit/agent-toolsets.test.ts` 对齐守卫。
 
 | 元工具（**永远公布**） | 入参 | 返回 |
 |---|---|---|

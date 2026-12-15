@@ -76,9 +76,21 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - **每加一个工具，两边都要有**：`src/agent/tools.ts` 与 `mcp/tools.mjs`
   （应用内短名 ↔ `artmatic_` 前缀）。`tests/unit/agent-tools-parity.test.ts`
   断言名字集合与必填参数一致；MCP 独有工具要显式列进允许清单。
-- **网关按工具集公布工具**（`mcp/toolsets.mjs`）：默认只有 `core`，排版 / 插件两组
-  要用 `artmatic_use_toolset` 挂上。归属只看名字前缀 —— 新增排版工具必须以
-  `artmatic_typo_` 开头，否则它会落进 `core`，把默认公布数推向客户端的告警线。
+- **两端都按工具集公布**（应用内 `toolsets.ts`，MCP `mcp/toolsets.mjs`）：只有
+  `core` / `typography` / `plugin` / `layout3d` / `look` 五组，默认只公布 `core`；
+  应用内默认公布 `core` + 两个 meta（`toolsets` / `use_toolset`），不再整批直发 130 多个工具。
+  归属只看名字前缀（`typo_` / `plugin_` / `layout3d_`）与 look 四个显式工具名，其余兜底进
+  `core` —— 新增排版 / 插件 / 3D 工具必须用对应前缀，否则会落进 core 把默认公布数推高；
+  感知层新工具要同时进 `toolsets.ts::LOOK_TOOLS` 与 `mcp/toolsets.mjs` 的 look 名单。
+  `tests/unit/agent-toolsets.test.ts` 断言两端逐工具组归属一致。
+- **应用内切换工具集是会话内的**：`AgentSession.activeToolsets` 默认 `{core}`；模型调
+  `use_toolset({ name, on? })` 后立刻重算 `tools`，**下一次模型调用**的 schema 就换；
+  `toolsets` 返回索引与挂载状态。两个 meta 工具标 `meta:true`，永远可见、不计数、不进
+  组，也不经过控制平面（不写工程 / 不进撤销）。`clear()` 重置回 `core`；子代理走
+  `opts.tools` 预设清单，绕过工具集且白名单挡住 meta。MCP 侧继续用
+  `artmatic_use_toolset` + `notifications/tools/list_changed`。
+- 工具表里的 `requires` 过滤（`search` / `fetch` / `subagents` / `goal`）在工具集之前
+  生效；`toolsets` 的组计数按过滤后仍可用的工具算。
 - `web_search` / `web_fetch` 是 **appOnly**：它们要用页面里那份 API key，网关拿不到。
   还带 `requires: 'search' | 'fetch'` —— 由 `toolsFor(apis)` 按注册表过滤，
   没有该端点的提供商根本看不到这两个工具（声明了它就会调，然后拿到「不支持」）。
@@ -121,6 +133,17 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   那张缩略图又让父代理以为它看过画面。`ExecutorDeps.screenshots` 只用于这句回执。
 - `render_sequence({ from, to, step, size, cols })` 是**节奏自检的入口**：多帧拼成
   一张联系表（时间戳烧在每格底部）。单帧回答不了「这个重音落在拍上没有」。
+- **感知拼图（Layer 1）**：`variant_sheet`（按 `get_capabilities().intents` 选组；
+  不传 `target` 是静态缩略图总览，传了才在工程浅拷贝上现场应用）、`param_sweep`
+  （参数被曲线/关键帧覆盖时拒绝）、`layer_sheet`（逐层隔离 + 特效开关对照）、
+  `font_sheet`（系统字体目录校验后分页，未知系统退回内置）。它们全部只读：
+  不 commit、不抬版本、不改 `store.project`；现场批量取帧都在 `serialView` 锁内、
+  有离屏面走离屏、整批只钉一次尺寸。隔离视图扩展了 `clipId`（`RenderOnly`）。
+  **跨帧历史特效要预热**（`effects/history.ts` 的 `shaderNeedsHistory`：`feedback` /
+  `hdrFeedback` / `stateful` / pre-pass feedback）：`variant_sheet` / `param_sweep` /
+  `layer_sheet` 的格子在此之前按工程 fps 推演约 0.4s（4..12 帧，`warmupTimesFor`），
+  否则流线等高 / 培养皿这类新实例只渲目标帧会是纯黑。预热只在同一格的第一帧
+  `seek` 清历史，之后累加，不能每帧都清。
 - **three 代码的读取**：`get_scene` 只原样带回 ≤16K 字符的内联代码；更大的给
   `codeChars` / `codeLines`，正文走 `three_view` / `three_grep`（引用型片段没有
   自己的代码，读改走 `plugin_view` / `plugin_grep` / `plugin_edit`）。

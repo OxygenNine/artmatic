@@ -59,7 +59,7 @@ import type { PluginCheckResult } from './plugin-check';
  * 于是外部客户端永远拿不到音频片段，`analyze_music` / `estimate_beat_grid` 这类
  * 音频工具全部不可达（症状是 `not-found` / `unsupported`，看起来像工具坏了）。
  */
-export const CONTROL_API_VERSION = 7;
+export const CONTROL_API_VERSION = 8;
 
 /**
  * 新建工程的初始值。缺省 = `core/demo-project.ts::createBlankProject()`。
@@ -628,6 +628,8 @@ export interface GeneratorCapability {
   kind: string;
   name?: string;
   desc?: string;
+  /** 浏览分组：分形 / 几何 / 物理 / 特殊（归档项不进全量清单）。 */
+  group?: string;
   pluginId?: string | null;
   params?: ParamSchema[];
 }
@@ -636,8 +638,8 @@ export interface EffectCapability {
   id: string;
   name?: string;
   desc?: string;
-  category?: string | null;
-  tags?: string[];
+  /** 画面意图；`other` = 未声明意图的插件特效。 */
+  intent?: string;
   pluginId?: string | null;
   params?: ParamSchema[];
   /** 结构标记：特效的历史 / pre-pass 数 / 蒙版支持。 */
@@ -665,9 +667,19 @@ export interface TransitionParamSchema {
   defaultValue: number;
 }
 
+export interface IntentCapability {
+  id: string;
+  label: string;
+  desc?: string;
+  count: number;
+}
+
 export interface TransitionCapability {
   id: string;
   name?: string;
+  desc?: string;
+  /** 画面意图；`other` = 未归类。 */
+  intent?: string;
   author?: string;
   license?: string;
   params?: TransitionParamSchema[];
@@ -696,6 +708,12 @@ export interface Capabilities {
   generators: GeneratorCapability[];
   effects: EffectCapability[];
   transitions: TransitionCapability[];
+  /** 分组表：模型按画面意图选组，再用拼图工具取组内候选。 */
+  intents: {
+    effects: IntentCapability[];
+    transitions: IntentCapability[];
+    generators: IntentCapability[];
+  };
   blendModes: BlendMode[];
   fits: ('contain' | 'cover' | 'stretch')[];
   curveModes: ('keyframe' | 'impulse' | 'follower')[];
@@ -1378,6 +1396,8 @@ export interface RenderOnly {
   trackId?: string | string[];
   /** 只保留这些排版元素（同一文档里的其它元素临时设为 visible:false）。 */
   elementId?: string | string[];
+  /** 只保留这些画面片段（同轨其它片段临时隐藏；它们的绑定特效仍跟随）。 */
+  clipId?: string | string[];
 }
 
 /** 场景版本：判断「两个只读调用之间工程有没有变」。 */
@@ -1779,6 +1799,8 @@ export interface ControlContext {
   ): Promise<{ ok: true; rev: string } | { ok: false; reason: string; limit?: number }>;
   /** 界面此刻的真实色值（读 CSS 变量）。headless 时没有。 */
   getLook?(): Record<string, string>;
+  /** 宿主系统（用于字体目录筛选）。缺省 = 未知，字体样张退回内置字体。 */
+  getPlatformOs?(): 'windows' | 'macos' | 'other';
   /**
    * three 片段运行时（`three/runtime.ts`）。没有预览 canvas 时为 null。
    *

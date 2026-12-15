@@ -17,6 +17,28 @@
  */
 
 export const transitions = {
+  /* ------------------------------------------------------ 画面意图（唯一分组） */
+  'tns.intent.dissolve': '溶解与淡变',
+  'tns.intent.wipe': '方向擦除',
+  'tns.intent.shape': '形状揭示',
+  'tns.intent.zoom': '推拉与穿越',
+  'tns.intent.fold': '翻折与空间',
+  'tns.intent.glitch': '故障撕裂',
+  'tns.intent.light': '光色烧灼',
+  'tns.intent.organic': '流体与有机',
+  'tns.intent.blur': '模糊与失焦',
+  'tns.intent.other': '其它',
+  'tns.intentDesc.dissolve': '前一张逐渐消失，后一张逐渐出现或以颜色、灰阶过渡。',
+  'tns.intentDesc.wipe': '一条边界按方向推过画面，把下一张露出来。',
+  'tns.intentDesc.shape': '用圆形、矩形、网格、拼图等几何图案揭示下一张。',
+  'tns.intentDesc.zoom': '通过放大、缩小或向前穿越进入下一张。',
+  'tns.intentDesc.fold': '像翻页、折叠或转动立体面一样切换。',
+  'tns.intentDesc.glitch': '用信号损坏、撕裂、闪断的方式硬切。',
+  'tns.intentDesc.light': '靠曝光、燃烧、色相偏移把画面烧掉或洗白。',
+  'tns.intentDesc.organic': '用波纹、扭曲、流体或有机形态混合两张画面。',
+  'tns.intentDesc.blur': '先失焦、拖影或柔化，再过渡到下一张。',
+  'tns.intentDesc.other': '未归类的转场。',
+
   /* ---------------------------------------------------- A */
   'tns.name.advancedMosaic': '动态马赛克',
   'tns.desc.advancedMosaic': '先碎成马赛克，再复原成下一张。',

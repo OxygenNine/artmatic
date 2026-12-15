@@ -46,6 +46,16 @@ import { goalContinuationText, goalVerdict } from '../goal';
 import { uploadImage, fileStillValid } from './files';
 import { cacheStatsOf, mergeCacheStats } from './usage';
 import { TOOL_BY_NAME, toolsFor, type ToolSpec } from '../tools';
+import {
+  TOOLSET_IDS,
+  TOOLSET_LABEL_KEYS,
+  advertiseTools,
+  applyToolsetChange,
+  initialToolsets,
+  isMetaTool,
+  summarizeToolsets,
+  type ToolsetId,
+} from '../toolsets';
 import { RESUME_NOTE, SUMMARY_SYSTEM, SYSTEM_PROMPT, summaryRequest } from './prompt';
 import { streamChat } from './transport';
 import { parseToolArguments } from './tool-args';
@@ -466,6 +476,8 @@ export class AgentSession {
   private turnCharges: { search: number; fetch: number } = { search: 0, fetch: 0 };
   /** 上一次注入计划提醒的步号（每轮从 0 起，见 `maybeRemindPlan`）。 */
   private lastPlanRemindStep = 0;
+  /** 已挂载的工具集（默认只有 core）；`use_toolset` 改它，下一次模型调用生效。 */
+  private activeToolsets: Set<ToolsetId> = initialToolsets();
 
   constructor(private readonly opts: SessionOptions) {
     // 系统提示是**纯常量**，见 `uiSnapshotText` 的注释（缓存纪律）。
@@ -571,8 +583,73 @@ export class AgentSession {
     this.warnedImages = false;
     this.warnedUpload = false;
     this.warnedShed = false;
+    this.activeToolsets = initialToolsets();
     this.emitContext();
     this.setStatus('idle');
+  }
+
+  /**
+   * `toolsets` / `use_toolset` 的会话内实现（不经过控制平面，也不写工程）。
+   * 与 MCP 侧 `artmatic_toolsets` / `artmatic_use_toolset` 的输出形状一致：
+   * `toolsets` 返回索引 + 已挂载状态；`use_toolset` 返回增删名单与下一模型步的
+   * 公布数量。`nextActive` 只在成功改动时给，调用方据此重建下一次请求的 tools。
+   */
+  private handleToolsetCall(
+    tool: 'toolsets' | 'use_toolset',
+    args: Record<string, unknown>,
+    available: readonly ToolSpec[],
+  ): { out: ToolOutcome; nextActive?: Set<ToolsetId> } {
+    const fail = (code: string, message: string, detail?: unknown): ToolOutcome => ({
+      ok: false,
+      code,
+      text: JSON.stringify({
+        ok: false,
+        error: { code, message, ...(detail === undefined ? {} : { detail }) },
+      }),
+    });
+
+    if (tool === 'toolsets') {
+      const data = summarizeToolsets(available, this.activeToolsets, (id) =>
+        tr(TOOLSET_LABEL_KEYS[id]),
+      );
+      return { out: { ok: true, text: JSON.stringify({ ok: true, data }) } };
+    }
+
+    const rawName = typeof args.name === 'string' ? args.name.trim() : '';
+    if (!rawName) {
+      return {
+        out: fail('invalid-argument', tr('agent.toolset.badName'), {
+          validIds: [...TOOLSET_IDS, 'all'],
+        }),
+      };
+    }
+    if (args.on !== undefined && typeof args.on !== 'boolean') {
+      return { out: fail('invalid-argument', tr('agent.toolset.badOn')) };
+    }
+    const change = applyToolsetChange(available, this.activeToolsets, rawName, args.on !== false);
+    if (!change.ok) {
+      return {
+        out: fail('not-found', tr('agent.toolset.unknown', { name: rawName }), {
+          validIds: change.validIds,
+        }),
+      };
+    }
+    return {
+      out: {
+        ok: true,
+        text: JSON.stringify({
+          ok: true,
+          data: {
+            active: change.active,
+            advertised: change.advertised,
+            added: change.added,
+            removed: change.removed,
+            note: tr('agent.toolset.note'),
+          },
+        }),
+      },
+      nextActive: change.next,
+    };
   }
 
   stop(): void {
@@ -1054,7 +1131,7 @@ export class AgentSession {
        * 「发给模型的 schema 里没有」挡不住幻觉调用，而 `TOOL_BY_NAME` 是全集。
        */
       const apis = apisOf(this.opts.config.providerId);
-      const tools =
+      const availableTools =
         this.opts.tools ??
         toolsFor({
           search: Boolean(apis.search),
@@ -1064,6 +1141,12 @@ export class AgentSession {
           // `goal_done` 只在 /goal 那一轮出现：平时的轮次里它没有语义。
           goal,
         });
+      /*
+       * 工具集默认只公布 core（`toolsets.ts`）：meta 工具永远在，其余组由
+       * `use_toolset` 挂载。子代理传 `opts.tools`（预设清单）时绕过这一层 ——
+       * 它们的能力范围由父代理的预设定死，不是另一个可切换的工具集。
+       */
+      let tools = this.opts.tools ?? advertiseTools(availableTools, this.activeToolsets);
       const toolNames = this.opts.tools ? new Set(this.opts.tools.map((t) => t.name)) : null;
       /*
        * 连续重复计数（见 `REPEAT_WARN`）：只在**紧邻的上一次**调用同工具同参数时累加。
@@ -1301,6 +1384,38 @@ export class AgentSession {
             };
             this.pushToolResult(callId, out);
             this.opts.onEvent({ kind: 'tool', callId, name: call.name, args: {}, status: 'error', code: 'invalid-argument', text: out.text });
+            resetStreak();
+            continue;
+          }
+
+          /*
+           * 工具集元工具：不经过控制平面（不写工程、不进撤销、不走写栅栏）。
+           * `use_toolset` 改完 activeToolsets 后立刻重算 `tools`，下一步模型请求
+           * 就拿到新的工具清单；当前这一步已经发出的请求保持原样。
+           */
+          if (!this.opts.tools && isMetaTool(call.name)) {
+            const metaStart = Date.now();
+            const handled = this.handleToolsetCall(
+              call.name === 'use_toolset' ? 'use_toolset' : 'toolsets',
+              args,
+              availableTools,
+            );
+            if (handled.nextActive) {
+              this.activeToolsets = handled.nextActive;
+              tools = advertiseTools(availableTools, this.activeToolsets);
+            }
+            const out = handled.out;
+            this.pushToolResult(callId, out);
+            this.opts.onEvent({
+              kind: 'tool',
+              callId,
+              name: call.name,
+              args,
+              status: out.ok ? 'ok' : 'error',
+              ...(out.code ? { code: out.code } : {}),
+              text: out.text,
+              ms: Date.now() - metaStart,
+            });
             resetStreak();
             continue;
           }

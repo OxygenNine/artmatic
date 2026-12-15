@@ -77,24 +77,24 @@ test('选择器：搜索收敛、搜不到给空态、清空后复原', async ({
   expect(await hitCount(page)).toBe(all);
 });
 
-test('选择器：分类与标签筛选真的在过滤', async ({ page }) => {
+test('选择器：画面意图筛选真的在过滤，多选取并集', async ({ page }) => {
   await boot(page);
   await openPicker(page);
 
   await page.getByTestId('effect-picker-filter-toggle').click();
   await expect(page.getByTestId('effect-picker-filters')).toBeVisible();
 
-  // 分类是单选语义内的 OR：勾「故障」之后彩色类的不该在
-  await page.getByTestId('effect-picker-cat-glitch').click();
-  await expect(page.locator('[data-effect-id="channel-split"]')).toBeVisible();
+  // 意图内部取 OR：勾「画面撕裂」后彩色类的不该在
+  await page.getByTestId('effect-picker-intent-tear').click();
+  await expect(page.locator('[data-effect-id="slices"]')).toBeVisible();
   await expect(page.locator('[data-effect-id="bleach"]')).toHaveCount(0);
 
-  // 标签是「全部命中」：勾「吃音频」后「故障」里只剩音频那一条
-  const glitchOnly = await hitCount(page);
-  await page.getByTestId('effect-picker-tag-audio').click();
-  const narrowed = await hitCount(page);
-  expect(narrowed).toBeLessThanOrEqual(glitchOnly);
-  await expect(page.locator('[data-effect-id="audio-bars"]')).toHaveCount(0); // 它不是故障类
+  const tearOnly = await hitCount(page);
+  await page.getByTestId('effect-picker-intent-degrade').click();
+  const union = await hitCount(page);
+  expect(union).toBeGreaterThan(tearOnly);
+  await expect(page.locator('[data-effect-id="slices"]')).toBeVisible();
+  await expect(page.locator('[data-effect-id="vhs"]')).toBeVisible();
 
   // 清除条件回到全部
   await page.getByTestId('effect-picker-clear').click();
@@ -146,9 +146,7 @@ test('选择器：网格与列表两种视图，缩略图尺寸真的不同', as
   expect(boxes[1]!.y, '特效列表退回了一列到底').toBe(boxes[0]!.y);
   expect(boxes[1]!.x).toBeGreaterThan(boxes[0]!.x);
 
-  // 分类/标签 chip 只在列表形态出现（网格里塞它们会把名称挤成两行）。
-  // 注意用 `.fxp-cat`（分类，每条都有）而不是 `.fxp-tag`：`bleach` 只读
-  // `u_amount`、不读时间也不带反馈，它的**结构标签是空的** —— 拿它验标签会永远失败。
+  // 意图小标题只在列表形态出现（网格里塞它会挤掉名称）。
   await expect(page.locator('[data-effect-id="bleach"] .fxp-cat').first()).toBeVisible();
 
   await page.getByTestId('effect-picker-view').click();
@@ -229,26 +227,32 @@ test('选择器：每张卡片都有缩略图，且真的显示出来了', async
 });
 
 
-test('选择器：分类变成小标题 + 分隔线，六个分组按分类表顺序，归档组排在最后', async ({ page }) => {
+test('选择器：画面意图变成小标题，组序固定，归档组排在最后', async ({ page }) => {
   await boot(page);
   await openPicker(page);
 
   const heads = page.locator('[data-testid^="effect-picker-group-"] .fxp-group-name');
-  await expect(heads).toHaveCount(7);
   expect(await heads.allInnerTexts()).toEqual([
     '调色',
-    '几何',
-    '故障',
-    '风格化',
-    '模糊与光',
-    '信号',
+    '扭曲',
+    '画面劣化',
+    '通道分离',
+    '颜色故障',
+    '画面撕裂',
+    '画面抽动',
+    '碎片故障',
+    '模糊',
+    '残影与频闪',
+    '几何重构',
+    '叠加质感',
+    '图形风格',
     '归档',
   ]);
   // 分组只切小标题、不筛东西：卡片总数仍等于命中数读数
   await expect(items(page)).toHaveCount(await hitCount(page));
 
-  // 空组不出现（筛到只剩调色时不留五个空标题占位置）
-  await page.getByTestId('effect-picker-search').fill('qu bao he du');
+  // 空组不出现（筛到只剩调色时不留空标题占位置）
+  await page.getByTestId('effect-picker-search').fill('bleach');
   await expect(page.locator('[data-testid^="effect-picker-group-"]')).toHaveCount(1);
-  await expect(page.getByTestId('effect-picker-group-color')).toBeVisible();
+  await expect(page.getByTestId('effect-picker-group-grade')).toBeVisible();
 });

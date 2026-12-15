@@ -31,16 +31,14 @@
 import type { ParamDef } from './types';
 import { defaultValues } from './types';
 import type { EffectShaderDef } from './shader-def';
-import type { EffectCategory, EffectTag } from './catalog';
+import type { EffectIntentId } from './taxonomy';
 import type { Label } from '../i18n/label';
 import { pluginDefId, type PluginDefIssue } from '../core/plugin-id';
 
 /** 插件注册时随条目一起带进来的展示元数据（内置为 null，回落到 EFFECT_CATALOG）。 */
 export interface EffectMeta {
   desc: Label | null;
-  category: EffectCategory | null;
-  /** 插件自报的标签。结构标签由 `structuralTags()` 从 shader 推导，不在这里。 */
-  tags: EffectTag[];
+  intent: EffectIntentId | null;
 }
 
 export interface EffectEntry {
@@ -161,8 +159,7 @@ export interface PluginEffectInput {
   id: string;
   name: Label;
   desc?: Label | null;
-  category?: EffectCategory | null;
-  tags?: readonly EffectTag[];
+  intent?: EffectIntentId | null;
   params: ParamDef[];
   shader: EffectShaderDef;
 }
@@ -208,8 +205,7 @@ export function registerPluginEffects(
       shader: def.shader,
       meta: {
         desc: def.desc ?? null,
-        category: def.category ?? null,
-        tags: [...(def.tags ?? [])],
+        intent: def.intent ?? null,
       },
       pluginId,
     });

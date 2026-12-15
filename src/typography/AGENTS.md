@@ -266,10 +266,16 @@
 - **字体按 face 而不是按族组织**（最小单位 `family + weight + style`）：一族只存一份字节的话，
   粗体只能由浏览器合成，而舞台用的是真正的 700 字面 —— 「预览是真粗体、导出是合成粗体」，
   字宽与笔画都不同，逐像素一比就是几万个像素。
-- 字体**只存引用**（`FontRef`）：9 MB 中文字体 base64 进 `project.json` 会把工程变成
+- **字体只存引用**（`FontRef`）：9 MB 中文字体 base64 进 `project.json` 会把工程变成
   不可用的大 blob。内置只有 OFL 的四族西文（Inter 无衬线 / JetBrains Mono 等宽 /
   Lora 衬线 / Outfit 装饰，各 400+700，只含 latin 子集，清单在
   `font-registry.ts::BUILTIN_FONTS`）；中文字体由用户自行导入或走本机字体。
+- **`font_sheet` 的系统字体目录是候选，不是已安装事实**（`system-fonts.ts`）：按
+  Windows / macOS 列出常见预装族（角色 + 语言覆盖），控制平面用 `familyRenders()` 校验后才
+  分页；未知系统退回内置字体并明说。**每页 20 族（4 列 × 5 行、284×126 格子）**，
+  样张字号按格子宽度自动缩到放得下；不要把页容量改回大格子少条目。不要把
+  `navigator` 读进控制平面 —— 系统经 `ControlContext.getPlatformOs` 注入；
+  也不要在 `font_sheet` 里调需要用户手势的 Local Font Access。
 - HarfBuzz 的 subset **只吃 SFNT（TTF/OTF）**，woff / woff2 走「原样内联」分支。
   四个 wasm 坑写在 `typography/font/subset-hb.ts`：`memory.buffer` 的视图会在 wasm 内存
   增长后 detach（每次用堆视图前都重取）、`hb_blob_get_data` 返回堆指针要先 `.slice()`、

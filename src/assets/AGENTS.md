@@ -11,6 +11,12 @@ URL 同步可得、字节由浏览器懒加载。它们由 `scripts/` 里的脚�
 
 ---
 
+## agent 拼图共用同一份索引
+
+三套缩略图的 URL 表统一在 `src/assets/thumbnails.ts`（`effectThumbUrl` /
+`transitionThumbUrl` / `algoThumbUrl`）。选择器的 `thumb-assets.ts` 与 Agent 的
+`variant_sheet` 都从这里取；**不要另写一份 glob**，否则新增资源只会在一边出现、另一边静默缺图。
+
 ### 缩略图资源（`src/assets/effect-thumbnails/`）
 
 - 打包进 `src/assets/`（**不是** `public/`），由 `ui/effect-picker/thumb-assets.ts` 用

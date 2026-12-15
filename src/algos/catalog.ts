@@ -64,9 +64,9 @@ import type { MessageKey } from '../i18n/locales';
 /**
  * 生成器的**浏览分组**（选择器里的小标题）。
  *
- * 与特效的 `EffectCategory` 不同，它是**浏览维度**而不是技术分类：判据是
+ * 与特效的**画面意图**分组（`effects/taxonomy.ts`）同属浏览维度，判据是
  * 「用户想找的东西长什么样」，所以 `sandpile`（物理）与 `cyclic-ca`（数学）
- * 虽然都是网格上的规则，却分在两处。技术分类（bake / sim / realtime）在卡片
+ * 虽然都是网格上的规则，却分在两处。技术类型（bake / sim / realtime）在卡片
  * 上另有标记，不占小标题 —— 那个维度用户不关心。
  */
 export type AlgoGroupId = 'math' | 'geometry' | 'physics' | 'special' | 'archive';
@@ -87,7 +87,7 @@ export const ARCHIVE_ALGO_GROUP: AlgoGroupId = 'archive';
 /**
  * 没有分组信息的生成器（插件）落在哪。
  *
- * 与 `DEFAULT_EFFECT_CATEGORY` 同一条理由：必须是一个具体值而不是 `null`，
+ * 与能力的 `other` 兜底组同一条理由：必须是一个具体值而不是 `null`，
  * 否则那些卡片在选择器里**一条都看不见**，看起来像加载失败。
  */
 export const DEFAULT_ALGO_GROUP: AlgoGroupId = 'special';

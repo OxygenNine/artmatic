@@ -431,6 +431,14 @@ const controlContext: ControlContext = {
   getRenderer: () => (appState.renderer as Renderer | undefined) ?? null,
   // 取帧的离屏面：有它时 agent 截图不再改可见画布（见 `render/capture-surface.ts`）。
   getCapture: () => appState.capture,
+  getPlatformOs: () => {
+    const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
+    const raw = nav.userAgentData?.platform ?? nav.platform ?? nav.userAgent ?? '';
+    const s = raw.toLowerCase();
+    if (s.includes('win')) return 'windows';
+    if (s.includes('mac') || s.includes('darwin') || s.includes('iphone') || s.includes('ipad')) return 'macos';
+    return 'other';
+  },
   // 给模型看的笔记 / 计划（`<工程>/agent/*.md`）。无目录工程只活在内存里。
   readAgentMemo: (kind) => appState.readAgentMemo(kind),
   writeAgentMemo: (kind, text) => appState.writeAgentMemo(kind, text),

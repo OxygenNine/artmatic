@@ -459,6 +459,141 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
           };
         }
 
+        case 'variant_sheet': {
+          const size = args.size ? await snapshotSize(args.size) : undefined;
+          const r = await control.variantSheet({
+            kind: args.kind as 'effect' | 'transition' | 'generator',
+            ...(typeof args.group === 'string' ? { group: args.group } : {}),
+            ...(Array.isArray(args.ids) ? { ids: args.ids.map(String) } : {}),
+            ...(typeof args.page === 'number' ? { page: args.page } : {}),
+            ...(args.target ? { target: asRecord(args.target) as never } : {}),
+            ...(typeof args.cols === 'number' ? { cols: args.cols } : {}),
+            ...(size ? { size } : {}),
+            ...(ctx?.signal ? { signal: ctx.signal } : {}),
+          });
+          if (!r.ok) return errText(r.error.message, r.error.code, r.error.detail);
+          const { png, ...meta } = r.data;
+          return {
+            ok: true,
+            text: clip(
+              JSON.stringify({
+                ok: true,
+                data: {
+                  ...meta,
+                  bytes: png.byteLength,
+                  ...imageField(),
+                  layout: 'row-major; each cell label at bottom-left; cell order = cells[] order',
+                },
+              }),
+            ),
+            images: [
+              {
+                base64: bytesToBase64(png),
+                mimeType: 'image/png',
+                caption: `Candidate sheet: page ${meta.page}/${meta.pageCount}, ${meta.cells.length} cells.`,
+              },
+            ],
+          };
+        }
+
+        case 'param_sweep': {
+          const size = args.size ? await snapshotSize(args.size) : undefined;
+          const r = await control.paramSweep({
+            clipId: String(args.clipId ?? ''),
+            ...(typeof args.instanceId === 'string' ? { instanceId: args.instanceId } : {}),
+            ...(typeof args.defId === 'string' ? { defId: args.defId } : {}),
+            param: String(args.param ?? ''),
+            ...(Array.isArray(args.values) ? { values: args.values.map(Number) } : {}),
+            ...(typeof args.from === 'number' ? { from: args.from } : {}),
+            ...(typeof args.to === 'number' ? { to: args.to } : {}),
+            ...(typeof args.steps === 'number' ? { steps: args.steps } : {}),
+            ...(typeof args.t === 'number' ? { t: args.t } : {}),
+            ...(args.only ? { only: asRecord(args.only) as never } : {}),
+            ...(size ? { size } : {}),
+            ...(ctx?.signal ? { signal: ctx.signal } : {}),
+          });
+          if (!r.ok) return errText(r.error.message, r.error.code, r.error.detail);
+          const { png, ...meta } = r.data;
+          return {
+            ok: true,
+            text: clip(
+              JSON.stringify({
+                ok: true,
+                data: { ...meta, bytes: png.byteLength, ...imageField() },
+              }),
+            ),
+            images: [
+              {
+                base64: bytesToBase64(png),
+                mimeType: 'image/png',
+                caption: `Parameter sweep: ${meta.cells.length} values.`,
+              },
+            ],
+          };
+        }
+
+        case 'layer_sheet': {
+          const size = args.size ? await snapshotSize(args.size) : undefined;
+          const r = await control.layerSheet({
+            ...(typeof args.t === 'number' ? { t: args.t } : {}),
+            ...(Array.isArray(args.trackIds) ? { trackIds: args.trackIds.map(String) } : {}),
+            ...(Array.isArray(args.clipIds) ? { clipIds: args.clipIds.map(String) } : {}),
+            ...(args.effects === 'only' ? { effects: 'only' as const } : {}),
+            ...(size ? { size } : {}),
+            ...(ctx?.signal ? { signal: ctx.signal } : {}),
+          });
+          if (!r.ok) return errText(r.error.message, r.error.code, r.error.detail);
+          const { png, ...meta } = r.data;
+          return {
+            ok: true,
+            text: clip(
+              JSON.stringify({
+                ok: true,
+                data: { ...meta, bytes: png.byteLength, ...imageField() },
+              }),
+            ),
+            images: [
+              {
+                base64: bytesToBase64(png),
+                mimeType: 'image/png',
+                caption: `Layer sheet: ${meta.cells.length} cells.`,
+              },
+            ],
+          };
+        }
+
+        case 'font_sheet': {
+          const r = await control.fontSheet({
+            ...(typeof args.page === 'number' ? { page: args.page } : {}),
+            ...(typeof args.scope === 'string' ? { scope: args.scope as 'system' | 'builtin' | 'all' } : {}),
+            ...(typeof args.sample === 'string' ? { sample: args.sample } : {}),
+            ...(Array.isArray(args.families) ? { families: args.families.map(String) } : {}),
+          });
+          if (!r.ok) return errText(r.error.message, r.error.code, r.error.detail);
+          const { png, ...meta } = r.data;
+          return {
+            ok: true,
+            text: clip(
+              JSON.stringify({
+                ok: true,
+                data: {
+                  ...meta,
+                  bytes: png.byteLength,
+                  ...imageField(),
+                  layout: '4 columns; each cell label at top-left, sample in the target font',
+                },
+              }),
+            ),
+            images: [
+              {
+                base64: bytesToBase64(png),
+                mimeType: 'image/png',
+                caption: `Font sheet: page ${meta.page}/${meta.pageCount} (${meta.source}, ${meta.os}).`,
+              },
+            ],
+          };
+        }
+
         case 'render_sequence': {
           const size = args.size ? await snapshotSize(args.size) : undefined;
           const r = await control.renderSequence({

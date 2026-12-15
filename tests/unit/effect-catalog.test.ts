@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { EFFECT_CATALOG, EFFECT_CATEGORIES, EFFECT_TAGS, effectTags, structuralTags } from '../../src/effects/catalog';
+import { ARCHIVE_EFFECT_GROUP, EFFECT_CATALOG, isEffectArchived } from '../../src/effects/catalog';
+import {
+  EFFECT_INTENTS,
+  EFFECT_INTENT_BY_ID,
+  effectIntentOf,
+} from '../../src/effects/taxonomy';
 import { getEffect, listBuiltinEffects } from '../../src/effects/registry';
 import { THUMB_BASES, isThumbGeneratorId, thumbGeneratorId } from '../../src/effects/thumbnails/bases';
 import { LOCALES } from '../../src/i18n/locales';
@@ -40,30 +45,36 @@ describe('特效目录：覆盖完整', () => {
     expect(orphans, '目录里有已被删除/改名的特效').toEqual([]);
   });
 
-  it('分类是六选一，且每个分类都真的有特效', () => {
-    for (const [id, entry] of Object.entries(EFFECT_CATALOG)) {
-      expect(EFFECT_CATEGORIES, `${id} 的分类非法`).toContain(entry.category);
+  it('每个内置特效恰好落在一个合法画面意图上，且没有未知组', () => {
+    const valid = new Set(EFFECT_INTENTS.map((x) => x.id));
+    for (const id of EFFECTS) {
+      const intent = effectIntentOf(id);
+      expect(valid, `${id} 的意图非法：${intent}`).toContain(intent);
+      expect(EFFECT_INTENT_BY_ID[id], `${id} 没有在 taxonomy 里登记`).toBeTruthy();
     }
-    const used = new Set(Object.values(EFFECT_CATALOG).map((e) => e.category));
-    expect([...used].sort()).toEqual([...EFFECT_CATEGORIES].sort());
+    const unknown = Object.keys(EFFECT_INTENT_BY_ID).filter((id) => !EFFECTS.includes(id));
+    expect(unknown, 'taxonomy 里有不存在 / 改名的特效').toEqual([]);
   });
 
-  /*
-   * 分类名与标签名的文案。
-   *
-   * 这两处**绕过了类型检查**：选择器要按 `fx.cat.${category}` 现拼键名，
-   * 拼不出字面量类型，只能 `as MessageKey`。所以补一条运行期断言 ——
-   * 少了它，拼错一个分类名会在界面上显示成 key 本身（`fx.cat.color`），
-   * 而这种问题只有肉眼扫过那一行才会发现。
-   */
-  it('每个分类与标签都有文案（这两处的键名是拼出来的，TS 覆盖不到）', () => {
+  it('每个画面意图都有文案，且非空组大小合理', () => {
     const locale = LOCALES['zh-CN'] as Record<string, string>;
-    for (const c of EFFECT_CATEGORIES) {
-      expect(locale[`fx.cat.${c}`], `缺文案 fx.cat.${c}`).toBeTruthy();
+    for (const def of EFFECT_INTENTS) {
+      expect(locale[def.labelKey], `缺文案 ${def.labelKey}`).toBeTruthy();
+      expect(locale[def.descKey], `缺文案 ${def.descKey}`).toBeTruthy();
     }
-    for (const t of EFFECT_TAGS) {
-      expect(locale[`fx.tag.${t}`], `缺文案 fx.tag.${t}`).toBeTruthy();
+    const counts = new Map<string, number>();
+    for (const id of EFFECTS) {
+      if (isEffectArchived(id)) continue;
+      const k = effectIntentOf(id);
+      counts.set(k, (counts.get(k) ?? 0) + 1);
     }
+    for (const def of EFFECT_INTENTS) {
+      if (def.id === 'other') continue;
+      const n = counts.get(def.id) ?? 0;
+      expect(n, `${def.labelKey} 是空组`).toBeGreaterThan(0);
+      expect(n, `${def.labelKey} 组太大（${n}），继续拆`).toBeLessThanOrEqual(20);
+    }
+    expect(ARCHIVE_EFFECT_GROUP).toBe('archive');
   });
 });
 
@@ -131,48 +142,20 @@ describe('缩略图底图', () => {
   });
 });
 
-describe('标签', () => {
-  it('结构标签从 shader def 推导，且推得对', () => {
-    const fb = getEffect('echo')!;
-    expect(fb.shader.feedback).toBe(true);
-    expect(structuralTags(fb.shader)).toContain('feedback');
-
-    const multi = getEffect('glow')!;
-    expect(multi.shader.prePasses?.length ?? 0).toBeGreaterThan(0);
-    expect(structuralTags(multi.shader)).toContain('multipass');
-
-    const hdr = getEffect('petri')!;
-    expect(hdr.shader.hdrFeedback).toBe(true);
-    expect(structuralTags(hdr.shader)).toContain('hdr');
-
-    const audio = getEffect('audio-bars')!;
-    expect(structuralTags(audio.shader)).toContain('audio');
-
-    // 静态特效不该被贴上「随时间动」
-    const still = getEffect('bleach')!;
-    expect(structuralTags(still.shader)).not.toContain('animated');
+describe('意图覆盖', () => {
+  it('用户举例的归类落在对应意图上', () => {
+    expect(effectIntentOf('melt')).toBe('distort');
+    expect(effectIntentOf('fiber-displace')).toBe('distort');
+    expect(effectIntentOf('swirl')).toBe('distort');
+    expect(effectIntentOf('composite')).toBe('degrade');
+    expect(effectIntentOf('soviet-quality')).toBe('degrade');
+    expect(effectIntentOf('channel-split')).toBe('channel-split');
+    expect(effectIntentOf('slices')).toBe('tear');
+    expect(effectIntentOf('jitter')).toBe('jitter');
+    expect(effectIntentOf('pixel-sort')).toBe('fragment');
   });
 
-  it('自动标签与目录标记合并后顺序稳定，且不含重复', () => {
-    for (const id of EFFECTS) {
-      const entry = EFFECT_CATALOG[id]!;
-      const shader = getEffect(id)!.shader;
-      const tags = effectTags(shader, entry);
-      expect(new Set(tags).size, `${id} 的标签有重复`).toBe(tags.length);
-      // 顺序 = EFFECT_TAGS 的子序列
-      let cursor = -1;
-      for (const t of tags) {
-        const at = EFFECT_TAGS.indexOf(t);
-        expect(at, `${id} 的标签 ${t} 不在 EFFECT_TAGS 里`).toBeGreaterThan(cursor);
-        cursor = at;
-      }
-    }
-  });
-
-  it('「叠加型」只来自目录标记（结构标签推不出来）', () => {
-    const overlay = EFFECTS.filter((id) => effectTags(getEffect(id)!.shader, EFFECT_CATALOG[id]!).includes('overlay'));
-    // 有就行（13 个左右），但别多到失去区分度
-    expect(overlay.length).toBeGreaterThan(5);
-    expect(overlay.length).toBeLessThan(EFFECTS.length / 2);
+  it('插件没有声明意图时落到 other，而不是猜一个内置组', () => {
+    expect(effectIntentOf('my-plugin/scanline')).toBe('other');
   });
 });

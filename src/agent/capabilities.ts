@@ -36,11 +36,21 @@ import { ISSUE_COLORS, ISSUE_DEFAULT_W, ISSUE_MAX_NOTE, ISSUE_MIN_SIZE } from '.
 import { EXPR_FUNCS } from '../core/expr';
 import { MAX_MODULATORS, MOD_DEFAULT_GAIN } from '../core/modulation';
 import { MEMO_MAX_CHARS } from './memo';
-import { EFFECT_CATALOG, isEffectArchived, structuralTags } from '../effects/catalog';
+import { EFFECT_CATALOG, isEffectArchived } from '../effects/catalog';
+import {
+  EFFECT_INTENTS,
+  TRANSITION_INTENTS,
+  effectIntentOf,
+  transitionIntentOf,
+  type EffectIntentId,
+  type TransitionIntentId,
+} from '../effects/taxonomy';
 import { effectRegistryRevision, getEffect, listEffects } from '../effects/registry';
 import { algoRegistryRevision, getGenerator, listGenerators } from '../algos/registry';
+import { algoGroupOf, type AlgoGroupId } from '../algos/catalog';
 import { listTransitions } from '../effects/transitions/registry';
 import { TRANSITION_CATALOG } from '../effects/transitions/catalog-info';
+import type { MessageKey } from '../i18n/locales';
 import { defAliasTables } from './def-aliases';
 import { layoutLightCatalog } from './layout3d-ops';
 import type { ParamDef } from '../effects/types';
@@ -157,6 +167,7 @@ function generatorCapability(id: string, detail: CapabilityDetail): GeneratorCap
   if (detail === 'params') {
     out.name = resolveLabel(entry.nameKey, tr);
     if (entry.desc) out.desc = resolveLabel(entry.desc, tr);
+    out.group = algoGroupOf(id);
     out.params = serializeParams(getGenerator(id)?.params);
   }
   return out;
@@ -168,14 +179,10 @@ function effectCapability(id: string, detail: CapabilityDetail): EffectCapabilit
   const out: EffectCapability = { id, pluginId: entry.pluginId };
   if (detail === 'params') {
     out.name = resolveLabel(entry.nameKey, tr);
-    const cat = def?.meta?.category ?? EFFECT_CATALOG[id]?.category ?? null;
-    out.category = cat;
+    out.intent = def?.meta?.intent ?? effectIntentOf(id);
     const descKey = EFFECT_CATALOG[id]?.descKey;
     if (def?.meta?.desc) out.desc = resolveLabel(def.meta.desc, tr);
     else if (descKey) out.desc = tr(descKey);
-    out.tags = [
-      ...new Set([...(def ? structuralTags(def.shader) : []), ...(def?.meta?.tags ?? [])]),
-    ];
     out.params = serializeParams(def?.params);
     if (def) {
       out.flags = {
@@ -199,6 +206,8 @@ function transitionCapability(id: string, detail: CapabilityDetail): TransitionC
     // 中文名与界面同源（`catalog-info.ts`）。退回 id 只在目录漏登记时发生，
     // `transition-catalog-info.test.ts` 会把那种情况变红。
     out.name = TRANSITION_CATALOG[id] ? resolveLabel(TRANSITION_CATALOG[id]!.nameKey, tr) : entry.id;
+    if (TRANSITION_CATALOG[id]) out.desc = resolveLabel(TRANSITION_CATALOG[id]!.descKey, tr);
+    out.intent = transitionIntentOf(id);
     out.author = entry.author;
     out.license = entry.license;
     out.params = entry.params.map((p) => ({
@@ -238,6 +247,53 @@ function fluidStateKeys(): string[] {
   return fluidParams().map((p) => p.key).filter((k) => !vol.has(k));
 }
 
+const GENERATOR_GROUP_LABELS: Record<AlgoGroupId, MessageKey> = {
+  math: 'insp.algoGroupMath',
+  geometry: 'insp.algoGroupGeometry',
+  physics: 'insp.algoGroupPhysics',
+  special: 'insp.algoGroupSpecial',
+  archive: 'insp.algoGroupArchive',
+};
+
+function intentSummary<T extends string>(
+  defs: readonly { id: T; labelKey: MessageKey; descKey: MessageKey }[],
+  counts: ReadonlyMap<string, number>,
+) {
+  return defs
+    .map((d) => ({ id: d.id, label: tr(d.labelKey), desc: tr(d.descKey), count: counts.get(d.id) ?? 0 }))
+    .filter((x) => x.count > 0);
+}
+
+/** 分组表（全量，与 `ids` 过滤无关）：模型先按意图选组，再取拼图候选。 */
+function catalogIntents(): Capabilities['intents'] {
+  const effectCounts = new Map<EffectIntentId, number>();
+  for (const e of listEffects()) {
+    if (isEffectArchived(e.id)) continue;
+    const id = getEffect(e.id)?.meta?.intent ?? effectIntentOf(e.id);
+    effectCounts.set(id, (effectCounts.get(id) ?? 0) + 1);
+  }
+  const transitionCounts = new Map<TransitionIntentId, number>();
+  for (const t of listTransitions()) {
+    const id = transitionIntentOf(t.id);
+    transitionCounts.set(id, (transitionCounts.get(id) ?? 0) + 1);
+  }
+  const genCounts = new Map<string, number>();
+  for (const g of listGenerators()) {
+    if (g.archived) continue;
+    const id = algoGroupOf(g.id);
+    genCounts.set(id, (genCounts.get(id) ?? 0) + 1);
+  }
+  return {
+    effects: intentSummary(EFFECT_INTENTS, effectCounts),
+    transitions: intentSummary(TRANSITION_INTENTS, transitionCounts),
+    generators: [...genCounts.entries()].map(([id, count]) => ({
+      id,
+      label: tr(GENERATOR_GROUP_LABELS[id as AlgoGroupId] ?? 'insp.algoGroupSpecial'),
+      count,
+    })),
+  };
+}
+
 export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[] }): Capabilities {
   const detail = opt?.detail ?? 'ids';
   const revision = effectRegistryRevision() + algoRegistryRevision();
@@ -271,6 +327,7 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
     transitions: listTransitions()
       .filter((t) => keep(t.id))
       .map((t) => transitionCapability(t.id, detail)),
+    intents: catalogIntents(),
     blendModes: [...BLEND_MODES.map((b) => b.id)],
     // 别名 → id（中文显示名 + 手工同义词）。两档都给：它和参数表无关，
     // 而 `ids` 档正是模型第一次选 def 时看的那一份。

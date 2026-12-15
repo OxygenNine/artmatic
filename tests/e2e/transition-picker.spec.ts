@@ -200,21 +200,20 @@ test('转场选择器：列表视图在宽屏下并两列，且带上游 id', as
     page.locator('[data-transition-id="wipeLeft"] [data-testid=transition-picker-id]'),
   ).toHaveCount(1);
 
-  // 网格的第一格是「无转场」磁贴，所以拿它当第一列的锚点：
-  // 「磁贴 + 第一条转场」应当同一行、左右并排。
-  const noneBox = await page.getByTestId('transition-picker-none').boundingBox();
-  expect(noneBox, '「无转场」磁贴不见了').not.toBeNull();
-  const boxes = await items(page).evaluateAll((els) =>
+  // 列表形态按画面意图分组；每组内部仍并两列（宽度够时）。
+  const firstGroup = page.locator('[data-testid^="transition-picker-group-"]').first();
+  await expect(firstGroup).toBeVisible();
+  const heads = page.locator('.trp-group-head span:first-child');
+  await expect(heads.first()).toHaveText('溶解与淡变');
+  const boxes = await firstGroup.locator('[data-testid=transition-picker-item]').evaluateAll((els) =>
     els.slice(0, 2).map((el) => {
       const r = el.getBoundingClientRect();
       return { x: Math.round(r.x), y: Math.round(r.y) };
     }),
   );
   expect(boxes.length).toBe(2);
-  expect(boxes[0]!.y, '第一条转场没排到第二列 → 列表退回了一列到底').toBe(Math.round(noneBox!.y));
-  expect(boxes[0]!.x).toBeGreaterThan(Math.round(noneBox!.x));
-  // 第二条落到下一行（也就是说列数就是 2，不是 3+）
-  expect(boxes[1]!.y).toBeGreaterThan(boxes[0]!.y);
+  expect(boxes[0]!.y, '组内第一条转场没排到第二列 → 列表退回了一列到底').toBe(boxes[1]!.y);
+  expect(boxes[1]!.x).toBeGreaterThan(boxes[0]!.x);
 });
 
 test('转场选择器：「无转场」磁贴能清掉转场，检查器区块分隔存在', async ({ page }) => {

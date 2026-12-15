@@ -4,8 +4,7 @@
    *
    * 两种形态共用一份 DOM 结构与一份数据，只在 `view` 上分叉：
    *   · 网格：大缩略图在上，名称 + 说明在下。靠图认特效。
-   *   · 列表：小缩略图在左，名称 + 说明 + **标签**在右。靠筛选与文字认特效 ——
-   *     标签只在列表里出现是有意的：网格里塞标签会把名称挤成两行，反而更难扫。
+   *   · 列表：小缩略图在左，名称 + 说明 + **意图**在右。靠筛选与文字认特效。
    */
   import { tr } from '../../i18n/index.svelte';
   import ThumbPlaceholder from '../ThumbPlaceholder.svelte';
@@ -63,10 +62,7 @@
     <span class="fxp-desc">{item.desc}</span>
     {#if view === 'list'}
       <span class="fxp-tags">
-        <span class="fxp-cat">{item.categoryLabel}</span>
-        {#each item.tagLabels as label (label)}
-          <span class="fxp-tag">{label}</span>
-        {/each}
+        <span class="fxp-cat">{item.intentLabel}</span>
       </span>
     {/if}
   </span>
@@ -180,18 +176,13 @@
     gap: 4px;
     margin-top: var(--sp-2);
   }
-  .fxp-cat,
-  .fxp-tag {
+  .fxp-cat {
     padding: 1px 6px;
-    border: 1px solid var(--border);
+    border: 1px solid transparent;
     border-radius: 2px;
+    background: var(--surface-active);
     color: var(--text-secondary);
     font-size: var(--fs-xs);
     line-height: 1.5;
-  }
-  /* 分类是「骨架」，标签是「属性」—— 用底色区分，不用颜色（配色纪律：颜色留给状态） */
-  .fxp-cat {
-    background: var(--surface-active);
-    border-color: transparent;
   }
 </style>

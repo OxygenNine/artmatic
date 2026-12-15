@@ -1,8 +1,8 @@
 /**
- * effects.ts — 特效**目录**的文案：一句话说明 + 分类名 + 标签名。
+ * effects.ts — 特效**目录**的文案：一句话说明 + 画面意图名与说明。
  *
  * 前缀：`fx.desc.*`（每个特效一句，与 `media.ts` 里的 `fx.<id>` 显示名配对）、
- * `fx.cat.*`、`fx.tag.*`。
+ * `fx.intent.*` / `fx.intentDesc.*`（画面意图，选择器与 Agent 共用）。
  *
  * 说明的写法约定：**「它做了什么」而不是「它很好」**，一句，句尾带句号。
  * 七十多条要成批读下来，句式统一才读得动 —— 这也是把目录集中在一个文件
@@ -10,13 +10,35 @@
  */
 
 export const effects = {
-  /* ------------------------------------------------------------ 分类 */
-  'fx.cat.color': '调色',
-  'fx.cat.geometry': '几何',
-  'fx.cat.glitch': '故障',
-  'fx.cat.style': '风格化',
-  'fx.cat.blur': '模糊与光',
-  'fx.cat.signal': '信号',
+  /* ------------------------------------------------------ 画面意图（唯一分组） */
+  'fx.intent.grade': '调色',
+  'fx.intent.distort': '扭曲',
+  'fx.intent.degrade': '画面劣化',
+  'fx.intent.channelSplit': '通道分离',
+  'fx.intent.colorGlitch': '颜色故障',
+  'fx.intent.tear': '画面撕裂',
+  'fx.intent.jitter': '画面抽动',
+  'fx.intent.fragment': '碎片故障',
+  'fx.intent.blur': '模糊',
+  'fx.intent.trail': '残影与频闪',
+  'fx.intent.geometry': '几何重构',
+  'fx.intent.texture': '叠加质感',
+  'fx.intent.stylize': '图形风格',
+  'fx.intent.other': '其它',
+  'fx.intentDesc.grade': '改变整体色彩、明暗与色调，不改变构图。',
+  'fx.intentDesc.distort': '弯折、液化或位移像素，让形状和位置发生形变。',
+  'fx.intentDesc.degrade': '降低清晰度或分辨率、压缩色阶，模拟老旧信号与磁带质感。',
+  'fx.intentDesc.channelSplit': '把 RGB 通道错开，形成彩边与重影。',
+  'fx.intentDesc.colorGlitch': '颜色翻转、错位或频闪，形状大体还在。',
+  'fx.intentDesc.tear': '画面被横向切开、跳行或整块错位。',
+  'fx.intentDesc.jitter': '整帧或局部抖动、摇晃、随拍脉冲。',
+  'fx.intentDesc.fragment': '画面碎成块、排序错乱或局部腐坏。',
+  'fx.intentDesc.blur': '均匀柔化或沿方向拉糊，不产生跨帧残影。',
+  'fx.intentDesc.trail': '把之前帧留在画面上，或随时间反复闪断。',
+  'fx.intentDesc.geometry': '镜像、翻转、重复、贴到几何体或改变空间映射。',
+  'fx.intentDesc.texture': '在画面上加光、颗粒、暗角、扫描线等覆盖层。',
+  'fx.intentDesc.stylize': '把画面重画成线稿、半调、浮雕、字符画等图形语言。',
+  'fx.intentDesc.other': '未归类的插件特效。',
 
   /* ------------------------------------------------------------ 归档组 */
   'fx.groupArchive': '归档',
@@ -25,14 +47,6 @@ export const effects = {
   /* ------------------------------------------------- 插件条目（运行期） */
   // 选择器角标：这一条来自插件，不是内置的。
   'fx.pluginBadge': '插件',
-
-  /* ------------------------------------------------------------ 标签 */
-  'fx.tag.overlay': '叠加型',
-  'fx.tag.feedback': '反馈',
-  'fx.tag.multipass': '多 pass',
-  'fx.tag.audio': '音频驱动',
-  'fx.tag.animated': '时间驱动',
-  'fx.tag.hdr': '浮点历史',
 
   /* -------------------------------------------------------- 一句话说明 */
   'fx.desc.ascii': 'ASCII 艺术滤镜。',

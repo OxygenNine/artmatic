@@ -22,11 +22,15 @@
     TRANSITION_SORTS,
     buildItems,
     filterItems,
+    groupItems,
+    intentChips,
     labelOf,
     sortItems,
+    toggleIn,
     type TransitionSort,
     type TransitionView,
   } from './picker-model';
+  import type { TransitionIntentId } from '../../effects/taxonomy';
   import { tr } from '../../i18n/index.svelte';
   import type { MessageKey } from '../../i18n/locales';
 
@@ -49,6 +53,8 @@
   let query = $state('');
   let view = $state<TransitionView>('grid');
   let sort = $state<TransitionSort>('name');
+  let showFilters = $state(false);
+  let intents = $state<TransitionIntentId[]>([]);
   /**
    * 本次选择。`''` = 选中「无转场」。初值 = 当前生效的那条 ——
    * **只取挂载那一刻的快照**是刻意的：面板关闭即销毁，之后 store 再怎么变与这次
@@ -63,8 +69,14 @@
    * 冻结在初始化那一刻的形态是「切语言时这个面板不跟着变」。
    */
   const items = $derived(buildItems(tr));
-  const visible = $derived(sortItems(filterItems(items, { query }), sort));
-  const cards = $derived(visible.map((it) => ({ item: it, thumb: transitionThumbUrl(it.id) })));
+  const visible = $derived(sortItems(filterItems(items, { query, intents }), sort));
+  const groups = $derived(
+    groupItems(visible, tr).map((g) => ({
+      id: g.id,
+      label: g.label,
+      cards: g.items.map((it) => ({ item: it, thumb: transitionThumbUrl(it.id) })),
+    })),
+  );
   /** 搜索时把「无转场」磁贴收起来，让结果纯粹。 */
   const showNone = $derived(query.trim() === '');
   const selectedLabel = $derived(
@@ -77,6 +89,11 @@
 
   function apply(): void {
     onapply(selected);
+  }
+
+  function clearFilters(): void {
+    query = '';
+    intents = [];
   }
 </script>
 
@@ -132,6 +149,16 @@
         onclick={() => (view = view === 'grid' ? 'list' : 'grid')}
       />
 
+      <Button
+        label={intents.length > 0
+          ? `${tr('insp.pickerFilter')} · ${intents.length}`
+          : tr('insp.pickerFilter')}
+        icon="sliders-horizontal"
+        variant={intents.length > 0 ? 'accent' : 'outline'}
+        testid="transition-picker-filter-toggle"
+        onclick={() => (showFilters = !showFilters)}
+      />
+
       <Select
         value={sort}
         options={sortOptions}
@@ -143,10 +170,36 @@
       />
     </div>
 
+    {#if showFilters}
+      <div class="trp-filters" data-testid="transition-picker-filters">
+        {#each intentChips(tr) as c (c.id)}
+          <button
+            type="button"
+            class="trp-chip"
+            class:on={intents.includes(c.id)}
+            data-testid={`transition-picker-intent-${c.id}`}
+            onclick={() => (intents = toggleIn(intents, c.id))}
+          >
+            {c.label}
+          </button>
+        {/each}
+        {#if intents.length > 0 || query.trim() !== ''}
+          <button
+            type="button"
+            class="trp-chip trp-chip-clear"
+            data-testid="transition-picker-clear"
+            onclick={clearFilters}
+          >
+            {tr('insp.pickerClearFilters')}
+          </button>
+        {/if}
+      </div>
+    {/if}
+
     <!-- 主体 -->
-    <div class="trp-body" class:trp-grid={view === 'grid'} class:trp-list={view === 'list'}>
+    <div class="trp-body">
       {#if showNone}
-        <div class="trp-slot">
+        <div class="trp-slot trp-none-slot">
           <button
             type="button"
             class="trp-card trp-none trp-{view}"
@@ -164,20 +217,30 @@
         </div>
       {/if}
 
-      {#each cards as c (c.item.id)}
-        <div class="trp-slot">
-          <TransitionCard
-            item={c.item}
-            {view}
-            thumb={c.thumb}
-            selected={selected === c.item.id}
-            current={current === c.item.id}
-            onpick={(id) => (selected = id)}
-          />
-        </div>
+      {#each groups as g (g.id)}
+        <section class="trp-group" data-testid={`transition-picker-group-${g.id}`}>
+          <h3 class="trp-group-head">
+            <span>{g.label}</span>
+            <span class="trp-group-n">{g.cards.length}</span>
+          </h3>
+          <div class="trp-tiles" class:trp-tiles-grid={view === 'grid'} class:trp-tiles-list={view === 'list'}>
+            {#each g.cards as c (c.item.id)}
+              <div class="trp-slot">
+                <TransitionCard
+                  item={c.item}
+                  {view}
+                  thumb={c.thumb}
+                  selected={selected === c.item.id}
+                  current={current === c.item.id}
+                  onpick={(id) => (selected = id)}
+                />
+              </div>
+            {/each}
+          </div>
+        </section>
       {/each}
 
-      {#if cards.length === 0 && !showNone}
+      {#if visible.length === 0 && !showNone}
         <p class="trp-empty" data-testid="transition-picker-empty">
           {tr('insp.transitionPickerEmpty')}
           <br /><span class="trp-empty-hint">{tr('insp.pickerEmptyHint')}</span>
@@ -235,6 +298,37 @@
     outline: none;
   }
 
+  /* ---------------------------------------------------------------- 筛选 */
+  .trp-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sp-2);
+    flex-shrink: 0;
+    padding: var(--sp-3) var(--sp-5);
+    border-bottom: 1px solid var(--border);
+  }
+  .trp-chip {
+    padding: 2px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-xs);
+    line-height: 1.6;
+    cursor: pointer;
+  }
+  .trp-chip.on {
+    border-color: var(--accent);
+    background: var(--accent-weak);
+    color: var(--accent);
+  }
+  .trp-chip-clear {
+    color: var(--text-muted);
+    border-style: dashed;
+  }
+
   /* ---------------------------------------------------------------- 主体 */
   .trp-body {
     flex: 1;
@@ -242,7 +336,28 @@
     overflow-y: auto;
     padding: var(--sp-4) var(--sp-5);
   }
-  .trp-body.trp-grid {
+  .trp-none-slot {
+    max-width: 260px;
+    margin-bottom: var(--sp-4);
+  }
+  .trp-group {
+    margin-bottom: var(--sp-5);
+  }
+  .trp-group-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    margin: 0 0 var(--sp-3);
+    color: var(--text-secondary);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .trp-group-n {
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    font-weight: 400;
+  }
+  .trp-tiles.trp-tiles-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: var(--sp-4);
@@ -256,7 +371,7 @@
    * 模态宽度来自 `min(920px, 94vw)`，窄屏（窗口 < 约 720px）自然退回一列。
    * 用 `auto-fill` 而不是 `auto-fit`：条目少时不留一条空白列被拉伸。
    */
-  .trp-body.trp-list {
+  .trp-tiles.trp-tiles-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
     gap: var(--sp-2) var(--sp-4);

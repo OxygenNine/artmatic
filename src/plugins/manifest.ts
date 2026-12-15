@@ -16,8 +16,7 @@
  *       id: 'scanline',           // 对外 id = 'my-plugin/scanline'
  *       name: '扫描线',
  *       desc: '一条会走的亮线。',
- *       category: 'style',        // 六选一，缺省 'style'
- *       tags: ['overlay'],
+ *       intent: 'texture',         // 可选：画面意图，见能力清单；缺省归入「其它」
  *       params: [
  *         { key: 'amount', labelKey: '强度', type: 'range', min: 0, max: 1, step: 0.01, defaultValue: 0.5 },
  *       ],
@@ -67,7 +66,7 @@
  *    插件数据没有构建期守卫，所以这里只保证「不会让 Inspector 抛异常」。
  */
 
-import { EFFECT_CATEGORIES, EFFECT_TAGS, type EffectCategory, type EffectTag } from '../effects/catalog';
+import { EFFECT_INTENTS, type EffectIntentId } from '../effects/taxonomy';
 import type { EffectShaderDef } from '../effects/shader-def';
 import type { ParamDef } from '../effects/types';
 import type { AlgoAuxRef } from '../algos/types';
@@ -190,8 +189,7 @@ export interface PluginEffectDef {
   id: string;
   name: Label;
   desc: Label | null;
-  category: EffectCategory | null;
-  tags: EffectTag[];
+  intent: EffectIntentId | null;
   params: ParamDef[];
   shader: EffectShaderDef;
 }
@@ -908,23 +906,12 @@ export function validateManifest(raw: unknown): ValidateResult {
       continue;
     }
 
-    let category: EffectCategory | null = null;
-    if (rawDef.category !== undefined) {
-      const c = str(rawDef.category);
-      if (c && (EFFECT_CATEGORIES as string[]).includes(c)) category = c as EffectCategory;
-      else warnings.push({ code: 'unknown-meta', path: at, detail: `category:${String(rawDef.category)}` });
-    }
-
-    const tags: EffectTag[] = [];
-    if (rawDef.tags !== undefined) {
-      if (!Array.isArray(rawDef.tags)) {
-        warnings.push({ code: 'unknown-meta', path: at, detail: 'tags:not-array' });
-      } else {
-        for (const t of rawDef.tags) {
-          if (typeof t === 'string' && (EFFECT_TAGS as string[]).includes(t)) tags.push(t as EffectTag);
-          else warnings.push({ code: 'unknown-meta', path: at, detail: `tag:${String(t)}` });
-        }
-      }
+    let intent: EffectIntentId | null = null;
+    if (rawDef.intent !== undefined) {
+      const c = str(rawDef.intent);
+      const valid = EFFECT_INTENTS.find((x) => x.id === c && x.id !== 'other');
+      if (valid) intent = valid.id;
+      else warnings.push({ code: 'unknown-meta', path: at, detail: `intent:${String(rawDef.intent)}` });
     }
 
     seen.add(localId);
@@ -932,8 +919,7 @@ export function validateManifest(raw: unknown): ValidateResult {
       id: localId,
       name: label,
       desc: normalizeLabel(rawDef.desc),
-      category,
-      tags,
+      intent,
       params: (rawDef.params ?? []) as ParamDef[],
       shader: rawDef.shader as unknown as EffectShaderDef,
     });

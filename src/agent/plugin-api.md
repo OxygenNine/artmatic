@@ -50,8 +50,7 @@ Keep keys short and stable: they become the uniform names `u_<key>`.
   id: 'scanline',
   name: 'Scanline',
   desc: 'A moving bright line.',
-  category: 'style',                 // style|color|glitch|geometry|blur|signal
-  tags: ['overlay'],
+  intent: 'texture',                // 可选：画面意图（见 get_capabilities().intents）；缺省归 other
   params: [
     { key: 'amount', labelKey: 'Amount', type: 'range', min: 0, max: 1, step: 0.01, defaultValue: 0.5 },
     { key: 'tint',   labelKey: 'Tint',   type: 'color', defaultValue: '#ffffff' },

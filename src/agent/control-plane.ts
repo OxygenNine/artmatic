@@ -76,10 +76,36 @@ import type { Renderer } from '../engine/renderer';
 import { frameOf, timeOf } from '../engine/clock';
 import { timeAtBeat } from '../core/time';
 import { buildStack, transitionSources, walkOps } from '../engine/stack';
-import { transitionCut, type TransitionSide } from '../core/transitions';
+import { resolveTransition, transitionCut, type TransitionSide } from '../core/transitions';
 import { activeRangeOf, newRange, nextRangeName, normalizeRange, rangeFrames } from '../core/preclip';
 import { defaultValues, type ParamDef } from '../effects/types';
-import { defaultEffectValues, getEffect } from '../effects/registry';
+import { EFFECT_CATALOG, isEffectArchived } from '../effects/catalog';
+import { sheetWarmupFrames, shaderNeedsHistory, warmupTimesFor } from '../effects/history';
+import { defaultEffectValues, getEffect, listEffects } from '../effects/registry';
+import { TRANSITION_CATALOG } from '../effects/transitions/catalog-info';
+import {
+  EFFECT_INTENTS,
+  TRANSITION_INTENTS,
+  effectIntentOf,
+  transitionIntentOf,
+  type EffectIntentId,
+  type TransitionIntentId,
+} from '../effects/taxonomy';
+import { listTransitions } from '../effects/transitions/registry';
+import { ALGO_CATALOG, algoGroupOf } from '../algos/catalog';
+import { resolveLabel } from '../i18n/label';
+import { effectThumbUrl, transitionThumbUrl, algoThumbUrl } from '../assets/thumbnails';
+import { BUILTIN_FONTS, familyRenders } from '../typography/font-registry';
+import {
+  FONT_PAGE_SIZE,
+  detectFontOs,
+  fontSampleFor,
+  sliceFontPage,
+  sortFontDefs,
+  systemFontDefs,
+  type FontOs,
+  type SystemFontDef,
+} from '../typography/system-fonts';
 import { defaultParams, getGenerator, listGenerators } from '../algos/registry';
 import { labelAfterGeneratorChange } from '../algos/clip-label';
 import { threeParamDefs } from '../algos/three-generator';
@@ -398,6 +424,98 @@ async function bytesToBase64(buf: Uint8Array): Promise<string> {
 
 /** 事务所有者：整轮对话的事务不允许被模型工具提前关掉。 */
 export type TxOwner = 'session' | 'model';
+
+export type SheetTargetScope = 'frame' | 'clip' | 'track' | 'cut';
+
+export interface SheetTarget {
+  scope: SheetTargetScope;
+  clipId?: string;
+  trackId?: string;
+  side?: 'in' | 'out';
+  t?: number;
+}
+
+export interface VariantSheetRequest {
+  kind: 'effect' | 'transition' | 'generator';
+  group?: string;
+  ids?: string[];
+  page?: number;
+  target?: SheetTarget;
+  cols?: number;
+  size?: Size;
+  signal?: AbortSignal;
+}
+
+export interface SheetCellInfo {
+  index: number;
+  id: string;
+  name: string;
+  desc?: string;
+  /** 静态缩略图缺失（插件或资源未导出）。 */
+  missing?: boolean;
+  /** 现场转场格子的进度标记（0..1）。 */
+  progress?: number;
+}
+
+export interface VariantSheetResult {
+  png: Uint8Array;
+  w: number;
+  h: number;
+  cols: number;
+  rows: number;
+  mode: 'static' | 'live';
+  page: number;
+  pageCount: number;
+  total: number;
+  cells: SheetCellInfo[];
+}
+
+export interface ParamSweepRequest {
+  clipId: string;
+  /** 特效实例 id（缺省按 defId 或唯一实例解析）。 */
+  instanceId?: string;
+  /** 特效 defId（缺省用唯一实例 / 所在片段）。 */
+  defId?: string;
+  param: string;
+  values?: number[];
+  from?: number;
+  to?: number;
+  steps?: number;
+  t?: number;
+  only?: RenderOnly;
+  size?: Size;
+  signal?: AbortSignal;
+}
+
+export interface LayerSheetRequest {
+  t?: number;
+  trackIds?: string[];
+  clipIds?: string[];
+  effects?: 'compare' | 'only';
+  size?: Size;
+  signal?: AbortSignal;
+}
+
+export interface FontSheetRequest {
+  page?: number;
+  scope?: 'system' | 'builtin' | 'all';
+  sample?: string;
+  families?: string[];
+  size?: Size;
+}
+
+export interface FontSheetResult {
+  png: Uint8Array;
+  w: number;
+  h: number;
+  page: number;
+  pageCount: number;
+  total: number;
+  /** 实际采用的来源（system 不可用时退回 builtin）。 */
+  source: 'system' | 'builtin';
+  os: FontOs;
+  cells: { index: number; family: string; role: string; scripts: string[] }[];
+}
 
 export interface AgentControlPlane {
   /* 元信息 */
@@ -897,6 +1015,14 @@ export interface AgentControlPlane {
   frameLayers(opt?: { t?: number; only?: RenderOnly }): Promise<
     ControlResult<{ t: number; layers: { trackId: string; name: string; clips: { id: string; kind: string }[] }[] }>
   >;
+  /** 候选对比联系表：不传 target = 静态缩略图总览，传 target = 在浅拷贝工程上现场应用。 */
+  variantSheet(opt: VariantSheetRequest): Promise<ControlResult<VariantSheetResult>>;
+  /** 参数扫掠：同一片段的某个参数依次取不同值，不落盘。 */
+  paramSweep(opt: ParamSweepRequest): Promise<ControlResult<VariantSheetResult>>;
+  /** 分层联系表：每层单独隔离，并在有特效时给出开关对照。 */
+  layerSheet(opt?: LayerSheetRequest): Promise<ControlResult<VariantSheetResult>>;
+  /** 系统字体样张（分页；省略 page = 第一页）。 */
+  fontSheet(opt?: FontSheetRequest): Promise<ControlResult<FontSheetResult>>;
   /* 导 */
   export(opt: ExportRequest): Promise<ControlResult<ExportArtifact>>;
   exportBase64(opt: ExportRequest): Promise<ControlResult<ExportArtifactBase64>>;
@@ -4448,9 +4574,13 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     renderer: Renderer,
     project: Project,
     tRaw: number,
+    warmupTimes: readonly number[] = [],
   ): Promise<{ t: number; w: number; h: number; rgba: Uint8Array }> {
     const t = timeOf(frameOf(tRaw, project.fps), project.fps);
     renderer.onSeek();
+    for (const wt of warmupTimes) {
+      renderer.renderFrame(project, timeOf(frameOf(wt, project.fps), project.fps));
+    }
     await renderer.prepareFrame(project, t);
     renderer.renderFrame(project, t);
     const { data, w, h } = renderer.readPixels();
@@ -4473,11 +4603,20 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     tRaw: number,
     size: Size,
     capture: CaptureSurface,
+    warmupTimes: readonly number[] = [],
   ): Promise<{ t: number; w: number; h: number; rgba: Uint8Array }> {
     const t = timeOf(frameOf(tRaw, project.fps), project.fps);
     renderer.alignState();
     await renderer.prepareFrame(project, t);
-    let frame = capture.renderAndRead(project, t, size, { seek: true });
+    let frame: { w: number; h: number; rgba: Uint8Array } | null = null;
+    let first = true;
+    for (const wt of warmupTimes) {
+      const tw = timeOf(frameOf(wt, project.fps), project.fps);
+      frame = capture.renderAndRead(project, tw, size, { seek: first });
+      first = false;
+      if (capture.pendingCompiles() > 0) frame = capture.renderAndRead(project, tw, size);
+    }
+    frame = capture.renderAndRead(project, t, size, first ? { seek: true } : undefined);
     if (capture.pendingCompiles() > 0) {
       frame = capture.renderAndRead(project, t, size);
     }
@@ -4524,8 +4663,44 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   function isolatedProject(project: Project, only: RenderOnly | undefined): Project {
     const trackIds = asIdList(only?.trackId);
     const elementIds = asIdList(only?.elementId);
-    if (trackIds.length === 0 && elementIds.length === 0) return project;
+    const clipIds = asIdList(only?.clipId);
+    if (trackIds.length === 0 && elementIds.length === 0 && clipIds.length === 0) return project;
     let tracks: Project['tracks'] = project.tracks;
+
+    if (clipIds.length > 0) {
+      const keep = new Set<string>();
+      for (const id of clipIds) {
+        let found = false;
+        for (const t of tracks) {
+          if (t.kind !== 'visual') continue;
+          if (t.clips.some((c) => c.id === id && c.kind === 'source')) {
+            found = true;
+            break;
+          }
+        }
+        if (!found) throw new ControlFailure('not-found', tr('agent.clip.notFound', { id }), { clipId: id });
+        keep.add(id);
+      }
+      tracks = tracks.map((t) => {
+        if (t.kind !== 'visual') return t;
+        let anyVisible = false;
+        const clips = t.clips.map((c) => {
+          if (c.kind === 'source') {
+            if (keep.has(c.id)) {
+              anyVisible = true;
+              return c;
+            }
+            return { ...c, hidden: true };
+          }
+          if (c.boundClipId && keep.has(c.boundClipId)) {
+            anyVisible = true;
+            return c;
+          }
+          return { ...c, hidden: true };
+        });
+        return { ...t, clips, enabled: t.enabled && anyVisible };
+      }) as Project['tracks'];
+    }
 
     if (trackIds.length > 0) {
       const keep = new Set<string>();
@@ -4605,6 +4780,443 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     return out;
   }
 
+  /* --------------------------------------------------------- 感知拼图 */
+
+  interface SheetCandidate {
+    id: string;
+    name: string;
+    desc: string;
+    thumb: string | null;
+  }
+
+  interface SheetJob {
+    project: Project;
+    t: number;
+    label: string;
+    progress?: number;
+    /** 有跨帧历史的特效需要先推演若干帧再取目标帧。 */
+    warmup?: boolean;
+  }
+
+  function sheetCandidateList(
+    kind: VariantSheetRequest['kind'],
+    group: string | undefined,
+    ids: string[] | undefined,
+  ): { list: SheetCandidate[]; groups: string[] } {
+    if (kind !== 'effect' && kind !== 'transition' && kind !== 'generator') {
+      throw new ControlFailure('invalid-argument', tr('agent.sheet.badKind', { kind: String(kind) }));
+    }
+    let all: SheetCandidate[] = [];
+    let groupOf: (id: string) => string = () => 'other';
+    if (kind === 'effect') {
+      all = listEffects()
+        .filter((e) => !isEffectArchived(e.id))
+        .map((e) => ({
+          id: e.id,
+          name: resolveLabel(e.nameKey, tr),
+          desc: EFFECT_CATALOG[e.id]?.descKey
+            ? tr(EFFECT_CATALOG[e.id]!.descKey)
+            : getEffect(e.id)?.meta?.desc
+              ? resolveLabel(getEffect(e.id)!.meta!.desc!, tr)
+              : '',
+          thumb: effectThumbUrl(e.id),
+        }));
+      groupOf = (id) => getEffect(id)?.meta?.intent ?? effectIntentOf(id);
+    } else if (kind === 'transition') {
+      all = listTransitions().map((t) => {
+        const info = TRANSITION_CATALOG[t.id];
+        return {
+          id: t.id,
+          name: info ? tr(info.nameKey) : t.id,
+          desc: info ? tr(info.descKey) : '',
+          thumb: transitionThumbUrl(t.id),
+        };
+      });
+      groupOf = (id) => transitionIntentOf(id);
+    } else {
+      all = listGenerators()
+        .filter((g) => !g.archived)
+        .map((g) => ({
+          id: g.id,
+          name: resolveLabel(g.nameKey, tr),
+          desc: ALGO_CATALOG[g.id]?.descKey
+            ? tr(ALGO_CATALOG[g.id]!.descKey)
+            : g.desc
+              ? resolveLabel(g.desc, tr)
+              : '',
+          thumb: algoThumbUrl(g.id),
+        }));
+      groupOf = (id) => algoGroupOf(id);
+    }
+    const groups = [...new Set(all.map((c) => groupOf(c.id)))];
+    if (ids && ids.length > 0) {
+      const byId = new Map(all.map((c) => [c.id, c]));
+      const picked: SheetCandidate[] = [];
+      for (const id of ids) {
+        const hit = byId.get(String(id));
+        if (!hit) {
+          throw new ControlFailure('invalid-argument', tr('agent.sheet.unknownId', { id: String(id) }), {
+            id: String(id),
+            validIds: all.map((c) => c.id),
+          });
+        }
+        if (!picked.includes(hit)) picked.push(hit);
+      }
+      return { list: picked, groups };
+    }
+    if (!group) throw new ControlFailure('invalid-argument', tr('agent.sheet.needGroup'), { groups });
+    if (!groups.includes(group)) {
+      throw new ControlFailure('invalid-argument', tr('agent.sheet.badGroup', { group }), { group, groups });
+    }
+    const list = all.filter((c) => groupOf(c.id) === group);
+    if (list.length === 0) throw new ControlFailure('not-found', tr('agent.sheet.empty'), { group });
+    return { list, groups };
+  }
+
+  function sheetPage(total: number, pageRaw: number | undefined, pageSize: number): {
+    page: number;
+    pageCount: number;
+    from: number;
+    to: number;
+  } {
+    const pageCount = Math.max(1, Math.ceil(total / pageSize));
+    const page = pageRaw === undefined ? 1 : Math.trunc(Number(pageRaw));
+    if (!Number.isFinite(page) || page < 1 || page > pageCount) {
+      throw new ControlFailure('invalid-argument', tr('agent.sheet.badPage', { page: String(pageRaw), pageCount }), {
+        page: pageRaw,
+        pageCount,
+        total,
+      });
+    }
+    const from = (page - 1) * pageSize;
+    return { page, pageCount, from, to: Math.min(total, from + pageSize) };
+  }
+
+  function sheetLabelText(c2d: CanvasRenderingContext2D, text: string, maxW: number): string {
+    if (maxW <= 8) return '';
+    if (c2d.measureText(text).width <= maxW) return text;
+    let s = text;
+    while (s.length > 1 && c2d.measureText(`${s}…`).width > maxW) s = s.slice(0, -1);
+    return `${s}…`;
+  }
+
+  function locateVisualClip(project: Project, clipId: string): {
+    trackIndex: number;
+    clipIndex: number;
+    track: VisualTrack;
+    clip: SourceClip | EffectClip;
+  } | null {
+    for (let ti = 0; ti < project.tracks.length; ti += 1) {
+      const track = project.tracks[ti]!;
+      if (track.kind !== 'visual') continue;
+      for (let ci = 0; ci < track.clips.length; ci += 1) {
+        const clip = track.clips[ci]!;
+        if (clip.id === clipId) return { trackIndex: ti, clipIndex: ci, track, clip };
+      }
+    }
+    return null;
+  }
+
+  function sheetTargetOnly(target: SheetTarget): RenderOnly | undefined {
+    if (target.scope === 'clip') {
+      if (!target.clipId) throw new ControlFailure('invalid-argument', tr('agent.sheet.badTarget'));
+      return { clipId: target.clipId };
+    }
+    if (target.scope === 'track') {
+      if (!target.trackId) throw new ControlFailure('invalid-argument', tr('agent.sheet.badTarget'));
+      return { trackId: target.trackId };
+    }
+    if (target.scope === 'cut') {
+      if (!target.clipId) throw new ControlFailure('invalid-argument', tr('agent.sheet.transitionTarget'));
+      return undefined;
+    }
+    if (target.scope !== 'frame') {
+      throw new ControlFailure('invalid-argument', tr('agent.sheet.badTarget'));
+    }
+    return undefined;
+  }
+
+  function sheetTime(project: Project, raw: number | undefined): number {
+    const r = raw ?? ctx.getPlayT();
+    const max = Math.max(0, project.duration - 1 / project.fps);
+    return Math.max(0, Math.min(max, timeOf(frameOf(Number(r), project.fps), project.fps)));
+  }
+
+  function effectVariantProject(
+    isolated: Project,
+    target: SheetTarget,
+    defId: string,
+  ): Project {
+    const end = Math.max(isolated.duration, 1 / isolated.fps);
+    const clip = makeEffectClip({
+      start: 0,
+      end,
+      chain: [{ defId, values: defaultEffectValues(defId) }],
+      ...(target.scope === 'clip'
+        ? { boundClipId: target.clipId! }
+        : target.scope === 'track'
+          ? { affectDepth: 1 }
+          : {}),
+    });
+    const track: VisualTrack = {
+      id: newId(),
+      name: '__sheet_variant',
+      kind: 'visual',
+      enabled: true,
+      clips: [clip],
+    };
+    return { ...isolated, tracks: [track, ...isolated.tracks] };
+  }
+
+  function transitionVariantJobs(
+    base: Project,
+    target: SheetTarget,
+    candidate: SheetCandidate,
+  ): SheetJob[] {
+    if (target.scope !== 'cut') {
+      throw new ControlFailure('invalid-argument', tr('agent.sheet.transitionTarget'));
+    }
+    if (!target.clipId) throw new ControlFailure('invalid-argument', tr('agent.sheet.transitionTarget'));
+    if (!getTransition(candidate.id)) {
+      throw new ControlFailure('not-found', tr('agent.sheet.unknownId', { id: candidate.id }), { id: candidate.id });
+    }
+    const loc = locateVisualClip(base, target.clipId);
+    if (!loc || loc.clip.kind !== 'source') {
+      throw new ControlFailure('not-found', tr('agent.clip.notFound', { id: target.clipId }), { clipId: target.clipId });
+    }
+    const side: TransitionSide = target.side === 'in' ? 'in' : 'out';
+    const ref = {
+      defId: candidate.id,
+      duration: 0.5,
+      values: defaultTransitionValues(candidate.id),
+    };
+    const nextClips = loc.track.clips.map((c) =>
+      c.id === loc.clip.id ? { ...c, ...(side === 'out' ? { transitionOut: ref } : { transitionIn: ref }) } : c,
+    ) as VisualTrack['clips'];
+    const nextTrack: VisualTrack = { ...loc.track, clips: nextClips };
+    const resolved = resolveTransition(nextTrack, loc.clipIndex, side);
+    if (!resolved || !resolved.from || !resolved.to) {
+      throw new ControlFailure('invalid-argument', tr('agent.sheet.cutNotHost', { id: candidate.id }), {
+        id: candidate.id,
+        clipId: target.clipId,
+        side,
+      });
+    }
+    const tracks = base.tracks.map((t, i) => (i === loc.trackIndex ? nextTrack : t));
+    const project = { ...base, tracks };
+    const max = Math.max(0, base.duration - 1 / base.fps);
+    const warmup = projectNeedsWarmup(project);
+    return [0.25, 0.5, 0.75].map((p) => ({
+      project,
+      t: Math.max(0, Math.min(max, resolved.cut + (p - 0.5) * resolved.duration)),
+      label: `${candidate.name} ${Math.round(p * 100)}%`,
+      progress: p,
+      ...(warmup ? { warmup: true } : {}),
+    }));
+  }
+
+  async function loadSheetImage(url: string): Promise<HTMLImageElement | null> {
+    try {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = url;
+      if (typeof img.decode === 'function') await img.decode();
+      else {
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error('image'));
+        });
+      }
+      return img.naturalWidth > 0 ? img : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async function staticSheet(
+    candidates: readonly SheetCandidate[],
+    colsRaw?: number,
+  ): Promise<{
+    png: Uint8Array;
+    w: number;
+    h: number;
+    cols: number;
+    rows: number;
+    missing: boolean[];
+  }> {
+    const n = candidates.length;
+    const wantCols = Number(colsRaw);
+    const layout = sheetLayout(n, 16 / 9, {
+      cols: Number.isFinite(wantCols) && wantCols > 0 ? wantCols : undefined,
+    });
+    const images = await Promise.all(candidates.map((c) => (c.thumb ? loadSheetImage(c.thumb) : Promise.resolve(null))));
+    const canvas = document.createElement('canvas');
+    canvas.width = layout.sheetW;
+    canvas.height = layout.sheetH;
+    const c2d = canvas.getContext('2d');
+    if (!c2d) throw new ControlFailure('internal', tr('agent.view.no2d'));
+    c2d.fillStyle = '#000000';
+    c2d.fillRect(0, 0, canvas.width, canvas.height);
+    c2d.textBaseline = 'bottom';
+    const missing: boolean[] = [];
+    for (let i = 0; i < n; i += 1) {
+      const x = (i % layout.cols) * (layout.cellW + SHEET_GAP);
+      const y = Math.floor(i / layout.cols) * (layout.cellH + SHEET_GAP);
+      const img = images[i];
+      missing.push(!img);
+      if (img) {
+        c2d.imageSmoothingEnabled = true;
+        c2d.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight, x, y, layout.cellW, layout.cellH);
+      } else {
+        c2d.fillStyle = '#181818';
+        c2d.fillRect(x, y, layout.cellW, layout.cellH);
+        c2d.fillStyle = '#9a9a9a';
+        c2d.font = `${Math.max(10, Math.round(layout.cellW / 18))}px sans-serif`;
+        c2d.textBaseline = 'middle';
+        c2d.fillText('no preview', x + 8, y + layout.cellH / 2 - 6);
+        c2d.textBaseline = 'bottom';
+      }
+      c2d.fillStyle = 'rgba(0,0,0,0.72)';
+      c2d.fillRect(x, y + layout.cellH - 16, layout.cellW, 16);
+      c2d.fillStyle = '#ffffff';
+      c2d.font = '11px monospace';
+      const label = sheetLabelText(c2d, `#${i + 1} ${candidates[i]!.name}`, layout.cellW - 8);
+      c2d.fillText(label, x + 4, y + layout.cellH - 3);
+    }
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new ControlFailure('internal', tr('agent.view.pngFailed'));
+    return {
+      png: new Uint8Array(await blob.arrayBuffer()),
+      w: layout.sheetW,
+      h: layout.sheetH,
+      cols: layout.cols,
+      rows: layout.rows,
+      missing,
+    };
+  }
+
+  /** 必须由调用方持有 serialView 锁；整批只钉一次尺寸、不在锁内二次进队。 */
+  async function liveSheet(
+    renderer: Renderer,
+    jobs: readonly SheetJob[],
+    opt: { cols?: number; signal?: AbortSignal },
+  ): Promise<{ png: Uint8Array; w: number; h: number; cols: number; rows: number }> {
+    if (jobs.length === 0) throw new ControlFailure('not-found', tr('agent.sheet.noLayers'));
+    const signal = opt.signal;
+    if (signal?.aborted) throw new ControlFailure('cancelled', tr('agent.view.cancelled'));
+    const res = jobs[0]!.project.resolution;
+    const aspect = res.w / Math.max(1, res.h);
+    const wantCols = Number(opt.cols);
+    const layout = sheetLayout(jobs.length, aspect, {
+      gap: SHEET_GAP,
+      ...(Number.isFinite(wantCols) && wantCols > 0 ? { cols: wantCols } : {}),
+    });
+    const cell = { w: layout.cellW, h: layout.cellH };
+    const canvas = document.createElement('canvas');
+    canvas.width = layout.sheetW;
+    canvas.height = layout.sheetH;
+    const c2d = canvas.getContext('2d');
+    if (!c2d) throw new ControlFailure('internal', tr('agent.view.no2d'));
+    c2d.fillStyle = '#000000';
+    c2d.fillRect(0, 0, canvas.width, canvas.height);
+    c2d.textBaseline = 'bottom';
+    const capture = ctx.getCapture?.() ?? null;
+    const loop = async (): Promise<void> => {
+      for (let i = 0; i < jobs.length; i += 1) {
+        if (signal?.aborted) throw new ControlFailure('cancelled', tr('agent.view.cancelled'));
+        const job = jobs[i]!;
+        const warm = job.warmup
+          ? warmupTimesFor(job.t, job.project.fps, sheetWarmupFrames(job.project.fps))
+          : [];
+        const frame = capture
+          ? await renderAndReadOffscreen(renderer, job.project, job.t, cell, capture, warm)
+          : await renderAndReadPinned(renderer, job.project, job.t, warm);
+        const patch = document.createElement('canvas');
+        patch.width = frame.w;
+        patch.height = frame.h;
+        const p2d = patch.getContext('2d');
+        if (!p2d) throw new ControlFailure('internal', tr('agent.view.no2d'));
+        p2d.putImageData(new ImageData(new Uint8ClampedArray(frame.rgba), frame.w, frame.h), 0, 0);
+        const x = (i % layout.cols) * (cell.w + SHEET_GAP);
+        const y = Math.floor(i / layout.cols) * (cell.h + SHEET_GAP);
+        c2d.imageSmoothingEnabled = false;
+        c2d.drawImage(patch, 0, 0, frame.w, frame.h, x, y, cell.w, cell.h);
+        c2d.fillStyle = 'rgba(0,0,0,0.72)';
+        c2d.fillRect(x, y + cell.h - 16, cell.w, 16);
+        c2d.fillStyle = '#ffffff';
+        c2d.font = '11px monospace';
+        c2d.fillText(sheetLabelText(c2d, `#${i + 1} ${job.label}`, cell.w - 8), x + 4, y + cell.h - 3);
+        if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0));
+      }
+    };
+    if (capture) await loop();
+    else await withPinnedSize(renderer, jobs[0]!.project, cell, loop);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+    if (!blob) throw new ControlFailure('internal', tr('agent.view.pngFailed'));
+    return {
+      png: new Uint8Array(await blob.arrayBuffer()),
+      w: layout.sheetW,
+      h: layout.sheetH,
+      cols: layout.cols,
+      rows: layout.rows,
+    };
+  }
+
+  function effectNeedsWarmup(defId: string): boolean {
+    const shader = getEffect(defId)?.shader;
+    return shader ? shaderNeedsHistory(shader) : false;
+  }
+
+  function projectNeedsWarmup(project: Project): boolean {
+    for (const track of project.tracks) {
+      if (track.kind !== 'visual' || !track.enabled) continue;
+      for (const clip of track.clips) {
+        if (clip.kind !== 'effect' || clip.hidden) continue;
+        if (clip.chain.some((c) => c.enabled && effectNeedsWarmup(c.defId))) return true;
+      }
+    }
+    return false;
+  }
+
+  function hideEffects(project: Project): Project {
+    return {
+      ...project,
+      tracks: project.tracks.map((t) =>
+        t.kind === 'visual'
+          ? { ...t, clips: t.clips.map((c) => (c.kind === 'effect' ? { ...c, hidden: true } : c)) }
+          : t,
+      ),
+    };
+  }
+
+  function sweepValues(
+    param: string,
+    range: { min: number; max: number },
+    opt: { values?: number[]; from?: number; to?: number; steps?: number },
+  ): number[] {
+    let list: number[] = [];
+    if (Array.isArray(opt.values) && opt.values.length > 0) {
+      list = opt.values.map((v) => Number(v));
+    } else if (Number.isFinite(Number(opt.from)) && Number.isFinite(Number(opt.to))) {
+      const steps = Math.max(2, Math.min(12, Math.trunc(Number(opt.steps ?? 5))));
+      const a = Number(opt.from);
+      const b = Number(opt.to);
+      for (let i = 0; i < steps; i += 1) list.push(a + ((b - a) * i) / (steps - 1));
+    }
+    if (list.length < 2 || list.length > 12 || list.some((v) => !Number.isFinite(v))) {
+      throw new ControlFailure('invalid-argument', tr('agent.sheet.paramValues', { param }), { param });
+    }
+    return list.map((v) => Math.max(range.min, Math.min(range.max, v)));
+  }
+
+  function systemFontDefsFor(os: FontOs): SystemFontDef[] {
+    return sortFontDefs(systemFontDefs(os));
+  }
+
+  function SystemFontDefsAll(): SystemFontDef[] {
+    return [...systemFontDefs('windows'), ...systemFontDefs('macos')];
+  }
+
   const view: Pick<
     AgentControlPlane,
     | 'renderFrame'
@@ -4614,6 +5226,10 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'screenshotUi'
     | 'renderSequence'
     | 'frameLayers'
+    | 'variantSheet'
+    | 'paramSweep'
+    | 'layerSheet'
+    | 'fontSheet'
     | 'readAgentMemo'
     | 'writeAgentMemo'
   > = {
@@ -4858,6 +5474,424 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         const project = isolatedProject(store.project, opt?.only);
         const t = timeOf(frameOf(opt?.t ?? ctx.getPlayT(), project.fps), project.fps);
         return { t, layers: participatingLayers(project, t) };
+      });
+    },
+
+    async variantSheet(opt) {
+      return run<VariantSheetResult>(async () => {
+        assertNoExport();
+        const kind = opt?.kind;
+        const { list } = sheetCandidateList(kind, opt?.group, opt?.ids);
+        const target = opt?.target;
+        const live = Boolean(target);
+        if (kind === 'generator' && live) {
+          throw new ControlFailure('invalid-argument', tr('agent.sheet.generatorLive'));
+        }
+        if (kind === 'effect' && live && (target!.scope === 'cut' || target!.scope === 'clip' && !target!.clipId)) {
+          throw new ControlFailure('invalid-argument', tr('agent.sheet.badTarget'));
+        }
+        if (kind === 'transition' && live && target!.scope !== 'cut') {
+          throw new ControlFailure('invalid-argument', tr('agent.sheet.transitionTarget'));
+        }
+        const pageSize = live && kind === 'transition' ? 4 : 12;
+        const pg = sheetPage(list.length, opt?.page, pageSize);
+        const picked = list.slice(pg.from, pg.to);
+
+        if (!live) {
+          const sheet = await staticSheet(picked, opt?.cols);
+          const cells: SheetCellInfo[] = picked.map((c, i) => ({
+            index: i + 1,
+            id: c.id,
+            name: c.name,
+            desc: c.desc,
+            ...(sheet.missing[i] ? { missing: true } : {}),
+          }));
+          return {
+            png: sheet.png,
+            w: sheet.w,
+            h: sheet.h,
+            cols: sheet.cols,
+            rows: sheet.rows,
+            mode: 'static',
+            page: pg.page,
+            pageCount: pg.pageCount,
+            total: list.length,
+            cells,
+          };
+        }
+
+        const store = needStore();
+        const renderer = needRenderer();
+        const base = store.project;
+        const result = await serialView(async () => {
+          const jobs: SheetJob[] = [];
+          const cells: SheetCellInfo[] = [];
+          if (kind === 'effect') {
+            const only = sheetTargetOnly(target!);
+            const isolated = isolatedProject(base, only);
+            const t = sheetTime(isolated, target!.t);
+            if (target!.scope === 'clip') {
+              const clipId = target!.clipId!;
+              const loc = locateVisualClip(base, clipId);
+              if (!loc) throw new ControlFailure('not-found', tr('agent.clip.notFound', { id: clipId }), { clipId });
+              if (t < loc.clip.start || t >= loc.clip.end) {
+                throw new ControlFailure('invalid-argument', tr('agent.sheet.targetT', { id: clipId }), {
+                  clipId,
+                  t,
+                  clip: { start: loc.clip.start, end: loc.clip.end },
+                });
+              }
+            }
+            for (const c of picked) {
+              const variant = effectVariantProject(isolated, target!, c.id);
+              jobs.push({
+                project: variant,
+                t,
+                label: c.name,
+                ...(effectNeedsWarmup(c.id) || projectNeedsWarmup(variant) ? { warmup: true } : {}),
+              });
+              cells.push({ index: cells.length + 1, id: c.id, name: c.name, desc: c.desc });
+            }
+          } else {
+            for (const c of picked) {
+              const group = transitionVariantJobs(base, target!, c);
+              for (const j of group) {
+                jobs.push(j);
+                cells.push({
+                  index: cells.length + 1,
+                  id: c.id,
+                  name: c.name,
+                  desc: c.desc,
+                  ...(j.progress !== undefined ? { progress: j.progress } : {}),
+                });
+              }
+            }
+          }
+          const sheet = await liveSheet(renderer, jobs, {
+            cols: opt.cols ?? (kind === 'transition' ? 3 : undefined),
+            signal: opt.signal,
+          });
+          return { sheet, cells };
+        });
+        return {
+          ...result.sheet,
+          mode: 'live',
+          page: pg.page,
+          pageCount: pg.pageCount,
+          total: list.length,
+          cells: result.cells,
+        };
+      });
+    },
+
+    async paramSweep(opt) {
+      return run<VariantSheetResult>(async () => {
+        assertNoExport();
+        const store = needStore();
+        const renderer = needRenderer();
+        const base = store.project;
+        const loc = locateVisualClip(base, String(opt.clipId ?? ''));
+        if (!loc) {
+          throw new ControlFailure('not-found', tr('agent.clip.notFound', { id: String(opt.clipId) }), { clipId: opt.clipId });
+        }
+        const clip = loc.clip;
+        let range: { min: number; max: number } | null = null;
+        let valueOf: (value: number) => Project = () => base;
+        if (clip.kind === 'effect') {
+          let idx = -1;
+          if (opt.instanceId) idx = clip.chain.findIndex((c) => c.instanceId === opt.instanceId);
+          else if (opt.defId) {
+            const hits = clip.chain.map((c, i) => (c.defId === opt.defId ? i : -1)).filter((i) => i >= 0);
+            if (hits.length === 1) idx = hits[0]!;
+          } else if (clip.chain.length === 1) idx = 0;
+          if (idx < 0) {
+            throw new ControlFailure('invalid-argument', tr('agent.sheet.paramClip', { id: clip.id }), {
+              clipId: clip.id,
+              instances: clip.chain.map((c) => ({ instanceId: c.instanceId, defId: c.defId })),
+            });
+          }
+          const inst = clip.chain[idx]!;
+          const pdef = getEffect(inst.defId)?.params.find((p) => p.key === opt.param);
+          if (!pdef || pdef.type !== 'range') {
+            throw new ControlFailure('invalid-argument', tr('agent.sheet.paramType', { param: opt.param }), {
+              param: opt.param,
+              valid: (getEffect(inst.defId)?.params ?? []).filter((p) => p.type === 'range').map((p) => p.key),
+            });
+          }
+          if (clip.curves?.[`${inst.instanceId}.${opt.param}`] || clip.curves?.[opt.param]) {
+            throw new ControlFailure('invalid-argument', tr('agent.sheet.paramCurve', { param: opt.param }), {
+              param: opt.param,
+              key: `${inst.instanceId}.${opt.param}`,
+            });
+          }
+          range = { min: pdef.min, max: pdef.max };
+          valueOf = (value) => {
+            const nextClip: EffectClip = {
+              ...clip,
+              chain: clip.chain.map((c, i) =>
+                i === idx ? { ...c, values: { ...c.values, [opt.param]: value } } : c,
+              ),
+            };
+            return {
+              ...base,
+              tracks: base.tracks.map((t, ti) =>
+                ti !== loc.trackIndex || t.kind !== 'visual'
+                  ? t
+                  : { ...t, clips: t.clips.map((c, ci) => (ci === loc.clipIndex ? nextClip : c)) },
+              ),
+            };
+          };
+        } else if (clip.kind === 'source' && clip.source.type === 'algo') {
+          const src = clip.source;
+          const pdef = getGenerator(src.generator)?.params.find((p) => p.key === opt.param);
+          if (!pdef || pdef.type !== 'range') {
+            throw new ControlFailure('invalid-argument', tr('agent.sheet.paramType', { param: opt.param }), {
+              param: opt.param,
+              valid: (getGenerator(src.generator)?.params ?? []).filter((p) => p.type === 'range').map((p) => p.key),
+            });
+          }
+          if (clip.curves?.[opt.param]) {
+            throw new ControlFailure('invalid-argument', tr('agent.sheet.paramCurve', { param: opt.param }), {
+              param: opt.param,
+            });
+          }
+          range = { min: pdef.min, max: pdef.max };
+          valueOf = (value) => {
+            const nextClip: SourceClip = {
+              ...clip,
+              source: { ...src, params: { ...src.params, [opt.param]: value } },
+            };
+            return {
+              ...base,
+              tracks: base.tracks.map((t, ti) =>
+                ti !== loc.trackIndex || t.kind !== 'visual'
+                  ? t
+                  : { ...t, clips: t.clips.map((c, ci) => (ci === loc.clipIndex ? nextClip : c)) },
+              ),
+            };
+          };
+        } else {
+          throw new ControlFailure('invalid-argument', tr('agent.sheet.paramClip', { id: clip.id }), { clipId: clip.id });
+        }
+        const values = sweepValues(opt.param, range, opt);
+        const t = sheetTime(base, opt.t);
+        const jobs = values.map((value) => {
+          const isolated = isolatedProject(valueOf(value), opt.only);
+          return {
+            project: isolated,
+            t,
+            label: `${opt.param}=${Number.isInteger(value) ? value : value.toFixed(3)}`,
+            ...(clip.kind === 'effect' && clip.chain.some((c) => effectNeedsWarmup(c.defId)) ? { warmup: true } : {}),
+          };
+        });
+        const cells: SheetCellInfo[] = jobs.map((job, i) => ({
+          index: i + 1,
+          id: clip.id,
+          name: job.label,
+          desc: `clip ${clip.id}`,
+        }));
+        const sheet = await serialView(async () => liveSheet(renderer, jobs, { signal: opt.signal }));
+        return {
+          ...sheet,
+          mode: 'live',
+          page: 1,
+          pageCount: 1,
+          total: jobs.length,
+          cells,
+        };
+      });
+    },
+
+    async layerSheet(opt) {
+      return run<VariantSheetResult>(async () => {
+        assertNoExport();
+        const store = needStore();
+        const renderer = needRenderer();
+        const base = store.project;
+        const t = sheetTime(base, opt?.t);
+        const layers = participatingLayers(base, t);
+        interface LayerEntry {
+          label: string;
+          only: RenderOnly;
+          hasEffects: boolean;
+        }
+        let entries: LayerEntry[] = [];
+        const clipIds = opt?.clipIds ?? [];
+        if (clipIds.length > 0) {
+          for (const id of clipIds) {
+            const loc = locateVisualClip(base, String(id));
+            if (!loc) throw new ControlFailure('not-found', tr('agent.clip.notFound', { id: String(id) }), { clipId: id });
+            entries.push({
+              label: `${loc.track.name} / ${loc.clip.label || loc.clip.id}`,
+              only: { clipId: loc.clip.id },
+              hasEffects: loc.clip.kind === 'effect',
+            });
+          }
+        } else {
+          const wanted = opt?.trackIds && opt.trackIds.length > 0 ? new Set(opt.trackIds) : null;
+          if (wanted) {
+            for (const id of wanted) {
+              const tk = base.tracks.find((x) => x.id === id);
+              if (!tk) throw new ControlFailure('not-found', tr('agent.track.notFound', { id }), { trackId: id });
+              if (tk.kind !== 'visual') {
+                throw new ControlFailure('invalid-argument', tr('agent.track.cannotHost', { id, kind: 'visual' }), { trackId: id });
+              }
+            }
+          }
+          entries = layers
+            .filter((l) => !wanted || wanted.has(l.trackId))
+            .map((l) => ({
+              label: l.name || l.trackId,
+              only: { trackId: l.trackId },
+              hasEffects: l.clips.some((c) => c.kind.startsWith('effect')),
+            }));
+        }
+        if (entries.length === 0) throw new ControlFailure('not-found', tr('agent.sheet.noLayers'));
+        const compare = (opt?.effects ?? 'compare') === 'compare';
+        const jobs: SheetJob[] = [];
+        const cells: SheetCellInfo[] = [];
+        for (const e of entries) {
+          const iso = isolatedProject(base, e.only);
+          const warm = projectNeedsWarmup(iso);
+          jobs.push({ project: iso, t, label: e.label, ...(warm ? { warmup: true } : {}) });
+          cells.push({ index: cells.length + 1, id: String(cells.length + 1), name: e.label });
+          if (compare && e.hasEffects) {
+            const noFx = hideEffects(iso);
+            jobs.push({
+              project: noFx,
+              t,
+              label: `${e.label} · no effects`,
+              ...(projectNeedsWarmup(noFx) ? { warmup: true } : {}),
+            });
+            cells.push({ index: cells.length + 1, id: String(cells.length + 1), name: `${e.label} · no effects` });
+          }
+        }
+        if (jobs.length > 12) {
+          throw new ControlFailure('invalid-argument', tr('agent.sheet.layerLimit', { n: jobs.length }), { cells: jobs.length });
+        }
+        const sheet = await serialView(async () =>
+          liveSheet(renderer, jobs, { signal: opt?.signal }),
+        );
+        return {
+          ...sheet,
+          mode: 'live',
+          page: 1,
+          pageCount: 1,
+          total: entries.length,
+          cells,
+        };
+      });
+    },
+
+    async fontSheet(opt) {
+      return run<FontSheetResult>(async () => {
+        const os = ctx.getPlatformOs?.() ?? detectFontOs(null);
+        const builtinDefs: SystemFontDef[] = [];
+        const seenBuiltin = new Set<string>();
+        for (const f of BUILTIN_FONTS) {
+          if (seenBuiltin.has(f.family)) continue;
+          seenBuiltin.add(f.family);
+          const role = f.family === 'JetBrains Mono' ? 'mono' : f.family === 'Outfit' ? 'display' : 'text';
+          builtinDefs.push({ family: f.family, role, scripts: ['latin'] });
+        }
+        const scope = opt?.scope ?? 'system';
+        let defs: SystemFontDef[] = [];
+        let source: 'system' | 'builtin' = scope === 'builtin' ? 'builtin' : 'system';
+
+        if (opt?.families && opt.families.length > 0) {
+          const cleaned = [...new Set(opt.families.map((s) => String(s).trim()).filter(Boolean))];
+          if (cleaned.length === 0) throw new ControlFailure('invalid-argument', tr('agent.sheet.fontFamily'));
+          const known = new Map<string, SystemFontDef>();
+          for (const d of [...SystemFontDefsAll(), ...builtinDefs]) known.set(d.family.toLowerCase(), d);
+          defs = cleaned.map((f) => known.get(f.toLowerCase()) ?? { family: f, role: 'text', scripts: ['latin'] });
+          source = 'system';
+        } else if (scope === 'builtin') {
+          defs = builtinDefs;
+          source = 'builtin';
+        } else {
+          const sys = systemFontDefsFor(os).filter((d) => familyRenders(d.family));
+          if (scope === 'all') {
+            defs = [...sys, ...builtinDefs.filter((b) => !sys.some((s) => s.family === b.family))];
+            source = sys.length > 0 ? 'system' : 'builtin';
+          } else if (sys.length > 0) {
+            defs = sys;
+            source = 'system';
+          } else {
+            defs = builtinDefs;
+            source = 'builtin';
+          }
+        }
+
+        const sorted = sortFontDefs(defs);
+        const page = sliceFontPage(sorted, opt?.page);
+        if (!page) {
+          const pageCount = Math.max(1, Math.ceil(sorted.length / FONT_PAGE_SIZE));
+          throw new ControlFailure('invalid-argument', tr('agent.sheet.badPage', { page: String(opt?.page), pageCount }), {
+            page: opt?.page,
+            pageCount,
+            total: sorted.length,
+          });
+        }
+
+        const cols = 4;
+        const rows = Math.max(1, Math.ceil(page.items.length / cols));
+        const cellW = 284;
+        const cellH = 126;
+        const gap = 8;
+        const canvas = document.createElement('canvas');
+        canvas.width = cols * cellW + (cols - 1) * gap;
+        canvas.height = rows * cellH + (rows - 1) * gap;
+        const c2d = canvas.getContext('2d');
+        if (!c2d) throw new ControlFailure('internal', tr('agent.view.no2d'));
+        c2d.fillStyle = '#101010';
+        c2d.fillRect(0, 0, canvas.width, canvas.height);
+        const cells: FontSheetResult['cells'] = [];
+        for (let i = 0; i < page.items.length; i += 1) {
+          const def = page.items[i]!;
+          const x = (i % cols) * (cellW + gap);
+          const y = Math.floor(i / cols) * (cellH + gap);
+          c2d.fillStyle = '#1b1b1b';
+          c2d.fillRect(x, y, cellW, cellH);
+          c2d.strokeStyle = '#333333';
+          c2d.lineWidth = 1;
+          c2d.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+          c2d.fillStyle = '#dddddd';
+          c2d.font = '12px system-ui, sans-serif';
+          c2d.textBaseline = 'top';
+          const meta = `${def.family} · ${def.role} · ${def.scripts.join('+')}`;
+          c2d.fillText(meta, x + 10, y + 10, cellW - 20);
+          const sample = fontSampleFor(def, opt?.sample);
+          const familyCss = def.family.replace(/"/g, '\\"');
+          const maxW = cellW - 20;
+          let size = def.scripts.includes('cjk') ? 26 : 24;
+          c2d.font = `${size}px "${familyCss}", sans-serif`;
+          while (size > 12 && c2d.measureText(sample).width > maxW) {
+            size -= 1;
+            c2d.font = `${size}px "${familyCss}", sans-serif`;
+          }
+          c2d.fillStyle = '#ffffff';
+          c2d.textBaseline = 'middle';
+          c2d.fillText(sample, x + 10, y + cellH / 2 + 20, maxW);
+          cells.push({
+            index: i + 1,
+            family: def.family,
+            role: def.role,
+            scripts: [...def.scripts],
+          });
+        }
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new ControlFailure('internal', tr('agent.view.pngFailed'));
+        return {
+          png: new Uint8Array(await blob.arrayBuffer()),
+          w: canvas.width,
+          h: canvas.height,
+          page: page.page,
+          pageCount: page.pageCount,
+          total: page.total,
+          source,
+          os,
+          cells,
+        };
       });
     },
   };

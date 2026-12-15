@@ -4,6 +4,7 @@ import {
   transitionCatalogInfo,
 } from '../../src/effects/transitions/catalog-info';
 import { getTransition, listTransitions } from '../../src/effects/transitions/registry';
+import { TRANSITION_INTENTS } from '../../src/effects/taxonomy';
 import { transitions } from '../../src/i18n/locales/zh-CN/transitions';
 import type { MessageKey } from '../../src/i18n/locales';
 
@@ -26,6 +27,10 @@ const REFERENCED = new Set<string>();
 for (const entry of Object.values(TRANSITION_CATALOG)) {
   REFERENCED.add(entry.nameKey);
   REFERENCED.add(entry.descKey);
+}
+for (const intent of TRANSITION_INTENTS) {
+  REFERENCED.add(intent.labelKey);
+  REFERENCED.add(intent.descKey);
 }
 
 describe('转场展示信息：与目录对齐', () => {

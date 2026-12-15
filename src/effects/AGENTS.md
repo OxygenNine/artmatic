@@ -12,6 +12,14 @@
 
 ---
 
+- **画面意图是唯一分组**（`effects/taxonomy.ts`）：按画面结果（扭曲 / 画面劣化 /
+  通道分离 / 画面撕裂 / …）而不是算法手段分组，选择器与 Agent 共用。新增特效/转场必须在
+  `EFFECT_INTENT_BY_ID` / `TRANSITION_INTENT_BY_ID` 里登记，漏了由覆盖单测明确报错。
+  旧的 `category` / `tags` / `structuralTags` 已删除；真实的结构事实只通过能力清单 `flags` 暴露。
+- **跨帧历史判据在 `effects/history.ts`**：`shaderNeedsHistory()` 同时给静态缩略图渲染器
+  与 Agent 拼图用；`sheetWarmupFrames()` / `warmupTimesFor()` 决定现场预热帧。新增
+  feedback / pre-pass feedback / stateful 特效不用另写一套预热，漏判的表现是
+  现场对比只截到空态第一帧（纯黑）。
 - **新增一个特效 = 两个文件**（定义 + GLSL）。由 `effects/registry.ts` 的 glob 配对强制执行，
   缺一半启动报错。这是硬指标 —— 摩擦成本决定这个工具三年后还有没有生命力。
 - **归档 = `EFFECT_CATALOG[id].archived = true`**，与生成器那条同义：运行期照旧（渲染 /

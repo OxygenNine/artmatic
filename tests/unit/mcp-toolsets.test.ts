@@ -59,7 +59,10 @@ describe('工具集划分', () => {
 
   it('core 是兜底组：不属于任何前缀的都归它', () => {
     for (const t of payload) {
-      const expected = Object.entries(TOOLSETS).find(([, def]) => def.prefix && t.name.startsWith(def.prefix));
+      const expected = Object.entries(TOOLSETS).find(([, raw]) => {
+        const def = raw as { prefix?: string | null; names?: readonly string[] };
+        return (def.prefix && t.name.startsWith(def.prefix)) || (def.names && def.names.includes(t.name));
+      });
       expect(toolsetOf(t.name)).toBe(expected ? expected[0] : 'core');
     }
   });

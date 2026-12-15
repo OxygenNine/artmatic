@@ -43,6 +43,20 @@ export const TOOLSETS = {
     label: '3D 草稿',
     prefix: 'artmatic_layout3d_',
   },
+  /**
+   * 感知层：候选拼图 / 参数扫掠 / 分层对照 / 字体样张。默认不公布，按需挂上，
+   * 避免每次请求都为看不到画面的任务白付这四份 schema。
+   */
+  look: {
+    label: '视觉感知（拼图 / 字体）',
+    prefix: null,
+    names: [
+      'artmatic_variant_sheet',
+      'artmatic_param_sweep',
+      'artmatic_layer_sheet',
+      'artmatic_font_sheet',
+    ],
+  },
 };
 
 /** 顺序即 `artmatic_toolsets` 与 `all` 的输出顺序。 */
@@ -54,6 +68,7 @@ export const META_TOOL_NAMES = TOOLS.filter((t) => t.kind === 'meta').map((t) =>
 /** 某个工具属于哪一组。前缀都不匹配 = `core`。 */
 export function toolsetOf(toolName) {
   for (const [name, def] of Object.entries(TOOLSETS)) {
+    if (def.names && def.names.includes(toolName)) return name;
     if (def.prefix && toolName.startsWith(def.prefix)) return name;
   }
   return 'core';

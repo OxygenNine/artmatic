@@ -848,6 +848,53 @@ async function dispatch(name, args, extra) {
       };
     }
 
+    case 'artmatic_variant_sheet':
+    case 'artmatic_param_sweep':
+    case 'artmatic_layer_sheet':
+    case 'artmatic_font_sheet': {
+      const method = {
+        artmatic_variant_sheet: 'variantSheet',
+        artmatic_param_sweep: 'paramSweep',
+        artmatic_layer_sheet: 'layerSheet',
+        artmatic_font_sheet: 'fontSheet',
+      }[name];
+      const { kind, group, ids, page, target, cols, size, clipId, instanceId, defId, param, values, from, to, steps, t, only, trackIds, clipIds, effects, sample, families, scope } = args;
+      const req = {
+        ...(kind !== undefined ? { kind } : {}),
+        ...(group !== undefined ? { group } : {}),
+        ...(ids !== undefined ? { ids } : {}),
+        ...(page !== undefined ? { page } : {}),
+        ...(target !== undefined ? { target } : {}),
+        ...(cols !== undefined ? { cols } : {}),
+        ...(size !== undefined ? { size } : {}),
+        ...(clipId !== undefined ? { clipId } : {}),
+        ...(instanceId !== undefined ? { instanceId } : {}),
+        ...(defId !== undefined ? { defId } : {}),
+        ...(param !== undefined ? { param } : {}),
+        ...(values !== undefined ? { values } : {}),
+        ...(from !== undefined ? { from } : {}),
+        ...(to !== undefined ? { to } : {}),
+        ...(steps !== undefined ? { steps } : {}),
+        ...(t !== undefined ? { t } : {}),
+        ...(only !== undefined ? { only } : {}),
+        ...(trackIds !== undefined ? { trackIds } : {}),
+        ...(clipIds !== undefined ? { clipIds } : {}),
+        ...(effects !== undefined ? { effects } : {}),
+        ...(sample !== undefined ? { sample } : {}),
+        ...(families !== undefined ? { families } : {}),
+        ...(scope !== undefined ? { scope } : {}),
+      };
+      const r = await bridge.sheetPng(method, req);
+      if (!r.ok) return errResult(r.error);
+      const { base64, ...meta } = r.data;
+      return {
+        content: [
+          { type: 'text', text: JSON.stringify({ ok: true, data: meta }) },
+          { type: 'image', data: base64, mimeType: 'image/png' },
+        ],
+      };
+    }
+
     case 'artmatic_export':
       return exportToDisk(args, extra);
 

@@ -1138,6 +1138,75 @@ export const TOOLS = [
     },
   },
   {
+    name: 'artmatic_variant_sheet',
+    kind: 'view',
+    description:
+      '候选对比图：按画面意图分组（先看 get_capabilities().intents）把候选拼成一张联系表。' +
+      '不传 target = 预渲染缩略图静态总览（零 GPU，生成器只走这一种）；传 target = 在工程浅拷贝上' +
+      '逐个应用候选并渲染同一时刻，不落盘、不抬版本。target: { scope: frame|clip|track|cut, clipId?, ' +
+      'trackId?, side?, t? }。effect 用目录默认参数；transition 的 cut 每候选给 25/50/75% 三格。' +
+      'page 省略 = 第 1 页；结果带 page/pageCount 与按图序排列的 cells。' +
+      '反馈/有状态特效用帧历史预热后再取目标帧，避免单帧拼图得到空态黑图。',
+    args: {
+      kind: F.string({ required: true, enum: ['effect', 'transition', 'generator'] }),
+      group: F.string({ description: '意图 / 分组 id。' }),
+      ids: F.stringArray({ description: '显式候选 id 列表（与 group 二选一）。' }),
+      page: F.integer({ minimum: 1, description: '页码，默认 1。' }),
+      target: F.any({ description: '省略 = 静态缩略图；现场模式对象见工具描述。' }),
+      cols: F.integer({ minimum: 1, maximum: 6, description: '强制列数。' }),
+      size: F.size({ description: '单格尺寸。' }),
+    },
+  },
+  {
+    name: 'artmatic_param_sweep',
+    kind: 'view',
+    description:
+      '参数扫掠图：把一个数值参数依次取多个值，在当前画面拼成联系表，不写工程。' +
+      '支持特效实例（链里有多个实例时给 instanceId 或 defId）或 algo 生成器源。' +
+      '被曲线 / 关键帧驱动的参数会被拒绝（直接改字面值不会生效）。反馈/有状态特效每格先预热。',
+    args: {
+      clipId: F.string({ required: true, description: '片段 id。' }),
+      instanceId: F.string({ description: '特效实例 id。' }),
+      defId: F.string({ description: '按特效 defId 选实例。' }),
+      param: F.string({ required: true, description: '数值参数键。' }),
+      values: F.any({ description: '显式取值数组（2..12）。' }),
+      from: F.number({ description: '区间起点（与 to 同给）。' }),
+      to: F.number({ description: '区间终点。' }),
+      steps: F.integer({ minimum: 2, maximum: 12, description: '区间采样数，默认 5。' }),
+      t: t(),
+      only: F.any({ description: '隔离渲染：{ trackId?, elementId?, clipId? }。' }),
+      size: F.size({ description: '单格尺寸。' }),
+    },
+  },
+  {
+    name: 'artmatic_layer_sheet',
+    kind: 'view',
+    description:
+      '分层对照图：把 t 时刻真正参与合成的每一层单独隔离成一格；带特效链的轨道再多给一格' +
+      '关掉特效的对照。状态/反馈特效逐格预热。不写工程。effects:"only" 可跳过对照格。',
+    args: {
+      t: t(),
+      trackIds: F.stringArray({ description: '只看这些视觉轨（默认全部参与合成的轨）。' }),
+      clipIds: F.stringArray({ description: '只看这些源片段（替代整轨）。' }),
+      effects: F.string({ enum: ['compare', 'only'], description: 'compare（默认）| only。' }),
+      size: F.size({ description: '单格尺寸。' }),
+    },
+  },
+  {
+    name: 'artmatic_font_sheet',
+    kind: 'view',
+    description:
+      '字体样张：按当前系统（Windows / macOS）的常见预装字体目录，经真实渲染校验后每页 20 个族' +
+      '拼成图，标注族名 / 角色 / 语言覆盖，并按覆盖选择拉丁或中文样张。不弹 Local Font Access ' +
+      '授权。省略 page = 第 1 页；越界会返回 pageCount。未知系统退回内置字体并标 source:"builtin"。',
+    args: {
+      page: F.integer({ minimum: 1, description: '页码，默认 1。' }),
+      scope: F.string({ enum: ['system', 'builtin', 'all'], description: '来源范围，默认 system。' }),
+      sample: F.string({ description: '自定义样张文本。' }),
+      families: F.stringArray({ description: '显式字体族名列表（替代系统目录）。' }),
+    },
+  },
+  {
     name: 'artmatic_export',
     kind: 'export',
     description:

@@ -23,11 +23,10 @@ const tr = (key: MessageKey): string => LOCALES['zh-CN'][key];
 /** 会进 `haystack` 的全部名字（`buildItems` 里被 `pinyinHaystack` 包的那几个字段）。 */
 function namesInUse(): string[] {
   const out = new Set<string>();
-  // 特效：名称、分类名、标签名。说明是整句，不查拼音。
+  // 特效：名称与画面意图名。说明是整句，不查拼音。
   for (const item of effectItems(tr)) {
     out.add(item.name);
-    out.add(item.categoryLabel);
-    for (const l of item.tagLabels) out.add(l);
+    out.add(item.intentLabel);
   }
   // 生成器：名称（分组小标题也进搜索框将来的用法，一并要求）。
   for (const item of algoItems(tr)) out.add(item.name);

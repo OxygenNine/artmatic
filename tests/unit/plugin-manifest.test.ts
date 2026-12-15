@@ -390,31 +390,28 @@ describe('参数表：逐类型的结构不变量', () => {
 });
 
 describe('展示元数据：不认识只警告，不拒收', () => {
-  it('未知分类被丢掉，条目照常挂载', () => {
-    const r = validateManifest(good({ effects: [goodEffect({ category: 'nope' })] }));
+  it('未知画面意图被丢掉，条目照常挂载', () => {
+    const r = validateManifest(good({ effects: [goodEffect({ intent: 'nope' })] }));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.manifest.effects[0]!.category).toBeNull();
+    expect(r.manifest.effects[0]!.intent).toBeNull();
     expect(codes(r)).toEqual(['unknown-meta']);
   });
 
-  it('六选一的分类照常收下', () => {
-    const r = validateManifest(good({ effects: [goodEffect({ category: 'glitch' })] }));
-    expect(r.ok && r.manifest.effects[0]!.category).toBe('glitch');
+  it('合法的画面意图照常收下，other 留给宿主兜底', () => {
+    const ok = validateManifest(good({ effects: [goodEffect({ intent: 'distort' })] }));
+    expect(ok.ok && ok.manifest.effects[0]!.intent).toBe('distort');
+    const other = validateManifest(good({ effects: [goodEffect({ intent: 'other' })] }));
+    expect(other.ok).toBe(true);
+    expect(other.ok && other.manifest.effects[0]!.intent).toBeNull();
   });
 
-  it('未知标签被丢掉，已知的保留', () => {
-    const r = validateManifest(good({ effects: [goodEffect({ tags: ['overlay', 'nope', 42] })] }));
+  it('旧的 category / tags 字段不再被读取', () => {
+    const r = validateManifest(good({ effects: [goodEffect({ category: 'glitch', tags: ['overlay'] })] }));
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.manifest.effects[0]!.tags).toEqual(['overlay']);
-    expect(codes(r)).toEqual(['unknown-meta', 'unknown-meta']);
-  });
-
-  it('tags 不是数组：只警告', () => {
-    const r = validateManifest(good({ effects: [goodEffect({ tags: 'overlay' })] }));
-    expect(r.ok).toBe(true);
-    expect(codes(r)).toEqual(['unknown-meta']);
+    expect(r.manifest.effects[0]!.intent).toBeNull();
+    expect(codes(r)).toEqual([]);
   });
 });
 

@@ -51,6 +51,11 @@ export interface ToolSpec {
   params: ToolParam[];
   /** 会改动工程（会话层据此包事务 / 计数）。 */
   writes: boolean;
+  /**
+   * 工具集自身的元工具（`toolsets` / `use_toolset`）：永远公布，不属于任何组，
+   * 也不计入组大小。与 MCP 的 `kind:'meta'` 同一条语义。
+   */
+  meta?: true;
   /** 慢操作（导出 / 编译 / 试挂）：超时与进度提示另算。 */
   slow?: boolean;
   /**
@@ -121,13 +126,11 @@ const SIZE = p(
 const ONLY = p(
   'only',
   'json',
-  'Isolate before rendering: { trackId?: string | string[], elementId?: string | string[] }. ' +
-    'Every visual track NOT listed is hidden — INCLUDING effect (adjustment) clips living on their ' +
-    'own tracks, so a chain on ANOTHER track will not show up here. Isolation answers "what does ' +
-    'this track look like on its own"; it is NOT a way to test an effect chain (render without ' +
-    '`only` for that, and read `layers` in the result to see what actually composited). ' +
-    'Effects BOUND to a listed clip (boundClipId) do stay, because they are part of that layer. ' +
-    'The project is NOT modified.',
+  'Isolate before rendering: { trackId?: string | string[], elementId?: string | string[], ' +
+    'clipId?: string | string[] }. Every visual track NOT listed is hidden — INCLUDING effect ' +
+    '(adjustment) clips living on their own tracks. clipId keeps only those source clips (plus ' +
+    'effects bound to them). Effects BOUND to a listed clip stay, because they are part of that ' +
+    'layer. The project is NOT modified.',
 );
 
 const REGION = p(
@@ -297,6 +300,33 @@ export const AGENT_TOOLS: ToolSpec[] = [
     writes: false,
     appOnly: true,
     requires: 'subagents',
+  },
+  {
+    name: 'toolsets',
+    description:
+      'Toolset index. Only the active groups are advertised in your tool schema: default is ' +
+      '"core" (editing / render / export / project). Larger subsystems are mounted on demand with ' +
+      '`use_toolset` so their tool schemas do not consume attention: typography, plugin, layout3d, ' +
+      'look (perception sheets). Returns active groups, advertised / total counts, and every group ' +
+      'with its tool names. Calling it does not change state.',
+    params: [],
+    writes: false,
+    meta: true,
+  },
+  {
+    name: 'use_toolset',
+    description:
+      'Mount or unmount a tool group for the NEXT model step; the schema updates immediately after ' +
+      'this call. `name`: core | typography | plugin | layout3d | look | all, `on` default true. ' +
+      'Call `toolsets` for the index. Use this before typography edits, plugin authoring, 3D sketch ' +
+      'work, or perception sheets; `use_toolset({name:"all", on:true})` advertises everything. It ' +
+      'does not write the project or the undo stack.',
+    params: [
+      req('name', 'string', 'Toolset id: core | typography | plugin | layout3d | look | all.'),
+      p('on', 'boolean', 'true = mount (default), false = unmount.'),
+    ],
+    writes: false,
+    meta: true,
   },
   {
     name: 'get_scene',
@@ -482,6 +512,102 @@ export const AGENT_TOOLS: ToolSpec[] = [
     ],
     writes: false,
     slow: true,
+  },
+
+  {
+    name: 'variant_sheet',
+    description:
+      'Compare candidates in ONE contact-sheet image, chosen by picture intent instead of names. ' +
+      'Call get_capabilities().intents first to pick a group id. `kind` = effect | transition | ' +
+      'generator, plus `group` (intent/group id) or explicit `ids` (max 12 per page). ' +
+      'WITHOUT `target` this is a static overview from the bundled thumbnails — works with no ' +
+      'project and costs no GPU; generators only work this way. ' +
+      'WITH `target` every candidate is applied to a temporary copy of the project and rendered ' +
+      'at the same t (nothing is written, no version bump): scope "frame" = full composite; ' +
+      '"clip" = isolate that source clip and bind the candidate effect to it; "track" = isolate ' +
+      'that visual track and apply the effect above it; "cut" (transitions only) = replace the ' +
+      'transition at clipId/side and show 25% / 50% / 75% of the transition span in three cells. ' +
+      'effect cells use catalog default params. Effects with cross-frame history (feedback / ' +
+      'stateful, e.g. flow-contours, petri) are automatically warmed up before the target frame, ' +
+      'so one-shot live cells show their developed picture instead of an empty first frame. ' +
+      'Effect/generator pages hold up to 12 candidates; ' +
+      'live transitions hold 4 candidates (3 progress cells each). `page` defaults to 1; the result ' +
+      'returns page, pageCount, total and ordered cells (id/name/desc) matching the image order.',
+    params: [
+      req('kind', 'string', 'effect | transition | generator.', { enum: ['effect', 'transition', 'generator'] }),
+      p('group', 'string', 'Intent/group id from get_capabilities().intents (e.g. distort, degrade, wipe).'),
+      p('ids', 'stringArray', 'Explicit shortlist of def ids (alternative to group).'),
+      p('page', 'integer', 'Candidate page, default 1. Out-of-range returns the total pageCount.'),
+      p('target', 'json',
+        'Omit = static thumbnails. Live: { scope: "frame"|"clip"|"track"|"cut", clipId?, ' +
+        'trackId?, side?: "in"|"out", t? }. clip/track/effect targets isolate that picture first.'),
+      p('cols', 'integer', 'Force sheet columns (1-6).'),
+      SIZE,
+    ],
+    writes: false,
+    slow: true,
+  },
+  {
+    name: 'param_sweep',
+    description:
+      'Sweep ONE numeric parameter across values and return a contact sheet of the same frame, ' +
+      'without writing the project. Works on an effect instance (clip kind effect; pass ' +
+      'instanceId or defId when the chain has several) or on an algo generator source. Give ' +
+      '`values` or `from`/`to`/`steps` (2-12 cells; values are clamped to the parameter range). ' +
+      'If the parameter is driven by a curve/keyframe the tool refuses — changing its literal ' +
+      'value would not show up (that is a fake comparison). Feedback/stateful effects are ' +
+      'warmed up before each value. Use the result cell names to read which value each cell is.',
+    params: [
+      CLIP_ID,
+      p('instanceId', 'string', 'Effect instance id inside the clip chain (optional if unique).'),
+      p('defId', 'string', 'Effect defId to pick the instance (optional if unique).'),
+      req('param', 'string', 'Numeric parameter key.'),
+      p('values', 'numberArray', 'Explicit values (2-12).'),
+      p('from', 'number', 'Range start (with `to`).'),
+      p('to', 'number', 'Range end.'),
+      p('steps', 'integer', 'Range sample count, 2-12 (default 5).'),
+      T,
+      ONLY,
+      SIZE,
+    ],
+    writes: false,
+    slow: true,
+  },
+  {
+    name: 'layer_sheet',
+    description:
+      'Contact sheet of the visual layers that actually composite at t: one isolated cell per ' +
+      'track (or per clipId), plus for tracks with an active effect chain a second cell with ' +
+      'those effects hidden, so you can see what each layer contributes and what the effects ' +
+      'add. Stateful/feedback effects are warmed up per cell. Nothing is written. Use ' +
+      '`effects:"only"` to skip the no-effects comparison.',
+    params: [
+      T,
+      p('trackIds', 'stringArray', 'Only these visual track ids (default: all participating tracks).'),
+      p('clipIds', 'stringArray', 'Show only these source clips instead of whole tracks.'),
+      p('effects', 'string', 'compare (default) | only.', { enum: ['compare', 'only'] }),
+      SIZE,
+    ],
+    writes: false,
+    slow: true,
+  },
+  {
+    name: 'font_sheet',
+    description:
+      'Rendered specimen sheet of fonts the current OS is likely to have preinstalled (Windows / ' +
+      'macOS catalogs, checked with a real render test; missing families are dropped before ' +
+      'paging). No Local Font Access prompt. 20 families per page (4 columns × 5 rows), labelled with family / role / ' +
+      'script coverage and drawn with a Latin or CJK sample according to that coverage. Omit ' +
+      '`page` for page 1; out-of-range returns pageCount. On an unknown OS (or when none of the ' +
+      'catalog fonts render) it falls back to the bundled fonts and says source:"builtin". Pass ' +
+      '`families` to inspect explicit family names from the project instead.',
+    params: [
+      p('page', 'integer', 'Page number, default 1.'),
+      p('scope', 'string', 'system (default) | builtin | all.', { enum: ['system', 'builtin', 'all'] }),
+      p('sample', 'string', 'Custom sample text (overrides the language-aware default).'),
+      p('families', 'stringArray', 'Explicit font family names to render instead of the system catalog.'),
+    ],
+    writes: false,
   },
 
   /* ------------------------------------------------------------ 笔记 / 计划 */

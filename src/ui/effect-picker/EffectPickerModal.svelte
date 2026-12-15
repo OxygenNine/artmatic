@@ -21,21 +21,19 @@
   import EffectCard from './EffectCard.svelte';
   import { thumbUrl } from './thumb-assets';
   import {
-    EMPTY_FILTER,
     PICKER_SORTS,
     activeFilterCount,
     buildItems,
-    categoryChips,
     filterItems,
     groupItems,
+    intentChips,
     sortItems,
-    tagChips,
     toggleIn,
     type FilterState,
     type PickerSort,
     type PickerView,
   } from './picker-model';
-  import type { EffectCategory, EffectTag } from '../../effects/catalog';
+  import type { EffectIntentId } from '../../effects/taxonomy';
   import { ARCHIVE_EFFECT_GROUP } from '../../effects/catalog';
   import { tr } from '../../i18n/index.svelte';
   import { registryRevision } from '../registry-revision.svelte';
@@ -51,8 +49,7 @@
   let view = $state<PickerView>('grid');
   let sort = $state<PickerSort>('default');
   let showFilters = $state(false);
-  let categories = $state<EffectCategory[]>([]);
-  let tags = $state<EffectTag[]>([]);
+  let intents = $state<EffectIntentId[]>([]);
   /** 已选，**按点击顺序**（不是列表顺序）—— 它就是要追加到链上的顺序。 */
   let selected = $state<string[]>([]);
 
@@ -61,7 +58,7 @@
     registryRevision();
     return buildItems(tr);
   });
-  const filter = $derived<FilterState>({ query, categories, tags });
+  const filter = $derived<FilterState>({ query, intents });
   const visible = $derived.by(() => sortItems(filterItems(items, filter), sort));
   /**
    * 分组后的卡片。**筛选与排序都在分组之前完成** —— 分组只是把结果装进小标题
@@ -88,9 +85,7 @@
 
   function clearFilters(): void {
     query = '';
-    categories = [];
-    tags = [];
-    void EMPTY_FILTER;
+    intents = [];
   }
 
   function apply(): void {
@@ -174,32 +169,15 @@
         <div class="fxp-facet">
           <span class="fxp-facet-name">{tr('insp.pickerFilterCat')}</span>
           <div class="fxp-chips">
-            {#each categoryChips(tr) as c (c.id)}
+            {#each intentChips(tr) as c (c.id)}
               <button
                 type="button"
                 class="fxp-chip"
-                class:on={categories.includes(c.id)}
-                data-testid={`effect-picker-cat-${c.id}`}
-                onclick={() => (categories = toggleIn(categories, c.id))}
+                class:on={intents.includes(c.id)}
+                data-testid={`effect-picker-intent-${c.id}`}
+                onclick={() => (intents = toggleIn(intents, c.id))}
               >
                 {c.label}
-              </button>
-            {/each}
-          </div>
-        </div>
-
-        <div class="fxp-facet">
-          <span class="fxp-facet-name">{tr('insp.pickerFilterTag')}</span>
-          <div class="fxp-chips">
-            {#each tagChips(tr) as t (t.id)}
-              <button
-                type="button"
-                class="fxp-chip"
-                class:on={tags.includes(t.id)}
-                data-testid={`effect-picker-tag-${t.id}`}
-                onclick={() => (tags = toggleIn(tags, t.id))}
-              >
-                {t.label}
               </button>
             {/each}
             {#if filterCount > 0}

@@ -291,6 +291,26 @@ export class Bridge {
   }
 
   /**
+   * 感知拼图（variant_sheet / param_sweep / layer_sheet / font_sheet）。
+   * 与 `renderSequencePng` 同一条理由：PNG 字节必须在页面内转 base64。
+   */
+  async sheetPng(method, args) {
+    const page = await this.page();
+    return page.evaluate(async ({ m, a }) => {
+      const C = window.__artmatic?.control;
+      if (!C) return { ok: false, error: { code: 'not-ready', message: '页面里没有 __artmatic.control' } };
+      const r = await C[m](a);
+      if (!r.ok) return r;
+      const u8 = r.data.png;
+      let s = '';
+      const CHUNK = 0x8000;
+      for (let i = 0; i < u8.length; i += CHUNK) s += String.fromCharCode(...u8.subarray(i, i + CHUNK));
+      const { png, ...rest } = r.data;
+      return { ok: true, data: { ...rest, base64: btoa(s), bytes: u8.length } };
+    }, { m: method, a: args });
+  }
+
+  /**
    * 音乐地图 PNG。与 `renderSequencePng` 同一条理由：`Uint8Array` 过不了
    * CDP 的序列化，必须在页面内转 base64。
    */
