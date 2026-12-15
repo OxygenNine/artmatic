@@ -340,6 +340,12 @@ export const ribbon = {
   'rib.pick.chooseTheme': '选择配色方案',
 
   /* ------------------------------------------------ 配色方案槽位与变体 */
+  /* 工程色板的语义角色（@bg / @ink / @text / @accent / @muted）。 */
+  'rib.role.bg': '背景',
+  'rib.role.ink': '墨色',
+  'rib.role.text': '正文',
+  'rib.role.accent': '强调',
+  'rib.role.muted': '弱化',
   'rib.slot.lt1': '背景色 1',
   'rib.slot.dk1': '文字色 1',
   'rib.slot.lt2': '背景色 2',

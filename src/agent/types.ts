@@ -25,6 +25,7 @@
  */
 
 import type { Curve } from '../core/curve';
+import type { DesignTokens } from '../core/design-tokens';
 import type { MaskRef } from '../core/mask';
 import type { BlendMode } from '../core/schema';
 import type { SubtitleStyle } from '../core/subtitle';
@@ -147,6 +148,23 @@ export class ControlFailure extends Error {
 
 /* -------------------------------------------------------------------- 读 */
 
+export interface PaletteRoleColors {
+  bg: string;
+  ink: string;
+  text: string;
+  accent: string;
+  muted: string;
+}
+
+/** 工程色板的读回摘要（`describe` / `get_scene` / `set_palette` 共用）。 */
+export interface ScenePaletteView {
+  id: string;
+  name: string;
+  builtin: boolean;
+  description: string;
+  roles: PaletteRoleColors;
+}
+
 export interface DescribeInfo {
   apiVersion: number;
   appVersion: string;
@@ -164,6 +182,10 @@ export interface DescribeInfo {
    * 撞色。缺席 = 宿主没有 UI（headless）。
    */
   look?: Record<string, string>;
+  /** 当前工程色板（角色色值 + 来源）。 */
+  palette?: ScenePaletteView;
+  /** 当前工程 Design Token。 */
+  designTokens?: DesignTokens;
 }
 
 export type SceneDetail = 'ids' | 'full';
@@ -289,6 +311,12 @@ export interface ClipView extends ClipIdView {
    * 与轨道 `enabled` 是 AND 关系。它管的是这一段，轨道管的是整层。
    */
   hidden?: boolean;
+  /**
+   * 片段私有色板 id（非排版画面片段）。文本片段的私有方案在 `source.doc.theme`，
+   * 这里把两者统一成同一个可写按字段（文本片段读到的是 `doc.theme`）。
+   * 缺省 = 继承工程色板。
+   */
+  palette?: string;
   source?: ClipSourceView;
   blend?: BlendMode;
   opacity?: number;
@@ -538,6 +566,10 @@ export interface SceneSnapshot {
   duration: number;
   beatGrid: { bpm: number; offset: number; beatsPerBar: number };
   seed: number;
+  /** 当前工程色板（角色值 + 来源）。片段私有色板见 `ClipView.palette`。 */
+  palette: ScenePaletteView;
+  /** 工程 Design Token（字号阶梯 / 边距 / 缓动 / 强调时长 / 密度）。 */
+  designTokens: DesignTokens;
   /** 按 `start` 排好序（与时间轴上的顺序一致）。 */
   sections: SceneSectionView[];
   /**
@@ -559,6 +591,8 @@ export interface SceneIdSnapshot {
   duration: number;
   beatGrid: { bpm: number; offset: number; beatsPerBar: number };
   seed: number;
+  palette: ScenePaletteView;
+  designTokens: DesignTokens;
   sections: SceneSectionView[];
   /** 见 `SceneSnapshot.beatMarks`。 */
   beatMarks: number[];
@@ -736,6 +770,11 @@ export interface Capabilities {
    * 由控制平面在返回前合并（模块级的 `getCapabilities` 拿不到插件宿主）。
    */
   plugins?: PluginUiCapability[];
+  /**
+   * 工程色板库（v0.4.1）：角色表 + 当前工程色板 + 内置/自定义方案与 Agent 描述。
+   * 由控制平面合并（自定义方案住在工程里，模块级缓存取不到）。
+   */
+  palette?: PaletteCapabilities;
   /**
    * 3D 草稿（`layout3d` 工具集）。**只列形状 id 与参数键**，取值域与默认值走
    * `layout3d_read({ detail:'shapes' })` —— 清单是「有什么」，那一份是「怎么填」。
@@ -1225,12 +1264,22 @@ export interface TypographyCapabilities {
   };
   /** 程序化 SVG 生成器（22 个）。 */
   generators: TypographyGeneratorCapability[];
-  themes: { id: string; name: string; builtin: boolean }[];
+  themes: {
+    id: string;
+    name: string;
+    builtin: boolean;
+    description: string;
+    roles: PaletteRoleColors;
+    colors: Record<string, string>;
+  }[];
   /**
    * 配色方案的槽位键（`lt1` / `dk1` / `lt2` / `dk2` / `accent1..6`，顺序即
    * 取色卡列序）。`typo_save_theme({ colors })` 只认这些键。
    */
   themeSlots: string[];
+  /** 色板语义角色与它们对应的槽位（`bg → lt1` 等）。 */
+  paletteRoles: string[];
+  paletteRoleSlots: Record<string, string>;
   defaultFontFamily: string;
   paintKinds: ('none' | 'solid' | 'linear' | 'radial' | 'texture')[];
   texturePatterns: string[];
@@ -1482,6 +1531,22 @@ export interface AgentPluginActionView {
 export type AgentPluginActionResult =
   | { ok: true; value: unknown; truncated: boolean }
   | { ok: false; detail: string };
+
+/** `getCapabilities().palette` 的一条：一套可选配色方案。 */
+export interface PaletteCapability {
+  id: string;
+  name: string;
+  builtin: boolean;
+  description: string;
+  roles: PaletteRoleColors;
+}
+
+export interface PaletteCapabilities {
+  roles: string[];
+  roleSlots: Record<string, string>;
+  current: string;
+  themes: PaletteCapability[];
+}
 
 /** `getCapabilities().plugins` 的一条：一个插件对外能做什么。 */
 export interface PluginUiCapability {

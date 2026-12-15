@@ -17,6 +17,11 @@ export interface SelectOption<T = string> {
    * `typography/font/css-family.ts::cssFamily` —— 控件不认识字体注册表。
    */
   fontFamily?: string;
+  /**
+   * 可选的色带缩略图（配色方案下拉用）：一串 hex，按顺序画成小色块。
+   * 控件不认识配色方案，只负责把调用方给的颜色画出来。
+   */
+  swatches?: readonly string[];
 }
 
 /** 连打字母的合并窗口。比操作系统的 500ms 略宽，中文输入法切换时更宽容。 */

@@ -5,8 +5,8 @@
  * `use_toolset` 挂载。目的是让系统提示与每次请求的 schema 不被一百多个工具的
  * 描述吃掉 —— MCP 侧已经这样做了，应用内不能继续全量直发。
  *
- * 归属判据与 MCP 一致：`typo_` / `plugin_` / `layout3d_` 前缀，加上感知层四个
- * 显式名字；其余都落 `core`。两个 meta 工具永远可见，不参与分组计数。
+ * 归属判据与 MCP 一致：`typo_` / `plugin_` / `layout3d_` 前缀，加上感知层与配色资产
+ * 的显式名字；其余都落 `core`。两个 meta 工具永远可见，不参与分组计数。
  * 两边分组的一致性由 `tests/unit/agent-toolsets.test.ts` 守。
  */
 
@@ -38,7 +38,16 @@ const PREFIX_TOOLSETS: readonly (readonly [string, ToolsetId])[] = [
   ['layout3d_', 'layout3d'],
 ];
 
-const LOOK_TOOLS = new Set(['variant_sheet', 'param_sweep', 'layer_sheet', 'font_sheet']);
+const LOOK_TOOLS = new Set([
+  'variant_sheet',
+  'param_sweep',
+  'layer_sheet',
+  'font_sheet',
+  'palette_sheet',
+  'set_palette',
+  'save_palette',
+  'set_design_tokens',
+]);
 
 export function isMetaTool(name: string): boolean {
   return META_TOOL_NAMES.has(name);

@@ -44,17 +44,21 @@ export const TOOLSETS = {
     prefix: 'artmatic_layout3d_',
   },
   /**
-   * 感知层：候选拼图 / 参数扫掠 / 分层对照 / 字体样张。默认不公布，按需挂上，
-   * 避免每次请求都为看不到画面的任务白付这四份 schema。
+   * 感知层与配色资产：候选拼图 / 参数扫掠 / 分层对照 / 字体样张 / 配色方案拼图与
+   * 色板 / Design Token 写入。默认不公布，按需挂上，避免每次请求都为看不到画面的任务白付这批 schema。
    */
   look: {
-    label: '视觉感知（拼图 / 字体）',
+    label: '视觉与配色（拼图 / 字体 / 色板）',
     prefix: null,
     names: [
       'artmatic_variant_sheet',
       'artmatic_param_sweep',
       'artmatic_layer_sheet',
       'artmatic_font_sheet',
+      'artmatic_palette_sheet',
+      'artmatic_set_palette',
+      'artmatic_save_palette',
+      'artmatic_set_design_tokens',
     ],
   },
 };

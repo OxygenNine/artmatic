@@ -105,7 +105,7 @@ describe('validateProject：历史遗留的「主题色引用」', () => {
       chain: [{ instanceId: newId(), defId: 'duotone', enabled: true, values }],
     }) as never;
 
-  it('纯色 / 算法参数 / 特效参数里的 @slot 被解析成裸 hex', () => {
+  it('非排版颜色字段里的 @slot 引用被**保留**（渲染栈按片段色板解析，不做写入时钉死）', () => {
     const p = defaultProject('refs');
     p.tracks = [
       {
@@ -117,23 +117,78 @@ describe('validateProject：历史遗留的「主题色引用」', () => {
       },
     ] as never;
 
-    validateProject(p);
-    const clips = (p.tracks[0] as unknown as { clips: unknown[] }).clips as {
+    const out = validateProject(p);
+    const clips = (out.tracks[0] as unknown as { clips: unknown[] }).clips as {
       source?: { color?: string; params?: Record<string, unknown> };
       chain?: { values: Record<string, unknown> }[];
     }[];
 
-    expect(clips[0]!.source!.color, '纯色片段里的引用必须解析成 hex').toBe('#156082');
+    // 引用必须原样留着：换工程 / 片段色板时要跟着重绘。
+    expect(clips[0]!.source!.color).toBe('@accent1');
     const params = clips[1]!.source!.params!;
-    expect(String(params.colorLive)).toMatch(/^#[0-9a-f]{6}$/i);
-    // 变体（`.d25`）也要解析对：它比原色暗，不是把整个引用当普通 hex 丢掉。
-    expect(params.colorLive).toBe(resolveThemeColor('@accent1.d25'));
-    expect(params.colorLive).not.toBe('#156082');
-    // 非颜色参数（数字 / 裸 hex）一个都不能被动。
+    expect(params.colorLive).toBe('@accent1.d25');
     expect(params.speed).toBe(1);
     expect(params.colorBg).toBe('#102030');
-    expect(clips[2]!.chain![0]!.values.tint).toBe('#ffffff');
+    expect(clips[2]!.chain![0]!.values.tint).toBe('@lt1');
     expect(clips[2]!.chain![0]!.values.amount).toBe(0.5);
+    // 解析成 hex 后的值仍然正确（渲染栈会在 buildStack 里这么做）。
+    expect(resolveThemeColor('@accent1')).toBe('#156082');
+  });
+
+  it('片段私有色板：未知 id / 文本片段上的 clip.palette 被清掉，合法 id 保留', () => {
+    const p = defaultProject('palette');
+    p.tracks = [
+      {
+        kind: 'visual',
+        id: 'v1',
+        name: 'V1',
+        enabled: true,
+        clips: [
+          { ...(solid('#ffffff') as unknown as Record<string, unknown>), id: 'c1', palette: 'nope' },
+          { ...(solid('#ffffff') as unknown as Record<string, unknown>), id: 'c2', palette: 'office-2007' },
+          {
+            kind: 'source',
+            id: 'c3',
+            start: 0,
+            end: 1,
+            label: '',
+            fadeSec: 0,
+            curves: {},
+            source: { type: 'text', doc: createTypographyDocument({ w: 1920, h: 1080 }) },
+            blend: 'normal',
+            opacity: 1,
+            transform: { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 },
+            fit: 'contain',
+            palette: 'office-2007',
+          },
+        ],
+      },
+    ] as never;
+    const out = validateProject(p);
+    const clips = (out.tracks[0] as unknown as { clips: { palette?: string }[] }).clips;
+    expect(clips[0]!.palette).toBeUndefined();
+    expect(clips[1]!.palette).toBe('office-2007');
+    expect(clips[2]!.palette).toBeUndefined();
+  });
+
+  it('Design Token：坏值被清洗成合法范围，字段缺省不写进工程', () => {
+    const p = defaultProject('tokens');
+    const out = validateProject(p);
+    expect(out.designTokens).toBeUndefined();
+    const p2 = defaultProject('tokens2') as unknown as Record<string, unknown>;
+    p2.designTokens = {
+      typeScale: { display: -5, title: 'x', body: 20, caption: 9999 },
+      spacing: { margin: 40, gap: 9999 },
+      motion: { easing: 'not-an-easing!!!', accentDuration: 99 },
+      density: 'dense',
+    };
+    const out2 = validateProject(p2);
+    expect(out2.designTokens).toEqual({
+      typeScale: { display: 4, title: 44, body: 20, caption: 400 },
+      spacing: { margin: 40, gap: 400 },
+      motion: { easing: 'ease-out', accentDuration: 5 },
+      density: 'normal',
+    });
   });
 
   it('排版文档里的引用一个字都不能动（那是换配色方案的唯一依据）', () => {
@@ -841,10 +896,10 @@ describe('字幕源（v24）', () => {
     expect(src.text).toBe('');
   });
 
-  it('主题色引用在打开时被解析成裸 hex', () => {
+  it('字幕里的主题色引用也被保留，由渲染栈按片段色板解析', () => {
     const out = validateProject(withClip(subtitleClip({ style: { color: '@accent1' } })));
     const src = (out.tracks[0]!.clips[0] as { source: { style: { color: string } } }).source;
-    expect(src.style.color).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(src.style.color).toBe('@accent1');
   });
 
   it('v23 工程升上来是恒等迁移（版本变了，数据一字不动）', () => {

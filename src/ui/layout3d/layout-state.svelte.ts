@@ -12,7 +12,6 @@
 
 import { appState } from '../app-state.svelte';
 import { tr } from '../../i18n/index.svelte';
-import { resolveProjectColor } from '../project-theme';
 import type { MessageKey } from '../../i18n/locales';
 import type { SourceClip } from '../../core/schema';
 import {
@@ -364,12 +363,9 @@ class LayoutState {
     return id;
   }
 
-  /** 光源参数（颜色同样要先把主题引用解析成 hex）。 */
+  /** 光源参数（颜色原样存引用或裸 hex，渲染栈按片段色板解析）。 */
   setLight(id: string, patch: Partial<LayoutLightSettings>, live = false): void {
     const next: Partial<LayoutLightSettings> = { ...patch };
-    if (patch.color !== undefined && !patch.color.startsWith('#')) {
-      next.color = resolveProjectColor(patch.color);
-    }
     const write = (doc: Layout3DDoc): void => {
       const n = findNode(doc.nodes, id);
       if (n && n.kind === 'light') n.light = { ...n.light, ...next };
@@ -721,19 +717,8 @@ class LayoutState {
    * 改颜色」是用户最自然的动作，而组本身没有表面可以涂。
    */
   setMaterial(ids: readonly string[], patch: Partial<LayoutMaterial>, live = false): void {
-    /*
-     * 取色卡给的是**主题引用**（`@accent1` / `@accent1.40`），而 three 的
-     * `Color` 只认 hex —— 直接存引用会让 `new Color('@accent1')` 解析失败变白，
-     * 表现是「颜色怎么改都是白的」。所以写入时就按**工程级**配色方案解析成具体
-     * 色值（与检查器 / 粒子参数同一条口径：非排版字段存裸 hex，不存引用）。
-     */
-    const resolve = (c: string | undefined): string | undefined =>
-      c !== undefined && !c.startsWith('#') ? resolveProjectColor(c) : c;
+    // 颜色原样存引用或裸 hex：解析在 buildStack / 编辑器视口按片段色板做。
     const resolved: Partial<LayoutMaterial> = { ...patch };
-    const color = resolve(patch.color);
-    if (color !== undefined) resolved.color = color;
-    const emissive = resolve(patch.emissive);
-    if (emissive !== undefined) resolved.emissive = emissive;
     const write = (doc: Layout3DDoc): void => {
       const apply = (n: LayoutNode): void => {
         // 生成器与光源没有材质，补丁下发时跳过它们（组则继续下钻）
@@ -783,15 +768,7 @@ class LayoutState {
   /* ---------------------------------------------------------------- 场景 / 相机 */
 
   setScene(patch: Partial<LayoutSceneSettings>, live = false): void {
-    /*
-     * 天空 / 环境光颜色会被 `new Color()` / `codegen` 直接吃进去，只认 hex；
-     * 取色卡给的是槽位引用，所以与材质同一条口径，写入时就按工程方案解析。
-     */
     const next: Partial<LayoutSceneSettings> = { ...patch };
-    if (patch.sky !== undefined && !patch.sky.startsWith('#')) next.sky = resolveProjectColor(patch.sky);
-    if (patch.ambientColor !== undefined && !patch.ambientColor.startsWith('#')) {
-      next.ambientColor = resolveProjectColor(patch.ambientColor);
-    }
     const write = (doc: Layout3DDoc): void => {
       doc.scene = { ...doc.scene, ...next };
     };
@@ -801,7 +778,6 @@ class LayoutState {
 
   setSun(patch: Partial<LayoutSceneSettings['sun']>, live = false): void {
     const next: Partial<LayoutSceneSettings['sun']> = { ...patch };
-    if (patch.color !== undefined && !patch.color.startsWith('#')) next.color = resolveProjectColor(patch.color);
     const write = (doc: Layout3DDoc): void => {
       doc.scene = { ...doc.scene, sun: { ...doc.scene.sun, ...next } };
     };

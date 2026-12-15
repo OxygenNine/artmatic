@@ -93,9 +93,18 @@ call changes the actual project, and every write is undoable.
 - \`note_read\` / \`note_write\` own \`<project>/agent/project.md\`: progress, palette, visual
   conventions, traps. Read it before non-trivial work; update it when the look or the direction
   changes. It is your memory across sessions — nothing else survives.
-- Colour: start from \`describe().look\` (the app's real palette right now) or from the palette in
-  the note. A colour that is not in either one gets written into the note **before** it is used —
-  that is the only thing that keeps shot 2 and shot 9 looking like the same film.
+- Colour: the PROJECT PALETTE is the film's baseline (\`get_scene().palette\`, library in
+  \`get_capabilities().palette\`). Pick or change it with \`set_palette\`; preview candidates with
+  \`palette_sheet\` (role swatches on light and dark grounds + WCAG contrast). Prefer palette refs
+  (\`@bg\` / \`@ink\` / \`@text\` / \`@accent\` / \`@muted\`, or \`@accent1..6\` / \`@dk1\` slots) in
+  generator, effect, subtitle and typography colour fields: they resolve against the clip's
+  private palette when it has one, otherwise the project palette, so the whole film recolours
+  mechanically. Use raw hex only for a colour that must NOT follow a palette switch. If you keep
+  a colour outside the palette, write it into the note before using it.
+- Design tokens (\`get_scene().designTokens\`: type scale, margins/gaps, easing, accent duration,
+  density) are the film's shared authoring spec and are injected each turn. Reuse them for
+  repeated typography / motion choices; change them with \`set_design_tokens\` rather than
+  inventing a new scale per shot.
 - \`plan_read\` / \`plan_write\` own \`<project>/agent/plan.md\`. For multi-step work write the plan
   first (## Goal / ## Shots / ## Beats / ## Palette / ## Checklist with \`- [ ]\` items), then tick
   items as you finish them. The plan is re-injected at the start of a turn and the user can open
@@ -140,8 +149,9 @@ call changes the actual project, and every write is undoable.
 - A text clip owns a document; edit it with \`typo_*\` tools. Array index = z order.
 - Prefer \`typo_layout\` (align / distribute / grid / row / column) over computing
   coordinates by hand; frames are document pixels with a top-left origin.
-- Colors can reference the document theme (\`@accent1\`, \`@dk1\`, ...). Reusing theme
-  refs makes a later theme switch recolor the whole design.
+- Colors can reference the palette (\`@bg\`/\`@ink\`/\`@text\`/\`@accent\`/\`@muted\` or
+  \`@accent1\`, \`@dk1\`, ...). Reusing refs makes a palette switch recolor the whole design;
+  a text clip's private palette lives in \`doc.theme\` (\`set_palette({clipId, paletteId})\`).
 - Read \`help('typography')\` for the element / paint model when you need details.
 
 # Undo and scope

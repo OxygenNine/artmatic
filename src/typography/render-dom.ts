@@ -107,6 +107,11 @@ export interface BuildDocOptions {
    */
   customThemes?: readonly TypographyTheme[];
   /**
+   * 工程默认色板 id：文档没写 `doc.theme` 时继承它（缺省 = 内置默认）。
+   * 与 `Project.typographyTheme` 同值；不传的旧调用点仍回落默认方案。
+   */
+  defaultTheme?: string;
+  /**
    * 正在编辑文本的元素 id。编辑期间**不覆写 textContent**（否则每帧同步都会
    * 把用户刚打的字抹掉并把光标弹到开头），并给它开 pointer-events 与
    * contenteditable（文档元素默认是 `pointer-events: none`，否则收不到焦点）。
@@ -204,7 +209,7 @@ export function buildDocDom(doc: TypographyDocument, opts: BuildDocOptions = {})
    * 同一进程里可以同时存在多个文档（舞台 + 光栅化 host + lab），
    * 缓存住会造成「A 文档的颜色跑进 B 文档」这种极难查的串味。
    */
-  const theme = themeById(doc.theme, opts.customThemes);
+  const theme = themeById(doc.theme ?? opts.defaultTheme, opts.customThemes);
   // 脚本关闭时一条结构预处理都不做（逐字 span 会断开连字，没必要白付代价）。
   const needs = opts.scriptsActive === false ? new Map<string, ElementScriptNeeds>() : scriptNeedsByElement(doc);
   const root = document.createElement('div');
@@ -613,7 +618,7 @@ export function syncDocDom(host: HTMLElement, doc: TypographyDocument, opts: Bui
     : host.querySelector<HTMLElement>(`[${DOC_ROOT_ATTR}]`);
   if (!root) return;
 
-  const theme = themeById(doc.theme, opts.customThemes);
+  const theme = themeById(doc.theme ?? opts.defaultTheme, opts.customThemes);
   applyDecls(root, docStyle(doc));
   syncStyleSheet(root, doc);
   syncGroupShells(root, doc, theme);

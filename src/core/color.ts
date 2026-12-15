@@ -107,6 +107,27 @@ export function rgbToHex(c: Rgb): string {
   return `#${h(c.r)}${h(c.g)}${h(c.b)}`;
 }
 
+/** 相对亮度（WCAG 2.x，输入是 sRGB 编码 0..255）。 */
+export function relativeLuminance(c: Rgb): number {
+  const lin = (v: number): number => {
+    const n = Math.max(0, Math.min(255, v)) / 255;
+    return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(c.r) + 0.7152 * lin(c.g) + 0.0722 * lin(c.b);
+}
+
+/** WCAG 对比度（1..21）。任一颜色解析失败返回 0（不是 1，避免假装「刚好及格」）。 */
+export function contrastRatio(a: string, b: string): number {
+  const ca = hexToRgb(a);
+  const cb = hexToRgb(b);
+  if (!ca || !cb) return 0;
+  const la = relativeLuminance(ca);
+  const lb = relativeLuminance(cb);
+  const hi = Math.max(la, lb);
+  const lo = Math.min(la, lb);
+  return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100;
+}
+
 export function rgbToHsl(c: Rgb): Hsl {
   const rn = c.r / 255;
   const gn = c.g / 255;

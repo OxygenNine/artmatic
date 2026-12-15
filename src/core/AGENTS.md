@@ -2,7 +2,7 @@
 
 无 DOM / 无 WebGL，**必须可单测**。数据模型 · 曲线求值 · 命令栈 · 片段几何（clips）·
 转场钳制 · prng · 颜色 · 位掩码 · 容量预算 · 四角单应（`quad.ts`）· 波纹删除几何（`ripple.ts`）·
-手动节奏点（`beat-marks.ts`）。
+手动节奏点（`beat-marks.ts`）· 工程色板解析（`palette.ts`）· Design Token（`design-tokens.ts`）。
 它是**全局关键路径** —— 它定死之前不要写时间轴 UI。
 
 **何时读我**：改 `core/**`；动**片段几何 / trim / 切分 / 重叠策略 / 关键帧 / 容量上限**；
@@ -86,6 +86,7 @@ interface ClipBase {
   curves: Record<string, Curve>               // 参数名 → 关键帧曲线
   mods?: Record<string, ModSlot[]>            // v20 参数名 → 调制槽（与 curves 共用键空间）
   hidden?: boolean                            // 片段级开关：true = 这一段不产出（仍占时间轴位置）
+  palette?: string                            // 片段私有色板 id（非排版视觉片段；文本片段用 doc.theme）
 }
 
 /** 有画面来源，参与合成。被特效影响的就是它。 */
@@ -172,6 +173,29 @@ interface Section {
 
 **字幕数据坏掉只回落、不抛错**（字体名 / 颜色 / 字号越界都在
 `sanitizeSubtitleStyle` 里钳制）—— 与 `sections` / 配色方案同一条纪律。
+
+### 工程色板与 Design Token（0.4.1，可选字段不抬 `SCHEMA_VERSION`）
+
+**工程色板** = 复用 v6 的 `Project.typographyTheme`（id）+ `Project.customThemes`（10 槽方案）。
+`typography/theme.ts` 在其上定义语义角色 `@bg/@ink/@text/@accent/@muted`（映射到
+lt1/dk1/dk2/accent1/lt2，可带变体后缀），槽位引用照旧。`typography/palette-catalog.ts`
+存内置方案的 Agent 描述；`get_capabilities().palette` 给角色色值 + 描述。
+
+- **非排版颜色字段允许存引用**（纯色 `source.color`、algo/three `params`、特效
+  `chain[].values`、字幕 `style.color/strokeColor`、layout 材质 / 灯光 / 场景色、
+  `clip.key.color`）—— `validateProject` **不再**把它们解析成 hex。解析唯一入口是
+  `core/palette.ts::resolveClipPaletteColors`，由 `engine/stack.ts` 在 `buildStack` /
+  `boundChainMap` 里按「片段 `palette` → 工程 `typographyTheme`」解析（`compositor.ts`
+  蒙版直取片段那一处也必须过它）。否则换色板不会重绘，片段私有色板更是空的。
+- 文本片段的私有色板仍是 `doc.theme`；`clip.palette` 在文本片段上被清掉（只走一处真源）。
+  排版渲染通过 `defaultTheme`（`Project.typographyTheme`）在 `doc.theme` 缺省时继承
+  工程色板；`runtime.ts` 的缓存键在不写 `doc.theme` 时把继承的方案 id 进模式盐
+  （`cache-key.ts` 的 `theme`），否则换工程色板命中旧图。
+- `Project.designTokens`（`core/design-tokens.ts`）：字号阶梯 / 边距 / 缓动 / 强调时长 /
+  密度；`sanitizeDesignTokens` 容错、`mergeDesignTokens` 严格（写入口用）；轮首由
+  `agent/llm/session.ts::projectAssetsText` 注入，不进系统提示。
+- `textClipCountUsingTheme` 现在统计**任何**引用该方案的片段（文本 `doc.theme` 或
+  其它 `clip.palette`），删除方案 / 文本编辑的写时复制因此不会漏掉非排版片段。
 
 ### 片段级开关（`ClipBase.hidden`）
 

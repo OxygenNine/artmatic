@@ -86,16 +86,23 @@ export interface RasterKeyInput {
   parallax?: string;
   /** 超采样密度（1 = 不超采样）。> 1 时同一片内容有不同的像素结果。 */
   density?: number;
+  /**
+   * 文档没有显式 `doc.theme` 时实际生效的工程色板 id（继承工程默认）。
+   * 它决定内容的像素，必须进键 —— 但只在不写时进（doc.theme 已写时
+   * 换工程色板不影响该文档，键不应该被击穿）。
+   */
+  theme?: string;
 }
 
 /**
- * 模式盐：**跨帧恒定**的那部分（脚本 / 插件钩子开关）。
+ * 模式盐：**跨帧恒定**的那部分（脚本 / 插件钩子开关 / 继承的工程色板）。
  *
  * 它留在键的第 4 段，因为 `runtime.ts::sizeKeyOf` 拿 `docHash|WxH|frame|盐`
  * 的前四段当「缺帧回退」的桶 —— 开关变了就不能拿另一个模式的图顶上。
  */
 function modeSalt(i: RasterKeyInput): string {
-  return `${i.scriptsActive ? 's1' : 's0'}${i.hooksActive ? 'h1' : 'h0'}`;
+  const theme = i.theme ? `t${fnv1a(i.theme)}` : '';
+  return `${i.scriptsActive ? 's1' : 's0'}${i.hooksActive ? 'h1' : 'h0'}${theme}`;
 }
 
 /**
@@ -139,6 +146,11 @@ export function rasterKeyForDoc(
     ignoreCamera?: boolean;
     /** 超采样密度（`runtime.ts` 按机器上限夹过）。 */
     density?: number;
+    /**
+     * 文档没有显式 `doc.theme` 时继承的工程色板 id（`runtime.ts::defaultTheme`）。
+     * 有 `doc.theme` 时忽略 —— 那份文档已经被自己的方案锁住。
+     */
+    theme?: string;
   } = {},
 ): string {
   const signature = mode.camera === false || mode.ignoreCamera ? '' : parallaxSignature(doc);
@@ -151,6 +163,7 @@ export function rasterKeyForDoc(
     hooksActive: mode.hooksActive,
     ...(signature ? { parallax: fnv1a(signature) } : {}),
     ...(mode.density && mode.density > 1 ? { density: mode.density } : {}),
+    ...(!doc.theme && mode.theme ? { theme: mode.theme } : {}),
   });
 }
 

@@ -61,7 +61,7 @@ import ColorField from '../controls/ColorField.svelte';
    * 只按 id 查内置表的话那些颜色会静默回落默认方案。传给 PaintEditor 与
    * 这里的两处描边色共用同一份。
    */
-  const theme = $derived(themeById(editorState.doc?.theme, appState.project.customThemes));
+  const theme = $derived(themeById(editorState.doc?.theme ?? appState.project.typographyTheme, appState.project.customThemes));
 
   /**
    * 当前文档启用的脚本条数。**只读提示**：脚本是文档级的，不属于「选中了

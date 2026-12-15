@@ -136,7 +136,9 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - **感知拼图（Layer 1）**：`variant_sheet`（按 `get_capabilities().intents` 选组；
   不传 `target` 是静态缩略图总览，传了才在工程浅拷贝上现场应用）、`param_sweep`
   （参数被曲线/关键帧覆盖时拒绝）、`layer_sheet`（逐层隔离 + 特效开关对照）、
-  `font_sheet`（系统字体目录校验后分页，未知系统退回内置）。它们全部只读：
+  `font_sheet`（系统字体目录校验后分页，未知系统退回内置）、`palette_sheet`
+  （配色方案拼图：角色色带 + 明暗底样张 + WCAG 对比度；支持 `paletteIds` 与
+  不落库的 `roles` 临时覆盖）。它们全部只读：
   不 commit、不抬版本、不改 `store.project`；现场批量取帧都在 `serialView` 锁内、
   有离屏面走离屏、整批只钉一次尺寸。隔离视图扩展了 `clipId`（`RenderOnly`）。
   **跨帧历史特效要预热**（`effects/history.ts` 的 `shaderNeedsHistory`：`feedback` /
@@ -320,6 +322,27 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - 读回：`get_scene().tracks[].muted` 只在视觉轨上出现（**总是**给布尔，模型不用猜
   缺省）；片段侧读 `clip.audio.muted`。`set_track` 的回执对音频轨给 `muted: null`
   —— null 就是「这条轨没有这个概念」，不是 false。
+
+## 工程色板 / Design Token（Layer 2）
+
+- **工程色板库在 `get_capabilities().palette`**（`roles` / `roleSlots` / `current` /
+  `themes`：id / 名称 / 内置与否 / Agent 描述 / 五个角色色值）；完整槽位色值在
+  `get_typography_capabilities().themes`（含 `description` / `roles` / `colors`）。
+  `get_scene().palette`、`describe().palette` 给当前工程色板；`get_scene().clips[].palette`
+  给片段私有方案（文本片段读 `doc.theme`）。
+- **写工具在 look 工具集**（默认不公布，避免 core 超过 80 条告警线）：`set_palette`
+  （`scope:'project'` 写工程基线、不动已有私有方案；传 `clipId`/`scope:'clip'` 写该片段
+  私有方案，`paletteId` 空串清除）、`save_palette`（自定义方案，`colors` 支持槽位或角色
+  名补丁，可选 `apply:'project'|'clip'|'none'`，被共用时写时复制）、`set_design_tokens`
+  （局部合并，校验前置）。三者都登记了 `WRITE_TARGETS`（`project` 或 `clip:<id>`）。
+- **Design Token** 在 `get_scene().designTokens` / `describe().designTokens`；格式与默认值在
+  `core/design-tokens.ts`。`llm/session.ts::projectAssetsText` 每轮把当前色板角色 +
+  Token 拼成带 `rev` 标记的一段贴在 user 消息尾部（按 tag 去重，绝不进系统提示），
+  色板或 Token 改了下一轮自动重注入。
+- **渲染侧**：非排版颜色引用（`@bg`/`@accent`/`@accent.d25`）由 `engine/stack.ts` 按片段
+  私有色板解析；`validateProject` 不再把引用钉成 hex。
+- **子代理**：`view` 预设可读 `get_capabilities` / `get_scene`（含色板与 Token），
+  写色板 / Token 属于 `STRUCT_WRITES`（只有 `full`）。
 
 ## 能力清单（`getCapabilities`）
 

@@ -1383,7 +1383,7 @@ async function renderSelection(
   const baseName = exportBaseName(doc, ids);
 
   if (format === 'svg') {
-    const theme = themeById(doc.theme, appState.project.customThemes ?? []);
+    const theme = themeById(doc.theme ?? appState.project.typographyTheme, appState.project.customThemes ?? []);
     const svg = await shapesToSvg(doc, ids, { theme });
     return svg ? { blob: new Blob([svg], { type: 'image/svg+xml' }), baseName } : null;
   }
@@ -1752,8 +1752,11 @@ export function createTypographyActions(): TypographyActions {
         if (p.typographyTheme === id) delete p.typographyTheme;
         for (const track of p.tracks) {
           for (const clip of track.clips) {
-            if (clip.kind !== 'source' || clip.source.type !== 'text') continue;
-            if (clip.source.doc.theme === id) delete clip.source.doc.theme;
+            if (clip.kind === 'source' && clip.source.type === 'text') {
+              if (clip.source.doc.theme === id) delete clip.source.doc.theme;
+            } else if (clip.palette === id) {
+              delete clip.palette;
+            }
           }
         }
       });
@@ -2537,7 +2540,7 @@ export function createTypographyActions(): TypographyActions {
        * 的话，用户刚打的字会被一个「上一版的形状」盖掉。
        */
       const jobs = targets.map((el) => ({ source: structuredClone(el) }));
-      const theme = doc.theme;
+      const theme = doc.theme ?? appState.project.typographyTheme;
       const customThemes = appState.project.customThemes;
 
       /*

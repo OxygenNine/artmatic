@@ -14,7 +14,8 @@
  * 缓存断裂，代价是实打实的钱（见 `PLAN_REMINDER_STEPS` 的注释）。
  */
 
-import type { AgentMemoKind } from './types';
+import type { AgentMemoKind, ScenePaletteView } from './types';
+import type { DesignTokens } from '../core/design-tokens';
 
 /** 字符上限。超了**拒绝写**，不静默截断 —— 静默截断会让模型以为写进去了。 */
 export const MEMO_MAX_CHARS: Record<AgentMemoKind, number> = { note: 2_000, plan: 8_000 };
@@ -90,6 +91,37 @@ export function memoContextText(note: MemoDoc | null, plan: MemoDoc | null): str
     );
   }
   return parts.join('\n\n');
+}
+
+/**
+ * 工程级资产（色板 + Design Token）的轮首注入文本。
+ *
+ * 与笔记 / 计划同一套规则：贴在 user 消息尾部，按内容 rev 去重，绝不进系统提示。
+ * 色板变化（`set_palette` / `save_palette`）或 Token 改动后 rev 会变，下一轮重新注入。
+ */
+export function projectAssetsContextText(assets: {
+  palette?: ScenePaletteView;
+  designTokens?: DesignTokens;
+}): string {
+  const { palette, designTokens } = assets;
+  if (!palette || !designTokens) return '';
+  const r = palette.roles;
+  const t = designTokens.typeScale;
+  const sp = designTokens.spacing;
+  const m = designTokens.motion;
+  const body = [
+    '# Project palette & design tokens (auto-generated; refreshed when changed)',
+    `Palette: ${palette.name} (${palette.id})${palette.description ? ` — ${palette.description}` : ''}`,
+    `Role refs: @bg ${r.bg} | @ink ${r.ink} | @text ${r.text} | @accent ${r.accent} | @muted ${r.muted}`,
+    'Slot refs: @accent1..6, @dk1, @dk2, @lt1, @lt2 (optional shade suffix .l80/.l60/.l40/.d25/.d50).',
+    "A ref resolves against the clip's private palette when it has one, otherwise the project palette. " +
+      'Use set_palette to choose the project or a clip palette, palette_sheet to preview, save_palette to create custom ones.',
+    `Design tokens (1080-high reference canvas): typeScale display ${t.display}px / title ${t.title}px / ` +
+      `body ${t.body}px / caption ${t.caption}px; spacing margin ${sp.margin}px / gap ${sp.gap}px; ` +
+      `motion easing ${m.easing} / accentDuration ${m.accentDuration}s; density ${designTokens.density}.`,
+  ].join('\n');
+  const rev = memoRev(body);
+  return `[project assets — rev ${rev}]\n${body}`;
 }
 
 export interface PlanChecklist {

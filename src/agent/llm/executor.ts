@@ -594,6 +594,40 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
           };
         }
 
+        case 'palette_sheet': {
+          const r = await control.paletteSheet({
+            ...(Array.isArray(args.paletteIds) ? { paletteIds: args.paletteIds.map(String) } : {}),
+            ...(args.roles && typeof args.roles === 'object' && !Array.isArray(args.roles)
+              ? { roles: asRecord(args.roles) as Record<string, string> }
+              : {}),
+            ...(typeof args.base === 'string' ? { base: args.base } : {}),
+            ...(typeof args.page === 'number' ? { page: args.page } : {}),
+          });
+          if (!r.ok) return errText(r.error.message, r.error.code, r.error.detail);
+          const { png, ...meta } = r.data;
+          return {
+            ok: true,
+            text: clip(
+              JSON.stringify({
+                ok: true,
+                data: {
+                  ...meta,
+                  bytes: png.byteLength,
+                  ...imageField(),
+                  layout: 'row-major cells; each cell: role swatches, light (bg) half, dark (ink) half; numbers are WCAG contrast ratios',
+                },
+              }),
+            ),
+            images: [
+              {
+                base64: bytesToBase64(png),
+                mimeType: 'image/png',
+                caption: `Palette sheet: page ${meta.page}/${meta.pageCount}, ${meta.cells.length} palettes.`,
+              },
+            ],
+          };
+        }
+
         case 'render_sequence': {
           const size = args.size ? await snapshotSize(args.size) : undefined;
           const r = await control.renderSequence({
@@ -733,6 +767,35 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
 
         case 'set_clip_props':
           return unwrap(await control.setClipProps(String(args.clipId ?? ''), asRecord(args.patch)));
+
+        case 'set_palette':
+          return unwrap(
+            await control.setPalette(
+              typeof args.paletteId === 'string' && args.paletteId !== '' ? args.paletteId : null,
+              {
+                ...(args.scope === 'project' || args.scope === 'clip' ? { scope: args.scope } : {}),
+                ...(typeof args.clipId === 'string' ? { clipId: args.clipId } : {}),
+              },
+            ),
+          );
+
+        case 'save_palette':
+          return unwrap(
+            await control.savePalette({
+              ...(typeof args.id === 'string' ? { id: args.id } : {}),
+              ...(typeof args.base === 'string' ? { base: args.base } : {}),
+              ...(typeof args.name === 'string' ? { name: args.name } : {}),
+              ...(typeof args.description === 'string' ? { description: args.description } : {}),
+              ...(args.colors === undefined ? {} : { colors: args.colors }),
+              ...(args.apply === 'project' || args.apply === 'clip' || args.apply === 'none'
+                ? { apply: args.apply }
+                : {}),
+              ...(typeof args.clipId === 'string' ? { clipId: args.clipId } : {}),
+            }),
+          );
+
+        case 'set_design_tokens':
+          return unwrap(await control.setDesignTokens(args.patch));
 
         case 'set_params':
           return unwrap(

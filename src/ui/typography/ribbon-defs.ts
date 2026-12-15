@@ -134,6 +134,8 @@ export interface TypographyRibbonInput {
    * 与一切 `@slot` 解析都要带上它们 —— 文档里的引用可能指向自定义方案。
    */
   customThemes: readonly TypographyTheme[];
+  /** 工程默认色板（文档没写 `doc.theme` 时继承；`Project.typographyTheme`）。 */
+  defaultTheme?: string;
   /** 打开「配色方案编辑器」（界面状态，所以由编辑器提供）。 */
   onOpenThemeEditor: () => void;
   /** 开合「画布大小」浮层（画幅 / 上屏大小，见 `CanvasSizePopover`）。 */
@@ -386,7 +388,7 @@ export function buildTypographyTabs(
    * 两处各判一次的话，会出现「面板显示 A、画面用的是 B」。
    * 自定义方案（`Project.customThemes`）也在查表范围内。
    */
-  const theme = themeById(input.doc.theme, input.customThemes);
+  const theme = themeById(input.doc.theme ?? input.defaultTheme, input.customThemes);
   /** 图库的全部方案：内置 + 工程自定义（自定义排后面，id 不冲突）。 */
   const allThemes = [...BUILTIN_THEMES, ...input.customThemes];
 
@@ -1166,7 +1168,7 @@ export function buildTypographyTabs(
               options: allThemes.map((t) => ({
                 id: t.id,
                 // 内置方案走文案键；自定义方案是用户文本（TypographyTheme.name）
-                label: t.name ?? tr(t.labelKey!),
+                label: t.name ?? (t.labelKey ? tr(t.labelKey) : t.id),
                 // 色带顺序收口在 `themeBands`（与取色卡里的方案列表同一份）。
                 colors: themeBands(t),
                 // 自定义方案（Project.customThemes 里的）才可移除；内置方案只读。

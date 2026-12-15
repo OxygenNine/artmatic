@@ -522,7 +522,8 @@ export const TOOLS = [
       ' fadeIn + fadeOut（仅音频，秒，fadeIn+fadeOut ≤ 片段长度）/ srcIn（音频 / 视频的源内偏移）/' +
       ' crop（{left,top,right,bottom} 0..1，只收可见窗口不缩放）/ quad（四角 [x,y]，null 关）/' +
       ' key（{color,tolerance,softness,spill} 抠像，null 关）/' +
-      ' speed（仅视频，正数倍速 0.05..100）。' +
+      ' speed（仅视频，正数倍速 0.05..100）/' +
+      ' palette（视觉片段私有色板 id，null = 跟随工程；文本片段写 doc.theme，其它写 clip.palette）。' +
       'speed **保持片段长度**（同一段时间轴吃掉更多 / 更少素材），只有素材不够时才缩短' +
       '（回执的 applied.end 是缩短后的终点）。它会清掉 speed 关键帧曲线 ——' +
       '要变速动画或倒放（负值）请用 artmatic_set_curve 的 param:"speed"。' +
@@ -530,6 +531,55 @@ export const TOOLS = [
     args: {
       clipId: ID('片段'),
       patch: F.any({ required: true, description: '见 description 的白名单字段。' }),
+    },
+  },
+  {
+    name: 'artmatic_set_palette',
+    kind: 'write',
+    description:
+      '选工程色板或片段私有色板（一笔撤销）。scope:"project"（无 clipId 时默认）只写' +
+      'Project.typographyTheme —— 没有私有色板的片段跟着变，已有私有色板不动；' +
+      'scope:"clip"（给了 clipId 时默认）只改这一段：文本片段写 doc.theme，其它视觉片段写 ' +
+      'clip.palette。paletteId 传空串 = 清除（片段跟随工程 / 工程回默认方案）。' +
+      '可用 id 见 get_capabilities().palette.themes；颜色字段里存的 @bg/@ink/@text/@accent/@muted ' +
+      '或 @slot 引用会随之重新解析。回执返回生效色板的 id / 名称 / 角色色值。',
+    args: {
+      paletteId: F.string({ required: true, description: '方案 id；空串 = 清除（跟随工程 / 默认）。' }),
+      scope: F.string({ enum: ['project', 'clip'], description: 'project | clip。' }),
+      clipId: F.string({ description: '片段 id（scope:clip 时给）。' }),
+    },
+  },
+  {
+    name: 'artmatic_save_palette',
+    kind: 'write',
+    description:
+      '新建 / 更新一份自定义配色方案（工程内容；内置方案只读），可选立即应用。' +
+      'base 指定复制基准（缺省取当前片段 / 工程色板）；colors 是局部补丁：键可以是槽位 ' +
+      '(dk1 / lt2 / accent1..6) 也可以是语义角色 (bg / ink / text / accent / muted)，值是 hex；' +
+      '省略的键保留基准值。apply：project（设为工程色板）| clip（设为 clipId 的私有色板）| none' +
+      '（只保存；缺省有 clipId 时 clip，否则 project）。apply:clip 且别的片段也在用这份自定义方案时' +
+      '会另存副本并返回副本 id。回执返回方案全文、appliedTo 与 forked。',
+    args: {
+      id: F.string({ description: '要更新的自定义方案 id（省略 = 新建）。' }),
+      base: F.string({ description: '复制基准方案 id（内置或自定义）。' }),
+      name: F.string({ description: '显示名。' }),
+      description: F.string({ description: '给 Agent 读的说明（≤400 字符）。' }),
+      colors: F.any({ description: '槽位 / 角色 → hex 的局部补丁。' }),
+      apply: F.string({ enum: ['project', 'clip', 'none'] }),
+      clipId: F.string({ description: 'apply:clip 的目标片段。' }),
+    },
+  },
+  {
+    name: 'artmatic_set_design_tokens',
+    kind: 'write',
+    description:
+      '改工程级 Design Token（局部补丁合并到当前值，一笔撤销）。typeScale {display,title,body,' +
+      'caption} 是 1080 高参考画布上的 px；spacing {margin,gap} px；motion {easing（CSS 关键字或 ' +
+      'cubic-bezier(...)), accentDuration 秒 0.02..5}；density 取 compact | normal | airy。' +
+      'Token 是创作规格资产（随 get_scene().designTokens / describe().designTokens 读回，并在轮首注入），' +
+      '不会自动改写已有元素。回执返回完整的 designTokens。',
+    args: {
+      patch: F.any({ required: true, description: '{ typeScale?, spacing?, motion?, density? } 局部补丁。' }),
     },
   },
   {
@@ -1204,6 +1254,21 @@ export const TOOLS = [
       scope: F.string({ enum: ['system', 'builtin', 'all'], description: '来源范围，默认 system。' }),
       sample: F.string({ description: '自定义样张文本。' }),
       families: F.stringArray({ description: '显式字体族名列表（替代系统目录）。' }),
+    },
+  },
+  {
+    name: 'artmatic_palette_sheet',
+    kind: 'view',
+    description:
+      '配色方案拼图：语义角色色带（bg / ink / text / accent / muted）+ 明底 / 暗底两半样张 + ' +
+      'WCAG 对比度读数。paletteIds 给方案 id（每页 6 套，省略 = 当前工程色板）；roles 给角色/槽位' +
+      '局部覆盖（如 {bg:"#0b0b0f", accent:"#ff8a00"}），会以 base（缺省 = 当前色板）为底拼一份**不落库**' +
+      '的预览格。返回 cells 与图同序（id / name / description / roles / 全槽位色值 / contrast）。纯读。',
+    args: {
+      paletteIds: F.stringArray({ description: '要预览的方案 id 列表；省略 = 当前工程色板。' }),
+      roles: F.any({ description: '角色 / 槽位 → hex 的局部覆盖；仅预览，不保存。' }),
+      base: F.string({ description: 'roles 预览的基准方案 id（省略 = 当前工程色板）。' }),
+      page: F.integer({ minimum: 1, description: '页码，默认 1（每页 6 套）。' }),
     },
   },
   {

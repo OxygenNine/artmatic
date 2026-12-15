@@ -22,7 +22,6 @@
   import type { AnyClip, SourceClip } from '../../core/schema';
   import type { ModSlot } from '../../core/modulation';
   import { upsertCurveKey } from '../clip-edit';
-  import { resolveProjectColor } from '../project-theme';
   import KeyableField from '../KeyableField.svelte';
   import Field from '../controls/Field.svelte';
   import Select from '../controls/Select.svelte';
@@ -212,10 +211,11 @@
                   {:else if p.type === 'color'}
                     <Field label={resolveLabel(p.labelKey, tr)}>
                       <ColorField
+                        clipId={clipId}
                         label={resolveLabel(p.labelKey, tr)}
                         value={String(valueOf(p))}
                         testid={`particle-color-${p.key}`}
-                        onchange={(v) => write(p, resolveProjectColor(v))}
+                        onchange={(v) => write(p, v)}
                       />
                     </Field>
                   {:else if p.type === 'asset'}

@@ -41,7 +41,7 @@ import {
 } from '../context';
 import { costOf, tokensOf, type UsageTokens } from './billing';
 import { renderAttachedSkills } from '../skills/registry';
-import { PLAN_REMINDER_STEPS, memoContextText, memoTag, planReminder } from '../memo';
+import { PLAN_REMINDER_STEPS, memoContextText, memoTag, planReminder, projectAssetsContextText } from '../memo';
 import { goalContinuationText, goalVerdict } from '../goal';
 import { uploadImage, fileStillValid } from './files';
 import { cacheStatsOf, mergeCacheStats } from './usage';
@@ -842,6 +842,25 @@ export class AgentSession {
   }
 
   /**
+   * 工程色板 + Design Token 的轮首注入（与笔记 / 计划同一层，user 消息尾部）。
+   * 按首行 tag（含内容 rev）去重：色板或 Token 改了才会重新注入。
+   */
+  private async projectAssetsText(): Promise<string> {
+    const describe = this.opts.control.describe;
+    if (typeof describe !== 'function') return '';
+    const d = await describe.call(this.opts.control).catch(() => null);
+    if (!d?.ok || !d.data.palette || !d.data.designTokens) return '';
+    const text = projectAssetsContextText({
+      palette: d.data.palette,
+      designTokens: d.data.designTokens,
+    });
+    const tag = text.split('\n', 1)[0];
+    if (!tag) return '';
+    if (this.messages.some((m) => typeof m.content === 'string' && m.content.includes(tag))) return '';
+    return text;
+  }
+
+  /**
    * 中途的计划提醒。
    *
    * 每 `PLAN_REMINDER_STEPS` 步一次，**只在还有没勾的条目时**发 —— 一条已在
@@ -1039,6 +1058,7 @@ export class AgentSession {
       renderAttachedSkills(skills),
       this.opts.contextSuffix === false ? '' : this.uiSnapshotText(),
       await this.memoText(),
+      await this.projectAssetsText(),
     ]
       .filter(Boolean)
       .join('\n\n');

@@ -59,7 +59,16 @@ import type { ExprFnView } from './types';
 import { MAX_AGENT_IMPORT_BYTES } from './types';
 import { resolveLabel } from '../i18n/label';
 import { tr } from '../i18n/index.svelte';
-import { BUILTIN_THEMES, THEME_SLOTS, themeDisplayName, themeIds, type TypographyTheme } from '../typography/theme';
+import {
+  BUILTIN_THEMES,
+  PALETTE_ROLES,
+  PALETTE_ROLE_SLOTS,
+  THEME_SLOTS,
+  paletteRoleColors,
+  themeIds,
+  type TypographyTheme,
+} from '../typography/theme';
+import { paletteDescription } from '../typography/palette-catalog';
 import { ANIM_PRESETS } from '../typography/animation';
 import { ANIM_CHANNELS, CHANNEL_META } from '../typography/animation-tracks';
 import { SCRIPT_LIMITS } from '../typography/script/model';
@@ -80,6 +89,8 @@ import type {
   CapabilityDetail,
   EffectCapability,
   GeneratorCapability,
+  PaletteCapabilities,
+  PaletteCapability,
   ParamSchema,
   TransitionCapability,
   TypographyCapabilities,
@@ -291,6 +302,31 @@ function catalogIntents(): Capabilities['intents'] {
       label: tr(GENERATOR_GROUP_LABELS[id as AlgoGroupId] ?? 'insp.algoGroupSpecial'),
       count,
     })),
+  };
+}
+
+/**
+ * 工程色板库的能力块（控制平面按当前工程合并进 `Capabilities.palette`）。
+ *
+ * 每条方案给角色色值 + 一句 Agent 描述，让模型在选色板阶段就能按意图挑；
+ * 完整槽位色值走 `get_typography_capabilities().themes`，视觉预览走 `palette_sheet`。
+ */
+export function getPaletteCapabilities(
+  custom: readonly TypographyTheme[] | null,
+  currentId: string | null | undefined,
+): PaletteCapabilities {
+  const themes: PaletteCapability[] = [...BUILTIN_THEMES, ...(custom ?? [])].map((t) => ({
+    id: t.id,
+    name: t.name ?? (t.labelKey ? tr(t.labelKey) : t.id),
+    builtin: BUILTIN_THEMES.some((b) => b.id === t.id),
+    description: paletteDescription(t),
+    roles: paletteRoleColors(t),
+  }));
+  return {
+    roles: [...PALETTE_ROLES],
+    roleSlots: { ...PALETTE_ROLE_SLOTS },
+    current: currentId ?? 'office',
+    themes,
   };
 }
 
@@ -778,9 +814,19 @@ export function getTypographyCapabilities(custom: readonly TypographyTheme[] | n
       const builtin = BUILTIN_THEMES.find((t) => t.id === id) ?? null;
       const c = custom?.find((t) => t.id === id) ?? null;
       const theme = builtin ?? c;
-      return { id, name: theme ? themeDisplayName(theme) : id, builtin: Boolean(builtin) };
+      const name = theme?.name ?? (theme?.labelKey ? tr(theme.labelKey) : id);
+      return {
+        id,
+        name,
+        builtin: Boolean(builtin),
+        description: paletteDescription(theme),
+        roles: paletteRoleColors(theme ?? BUILTIN_THEMES[0]!),
+        colors: { ...(theme?.colors ?? {}) },
+      };
     }),
     themeSlots: [...THEME_SLOTS],
+    paletteRoles: [...PALETTE_ROLES],
+    paletteRoleSlots: { ...PALETTE_ROLE_SLOTS },
     defaultFontFamily: DEFAULT_FONT_FAMILY,
     paintKinds: ['none', 'solid', 'linear', 'radial', 'texture'],
     texturePatterns: TEXTURE_PATTERNS.map((p) => p.id),

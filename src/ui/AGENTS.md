@@ -867,30 +867,21 @@ await confirmImport(pick);   // pick 是 getter → null → 抛 TypeError
    超窗的报错只有一句 `SecurityError: Must be handling a user gesture`，界面上是「点了没反应」。
    而 E2E 因为 `setFiles` 快到激活还没过期，一步写法反而可能「看起来能跑」——
    别用 E2E 绿不绿来判断这条。
-10. **取色卡给的是「主题色引用」，只有排版能存引用。** `ColorField` / `ColorPickerPanel`
-   对所有颜色入口一视同仁地提供 `@accent1` 这类槽位引用，而**只有排版文档**会在渲染时
-   调用 `resolveThemeColor`。算法参数 / 特效参数 / 纯色片段的颜色都直接进
-   `hexToRgba()` —— 引用在那里算坏颜色，回退成**品红**（`#ff00ff`）。
-   症状：在检查器里挑一个主题色，整个画面变品红，参数表里却只看到一串 `@accent1`。
-   纪律：**这三个入口写入前必须 `resolveThemeColor(v, theme)`**（检查器三处、lab 两处）；
-   排版自己的入口继续存引用（那是「换配色方案跟着变」的唯一依据）。
-   历史数据由 `core/schema.ts` 的 `validateProject` → `resolveStrayThemeRefs` 在打开时补，
-   它**只碰** `source.color` / algo `params` / effect `values`，`source.doc` 一个字不动。
-   守卫：`tests/e2e/color-picker-refs.spec.ts`（落库是 hex + 画面无品红）、
-   `tests/unit/schema.test.ts`（含「排版文档里的引用不能被动」）。
+10. **取色卡给的是「色板引用」，非排版字段也存引用。** `ColorField` / `ColorPickerPanel`
+   对所有颜色入口一视同仁地提供 `@accent1` / `@bg` 这类引用；0.4.1 起纯色 / 生成器 /
+   特效 / 字幕 / 抠图键色的引用由渲染栈（`engine/stack.ts` → `core/palette.ts`）按
+   「片段私有色板 → 工程色板」解析成 hex，**写入端要原样存 `v`，不要再 `resolveThemeColor`
+   钉成裸 hex**（那样换色板就不会重绘）。守卫：`tests/e2e/color-picker-refs.spec.ts`、
+   `tests/unit/schema.test.ts`、`tests/unit/palette.test.ts`。
 11. **非排版入口一律用 `ui/ProjectColorField.svelte`，不要直接用 `controls/ColorField`。**
-   它只多做两件事，而这两件都是「各入口各写一遍必然漏掉」的：
-    - 配色方案读**工程级**（`Project.typographyTheme` + `customThemes`，唯一读取口在
-      `ui/project-theme.ts::projectTheme()`）。直接 `ColorField` 不传 `theme` 就是
-      **默认方案**，工程换过方案之后色卡还画着 Office，且写入按 Office 解析、静默钉死；
-    - 取色卡里多一个「选择配色方案」，选中即换**工程默认方案**（
-      `project-theme.ts::setProjectDefaultTheme()`：只写 `Project.typographyTheme`
-      —— 它决定接下来挑的 `@accent` 按哪套解析、以及之后新建排版的默认）。
-      **不许从这里写各文本片段的 `doc.theme`**：那是排版 Ribbon 上「应用到整个项目」
-      （`applyProjectTheme()`）的事。合在一起就是用户报的「在检查器里挑个配色盘，
-      全工程的标题跟着换色」。
-    排版编辑器**不用**它：那里的方案属于当前文档（`doc.theme`），换方案在图库上。
-    守卫：`tests/e2e/color-picker-refs.spec.ts` 的「选择配色方案」一条。
+   它只多做一件事，但这一件是「各入口各写一遍必然漏掉」的：配色方案读**片段/工程生效的
+   色板**（传 `clipId` 读片段私有 `palette`/`doc.theme`，否则 `Project.typographyTheme`，
+   唯一读取口在 `ui/project-theme.ts::projectTheme()` / `clipTheme()`）。直接 `ColorField`
+   不传 `theme` 就是默认方案，工程换过方案之后色卡还画着 Office。
+   **取色卡里不再有「选择配色方案」**：工程色板在「设置 → 当前工程」里选；片段私有色板
+   在检查器顶部的 `clip-palette` 下拉（`setClipPalette`，文本写 `doc.theme`、其它写
+   `clip.palette`，首项「跟随工程」）。排版编辑器仍不用它（方案在 Ribbon 图库）。
+   守卫：`tests/e2e/color-picker-refs.spec.ts` 的设置页 / 片段私有色板两条。
 
 ## CSS 命名空间：组件类名会被全局样式命中
 
@@ -1134,7 +1125,9 @@ Svelte 组件的 `<style>` 是 scoped 的，组件规则不会外泄 —— **�
 - **设置面板 = 草稿 + 保存并应用**（`ui/SettingsModal.svelte`）：工程参数与界面偏好只在
   Apply 时写回，取消 = 什么都不做。标签前的 `*` 表示「与**打开面板时**的值不同」。
   那份基准快照是**普通 const，不是 `$derived`** —— 做成派生的话 `version` 一动基准就变，
-  星号会在自己刚亮起时又熄掉。**「许可」与「桌面」是只读页**：没有草稿，底栏只有「关闭」。
+  星号会在自己刚亮起时又熄掉。「当前工程」页除基础/音乐外还有**配色方案**（带色带卡片，
+  直接写 `Project.typographyTheme`，不动任何片段私有方案）与**设计规范**（Design Token
+  九项，写 `Project.designTokens`）。**「许可」与「桌面」是只读页**：没有草稿，底栏只有「关闭」。
   许可页列第三方名称（数据表在组件里，只列名称，用途与移植细节留在仓库根的 `CREDITS.md`，
   抄进界面就是第二份会过期的账）；桌面页是壳层动作（开发者工具 / 重新加载 / 退出），
   **只在 `platform.shell` 存在时出现** —— 浏览器里没有窗口可管，列出来就是一页按了没反应的按钮。

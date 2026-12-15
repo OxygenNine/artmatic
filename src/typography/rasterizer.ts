@@ -62,6 +62,8 @@ export interface RasterRequest {
   offlineLabel?: string;
   /** 工程自定义配色方案（`@slot` 引用可能指向它们）。 */
   customThemes?: readonly TypographyTheme[];
+  /** 文档没有显式 `doc.theme` 时继承的工程色板 id。 */
+  defaultTheme?: string;
 }
 
 export interface TextRasterizer {

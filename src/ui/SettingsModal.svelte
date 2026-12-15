@@ -45,6 +45,18 @@
     type ThemeMode,
   } from './tokens';
   import { SHORTCUT_SCHEMES, type ShortcutScheme } from './shortcuts';
+  import { schemeOptions as paletteSchemeOptions } from './controls/scheme-options';
+  import { projectThemes } from './project-theme';
+  import {
+    DESIGN_DENSITIES,
+    DESIGN_EASING_PRESETS,
+    designTokensEqual,
+    projectDesignTokens,
+    sanitizeDesignTokens,
+    type DesignDensity,
+    type DesignTokens,
+  } from '../core/design-tokens';
+  import { DEFAULT_THEME_ID } from '../typography/theme';
   import type { OverlapBehavior } from '../core/schema';
   import { platform } from '../platform/index';
   import { tr } from '../i18n/index.svelte';
@@ -144,6 +156,8 @@
       offset: p.beatGrid.offset,
       beatsPerBar: p.beatGrid.beatsPerBar,
       overlap: p.overlapBehavior,
+      palette: p.typographyTheme ?? DEFAULT_THEME_ID,
+      tokens: projectDesignTokens(p),
     };
   }
   const base = snapshotBase();
@@ -158,6 +172,14 @@
   let offset = $state(base.offset);
   let beatsPerBar = $state(base.beatsPerBar);
   let overlap = $state<OverlapBehavior>(base.overlap);
+  let palette = $state(base.palette);
+  let tokens = $state<DesignTokens>({
+    typeScale: { ...base.tokens.typeScale },
+    spacing: { ...base.tokens.spacing },
+    motion: { ...base.tokens.motion },
+    density: base.tokens.density,
+  });
+  const paletteSchemes = $derived(paletteSchemeOptions(projectThemes()));
 
   let mode = $state(theme.mode);
   let accent = $state<AccentSource>(theme.accent);
@@ -181,6 +203,21 @@
     bpm !== base.bpm || offset !== base.offset || beatsPerBar !== base.beatsPerBar,
   );
   const overlapChanged = $derived(overlap !== base.overlap);
+  const paletteChanged = $derived(palette !== base.palette);
+  const tokensChanged = $derived(!designTokensEqual(tokens, base.tokens));
+  const densityOptions = $derived(
+    DESIGN_DENSITIES.map((d) => ({
+      value: d,
+      label: tr(d === 'compact' ? 'app.densityCompact' : d === 'airy' ? 'app.densityAiry' : 'app.densityNormal'),
+    })),
+  );
+  const easingOptions = $derived.by(() => {
+    const list = [...DESIGN_EASING_PRESETS];
+    if (!list.includes(tokens.motion.easing as (typeof DESIGN_EASING_PRESETS)[number])) {
+      list.push(tokens.motion.easing as (typeof DESIGN_EASING_PRESETS)[number]);
+    }
+    return list.map((e) => ({ value: e, label: e }));
+  });
   const modeChanged = $derived(mode !== theme.mode);
   const fontScaleChanged = $derived(fontScale !== theme.fontScale);
   const motionEnabledChanged = $derived(motionEnabled !== theme.motionEnabled);
@@ -314,6 +351,16 @@
     if (fpsChanged) store.setFps(fps);
     if (gridChanged) store.setBeatGrid({ bpm, offset, beatsPerBar });
     if (overlapChanged) store.setOverlapBehavior(overlap);
+    if (paletteChanged) {
+      store.commit(tr('app.paletteChanged'), (p) => {
+        p.typographyTheme = palette;
+      });
+    }
+    if (tokensChanged) {
+      store.commit(tr('app.designTokensChanged'), (p) => {
+        p.designTokens = sanitizeDesignTokens(tokens);
+      });
+    }
 
     /* 主题三项即时生效（它们本来就是即刻可见的观感），但仍走同一个按钮：
        分成「立即生效」与「保存生效」两套规则会让这个面板变得需要解释。 */
@@ -513,6 +560,170 @@
               minWidth={110}
               testid="settings-beats-per-bar"
               onchange={(v) => (beatsPerBar = v)}
+            />
+          </div>
+        </div>
+        <h3 class="set-gap">
+          {#if paletteChanged}<i class="star" title={tr('app.changedMark')} aria-hidden="true">*</i>{/if}
+          {tr('app.palette')}
+        </h3>
+        <div class="palette-grid" data-testid="settings-palette-list">
+          {#each paletteSchemes as s (s.id)}
+            <button
+              type="button"
+              class="palette-card"
+              class:active={palette === s.id}
+              aria-pressed={palette === s.id}
+              data-testid={`settings-palette-${s.id}`}
+              onclick={() => (palette = s.id)}
+            >
+              <span class="palette-bands">
+                {#each s.colors as c, i (i)}
+                  <span class="palette-band" style:--c={c}></span>
+                {/each}
+              </span>
+              <span class="palette-name">{s.label}</span>
+            </button>
+          {/each}
+        </div>
+
+        <h3 class="set-gap">
+          {#if tokensChanged}<i class="star" title={tr('app.changedMark')} aria-hidden="true">*</i>{/if}
+          {tr('app.designTokens')}
+        </h3>
+        <div class="set-row">
+          <span class="set-lbl sub">{tr('app.tokenDisplay')}</span>
+          <div class="set-ctl">
+            <NumberInput
+              value={tokens.typeScale.display}
+              min={4}
+              max={400}
+              step={1}
+              width={86}
+              suffix="px"
+              ariaLabel={tr('app.tokenDisplay')}
+              testid="settings-token-display"
+              onchange={(v) => (tokens.typeScale.display = v)}
+            />
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl sub">{tr('app.tokenTitle')}</span>
+          <div class="set-ctl">
+            <NumberInput
+              value={tokens.typeScale.title}
+              min={4}
+              max={400}
+              step={1}
+              width={86}
+              suffix="px"
+              ariaLabel={tr('app.tokenTitle')}
+              testid="settings-token-title"
+              onchange={(v) => (tokens.typeScale.title = v)}
+            />
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl sub">{tr('app.tokenBody')}</span>
+          <div class="set-ctl">
+            <NumberInput
+              value={tokens.typeScale.body}
+              min={4}
+              max={400}
+              step={1}
+              width={86}
+              suffix="px"
+              ariaLabel={tr('app.tokenBody')}
+              testid="settings-token-body"
+              onchange={(v) => (tokens.typeScale.body = v)}
+            />
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl sub">{tr('app.tokenCaption')}</span>
+          <div class="set-ctl">
+            <NumberInput
+              value={tokens.typeScale.caption}
+              min={4}
+              max={400}
+              step={1}
+              width={86}
+              suffix="px"
+              ariaLabel={tr('app.tokenCaption')}
+              testid="settings-token-caption"
+              onchange={(v) => (tokens.typeScale.caption = v)}
+            />
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl sub">{tr('app.tokenMargin')}</span>
+          <div class="set-ctl">
+            <NumberInput
+              value={tokens.spacing.margin}
+              min={0}
+              max={400}
+              step={1}
+              width={86}
+              suffix="px"
+              ariaLabel={tr('app.tokenMargin')}
+              testid="settings-token-margin"
+              onchange={(v) => (tokens.spacing.margin = v)}
+            />
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl sub">{tr('app.tokenGap')}</span>
+          <div class="set-ctl">
+            <NumberInput
+              value={tokens.spacing.gap}
+              min={0}
+              max={400}
+              step={1}
+              width={86}
+              suffix="px"
+              ariaLabel={tr('app.tokenGap')}
+              testid="settings-token-gap"
+              onchange={(v) => (tokens.spacing.gap = v)}
+            />
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl sub">{tr('app.tokenEasing')}</span>
+          <div class="set-ctl">
+            <Select
+              value={tokens.motion.easing}
+              options={easingOptions}
+              minWidth={160}
+              testid="settings-token-easing"
+              onchange={(v) => (tokens.motion.easing = String(v))}
+            />
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl sub">{tr('app.tokenAccentDuration')}</span>
+          <div class="set-ctl">
+            <NumberInput
+              value={tokens.motion.accentDuration}
+              min={0.02}
+              max={5}
+              step={0.01}
+              width={86}
+              suffix="s"
+              ariaLabel={tr('app.tokenAccentDuration')}
+              testid="settings-token-accent-duration"
+              onchange={(v) => (tokens.motion.accentDuration = v)}
+            />
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="set-lbl sub">{tr('app.tokenDensity')}</span>
+          <div class="set-ctl">
+            <Select
+              value={tokens.density}
+              options={densityOptions}
+              minWidth={160}
+              testid="settings-token-density"
+              onchange={(v) => (tokens.density = String(v) as DesignDensity)}
             />
           </div>
         </div>
@@ -895,6 +1106,56 @@
     display: inline-flex;
     align-items: center;
     gap: var(--sp-3);
+  }
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin-bottom: var(--sp-3);
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+  .palette-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    padding: 3px 5px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    text-align: left;
+    cursor: pointer;
+  }
+  .palette-card:hover {
+    background: var(--surface-hover);
+  }
+  .palette-card.active {
+    border-color: var(--accent-border);
+    color: var(--accent);
+  }
+  .palette-bands {
+    display: flex;
+    flex: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .palette-band {
+    width: 9px;
+    height: 12px;
+    background: var(--c);
+  }
+  .palette-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   /*
    * 动作列表（桌面页）。宽度收在控件列那一档：三个按钮等宽，不和上面的

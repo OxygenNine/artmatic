@@ -3244,6 +3244,7 @@ class AppState {
     this.textRaster.offlineLabel = tr('pool.offline');
     // 自定义配色方案同理（函数式：切工程后读到的是新工程那份）
     this.textRaster.customThemes = () => this.project.customThemes ?? [];
+    this.textRaster.defaultTheme = () => this.project.typographyTheme;
 
     /*
      * 导出预热是**三个来源共用同一个槽位**（`Renderer.setPrewarm` 只有一个）。

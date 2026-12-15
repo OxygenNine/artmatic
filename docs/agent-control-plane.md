@@ -379,7 +379,7 @@ MCP 的 `content`（结构化 JSON 或图片块）。写类工具的 `label` 统
 |---|---|---|
 | `artmatic_describe` | — | `{ apiVersion, schemaVersion, fps, resolution, duration }` |
 | `artmatic_get_scene` | `{ t?, detail? }` | `SceneSnapshot` |
-| `artmatic_get_capabilities` | — | 生成器 / 特效 / 转场 / 混合模式 / fit / 曲线模式清单 |
+| `artmatic_get_capabilities` | `{ detail?, ids? }` | 生成器 / 特效 / 转场 / 混合模式 / fit / 曲线模式 / 工程色板库 |
 | `artmatic_get_clip` | `{ clipId }` | `ClipView` |
 | `artmatic_list_projects` | — | 已打开工程列表 |
 | `artmatic_undo_state` | — | `{ canUndo, canRedo }` |
@@ -445,7 +445,7 @@ MCP 的 `content`（结构化 JSON 或图片块）。写类工具的 `label` 统
 | `typography` | 前缀 `typo_`（MCP 为 `artmatic_typo_`） |
 | `plugin` | 前缀 `plugin_` |
 | `layout3d` | 前缀 `layout3d_` |
-| `look` | 显式四个：`variant_sheet` / `param_sweep` / `layer_sheet` / `font_sheet` |
+| `look` | 显式：`variant_sheet` / `param_sweep` / `layer_sheet` / `font_sheet` / `palette_sheet` / `set_palette` / `save_palette` / `set_design_tokens` |
 
 **应用内 Agent 已对齐同一套分组**（`src/agent/toolsets.ts` + `AgentSession`）：默认只向模型
 发 `core` + meta 两工具；模型调 `use_toolset({ name, on? })` 后**下一次模型调用**立即按新
@@ -1067,7 +1067,8 @@ executor.ts   工具名 → 控制平面调用（唯一的应用内映射表）
 |---|---|---|
 | `typo_set_canvas_size({ size, scaleContent })` | 竖版 / 方图是真实需求；原先只能整份 `typo_replace_doc`（换 id、丢撤销粒度） | 两种意图都保留：`scaleContent` 开 = 过 `resizeDocument`（字号 / 描边 / 阴影 / 3D 的 px 一起缩），关 = 只改画布 |
 | `typo_update_group({ groupId, patch })` | `typo_group` 只建壳；不暴露壳的样式，agent 造出来的组永远是「什么都没有」的一层 | `fill` 必须是完整 Paint（带 kind）、`stroke:null` = 去边框；写后回显整份 group |
-| `typo_save_theme` / `typo_remove_theme` + `typo_set_theme({ scope })` | 原先只能选内置方案；自定义方案的增删改与「一键全工程换色」都够不着 | `colors` 是**局部补丁**（键见 `themeSlots`），基准优先级 id → base → 当前文档；删方案时同步抹掉 `typographyTheme` 与各 `doc.theme` |
+| `typo_save_theme` / `typo_remove_theme` + `typo_set_theme({ scope })` | 原先只能选内置方案；自定义方案的增删改与「一键全工程换色」都够不着 | `colors` 是**局部补丁**（键见 `themeSlots`），基准优先级 id → base → 当前文档；删方案时同步抹掉 `typographyTheme` 与各 `doc.theme` / `clip.palette` |
+| `set_palette` / `save_palette` / `set_design_tokens` / `palette_sheet`（0.4.1 Layer 1–2） | 工程色板入口分散、片段不能私有配色；没有色板预览与 Design Token 资产 | 色板工具在 `look` 工具集（默认不公布，避开 core 80 条告警线）；`get_capabilities().palette` + `get_scene().palette/designTokens` 读回；非排版颜色引用在 `buildStack` 按「片段私有色板 → 工程色板」解析；色板与 Token 随轮首 user 消息注入（不进系统提示） |
 | `estimate_beat_grid()` | 拍网错了所有卡点都偏；agent 原先只能写值、算不出来 | 与工具栏同一条 `audio/tempo.ts`；没音频 / 静音 / 拍点不明显 = `unsupported`，**不写猜测值** |
 | `typo_reorder_element({ op:'index', index })` | 四档相对操作表达不了「插在标题与副标题之间」 | 越界夹到 `[0, n-1]`；返回落库后的 `z` |
 | `set_project({ name })` | 工程名是工程内容，不是落盘路径 | 白名单加一项，走新 `store.setProjectName` |

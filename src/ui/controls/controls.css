@@ -245,6 +245,27 @@
   color: var(--text-muted);
   transform: rotate(90deg);
 }
+/* 配色方案下拉的色带缩略图（`SelectOption.swatches`）。 */
+.sel-swatches {
+  display: inline-flex;
+  flex: none;
+  align-items: stretch;
+  gap: 1px;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--border-strong);
+}
+.sel-sw {
+  width: 7px;
+  height: 13px;
+  background: var(--c);
+}
+.sel-opt-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /*
  * 可编辑触发区里的输入框。
  *

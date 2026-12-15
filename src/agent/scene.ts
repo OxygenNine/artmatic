@@ -22,6 +22,9 @@ import { threeRefOf } from '../three/ref';
 import { THREE_CODE_SCENE_INLINE_MAX } from '../three/code';
 import { sourceLines } from './plugin-text';
 import { walkNodes as walkLayoutNodes } from '../layout3d/document';
+import { projectDesignTokens } from '../core/design-tokens';
+import { paletteRoleColors, themeById, BUILTIN_THEMES } from '../typography/theme';
+import { paletteDescription } from '../typography/palette-catalog';
 import type { Curve } from '../core/curve';
 import type { AnyClip, Project, SourceClip, VisualTrack } from '../core/schema';
 import type {
@@ -216,7 +219,25 @@ function keysOnly(curves: AnyClip['curves']): Record<string, Curve> | undefined 
   return n > 0 ? out : undefined;
 }
 
+function scenePaletteView(project: Project): SceneSnapshot['palette'] {
+  const theme = themeById(project.typographyTheme, project.customThemes);
+  return {
+    id: theme.id,
+    name: theme.name ?? theme.id,
+    builtin: BUILTIN_THEMES.some((t) => t.id === theme.id),
+    description: paletteDescription(theme),
+    roles: paletteRoleColors(theme),
+  };
+}
+
+function privatePaletteOf(clip: AnyClip): string | undefined {
+  if (clip.kind === 'source' && clip.source.type === 'text') return clip.source.doc.theme;
+  if (clip.kind === 'source' || clip.kind === 'effect') return clip.palette;
+  return undefined;
+}
+
 function clipViewFull(clip: AnyClip, active: boolean): ClipView {
+  const palette = privatePaletteOf(clip);
   const base: ClipView = {
     id: clip.id,
     kind: clip.kind,
@@ -228,6 +249,7 @@ function clipViewFull(clip: AnyClip, active: boolean): ClipView {
     // 片段级开关：读不到它的话，agent 会把「画面里少了这一段」当成渲染坏了，
     // 然后去改 opacity / blend（都是静默无效）。缺省不铺开。
     ...(clip.hidden ? { hidden: true } : {}),
+    ...(palette ? { palette } : {}),
   };
   const curves = keysOnly(clip.curves);
   if (clip.kind === 'effect') {
@@ -305,6 +327,8 @@ function head(project: Project, t: number) {
   return {
     t,
     fps: project.fps,
+    palette: scenePaletteView(project),
+    designTokens: projectDesignTokens(project),
     resolution: { ...project.resolution },
     duration: project.duration,
     beatGrid: { ...project.beatGrid },

@@ -145,7 +145,7 @@
     <h3>{tr('l3d.node.scene')}</h3>
     <div class="row">
       <span class="k">{tr('l3d.insp.sky')}</span>
-      <ColorField value={doc.scene.sky} label={tr('l3d.insp.sky')} onchange={(v) => layoutUi.setScene({ sky: v })} />
+      <ColorField clipId={layoutUi.clipId ?? undefined} value={doc.scene.sky} label={tr('l3d.insp.sky')} onchange={(v) => layoutUi.setScene({ sky: v })} />
     </div>
     <div class="row">
       <span class="k">{tr('l3d.insp.transparent')}</span>
@@ -197,6 +197,7 @@
     <div class="row">
       <span class="k">{tr('l3d.insp.sunColor')}</span>
       <ColorField
+        clipId={layoutUi.clipId ?? undefined}
         value={doc.scene.sun.color}
         label={tr('l3d.insp.sunColor')}
         onchange={(v) => layoutUi.setSun({ color: v })}
@@ -217,6 +218,7 @@
     <div class="row">
       <span class="k">{tr('l3d.insp.ambientColor')}</span>
       <ColorField
+        clipId={layoutUi.clipId ?? undefined}
         value={doc.scene.ambientColor}
         label={tr('l3d.insp.ambientColor')}
         onchange={(v) => layoutUi.setScene({ ambientColor: v })}
@@ -397,6 +399,7 @@
       <div class="row">
         <span class="k">{tr('l3d.insp.color')}</span>
         <ColorField
+        clipId={layoutUi.clipId ?? undefined}
           value={single.light.color}
           label={tr('l3d.insp.color')}
           onchange={(v) => layoutUi.setLight(single.id, { color: v })}
@@ -474,6 +477,7 @@
       <div class="row">
         <span class="k">{tr('l3d.insp.color')}</span>
         <ColorField
+        clipId={layoutUi.clipId ?? undefined}
           value={single.material.color}
           label={tr('l3d.insp.color')}
           onchange={(v) => layoutUi.setMaterial([single.id], { color: v })}
@@ -496,6 +500,7 @@
       <div class="row">
         <span class="k">{tr('l3d.insp.emissive')}</span>
         <ColorField
+        clipId={layoutUi.clipId ?? undefined}
           value={single.material.emissive}
           label={tr('l3d.insp.emissive')}
           onchange={(v) => layoutUi.setMaterial([single.id], { emissive: v })}
@@ -651,6 +656,7 @@
     <div class="row">
       <span class="k">{tr('l3d.insp.color')}</span>
       <ColorField
+        clipId={layoutUi.clipId ?? undefined}
         value={materialOf(materialTarget).color}
         label={tr('l3d.insp.color')}
         onchange={(v) => layoutUi.setMaterial(layoutUi.selection, { color: v })}
@@ -673,6 +679,7 @@
     <div class="row">
       <span class="k">{tr('l3d.insp.emissive')}</span>
       <ColorField
+        clipId={layoutUi.clipId ?? undefined}
         value={materialOf(materialTarget).emissive}
         label={tr('l3d.insp.emissive')}
         onchange={(v) => layoutUi.setMaterial(layoutUi.selection, { emissive: v })}

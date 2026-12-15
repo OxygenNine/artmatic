@@ -352,7 +352,9 @@ export const AGENT_TOOLS: ToolSpec[] = [
     name: 'get_capabilities',
     description:
       "Legal ids and (with detail:'params') their parameter schemas: keys, types, ranges, options, " +
-      'defaults, keyframability. Always take def ids from here instead of inventing them.',
+      'defaults, keyframability. Always take def ids from here instead of inventing them. Also lists ' +
+      'palette.themes (id / name / description / role colours for the project palette library) and ' +
+      'the semantic role -> slot map.',
     params: [
       p('detail', 'string', 'ids (cheap) | params (with parameter tables).', { enum: ['ids', 'params'] }),
       p('ids', 'stringArray', 'Optional filter: only these def ids. Prefer filtering when using detail=params.'),
@@ -608,6 +610,84 @@ export const AGENT_TOOLS: ToolSpec[] = [
       p('families', 'stringArray', 'Explicit font family names to render instead of the system catalog.'),
     ],
     writes: false,
+  },
+
+  {
+    name: 'palette_sheet',
+    description:
+      'Preview project palettes as ONE image: five semantic role swatches (bg / ink / text / accent / muted), ' +
+      'samples on BOTH a light (bg) and a dark (ink) ground, and WCAG contrast ratios printed on the cell. ' +
+      'Pass `paletteIds` (max 6 per page, from get_capabilities().palette.themes) or omit to preview the ' +
+      'current project palette. Pass `roles` (partial map, e.g. { "bg": "#0b0b0f", "accent": "#ff8a00" }; ' +
+      'role names or slot names both work) to preview an ad-hoc palette over `base` (default: current ' +
+      'palette) WITHOUT saving it. Result cells carry id / name / description / roles / full slot colours / ' +
+      'contrast table in the same order as the image (row-major). Pure read; costs ~0.5k tokens.',
+    params: [
+      p('paletteIds', 'stringArray', 'Palette ids to preview (omit = current project palette).'),
+      p('roles', 'json', 'Ad-hoc role/slot -> hex overrides; previewed as one extra cell, never saved.'),
+      p('base', 'string', 'Base palette id for `roles` (default = current project palette).'),
+      p('page', 'integer', 'Page number, default 1 (6 palettes per page).'),
+    ],
+    writes: false,
+  },
+  {
+    name: 'set_palette',
+    description:
+      'Choose the PROJECT palette or a CLIP\'s private palette (one undo entry).\n' +
+      '- scope "project" (default when no clipId): writes Project.typographyTheme. Clips without a ' +
+      'private palette follow it; clips WITH a private palette stay unchanged.\n' +
+      '- scope "clip" (default when clipId is given): writes that clip\'s private palette — doc.theme ' +
+      'for a text clip, clip.palette for other visual clips. paletteId "" or null clears it (inherit ' +
+      'project palette / default theme).\n' +
+      'paletteId values come from get_capabilities().palette.themes (built-in + project custom). ' +
+      'Unknown ids are rejected. Colours stored as @role/@slot references in the clip recolor ' +
+      'automatically. Returns the effective palette roles (id / name / roles).',
+    params: [
+      req('paletteId', 'string', 'Theme id, or "" to clear (inherit project / default).'),
+      p('scope', 'string', 'project (default without clipId) | clip (default with clipId).', {
+        enum: ['project', 'clip'],
+      }),
+      p('clipId', 'string', 'Target clip id when changing a clip\'s private palette.'),
+    ],
+    writes: true,
+  },
+  {
+    name: 'save_palette',
+    description:
+      'Create or update a CUSTOM palette (project content; built-ins are read-only) and optionally apply it.\n' +
+      'Fields: { id?, base?, name?, description?, colors?, apply?, clipId? }.\n' +
+      '- base: palette id to clone as the starting point (default: that clip\'s palette or the project ' +
+      'palette). colors is a PARTIAL patch: keys may be slots (dk1 / lt2 / accent1..6) OR roles ' +
+      '(bg / ink / text / accent / muted); values are hex. Omitted keys keep the base value.\n' +
+      '- apply: "project" (set as project palette) | "clip" (set as clipId\'s private palette) | "none" ' +
+      '(just save). Default: "clip" when clipId is given, else "project".\n' +
+      'If apply:"clip" and other clips already use this custom palette, a COPY is created for this ' +
+      'clip and the returned id is the copy (so one clip\'s edit never repaints another).\n' +
+      'Returns the stored palette (id / name / description / full colours), appliedTo and forked.',
+    params: [
+      p('id', 'string', 'Existing custom palette id to update (omit to create new).'),
+      p('base', 'string', 'Palette id to clone (built-in or custom).'),
+      p('name', 'string', 'Display name.'),
+      p('description', 'string', 'Optional agent-facing description (max 400 chars).'),
+      p('colors', 'json', 'Partial slot/role -> hex patch.'),
+      p('apply', 'string', 'project | clip | none', { enum: ['project', 'clip', 'none'] }),
+      p('clipId', 'string', 'Clip target for apply:"clip".'),
+    ],
+    writes: true,
+  },
+  {
+    name: 'set_design_tokens',
+    description:
+      'Update the project Design Tokens (the shared authoring spec agents read at the start of every ' +
+      'turn via get_scene().designTokens / describe().designTokens): typeScale { display, title, body, ' +
+      'caption } in px at a 1080-high reference canvas, spacing { margin, gap } px, motion { easing ' +
+      '(CSS keyword or cubic-bezier(...)), accentDuration seconds 0.02..5 }, density (compact | normal | ' +
+      'airy). The patch MERGES into the current tokens; one undo entry. Tokens are assets for consistent ' +
+      'authoring — they do not rewrite existing elements. Returns the full stored designTokens.',
+    params: [
+      req('patch', 'json', '{ typeScale?, spacing?, motion?, density? } — partial merge.'),
+    ],
+    writes: true,
   },
 
   /* ------------------------------------------------------------ 笔记 / 计划 */
@@ -933,8 +1013,12 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'null removes it; all-zero removes it too.\n' +
       '  quad — source clips: { tl, tr, br, bl }, each [x, y] in layer space (0..1 = the layer box). ' +
       'null removes it; a degenerate (zero-area) quad is rejected because it renders as nothing.\n' +
-      '  key — image / video clips: chroma key { color: "#rrggbb", tolerance?, softness?, spill? } ' +
-      '(0..1 each; omitted fields keep their current value). null removes it.\n' +
+      '  key — image / video clips: chroma key { color: "#rrggbb" (or a palette ref like "@ink"), ' +
+      'tolerance?, softness?, spill? } (0..1 each; omitted fields keep their current value). null removes it.\n' +
+      '  palette — visual clips only: private palette id from get_capabilities().palette.themes, or ' +
+      'null to inherit the project palette. For text clips this writes doc.theme; for other visual ' +
+      'clips it writes clip.palette. Colour fields accept @bg/@ink/@text/@accent/@muted or @slot refs ' +
+      'and resolve against this palette (project palette when unset).\n' +
       '  speed — video clips only, positive multiplier (1 = realtime, 2 = double speed, 0.05..100). ' +
       'It KEEPS the clip length: the same timeline span now consumes more (or less) source; the clip ' +
       'only shrinks when the source runs out (`applied.end` tells you the resulting end time). ' +

@@ -21,6 +21,7 @@ import { defaultAlgoLabel } from '../../src/algos/clip-label';
 import { tr } from '../../src/i18n/index.svelte';
 import { tryAcquireExport } from '../../src/exporters/export-gate';
 import { runPluginTimelineCommand } from '../../src/ui/plugins/plugin-commands';
+import { themeById } from '../../src/typography/theme';
 
 /* --------------------------------------------------------------- 测试台 */
 
@@ -1965,3 +1966,121 @@ describe('import_media', () => {
     expect(await code(h.cp.importMedia({ url: 'https://x.test/a.mp3' }))).toBe('unsupported');
   });
 });
+
+describe('工程色板与 Design Token（LAYER 2）', () => {
+  it('describe / get_scene 带当前色板角色与 Design Token；get_capabilities 带色板库描述', async () => {
+    const h = harness();
+    const d = await ok(h.cp.describe());
+    expect(d.palette?.id).toBe('office');
+    expect(d.palette?.roles.accent).toBe('#156082');
+    expect(d.designTokens?.typeScale.body).toBe(24);
+    const scene = await ok(h.cp.getScene());
+    expect(scene.palette.roles.bg).toBe('#ffffff');
+    expect(scene.designTokens.density).toBe('normal');
+    const caps = await ok(h.cp.getCapabilities());
+    const office = caps.palette?.themes.find((t) => t.id === 'office');
+    expect(office?.description).toMatch(/Office/i);
+    expect(office?.roles.accent).toBe('#156082');
+    expect(caps.palette?.roles).toEqual(['bg', 'ink', 'text', 'accent', 'muted']);
+  });
+
+  it('set_palette：工程档只换工程色板；片段档写私有色板（文本走 doc.theme）并可清除', async () => {
+    const h = harness();
+    const track = visualTrackId(h);
+    const solid = await ok(
+      h.cp.addClip(track, { kind: 'solid', color: '@accent', start: 0, end: 1, label: 'solid' }),
+    );
+    const text = await ok(
+      h.cp.addClip(track, {
+        kind: 'text',
+        start: 2,
+        end: 3,
+        doc: createTypographyDocument({ w: 800, h: 600 }),
+        label: 'txt',
+      }),
+    );
+    const projectSet = await ok(h.cp.setPalette('office-2007'));
+    expect(projectSet.scope).toBe('project');
+    expect(projectSet.changed).toBe(true);
+    expect(h.store.project.typographyTheme).toBe('office-2007');
+
+    const clipSet = await ok(h.cp.setPalette('violet', { clipId: solid.clipId }));
+    expect(clipSet.scope).toBe('clip');
+    expect(clipSet.palette.roles.accent).toBe(themeById('violet').colors.accent1);
+    const solidClip = h.store.findClip(solid.clipId)!.clip as unknown as { palette?: string };
+    expect(solidClip.palette).toBe('violet');
+
+    const textSet = await ok(h.cp.setPalette('paper', { clipId: text.clipId }));
+    expect(textSet.scope).toBe('clip');
+    const textClip = h.store.findClip(text.clipId)!.clip as unknown as { source: { doc: { theme?: string } } };
+    expect(textClip.source.doc.theme).toBe('paper');
+
+    // 清除 = 跟随工程 / 回落默认
+    const clearClip = await ok(h.cp.setPalette(null, { clipId: solid.clipId }));
+    expect(clearClip.paletteId).toBeNull();
+    expect(clearClip.palette.id).toBe('office-2007');
+    expect((h.store.findClip(solid.clipId)!.clip as unknown as { palette?: string }).palette).toBeUndefined();
+    await ok(h.cp.setPalette(null, { scope: 'project' }));
+    expect(h.store.project.typographyTheme).toBeUndefined();
+  });
+
+  it('set_palette / save_palette 拒绝未知方案；save_palette 支持角色补丁与写时复制', async () => {
+    const h = harness();
+    const track = visualTrackId(h);
+    const a = await ok(h.cp.addClip(track, { kind: 'solid', color: '#fff', start: 0, end: 1, label: 'a' }));
+    const b = await ok(h.cp.addClip(track, { kind: 'solid', color: '#000', start: 2, end: 3, label: 'b' }));
+    expect(await code(h.cp.setPalette('nope'))).toBe('not-found');
+    expect(await code(h.cp.setPalette('office', { clipId: 'missing' }))).toBe('not-found');
+
+    const saved = await ok(
+      h.cp.savePalette({
+        base: 'office',
+        name: '夜',
+        description: 'test palette',
+        colors: { bg: '#0b0b0f', accent: '#ff8a00', muted: '#444444' },
+        apply: 'clip',
+        clipId: a.clipId,
+      }),
+    );
+    expect(saved.theme.colors.lt1).toBe('#0b0b0f');
+    expect(saved.theme.colors.accent1).toBe('#ff8a00');
+    expect(saved.theme.colors.lt2).toBe('#444444');
+    expect(saved.theme.description).toBe('test palette');
+    expect(saved.forked).toBe(false);
+    expect(saved.appliedTo).toBe(a.clipId);
+    await ok(h.cp.setPalette(saved.theme.id, { clipId: b.clipId }));
+
+    // 别的片段也在用 → 从 a 更新时另存副本
+    const forked = await ok(
+      h.cp.savePalette({ id: saved.theme.id, colors: { accent: '#00ff00' }, apply: 'clip', clipId: a.clipId }),
+    );
+    expect(forked.forked).toBe(true);
+    expect(forked.theme.id).not.toBe(saved.theme.id);
+    expect(forked.theme.colors.accent1).toBe('#00ff00');
+    expect((h.store.findClip(a.clipId)!.clip as unknown as { palette?: string }).palette).toBe(forked.theme.id);
+    expect((h.store.findClip(b.clipId)!.clip as unknown as { palette?: string }).palette).toBe(saved.theme.id);
+    expect(await code(h.cp.savePalette({ colors: { nope: '#fff' } }))).toBe('invalid-argument');
+  });
+
+  it('set_design_tokens 局部合并、坏值前置拒绝、可撤销', async () => {
+    const h = harness();
+    const updated = await ok(
+      h.cp.setDesignTokens({ typeScale: { title: 52 }, spacing: { gap: 20 }, density: 'airy' }),
+    );
+    expect(updated.changed).toBe(true);
+    expect(updated.designTokens.typeScale).toEqual({ display: 64, title: 52, body: 24, caption: 16 });
+    expect(updated.designTokens.spacing.gap).toBe(20);
+    expect(updated.designTokens.density).toBe('airy');
+    expect((await ok(h.cp.getScene())).designTokens.typeScale.title).toBe(52);
+
+    const before = JSON.stringify(h.store.project);
+    expect(await code(h.cp.setDesignTokens({ typeScale: { title: 1 } }))).toBe('invalid-argument');
+    expect(await code(h.cp.setDesignTokens({ density: 'huge' }))).toBe('invalid-argument');
+    expect(await code(h.cp.setDesignTokens({ motion: { easing: 'x;y' } }))).toBe('invalid-argument');
+    expect(JSON.stringify(h.store.project)).toBe(before);
+
+    h.store.undo();
+    expect(h.store.project.designTokens).toBeUndefined();
+  });
+});
+

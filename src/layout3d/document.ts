@@ -26,6 +26,7 @@
 import { tr } from '../i18n/index.svelte';
 import type { MessageKey } from '../i18n/locales';
 import { mergeShapeParams, shapeDef, type ShapeType } from './primitives';
+import { parseThemeRef } from '../typography/theme';
 import {
   GEN_MAX_PER_SHAPE,
   genDef,
@@ -702,14 +703,19 @@ export function countNodes(nodes: readonly LayoutNode[]): number {
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+/** 3D 草稿的颜色既收裸 hex 也收色板引用（渲染栈在 buildStack 里解析引用）。 */
+function isLayoutColor(v: unknown): v is string {
+  return typeof v === 'string' && (HEX.test(v) || parseThemeRef(v) !== null);
+}
+
 function sanitizeMaterial(raw: unknown, fallbackColor = '#ced3dc'): LayoutMaterial {
   const m = (raw ?? {}) as Partial<LayoutMaterial>;
   return {
-    color: typeof m.color === 'string' && HEX.test(m.color) ? m.color : fallbackColor,
+    color: isLayoutColor(m.color) ? m.color : fallbackColor,
     opacity: num(m.opacity, 1, 0, 1),
     metalness: num(m.metalness, 0.05, 0, 1),
     roughness: num(m.roughness, 0.55, 0, 1),
-    emissive: typeof m.emissive === 'string' && HEX.test(m.emissive) ? m.emissive : '#000000',
+    emissive: isLayoutColor(m.emissive) ? m.emissive : '#000000',
     emissiveIntensity: num(m.emissiveIntensity, 1, 0, 8),
   };
 }
@@ -860,7 +866,7 @@ export function sanitizeLayoutDoc(raw: unknown, seedFallback = 0): Layout3DDoc {
           transform,
           light: {
             type,
-            color: typeof raw?.color === 'string' && HEX.test(raw.color) ? raw.color : fallback.color,
+            color: isLayoutColor(raw?.color) ? raw.color : fallback.color,
             intensity: num(raw?.intensity, fallback.intensity, 0, 200),
             distance: num(raw?.distance, fallback.distance, 0, 400),
             decay: num(raw?.decay, fallback.decay, 0, 4),
@@ -894,19 +900,18 @@ export function sanitizeLayoutDoc(raw: unknown, seedFallback = 0): Layout3DDoc {
     version: LAYOUT_DOC_VERSION,
     seed: num(src.seed, seedFallback, 0, 0xffffffff),
     scene: {
-      sky: typeof scene.sky === 'string' && HEX.test(scene.sky) ? scene.sky : base.scene.sky,
+      sky: isLayoutColor(scene.sky) ? scene.sky : base.scene.sky,
       ...(scene.transparent === true ? { transparent: true as const } : {}),
       sun: {
         az: num(sun.az, base.scene.sun.az, -180, 180),
         elev: num(sun.elev, base.scene.sun.elev, -90, 90),
         intensity: num(sun.intensity, base.scene.sun.intensity, 0, 10),
-        color: typeof sun.color === 'string' && HEX.test(sun.color) ? sun.color : base.scene.sun.color,
+        color: isLayoutColor(sun.color) ? sun.color : base.scene.sun.color,
       },
       ambient: num(scene.ambient, base.scene.ambient, 0, 3),
-      ambientColor:
-        typeof scene.ambientColor === 'string' && HEX.test(scene.ambientColor)
-          ? scene.ambientColor
-          : base.scene.ambientColor,
+      ambientColor: isLayoutColor(scene.ambientColor)
+        ? scene.ambientColor
+        : base.scene.ambientColor,
     },
     camera: {
       pos: vec3Of(cam.pos, base.camera.pos, -1e3, 1e3),

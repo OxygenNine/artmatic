@@ -12,10 +12,12 @@
 
 import { appState } from './app-state.svelte';
 import { tr } from '../i18n/index.svelte';
+import { clipPaletteTheme, projectPaletteTheme } from '../core/palette';
+import type { AnyClip, Project } from '../core/schema';
 import {
   BUILTIN_THEMES,
+  isKnownTheme,
   resolveThemeColor,
-  themeById,
   type TypographyTheme,
 } from '../typography/theme';
 
@@ -27,7 +29,53 @@ import {
  */
 export function projectTheme(): TypographyTheme {
   void appState.version;
-  return themeById(appState.project.typographyTheme, appState.project.customThemes);
+  return projectPaletteTheme(appState.project);
+}
+
+/**
+ * 某个片段实际生效的配色方案（私有色板 → 工程色板 → 默认）。
+ *
+ * 取色卡和写入解析都用它：同一片段里的颜色字段与它自己的私有色板一致。
+ */
+export function clipTheme(clipId: string): TypographyTheme {
+  void appState.version;
+  const found = appState.store.findClip(clipId);
+  return clipPaletteTheme(appState.project, found?.clip ?? null);
+}
+
+/** 片段当前显式挂的私有色板 id（没挂 = null / undefined）。 */
+export function clipPrivatePaletteId(clip: Pick<AnyClip, 'id'> | AnyClip): string | null {
+  void appState.version;
+  const found = appState.store.findClip(clip.id);
+  const c = found?.clip ?? null;
+  if (!c) return null;
+  if (c.kind === 'source' && c.source.type === 'text') return c.source.doc.theme ?? null;
+  return c.palette ?? null;
+}
+
+/**
+ * 设置 / 清除某个片段的私有配色方案（`null` = 跟随工程色板）。
+ *
+ * 文本片段的私有方案继续写 `doc.theme`（排版编辑器图库读同一份数据），
+ * 非排版的视觉片段写 `ClipBase.palette`。一笔撤销，不碰工程默认方案。
+ */
+export function setClipPalette(clipId: string, paletteId: string | null): void {
+  if (paletteId !== null && !isKnownTheme(paletteId, appState.project.customThemes ?? [])) return;
+  appState.store.commit(tr('insp.changePalette'), (p: Project) => {
+    for (const track of p.tracks) {
+      for (const clip of track.clips) {
+        if (clip.id !== clipId) continue;
+        if (clip.kind === 'source' && clip.source.type === 'text') {
+          if (paletteId) clip.source.doc.theme = paletteId;
+          else delete clip.source.doc.theme;
+        } else if (clip.kind === 'source' || clip.kind === 'effect') {
+          if (paletteId) clip.palette = paletteId;
+          else delete clip.palette;
+        }
+        return;
+      }
+    }
+  });
 }
 
 /** 工程可选的**全部**方案：内置 + 工程自定义（自定义排后面，id 不冲突）。 */
@@ -42,6 +90,11 @@ export function projectThemes(): TypographyTheme[] {
  */
 export function resolveProjectColor(color: string): string {
   return resolveThemeColor(color, projectTheme());
+}
+
+/** 某个片段色板下的颜色解析（取色卡写入前 / UI 展示用）。 */
+export function resolveClipColor(clipId: string, color: string): string {
+  return resolveThemeColor(color, clipTheme(clipId));
 }
 
 /**
@@ -80,6 +133,7 @@ export function applyProjectTheme(id: string): void {
     for (const track of p.tracks) {
       for (const clip of track.clips) {
         if (clip.kind === 'source' && clip.source.type === 'text') clip.source.doc.theme = id;
+        else if (clip.palette !== undefined) delete clip.palette;
       }
     }
   });

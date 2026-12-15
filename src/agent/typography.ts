@@ -994,7 +994,7 @@ export async function convertToPath(
   const prepared: { source: TextElement; items: TextOutlineItem[]; shadows: ElementShadow[] }[] = [];
   for (const el of texts) {
     const snap = structuredClone(el);
-    const r = await outline!(snap, doc.theme, store.project.customThemes ?? undefined);
+    const r = await outline!(snap, doc.theme ?? store.project.typographyTheme, store.project.customThemes ?? undefined);
     if (!r.ok) {
       const d = r.detail ?? {};
       const list = (v: unknown): string => (Array.isArray(v) ? v.join(', ') : '');
@@ -1216,7 +1216,7 @@ export function saveTheme(
       validIds: themeIds(custom),
     });
   }
-  const base = existing ?? themeById(input.base ?? doc?.theme ?? null, custom);
+  const base = existing ?? themeById(input.base ?? doc?.theme ?? store.project.typographyTheme ?? null, custom);
   const colors = input.colors === undefined ? { ...base.colors } : mergeThemeColors(base.colors, input.colors);
   if (!colors) {
     throw new ControlFailure('invalid-argument', tr('agent.typo.badThemeColors'), {
@@ -1285,10 +1285,14 @@ export function removeTheme(store: ProjectStore, themeId: string): { removed: st
     if (p.typographyTheme === themeId) delete p.typographyTheme;
     for (const track of p.tracks) {
       for (const clip of track.clips) {
-        if (clip.kind !== 'source' || clip.source.type !== 'text') continue;
-        if (clip.source.doc.theme !== themeId) continue;
-        delete clip.source.doc.theme;
-        cleared += 1;
+        if (clip.kind === 'source' && clip.source.type === 'text') {
+          if (clip.source.doc.theme !== themeId) continue;
+          delete clip.source.doc.theme;
+          cleared += 1;
+        } else if (clip.palette === themeId) {
+          delete clip.palette;
+          cleared += 1;
+        }
       }
     }
   });

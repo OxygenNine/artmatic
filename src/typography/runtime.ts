@@ -284,6 +284,7 @@ export class TypographyRuntime {
       scriptsActive: scripts,
       hooksActive: hooks,
       density: this.densityFor(doc, w, h),
+      theme: this.defaultTheme(),
     });
   }
 
@@ -458,6 +459,7 @@ export class TypographyRuntime {
         frame: null,
         scriptsActive: scripts,
         hooksActive: hooks,
+        ...(doc.theme ? {} : { theme: this.defaultTheme() }),
       });
       this.markLive(key, t);
       const hit = this.entries.get(key);
@@ -560,6 +562,7 @@ export class TypographyRuntime {
       isImageOffline: this.isImageOffline,
       offlineLabel: this.offlineLabel,
       customThemes: this.customThemes(),
+      defaultTheme: this.defaultTheme(),
     };
   }
 
@@ -625,6 +628,11 @@ export class TypographyRuntime {
    * 每次光栅化请求时才读，见 `RasterRequest.customThemes`。
    */
   customThemes: () => TypographyTheme[] = () => [];
+  /**
+   * 工程默认色板 id：文档没有 `doc.theme` 时继承它（`Project.typographyTheme`）。
+   * 同样是函数 —— 切工程后不能留上一份（与 `customThemes` 同一条理由）。
+   */
+  defaultTheme: () => string | undefined = () => undefined;
 
   /* ------------------------------------------------------------ 导出预热 */
 

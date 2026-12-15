@@ -392,14 +392,14 @@
 - **颜色控件的配色方案由 `ribbon-defs.ts::injectTheme` 一处注入**，不要在
   `kind: 'color'` 项上各写一遍。漏掉一处的表现是「取色卡画的是默认方案的色格，
   而选出来的颜色按当前方案解析」—— 切过配色方案才现形，且不报错。
-  注入的必须是**方案对象**（`ribbon-defs` 用 `themeById(doc.theme, customThemes)`
-  查好的那份），不能只给 id：自定义方案只存在于 `Project.customThemes` 里，
+  注入的必须是**方案对象**（`ribbon-defs` 用 `themeById(doc.theme ?? defaultTheme, customThemes)`
+  查好的那份 —— `defaultTheme` 是 `Project.typographyTheme`，文档没写 `doc.theme` 时继承工程色板），不能只给 id：自定义方案只存在于 `Project.customThemes` 里，
   `RibbonColor` 拿 id 去查内置表会**静默回落 Office** —— 症状是「Agent / 用户在
   别处存了自定义方案，主界面认它，排版编辑器始终是 Office」。
 - **自定义配色方案的移除入口是图库的右键菜单**（`RibbonThemes` → `controls/Menu`）：
   只有 `options[].removable`（= 工程 `customThemes` 里的条目）才挂得上，内置方案
   只读。动作只有一条 `actions.removeCustomTheme`，一笔撤销，且**同时删掉引用它的
-  `doc.theme` / `Project.typographyTheme`** —— 留着悬空 id 不会报错（渲染照样回落
+  `doc.theme` / `Project.typographyTheme` / 非排版片段的 `clip.palette`** —— 留着悬空 id 不会报错（渲染照样回落
   默认方案），但工程会带着一个「本版本没有的方案」。两个实现细节：右键菜单必须
   渲染在 `{#if open}` **之外**（点菜单项时指针不在面板上，图库会先自关，嵌套的
   菜单会被连带卸载、点击落空）；图库的 `attachDismiss` 必须开

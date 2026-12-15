@@ -60,8 +60,8 @@ import { randomizeValues } from '../core/randomize';
 import { hashSeed, mulberry32 } from '../core/prng';
   import { tr } from '../i18n/index.svelte';
   import { resolveLabel } from '../i18n/label';
-  import { resolveThemeColor } from '../typography/theme';
-  import { projectTheme } from './project-theme';
+  import { projectTheme, projectThemes, setClipPalette, clipPrivatePaletteId } from './project-theme';
+  import { themeBands } from '../typography/theme';
   import {
     MAX_SUBTITLE_TEXT,
     SUBTITLE_PARAMS,
@@ -73,12 +73,29 @@ import { hashSeed, mulberry32 } from '../core/prng';
   } from '../core/subtitle';
   import MultiInspector from './inspector/MultiInspector.svelte';
 
+  function paletteLabel(t: { name?: string; labelKey?: string; id: string }): string {
+    return t.name ?? (t.labelKey ? tr(t.labelKey as never) : t.id);
+  }
+
   /**
-   * 取色入口与写入解析共用的配色方案：**工程级**（`Project.typographyTheme`），
-   * 含工程自定义方案。检查器不属于某个排版文档，所以取工程默认而不是 `doc.theme`。
-   * 取色卡本身（`ProjectColorField`）读的是同一个函数 —— 两处不许各查一次表。
+   * 片段配色下拉的选项：首项「跟随工程」+ 全部工程可用方案。
+   * 当前工程色板名拼进首项，用户能够看出「跟随工程」具体是跟随哪一套。
    */
-  const inspectorTheme = $derived(projectTheme());
+  const paletteOptions = $derived.by(() => {
+    const follow = projectTheme();
+    return [
+      {
+        value: '',
+        label: tr('insp.paletteFollowProject', { name: paletteLabel(follow) }),
+        swatches: themeBands(follow),
+      },
+      ...projectThemes().map((t) => ({
+        value: t.id,
+        label: paletteLabel(t),
+        swatches: themeBands(t),
+      })),
+    ];
+  });
 
   /**
    * 图案编辑器的「从素材导入」数据源。无状态，建一次即可 —— 列表在打开选择器时
@@ -418,9 +435,9 @@ import { hashSeed, mulberry32 } from '../core/prng';
     return typeof v === 'boolean' ? (v ? 1 : 0) : v;
   }
 
-  /** 字幕取色：取色卡给的是主题色引用，字幕颜色直接进 CSS，必须先解析。 */
+  /** 字幕取色：原样存引用或裸 hex，渲染栈按片段色板解析。 */
   function setSubtitleColor(clip: AnyClip, key: 'color' | 'strokeColor', value: string): void {
-    setSubtitleParam(clip, key, resolveThemeColor(value, inspectorTheme));
+    setSubtitleParam(clip, key, value);
   }
 
   /** 字体候选：内置 + 本机 + 当前值（选过的字体被删掉时不至于显示空白）。 */
@@ -509,7 +526,7 @@ import { hashSeed, mulberry32 } from '../core/prng';
    */
   function setKeyColor(clip: AnyClip, v: string): void {
     upd(clip, tr('insp.keyEdit'), (c) => {
-      if (c.kind === 'source' && c.key) c.key.color = resolveThemeColor(v, inspectorTheme);
+      if (c.kind === 'source' && c.key) c.key.color = v;
     });
   }
 
@@ -706,6 +723,20 @@ import { hashSeed, mulberry32 } from '../core/prng';
       />
     </Field>
 
+    {#if clip.kind !== 'audio'}
+      <!-- 片段私有色板：首项跟随工程色板；改它只重绘这一段，不动工程默认与其他片段。 -->
+      <Field label={tr('insp.palette')}>
+        <Select
+          value={clipPrivatePaletteId(clip) ?? ''}
+          options={paletteOptions}
+          testid="clip-palette"
+          optionTestidPrefix="clip-palette-opt"
+          minWidth={210}
+          onchange={(v) => setClipPalette(clip.id, v ? String(v) : null)}
+        />
+      </Field>
+    {/if}
+
     <!--
       片段级开关（H 键 / 右键菜单同一个动作，见 `store.setClipsHidden`）：
       视觉片段不进画面、音频片段不出声，但仍占着时间轴位置 —— 与删除是两件事。
@@ -798,6 +829,7 @@ import { hashSeed, mulberry32 } from '../core/prng';
           {:else if p.type === 'color'}
             <Field label={tr(p.labelKey)}>
               <ColorField
+            clipId={clip.id}
                 label={tr(p.labelKey)}
                 value={p.key === 'color' ? sub.style.color : sub.style.strokeColor}
                 testid={`subtitle-param-${p.key}`}
@@ -1061,6 +1093,7 @@ import { hashSeed, mulberry32 } from '../core/prng';
           {@const keySetting = clip.key}
           <Field label={tr('insp.keyColor')}>
             <ColorField
+            clipId={clip.id}
               label={tr('insp.keyColor')}
               value={keySetting.color}
               testid="clip-key-color"
@@ -1275,16 +1308,13 @@ import { hashSeed, mulberry32 } from '../core/prng';
       {#if clip.source.type === 'solid'}
         <Field label={tr('insp.color')}>
           <ColorField
+            clipId={clip.id}
             label={tr('insp.color')}
             value={clip.source.color}
             testid="clip-color"
             onchange={(v) =>
               upd(clip, tr('insp.changeColor'), (c) => {
-                // 纯色片段的颜色直接进 `hexToRgba()`，不认 `@accent1` 这类引用
-                // （会退化成品红）。取色卡给的是引用，这里先解析成裸 hex。
-                if (c.kind === 'source' && c.source.type === 'solid') {
-                  c.source.color = resolveThemeColor(v, inspectorTheme);
-                }
+                if (c.kind === 'source' && c.source.type === 'solid') c.source.color = v;
               })}
           />
           <span class="dim mono">{clip.source.color}</span>
@@ -1358,10 +1388,11 @@ import { hashSeed, mulberry32 } from '../core/prng';
             {:else if p.type === 'color'}
               <Field label={resolveLabel(p.labelKey, tr)}>
                 <ColorField
+            clipId={clip.id}
                   label={resolveLabel(p.labelKey, tr)}
                   value={String(clip.source.params[p.key] ?? p.defaultValue)}
                   testid={`algo-param-${p.key}`}
-                  onchange={(v) => setAlgoParam(clip, p.key, resolveThemeColor(v, inspectorTheme))}
+                  onchange={(v) => setAlgoParam(clip, p.key, v)}
                 />
               </Field>
             {:else if p.type === 'bitmask'}
@@ -1505,10 +1536,11 @@ import { hashSeed, mulberry32 } from '../core/prng';
             {:else if p.type === 'color'}
               <Field label={resolveLabel(p.label, tr)}>
                 <ColorField
+            clipId={clip.id}
                   label={resolveLabel(p.label, tr)}
                   value={String(val)}
                   testid={`three-param-${p.key}`}
-                  onchange={(v) => setThreeParam(clip, p.key, resolveThemeColor(v, inspectorTheme))}
+                  onchange={(v) => setThreeParam(clip, p.key, v)}
                 />
               </Field>
             {/if}
@@ -1886,10 +1918,11 @@ import { hashSeed, mulberry32 } from '../core/prng';
                 {:else if p.type === 'color'}
                   <Field label={resolveLabel(p.labelKey, tr)}>
                     <ColorField
+            clipId={clip.id}
                       label={resolveLabel(p.labelKey, tr)}
                       value={String(inst.values[p.key] ?? p.defaultValue)}
                       testid={`effect-param-${p.key}`}
-                      onchange={(v) => setEffectParam(clip, inst, p.key, resolveThemeColor(v, inspectorTheme))}
+                      onchange={(v) => setEffectParam(clip, inst, p.key, v)}
                     />
                   </Field>
                 {:else if p.type === 'bitmask'}

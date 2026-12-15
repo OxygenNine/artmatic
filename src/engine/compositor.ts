@@ -49,6 +49,7 @@
 import { frameOf } from './clock';
 import { getLimits, mbToBytes } from '../core/capacity';
 import { hexToRgba } from '../core/color';
+import { resolveClipPaletteColors } from '../core/palette';
 import { gradePlan, gradePrecision, gradeTargetBytes, gradeTargetCount, type GradePlan, type GradePrecision, type GradeReason, type GradeScanOp } from '../core/grade';
 import { BLEND_FRAG, BLEND_MODE_INDEX } from './blend.frag';
 import { drawSizeFor, PLACEMENT_FRAG } from './placement.frag';
@@ -1220,7 +1221,12 @@ export class Compositor {
     this.maskVisiting.add(clipId);
     try {
       const bound = this.boundChainFor(q);
-      const resolved = resolveSource(clip, q.t, resolveBase(q.project, this.music), bound.get(clipId));
+      const resolved = resolveSource(
+        resolveClipPaletteColors(q.project, clip),
+        q.t,
+        resolveBase(q.project, this.music),
+        bound.get(clipId),
+      );
       const layer = this.maskLayerFor(this.maskDepth, q.w, q.h);
       const ok = this.placeLayer(
         resolved,

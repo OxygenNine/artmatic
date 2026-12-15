@@ -204,7 +204,7 @@
   const selTrack = $derived(tracks.find((a) => a.id === kfPanel.animId) ?? tracks[0] ?? null);
 
   /** 取色卡的配色网格（标记色本身存的是裸 hex，但色格要跟文档的配色方案走）。 */
-  const theme = $derived(themeById(editorState.doc?.theme, appState.project.customThemes));
+  const theme = $derived(themeById(editorState.doc?.theme ?? appState.project.typographyTheme, appState.project.customThemes));
 
   /**
    * 选中帧的**标记色**：全部选中帧同色才显示那个颜色，否则显示「无」

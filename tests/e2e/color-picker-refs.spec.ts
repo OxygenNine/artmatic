@@ -2,24 +2,31 @@ import { expect, test, type Page } from '@playwright/test';
 import { buildStage, openDemo } from './_stage';
 
 /**
- * 取色卡 × 非排版颜色参数的回归。
+ * 工程色板 / 片段私有色板 / Design Token 的回归。
  *
- * 取色卡对所有颜色入口都提供**主题色引用**（`@accent1`），而只有排版文档会在
- * 渲染时调用 `resolveThemeColor`。算法参数 / 特效参数 / 纯色片段的颜色直接进
- * `hexToRgba()` —— 引用在那里是坏颜色，回退成**品红**。
- *
- * 用户看到的是：在检查器里挑一个主题色，画面（生命游戏 / 牛顿分形 / 双色调…）
- * 整片变成品红，而参数表里存的是一串 `@accent1`。从界面上完全看不出因果。
- *
- * 判据取两条，缺一不可：
- *   1. **落库的是 hex**（`@` 开头说明写入时没解析）；
- *   2. **画面里没有品红**，且有该主题色的像素（只查 1 的话，一个「存对了但
- *      渲染路径仍然读坏值」的版本能通过）。
+ * 旧版：非排版颜色参数在写入时就被解析成裸 hex（取色卡给的是 `@accent1`，
+ * 而渲染路径只认 hex，坏值会画成品红）。0.4.1 起非排版颜色字段也**保留引用**，
+ * 由渲染栈（`buildStack` → `core/palette.ts`）按「片段私有色板 → 工程色板」解析：
+ *   1. 落库的是引用（`@accent1` / `@bg`…），换色板才会跟着重绘；
+ *   2. 画面里没有品红，且有对应主题色的像素；
+ *   3. 工程色板在「设置 → 当前工程」里选，色卡里不再有局部「选择配色方案」；
+ *   4. 片段私有色板在检查器顶部的显式入口里选，只影响这一段。
  */
 
 interface Api {
   store: {
-    findClip: (id: string) => { clip: { source?: { params?: Record<string, unknown>; color?: string } } } | null;
+    findClip: (id: string) => {
+      clip: {
+        palette?: string;
+        source?: { params?: Record<string, unknown>; color?: string; doc?: { theme?: string } };
+        chain?: { values: Record<string, unknown> }[];
+      };
+    } | null;
+    project: {
+      typographyTheme?: string;
+      designTokens?: unknown;
+      tracks: { clips: { source?: { type?: string; doc?: { theme?: string } } }[] }[];
+    };
   };
   appState: { selectedClipId: string | null; playT: number };
   renderer: { onSeek: () => void };
@@ -54,7 +61,7 @@ async function countColors(page: Page, target: [number, number, number]): Promis
   }, target);
 }
 
-test('算法参数选主题色：落库是 hex，画面不变品红', async ({ page }) => {
+test('算法参数选主题色：落库是引用，画面按片段色板解析且不变品红', async ({ page }) => {
   await boot(page);
   await buildStage(page, { id: 'life', source: { type: 'algo', generator: 'game-of-life' } });
   await page.evaluate(() => {
@@ -70,46 +77,31 @@ test('算法参数选主题色：落库是 hex，画面不变品红', async ({ p
     const A = (window as never as { __artmatic: Api }).__artmatic;
     return A.store.findClip('life')?.clip.source?.params?.colorLive;
   });
-  // 「Office」方案的强调色 1 —— 与取色卡上那一格显示的颜色必须一致。
-  expect(stored, '参数里存的应当已经解析成裸 hex').toBe('#156082');
+  expect(stored, '非排版颜色字段现在也保留引用').toBe('@accent1');
 
   const { magenta, near } = await countColors(page, [21, 96, 130]);
   expect(magenta, '画面里出现了品红 —— 说明渲染读到的是坏颜色').toBe(0);
   expect(near, '画面里应当有该主题色的格子（否则这条用例没有覆盖面）').toBeGreaterThan(0);
 });
 
-test('检查器取色卡的「选择配色方案」只换工程默认方案：已有文本片段一个都不动', async ({ page }) => {
-  /*
-   * 这条守两件事，方向是**相反**的：
-   *   1. 非排版入口（检查器 / 粒子 / 3D）的取色卡必须**跟着**工程默认方案走 ——
-   *      否则换过方案之后它们还画着 Office，选出来的也是 Office 的色；
-   *   2. 换方案**不许**顺手改掉各文本片段的 `doc.theme` —— 用户报的正是这个：
-   *      「在检查器里挑个配色盘，全工程的标题跟着换色」。每个片段的方案归它自己，
-   *      全工程换色是排版 Ribbon 上「应用到整个项目」那颗按钮。
-   *
-   * 判据取三条：色格真的换了、工程级字段写了、每个文本片段的 doc.theme **没变**。
-   */
+test('设置 → 当前工程 选择配色方案：只换工程色板，已有文本片段不动；取色卡不再有局部方案入口', async ({ page }) => {
   await boot(page);
   await buildStage(page, { id: 'pic', source: { type: 'solid', color: '#ffffff' } });
   await page.evaluate(() => {
     (window as never as { __artmatic: Api }).__artmatic.appState.selectedClipId = 'pic';
   });
 
+  // 取色卡里不应再有「选择配色方案」那颗按钮（方案归设置页 / 片段入口管）
   await page.getByTestId('clip-color').click();
   const cell = page.getByTestId('clip-color-palette-theme-@accent1');
   await expect(cell).toBeVisible();
-  const office = await cell.evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(office).toBe('rgb(21, 96, 130)'); // 「Office」的强调色 1
+  expect(await cell.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(21, 96, 130)');
+  await expect(page.getByTestId('clip-color-palette-schemes')).toHaveCount(0);
+  await page.keyboard.press('Escape');
 
   // 换方案之前的各文本文档（demo 自带一条标题排版）
   const docsBefore = await page.evaluate(() => {
-    const A = (window as never as {
-      __artmatic: {
-        store: {
-          project: { tracks: { clips: { source?: { type?: string; doc?: { theme?: string } } }[] }[] };
-        };
-      };
-    }).__artmatic;
+    const A = (window as never as { __artmatic: Api }).__artmatic;
     return A.store.project.tracks
       .flatMap((t) => t.clips)
       .filter((c) => c.source?.type === 'text')
@@ -117,37 +109,75 @@ test('检查器取色卡的「选择配色方案」只换工程默认方案：�
   });
   expect(docsBefore.length, '工程里应当有文本片段（否则这条断言没有覆盖面）').toBeGreaterThan(0);
 
-  await page.getByTestId('clip-color-palette-schemes').click();
-  await page.getByTestId('clip-color-palette-scheme-office-2007').click();
+  await page.getByTestId('rail-settings').click();
+  await expect(page.getByTestId('settings-pane-project')).toBeVisible();
+  await page.getByTestId('settings-palette-office-2007').click();
+  // 草稿阶段不落库
+  expect(
+    await page.evaluate(() => (window as never as { __artmatic: Api }).__artmatic.store.project.typographyTheme),
+  ).toBeUndefined();
+  await page.getByTestId('settings-apply').click();
+  await expect(page.getByTestId('modal-settings')).toHaveCount(0);
 
-  // 1) 同一张没关的取色卡，色格必须已经换成新方案
-  expect(await cell.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(
-    'rgb(79, 129, 189)', // 「Office 2007-2010」的强调色 1
-  );
-
-  // 2) 工程级默认写了；所有已存在的文本片段**一个都没动**
+  // 工程级默认写了；所有已存在的文本片段一个都没动
   const state = await page.evaluate(() => {
-    const A = (window as never as {
-      __artmatic: {
-        store: {
-          project: {
-            typographyTheme?: string;
-            tracks: { clips: { source?: { type?: string; doc?: { theme?: string } } }[] }[];
-          };
-        };
-      };
-    }).__artmatic;
-    const docs = A.store.project.tracks
-      .flatMap((t) => t.clips)
-      .filter((c) => c.source?.type === 'text')
-      .map((c) => c.source?.doc?.theme);
-    return { project: A.store.project.typographyTheme, docs };
+    const A = (window as never as { __artmatic: Api }).__artmatic;
+    return {
+      project: A.store.project.typographyTheme,
+      docs: A.store.project.tracks
+        .flatMap((t) => t.clips)
+        .filter((c) => c.source?.type === 'text')
+        .map((c) => c.source?.doc?.theme),
+    };
   });
   expect(state.project).toBe('office-2007');
   expect(state.docs).toEqual(docsBefore);
+
+  // 取色卡现在按新的工程色板画（office-2007 的 accent1 = #4f81bd）
+  await page.getByTestId('clip-color').click();
+  expect(await cell.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(79, 129, 189)');
 });
 
-test('特效参数与纯色片段选主题色：同样落成 hex', async ({ page }) => {
+test('片段私有色板：显式入口只改这一段，写 @accent 的纯色片段跟着重绘', async ({ page }) => {
+  await boot(page);
+  await buildStage(page, { id: 'pic', source: { type: 'solid', color: '#ffffff' } });
+  await page.evaluate(() => {
+    (window as never as { __artmatic: Api }).__artmatic.appState.selectedClipId = 'pic';
+  });
+
+  await page.getByTestId('clip-color').click();
+  await page.getByTestId('clip-color-palette-theme-@accent1').click();
+  expect(
+    await page.evaluate(() => (window as never as { __artmatic: Api }).__artmatic.store.findClip('pic')?.clip.source?.color),
+  ).toBe('@accent1');
+  expect((await countColors(page, [21, 96, 130])).near).toBeGreaterThan(0);
+
+  // 显式入口：检查器顶部的配色方案下拉（带色带缩略图，不只是名字）
+  await expect(page.locator('[data-testid="clip-palette"] .sel-sw')).toHaveCount(8);
+  await page.getByTestId('clip-palette').click();
+  const option = page.getByTestId('clip-palette-opt-office-2007');
+  await expect(option.locator('.sel-sw')).toHaveCount(8);
+  await option.click();
+
+  const state = await page.evaluate(() => {
+    const A = (window as never as { __artmatic: Api }).__artmatic;
+    return {
+      project: A.store.project.typographyTheme,
+      clip: A.store.findClip('pic')?.clip.palette,
+      color: A.store.findClip('pic')?.clip.source?.color,
+    };
+  });
+  expect(state.project, '片段私有色板不应改工程默认').toBeUndefined();
+  expect(state.clip).toBe('office-2007');
+  expect(state.color).toBe('@accent1');
+
+  // 画面变成 office-2007 的 accent1（#4f81bd），没有品红
+  const after = await countColors(page, [79, 129, 189]);
+  expect(after.magenta).toBe(0);
+  expect(after.near, '换片段色板后画面应当跟着换色').toBeGreaterThan(0);
+});
+
+test('特效参数与纯色片段选主题色：同样落成引用', async ({ page }) => {
   await boot(page);
   // 双色调会把整个画面压成两个颜色 —— 参数一旦是坏颜色，整幅都是品红。
   await buildStage(
@@ -165,10 +195,10 @@ test('特效参数与纯色片段选主题色：同样落成 hex', async ({ page
   const stored = await page.evaluate(() => {
     const A = (window as never as { __artmatic: Api }).__artmatic;
     const clip = A.store.findClip('duo');
-    const chain = (clip?.clip as unknown as { chain?: { values: Record<string, unknown> }[] }).chain;
-    return chain?.[0]?.values.shadowColor;
+    return clip?.clip.chain?.[0]?.values.shadowColor;
   });
-  expect(stored).toMatch(/^#[0-9a-f]{6}$/i);
+  expect(stored).toBe('@accent2');
+  expect((await countColors(page, [233, 113, 50])).magenta).toBe(0);
 
   // 纯色片段：同一张取色卡，同一套写法。
   await page.evaluate(() => {
@@ -180,5 +210,55 @@ test('特效参数与纯色片段选主题色：同样落成 hex', async ({ page
     const A = (window as never as { __artmatic: Api }).__artmatic;
     return A.store.findClip('pic')?.clip.source?.color;
   });
-  expect(solid).toMatch(/^#[0-9a-f]{6}$/i);
+  expect(solid).toBe('@accent3');
+});
+
+test('设置 → 当前工程 可改 Design Token；palette_sheet 返回色板拼图与对比度', async ({ page }) => {
+  await boot(page);
+
+  await page.getByTestId('rail-settings').click();
+  const title = page.getByTestId('settings-token-title');
+  await title.fill('52');
+  await title.press('Tab');
+  await page.getByTestId('settings-token-accent-duration').fill('0.4');
+  await page.getByTestId('settings-token-accent-duration').press('Tab');
+  await page.getByTestId('settings-apply').click();
+  await expect(page.getByTestId('modal-settings')).toHaveCount(0);
+
+  const tokens = await page.evaluate(() => (window as never as { __artmatic: Api }).__artmatic.store.project.designTokens);
+  expect(tokens).toMatchObject({
+    typeScale: { title: 52 },
+    motion: { accentDuration: 0.4 },
+  });
+
+  const sheet = await page.evaluate(async () => {
+    const C = (window as never as {
+      __artmatic: { control: { paletteSheet: (o: unknown) => Promise<{ ok: boolean; data?: never }> } };
+    }).__artmatic.control;
+    const r = (await C.paletteSheet({ paletteIds: ['office', 'office-2007'] })) as {
+      ok: boolean;
+      data?: {
+        w: number;
+        h: number;
+        total: number;
+        cells: { id: string; roles: Record<string, string>; contrast: Record<string, number> }[];
+        png: Uint8Array;
+      };
+    };
+    return r.ok
+      ? {
+          w: r.data!.w,
+          h: r.data!.h,
+          total: r.data!.total,
+          cells: r.data!.cells,
+          bytes: r.data!.png.byteLength,
+        }
+      : null;
+  });
+  expect(sheet).not.toBeNull();
+  expect(sheet!.cells.map((c) => c.id)).toEqual(['office', 'office-2007']);
+  expect(sheet!.cells[0]!.roles.accent).toBe('#156082');
+  expect(sheet!.cells[1]!.roles.accent).toBe('#4f81bd');
+  expect(sheet!.cells[0]!.contrast.textOnBg).toBeGreaterThan(1);
+  expect(sheet!.bytes).toBeGreaterThan(1000);
 });

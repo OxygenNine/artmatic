@@ -512,6 +512,35 @@ async function dispatch(name, args, extra) {
       return unwrap(await bridge.call('setClipSourceParams', [args.clipId, args.params]));
     }
 
+    case 'artmatic_set_palette':
+      return unwrap(
+        await bridge.call('setPalette', [
+          typeof args.paletteId === 'string' && args.paletteId !== '' ? args.paletteId : null,
+          {
+            ...(args.scope ? { scope: args.scope } : {}),
+            ...(args.clipId ? { clipId: args.clipId } : {}),
+          },
+        ]),
+      );
+
+    case 'artmatic_save_palette':
+      return unwrap(
+        await bridge.call('savePalette', [
+          {
+            ...(args.id !== undefined ? { id: args.id } : {}),
+            ...(args.base !== undefined ? { base: args.base } : {}),
+            ...(args.name !== undefined ? { name: args.name } : {}),
+            ...(args.description !== undefined ? { description: args.description } : {}),
+            ...(args.colors !== undefined ? { colors: args.colors } : {}),
+            ...(args.apply !== undefined ? { apply: args.apply } : {}),
+            ...(args.clipId !== undefined ? { clipId: args.clipId } : {}),
+          },
+        ]),
+      );
+
+    case 'artmatic_set_design_tokens':
+      return unwrap(await bridge.call('setDesignTokens', [args.patch]));
+
     case 'artmatic_randomize_params':
       return unwrap(
         await bridge.call('randomizeSourceParams', [
@@ -851,14 +880,16 @@ async function dispatch(name, args, extra) {
     case 'artmatic_variant_sheet':
     case 'artmatic_param_sweep':
     case 'artmatic_layer_sheet':
-    case 'artmatic_font_sheet': {
+    case 'artmatic_font_sheet':
+    case 'artmatic_palette_sheet': {
       const method = {
         artmatic_variant_sheet: 'variantSheet',
         artmatic_param_sweep: 'paramSweep',
         artmatic_layer_sheet: 'layerSheet',
         artmatic_font_sheet: 'fontSheet',
+        artmatic_palette_sheet: 'paletteSheet',
       }[name];
-      const { kind, group, ids, page, target, cols, size, clipId, instanceId, defId, param, values, from, to, steps, t, only, trackIds, clipIds, effects, sample, families, scope } = args;
+      const { kind, group, ids, page, target, cols, size, clipId, instanceId, defId, param, values, from, to, steps, t, only, trackIds, clipIds, effects, sample, families, scope, paletteIds, roles, base } = args;
       const req = {
         ...(kind !== undefined ? { kind } : {}),
         ...(group !== undefined ? { group } : {}),
@@ -883,6 +914,9 @@ async function dispatch(name, args, extra) {
         ...(sample !== undefined ? { sample } : {}),
         ...(families !== undefined ? { families } : {}),
         ...(scope !== undefined ? { scope } : {}),
+        ...(paletteIds !== undefined ? { paletteIds } : {}),
+        ...(roles !== undefined ? { roles } : {}),
+        ...(base !== undefined ? { base } : {}),
       };
       const r = await bridge.sheetPng(method, req);
       if (!r.ok) return errResult(r.error);

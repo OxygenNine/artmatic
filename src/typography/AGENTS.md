@@ -460,8 +460,13 @@
   1. **一切颜色的渲染出口都要过 `resolveThemeColor()`** —— 全项目只有两个出口
      （`css.ts` 的 CSS 声明表 + `render-dom.ts` 的 `<defs>`）。漏一处的表现是
      「舞台上变了、导出没变」，而且不报错。
-  2. `doc.theme` 是**可选字段**（缺省 = 默认方案），所以**它本身不抬 `SCHEMA_VERSION`**
-     —— 与 `groups` / `Paint.opacity` 同一条约定。但**工程级**的两项抬过一次（见下一条）。
+  2. `doc.theme` 是**可选字段**（缺省 = 继承工程色板 `Project.typographyTheme`，再缺才回落默认方案），
+     所以**它本身不抬 `SCHEMA_VERSION`** —— 与 `groups` / `Paint.opacity` 同一条约定。
+     继承经 `BuildDocOptions.defaultTheme` / `RasterRequest.defaultTheme` / `TypographyRuntime.defaultTheme`
+     一路传下；**`docHash` 不含它**，所以 `cache-key.ts` 在 `doc.theme` 缺省时把生效方案 id
+     放进模式盐（`theme`），且舞台 / 所有 `themeById(doc.theme, ...)` 的 UI 调用点都要带
+     `appState.project.typographyTheme` 回落 —— 漏一处就是「画面变了、面板/色卡还是默认」。
+     但**工程级**的两项抬过一次（见下一条）。
   2b. **`Project.typographyTheme` / `Project.customThemes` ⇒ v6 引入（5→6 恒等迁移）**。
      自定义方案是**用户内容**：旧版静默忽略 `customThemes` 再保存
      等于把用户调好的那套颜色抹掉。解析顺序「自定义 → 内置 → 默认」，
@@ -479,20 +484,25 @@
      对照 —— 常规色那 7 列的实测与预测是**逐通道误差 ≤ 1** 的。
   4. **自定义方案是工程级的（`Project.customThemes`），但「改方案」必须按片段隔离**。
      两个文本片段可能指向同一份自定义方案（复制片段、之前的「应用到整个项目」都会
-     那样）。这时从其中一个片段里「编辑方案」**就地改会静默改掉另一个片段的配色**
-     —— 用户明明没按那颗按钮。判据只有一条、只有一个实现：
-     `core/schema.ts::textClipCountUsingTheme(p, id, clipId)`，> 0 就**另存副本**
+     那样）；非排版视觉片段也可以有私有 `ClipBase.palette` 指向同一份。这时从其中一个
+     片段里「编辑方案」**就地改会静默改掉另一个片段的配色** —— 用户明明没按那颗按钮。
+     判据只有一条、只有一个实现：`core/schema.ts::textClipCountUsingTheme(p, id, clipId)`
+     （数**所有**视觉片段：文本 `doc.theme` + 其他 `clip.palette`），> 0 就**另存副本**
      （`theme.ts::copyTheme`，10 个槽逐字搬，端点不重钉），只把当前文档指过去。
      方案只有自己在用时才就地改（否则每次「编辑」都会多出一份副本）。
      **`Project.typographyTheme`（工程默认）不算一个用户**：它只影响将来新建的片段。
      要做全工程换色：先调好副本，再「应用到整个项目」（或 agent 的 `scope:'project'`）。
   5. **「换方案」有三档作用域，各自对应一个真实入口，不许合并**：
-     `clip`（当前文档）/ `default`（只写工程默认方案：新片段继承它、非排版取色卡
-     按它解析 —— 检查器 / 粒子 / 3D 的「选择配色方案」走这档）/ `project`（默认 +
-     所有文本文档 —— 排版 Ribbon「应用到整个项目」与 `typo_set_theme({scope:'project'})`）。
-     判据唯一实现在 `agent/typography.ts::themeScopeOf`（agent 侧），UI 侧是
-     `ui/project-theme.ts` 的两个函数。把 `default` 并进 `project` 的形态就是
-     「在检查器里换个配色盘，全工程的标题跟着换色」。
+     `clip`（当前文档）/ `default`（只写工程默认色板：新片段继承它、没有私有色板的
+     片段都以它为基线）/ `project`（默认 + 所有文本文档 —— 排版 Ribbon「应用到整个
+     项目」与 `typo_set_theme({scope:'project'})`）。判据唯一实现在
+     `agent/typography.ts::themeScopeOf`（agent 侧），UI 侧是 `ui/project-theme.ts`。
+     **工程色板的 UI 入口在「设置 → 当前工程」**；检查器取色卡不再有局部「选择配色
+     方案」，片段私有色板走检查器顶部 `clip-palette`（文本写 `doc.theme`，其它写
+     `clip.palette`，`null` = 跟随工程）。把 `default` 并进 `project` 的形态就是
+     「在一个地方换个配色盘，全工程的标题跟着换色」。
+  6. **语义角色** `@bg/@ink/@text/@accent/@muted` 是槽位别名（映射见 `PALETTE_ROLE_SLOTS`），
+     非排版片段同样可用：渲染栈在 `engine/stack.ts::buildStack` 统一解析（`core/palette.ts`）。
 - **文字高亮走 `--typo-hl` 自定义属性下发到行内段**，不是给 `.typo-text` 上色：
   那个盒子是 flex 容器、撑满整个元素框，背景会连换行处的空白一起填满
   （看起来是「给文本框刷了底色」而不是「把字涂黄」）。背景**不继承**，所以元素级

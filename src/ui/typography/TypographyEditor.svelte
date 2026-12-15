@@ -153,7 +153,7 @@
     const d = doc;
     if (!d) return null;
     const custom = appState.project.customThemes ?? [];
-    const cur = themeById(d.theme, custom);
+    const cur = themeById(d.theme ?? appState.project.typographyTheme, custom);
     const isCustom = custom.some((t) => t.id === cur.id);
     const forked = isCustom && textClipCountUsingTheme(appState.project, cur.id, editorState.clipId) > 0;
     return { theme: cur, isCustom, forked };
@@ -381,7 +381,7 @@
   /** 当前文档的配色方案（浮层里的取色卡要用它画主题色）。 */
   const docTheme = $derived.by(() => {
     void appState.version;
-    return themeById(doc?.theme, appState.project.customThemes ?? []);
+    return themeById(doc?.theme ?? appState.project.typographyTheme, appState.project.customThemes ?? []);
   });
 
   /**
@@ -621,6 +621,7 @@
         spanRange: editorState.textRange,
         nodeEditing: !!editorState.nodeEditId,
         customThemes: appState.project.customThemes ?? [],
+        defaultTheme: appState.project.typographyTheme,
         onOpenThemeEditor: () => (themeEditorOpen = true),
         onOpenCanvasSize: toggleCanvasSize,
         onOpenCamera: toggleCamera,
@@ -764,6 +765,7 @@
         isImageOffline: (id) => appState.isAssetOffline(id),
         offlineLabel: tr('pool.offline'),
         customThemes: appState.project.customThemes ?? [],
+        defaultTheme: appState.project.typographyTheme,
         // 图片的抠图 / 四角是 CPU 异步处理的（typography/image-fx.ts）：
         // 就绪后 bump 一次 version，下面的 syncDocDom effect 会把 `<img>`
         // 换成处理好的 `<canvas>`。只是重绘（内容没变），所以走 invalidate。
@@ -788,6 +790,7 @@
       isImageOffline: (id) => appState.isAssetOffline(id),
       offlineLabel: tr('pool.offline'),
       customThemes: appState.project.customThemes ?? [],
+      defaultTheme: appState.project.typographyTheme,
       onImageFxReady: () => appState.store.invalidate(),
     });
     // 正在编辑的文本框装上回车 / 粘贴守卫。挂在 sync 之后而不是进编辑的那一次：
@@ -1368,7 +1371,7 @@
      * 但 `<path fill>` 里的预览不认这种写法（会画出黑色 / 无效色）。
      * 预览用解析后的裸色，元素保留引用（换配色方案时笔迹跟着走）。
      */
-    const ink = resolveThemeColor(color, themeById(doc?.theme, appState.project.customThemes ?? []));
+    const ink = resolveThemeColor(color, themeById(doc?.theme ?? appState.project.typographyTheme, appState.project.customThemes ?? []));
     const points: FreehandPoint[] = [toDoc(e)];
 
     const preview = (): void => {

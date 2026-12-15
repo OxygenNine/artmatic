@@ -20,6 +20,7 @@
   import type { MenuItem } from '../controls/menu-model';
   import { layoutUi } from './layout-state.svelte';
   import { createViewport, type LayoutViewport } from './viewport';
+import { resolveClipPaletteColors } from '../../core/palette';
   import ElementTree from './ElementTree.svelte';
   import LayoutInspector from './LayoutInspector.svelte';
   import LayoutToolbar from './LayoutToolbar.svelte';
@@ -66,7 +67,12 @@
     const canvas = canvasEl;
     if (!canvas) return;
     const vp = createViewport(canvas, {
-      getDoc: () => layoutUi.doc,
+      getDoc: () => {
+        const clip = layoutUi.clip;
+        if (!clip) return null;
+        const resolved = resolveClipPaletteColors(appState.project, clip);
+        return resolved.kind === 'source' && resolved.source.type === 'layout' ? resolved.source.doc : null;
+      },
       getSelection: () => layoutUi.selection,
       getStyle: () => layoutUi.style,
       getGrid: () => layoutUi.grid,

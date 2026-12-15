@@ -12,6 +12,7 @@
  */
 
 import type { MessageKey } from '../i18n/locales';
+import { parseThemeRef } from '../typography/theme';
 
 /** 样式里所有 px 值的参考画布高度。 */
 export const SUBTITLE_REF_HEIGHT = 1080;
@@ -82,6 +83,11 @@ export const SUBTITLE_STYLE_KEYS = Object.keys(defaultSubtitleStyle()) as (keyof
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
+/** 字幕颜色既收裸 hex 也收色板引用（`@accent` / `@bg` / `@accent1.d25`）。 */
+function isSubtitleColor(v: unknown): v is string {
+  return typeof v === 'string' && (HEX.test(v) || parseThemeRef(v) !== null);
+}
+
 function num(v: unknown, lo: number, hi: number, fallback: number): number {
   const n = Number(v);
   if (!Number.isFinite(n)) return fallback;
@@ -89,7 +95,7 @@ function num(v: unknown, lo: number, hi: number, fallback: number): number {
 }
 
 function color(v: unknown, fallback: string): string {
-  return typeof v === 'string' && HEX.test(v) ? v : fallback;
+  return isSubtitleColor(v) ? v : fallback;
 }
 
 /**
@@ -271,7 +277,7 @@ export function applySubtitleParam(style: SubtitleStyle, key: Exclude<SubtitlePa
     return;
   }
   if (def.type === 'color') {
-    if (typeof value === 'string' && HEX.test(value)) rec[key] = value;
+    if (isSubtitleColor(value)) rec[key] = value;
     return;
   }
   if (def.type === 'font') {

@@ -320,6 +320,13 @@
       触发区与选项都用自己的字体画名字（字体下拉）：挑字体时看的是「长什么样」，
       换一行小字说明是噪声。`fontFamily` 已是合法 CSS（见 select-model.ts）。
     -->
+    {#if current?.swatches?.length}
+      <span class="sel-swatches" aria-hidden="true">
+        {#each current.swatches as c, i (i)}
+          <span class="sel-sw" style:--c={c}></span>
+        {/each}
+      </span>
+    {/if}
     <span class="sel-label" style:font-family={current?.fontFamily ?? null}
       >{current?.label ?? String(value)}</span
     >
@@ -378,7 +385,14 @@
         onpointerenter={() => (active = i)}
         onclick={() => commit(opt)}
       >
-        {opt.label}
+        {#if opt.swatches?.length}
+          <span class="sel-swatches" aria-hidden="true">
+            {#each opt.swatches as c, j (j)}
+              <span class="sel-sw" style:--c={c}></span>
+            {/each}
+          </span>
+        {/if}
+        <span class="sel-opt-label">{opt.label}</span>
       </button>
     {/each}
   </div>

@@ -69,6 +69,34 @@ export const THEME_SLOTS = [
 
 export type ThemeSlot = (typeof THEME_SLOTS)[number];
 
+/**
+ * 工程色板的**语义角色**。配色方案本身仍是 10 个槽位，角色只是稳定的别名，
+ * 让生成器 / 特效 / 排版都能写 `@bg` 这类不绑死具体槽位的引用。
+ *
+ * `muted` 故意指向 `lt2`（浅中性色）：它在浅底上天然适合弱化文字与底纹，
+ * 在暗色自定义方案里用户也可以把 `lt2` 调暗。
+ */
+export const PALETTE_ROLES = ['bg', 'ink', 'text', 'accent', 'muted'] as const;
+
+export type PaletteRole = (typeof PALETTE_ROLES)[number];
+
+export const PALETTE_ROLE_SLOTS: Record<PaletteRole, ThemeSlot> = {
+  bg: 'lt1',
+  ink: 'dk1',
+  text: 'dk2',
+  accent: 'accent1',
+  muted: 'lt2',
+};
+
+/** 角色引用的显示名（取色卡 / 能力清单共用）。 */
+export const PALETTE_ROLE_LABEL: Record<PaletteRole, MessageKey> = {
+  bg: 'rib.role.bg',
+  ink: 'rib.role.ink',
+  text: 'rib.role.text',
+  accent: 'rib.role.accent',
+  muted: 'rib.role.muted',
+};
+
 /** 槽位的无障碍名（取色卡格子的 tooltip）。 */
 export const THEME_SLOT_LABEL: Record<ThemeSlot, MessageKey> = {
   lt1: 'rib.slot.lt1',
@@ -180,6 +208,8 @@ export interface TypographyTheme {
   labelKey?: MessageKey;
   /** 自定义方案的用户命名（显示时优先于 labelKey）。 */
   name?: string;
+  /** 给 Agent 看的配色说明（自定义方案可选；内置方案在 palette-catalog.ts）。 */
+  description?: string;
   colors: Record<ThemeSlot, string>;
 }
 
@@ -349,13 +379,32 @@ export function copyTheme(base: TypographyTheme, id: string, name: string): Typo
  * 约定），但「暗色方案」本来就要把它们换过来 —— agent 造的是新方案，不是 Office
  * 的副本。`sanitizeCustomThemes` 只要求它们是合法 hex，所以这条不破坏工程校验。
  */
+/** 方案的语义角色色值（`@bg` / `@ink` / `@text` / `@accent` / `@muted`）。 */
+export function paletteRoleColors(t: TypographyTheme): Record<PaletteRole, string> {
+  return {
+    bg: t.colors[PALETTE_ROLE_SLOTS.bg],
+    ink: t.colors[PALETTE_ROLE_SLOTS.ink],
+    text: t.colors[PALETTE_ROLE_SLOTS.text],
+    accent: t.colors[PALETTE_ROLE_SLOTS.accent],
+    muted: t.colors[PALETTE_ROLE_SLOTS.muted],
+  };
+}
+
+/**
+ * 把局部色槽补丁（接受槽位名**或**角色名）合并到基准上。
+ *
+ * 返回 null = 补丁里出现未知键 / 非 hex 值（调用方在改动之前报错）。
+ */
 export function mergeThemeColors(
   base: Record<ThemeSlot, string>,
   patch: unknown,
 ): Record<ThemeSlot, string> | null {
   if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return null;
   const next: Record<ThemeSlot, string> = { ...base };
-  for (const [key, value] of Object.entries(patch as Record<string, unknown>)) {
+  for (const [rawKey, value] of Object.entries(patch as Record<string, unknown>)) {
+    const key = (PALETTE_ROLES as readonly string[]).includes(rawKey)
+      ? PALETTE_ROLE_SLOTS[rawKey as PaletteRole]
+      : rawKey;
     if (!(THEME_SLOTS as readonly string[]).includes(key)) return null;
     if (typeof value !== 'string' || hexToRgb(value) === null) return null;
     next[key as ThemeSlot] = value;
@@ -375,7 +424,7 @@ export function sanitizeCustomThemes(raw: unknown): TypographyTheme[] {
   const out: TypographyTheme[] = [];
   for (const item of raw) {
     if (!item || typeof item !== 'object') continue;
-    const t = item as { id?: unknown; name?: unknown; labelKey?: unknown; colors?: unknown };
+    const t = item as { id?: unknown; name?: unknown; labelKey?: unknown; description?: unknown; colors?: unknown };
     if (typeof t.id !== 'string' || !t.id || THEME_BY_ID.has(t.id)) continue;
     if (!t.colors || typeof t.colors !== 'object') continue;
     const colors = t.colors as Record<string, unknown>;
@@ -395,6 +444,9 @@ export function sanitizeCustomThemes(raw: unknown): TypographyTheme[] {
     out.push({
       id: t.id,
       ...(typeof t.name === 'string' && t.name ? { name: t.name } : {}),
+      ...(typeof t.description === 'string' && t.description.trim()
+        ? { description: t.description.trim().slice(0, 400) }
+        : {}),
       colors: next,
     });
   }
@@ -420,7 +472,11 @@ export function parseThemeRef(color: string): { slot: ThemeSlot; shade: ShadeId 
   if (typeof color !== 'string' || !color.startsWith(REF_PREFIX)) return null;
   const body = color.slice(REF_PREFIX.length);
   const dot = body.indexOf('.');
-  const slot = (dot < 0 ? body : body.slice(0, dot)) as ThemeSlot;
+  const head = dot < 0 ? body : body.slice(0, dot);
+  // 角色名（`@bg` / `@accent.l80`）是槽位的稳定别名。
+  const slot = (PALETTE_ROLES as readonly string[]).includes(head)
+    ? PALETTE_ROLE_SLOTS[head as PaletteRole]
+    : (head as ThemeSlot);
   if (!(THEME_SLOTS as readonly string[]).includes(slot)) return null;
   if (dot < 0) return { slot, shade: null };
   const shade = body.slice(dot + 1) as ShadeId;

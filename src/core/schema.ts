@@ -18,8 +18,6 @@ import type { CropSettings, KeySettings, QuadCorners } from './image-fx';
 import type { TypographyDocument } from '../typography/document';
 import {
   isKnownTheme,
-  parseThemeRef,
-  resolveThemeColor,
   sanitizeCustomThemes,
   type TypographyTheme,
 } from '../typography/theme';
@@ -45,7 +43,8 @@ import {
   type ClipMods,
   type Modulator,
 } from './modulation';
-import { sanitizeLayoutDoc, walkNodes as walkLayoutNodes } from '../layout3d/document';
+import { sanitizeLayoutDoc } from '../layout3d/document';
+import { sanitizeDesignTokens, type DesignTokens } from './design-tokens';
 
 export const SCHEMA_VERSION = 25;
 
@@ -122,6 +121,11 @@ export interface Project {
    * 缺省 = 无。坏数据由 `validateProject` 整条丢掉（详见那里的注释）。
    */
   customThemes?: TypographyTheme[];
+  /**
+   * 工程级 Design Token（字号阶梯 / 边距 / 缓动 / 强调时长 / 密度）。
+   * 可选字段，缺省 = 默认值；它是给 Agent 与用户共用的创作规格，不自动改已有元素。
+   */
+  designTokens?: DesignTokens;
   /**
    * 调制器（v20）：工程级的表达式实体，被片段上的 `mods` 按 id 引用。
    *
@@ -253,6 +257,14 @@ export interface ClipBase {
    * 只进 `validateProject` 的清洗链。
    */
   keySyncAt?: number;
+  /**
+   * 片段私有配色方案 id（缺省 = 继承工程色板 `Project.typographyTheme`）。
+   *
+   * 只对非排版画面片段有意义：排版片段的私有方案仍是 `doc.theme`（与编辑器
+   * 图库同一份数据）。渲染时 `buildStack` 按它解析该片段里的 `@slot` / `@role`
+   * 引用；非 `text` 可选字段，不抬 `SCHEMA_VERSION`，坏引用由 `validateProject` 清掉。
+   */
+  palette?: string;
   /**
    * 调制槽（v20）：**与 `curves` 共用键空间**，所以「同一参数既有关键帧又有
    * 调制」天然成立（曲线给值，调制在它之上叠加）。
@@ -1079,6 +1091,18 @@ export function validateProject(raw: unknown): Project {
     }
   }
   /*
+   * Design Token：像配色方案一样「坏数据回落，不让工程打不开」。字段缺省 =
+   * 默认值，不写进工程；写过的坏条目由 `sanitizeDesignTokens` 钳成合法值。
+   */
+  const rawTokens = (p as { designTokens?: unknown }).designTokens;
+  if (rawTokens === undefined) {
+    /* 缺省 */
+  } else if (rawTokens && typeof rawTokens === 'object' && !Array.isArray(rawTokens)) {
+    (p as { designTokens?: DesignTokens }).designTokens = sanitizeDesignTokens(rawTokens);
+  } else {
+    delete (p as { designTokens?: unknown }).designTokens;
+  }
+  /*
    * 段落标记（v8）。与上面两条同一条纪律：坏条目逐条丢弃，工程必须打得开。
    * 缺字段（v7 工程、手改 JSON）补成 `[]` —— **写成必填**是为了让读取方不必
    * 到处 `?? []`；那正是「某处忘了兜底 → 时间轴整块空白」的来源。
@@ -1111,17 +1135,29 @@ export function validateProject(raw: unknown): Project {
    */
   delete (p as { agentSessions?: unknown }).agentSessions;
   /*
-   * 顺手修掉历史数据里的「主题色引用跑进非排版颜色参数」。
+   * 非排版颜色字段里的主题色 / 角色引用**保留**，由渲染栈（`buildStack` →
+   * `core/palette.ts`）按「片段私有色板 → 工程色板」解析 —— 写入时解析会把
+   * 引用钉成 hex，换色板就不再跟着变（见 `core/palette.ts` 文件头）。
    *
-   * 取色卡对所有颜色入口都提供主题色（`@accent1`），但只有排版文档会在渲染时
-   * 解析引用；算法参数 / 特效参数 / 纯色片段的颜色直接进 `hexToRgba()`，
-   * 那里的坏颜色回退是**品红**。用户挑一个主题色，画面整片变品红，
-   * 而参数表里存的是一串 `@accent1` —— 从界面上完全看不出发生了什么。
-   *
-   * 新数据由检查器在**写入时**解析（见 `ui/Inspector.svelte` 的三处取色），
-   * 这里只补打开工程这一条：老工程存下来的引用要变成裸 hex，否则它们永远画品红。
+   * 这里只做一件事：清理片段私有色板里的悬空 id（上面主题方案已经清洗完）。
    */
-  resolveStrayThemeRefs(p, custom);
+  for (const tk of p.tracks as Track[]) {
+    for (const c of tk.clips) {
+      if (c.palette === undefined) continue;
+      if (c.kind === 'audio') {
+        delete c.palette;
+        continue;
+      }
+      if (c.kind === 'source' && c.source.type === 'text') {
+        // 文本片段的私有方案只走 doc.theme（编辑器的图库读它）。
+        delete c.palette;
+        continue;
+      }
+      if (typeof c.palette !== 'string' || !c.palette || !isKnownTheme(c.palette, custom)) {
+        delete c.palette;
+      }
+    }
+  }
 
   // 循环变量刻意叫 tk 而不是 tr：`tr` 是翻译函数的专名（i18n/index.svelte.ts），
   // 同名会把下面那两次取词整成「tr is not a function」。
@@ -1228,63 +1264,6 @@ function sanitizeAssetRanges(a: Asset): void {
   }
   const hasAudio = (a as { hasAudio?: unknown }).hasAudio;
   if (hasAudio !== undefined && typeof hasAudio !== 'boolean') delete (a as { hasAudio?: unknown }).hasAudio;
-}
-
-/**
- * 把「跑进非排版颜色字段的主题色引用」解析成裸 hex（就地改）。
- *
- * 只碰**能解析成合法槽位/变体**的字符串（`parseThemeRef` 非 null）：
- * 自定义文本参数里手打的 `@foo` 之类必须原样保留 —— 那是用户内容，不是坏颜色。
- *
- * 只覆盖三处：纯色片段的 `color`、算法片段的 `params`、特效实例的 `values`。
- * **排版文档里的引用一个字都不能动** —— 那是「换配色方案跟着变」的唯一依据。
- */
-function resolveStrayThemeRefs(p: Project, custom: readonly TypographyTheme[]): void {
-  const resolve = (v: unknown): unknown =>
-    typeof v === 'string' && parseThemeRef(v) ? resolveThemeColor(v, p.typographyTheme, custom) : v;
-
-  for (const tk of p.tracks as Track[]) {
-    if (tk.kind !== 'visual') continue;
-    for (const c of tk.clips) {
-      if (c.kind === 'source') {
-        if (c.source.type === 'solid') {
-          c.source.color = String(resolve(c.source.color));
-        } else if (c.source.type === 'algo') {
-          for (const key of Object.keys(c.source.params)) {
-            c.source.params[key] = resolve(c.source.params[key]) as number | string;
-          }
-        } else if (c.source.type === 'layout') {
-          /* 3D 草稿的材质色同样走取色卡：主题色引用进了 GLSL 侧的 `Color` 会变白
-             （`new Color('@accent1')` 解析失败得到白色），比品红更难发现。
-             组没有材质，遍历时跳过。 */
-          walkLayoutNodes(c.source.doc.nodes, (n) => {
-            if (n.kind === 'shape' || n.kind === 'bool' || n.kind === 'mesh') {
-              n.material.color = String(resolve(n.material.color));
-              if (n.material.emissive) n.material.emissive = String(resolve(n.material.emissive));
-            } else if (n.kind === 'light') {
-              // 灯的色也是取色卡的入口：留在工程里一个 `@accent1`，three 只会拿到白色。
-              n.light.color = String(resolve(n.light.color));
-            }
-          });
-        } else if (c.source.type === 'subtitle') {
-          /* 字幕的取色卡同样会给主题色引用，而它没有排版文档那套主题解析
-             （颜色直接进 CSS）。与纯色 / 算法同一条：打开时解析成裸 hex。
-             `style` 可能是手改过的坏数据，清洗留给 `validateClip`。 */
-          const st = c.source.style as SubtitleStyle | undefined;
-          if (st && typeof st === 'object') {
-            st.color = String(resolve(st.color));
-            st.strokeColor = String(resolve(st.strokeColor));
-          }
-        }
-      } else if (c.kind === 'effect') {
-        for (const inst of c.chain) {
-          for (const key of Object.keys(inst.values)) {
-            inst.values[key] = resolve(inst.values[key]) as number | string;
-          }
-        }
-      }
-    }
-  }
 }
 
 function validateClip(c: AnyClip, trackKind: Track['kind'], projectSeed: number): void {
@@ -1595,9 +1574,12 @@ export function textClipCountUsingTheme(
   let n = 0;
   for (const track of p.tracks) {
     for (const clip of track.clips) {
-      if (clip.kind !== 'source' || clip.source.type !== 'text') continue;
       if (clip.id === exceptClipId) continue;
-      if (clip.source.doc.theme === themeId) n += 1;
+      if (clip.kind === 'source' && clip.source.type === 'text' && clip.source.doc.theme === themeId) {
+        n += 1;
+        continue;
+      }
+      if (clip.palette === themeId) n += 1;
     }
   }
   return n;

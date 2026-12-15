@@ -7,6 +7,7 @@ import {
   memoTag,
   planChecklist,
   planReminder,
+  projectAssetsContextText,
 } from '../../src/agent/memo';
 
 const NOTE = { text: '# Progress\n- 12 bars done', rev: 'n1' };
@@ -109,5 +110,35 @@ describe('限额', () => {
   it('笔记比计划更严（笔记每轮都注入）', () => {
     expect(MEMO_MAX_CHARS.note).toBeLessThan(MEMO_MAX_CHARS.plan);
     expect(PLAN_REMINDER_STEPS).toBeGreaterThan(1);
+  });
+});
+
+
+describe('projectAssetsContextText', () => {
+  it('色板 + Design Token 拼成一段带 rev 标记的轮首注入，内容变化 rev 跟着变', () => {
+    const palette = {
+      id: 'office',
+      name: 'Office',
+      builtin: true,
+      description: 'Balanced default',
+      roles: { bg: '#ffffff', ink: '#000000', text: '#0e2841', accent: '#156082', muted: '#e8e8e8' },
+    };
+    const designTokens = {
+      typeScale: { display: 64, title: 44, body: 24, caption: 16 },
+      spacing: { margin: 64, gap: 16 },
+      motion: { easing: 'ease-out', accentDuration: 0.25 },
+      density: 'normal' as const,
+    };
+    const text = projectAssetsContextText({ palette, designTokens });
+    expect(text).toContain('[project assets — rev ');
+    expect(text).toContain('@accent #156082');
+    expect(text).toContain('title 44px');
+    expect(text.split('\n')[0]).toContain('rev ');
+    const changed = projectAssetsContextText({
+      palette: { ...palette, roles: { ...palette.roles, accent: '#ff8a00' } },
+      designTokens,
+    });
+    expect(changed.split('\n')[0]).not.toBe(text.split('\n')[0]);
+    expect(projectAssetsContextText({})).toBe('');
   });
 });

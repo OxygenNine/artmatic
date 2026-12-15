@@ -55,6 +55,7 @@
  */
 
 import { fadeWeight } from '../core/clips';
+import { resolveClipPaletteColors } from '../core/palette';
 import { isIdentityQuad, quadInverseMatrix } from '../core/quad';
 import { isIdentityCrop } from '../core/image-fx';
 import { modTable, resolveParam, type MusicSampler, type ResolveCtx } from '../core/modulation';
@@ -303,7 +304,7 @@ export function boundChainMap(project: Project, t: number): Map<string, EffectCl
     list.sort((a, b) => a.z - b.z);
     out.set(
       id,
-      list.map((x) => x.clip),
+      list.map((x) => resolveClipPaletteColors(project, x.clip)),
     );
   }
   return out;
@@ -384,8 +385,12 @@ export function buildStack(project: Project, t: number, opts?: BuildStackOptions
      */
     const pushTransition = (win: TransitionWindow): void => {
       const ref = win.side === 'out' ? win.from!.transitionOut! : win.to!.transitionIn!;
-      const from = win.from ? resolveSource(win.from, t, rctx, boundChains.get(win.from.id)) : null;
-      const to = win.to ? resolveSource(win.to, t, rctx, boundChains.get(win.to.id)) : null;
+      const from = win.from
+        ? resolveSource(resolveClipPaletteColors(project, win.from), t, rctx, boundChains.get(win.from.id))
+        : null;
+      const to = win.to
+        ? resolveSource(resolveClipPaletteColors(project, win.to), t, rctx, boundChains.get(win.to.id))
+        : null;
       const single = from && !to ? 'from' : !from && to ? 'to' : null;
       flat.push({
         vis,
@@ -451,12 +456,18 @@ export function buildStack(project: Project, t: number, opts?: BuildStackOptions
         // 绑定的片段已经在 boundChains 里，绝不作为 adjustment layer 再推一次
         // —— 推了就是「同一道特效既作用在这一层又作用在下面所有层」。
         if (clip.boundClipId) continue;
-        if (clip.chain.some((i2) => i2.enabled)) flat.push({ vis, op: { type: 'effect', z, clip } });
+        if (clip.chain.some((i2) => i2.enabled)) {
+          flat.push({ vis, op: { type: 'effect', z, clip: resolveClipPaletteColors(project, clip) } });
+        }
         continue;
       }
       flat.push({
         vis,
-        op: { type: 'source', z, source: resolveSource(clip, t, rctx, boundChains.get(clip.id)) },
+        op: {
+          type: 'source',
+          z,
+          source: resolveSource(resolveClipPaletteColors(project, clip), t, rctx, boundChains.get(clip.id)),
+        },
       });
     }
   });

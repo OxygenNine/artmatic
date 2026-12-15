@@ -38,8 +38,6 @@
   } from '../clip-params';
   import { resolveLabel } from '../../i18n/label';
   import { tr } from '../../i18n/index.svelte';
-  import { resolveThemeColor } from '../../typography/theme';
-  import { projectTheme } from '../project-theme';
 
   interface Entry {
     id: string;
@@ -62,8 +60,6 @@
   const audioAll = $derived(allAudio(clips));
   const params = $derived(batchParamsOf(clips));
 
-  /** 取色与写入共用的**工程级**方案（与 `ProjectColorField` 同一口径）。 */
-  const inspectorTheme = $derived(projectTheme());
 
   // 全部走 `$derived`：`tr()` 读的是 locale 这个 `$state`，普通 const 会把
   // 文案冻在组件创建那一刻（切语言后这几项不动）。
@@ -161,7 +157,7 @@
   }
 
   function onColor(def: BatchParamDef, v: string): void {
-    writeParam(def, resolveThemeColor(v, inspectorTheme));
+    writeParam(def, v);
   }
 </script>
 
@@ -334,6 +330,7 @@
         {:else if def.type === 'color'}
           <Field label={batchParamLabel(def, tr)} hint={mixed ? mixedHint : undefined}>
             <ColorField
+              clipId={ids[0]}
               label={batchParamLabel(def, tr)}
               value={String(paramValue(def))}
               testid={`multi-param-${testKey}`}

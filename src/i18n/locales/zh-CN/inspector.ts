@@ -32,6 +32,9 @@ export const inspector = {
   'insp.fitStretch': 'stretch',
   'insp.srcIn': '源内偏移',
   'insp.color': '颜色',
+  'insp.palette': '配色方案',
+  'insp.paletteFollowProject': '跟随工程（{name}）',
+  'insp.changePalette': '切换片段配色方案',
   /* 片段级开关：视觉片段 = 不进画面，音频片段 = 不出声；两种都仍占时间轴位置。 */
   'insp.visible': '显示',
   'insp.audible': '发声',

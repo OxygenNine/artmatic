@@ -237,6 +237,9 @@ const STRUCT_WRITES = [
   'plugin_remove',
   'typo_save_theme',
   'typo_remove_theme',
+  'set_palette',
+  'save_palette',
+  'set_design_tokens',
 ] as const;
 
 const PRESET_DEFS: Record<SubagentPreset, SubagentPresetDef> = {
@@ -561,6 +564,16 @@ export const WRITE_TARGETS: Record<string, (args: Record<string, unknown>) => st
    * 同一条音轨上落东西而没有任何报错。
    */
   import_media: () => ['media', 'structure'],
+
+  /* ---- 工程色板 / Design Token ---- */
+  set_palette: (a) => {
+    const scope = argStr(a, 'scope');
+    const id = argStr(a, 'clipId');
+    if (scope === 'project' || (!scope && !id)) return ['project'];
+    return id ? [`clip:${id}`] : [];
+  },
+  save_palette: () => ['project'],
+  set_design_tokens: () => ['project'],
 
   /* ---- 工程属性 / 整工程 ---- */
   set_project: () => ['project'],

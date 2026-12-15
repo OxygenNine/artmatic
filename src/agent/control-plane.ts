@@ -43,6 +43,7 @@ import {
   SCHEMA_VERSION,
   migrateProject,
   newId,
+  textClipCountUsingTheme,
   type AnyClip,
   type BlendMode,
   type EffectClip,
@@ -94,6 +95,24 @@ import {
 import { listTransitions } from '../effects/transitions/registry';
 import { ALGO_CATALOG, algoGroupOf } from '../algos/catalog';
 import { resolveLabel } from '../i18n/label';
+import { contrastRatio } from '../core/color';
+import {
+  designTokensEqual,
+  projectDesignTokens,
+  mergeDesignTokens,
+  type DesignTokens,
+} from '../core/design-tokens';
+import { clipPaletteTheme, projectPaletteTheme } from '../core/palette';
+import {
+  BUILTIN_THEMES,
+  PALETTE_ROLES,
+  isKnownTheme,
+  mergeThemeColors,
+  paletteRoleColors,
+  themeById,
+  themeIds,
+} from '../typography/theme';
+import { paletteDescription } from '../typography/palette-catalog';
 import { effectThumbUrl, transitionThumbUrl, algoThumbUrl } from '../assets/thumbnails';
 import { BUILTIN_FONTS, familyRenders } from '../typography/font-registry';
 import {
@@ -132,7 +151,7 @@ import { makeEffectClip, makeSourceClip, type EffectClipInput, type SourceClipIn
 import { compileThreeCode, coerceThreeValue, readThreeParams, THREE_CODE_MAX_CHARS } from '../three/code';
 import { resolveThreeCode, threeRefOf } from '../three/ref';
 import { grepSource, viewSource } from './plugin-text';
-import { exprFunctions, getCapabilities, getTypographyCapabilities } from './capabilities';
+import { exprFunctions, getCapabilities, getPaletteCapabilities, getTypographyCapabilities } from './capabilities';
 import { frameSignatureOf } from './frame-signature';
 import { buildClipView, buildSceneSnapshot, issueViews, projectStats, type ProjectStats } from './scene';
 import * as typo from './typography';
@@ -215,6 +234,7 @@ import {
   type ThreeGrepResult,
   type ThreeViewResult,
   type SceneSnapshot,
+  type ScenePaletteView,
   type SceneVersion,
   type SectionOp,
   type SkillView,
@@ -235,6 +255,29 @@ import type { UiContextSnapshot } from './context';
 /* --------------------------------------------------------------- 小工具 */
 
 const label = (tool: string) => `agent:${tool}`;
+
+function paletteDisplayName(t: { name?: string; labelKey?: string; id: string }): string {
+  return t.name ?? (t.labelKey ? tr(t.labelKey as never) : t.id);
+}
+
+/** 工程色板（或某个片段生效的色板）→ 读回摘要。 */
+function paletteViewOf(project: Project, clip?: AnyClip | null): ScenePaletteView {
+  const theme = clip ? clipPaletteTheme(project, clip) : projectPaletteTheme(project);
+  return {
+    id: theme.id,
+    name: paletteDisplayName(theme),
+    builtin: BUILTIN_THEMES.some((t) => t.id === theme.id),
+    description: paletteDescription(theme),
+    roles: paletteRoleColors(theme),
+  };
+}
+
+/** 片段显式挂的私有色板 id（文本片段是 doc.theme）。 */
+function privatePaletteIdOf(clip: AnyClip): string | undefined {
+  if (clip.kind === 'source' && clip.source.type === 'text') return clip.source.doc.theme;
+  if (clip.kind === 'source' || clip.kind === 'effect') return clip.palette;
+  return undefined;
+}
 
 /** 素材的预剪辑范围 → 控制平面的读回形状（帧数与秒都给，调用方不必自己算）。 */
 function rangesView(store: ProjectStore, assetId: string): AssetRangesView {
@@ -515,6 +558,59 @@ export interface FontSheetResult {
   source: 'system' | 'builtin';
   os: FontOs;
   cells: { index: number; family: string; role: string; scripts: string[] }[];
+}
+
+export interface PaletteSheetRequest {
+  /** 要预览的方案 id 列表（省略 = 当前工程色板）。每页 6 套。 */
+  paletteIds?: string[];
+  /** 临时角色/槽位覆盖：在这些方案之上先补一份预览方案（`roles` 也接受槽位名）。 */
+  roles?: Record<string, string>;
+  /** `roles` 预览方案的基准 id（缺省 = 当前工程色板）。 */
+  base?: string;
+  page?: number;
+}
+
+export interface PaletteSheetCell {
+  index: number;
+  id: string;
+  name: string;
+  description: string;
+  builtin: boolean;
+  roles: Record<string, string>;
+  colors: Record<string, string>;
+  /** WCAG 对比度（1..21，0 = 颜色解析失败）。 */
+  contrast: {
+    textOnBg: number;
+    mutedOnBg: number;
+    accentOnBg: number;
+    bgOnInk: number;
+    accentOnInk: number;
+    mutedOnInk: number;
+  };
+}
+
+export interface PaletteSheetResult {
+  png: Uint8Array;
+  w: number;
+  h: number;
+  page: number;
+  pageCount: number;
+  total: number;
+  cells: PaletteSheetCell[];
+}
+
+export interface PaletteSaveInput {
+  /** 更新已有自定义方案（必须存在）；省略 = 新建。 */
+  id?: string;
+  /** 复制基准（内置或自定义方案 id）；省略 = 当前工程色板 / 片段色板。 */
+  base?: string;
+  name?: string;
+  description?: string;
+  /** 局部色槽 / 角色补丁（`accent`、`bg` 这类角色名会映射到对应槽位）。 */
+  colors?: unknown;
+  /** 保存后应用到哪里；省略 = 有 clipId 时为 clip，否则 project。 */
+  apply?: 'project' | 'clip' | 'none';
+  clipId?: string;
 }
 
 export interface AgentControlPlane {
@@ -1186,6 +1282,45 @@ export interface AgentControlPlane {
    * `'project'` = 默认 + 所有文本文档（「一键全工程换色」）。都是一笔撤销；
    * `theme: null` = 回到默认方案。
    */
+  /**
+   * Layer 1 感知：配色方案拼图（色块 + 明暗底样张 + WCAG 对比度表）。纯读。
+   */
+  paletteSheet(opt?: PaletteSheetRequest): Promise<ControlResult<PaletteSheetResult>>;
+  /**
+   * 选工程色板 / 片段私有色板。`scope:'project'` 只写 `Project.typographyTheme`
+   * （没有私有色板的片段跟着变，已有私有色板不动）；`scope:'clip'`（或传了
+   * clipId 且未指定 scope）只改这一段（文本片段写 doc.theme，其它写 clip.palette）。
+   * `paletteId: null` = 回到工程色板（clip）/ 默认方案（project）。
+   */
+  setPalette(
+    paletteId: string | null,
+    opt?: { scope?: 'project' | 'clip'; clipId?: string },
+  ): Promise<
+    ControlResult<{
+      changed: boolean;
+      scope: 'project' | 'clip';
+      paletteId: string | null;
+      clipId: string | null;
+      palette: import('./types').ScenePaletteView;
+    }>
+  >;
+  /** 新建 / 更新一份自定义配色方案（槽位或角色补丁），可选立即应用。 */
+  savePalette(
+    input: PaletteSaveInput,
+  ): Promise<
+    ControlResult<{
+      theme: { id: string; name: string; description?: string; colors: Record<string, string> };
+      appliedTo: string | null;
+      forked: boolean;
+    }>
+  >;
+  /**
+   * 改工程级 Design Token（局部补丁，合并到当前值）。校验前置，一笔撤销。
+   * 读回：`get_scene().designTokens` / `describe().designTokens`。
+   */
+  setDesignTokens(
+    patch: unknown,
+  ): Promise<ControlResult<{ changed: boolean; designTokens: DesignTokens }>>;
   setTypographyTheme(
     clipId: string | undefined,
     theme: string | null,
@@ -1625,14 +1760,21 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     async describe() {
       return run<DescribeInfo>(() => {
         const store = ctx.getStore();
+        const project = store?.project ?? null;
         return {
           apiVersion: CONTROL_API_VERSION,
           appVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : 'dev',
           schemaVersion: SCHEMA_VERSION,
-          fps: store?.project.fps ?? 0,
-          resolution: store ? { ...store.project.resolution } : { w: 0, h: 0 },
-          duration: store?.project.duration ?? 0,
+          fps: project?.fps ?? 0,
+          resolution: project ? { ...project.resolution } : { w: 0, h: 0 },
+          duration: project?.duration ?? 0,
           ...(ctx.getLook ? { look: ctx.getLook() } : {}),
+          ...(project
+            ? {
+                palette: paletteViewOf(project),
+                designTokens: projectDesignTokens(project),
+              }
+            : {}),
         };
       });
     },
@@ -1650,8 +1792,15 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     },
 
     async getCapabilities(opt) {
-      // 插件那块只有控制平面拿得到宿主，模块级的 `getCapabilities` 拼不出来。
-      return run<Capabilities>(() => ({ ...getCapabilities(opt), plugins: pluginUiList() }));
+      // 插件与工程色板只有控制平面拿得到，模块级的 `getCapabilities` 拼不出来。
+      return run<Capabilities>(() => {
+        const project = ctx.getStore()?.project ?? null;
+        return {
+          ...getCapabilities(opt),
+          plugins: pluginUiList(),
+          palette: getPaletteCapabilities(project?.customThemes ?? null, project?.typographyTheme ?? null),
+        };
+      });
     },
 
     async getTypographyCapabilities() {
@@ -2584,6 +2733,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           'speed',
           // 片段级开关：视觉片段不进画面、音频片段不出声；不动时间轴几何。
           'hidden',
+          // 片段私有色板（null = 跟随工程色板；文本片段写到 doc.theme）。
+          'palette',
         ];
         const bad = Object.keys(patch).filter((k) => !allowed.includes(k));
         if (bad.length > 0) {
@@ -2655,6 +2806,22 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         // 只认布尔：`"false"` / `0` 这类值写进去会让“隐藏”变成一次静默失败。
         if (patch.hidden !== undefined && typeof patch.hidden !== 'boolean') {
           throw new ControlFailure('invalid-argument', tr('agent.args.hidden'));
+        }
+        if (patch.palette !== undefined && patch.palette !== null) {
+          if (isAudio) {
+            throw new ControlFailure('invalid-argument', tr('agent.clip.mediaOnly', { field: 'palette' }));
+          }
+          if (
+            typeof patch.palette !== 'string' ||
+            !patch.palette ||
+            !isKnownTheme(patch.palette, store.project.customThemes ?? [])
+          ) {
+            throw new ControlFailure(
+              'not-found',
+              tr('agent.typo.themeNotFound', { id: String(patch.palette) }),
+              { validIds: themeIds(store.project.customThemes ?? null) },
+            );
+          }
         }
         if (patch.transform !== undefined && !isRecord(patch.transform)) {
           throw new ControlFailure('invalid-argument', tr('agent.args.transform'));
@@ -2744,6 +2911,16 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
                 if (patch.hidden) c.hidden = true;
                 else delete c.hidden;
               }
+              if (patch.palette !== undefined) {
+                if (c.kind === 'source' && c.source.type === 'text') {
+                  if (patch.palette === null) delete c.source.doc.theme;
+                  else c.source.doc.theme = String(patch.palette);
+                } else if (patch.palette === null) {
+                  delete c.palette;
+                } else if (c.kind === 'source' || c.kind === 'effect') {
+                  c.palette = String(patch.palette);
+                }
+              }
               if (c.kind !== 'source') return;
               if (patch.blend !== undefined) c.blend = patch.blend as BlendMode;
               if (patch.opacity !== undefined) c.opacity = Number(patch.opacity);
@@ -2789,6 +2966,11 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
               // 缺省 = 参与，回执给布尔（`undefined` 会被 JSON 丢掉，模型会以为没生效）。
               applied.hidden = after.hidden === true;
               break;
+            case 'palette': {
+              const priv = privatePaletteIdOf(after);
+              applied.palette = priv ?? null;
+              break;
+            }
             case 'boundClipId':
               // 解绑回显 null（`undefined` 会被 JSON.stringify 丢掉，模型会以为没生效）。
               applied.boundClipId = after.kind === 'effect' ? (after.boundClipId ?? null) : null;
@@ -5230,6 +5412,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'paramSweep'
     | 'layerSheet'
     | 'fontSheet'
+    | 'paletteSheet'
     | 'readAgentMemo'
     | 'writeAgentMemo'
   > = {
@@ -5890,6 +6073,197 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           total: page.total,
           source,
           os,
+          cells,
+        };
+      });
+    },
+    async paletteSheet(opt) {
+      return run<PaletteSheetResult>(async () => {
+        const store = ctx.getStore();
+        const project = store?.project ?? null;
+        const custom = project?.customThemes ?? [];
+        const all = [...BUILTIN_THEMES, ...custom];
+        const currentId = project?.typographyTheme ?? null;
+        interface Entry {
+          id: string;
+          name: string;
+          description: string;
+          builtin: boolean;
+          colors: Record<string, string>;
+        }
+        const toEntry = (t: ReturnType<typeof themeById>, builtin: boolean): Entry => ({
+          id: t.id,
+          name: paletteDisplayName(t),
+          description: paletteDescription(t),
+          builtin,
+          colors: { ...t.colors },
+        });
+        const entries: Entry[] = [];
+        const asked = opt?.paletteIds;
+        if (Array.isArray(asked) && asked.length > 0) {
+          const seen = new Set<string>();
+          for (const raw of asked) {
+            const id = String(raw);
+            if (seen.has(id)) continue;
+            seen.add(id);
+            if (!isKnownTheme(id, custom)) {
+              throw new ControlFailure('not-found', tr('agent.typo.themeNotFound', { id }), {
+                validIds: all.map((t) => t.id),
+              });
+            }
+            const theme = themeById(id, custom);
+            entries.push(toEntry(theme, BUILTIN_THEMES.some((b) => b.id === id)));
+          }
+        } else if (opt?.roles === undefined) {
+          const theme = themeById(currentId, custom);
+          entries.push(toEntry(theme, BUILTIN_THEMES.some((b) => b.id === theme.id)));
+        }
+        if (opt?.roles !== undefined) {
+          const baseId = opt.base ?? currentId ?? 'office';
+          if (!isKnownTheme(String(baseId), custom)) {
+            throw new ControlFailure('not-found', tr('agent.typo.themeNotFound', { id: String(baseId) }), {
+              validIds: all.map((t) => t.id),
+            });
+          }
+          const base = themeById(String(baseId), custom);
+          const colors = mergeThemeColors(base.colors, opt.roles);
+          if (!colors) {
+            throw new ControlFailure('invalid-argument', tr('agent.typo.badThemeColors'), {
+              keys: [...PALETTE_ROLES, ...Object.keys(base.colors)],
+            });
+          }
+          entries.push({
+            id: 'preview',
+            name: 'Custom preview',
+            description: 'Ad-hoc role preview (not saved to the project).',
+            builtin: false,
+            colors,
+          });
+        }
+        if (entries.length === 0) {
+          const theme = themeById(currentId, custom);
+          entries.push(toEntry(theme, BUILTIN_THEMES.some((b) => b.id === theme.id)));
+        }
+        const pageSize = 6;
+        const pg = sheetPage(entries.length, opt?.page, pageSize);
+        const picked = entries.slice(pg.from, pg.to);
+        const cols = picked.length === 1 ? 1 : 2;
+        const rows = Math.max(1, Math.ceil(picked.length / cols));
+        const cellW = 360;
+        const cellH = 190;
+        const gap = 8;
+        const canvas = document.createElement('canvas');
+        canvas.width = cols * cellW + (cols - 1) * gap;
+        canvas.height = rows * cellH + (rows - 1) * gap;
+        const c2d = canvas.getContext('2d');
+        if (!c2d) throw new ControlFailure('internal', tr('agent.view.no2d'));
+        c2d.fillStyle = '#101010';
+        c2d.fillRect(0, 0, canvas.width, canvas.height);
+        const readableOn = (bg: string): string =>
+          contrastRatio('#000000', bg) >= contrastRatio('#ffffff', bg) ? '#000000' : '#ffffff';
+        const cells: PaletteSheetCell[] = [];
+        for (let i = 0; i < picked.length; i += 1) {
+          const e = picked[i]!;
+          const theme = { id: e.id, name: e.name, colors: e.colors } as ReturnType<typeof themeById>;
+          const roles = paletteRoleColors(theme);
+          const x = (i % cols) * (cellW + gap);
+          const y = Math.floor(i / cols) * (cellH + gap);
+          const contrast = {
+            textOnBg: contrastRatio(roles.text, roles.bg),
+            mutedOnBg: contrastRatio(roles.muted, roles.bg),
+            accentOnBg: contrastRatio(roles.accent, roles.bg),
+            bgOnInk: contrastRatio(roles.bg, roles.ink),
+            accentOnInk: contrastRatio(roles.accent, roles.ink),
+            mutedOnInk: contrastRatio(roles.muted, roles.ink),
+          };
+          c2d.fillStyle = '#181818';
+          c2d.fillRect(x, y, cellW, cellH);
+          c2d.fillStyle = '#0d0d0d';
+          c2d.fillRect(x, y, cellW, 20);
+          c2d.fillStyle = '#e5e5e5';
+          c2d.font = '11px monospace';
+          c2d.textBaseline = 'middle';
+          c2d.fillText(sheetLabelText(c2d, `#${pg.from + i + 1} ${e.name} (${e.id})`, cellW - 12), x + 6, y + 10);
+
+          // 顶部色带：五个语义角色
+          const sw = (cellW - 8) / PALETTE_ROLES.length;
+          PALETTE_ROLES.forEach((role, ri) => {
+            const color = roles[role];
+            const sx = x + 4 + ri * sw;
+            c2d.fillStyle = color;
+            c2d.fillRect(sx, y + 24, sw - 2, 22);
+            c2d.fillStyle = readableOn(color);
+            c2d.font = '9px monospace';
+            c2d.fillText(sheetLabelText(c2d, role, sw - 8), sx + 4, y + 36);
+          });
+
+          // 明底 / 暗底样张（各占一半）
+          const sampleY = y + 50;
+          const sampleH = cellH - 56;
+          const half = cellW / 2;
+          c2d.fillStyle = roles.bg;
+          c2d.fillRect(x, sampleY, half, sampleH);
+          c2d.fillStyle = roles.ink;
+          c2d.fillRect(x + half, sampleY, half, sampleH);
+
+          const inkOnBg = readableOn(roles.bg);
+          c2d.fillStyle = roles.text;
+          c2d.font = 'bold 26px sans-serif';
+          c2d.textBaseline = 'top';
+          c2d.fillText('Aa', x + 10, sampleY + 10);
+          c2d.fillStyle = roles.muted;
+          c2d.font = '11px sans-serif';
+          c2d.fillText('The quick brown fox', x + 10, sampleY + 44, half - 18);
+          c2d.fillStyle = roles.accent;
+          c2d.fillRect(x + 10, sampleY + 64, 34, 8);
+          c2d.fillStyle = inkOnBg;
+          c2d.font = '9px monospace';
+          c2d.fillText(
+            `text ${contrast.textOnBg.toFixed(1)}  muted ${contrast.mutedOnBg.toFixed(1)}  accent ${contrast.accentOnBg.toFixed(1)}`,
+            x + 6,
+            sampleY + sampleH - 20,
+            half - 8,
+          );
+
+          c2d.fillStyle = roles.bg;
+          c2d.font = 'bold 26px sans-serif';
+          c2d.fillText('Aa', x + half + 10, sampleY + 10);
+          c2d.fillStyle = roles.accent;
+          c2d.font = '11px sans-serif';
+          c2d.fillText('The quick brown fox', x + half + 10, sampleY + 44, half - 18);
+          c2d.fillStyle = roles.muted;
+          c2d.fillRect(x + half + 10, sampleY + 64, 34, 8);
+          c2d.fillStyle = readableOn(roles.ink);
+          c2d.font = '9px monospace';
+          c2d.fillText(
+            `bg ${contrast.bgOnInk.toFixed(1)}  accent ${contrast.accentOnInk.toFixed(1)}  muted ${contrast.mutedOnInk.toFixed(1)}`,
+            x + half + 6,
+            sampleY + sampleH - 20,
+            half - 8,
+          );
+          c2d.strokeStyle = '#333333';
+          c2d.lineWidth = 1;
+          c2d.strokeRect(x + 0.5, y + 0.5, cellW - 1, cellH - 1);
+          cells.push({
+            index: pg.from + i + 1,
+            id: e.id,
+            name: e.name,
+            description: e.description,
+            builtin: e.builtin,
+            roles,
+            colors: { ...e.colors },
+            contrast,
+          });
+        }
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new ControlFailure('internal', tr('agent.view.pngFailed'));
+        return {
+          png: new Uint8Array(await blob.arrayBuffer()),
+          w: canvas.width,
+          h: canvas.height,
+          page: pg.page,
+          pageCount: pg.pageCount,
+          total: entries.length,
           cells,
         };
       });
@@ -6656,6 +7030,192 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     return `${pluginId}/${panelId}`;
   }
 
+  const paletteTools: Pick<AgentControlPlane, 'setPalette' | 'savePalette' | 'setDesignTokens'> = {
+    async setPalette(paletteIdRaw, opt) {
+      return run(() => {
+        const store = beforeWrite();
+        const custom = store.project.customThemes ?? [];
+        const clipId = opt?.clipId ?? null;
+        const scope: 'project' | 'clip' =
+          opt?.scope === 'project' ? 'project' : opt?.scope === 'clip' ? 'clip' : clipId ? 'clip' : 'project';
+        const paletteId =
+          paletteIdRaw === null || paletteIdRaw === undefined || paletteIdRaw === ''
+            ? null
+            : String(paletteIdRaw);
+        if (paletteId !== null && !isKnownTheme(paletteId, custom)) {
+          throw new ControlFailure('not-found', tr('agent.typo.themeNotFound', { id: paletteId }), {
+            validIds: themeIds(custom),
+          });
+        }
+        if (scope === 'clip') {
+          if (!clipId) {
+            throw new ControlFailure('invalid-argument', tr('agent.args.notObject', { what: 'clipId' }));
+          }
+          const found = store.findClip(clipId);
+          if (!found) {
+            throw new ControlFailure('not-found', tr('agent.clip.notFound', { id: clipId }), { clipId });
+          }
+          const clip = found.clip;
+          if (clip.kind === 'audio') {
+            throw new ControlFailure('invalid-argument', tr('agent.clip.mediaOnly', { field: 'palette' }));
+          }
+          const changed = store.commit(label('set_palette'), (p) => {
+            for (const track of p.tracks) {
+              for (const c of track.clips) {
+                if (c.id !== clipId) continue;
+                if (c.kind === 'source' && c.source.type === 'text') {
+                  if (paletteId) c.source.doc.theme = paletteId;
+                  else delete c.source.doc.theme;
+                } else if (c.kind === 'source' || c.kind === 'effect') {
+                  if (paletteId) c.palette = paletteId;
+                  else delete c.palette;
+                }
+                return;
+              }
+            }
+          });
+          const after = store.findClip(clipId)!.clip;
+          return {
+            changed,
+            scope,
+            paletteId: paletteId ?? null,
+            clipId,
+            palette: paletteViewOf(store.project, after),
+          };
+        }
+        const changed = store.commit(label('set_palette'), (p) => {
+          if (paletteId) p.typographyTheme = paletteId;
+          else delete p.typographyTheme;
+        });
+        return {
+          changed,
+          scope,
+          paletteId: paletteId ?? null,
+          clipId: null,
+          palette: paletteViewOf(store.project),
+        };
+      });
+    },
+
+    async savePalette(input) {
+      return run(() => {
+        const store = beforeWrite();
+        if (!isRecord(input)) {
+          throw new ControlFailure('invalid-argument', tr('agent.args.notObject', { what: 'palette' }));
+        }
+        const inp = input as PaletteSaveInput;
+        const custom = store.project.customThemes ?? [];
+        const apply: 'project' | 'clip' | 'none' =
+          inp.apply === 'none' ? 'none' : inp.apply === 'clip' ? 'clip' : inp.apply === 'project' ? 'project' : inp.clipId ? 'clip' : 'project';
+        const clipId = typeof inp.clipId === 'string' && inp.clipId ? inp.clipId : null;
+        if (apply === 'clip') {
+          if (!clipId) throw new ControlFailure('invalid-argument', tr('agent.args.notObject', { what: 'clipId' }));
+        }
+        const found = clipId ? store.findClip(clipId) : null;
+        if (clipId && !found) {
+          throw new ControlFailure('not-found', tr('agent.clip.notFound', { id: clipId }), { clipId });
+        }
+        if (found && found.clip.kind === 'audio' && apply === 'clip') {
+          throw new ControlFailure('invalid-argument', tr('agent.clip.mediaOnly', { field: 'palette' }));
+        }
+        const existing = typeof inp.id === 'string' ? custom.find((t) => t.id === inp.id) : null;
+        if (typeof inp.id === 'string' && !existing) {
+          throw new ControlFailure('not-found', tr('agent.typo.themeNotFound', { id: inp.id }), {
+            validIds: custom.map((t) => t.id),
+          });
+        }
+        if (inp.base !== undefined && !isKnownTheme(String(inp.base), custom)) {
+          throw new ControlFailure('not-found', tr('agent.typo.themeNotFound', { id: String(inp.base) }), {
+            validIds: themeIds(custom),
+          });
+        }
+        const base = existing
+          ?? themeById(
+            inp.base ?? (found ? privatePaletteIdOf(found.clip) : undefined) ?? store.project.typographyTheme,
+            custom,
+          );
+        const colors = inp.colors === undefined ? { ...base.colors } : mergeThemeColors(base.colors, inp.colors);
+        if (!colors) {
+          throw new ControlFailure('invalid-argument', tr('agent.typo.badThemeColors'), {
+            keys: [...PALETTE_ROLES, ...Object.keys(base.colors)],
+          });
+        }
+        const name = (typeof inp.name === 'string' && inp.name.trim()) || existing?.name || paletteDisplayName(base);
+        const description =
+          inp.description !== undefined
+            ? String(inp.description).trim().slice(0, 400) || undefined
+            : existing?.description;
+        const forked =
+          existing != null &&
+          apply === 'clip' &&
+          clipId !== null &&
+          textClipCountUsingTheme(store.project, existing.id, clipId) > 0;
+        const theme = forked
+          ? {
+              id: newId(),
+              name: `${name}${tr('rib.themeCopySuffix')}`,
+              ...(description ? { description } : {}),
+              colors,
+            }
+          : {
+              id: existing?.id ?? newId(),
+              name,
+              ...(description ? { description } : {}),
+              colors,
+            };
+        store.commit(label('save_palette'), (p) => {
+          const list = Array.isArray(p.customThemes) ? [...p.customThemes] : [];
+          const i = list.findIndex((t) => t.id === theme.id);
+          if (i >= 0) list[i] = theme;
+          else list.push(theme);
+          p.customThemes = list;
+          if (apply === 'project') {
+            p.typographyTheme = theme.id;
+          } else if (apply === 'clip' && clipId) {
+            for (const track of p.tracks) {
+              for (const c of track.clips) {
+                if (c.id !== clipId) continue;
+                if (c.kind === 'source' && c.source.type === 'text') c.source.doc.theme = theme.id;
+                else if (c.kind === 'source' || c.kind === 'effect') c.palette = theme.id;
+                return;
+              }
+            }
+          }
+        });
+        return {
+          theme: {
+            id: theme.id,
+            name: theme.name ?? theme.id,
+            ...(theme.description ? { description: theme.description } : {}),
+            colors: { ...theme.colors },
+          },
+          appliedTo: apply === 'none' ? null : apply === 'project' ? 'project' : clipId,
+          forked,
+        };
+      });
+    },
+
+    async setDesignTokens(patch) {
+      return run(() => {
+        const store = beforeWrite();
+        const current = projectDesignTokens(store.project);
+        const next = mergeDesignTokens(current, patch);
+        if (!next) {
+          throw new ControlFailure('invalid-argument', tr('agent.args.notObject', { what: 'designTokens' }), {
+            fields: ['typeScale{display,title,body,caption}', 'spacing{margin,gap}', 'motion{easing,accentDuration}', 'density'],
+          });
+        }
+        if (designTokensEqual(current, next)) {
+          return { changed: false, designTokens: current };
+        }
+        const changed = store.commit(label('set_design_tokens'), (p) => {
+          p.designTokens = next;
+        });
+        return { changed, designTokens: next };
+      });
+    },
+  };
+
   return {
     ...read,
     ...layout3d,
@@ -6665,6 +7225,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     ...projectActions,
     ...typography,
     ...plugins,
+    ...paletteTools,
     /*
      * 同步读闭包里的两个事务标志（没有 IO，所以不进 `read` 的 Promise 包装）。
      * 写栅栏用它判「父轮还在不在事务里」。
