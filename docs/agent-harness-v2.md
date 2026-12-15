@@ -1,6 +1,7 @@
 # 0.4.1：将自由交还智能 —— Agent Harness V2
 
-> 状态：**设计稿，未实现**（2026-12-14）。基线 `0.4.0`。
+> 状态：**部分已实现**（2026-12-15）。基线 `0.4.0`。
+> 已实现：Layer 1 感知层（除 `look_library`）、Layer 2 工程色板 / Design Token / 分镜与意图声明 / 字体三档清单；其余仍为设计稿。
 > 约束真源：根 `AGENTS.md` §1.9 + `src/agent/AGENTS.md`；本文只写取舍与部件，不复制约束原文。
 > 证据标注：标「已复核」的结论读过源码并能给出 `file:line`；标「未复核」的来自统计或估算，落地前要自己量一遍。
 
@@ -28,8 +29,8 @@ Artmatic 的 Agent Harness 在**操作**这件事上已经是同类里最扎实�
 | 控制平面（撤销 / 写栅栏 / 校验 / 回显 / 能力发现 / 技能披露） | **保留，不重写** |
 | 工具面 | 改造：核心集 + 按需挂载；意图分组；默认值 provenance |
 | 提示词 | 改造：去锚定、删探针禁令、taste 提前、来源标记 |
-| 感知层 | **新造**：`def_gallery` / `variant_sheet` / `param_sweep` / `layer_sheet` / `font_sheet` / `palette_sheet` / `look_library` |
-| 资产层 | **新造**：工程色板、Design Token、分镜与意图声明、字体三档清单、Agent 描述、范例库、数值配方 |
+| 感知层 | **新造（已实现，除 `look_library`）**：`variant_sheet`（兼静态 `def_gallery`）/ `param_sweep` / `layer_sheet` / `time_sheet`（既有 `render_sequence`）/ `font_sheet` / `palette_sheet` |
+| 资产层 | **新造（部分已实现）**：已实现工程色板、Design Token、分镜与意图声明、字体三档清单；待实现 Agent 描述、范例库、数值配方 |
 | 批评层 | **新造**：美术指导 critic（三分类判据 + 意图声明） |
 | 创作面 | 扩展：预设路径加 provenance；代码路径加沙盒片段；排版加意图级 API |
 | 编排 | 改造：模式轴改为「自主度」，吞掉 plan / goal |
@@ -150,23 +151,40 @@ Artmatic 的产物是一张由 260 个它没见过的预设组成的图谱，名
 
 设计约束：每个工具都是**一次调用、一张图、多格**；格子带标注（id / 参数 / 时间戳）。
 
-| 工具 | 回答什么问题 | 输入 | 输出 | 成本 | 复用 |
-|---|---|---|---|---|---|
-| `def_gallery` | 这一组 def 大概长什么样 | `kind` + `group` 或 `ids`（≤24） | 一张联系表 | ≈1.5k token，零 GPU（拼预渲染 WebP） | `sheetLayout()`、`src/assets/*-thumbnails/` |
-| `variant_sheet` | 这些候选**加在当前帧上**会怎样 | `clipId` / `t` + `variants[]`（参数组或 defId） | 一张联系表，工程不动 | ≈1.5k token / 8–24 格 | 隔离渲染路径 + `sheetLayout()` |
-| `param_sweep` | 这个参数扫一圈是什么效果 | `clipId` + `key` + `values[]`（或 min/max/steps） | 一张联系表 | 同上 | 同上 |
-| `layer_sheet` | 每一层各自长什么样 | `t` + `trackIds[]`（可选 `clipIds[]`） | 逐层纵向拼接 + 特效开关对照 | 同上 | `only` 隔离（需补 `clipId`） |
-| `time_sheet` | 这段随时间怎么动 | `from` / `to` / `step` | 一张联系表 | 已有 | `render_sequence` |
-| `font_sheet` | 这些字体长什么样 | `families[]` 或 `role` + 样张文本 | 一张联系表 | ≈1.5k token | 排版后端 |
-| `palette_sheet` | 这套配色在明暗底上什么效果 | `paletteId` 或角色色值 | 色块 + 对比度表 | ≈0.5k token | 新造 |
-| `look_library` | 「好看」长什么样 | `tag` / `mood` / 自由词 | 范例帧 + 3–5 行说明 | 每条 1 张图 | 新造（人工内容） |
+| 工具 | 回答什么问题 | 输入 | 输出 | 成本 | 复用 | 状态 |
+|---|---|---|---|---|---|---|
+| `def_gallery` | 这一组 def 大概长什么样 | `kind` + `group` 或 `ids`（≤24） | 一张联系表 | ≈1.5k token，零 GPU（拼预渲染 WebP） | `sheetLayout()`、`src/assets/*-thumbnails/` | **已实现**（并入 `variant_sheet` 静态模式） |
+| `variant_sheet` | 这些候选**加在当前帧上**会怎样 | `clipId` / `t` + `variants[]`（参数组或 defId） | 一张联系表，工程不动 | ≈1.5k token / 8–24 格 | 隔离渲染路径 + `sheetLayout()` | **已实现** |
+| `param_sweep` | 这个参数扫一圈是什么效果 | `clipId` + `key` + `values[]`（或 min/max/steps） | 一张联系表 | 同上 | 同上 | **已实现** |
+| `layer_sheet` | 每一层各自长什么样 | `t` + `trackIds[]`（可选 `clipIds[]`） | 逐层纵向拼接 + 特效开关对照 | 同上 | `only` 隔离（需补 `clipId`） | **已实现** |
+| `time_sheet` | 这段随时间怎么动 | `from` / `to` / `step` | 一张联系表 | 已有 | `render_sequence` | **已实现**（既有 `render_sequence`） |
+| `font_sheet` | 这些字体长什么样 | `families[]` 或 `role` + 样张文本 | 一张联系表 | ≈1.5k token | 排版后端 | **已实现**（见 §6.4） |
+| `palette_sheet` | 这套配色在明暗底上什么效果 | `paletteId` 或角色色值 | 色块 + 对比度表 | ≈0.5k token | 新造 | **已实现**（见 §6.1） |
+| `look_library` | 「好看」长什么样 | `tag` / `mood` / 自由词 | 范例帧 + 3–5 行说明 | 每条 1 张图 | 新造（人工内容） | 待实现（人工内容） |
 
 实现要点：
 
-- `only` 补 `clipId`（现在只有 `trackId` / `elementId`，`types.ts:1376`）；
+- `only` 补 `clipId`（现在只有 `trackId` / `elementId`，`types.ts:1376`）；**已实现**：`RenderOnly` 已支持 `clipId`（只保留指定画面片段，同轨其它片段临时隐藏，绑定特效跟随）。
 - 时间类 def（抖动、拖影、回声）用**四帧条**缩略图，与 UI 的 Hover 实时预览共用一个渲染器；
 - `def_gallery` 用人工挑过参数的那套图（`src/assets/AGENTS.md` 说的「逐张手挑」），不用 lab 的自动底图；
 - 所有新工具进对应 toolset，**不进默认核心集**（见 §9.2）。
+
+> 已实现（2026-12-15）：感知拼图统一进 `look` 工具集（默认不公布，`use_toolset` 按需挂载）。
+> `def_gallery` 不单独出工具，而是 `variant_sheet` **不传 `target`** 的静态模式：拼预渲染缩略图、
+> 零 GPU、无工程也能用（生成器只支持该模式）；候选按 `get_capabilities().intents`
+> （effects / transitions / generators 三轴的意图组 id、描述与计数）或显式 `ids` 选取，分页返回
+> `page` / `pageCount` / `total` 与按图序排列的 `cells`（id / name / desc）。
+> `variant_sheet` 传 `target` 时在工程浅拷贝上现场应用同一 t：`scope: frame | clip | track | cut`
+> （转场为 `cut`：替换 `clipId`/`side` 处转场，每候选 3 格显示 25% / 50% / 75%）；每页最多 12 个
+> 候选（现场转场 4 个），跨帧历史特效（`effects/history.ts::shaderNeedsHistory`：`feedback` / stateful）
+> 自动预热后再取帧。
+> `param_sweep` 作用于 effect 实例（`instanceId` / `defId` 定位）或算法生成器源，`values` 或
+> `from`/`to`/`steps`（2–12 格，值夹到参数区间）；被曲线 / 关键帧驱动的参数**直接拒绝**
+> （改字面值不会出现在画面上 = 假对比），历史特效逐值预热。
+> `layer_sheet` 对 `t` 时刻实际参与合成的每个视觉轨（或指定 `trackIds` / `clipIds`）逐层隔离出格，
+> 带特效链的轨再出一格「隐藏特效」对照（`effects: compare | only`）。
+> 全部感知工具只读：不 commit、不抬版本、不改 `store.project`；批量取帧在 `serialView` 锁内串行、
+> 整批只钉一次尺寸。未实现：`look_library`（依赖范例帧内容产出）。
 
 被否决：把 264 张缩略图全量喂给 Agent —— 上下文预算撑不住，
 而且它回答的是「在通用底图上长什么样」，不是「加在我这一帧上会怎样」（见 §13）。
@@ -186,16 +204,48 @@ Artmatic 的产物是一张由 260 个它没见过的预设组成的图谱，名
 - **流程强制先行**：许愿模式第一步是「选配色方案 → 写分镜」，不是先挑生成器。
   配色是成本最低的审美杠杆，且不需要任何视觉能力就能用对。
 
+> 已实现（2026-12-15）：色值口径与引用解析在 `core/palette.ts`（五个语义角色 bg / ink / text /
+> accent / muted 分别映射到槽位 lt1 / dk1 / dk2 / accent1 / lt2），内置方案的 Agent 描述在
+> `typography/palette-catalog.ts`。工程色板 = 项目基线（`Project.typographyTheme`）+ 片段私有
+> 色板（文本片段 `doc.theme`，其它视觉片段 `clip.palette`）；非排版颜色引用（`@bg` / `@accent` /
+> `@accent.d25` 等）在 `engine/stack.ts` 按「片段私有 → 工程」解析，`validateProject` 不再把引用钉成 hex。
+> 工具：`set_palette`（`scope: project | clip`，写工程基线不动已有私有方案；传 `clipId` 写片段私有；
+> `paletteId` 为空串 / null 清除回归继承）、`save_palette`（自定义方案，`colors` 支持槽位或角色名
+> 局部补丁，可 `apply: project | clip | none`；被多片段共用时写时复制 fork，不会一处改全片变色）、
+> `palette_sheet`（见 §5：`paletteIds` 每页 6 个 / 省略看当前 / `roles` 临时覆盖预览不落库）。
+> 读回：`get_capabilities().palette`（roles / roleSlots / current / themes 含角色色值 + description）、
+> `get_typography_capabilities().themes`（完整槽位色值）、`get_scene().palette` / `describe().palette`
+> / `get_scene().clips[].palette`。每轮经 `llm/session.ts::projectAssetsText` 贴在 user 消息尾部注入
+> （带 rev tag 去重，色板改动后下一轮自动重注入，不进系统提示）。提示词改为以工程色板为基线，
+> 先用 `set_palette` 选定再铺开。未实现：把「先选色板 → 写分镜」做成硬流程（目前是提示词引导）。
+
 ### 6.2 Design Token
 
 字号阶梯、边距、缓动、强调时长、密度 —— 与色板同级的工程对象，
 随 note / plan 一起在轮首注入（保持前缀缓存纪律：注入走 user 消息尾部，不改系统提示）。
+
+> 已实现（2026-12-15）：模型、默认值、清洗与校验在 `core/design-tokens.ts` ——
+> `typeScale { display 64, title 44, body 24, caption 16 }`、`spacing { margin 64, gap 16 }`（px，
+> 以 1080 高参考画布为口径）、`motion { easing, accentDuration 0.02–5s }`、
+> `density compact | normal | airy`。工具 `set_design_tokens({ patch })` 局部合并、校验前置、
+> 一笔撤销、回显完整 Token；读回 `get_scene().designTokens` / `describe().designTokens`；
+> 每轮与工程色板一起经 `llm/session.ts::projectAssetsText` 以带 rev tag 的 user 消息尾部注入，
+> 按 tag 去重（Token 变了下一轮自动重注入）。Token 是共享规格，不自动改写已有元素。
 
 ### 6.3 分镜与意图声明
 
 `plan.md` 升级出结构化的镜头段，每镜至少含：时间段 / hero / support / motion / 文字 / handoff，
 以及**意图声明**字段（见 §8.3）。保持 markdown 为真源（模型友好），
 由解析函数派生视图（`memo.ts::planChecklist` 已有先例）。
+
+> 已实现（2026-12-15）：`plan.md` 的 `## Shots` 约定每镜一个
+> `### <start>–<end>s · <title>` 标题（秒、结束开区间），其下 `- hero:` / `- support:` /
+> `- motion:` / `- text:` / `- handoff:` / `- intent:` 六行（字段支持中英文别名，`intent` 承载
+> §8.3 的意图声明）。纯函数解析与单镜回写在 `llm/memo.ts::planShots` / `activePlanShot` /
+> `updatePlanShot`；**markdown 仍是唯一真源**（不另存副本，不进 `project.json` / 撤销 / `.artmatic` 包），
+> 预览上的当前镜头卡（`ui/agent/PlanShotOverlay.svelte`）与计划弹窗都只读该解析、编辑经
+> `updatePlanShot` → `writeAgentMemo` 写回；`plan` 字符上限由 8k 提到 16k。
+> 未实现：critic 对意图声明的消费（见 §8）。
 
 ### 6.4 字体三档清单
 
