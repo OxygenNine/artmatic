@@ -1306,6 +1306,34 @@ export interface TypographyCapabilities {
   alignAxes: AlignAxis[];
 }
 
+/**
+ * `get_typography_capabilities` 的分段读取参数。
+ *
+ * 完整清单 58k+ 字符，超过工具结果 20k 的截断线（会从某个 generator 参数
+ * 中间剪断，留下非法 JSON）。所以缺省返回 `TypographyCapabilitiesIndex`
+ * （各段的键与字数），模型按需用 `sections` 取段；`generatorIds` 再过滤
+ * 最大的 generators 段。
+ */
+export interface TypographyCapabilitiesQuery {
+  /** 顶层段键（省略 = 返回索引）。 */
+  sections?: string[];
+  /** 只保留这些 SVG generator id（仅作用于 generators 段）。 */
+  generatorIds?: string[];
+}
+
+/** 无 `sections` 时的索引：让模型先知道有哪些段、各有多大。 */
+export interface TypographyCapabilitiesIndex {
+  index: true;
+  totalChars: number;
+  sections: { key: string; chars: number }[];
+  note: string;
+}
+
+export type TypographyCapabilitiesView =
+  | TypographyCapabilities
+  | Partial<TypographyCapabilities>
+  | TypographyCapabilitiesIndex;
+
 /* --------------------------------------------------------------- 排版视图 */
 
 export interface TypographyElementView {

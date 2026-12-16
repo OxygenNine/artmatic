@@ -1559,11 +1559,20 @@ export const TOOLS = [
     name: 'artmatic_get_typography_capabilities',
     kind: 'read',
     description:
-      '排版能力：图形种类（及各自的专属参数）、22 个程序化生成器（含语义 notes）、配色方案、' +
-      '填充形态、布局操作，以及 units（px / 0..1 比例 / rot 弧度 / 生成器坐标系）。fonts 给字体三档' +
-      '清单（内置 / 本机可渲染的平台预装 / 本机用户自装）+ 每个族角色、语言覆盖、性格与适用场景、' +
-      '字重 + recommended 按角色候选 + 可移植性说明（平台 / 本机字体换机器会回落）。',
-    args: {},
+      '排版能力清单（图形 / 22 个程序化生成器 / 配色方案 / fonts / images / icons / animations / ' +
+      'scripts / units）。**不传 sections 时只返回分段索引**（各段键 + JSON 字数）—— 完整清单约 ' +
+      '59k 字符，超过工具结果上限。用 sections 按需取 1-2 段（如 ["units"] / ["generators"] / ' +
+      '["themes"] / ["fonts"] / ["animations"] / ["scripts"]）；generators 段最大（约 19k），可再用 ' +
+      'generatorIds 过滤。units 给 px / 0..1 比例 / rot 弧度 / 生成器坐标系；fonts 给三档字体清单' +
+      '（内置 / 本机可渲染的平台预装 / 本机用户自装）+ 角色、语言覆盖、性格与适用场景、字重与推荐。',
+    args: {
+      sections: F.stringArray({
+        description: '要取的顶层段键数组（省略 = 返回分段索引）。一次只取 1-2 段，结果会被截断。',
+      }),
+      generatorIds: F.stringArray({
+        description: '只保留这些 SVG 生成器 id（过滤 generators 段；不传 sections 时等价于只要 generators）。',
+      }),
+    },
   },
   {
     name: 'artmatic_get_typography_doc',
@@ -1743,7 +1752,7 @@ export const TOOLS = [
       ' pathUnit / clipFrame / animations / animation / addAnimation / removeAnimations。' +
       '图片元素另有 adjust（{brightness,contrast,saturation,sharpen,soften,curves}，逐层合并、null 关闭）/' +
       ' recolor（{color,shadow,amount}）/ border（{color,width}，画在图内）/ filter（{id,amount}，id 见' +
-      ' get_typography_capabilities().images.filter.ids）；图形另有 imageFill（{assetId,fit}，用路径裁剪图片，' +
+      ' get_typography_capabilities({sections:["images"]}).images.filter.ids）；图形另有 imageFill（{assetId,fit}，用路径裁剪图片，' +
       '此时 fill 被忽略 —— 这就是「裁剪为形状」）。',
     args: {
       clipId: F.string(),
@@ -1800,7 +1809,7 @@ export const TOOLS = [
       ' 颜色 / 背景位移…），名字按元素命名空间化。顶层选择器 / @import / @charset / @namespace ' +
       '会被拒绝并给出具体原因。' +
       'duration / delay 单位秒；loop: "once" | "infinite" | 数字。' +
-      '预设名见 get_typography_capabilities().animations.presets。animation:null 清空，' +
+      '预设名见 get_typography_capabilities({sections:["animations"]}).animations.presets。animation:null 清空，' +
       'mode:"add" 叠加一条。',
     args: {
       clipId: F.string(),
@@ -1841,7 +1850,7 @@ export const TOOLS = [
       '禁止：跨帧状态、Math.random / Date.now / 定时器 / 网络 / await。' +
       '结构需求：needs:["chars"] 生成逐字 span（编辑该文本时暂停），"canvas" 在元素内插 2D 画布。' +
       '限制：8 条 / 单条 2 万字符 / 总计 6.4 万 / 每帧 5 千次写 / 单脚本 12ms。' +
-      '完整 API 见 get_typography_capabilities().scripts。' +
+      '完整 API 见 get_typography_capabilities({sections:["scripts"]}).scripts。' +
       '⚠️ 脚本默认不运行（全局偏好），关闭时画面与没有脚本完全一致 —— 必须提示用户去开启，' +
       '不要假定效果已经可见。',
     args: {
@@ -2054,7 +2063,7 @@ export const TOOLS = [
     kind: 'write',
     description:
       '新建 / 更新一份自定义配色方案，并立即设为当前方案。colors 是**局部补丁**' +
-      '（键见 get_typography_capabilities().themeSlots），省略的槽沿用 base 的值。' +
+      '（键见 get_typography_capabilities({sections:["themeSlots"]}).themeSlots），省略的槽沿用 base 的值。' +
       'base = 复制基准（内置或自定义 id）；id = 更新已有的自定义方案' +
       '（scope:"clip" 且还有别的文本片段在用它时会**另存副本**，只改当前片段；' +
       '要改整个工程用 scope:"project"）。',

@@ -15,6 +15,7 @@
 import { DEFAULT_PROVIDER_ID, PROVIDER_BY_ID, PROVIDERS } from '../../agent/llm/providers/registry';
 import type { ProviderDef } from '../../agent/llm/providers/types';
 import { DEFAULT_LLM_CONFIG, type LlmConfig, type ReasoningEffort } from '../../agent/llm/types';
+import { isAgentMode, type AgentMode } from '../../agent/mode';
 
 /** localStorage 结构版本：4 = per-provider 覆盖表（3 及以前是扁平的单家配置）。 */
 export const PREFS_REV = 4;
@@ -56,6 +57,8 @@ export interface AgentPrefs {
   reviewAfterTurn: boolean;
   /** key 只在内存里（不落 localStorage）。 */
   sessionOnly: boolean;
+  /** 自主度：Wish（Agent 决定画面）/ Edit（用户决定画面）。两档工具集相同。 */
+  mode: AgentMode;
 }
 
 export function defaultPrefs(): AgentPrefs {
@@ -70,6 +73,7 @@ export function defaultPrefs(): AgentPrefs {
     subagents: true,
     reviewAfterTurn: false,
     sessionOnly: false,
+    mode: 'wish',
   };
 }
 
@@ -191,6 +195,7 @@ export function migratePrefs(raw: unknown): AgentPrefs {
   out.subagents = typeof raw.subagents === 'boolean' ? raw.subagents : out.subagents;
   out.reviewAfterTurn = typeof raw.reviewAfterTurn === 'boolean' ? raw.reviewAfterTurn : out.reviewAfterTurn;
   out.sessionOnly = typeof raw.sessionOnly === 'boolean' ? raw.sessionOnly : out.sessionOnly;
+  out.mode = isAgentMode(raw.mode) ? raw.mode : out.mode;
 
   // 已经是新结构
   if (rev >= PREFS_REV && typeof raw.providerId === 'string') {

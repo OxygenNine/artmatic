@@ -153,7 +153,13 @@ import { makeEffectClip, makeSourceClip, type EffectClipInput, type SourceClipIn
 import { compileThreeCode, coerceThreeValue, readThreeParams, THREE_CODE_MAX_CHARS } from '../three/code';
 import { resolveThreeCode, threeRefOf } from '../three/ref';
 import { grepSource, viewSource } from './plugin-text';
-import { exprFunctions, getCapabilities, getPaletteCapabilities, getTypographyCapabilities } from './capabilities';
+import {
+  exprFunctions,
+  getCapabilities,
+  getPaletteCapabilities,
+  getTypographyCapabilities,
+  selectTypographyCapabilities,
+} from './capabilities';
 import { frameSignatureOf } from './frame-signature';
 import { buildClipView, buildSceneSnapshot, issueViews, projectStats, type ProjectStats } from './scene';
 import * as typo from './typography';
@@ -247,6 +253,8 @@ import {
   type TypographyElementUpdate,
   type TypographyElementView,
   type TypographyCapabilities,
+  type TypographyCapabilitiesQuery,
+  type TypographyCapabilitiesView,
   type TypographyLayoutRequest,
   type TypographyMeasure,
   type UndoState,
@@ -635,7 +643,13 @@ export interface AgentControlPlane {
     kind: AgentMemoKind,
     text: string,
   ): Promise<ControlResult<{ rev: string }>>;
-  getTypographyCapabilities(): Promise<ControlResult<TypographyCapabilities>>;
+  /**
+   * 排版能力清单。缺省返回**分段索引**（完整 58k+ 字符会超工具结果上限）；
+   * 给 `sections` 取对应顶层段，`generatorIds` 过滤生成器段。
+   */
+  getTypographyCapabilities(
+    opt?: TypographyCapabilitiesQuery,
+  ): Promise<ControlResult<TypographyCapabilitiesView>>;
   getTypographyDoc(
     clipId: string | undefined,
     detail?: 'ids' | 'full',
@@ -1807,8 +1821,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       });
     },
 
-    async getTypographyCapabilities() {
-      return run<TypographyCapabilities>(() => {
+    async getTypographyCapabilities(opt) {
+      return run<TypographyCapabilitiesView>(() => {
         const store = needStore();
         const os = ctx.getPlatformOs?.() ?? 'other';
         const fonts = buildFontInventory({
@@ -1816,7 +1830,15 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           renderable: familyRenders,
           local: ctx.getLocalFonts?.() ?? null,
         });
-        return getTypographyCapabilities(store.project.customThemes ?? null, fonts);
+        const caps = getTypographyCapabilities(store.project.customThemes ?? null, fonts);
+        const picked = selectTypographyCapabilities(caps, opt);
+        if (!picked.ok) {
+          throw new ControlFailure('invalid-argument', picked.message, {
+            unknown: picked.unknown,
+            validSections: picked.validSections,
+          });
+        }
+        return picked.data;
       });
     },
 

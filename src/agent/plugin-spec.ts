@@ -317,7 +317,7 @@ canvas edge when margin is omitted, while \`grid\` / \`row\` / \`column\` defaul
 procedural SVG generators (rings, barcodes, contours, ...) - they accept
 \`{ genId, params, seed }\` and become ordinary shape elements afterwards.
 
-Units (also in \`get_typography_capabilities().units\`): frame x/y/w/h are
+Units (also in \`get_typography_capabilities({sections:["units"]}).units\`): frame x/y/w/h are
 document px, \`rot\` is RADIANS. \`fontSize\` and \`letterSpacing\` are px (NOT em:
 8 = 8px between glyphs); \`lineHeight\` is a MULTIPLIER of the font size (1.2 =
 120%). Generator params are authored in a 0..100 box stretched to the element
@@ -367,7 +367,7 @@ one undo entry. Three forms:
 - Key props: \`opacity\`, \`x\`/\`y\` (px offsets), \`sx\`/\`sy\` (scale), \`rot\` (DEGREES),
   \`blur\` (px). 2..20 keys. When the motion needs something outside these seven
   properties, write \`css\` instead of approximating it.
-- Preset names: \`get_typography_capabilities().animations.presets\`. Do not guess
+- Preset names: \`get_typography_capabilities({sections:["animations"]}).animations.presets\`. Do not guess
   the spelling — a wrong name is rejected, not silently ignored.
 - \`mode:'add'\` stacks another animation on the same element (each gets its own
   wrapper), so \`fade-in\` + \`shake\` compose. \`animation:null\` clears them all.
@@ -415,7 +415,7 @@ one undo entry. Three forms:
   follow — raw hex stays.
   \`typo_save_theme({ base, name, colors })\` creates a custom theme from \`base\`
   (or the current one) with a PARTIAL slot patch; slot keys are
-  \`get_typography_capabilities().themeSlots\`. \`typo_remove_theme\` deletes a
+  \`get_typography_capabilities({sections:["themeSlots"]}).themeSlots\`. \`typo_remove_theme\` deletes a
   custom theme and cleans every reference to it.
 
 Bulk work: \`typo_add_elements\` / \`typo_update_elements\` take arrays and

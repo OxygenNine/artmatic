@@ -20,7 +20,7 @@ const MCP_ONLY = new Set([
   'artmatic_save_project',
 ]);
 
-const availability = { search: true, fetch: true, subagents: true, goal: false };
+const availability = { search: true, fetch: true, subagents: true };
 const AVAILABLE = toolsFor(availability);
 
 describe('应用内工具集与 MCP 对齐', () => {

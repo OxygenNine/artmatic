@@ -10,11 +10,12 @@
    * 所以这里按数组顺序渲染，不参与全局索引。
    */
   import Icon from '../Icon.svelte';
-  import ToolCallCard from './ToolCallCard.svelte';
+  import SubagentTimeline from './SubagentTimeline.svelte';
   import type { AgentMessage } from './agent-state.svelte';
   import { agentState } from './agent-state.svelte';
   import { tr } from '../../i18n/index.svelte';
   import { clock } from '../format-time';
+  import { subagentPresetLabel, subagentStatusLabel } from './subagent-meta';
 
   interface Props {
     msg: AgentMessage;
@@ -30,26 +31,8 @@
 
   const sub = $derived(msg.subagent);
   const status = $derived(sub?.status ?? 'running');
-
-  const presetLabel = $derived(
-    sub?.preset === 'modify'
-      ? tr('agent.subagent.presetModify')
-      : sub?.preset === 'full'
-        ? tr('agent.subagent.presetFull')
-        : tr('agent.subagent.presetView'),
-  );
-
-  const statusText = $derived(
-    status === 'running'
-      ? tr('agent.subagent.running')
-      : status === 'timeout'
-        ? tr('agent.subagent.timeout')
-        : status === 'cancelled'
-          ? tr('agent.subagent.cancelled')
-          : status === 'error'
-            ? tr('agent.subagent.failed')
-            : tr('agent.subagent.done'),
-  );
+  const presetLabel = $derived(subagentPresetLabel(sub?.preset));
+  const statusText = $derived(subagentStatusLabel(status));
 
   /*
    * 运行中每秒走一格：`ms` 只有结束时才有，而「已经跑了 19 分钟」正是用户
@@ -75,7 +58,8 @@
 >
   <button type="button" class="head" onclick={() => (open = !open)} aria-expanded={open}>
     <span class="dot" aria-hidden="true"></span>
-    <span class="name">{presetLabel}</span>
+    <span class="name">{tr('agent.subagent.spawned')}</span>
+    <span class="preset">{presetLabel}</span>
     <span class="status">{statusText}</span>
     <span class="spacer"></span>
     {#if sub?.writes}
@@ -96,22 +80,10 @@
 
     {#if open}
       <div class="body">
-        {#each sub.tools as inner (inner.id)}
-          {#if inner.role === 'tool'}
-            <ToolCallCard msg={inner} />
-          {:else if inner.role === 'image'}
-            {#if inner.image}
-              <img
-                class="shot"
-                src={`data:${inner.image.mimeType};base64,${inner.image.base64}`}
-                alt={inner.text}
-              />
-            {/if}
-          {:else if inner.role === 'notice'}
-            <p class="notice">{inner.text}</p>
-          {/if}
-        {/each}
-        {#if sub.text}
+        {#if sub.tools.length}
+          <SubagentTimeline items={sub.tools} />
+        {/if}
+        {#if sub.text && sub.status === 'running'}
           <pre class="answer">{sub.text}</pre>
         {/if}
         {#if sub.summary}
@@ -169,6 +141,10 @@
     color: var(--text-primary);
     font-size: 11px;
   }
+  .preset {
+    color: var(--text-muted);
+    font-size: 10px;
+  }
   .status {
     color: var(--text-muted);
     font-size: 10px;
@@ -225,16 +201,6 @@
     font-size: 10px;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-  }
-  .notice {
-    margin: 0;
-    color: var(--text-muted);
-    font-size: 10px;
-  }
-  .shot {
-    width: 100%;
-    border-radius: 3px;
-    border: 1px solid var(--border);
   }
   pre.answer {
     margin: 0;

@@ -96,6 +96,9 @@ import type {
   ParamSchema,
   TransitionCapability,
   TypographyCapabilities,
+  TypographyCapabilitiesIndex,
+  TypographyCapabilitiesQuery,
+  TypographyCapabilitiesView,
 } from './types';
 
 /** 允许的 fit / 曲线模式 / 源类型：与 `schema.ts` 的联合类型一一对应。 */
@@ -315,7 +318,7 @@ function catalogIntents(): Capabilities['intents'] {
  * 工程色板库的能力块（控制平面按当前工程合并进 `Capabilities.palette`）。
  *
  * 每条方案给角色色值 + 一句 Agent 描述，让模型在选色板阶段就能按意图挑；
- * 完整槽位色值走 `get_typography_capabilities().themes`，视觉预览走 `palette_sheet`。
+ * 完整槽位色值走 `get_typography_capabilities({sections:["themes"]}).themes`，视觉预览走 `palette_sheet`。
  */
 export function getPaletteCapabilities(
   custom: readonly TypographyTheme[] | null,
@@ -1136,6 +1139,109 @@ export function getTypographyCapabilities(
       'distribute-v',
     ],
   };
+}
+
+/** `get_typography_capabilities` 可分段读取的顶层段键（与 TypographyCapabilities 同步）。 */
+export const TYPOGRAPHY_CAPABILITY_SECTIONS = [
+  'shapeKinds',
+  'shapeParams',
+  'units',
+  'generators',
+  'themes',
+  'themeSlots',
+  'paletteRoles',
+  'paletteRoleSlots',
+  'defaultFontFamily',
+  'fonts',
+  'paintKinds',
+  'texturePatterns',
+  'mixBlends',
+  'imageFits',
+  'images',
+  'icons',
+  'textAligns',
+  'textVAligns',
+  'strokeStyles',
+  'animations',
+  'styleCopy',
+  'scripts',
+  'handDrawn',
+  'layoutOps',
+  'alignAxes',
+] as const satisfies readonly (keyof TypographyCapabilities)[];
+
+export type TypographyCapabilitySection = (typeof TYPOGRAPHY_CAPABILITY_SECTIONS)[number];
+
+function cleanKeys(raw: readonly string[] | undefined): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== 'string') continue;
+    const key = item.trim();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(key);
+  }
+  return out;
+}
+
+/**
+ * 按段裁剪排版能力清单（纯函数）。
+ *
+ * 完整 JSON 58k+ 字符，超过工具结果 20k 的硬截断（会把某个生成器的参数表
+ * 从中间剪断，返回非法 JSON）。所以：
+ *  - 没给 `sections`（且没给 `generatorIds`）→ 只返回索引（段键 + 各段字数）；
+ *  - 给了 `sections` → 只返回这些顶层键，其余省略；
+ *  - `generatorIds` 过滤 generators 段（也可单独传它，等价于只要 generators）。
+ *
+ * 未知段名不静默忽略：报错并带回合法段名，模型才能改对。
+ */
+export function selectTypographyCapabilities(
+  caps: TypographyCapabilities,
+  opt: TypographyCapabilitiesQuery = {},
+):
+  | { ok: true; data: TypographyCapabilitiesView }
+  | { ok: false; message: string; unknown: string[]; validSections: readonly string[] } {
+  const requested = cleanKeys(opt.sections);
+  const unknown = requested.filter((key) => !(TYPOGRAPHY_CAPABILITY_SECTIONS as readonly string[]).includes(key));
+  if (unknown.length) {
+    return {
+      ok: false,
+      message: `Unknown typography capability section(s): ${unknown.join(', ')}. Valid sections: ${TYPOGRAPHY_CAPABILITY_SECTIONS.join(', ')}`,
+      unknown,
+      validSections: TYPOGRAPHY_CAPABILITY_SECTIONS,
+    };
+  }
+  const generatorIds = cleanKeys(opt.generatorIds);
+  const keys = requested.length ? requested : generatorIds.length ? ['generators'] : [];
+  if (!keys.length) {
+    const index: TypographyCapabilitiesIndex = {
+      index: true,
+      totalChars: JSON.stringify(caps).length,
+      sections: TYPOGRAPHY_CAPABILITY_SECTIONS.map((key) => ({
+        key,
+        chars: JSON.stringify(caps[key]).length,
+      })),
+      note:
+        'Full output exceeds the tool result limit. Call get_typography_capabilities({ sections: [...] }) ' +
+        'to fetch only the sections you need (request one or two at a time; generators is the largest, ' +
+        'narrow it with generatorIds).',
+    };
+    return { ok: true, data: index };
+  }
+  const out: Partial<TypographyCapabilities> = {};
+  for (const key of keys as TypographyCapabilitySection[]) {
+    if (key === 'generators') {
+      const filtered = generatorIds.length
+        ? caps.generators.filter((g) => generatorIds.includes(g.id))
+        : caps.generators;
+      out.generators = filtered;
+    } else {
+      (out as Record<string, unknown>)[key] = caps[key];
+    }
+  }
+  return { ok: true, data: out };
 }
 
 /** 生成器默认参数（`add_generated_shape` 省略 params 时用）。 */

@@ -18,9 +18,14 @@
   import Icon from '../Icon.svelte';
   import IconButton from '../controls/IconButton.svelte';
   import Button from '../controls/Button.svelte';
+  import Brand from '../Brand.svelte';
   import ConfirmDialog from '../ConfirmDialog.svelte';
   import ToolCallCard from './ToolCallCard.svelte';
   import SubagentCard from './SubagentCard.svelte';
+  import SubagentDock from './SubagentDock.svelte';
+  import SubagentTimeline from './SubagentTimeline.svelte';
+  import { subagentStatusLabel } from './subagent-meta';
+  import AgentImage from './AgentImage.svelte';
   import PluginApprovalCard from './PluginApprovalCard.svelte';
   import AskUserCard from './AskUserCard.svelte';
   import ReasoningBlock from './ReasoningBlock.svelte';
@@ -38,19 +43,17 @@
   } from './slash';
   import { contextRefKey } from '../../agent/context';
   import { tip } from '../tip';
-  import { PLAN_TURN_REQUEST } from '../../agent/memo';
   import { currencySymbol } from '../../agent/llm/index';
   import { appState } from '../app-state.svelte';
   import { DENSITY } from '../tokens';
   import { tr } from '../../i18n/index.svelte';
-  import { hashSeed, withSeededRandom } from '../../core/prng';
   import { tick } from 'svelte';
 
   let input = $state('');
-  let preview = $state<{ src: string; caption: string } | null>(null);
+  let preview = $state<{ base64: string; mimeType: string; caption: string } | null>(null);
   let scroller: HTMLDivElement | null = null;
-  let textarea: HTMLTextAreaElement | null = null;
-  let fileInput: HTMLInputElement | null = null;
+  let textarea = $state<HTMLTextAreaElement | null>(null);
+  let fileInput = $state<HTMLInputElement | null>(null);
   let composerH = $state(96);
   let menuOpen = $state(false);
   /** 「新会话」在任务跑到一半时点：先弹确认（会中断这一轮）。 */
@@ -58,25 +61,21 @@
   let menuEl = $state<HTMLDivElement | null>(null);
 
   /*
-   * 两个视图共用一块区域：对话 / 子代理。
-   *
-   * **不用条件渲染**：`.stream` 上有 `bind:this` 与自动跟随的滚动逻辑，
-   * 卸载再挂载会让 `scroller` 变成 null（跟随逻辑读到 null 就静默失效）。
-   * 与排版三视图同一条做法：换页只 `display:none`。
+   * 子代理列表只喂给输入框上方的悬浮入口（`SubagentDock`）。点开一个子代理 =
+   * 整个抽屉切到它的界面（主聊天流只藏不卸载，保留滚动位置与跟随绑定）；
+   * 输入框位置换成「返回主代理」。
    */
-  let tab = $state<'chat' | 'subagents'>('chat');
   const subs = $derived(agentState.messages.filter((m) => m.role === 'subagent'));
-  const runningSubs = $derived(subs.filter((m) => m.subagent?.status === 'running').length);
-
-  /**
-   * `/plan` 已上膛：下一条消息按「只产出计划」发出去。
-   *
-   * 用一次性标记而不是持久开关：用户要的是「这一句先别动手」，不是「以后都只写
-   * 计划」。发完自动落回普通模式（`send()` 里清）。
-   */
-  let planNext = $state(false);
-  /** `/goal` 已上膛：这一轮做到 `goal_done` 为止。与 plan 分开，两者可叠加。 */
-  let goalNext = $state(false);
+  let viewingId = $state<string | null>(null);
+  const viewing = $derived(
+    viewingId ? (subs.find((m) => m.subagent?.agentId === viewingId)?.subagent ?? null) : null,
+  );
+  $effect(() => {
+    if (viewingId && !viewing) viewingId = null;
+  });
+  const modeDesc = $derived(
+    tr(agentState.mode === 'wish' ? 'agent.mode.wishDesc' : 'agent.mode.editDesc'),
+  );
 
   /* --------------------------------------------------------- 斜杠菜单 */
 
@@ -132,18 +131,11 @@
     const typed = input.trim();
     if (!typed && !attachments.length && !agentState.skillRefs.length) return;
     const images = attachments.map((a) => ({ base64: a.base64, mimeType: a.mimeType }));
-    // 计划那一轮附一句「只出计划」：它必须与用户这句话同一个 user 消息，
-    // 单独发一条会被模型当成两次任务。
-    const text = planNext && typed ? `${PLAN_TURN_REQUEST}\n\n${typed}` : typed;
-    planNext = false;
-    goalNext = false;
     input = '';
     slash = null;
     attachments = [];
     if (textarea) textarea.style.height = '';
-    // 说话的人要看回答：在子代理页按发送，视图自动回到对话。
-    tab = 'chat';
-    void agentState.send(text, images, { goal: goalNext });
+    void agentState.send(typed, images);
   }
 
   /** 撤回排队中的插话，接着改（附图一并放回）。 */
@@ -235,42 +227,7 @@
     }
     // 命令是宿主动作，选完立刻执行；技能只是挂到这一条消息上，等用户说需求。
     if (item.kind === 'command' && item.id === 'compact') await agentState.compact();
-    if (item.kind === 'command' && item.id === 'plan') planNext = true;
-    if (item.kind === 'command' && item.id === 'goal') goalNext = true;
   }
-
-  /*
-   * 空会话的欢迎语：抽一句问候，不再摆预设问题（那种 chips 会替用户写死思路）。
-   * 只存**键**，工程名在渲染时才插进去 —— 改名后立刻跟着变，而不是把抽签那一刻的
-   * 名字固化下来。种子取墙钟毫秒：这是界面文案的随机，不进任何一帧画面（根 AGENTS 1.2
-   * 管的是渲染求值），但仍走 `core/prng.ts`，不出现裸 `Math.random()`。
-   */
-  const WELCOME_KEYS = [
-    'agent.welcome.build',
-    'agent.welcome.ideas',
-    'agent.welcome.make',
-    'agent.welcome.realize',
-    'agent.welcome.ready',
-    'agent.welcome.create',
-  ] as const;
-  type WelcomeKey = (typeof WELCOME_KEYS)[number];
-
-  function pickWelcome(): WelcomeKey {
-    return withSeededRandom(hashSeed(Date.now()), (rng) => WELCOME_KEYS[Math.floor(rng() * WELCOME_KEYS.length)] ?? WELCOME_KEYS[0]);
-  }
-
-  let welcome = $state<WelcomeKey>(pickWelcome());
-
-  /*
-   * 开新会话换一句：抽屉不卸载时（同一页里连点「新会话」）否则永远同一行字。
-   * 用一个普通变量记上一次是否为空 —— 它不该触发重渲（同下面 refsSeen 的手法）。
-   */
-  let wasEmpty = false;
-  $effect(() => {
-    const empty = agentState.messages.length === 0;
-    if (empty && !wasEmpty) welcome = pickWelcome();
-    wasEmpty = empty;
-  });
 
   /*
    * 右击「添加进上下文」之后要能直接接着打字，所以引用变多就把焦点交给输入框
@@ -458,15 +415,19 @@
 
   $effect(() => {
     // 依赖条数 + 最后一条文本 / 思考长度；贴底才跟随（用户往上翻时不抢滚动条）。
+    // 上游 `agent-state` 已经把流式增量攒成一帧一次提交，所以这里每次 effect
+    // 最多每帧读一次 scrollHeight（不再每 token 强制布局一次）。
     const n = agentState.messages.length;
     const tail = agentState.messages[n - 1];
     const tailLen = tail ? tail.text.length : 0;
+    const subLen = tail?.subagent ? tail.subagent.text.length : 0;
     void n;
     void tailLen;
+    void subLen;
     if (n === 0) stick = true;
+    if (!stick) return;
     const el = scroller;
-    if (!el) return;
-    if (stick) el.scrollTop = el.scrollHeight;
+    if (el) el.scrollTop = el.scrollHeight;
   });
 
   /* ------------------------------------------------------------- 拖宽 */
@@ -649,66 +610,63 @@
     </span>
   </div>
 
-  <div class="drawer-tabs" role="tablist" aria-label={tr('agent.title')} data-testid="agent-tabs">
-    <button
-      type="button"
-      role="tab"
-      class="drawer-tab"
-      class:active={tab === 'chat'}
-      aria-selected={tab === 'chat'}
-      data-testid="agent-tab-chat"
-      onclick={() => (tab = 'chat')}
-    >{tr('agent.tab.chat')}</button>
-    <button
-      type="button"
-      role="tab"
-      class="drawer-tab"
-      class:active={tab === 'subagents'}
-      aria-selected={tab === 'subagents'}
-      data-testid="agent-tab-subagents"
-      onclick={() => (tab = 'subagents')}
-    >
-      {tr('agent.tab.subagents')}
-      {#if subs.length}<span class="tab-count">{subs.length}</span>{/if}
-      {#if runningSubs > 0}<span class="tab-dot" aria-hidden="true"></span>{/if}
-    </button>
-  </div>
-
   <div
     class="stream"
-    class:hidden={tab !== 'chat'}
+    class:hidden={!!viewing}
     bind:this={scroller}
     data-testid="agent-stream"
     onscroll={onScroll}
-    style:padding-bottom={`${composerH + 16}px`}
+    style:padding-bottom={`${composerH + (subs.length ? 54 : 16)}px`}
   >
     {#if agentState.messages.length === 0}
-      <div class="empty">
-        <div class="empty-title" data-testid="agent-welcome">
-          {tr(welcome, { name: appState.projectName })}
-            {#if !agentState.ready}
-              <br><br>
-              <Button
-                label={tr('agent.emptyKeyCta')}
-                variant="outline"
-                testid="agent-open-settings"
-                onclick={() => agentState.openSettings()}
-              />
-            {/if}
+      <div class="empty" data-testid="agent-empty">
+        <div class="empty-brand">
+          <Brand variant="word" size={22} />
+          <span class="empty-brand-accent">{tr('agent.empty.brandAccent')}</span>
         </div>
+        <div class="mode-switch" role="group" aria-label={tr('agent.mode.label')} data-testid="agent-mode-switch">
+          <button
+            type="button"
+            class="mode-btn"
+            class:active={agentState.mode === 'wish'}
+            aria-pressed={agentState.mode === 'wish'}
+            data-testid="agent-mode-wish"
+            onclick={() => agentState.setMode('wish')}
+          >
+            <Icon name="sparkles" size={15} />
+            <span class="mode-label">{tr('agent.mode.wish')}</span>
+          </button>
+          <button
+            type="button"
+            class="mode-btn"
+            class:active={agentState.mode === 'edit'}
+            aria-pressed={agentState.mode === 'edit'}
+            data-testid="agent-mode-edit"
+            onclick={() => agentState.setMode('edit')}
+          >
+            <Icon name="pen-line" size={15} />
+            <span class="mode-label">{tr('agent.mode.edit')}</span>
+          </button>
+        </div>
+        <div class="empty-mode-desc" data-testid="agent-mode-desc">{modeDesc}</div>
+        {#if !agentState.ready}
+          <Button
+            label={tr('agent.emptyKeyCta')}
+            variant="outline"
+            testid="agent-open-settings"
+            onclick={() => agentState.openSettings()}
+          />
+        {/if}
       </div>
     {/if}
 
     {#each agentState.messages as msg, i (msg.id)}
       {#if msg.role === 'user'}
-        <div class="msg user" data-testid="agent-msg-user">
+        <div class="msg user" class:cv={i < agentState.messages.length - 1} data-testid="agent-msg-user">
           {#if msg.images?.length}
             <div class="user-images">
-              {#each msg.images as img, i (i)}
-                <img
-                  src={`data:${img.mimeType};base64,${img.base64}`}
-                  alt={tr('agent.attachImage')}
-                />
+              {#each msg.images as img, j (j)}
+                <AgentImage base64={img.base64} mimeType={img.mimeType} alt={tr('agent.attachImage')} />
               {/each}
             </div>
           {/if}
@@ -717,8 +675,13 @@
           {/if}
         </div>
       {:else if msg.role === 'assistant'}
-        <div class="msg assistant" data-testid="agent-msg-assistant">
-          <div class="text md">{@html renderMarkdown(msg.text)}</div>
+        <div class="msg assistant" class:cv={i < agentState.messages.length - 1} data-testid="agent-msg-assistant">
+          {#if agentState.busy && i === agentState.messages.length - 1}
+            <!-- 流式期间只显示纯文本（逐 token 重解析 Markdown 是 O(n²)）；完成一次再渲染。 -->
+            <div class="text streaming">{msg.text}</div>
+          {:else}
+            <div class="text md">{@html renderMarkdown(msg.text)}</div>
+          {/if}
         </div>
       {:else if msg.role === 'reasoning'}
         <ReasoningBlock
@@ -732,24 +695,30 @@
       {:else if msg.role === 'ask'}
         <AskUserCard {msg} />
       {:else if msg.role === 'notice'}
-        <div class="notice" data-testid="agent-notice">{msg.text}</div>
+        <div class="notice" class:cv={i < agentState.messages.length - 1} data-testid="agent-notice">{msg.text}</div>
       {:else if msg.role === 'image'}
         <!-- 从历史恢复的截图没有 base64（历史只存说明），退化成一行文字。 -->
         {#if msg.image}
           <button
             type="button"
             class="shot"
+            class:cv={i < agentState.messages.length - 1}
             data-testid="agent-image"
-            onclick={() => preview = { src: `data:${msg.image?.mimeType};base64,${msg.image?.base64}`, caption: msg.text }}
+            onclick={() =>
+              preview = {
+                base64: msg.image!.base64,
+                mimeType: msg.image!.mimeType,
+                caption: msg.text,
+              }}
           >
-            <img src={`data:${msg.image?.mimeType};base64,${msg.image?.base64}`} alt={msg.text} />
+            <AgentImage base64={msg.image.base64} mimeType={msg.image.mimeType} alt={msg.text} />
             <span class="shot-cap">{msg.text}</span>
           </button>
         {:else}
           <div class="shot-cap shot-note" data-testid="agent-image-note">{msg.text}</div>
         {/if}
       {:else if msg.role === 'error'}
-        <div class="error" data-testid="agent-error">
+        <div class="error" class:cv={i < agentState.messages.length - 1} data-testid="agent-error">
           <span>{msg.text}</span>
           <Button label={tr('agent.retry')} variant="ghost" size="sm" onclick={retry} />
         </div>
@@ -803,28 +772,60 @@
     {/if}
   </div>
 
-  <!--
-    子代理视图：直接复用对话里那张卡（preset / 状态 / 已用时长 / 展开看转录）。
-    这里再写一套行渲染的代价是两处状态文案必然漂移，而用户要的是「同一个东西，
-    换个地方看」。
-  -->
-  <div
-    class="stream sub-stream"
-    class:hidden={tab !== 'subagents'}
-    data-testid="agent-subagent-list"
-    style:padding-bottom={`${composerH + 16}px`}
-  >
-    {#if subs.length === 0}
-      <div class="empty">
-        <div class="empty-title" data-testid="agent-subagents-empty">{tr('agent.subagents.none')}</div>
+  {#if viewing}
+    <div
+      class="stream subagent-view"
+      data-testid="agent-subagent-view"
+      style:padding-bottom="64px"
+    >
+      <div class="subagent-task" data-testid="agent-subagent-task">
+        <div class="sub-from">
+          <Icon name="bot" size={13} />
+          <span>{tr('agent.subagent.mainAgent')}</span>
+        </div>
+        <div class="sub-task-bubble">{viewing.task}</div>
       </div>
-    {:else}
-      {#each subs as msg (msg.id)}
-        <SubagentCard {msg} />
-      {/each}
-    {/if}
-  </div>
 
+      {#if viewing.tools.length}
+        <SubagentTimeline items={viewing.tools} />
+      {/if}
+
+      {#if viewing.summary}
+        <div class="msg assistant" data-testid="agent-subagent-summary">
+          <div class="text md">{@html renderMarkdown(viewing.summary)}</div>
+        </div>
+      {:else if viewing.text && viewing.status !== 'running'}
+        <div class="msg assistant" data-testid="agent-subagent-summary">
+          <div class="text md">{@html renderMarkdown(viewing.text)}</div>
+        </div>
+      {/if}
+
+      {#if viewing.status === 'running' && viewing.tools.length === 0}
+        <div class="thinking" data-testid="agent-subagent-running">
+          <span></span><span></span><span></span>
+          <em>{subagentStatusLabel('running')}</em>
+        </div>
+      {/if}
+    </div>
+  {/if}
+
+  {#if subs.length > 0 && !viewing}
+    <SubagentDock {subs} bottom={composerH + 10} onOpen={(id) => (viewingId = id)} />
+  {/if}
+
+  {#if viewing}
+    <div class="back-bar">
+      <button
+        type="button"
+        class="back-btn"
+        data-testid="agent-subagent-back"
+        onclick={() => (viewingId = null)}
+      >
+        <Icon name="chevron-left" size={13} />
+        <span>{tr('agent.subagent.back')}</span>
+      </button>
+    </div>
+  {:else}
   <!-- 悬浮输入框：绝对定位，消息区用它的真实高度留出底部空间。 -->
   <div class="composer" bind:clientHeight={composerH} data-testid="agent-composer">
     <!--
@@ -1005,42 +1006,6 @@
         </div>
       {/if}
 
-      {#if goalNext}
-        <div class="ctx-refs" data-testid="agent-goal-mode">
-          <span class="ctx-ref" data-kind="plan">
-            <Icon name="repeat" size={10} />
-            <span class="ctx-ref-name">{tr('agent.goal.mode')}</span>
-            <button
-              type="button"
-              class="ctx-ref-x"
-              aria-label={tr('agent.goal.modeOff')}
-              data-testid="agent-goal-mode-off"
-              onclick={() => (goalNext = false)}
-            >
-              <Icon name="x" size={9} />
-            </button>
-          </span>
-        </div>
-      {/if}
-
-      {#if planNext}
-        <div class="ctx-refs" data-testid="agent-plan-mode">
-          <span class="ctx-ref" data-kind="plan">
-            <Icon name="list" size={10} />
-            <span class="ctx-ref-name">{tr('agent.plan.mode')}</span>
-            <button
-              type="button"
-              class="ctx-ref-x"
-              aria-label={tr('agent.plan.modeOff')}
-              data-testid="agent-plan-mode-off"
-              onclick={() => (planNext = false)}
-            >
-              <Icon name="x" size={9} />
-            </button>
-          </span>
-        </div>
-      {/if}
-
       <textarea
         bind:this={textarea}
         bind:value={input}
@@ -1148,6 +1113,7 @@
       </div>
     </div>
   </div>
+  {/if}
 </aside>
 
 <!-- 新会话会中断当前这一轮（`AgentChannel.clear()` → `session.clear()`）。 -->
@@ -1169,7 +1135,7 @@
 
 {#if preview}
   <button type="button" class="lightbox" onclick={() => (preview = null)} aria-label={tr('agent.image')}>
-    <img src={preview.src} alt={preview.caption} />
+    <AgentImage base64={preview.base64} mimeType={preview.mimeType} alt={preview.caption} />
   </button>
 {/if}
 
@@ -1268,58 +1234,6 @@
     flex-shrink: 0;
   }
 
-  .drawer-tabs {
-    display: flex;
-    gap: 2px;
-    flex-shrink: 0;
-    padding: 4px var(--sp-2);
-    border-bottom: 1px solid var(--drawer-border);
-  }
-  .drawer-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    height: 22px;
-    padding: 0 8px;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: transparent;
-    color: var(--text-muted);
-    font-size: var(--fs-xs);
-    cursor: pointer;
-  }
-  .drawer-tab:hover {
-    color: var(--text-secondary);
-    background: var(--surface-hover);
-  }
-  .drawer-tab.active {
-    color: var(--text-primary);
-    background: var(--surface-2);
-  }
-  .tab-count {
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .tab-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--accent);
-    animation: tab-breathe 1.6s ease-in-out infinite;
-  }
-  @keyframes tab-breathe {
-    0%,
-    100% {
-      opacity: 0.35;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
-  .stream.hidden {
-    display: none;
-  }
-
   .stream {
     flex: 1;
     min-height: 0;
@@ -1333,22 +1247,165 @@
     user-select: text;
     -webkit-user-select: text;
   }
+  .stream.hidden {
+    display: none;
+  }
+  .subagent-view {
+    padding-bottom: 64px;
+  }
+  .subagent-task {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .sub-from {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .sub-task-bubble {
+    padding: 8px 10px;
+    background: var(--surface-2);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    line-height: 1.55;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .back-bar {
+    position: absolute;
+    left: calc(var(--sp-2) + 0.75rem);
+    right: calc(var(--sp-2) + 0.75rem);
+    bottom: var(--sp-2);
+    z-index: 2;
+    display: flex;
+    justify-content: center;
+  }
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 55%;
+    max-width: 100%;
+    height: 38px;
+    padding: 0 18px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-1);
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .back-btn:hover {
+    background: var(--surface-hover);
+  }
+  .back-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
   /* 禁止收缩：否则消息互相压扁、滚动条永远不出现（见文件头第 2 条）。 */
   .stream > * {
     flex: 0 0 auto;
+  }
+  /*
+   * 长对话里屏外的旧消息不做布局 / 绘制（先别上真虚拟列表）。
+   * **只给非最后一条**加：流式中的最后一条往往比视口高，给它 content-visibility
+   * 会让滚动容器按固有尺寸估高/收起，`scrollTop = scrollHeight` 看起来没贴底。
+   */
+  .cv {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 80px;
   }
 
   .empty {
     margin: auto 0;
     padding: var(--sp-3) 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
   }
-  .empty-title {
-    margin-bottom: var(--sp-2);
+  .empty-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .empty-brand-accent {
+    /* 字标本身是 Outfit 轮廓；「Harness」用同一字体族与字重对齐。 */
+    color: var(--accent);
+    font-family: 'Outfit', var(--font-ui);
+    font-size: 30px;
+    letter-spacing: -1.5px;
+    font-weight: 400;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .mode-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mode-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    padding: 0 9px;
+    border: none;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-secondary);
+    cursor: pointer;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      background-color var(--motion-duration-hover, 80ms) var(--motion-ease, ease-out),
+      color var(--motion-duration-hover, 80ms) var(--motion-ease, ease-out),
+      padding var(--motion-duration-enter, 120ms) var(--motion-ease, ease-out);
+  }
+  .mode-btn:hover:not(.active) {
+    background: var(--surface-hover);
     color: var(--text-primary);
-    font-size: calc(var(--fs-md) * 1.25);
+  }
+  .mode-btn.active {
+    padding: 0 12px;
+    background: var(--accent-weak);
+    color: var(--accent);
+  }
+  .mode-btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  .mode-label {
+    max-width: 0;
+    margin-left: 0;
+    overflow: hidden;
+    opacity: 0;
+    font-size: 13px;
     font-weight: 500;
-    text-wrap: pretty;
+    line-height: 1;
+    transition:
+      max-width var(--motion-duration-enter, 120ms) var(--motion-ease, ease-out),
+      margin-left var(--motion-duration-enter, 120ms) var(--motion-ease, ease-out),
+      opacity var(--motion-duration-hover, 80ms) var(--motion-ease, ease-out);
+  }
+  .mode-btn.active .mode-label {
+    max-width: 80px;
+    margin-left: 6px;
+    opacity: 1;
+  }
+  .empty-mode-desc {
+    min-height: 16px;
+    color: var(--text-muted);
+    font-size: 11px;
     text-align: center;
+    text-wrap: pretty;
   }
 
   .msg.user {
@@ -1364,7 +1421,7 @@
     gap: 4px;
     max-width: 88%;
   }
-  .user-images img {
+  .user-images :global(img) {
     width: 72px;
     height: 72px;
     object-fit: cover;
@@ -1393,6 +1450,10 @@
    * 注入的节点上，规则一条都不生效（表现是「有结构但完全没有样式」）。
    */
   .msg.assistant .md {
+    word-break: break-word;
+  }
+  .msg.assistant .streaming {
+    white-space: pre-wrap;
     word-break: break-word;
   }
   .md :global(p) {
@@ -1497,10 +1558,12 @@
     overflow: hidden;
     cursor: zoom-in;
   }
-  .shot img {
+  .shot :global(img) {
     display: block;
     width: 100%;
     height: auto;
+    max-height: 240px;
+    object-fit: contain;
   }
   .shot-cap {
     padding: 3px var(--sp-2);
@@ -1971,7 +2034,7 @@
     border: none;
     cursor: zoom-out;
   }
-  .lightbox img {
+  .lightbox :global(img) {
     max-width: 100%;
     max-height: 100%;
     border: 1px solid var(--border);

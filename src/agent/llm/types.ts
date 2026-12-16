@@ -407,8 +407,8 @@ export interface ToolOutcome {
   ok: boolean;
   /** 回给模型的文本（JSON 或一句话）。 */
   text: string;
-  /** 需要注入成 user 消息的截图。 */
-  images?: { base64: string; mimeType: string; caption: string }[];
+  /** 需要注入成 user 消息的截图。`url` 是持久化图片地址（`artmatic-image://...`）。 */
+  images?: { base64: string; mimeType: string; caption: string; url?: string }[];
   /** 机器可读的失败码（`needs-approval` 等）。 */
   code?: string;
   /** 失败的结构化细节（`needs-approval` 时带 pluginId / 源码体积）。 */

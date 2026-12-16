@@ -97,18 +97,40 @@
 
 ---
 
-## Agent 抽屉的两个视图（`ui/agent/AgentDrawer.svelte`）
+## Agent 抽屉的子代理入口（`ui/agent/SubagentDock.svelte`）
 
-「对话」与「子代理」共用一块区域，**换页只 `display:none`**（`.stream.hidden`）
-而不是条件渲染：`.stream` 上有 `bind:this` 与自动跟随的滚动逻辑，卸载再挂载会让
-`scroller` 变 null（跟随静默失效）。与排版三视图同一条做法。
+**没有「对话 / 子代理」页签**：主聊天流始终是唯一挂载的 `.stream`（`bind:this` 与自动跟随
+滚动挂在它上面，卸载会让 `scroller` 变 null）。有子代理时，输入框上方悬浮一个 `bot` 图标
+的胶囊按钮「子代理 N」（`agent-subagent-fab`），点击开关浮窗：
 
-- 子代理卡在两个视图里**各渲染一次**（对话流里表示「这件事发生过」，页签里专门看
-  运行情况）。所以 E2E 定位必须限定容器，裸 `getByTestId` 会同时命中两个。
+- 多子代理浮窗里显示列表（每行 `bot-check` 图标 + 档位胶囊 + 任务摘要 + chevron，
+  `agent-subagent-list`）；点某一行会让**整个抽屉**切到该子代理界面
+  （`agent-subagent-view`）：主聊天 `.stream` 只加 `.hidden` 不卸载（保留 scroller 绑定与
+  滚动位置），最开头是「主代理」任务（`agent-subagent-task`），下面按序展示完整过程
+  （`agent-state` 把里层 `reasoning` 增量合并进 `subagent.tools` 时间线，与工具调用 / 图片 /
+  通知同槽）与结论；输入框换成底部「返回主代理」条（`agent-subagent-back`），悬浮入口与
+  输入框在子代理视图里不渲染。返回时只是 `viewingId = null`。
+- 主聊天流里仍保留 `SubagentCard`（表示「派生了子代理」），展开体与子代理界面共用
+  `SubagentTimeline`；`subagent.tools` 是唯一的转录数组，别另存第二份。
+- 列表浮窗是绝对定位在抽屉内的层（`bottom = composerH + 10`），不是第二个 `{#if}` 视图；
+  样式遵守零阴影零渐变，靠 border + surface 分层。
+- **空状态不是欢迎语**：中间是品牌字标（`Brand variant="word"` + Outfit 400 的 `Harness`）与 Wish / Edit 两档开关
+  （Lucide `sparkles` / `pen-line`，激活项展开成胶囊、未激活项收成圆钮的平滑切换，下方一行
+  模式说明），未配置 Key 时保留「去设置」入口。模式存在 `AgentPrefs.mode`（localStorage，
+  默认 Wish），随每条消息传给 session 作为提示词指令，**不改变工具集**。`/plan` 与 `/goal`
+  斜杠命令已移除，只剩 `/compact`。
 - 计划弹窗挂在**根级**（`App.svelte`，与 Agent 设置/历史同级）：抽屉是层叠上下文，
   挂进去会被右侧检查器盖住遮罩。入口在**抽屉标题栏**那一排图标里（不是顶栏：它属于
   「这个 Agent 的工作」，不属于「这份工程」），且**只在有计划时出现** —— 平时点开
   总是空弹窗的按钮是噪声。
+- **流式性能纪律**：`agent-state` 把 assistant / reasoning 增量攒到 rAF 一帧一次提交
+  （普通字段缓冲，不是每个 token 重建 messages 数组）；`AgentDrawer` 在 `busy` 期间对
+  最后一条助手消息渲染纯文本（`.streaming`，`white-space: pre-wrap`），完成才
+  `renderMarkdown` 一次。自动跟随只在 `stick` 时写 `scrollTop`。
+  消息图片一律走 `AgentImage.svelte`（base64 → Blob objectURL、`loading="lazy"` /
+  `decoding="async"`、销毁时 revoke、CSS 封顶显示高度），不要把 `data:` URL 直接塞进
+  `<img src>`。`.cv`（非最后一条消息）上有 `content-visibility:auto` 跳过屏外消息的布局绘制；
+  **不要加在流式最后一条上** —— 它常比视口高，会被按固有尺寸估高导致贴底滚动失效。
 - 弹窗宽度用 `tall`（760px）不用 `split`（1080px）：那是**一篇文档**，行宽超过 90 字
   之后阅读速度就掉了。默认渲染 markdown（复用 `agent/markdown.ts`），点「编辑」才
   换成源码 textarea。

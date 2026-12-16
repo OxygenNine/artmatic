@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { getCapabilities, getTypographyCapabilities, serializeParam } from '../../src/agent/capabilities';
+import {
+  getCapabilities,
+  getTypographyCapabilities,
+  selectTypographyCapabilities,
+  serializeParam,
+  TYPOGRAPHY_CAPABILITY_SECTIONS,
+} from '../../src/agent/capabilities';
+import { TOOL_TEXT_LIMIT } from '../../src/agent/llm/executor';
 import { ALGO_CATALOG } from '../../src/algos/catalog';
 import { EFFECT_CATALOG } from '../../src/effects/catalog';
 import { LOCALES } from '../../src/i18n/locales';
@@ -178,5 +185,59 @@ describe('getTypographyCapabilities', () => {
     expect(caps.icons.search).toContain('typo_search_icons');
     expect(caps.icons.naming).toContain('NAME');
     expect(caps.icons.defaults).toContain('none');
+  });
+});
+
+describe('selectTypographyCapabilities 分段读取', () => {
+  const caps = getTypographyCapabilities(null);
+
+  it('不传 sections 只返回索引（段键 + 字数 + totalChars），不返回正文', () => {
+    const r = selectTypographyCapabilities(caps);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const idx = r.data as { index: true; totalChars: number; sections: { key: string; chars: number }[] };
+    expect(idx.index).toBe(true);
+    expect(idx.totalChars).toBeGreaterThan(40_000);
+    expect(idx.sections.map((s) => s.key)).toEqual([...TYPOGRAPHY_CAPABILITY_SECTIONS]);
+    expect(idx.sections.every((s) => s.chars > 0)).toBe(true);
+    expect(JSON.stringify(idx).length).toBeLessThan(2_000);
+  });
+
+  it('sections 只返回请求的顶层段', () => {
+    const r = selectTypographyCapabilities(caps, { sections: ['units', 'fonts'] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const data = r.data as Partial<typeof caps>;
+    expect(Object.keys(data).sort()).toEqual(['fonts', 'units']);
+    expect(data.units).toEqual(caps.units);
+    expect(data.fonts).toEqual(caps.fonts);
+  });
+
+  it('generatorIds 可单独使用（等价于只要 generators）并做过滤', () => {
+    const r = selectTypographyCapabilities(caps, { generatorIds: ['rings'] });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const data = r.data as Partial<typeof caps>;
+    expect(Object.keys(data)).toEqual(['generators']);
+    expect(data.generators?.map((g) => g.id)).toEqual(['rings']);
+  });
+
+  it('未知段名报错并带回合法段名（不静默返回空对象）', () => {
+    const r = selectTypographyCapabilities(caps, { sections: ['nope', 'units'] });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.unknown).toEqual(['nope']);
+    expect(r.validSections).toContain('units');
+    expect(r.validSections).toContain('generators');
+  });
+
+  it('每一段单独取都落在 20k 工具结果上限内（含 generators 全量）', () => {
+    for (const section of TYPOGRAPHY_CAPABILITY_SECTIONS) {
+      const r = selectTypographyCapabilities(caps, { sections: [section] });
+      expect(r.ok).toBe(true);
+      if (!r.ok) continue;
+      // executor 还会包一层 {"ok":true,"data":...}；留出 100 字节余量。
+      expect(JSON.stringify({ ok: true, data: r.data }).length, section).toBeLessThan(TOOL_TEXT_LIMIT - 100);
+    }
   });
 });

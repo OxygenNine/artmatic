@@ -90,6 +90,8 @@ export const PREVIEW_CACHE_DIR = 'preview';
 
 export const AGENT_DIR = 'agent';
 export const AGENT_SESSIONS_DIR = 'sessions';
+/** Agent 产出的图片（`artmatic-image://<id>` 的持久化副本）。 */
+export const AGENT_IMAGES_DIR = 'images';
 /**
  * Agent 的**长期笔记**（进度 / 色板 / 视觉约定 / 坑）。
  *
@@ -108,6 +110,7 @@ export const PROJECT_DIRS: readonly (readonly string[])[] = [
   [THUMBS_DIR],
   [PLUGINS_DIR],
   [AGENT_DIR, AGENT_SESSIONS_DIR],
+  [AGENT_DIR, AGENT_IMAGES_DIR],
 ];
 
 /* ------------------------------------------------------------ 名字清洗 */

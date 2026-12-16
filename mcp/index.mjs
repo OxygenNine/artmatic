@@ -180,8 +180,12 @@ async function dispatch(name, args, extra) {
     case 'artmatic_read_skill':
       return unwrap(await bridge.call('readSkill', [args.name, args.file]));
 
-    case 'artmatic_get_typography_capabilities':
-      return unwrap(await bridge.call('getTypographyCapabilities'));
+    case 'artmatic_get_typography_capabilities': {
+      const opt = {};
+      if (Array.isArray(args.sections)) opt.sections = args.sections;
+      if (Array.isArray(args.generatorIds)) opt.generatorIds = args.generatorIds;
+      return unwrap(await bridge.call('getTypographyCapabilities', Object.keys(opt).length ? [opt] : []));
+    }
 
     case 'artmatic_get_typography_doc':
       return unwrap(await bridge.call('getTypographyDoc', [args.clipId, args.detail]));

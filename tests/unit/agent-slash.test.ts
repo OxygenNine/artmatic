@@ -81,11 +81,20 @@ describe('filterSlash', () => {
   it('命令的显示名参与匹配（/压缩 要能找到 /compact）', () => {
     const labelOf = (i: SlashItem): string => {
       if (i.kind !== 'command') return '';
-      return i.id === 'compact' ? '压缩上下文' : i.id === 'plan' ? '先出计划' : '';
+      return i.id === 'compact' ? '压缩上下文' : '';
     };
     expect(filterSlash(items, '压缩', labelOf).map((i) => i.id)).toEqual(['compact']);
-    // 同一个桩不能把两条命令都算成命中 —— 那会让「前缀优先」这类回归无从发现。
-    expect(filterSlash(items, '计划', labelOf).map((i) => i.id)).toEqual(['plan']);
+    // 已移除的 /plan 与 /goal 不能再从命令里冒出来。
+    const commandIds = (q: string): string[] =>
+      filterSlash(items, q, labelOf)
+        .filter((i) => i.kind === 'command')
+        .map((i) => i.id);
+    expect(commandIds('计划')).toEqual([]);
+    expect(commandIds('一直做')).toEqual([]);
+  });
+
+  it('斜杠命令只剩 /compact', () => {
+    expect(items.filter((i) => i.kind === 'command').map((i) => i.id)).toEqual(['compact']);
   });
 
   it('没有命中时返回空数组（调用方据此关掉菜单）', () => {

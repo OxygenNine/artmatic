@@ -78,7 +78,7 @@ export interface ToolSpec {
    * `subagents` 不是厂商 API，而是**设置开关**：关掉之后 `spawn_agent` 从工具
    * 表里消失，模型看不见就不会尝试。
    */
-  requires?: 'search' | 'fetch' | 'subagents' | 'goal';
+  requires?: 'search' | 'fetch' | 'subagents';
 }
 
 /** 这一轮可用的附加能力（由 session 算出来，见 `toolsFor`）。 */
@@ -87,8 +87,6 @@ export interface ToolAvailability {
   fetch: boolean;
   /** 缺省 = 开（只有显式 `false` 才关）。 */
   subagents?: boolean;
-  /** `/goal` 那一轮才有的工具（`goal_done`）。缺省 = 关。 */
-  goal?: boolean;
 }
 
 /** 按可用能力过滤工具表。同一轮里必须是稳定的（前缀缓存按字节比）。 */
@@ -97,7 +95,6 @@ export function toolsFor(availability: ToolAvailability, all: readonly ToolSpec[
     if (!t.requires) return true;
     // 可选的布尔量：`undefined` 不能等于「关」，否则老调用点会静默丢掉子代理。
     if (t.requires === 'subagents') return availability.subagents !== false;
-    if (t.requires === 'goal') return availability.goal === true;
     return availability[t.requires];
   });
 }
@@ -288,7 +285,7 @@ const GROUP_PATCH_SCHEMA: Record<string, unknown> = {
 
 const THEME_COLORS_SCHEMA: Record<string, unknown> = {
   type: 'object',
-  description: 'Partial slot -> hex patch (slots in get_typography_capabilities().themeSlots).',
+  description: 'Partial slot -> hex patch (slots in get_typography_capabilities({sections:["themeSlots"]}).themeSlots).',
   additionalProperties: { type: 'string' },
 };
 
@@ -503,12 +500,15 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'is genuinely separate (audit a plugin source file, judge how a render looks, retime a batch of ' +
       'clips) and its intermediate output would otherwise flood this conversation. It starts in the ' +
       'background and returns an agentId immediately; its result is delivered to you automatically, or ' +
-      'you can block on wait_for_agent. It has a 30 minute wall clock (an upper bound, not a budget) — ' +
-      'size the task to fit, and write it as goal + what to inspect (ids) + the exact output you need. ' +
-      'All presets can render and SEE frames: task type is your prompt, not the preset. ' +
-      'THERE IS NO PROGRESS OR STATUS TOOL — never poll. Do not spawn a ' +
-      'subagent for work you can finish in two tool calls, and never delegate a decision the user ' +
-      'has to make (ask_user yourself). You remain the only agent that talks to the user.',
+      'you can block on wait_for_agent. Up to 8 subagents can run concurrently — split independent work ' +
+      'across them, and do not spawn beyond 8 (the 9th is rejected). It has a 30 minute wall clock ' +
+      '(an upper bound, not a budget) — size the task to fit, and write it as goal + what to inspect ' +
+      '(ids) + the exact output you need. All presets can render and SEE frames: task type is your ' +
+      'prompt, not the preset. A subagent can hand you images: its result may reference persistent ' +
+      'image addresses (artmatic-image://...) in `images` or inline markdown, and you receive the ' +
+      'image itself alongside the text. THERE IS NO PROGRESS OR STATUS TOOL — never poll. Do not ' +
+      'spawn a subagent for work you can finish in two tool calls, and never delegate a decision the ' +
+      'user has to make (ask_user yourself). You remain the only agent that talks to the user.',
     params: [
       req(
         'preset',
@@ -540,17 +540,6 @@ export const AGENT_TOOLS: ToolSpec[] = [
     writes: false,
     appOnly: true,
     requires: 'subagents',
-  },
-  {
-    name: 'goal_done',
-    description:
-      'Declare the goal FINISHED. Only present in /goal mode, where the agent keeps going until ' +
-      'this is called. Call it when every checklist item in the plan is ticked and you have looked ' +
-      'at the result — not when you are out of ideas. If you are blocked, use ask_user instead.',
-    params: [],
-    writes: false,
-    appOnly: true,
-    requires: 'goal',
   },
   {
     name: 'wait_for_agent',
@@ -636,17 +625,36 @@ export const AGENT_TOOLS: ToolSpec[] = [
   {
     name: 'get_typography_capabilities',
     description:
-      'Shape kinds (with supported params), 22 procedural SVG generators (with parameter schemas ' +
-      'and semantic notes), themes, paint forms, blend modes, layout ops, and a `units` block ' +
-      'that says what the numbers mean (px vs 0..1 ratios, rot in radians, generator box). The ' +
-      '`fonts` block is the three-tier font inventory: builtin (ships with Artmatic, portable), ' +
-      'platform (OS preinstalled families verified to render on this machine, desktop-only), and ' +
-      'local.userInstalled (Local Font Access families that are NOT in the known OS preinstalled ' +
-      'catalog; only available after the user loaded local fonts in the UI). Each entry carries ' +
-      'role / scripts / personality-and-use description / weights; `fonts.recommended` maps ' +
-      'display / text / mono / cjkDisplay / cjkText to 2-3 candidates. Platform and local fonts ' +
-      'are NOT portable — prefer builtin for deliverables, or declare the dependency.',
-    params: [],
+      'Typography capability catalog (shape kinds + params, 22 procedural SVG generators with ' +
+      'parameter schemas + notes, themes with slot colors, fonts, images, icons, animations, ' +
+      'scripts, units, paint/layout enums). Call with NO arguments first: the full catalog is ' +
+      '~59k chars and would be clipped, so no-arg returns a compact INDEX of section keys and ' +
+      'their JSON char sizes. Then fetch only what you need with `sections`, e.g. ' +
+      'sections:["units"], ["generators"] (+ optional generatorIds), ["themes"], ["fonts"], ' +
+      '["animations"], ["scripts"]. Request one or two sections per call — the tool ' +
+      'result is clipped at 20000 chars; the `generators` section is the largest (~19k), narrow ' +
+      'it with generatorIds. The `units` block says what numbers mean (px vs 0..1 ratios, rot ' +
+      'radians, generator box, text shadow multiples). The `fonts` section is the three-tier font ' +
+      'inventory: builtin (ships with Artmatic, portable), platform (OS preinstalled families ' +
+      'verified to render on this machine, desktop-only), and local.userInstalled (Local Font ' +
+      'Access families NOT in the preinstalled catalog; only after the user loaded local fonts ' +
+      'in the UI). Entries carry role / scripts / personality-and-use / weights; ' +
+      'fonts.recommended maps display / text / mono / cjkDisplay / cjkText to 2-3 candidates. ' +
+      'Platform and local fonts are NOT portable — prefer builtin for deliverables.',
+    params: [
+      p(
+        'sections',
+        'stringArray',
+        'Top-level section keys to return, e.g. ["units","fonts"]. Omit = compact index of all ' +
+          'section keys + JSON char sizes. Fetch one or two per call: output is clipped at 20000 chars.',
+      ),
+      p(
+        'generatorIds',
+        'stringArray',
+        'Only these SVG generator ids (filters the generators section; passing it without sections ' +
+          'fetches just generators).',
+      ),
+    ],
     writes: false,
   },
   {
@@ -1960,7 +1968,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'stored element.',
     params: [
       OPT_CLIP_ID,
-      req('genId', 'string', 'Generator id (get_typography_capabilities).'),
+      req('genId', 'string', 'Generator id (get_typography_capabilities({sections:["generators"]})).'),
       p('params', 'scalars', 'Generator parameters.'),
       p('seed', 'integer', 'Unsigned 32-bit seed (deterministic output).'),
       p('frame', 'json', 'Optional { x, y, w, h, rot }.', { schema: FRAME_SCHEMA }),
@@ -2028,7 +2036,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'Image-only: adjust ({brightness,contrast,saturation,sharpen,soften,curves} — MERGES, null removes; ' +
       'curves is {master?,r?,g?,b?:[{x,y}]} in 0..1), recolor ({color,shadow,amount 0..1}), ' +
       'border ({color,width} px, drawn inside), filter ({id,amount 0..1}, ids in ' +
-      'get_typography_capabilities().images.filter.ids). Shape-only: imageFill ({assetId,fit}) clips that ' +
+      'get_typography_capabilities({sections:["images"]}).images.filter.ids). Shape-only: imageFill ({assetId,fit}) clips that ' +
       'picture to the path — while it is set, `fill` is ignored (this is what crop-to-shape produces). ' +
       'Unknown keys are ignored. ' +
       'Returns the whole element ' +
@@ -2100,7 +2108,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'duration / delay / loop / easing. Any animatable CSS property is allowed and names are ' +
       'namespaced per element — use this for 3D flips, clip-path wipes, color / background motion. ' +
       'Rejected (with the exact reason): top-level selectors, @import / @charset / @namespace, tags.\n' +
-      'Preset names: call get_typography_capabilities().animations.presets (e.g. fade-in, ' +
+      'Preset names: call get_typography_capabilities({sections:["animations"]}).animations.presets (e.g. fade-in, ' +
       'slide-in-up, zoom-in, pop, spin, pulse, shake, blur-in).\n' +
       'x / y are px offsets, sx / sy scale, rot in DEGREES, blur in px, opacity 0..1. 2..20 keys. ' +
       'duration / delay are SECONDS. loop: "once" | "infinite" | number.\n' +
@@ -2155,7 +2163,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'Rules: stateless per frame (same t must give the same pixels), no Math.random / Date.now / ' +
       'timers / fetch (shadowed), no await, no DOM nodes of your own. Limits: 8 scripts, 20k chars ' +
       'each, 64k total, 5k writes per frame, 12 ms hard budget per script. Read ' +
-      'get_typography_capabilities().scripts for the full API, limits and examples.\n' +
+      'get_typography_capabilities({sections:["scripts"]}).scripts for the full API, limits and examples.\n' +
       'IMPORTANT: scripts only run after the user enables the global preference (off by default). ' +
       'While off the document renders exactly as if it had no scripts — tell the user to enable ' +
       'them instead of assuming the effect is visible.',
@@ -2177,7 +2185,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'as 0 (no vertical clipping), while `overflowX` stays real. For text elements `fontResolved` ' +
       'is false when a declared font family (element or inline run) does not render on this machine ' +
       '— the measurement is then in a fallback face; summary.unresolvedFonts lists those families. ' +
-      'Check get_typography_capabilities().fonts for valid families.',
+      'Check get_typography_capabilities({sections:["fonts"]}).fonts for valid families.',
     params: [OPT_CLIP_ID, p('elementIds', 'stringArray', 'Only these elements. Omit = all.')],
     writes: false,
   },
@@ -2408,7 +2416,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       '(same as the inspector color card\'s scheme picker).\n' +
       '- "project": project default + EVERY text document (the "recolor the whole film" move).\n' +
       'Per-clip isolation matters: use "clip" or "default" unless the user asked for the whole ' +
-      'project. Theme ids come from get_typography_capabilities().themes; unknown ids are ' +
+      'project. Theme ids come from get_typography_capabilities({sections:["themes"]}).themes; unknown ids are ' +
       'rejected instead of silently falling back to the default.',
     params: [
       OPT_CLIP_ID,
@@ -2431,7 +2439,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       '- base: clone this theme (built-in or custom) as the starting point. Omit = the theme the ' +
       'document uses now.\n' +
       '- colors: PARTIAL patch, e.g. { "dk1": "#0b0b0f", "accent1": "#ff8a00" }. Keys must be real ' +
-      'slots (get_typography_capabilities().themeSlots); values must be hex. Omitted slots keep ' +
+      'slots (get_typography_capabilities({sections:["themeSlots"]}).themeSlots); values must be hex. Omitted slots keep ' +
       'the base value, so you never have to read the whole palette back.\n' +
       '- scope: clip (default) | project (apply to every text document too).\n' +
       'Returns the stored theme (id / name / full colors) — reuse `theme.id` with typo_set_theme.',
@@ -2450,7 +2458,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
     description:
       'Delete a CUSTOM theme and clean every reference to it (`project.typographyTheme` + per-document ' +
       'themes), so no dangling ids are left behind. Built-in themes cannot be removed.',
-    params: [req('themeId', 'string', 'Custom theme id (from get_typography_capabilities().themes).')],
+    params: [req('themeId', 'string', 'Custom theme id (from get_typography_capabilities({sections:["themes"]}).themes).')],
     writes: true,
   },
   {

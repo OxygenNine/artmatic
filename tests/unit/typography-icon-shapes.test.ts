@@ -138,7 +138,7 @@ describe('全量图标转换守卫', () => {
 
     for (const file of files) {
       const raw = readFileSync(join(dir, file), 'utf8');
-      const m = /const iconData = (\{[\s\S]*?\});/.exec(raw);
+      const m = /const (?:__)?iconData\s*=\s*(\{[\s\S]*?\});/.exec(raw);
       if (!m) {
         empty.push(file);
         continue;

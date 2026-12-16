@@ -10,6 +10,8 @@ vi.mock('../../src/agent/llm/transport', () => ({
 import { AgentSession } from '../../src/agent/llm/session';
 import { AGENT_TOOLS } from '../../src/agent/tools';
 import {
+  MAX_CONCURRENT_SUBAGENTS,
+  SUMMARY_MAX_CHARS,
   WRITE_TARGETS,
   checkWrite,
   claimDomains,
@@ -24,6 +26,7 @@ import {
   writeTargetsOf,
   type WriteClaim,
 } from '../../src/agent/llm/subagents';
+import { attachImageRefs, registerAgentImage, resetAgentImages } from '../../src/agent/llm/image-store';
 
 // 每个用例都从干净的 mock 出发：`mockResolvedValueOnce` 留在队列里会悄悄顶掉
 // 下一个用例的 `mockImplementation`（表现是「断言里拿到 undefined」）。
@@ -201,7 +204,6 @@ describe('子代理预设', () => {
     'wait_for_agent',
     'cancel_agent',
     'ask_user',
-    'goal_done',
     'plugin_try',
     'plugin_install',
     'plugin_invoke',
@@ -327,10 +329,55 @@ describe('parseSubagentResult', () => {
     expect(r.unstructured).toBe(true);
   });
 
-  it('超长 summary 被截断', () => {
-    const long = 'x'.repeat(5000);
+  it('超长 summary 被截断到 20K', () => {
+    const long = 'x'.repeat(SUMMARY_MAX_CHARS + 5000);
     const r = parseSubagentResult(JSON.stringify({ summary: long }));
-    expect(r.summary.length).toBeLessThan(5000);
+    expect(r.summary.length).toBe(SUMMARY_MAX_CHARS);
+  });
+
+  it('并发上限是 8', () => {
+    expect(MAX_CONCURRENT_SUBAGENTS).toBe(8);
+  });
+
+  it('解析结果里的图片引用：images 数组与内联 markdown 都收', () => {
+    const r = parseSubagentResult(
+      JSON.stringify({
+        summary: 'see ![hero](artmatic-image://img-abc)',
+        images: [
+          'artmatic-image://img-1',
+          { url: 'artmatic-image://img-2', caption: 'contact sheet' },
+          { url: 'https://example.com/x.png' },
+        ],
+      }),
+    );
+    expect(r.images).toEqual([
+      { url: 'artmatic-image://img-1' },
+      { url: 'artmatic-image://img-2', caption: 'contact sheet' },
+      { url: 'artmatic-image://img-abc' },
+    ]);
+  });
+
+  it('非 JSON 结果也保留里面出现的图片地址', () => {
+    const r = parseSubagentResult('look at artmatic-image://img-x please');
+    expect(r.unstructured).toBe(true);
+    expect(r.images).toEqual([{ url: 'artmatic-image://img-x' }]);
+  });
+});
+
+/* ------------------------------------------------------- 图片持久化地址 */
+
+describe('agent image store', () => {
+  beforeEach(() => resetAgentImages());
+
+  it('同一张图得到同一个地址，并写进工具回执 JSON', () => {
+    const img = { base64: 'aGVsbG8=', mimeType: 'image/png', caption: 'frame' };
+    const a = registerAgentImage(img);
+    const b = registerAgentImage(img);
+    expect(a.url).toMatch(/^artmatic-image:\/\//);
+    expect(b.url).toBe(a.url);
+    const text = attachImageRefs(JSON.stringify({ ok: true, data: { w: 10, h: 10 } }), [a]);
+    const parsed = JSON.parse(text) as { ok: boolean; data: { imageUrl: string } };
+    expect(parsed.data.imageUrl).toBe(a.url);
   });
 });
 
@@ -428,7 +475,7 @@ describe('子代理结果的投递', () => {
       return Promise.resolve(stopResult());
     });
 
-    let queued = ['[subagent view a1] tracks 3-5 are empty'];
+    let queued = [{ text: '[subagent view a1] tracks 3-5 are empty', images: [] }];
     const session = new AgentSession({
       config: CONFIG,
       control: {

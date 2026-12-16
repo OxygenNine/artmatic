@@ -60,6 +60,7 @@ import {
   fetchBalance,
   MAX_STEPS_LIMIT,
   providerOf,
+  setAgentImageStorage,
   SuspendGate,
   type BalanceSnapshot,
   type SubagentHost,
@@ -69,6 +70,7 @@ import { resumedMessages, type AgentSessionRecord, type AgentStoredMessage, type
 import type { ToolSource } from '../../agent/types';
 import { contextRefKey, mergeContextRefs, type ContextRef } from '../../agent/context';
 import { planChecklist } from '../../agent/memo';
+import type { AgentMode } from '../../agent/mode';
 import {
   REVIEW_WALL_MS,
   parseVerdict,
@@ -91,6 +93,17 @@ import {
 } from './agent-prefs';
 import { modelCatalog } from './model-catalog.svelte';
 import { appState } from '../app-state.svelte';
+
+/*
+ * Agent 产出的图片地址要能落进工程目录（`<工程>/agent/images/<id>.png`）。
+ * 依赖方向是 ui → agent/llm，所以在 UI 装配点把存储能力注进去。
+ */
+setAgentImageStorage({
+  persist: async (image) => {
+    await appState.persistAgentImage(image.id, image.bytes);
+  },
+  load: (id) => appState.loadAgentImage(id),
+});
 
 const KEY = 'artmatic.agent';
 
@@ -294,6 +307,20 @@ function loadPrefs(): AgentPrefs {
  */
 class AgentChannel {
   messages = $state<AgentMessage[]>([]);
+  /**
+   * 流式增量的缓冲：**一帧提交一次**（rAF），而不是每个 token 一次。
+   *
+   * 每个 token 重建整个 messages 数组 + 触发一次 Markdown 重解析，在长回答里
+   * 是 O(n²) 的主线程占满（表现为预览 FPS 暴跌）。缓冲是普通字段，不参与响应式。
+   */
+  private pendingDelta: { id: string; role: 'assistant' | 'reasoning'; text: string } | null = null;
+  private deltaHandle: number | null = null;
+  private deltaIsRaf = false;
+  /**
+   * 每个子代理最近一条里层事件的 kind（用于把连续 reasoning 增量合并成一个
+   * 「思考过程」块；工具 / 回答事件把它切开）。只活在内存，随 end 清理。
+   */
+  private subLastKind = new Map<string, string>();
   status = $state<AgentStatus>('idle');
   busy = $state(false);
   /** 上下文用量（发送按钮左侧的环形进度）。 */
@@ -434,7 +461,7 @@ class AgentChannel {
   async send(
     text: string,
     images: { base64: string; mimeType: string }[] = [],
-    opts: { goal?: boolean; synthetic?: boolean } = {},
+    opts: { synthetic?: boolean } = {},
   ): Promise<void> {
     const host = this.host;
     /*
@@ -506,12 +533,13 @@ class AgentChannel {
     host.contextRefs = [];
     const skills = host.takeSkillRefs();
     try {
-      await session.send(text, images, refs, skills, opts);
+      await session.send(text, images, refs, skills, { mode: host.prefs.mode });
     } finally {
       // clear / 恢复历史之后这一轮已经作废，不能改新一轮的 busy 与指标。
       // 切工程**不**作废（那只是挂起），所以这一支照常收尾 —— 只是写进
       // 本通道自己的字段，与当前界面上显示的是哪一份无关。
       if (turn === this.turnSeq) {
+        this.flushDelta();
         this.busy = false;
         this.status = 'idle';
         this.lastMs = Date.now() - started;
@@ -599,6 +627,7 @@ class AgentChannel {
     this.subagents?.cancelAll();
     this.session?.clear();
     this.turnSeq++;
+    this.cancelDelta();
     this.busy = false;
     this.messages = [];
     this.lastWrites = 0;
@@ -886,6 +915,7 @@ class AgentChannel {
   private onSubagentEvent(e: Extract<SessionEvent, { kind: 'subagent' }>): void {
     if (e.phase === 'start') {
       this.indexByAgent.set(e.agentId, this.messages.length);
+      this.subLastKind.set(e.agentId, 'start');
       this.push({
         id: nextId(),
         role: 'subagent',
@@ -909,6 +939,7 @@ class AgentChannel {
     if (!sub) return;
 
     if (e.phase === 'end') {
+      this.subLastKind.delete(e.agentId);
       this.patchMessage(i, {
         subagent: {
           ...sub,
@@ -923,15 +954,38 @@ class AgentChannel {
 
     const inner = e.event;
     if (!inner) return;
+    const prevKind = this.subLastKind.get(e.agentId) ?? '';
+    this.subLastKind.set(e.agentId, inner.kind);
+    if (inner.kind === 'reasoning') {
+      if (!inner.text) return;
+      const last = sub.tools[sub.tools.length - 1];
+      if (prevKind === 'reasoning' && last?.role === 'reasoning') {
+        const tools = sub.tools.slice();
+        tools[tools.length - 1] = { ...last, text: last.text + inner.text };
+        this.patchMessage(i, { subagent: { ...sub, tools } });
+      } else {
+        this.patchMessage(i, {
+          subagent: {
+            ...sub,
+            tools: [...sub.tools, { id: nextId(), role: 'reasoning', text: inner.text }],
+          },
+        });
+      }
+      return;
+    }
     if (inner.kind === 'tool') {
       if (inner.status === 'running') {
         this.patchMessage(i, {
           subagent: {
             ...sub,
-            // 新一次工具往返开始 = 上一段话已经说完，卡片正文只留最后一段。
+            // 新一次工具往返开始 = 上一段话已经说完；卡片正文只留最后一段，
+            // 但完整过程里把那段话接回时间线（思考过程 / 工具调用之间的话）。
             text: '',
             tools: [
               ...sub.tools,
+              ...(sub.text.trim()
+                ? [{ id: nextId(), role: 'assistant' as const, text: sub.text }]
+                : []),
               {
                 id: nextId(),
                 role: 'tool',
@@ -993,7 +1047,72 @@ class AgentChannel {
     }
   }
 
+  private queueDelta(role: 'assistant' | 'reasoning', text: string): void {
+    if (!text) return;
+    const last = this.messages[this.messages.length - 1];
+    if (!last || last.role !== role) {
+      this.flushDelta();
+      const id = nextId();
+      this.push({ id, role, text: '' });
+      this.pendingDelta = { id, role, text };
+    } else if (this.pendingDelta && this.pendingDelta.id === last.id) {
+      this.pendingDelta.text += text;
+    } else {
+      this.flushDelta();
+      this.pendingDelta = { id: last.id, role, text };
+    }
+    this.scheduleDeltaFlush();
+  }
+
+  private scheduleDeltaFlush(): void {
+    if (this.deltaHandle !== null) return;
+    const run = (): void => {
+      this.deltaHandle = null;
+      this.flushDelta();
+    };
+    if (typeof requestAnimationFrame === 'function') {
+      this.deltaIsRaf = true;
+      this.deltaHandle = requestAnimationFrame(run);
+    } else {
+      this.deltaIsRaf = false;
+      this.deltaHandle = setTimeout(run, 16) as unknown as number;
+    }
+  }
+
+  private flushDelta(): void {
+    const pending = this.pendingDelta;
+    this.pendingDelta = null;
+    if (this.deltaHandle !== null) {
+      if (this.deltaIsRaf && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.deltaHandle);
+      } else {
+        clearTimeout(this.deltaHandle);
+      }
+      this.deltaHandle = null;
+    }
+    if (!pending?.text) return;
+    const idx = this.messages.findIndex((m) => m.id === pending.id);
+    if (idx < 0) return;
+    const current = this.messages[idx];
+    if (!current) return;
+    this.patchMessage(idx, { text: `${current.text}${pending.text}` });
+  }
+
+  private cancelDelta(): void {
+    this.pendingDelta = null;
+    if (this.deltaHandle !== null) {
+      if (this.deltaIsRaf && typeof cancelAnimationFrame === 'function') {
+        cancelAnimationFrame(this.deltaHandle);
+      } else {
+        clearTimeout(this.deltaHandle);
+      }
+      this.deltaHandle = null;
+    }
+  }
+
   onEvent(e: SessionEvent): void {
+    // 非增量事件到来前先把攒着的流式文本落进消息，保证顺序（工具卡 / 状态 / 收尾）。
+    if (e.kind !== 'assistant' && e.kind !== 'reasoning') this.flushDelta();
     switch (e.kind) {
       case 'user':
         this.push({
@@ -1004,30 +1123,12 @@ class AgentChannel {
           ...(e.files?.length ? { files: e.files } : {}),
         });
         break;
-      case 'assistant': {
-        const last = this.messages[this.messages.length - 1];
-        if (last && last.role === 'assistant') {
-          // 流式增量：原地追加到最后一条 assistant。
-          const next = this.messages.slice();
-          next[next.length - 1] = { ...last, text: last.text + e.text };
-          this.messages = next;
-        } else {
-          this.push({ id: nextId(), role: 'assistant', text: e.text });
-        }
+      case 'assistant':
+        this.queueDelta('assistant', e.text);
         break;
-      }
-      case 'reasoning': {
-        // 同一段思考流式追加（模型开思考时才有）。
-        const last = this.messages[this.messages.length - 1];
-        if (last && last.role === 'reasoning') {
-          const next = this.messages.slice();
-          next[next.length - 1] = { ...last, text: last.text + e.text };
-          this.messages = next;
-        } else {
-          this.push({ id: nextId(), role: 'reasoning', text: e.text });
-        }
+      case 'reasoning':
+        this.queueDelta('reasoning', e.text);
         break;
-      }
       case 'ask':
         // 卡片由 `askUser()` 插入（它要拿 id 回填答案），这里只更新状态。
         this.status = 'awaiting-user';
@@ -1133,6 +1234,8 @@ class AgentUiState {
   private channels = new Map<string, AgentChannel>();
 
   private control: AgentControlPlane | null = null;
+  /** 控制平面是否已装配（`$state`：`control` 是普通字段，单独给它一个可追踪信号）。 */
+  private controlReady = $state(false);
   /**
    * 会话持有的**同一个** config 对象：改设置时原地更新字段。
    *
@@ -1158,6 +1261,16 @@ class AgentUiState {
   /** 当前提供商（注册表条目）。 */
   get provider(): ProviderDef {
     return providerOfPrefs(this.prefs);
+  }
+
+  /** 自主度：Wish（Agent 决定画面）/ Edit（用户决定画面）。 */
+  get mode(): AgentMode {
+    return this.prefs.mode;
+  }
+
+  setMode(mode: AgentMode): void {
+    if (this.prefs.mode === mode) return;
+    this.setPrefs({ mode });
   }
 
   /** 当前提供商的 key（渲染时直接读，不用另开一份 `$state` 镜像）。 */
@@ -1277,6 +1390,7 @@ class AgentUiState {
       ch.allowTryThisSession = false;
     }
     this.control = control;
+    this.controlReady = true;
   }
 
   /**
@@ -1597,7 +1711,7 @@ class AgentUiState {
   }
 
   get ready(): boolean {
-    return Boolean(this.control) && this.apiKey.trim().length > 0;
+    return this.controlReady && this.apiKey.trim().length > 0;
   }
 
   /** 当前提供商可用的申请地址（`custom` 没有）。 */
@@ -1656,7 +1770,7 @@ class AgentUiState {
   async send(
     text: string,
     images: { base64: string; mimeType: string }[] = [],
-    opts: { goal?: boolean; synthetic?: boolean } = {},
+    opts: { synthetic?: boolean } = {},
   ): Promise<void> {
     await this.active.send(text, images, opts);
   }

@@ -59,7 +59,7 @@ does not erase the existing animation.
 - `target: 'box'` moves the text box and its background; `target: 'content'` moves only the
   glyph / image content. Pick the one that matches the visual object.
 - Do not animate the same property twice on the same target layer. Extend the existing track.
-- Use presets from `get_typography_capabilities` rather than guessing preset names.
+- Use presets from `get_typography_capabilities({sections:["animations"]}).animations.presets` rather than guessing preset names.
 
 Entrances should establish a readable state quickly. Keep continuous floating, rotation and
 blur subordinate to reading; a strong entrance on every word becomes visual metronome noise.
@@ -80,7 +80,7 @@ rect: content pushed beyond the document canvas is cropped.
 ### Scripts
 
 Use document scripts only for behaviour that tracks and camera cannot express. Read
-`get_typography_capabilities().scripts` first. Scripts must be synchronous, stateless functions
+`get_typography_capabilities({sections:["scripts"]}).scripts` first. Scripts must be synchronous, stateless functions
 of time and are disabled by the global preference by default. Tell the user to enable them and
 verify the rendered result; never claim a scripted effect is visible while the switch is off.
 

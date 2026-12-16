@@ -12,7 +12,7 @@
 import { describe, expect, it } from 'vitest';
 import { createControlPlane, type AgentControlPlane } from '../../src/agent/control-plane';
 import { CONTROL_API_VERSION } from '../../src/agent/types';
-import type { ControlContext, ControlResult } from '../../src/agent/types';
+import type { ControlContext, ControlResult, TypographyCapabilities } from '../../src/agent/types';
 import { ProjectStore } from '../../src/core/project-store';
 import { createBlankProject } from '../../src/core/demo-project';
 import { createTypographyDocument } from '../../src/typography/document';
@@ -119,7 +119,9 @@ describe('读接口', () => {
         profiles: [{ family: 'My Custom Face', weights: [400, 600], italic: false }],
       }),
     });
-    const caps = await ok(h.cp.getTypographyCapabilities());
+    const caps = (await ok(
+      h.cp.getTypographyCapabilities({ sections: ['fonts'] }),
+    )) as TypographyCapabilities;
     expect(caps.fonts.builtin.map((f) => f.family)).toEqual(['Inter', 'JetBrains Mono', 'Lora', 'Outfit']);
     expect(caps.fonts.platform.os).toBe('windows');
     expect(caps.fonts.platform.families.some((f) => f.family === 'Microsoft YaHei')).toBe(true);
@@ -129,6 +131,25 @@ describe('读接口', () => {
     expect(caps.fonts.local.userInstalled.map((f) => f.family)).toEqual(['My Custom Face']);
     expect(caps.fonts.local.userInstalled[0]!.weights).toEqual([400, 600]);
     expect(JSON.parse(JSON.stringify(caps.fonts))).toEqual(caps.fonts);
+  });
+
+  it('getTypographyCapabilities 无参只回分段索引，sections 取段、错段名报 invalid-argument', async () => {
+    const h = harness();
+    const idx = await ok(h.cp.getTypographyCapabilities());
+    expect(idx).toMatchObject({ index: true });
+    const sections = (idx as { sections?: { key: string; chars: number }[] }).sections ?? [];
+    expect(sections.some((s) => s.key === 'generators' && s.chars > 10_000)).toBe(true);
+    expect(sections.some((s) => s.key === 'units')).toBe(true);
+
+    const only = await ok(h.cp.getTypographyCapabilities({ sections: ['units'] }));
+    expect(Object.keys(only)).toEqual(['units']);
+
+    const bad = await h.cp.getTypographyCapabilities({ sections: ['nope'] });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) {
+      expect(bad.error.code).toBe('invalid-argument');
+      expect((bad.error.detail as { validSections?: string[] }).validSections).toContain('units');
+    }
   });
 
   it('three_view 分页读内联代码（行号 + nextOffset）', async () => {

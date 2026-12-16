@@ -220,7 +220,7 @@ describe('toolsFor（按附加 API 过滤）', () => {
     const missing = AGENT_TOOLS.map((t) => t.name)
       .filter((n) => !none.includes(n))
       .sort();
-    expect(missing).toEqual(['goal_done', 'web_fetch', 'web_search']);
+    expect(missing).toEqual(['web_fetch', 'web_search']);
   });
 
   it('两家能力可以分开（只有 search 没有 fetch）', () => {

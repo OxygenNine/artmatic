@@ -25,11 +25,12 @@
 import type { ToolOutcome } from './types';
 import type { ToolSpec } from '../tools';
 import { AGENT_TOOLS } from '../tools';
+import { extractAgentImageUrls } from './image-store';
 
 /* --------------------------------------------------------------- 常量 */
 
 /** 同时在跑的子代理上限。 */
-export const MAX_CONCURRENT_SUBAGENTS = 3;
+export const MAX_CONCURRENT_SUBAGENTS = 8;
 /**
  * 单个子代理的墙钟上限（毫秒）。到点 abort，已产出的内容照常返回。
  *
@@ -47,7 +48,7 @@ export const SUBAGENT_WALL_MS = 1_800_000;
  */
 export const SUBAGENT_CONTEXT_TOKENS = 400_000;
 /** 回给父代理的 summary 字符上限（结果不该把父的上下文再撑爆一次）。 */
-export const SUMMARY_MAX_CHARS = 1_200;
+export const SUMMARY_MAX_CHARS = 20_000;
 
 /** 父代理在栅栏里的 owner id。 */
 export const PARENT_OWNER = 'parent';
@@ -91,13 +92,19 @@ const CONTRACT = `You are a subagent of Artmatic, a glitch-art video editor. You
 parent agent cannot see your tool calls and will only read your final message.
 
 Return ONE JSON object and nothing else:
-{"summary": "...", "evidence": ["..."], "gaps": ["..."], "needsDecision": null}
+{"summary": "...", "evidence": ["..."], "gaps": ["..."], "needsDecision": null, "images": []}
 
-- "summary": what you found or did, at most 1200 characters. Plain facts, no preamble.
+- "summary": what you found or did, at most 20000 characters. Plain facts, no preamble.
 - "evidence": concrete things you actually read — clip ids, frame times, numbers, source lines.
   Never claim something you did not observe.
 - "gaps": what you could not check. An honest gap is worth more than a guess.
 - "needsDecision": if the task needs a human decision, put the question here instead of guessing.
+- "images": optional. Every image tool result carries a persistent address in \`imageUrl\`
+  (artmatic-image://<id>). To show the parent a rendered frame / contact sheet, put its address
+  here as {"url": "artmatic-image://...", "caption": "..."} (or a bare address string).
+  You can also write it inline in summary as ![caption](artmatic-image://...). The parent
+  receives both the address and the image itself. Only reference addresses you actually saw
+  in a tool result.
 
 Rules:
 - You cannot ask the user anything. There is no human in your loop.
@@ -750,11 +757,33 @@ export function domainsOverlap(a: readonly string[], b: readonly string[]): bool
 
 /* ------------------------------------------------------------ 结果契约 */
 
+export interface SubagentImageRef {
+  /** 持久化图片地址（`artmatic-image://<id>`）。 */
+  url: string;
+  caption?: string;
+}
+
+/** 已解析成可注入载荷的图片（子代理结果 → 父会话）。 */
+export interface SubagentDeliveryImage {
+  base64: string;
+  mimeType: string;
+  caption: string;
+  url?: string;
+}
+
+/** 投递给父会话的一条结果：文本 + 引用到的图片本体。 */
+export interface SubagentDelivery {
+  text: string;
+  images: SubagentDeliveryImage[];
+}
+
 export interface SubagentResult {
   summary: string;
   evidence: string[];
   gaps: string[];
   needsDecision: string | null;
+  /** 子代理在结果里引用 / 提供的持久化图片地址（已去重）。 */
+  images?: SubagentImageRef[];
   /** 模型没按契约输出（原文被当成 summary）。 */
   unstructured: boolean;
   /**
@@ -773,6 +802,39 @@ function strArray(v: unknown): string[] {
     .filter((x): x is string => typeof x === 'string' && x.trim() !== '')
     .map((x) => x.trim())
     .slice(0, 24);
+}
+
+const MAX_RESULT_IMAGES = 12;
+
+function parseResultImages(raw: unknown, texts: readonly string[]): SubagentImageRef[] {
+  const out: SubagentImageRef[] = [];
+  const seen = new Set<string>();
+  const push = (url: string, caption?: string): void => {
+    const clean = url.trim();
+    if (!clean || seen.has(clean) || out.length >= MAX_RESULT_IMAGES) return;
+    if (!clean.startsWith('artmatic-image://')) return;
+    seen.add(clean);
+    const cap = caption?.trim();
+    out.push(cap ? { url: clean, caption: cap.slice(0, 300) } : { url: clean });
+  };
+  if (typeof raw === 'string') {
+    push(raw);
+  } else if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (typeof item === 'string') {
+        push(item);
+      } else if (item && typeof item === 'object') {
+        const rec = item as Record<string, unknown>;
+        const url = typeof rec.url === 'string' ? rec.url : typeof rec.src === 'string' ? rec.src : '';
+        const caption = typeof rec.caption === 'string' ? rec.caption : undefined;
+        if (url) push(url, caption);
+      }
+    }
+  }
+  for (const text of texts) {
+    for (const url of extractAgentImageUrls(text)) push(url);
+  }
+  return out;
 }
 
 /** 从（可能带 fence / 前后废话的）最终回答里抠出契约对象。永不抛。 */
@@ -795,27 +857,37 @@ export function parseSubagentResult(text: string): SubagentResult {
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) continue;
       const summary = typeof parsed.summary === 'string' ? parsed.summary.trim() : '';
       if (!summary) continue;
+      const evidence = strArray(parsed.evidence);
+      const needsDecision =
+        typeof parsed.needsDecision === 'string' && parsed.needsDecision.trim()
+          ? parsed.needsDecision.trim()
+          : null;
+      const images = parseResultImages(parsed.images ?? parsed.imageUrls ?? parsed.imageUrl, [
+        summary,
+        ...evidence,
+        ...(needsDecision ? [needsDecision] : []),
+      ]);
       return {
         summary: summary.slice(0, SUMMARY_MAX_CHARS),
-        evidence: strArray(parsed.evidence),
+        evidence,
         gaps: strArray(parsed.gaps),
         ...(parsed.verdict === 'done' || parsed.verdict === 'partial' || parsed.verdict === 'broken'
           ? { verdict: parsed.verdict }
           : {}),
-        needsDecision:
-          typeof parsed.needsDecision === 'string' && parsed.needsDecision.trim()
-            ? parsed.needsDecision.trim()
-            : null,
+        ...(images.length ? { images } : {}),
+        needsDecision,
         unstructured: false,
       };
     } catch {
       /* 试下一个候选 */
     }
   }
+  const rawImages = parseResultImages([], [raw]);
   return {
     summary: raw.slice(0, SUMMARY_MAX_CHARS),
     evidence: [],
     gaps: ['result not structured (the subagent did not return the JSON contract)'],
+    ...(rawImages.length ? { images: rawImages } : {}),
     needsDecision: null,
     unstructured: true,
   };
@@ -851,7 +923,7 @@ export interface DetachedOutcome {
 
 /** 会话层关心「把排队的结果取走」+「这一轮要不要暴露 spawn 工具」。 */
 export interface SubagentInbox {
-  takeResults(): string[];
+  takeResults(): SubagentDelivery[];
   cancelAll(): void;
   /** 设置开关。`false` 时 `spawn_agent` 从工具表消失。 */
   available(): boolean;

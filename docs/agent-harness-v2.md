@@ -1,7 +1,7 @@
 # 0.4.1：将自由交还智能 —— Agent Harness V2
 
-> 状态：**部分已实现**（2026-12-15）。基线 `0.4.0`。
-> 已实现：Layer 1 感知层（除 `look_library`）、Layer 2 工程色板 / Design Token / 分镜与意图声明 / 字体三档清单 / Agent 特效描述（§6.5）与分组（§6.6）；其余仍为设计稿。
+> 状态：**部分已实现**（2026-12-16）。基线 `0.4.0`。
+> 已实现：Layer 1 感知层（除 `look_library`）、Layer 2 工程色板 / Design Token / 分镜与意图声明 / 字体三档清单 / Agent 特效描述（§6.5）与分组（§6.6）、Layer 5 的 Wish/Edit 两档模式与空状态开关（§9.1）；其余仍为设计稿。
 > 约束真源：根 `AGENTS.md` §1.9 + `src/agent/AGENTS.md`；本文只写取舍与部件，不复制约束原文。
 > 证据标注：标「已复核」的结论读过源码并能给出 `file:line`；标「未复核」的来自统计或估算，落地前要自己量一遍。
 
@@ -84,7 +84,7 @@ Artmatic 的产物是一张由 260 个它没见过的预设组成的图谱，名
 | 工具数 | 127（core 72 / typo 30 / plugin 12 / media 7 / three 3 / layout3d 3） | `tools.ts` 里 `name: '...'` 计数（已复核） |
 | 写工具 | 79 | `writes: true` 计数（已复核） |
 | 描述字符串总量 | ≈ 7.4 万字符（≈ 2 万 token） | `tools.ts` 里长度 ≥4 的单引号字面量求和（已复核；**未实测请求体**） |
-| 应用内过滤维度 | 4（search / fetch / subagents / goal） | `session.ts:1059`（已复核） |
+| 应用内过滤维度 | 3（search / fetch / subagents） | `session.ts`（已复核） |
 | MCP 侧 | 有 toolsets 分组 | `mcp/toolsets.mjs` |
 
 ### 2.2 def 与素材
@@ -221,7 +221,7 @@ Artmatic 的产物是一张由 260 个它没见过的预设组成的图谱，名
 > 局部补丁，可 `apply: project | clip | none`；被多片段共用时写时复制 fork，不会一处改全片变色）、
 > `palette_sheet`（见 §5：`paletteIds` 每页 6 个 / 省略看当前 / `roles` 临时覆盖预览不落库）。
 > 读回：`get_capabilities().palette`（roles / roleSlots / current / themes 含角色色值 + description）、
-> `get_typography_capabilities().themes`（完整槽位色值）、`get_scene().palette` / `describe().palette`
+> `get_typography_capabilities({sections:["themes"]}).themes`（完整槽位色值）、`get_scene().palette` / `describe().palette`
 > / `get_scene().clips[].palette`。每轮经 `llm/session.ts::projectAssetsText` 贴在 user 消息尾部注入
 > （带 rev tag 去重，色板改动后下一轮自动重注入，不进系统提示）。提示词改为以工程色板为基线，
 > 先用 `set_palette` 选定再铺开。未实现：把「先选色板 → 写分镜」做成硬流程（目前是提示词引导）。
@@ -271,7 +271,7 @@ Artmatic 的产物是一张由 260 个它没见过的预设组成的图谱，名
 
 > 已实现（2026-12-15）：`typography/system-fonts.ts`（两张目录 + 性格描述 + 别名 + 角色推荐）、
 > `typography/font-inventory.ts`（三档清单，tier C 由 Local Font Access 枚举结果对预装目录做
-> 族名集合差得出，经 `ControlContext.getLocalFonts` 注入）、`get_typography_capabilities().fonts`、
+> 族名集合差得出，经 `ControlContext.getLocalFonts` 注入）、`get_typography_capabilities({sections:["fonts"]}).fonts`、
 > `font_sheet`（`system` / `builtin` / `all` / `user`，显式 `families` 未安装进 `missing` 并标
 > `resolved:false`）、`typo_measure` 的 `fontResolved` / `summary.unresolvedFonts`。
 > 预装目录来源：Microsoft Learn「Windows 11 font list」+ 中文按需功能包、Apple Support
@@ -404,12 +404,24 @@ Wish / Edit 区分的是**谁拥有美术方向的决定权**，不是改动规�
 | 收尾契约 | 「完成」= 交出整片联系表 + 通过一次 critic | 「完成」= 请求的改动已落地并验证，且没碰别的 |
 | 快照 | 轮前自动快照，可一键回到「许愿之前」 | 一轮一笔撤销（现状） |
 | 偏差 | 自由 | 计划外写入必须带 `reason`，UI 显示 chip |
-| 回复风格 | 做了什么、假设了什么 | 改了什么、diff 在哪 |
-| `ask_user` | 带着假设继续，事后说明 | 偏离计划即歧义，先问 |
+| 回复风格 | 做了什么；对已有工程做许愿式编辑 / 新增画面时说明假设了什么 | 改了什么、diff 在哪 |
+| `ask_user` | 带着假设继续，事后说明；用户只有模糊想法时，写计划阶段先对齐需求 | 偏离计划即歧义，先问 |
 
 一个附带简化：这一根轴**吞掉现有的 plan 模式与 goal 模式** ——
 「写详细计划」是 Edit 的一种形态，「别停一直做」是 Wish 的强化。
 UI 上一个两档开关 + 现有斜杠命令作快捷方式，比三个重叠概念清楚。
+
+> 已实现（2026-12-16）：`/plan` 与 `/goal` 命令已移除；空状态 Agent 抽屉中心是 Wish / Edit 两档开关
+> （Lucide `sparkles` / `pen-line`，激活项展开成胶囊、未激活项收成圆钮的平滑切换），
+> 子代理入口是输入框上方的悬浮胶囊与列表浮窗；点列表项后整个抽屉切到子代理界面（最开头
+> 是主代理任务 + 完整思考过程 / 工具调用 / 结论，输入框替换为底部「返回主代理」）。不再有
+> 「对话 / 子代理」页签；两档**共享完整工具集**，
+> 能对工程做的操作完全一样，差别只在提示词（`agent/mode.ts`）：模式指令贴在本轮 user 消息尾部，
+> 同一模式不重复注入，切换时追加一条新指令 —— 系统提示仍保持整会话常量，不破坏前缀缓存。
+> Wish 的「假设了什么」只用于**对已有工程做许愿式编辑 / 新增画面**；从零构建时没有既有画面要守，
+> 不需要列假设，除非用户中途给出了自己的意见。Wish 内部还要区分两种输入：用户只有一个模糊想法、
+> 想让 Agent 扩充成完整作品时，在写计划（`plan_write`）阶段用 `ask_user` 对齐无法推断的需求；
+> 用户完全放手时由 Agent 决定一切，不拿审美问题打断流程。
 
 **显式切换，不自动判定**：分不清文本来源的模型，判断「这次是许愿还是改细节」同样不可靠。
 
@@ -433,6 +445,14 @@ UI 上一个两档开关 + 现有斜杠命令作快捷方式，比三个重叠�
 
 真正会让并行子代理产出四不像的不是锁，是**共享的审美语境**：
 子代理看不到父代理脑子里的分镜、色板与 Token，结果通道又只有文字。
+
+> 已实现（2026-12-16）：并发上限提到 8 并在 `spawn_agent` 描述与系统提示里告知主代理；
+> `SUMMARY_MAX_CHARS` 20K；子代理工具产出的图片登记成持久化地址
+> `artmatic-image://<id>`（`<工程>/agent/images/<id>.png` 落盘 + 内存副本），
+> 结果契约可带 `images` / 内联 markdown 引用，父会话收到地址文本 + 图片本体。
+> 11.1 的流式性能项已处理：rAF 攒批增量、流式期间纯文本 / 完成再 Markdown、
+> rAF 滚动跟随保持贴底、`AgentImage` 的 Blob objectURL 惰性图片、`content-visibility`。
+> 未做：critic / shot brief / scope 预检扩展（critic 未实现，按用户要求暂不动）。
 
 ### 9.4 提示词修订清单
 

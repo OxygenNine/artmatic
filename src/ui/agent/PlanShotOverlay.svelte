@@ -137,7 +137,7 @@
   >
     <div class="plan-shot-head">
       <span class="plan-shot-name">{tr('agent.plan.shot.edit')}</span>
-      <span class="grow"></span>
+      <span class="plan-shot-grow"></span>
       <Button
         label={tr('agent.plan.cancel')}
         variant="ghost"
@@ -225,7 +225,7 @@
       {#if shown.title}
         <span class="plan-shot-name" data-testid="plan-shot-title">{shown.title}</span>
       {/if}
-      <span class="grow"></span>
+      <span class="plan-shot-grow"></span>
       <IconButton
         icon="pencil"
         label={tr('agent.plan.shot.edit')}
@@ -303,7 +303,7 @@
     white-space: nowrap;
     font-weight: 600;
   }
-  .grow {
+  .plan-shot-grow {
     flex: 1;
   }
   .plan-shot-fields {

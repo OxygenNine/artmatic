@@ -37,29 +37,6 @@ export function memoTag(kind: AgentMemoKind, rev: string): string {
   return `${MEMO_MARKER} — ${kind}, rev ${rev}]`;
 }
 
-/**
- * `/plan` 那一轮附加在用户消息前的指令。
- *
- * 放在这里而不是 i18n 表：它是**给模型看的**，永远不会显示给用户；i18n 表里
- * 混进一段不展示的英文会把「这文件里的每条都是界面文案」这条约定打破。
- */
-export const PLAN_TURN_REQUEST = `[plan mode] Do not change a single pixel this turn — produce the plan only.
-1. Read enough to be concrete: describe, get_scene({detail:"ids"}), and render_music_map when music drives it.
-2. Write the plan with plan_write. Sections: ## Goal (one sentence), ## Shots, ## Beats,
-   ## Palette (real hex values), ## Checklist (every step as an atomic "- [ ]" item, in the
-   order you will do them).
-   Under ## Shots write one shot per "### <start>–<end>s · <title>" heading (SECONDS, end
-   exclusive), followed by these "- key: value" lines:
-   - hero: the main visual (generator / def / image and what it shows)
-   - support: supporting layers / effects / palette roles
-   - motion: what moves during the shot (curves / modulators / beats)
-   - text: on-screen lettering, or none
-   - handoff: how this shot cuts into the next (beat / transition)
-   - intent: a deliberate departure from the rules (e.g. "intentionally monochrome"), or none
-   The preview shows the current shot card and lets the user edit it directly.
-3. Reply with three short lines: what the plan covers, how many steps, what you need from the user.
-Nothing else.`;
-
 /** 内容的稳定短哈希（FNV-1a 32 位）。只为「变了没有」，不是安全校验。 */
 export function memoRev(text: string): string {
   let h = 0x811c9dc5;

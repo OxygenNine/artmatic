@@ -78,5 +78,5 @@ Do not interleave these. Layout before content produces elements that all need m
 - Camera `depth`: 0 = follows the canvas exactly, 1 = fully parallaxed. All-zero depth
   renders pixel-identical to no camera at all, so "the camera did nothing" usually means
   every element is at depth 0.
-- `get_typography_capabilities().units` is the authority on px vs 0..1 per field, and
+- `get_typography_capabilities({sections:["units"]}).units` is the authority on px vs 0..1 per field, and
   `units.defaults` on what the agent path leaves unset. Read it before inventing values.

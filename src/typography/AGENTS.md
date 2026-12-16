@@ -462,7 +462,8 @@
      **第二次构建起必然失败**。`vite.config.ts` 的 `manualChunks` 按**首字母**分组。
 - 图标清单 / 内容是 `import.meta.glob` 对 `@lucide/svelte` **源文件**的 `?raw` 懒加载：
   glob 的 key（= 图标名）在构建期静态解析，零打包成本；每个 `.svelte` 里有一行
-  `const iconData = {...}` 由该包的构建模板写死。**升级这个包之后先跑
+  `export const __iconData = {...}`（v1.93 起；旧版 `const iconData`）由该包的构建模板写死。
+  **升级这个包之后先跑
   `tests/unit/typography-icon-shapes.test.ts` 的全量守卫**（1800+ 个图标逐个转换、坐标必须落在
   0..100）—— 模板变了的话表现是「选择器里那一格是空的」，没有任何报错。
 - **配色方案：颜色是「引用」而不是值**。`TextStyle.color` / `highlight` /

@@ -155,6 +155,70 @@ test('未填 Key：面板给出可执行的下一步，设置是独立 modal', a
   await expect(page.getByTestId('agent-settings-modal')).toBeVisible();
 });
 
+test('空状态：品牌字标与 Wish / Edit 切换，模式指令进请求体且工具集不变', async ({ page }) => {
+  await openPanel(page);
+  // 没有子代理时不显示旧的对话 / 子代理页签，也没有输入框上方的悬浮子代理入口。
+  await expect(page.getByTestId('agent-tabs')).toHaveCount(0);
+  await expect(page.getByTestId('agent-subagent-fab')).toHaveCount(0);
+  await expect(page.getByTestId('agent-empty')).toBeVisible();
+  await expect(page.getByTestId('agent-mode-wish')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('agent-mode-edit')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('agent-mode-desc')).toContainText('许愿式生成画面');
+
+  await page.getByTestId('agent-mode-edit').click();
+  await expect(page.getByTestId('agent-mode-edit')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('agent-mode-wish')).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByTestId('agent-mode-desc')).toContainText('精确编辑工程');
+  // 图标真的换了（不是只换颜色）：Edit 用 pen-line，Wish 用 sparkles。
+  await expect(page.getByTestId('agent-mode-edit').locator('svg')).toHaveAttribute(
+    'class',
+    /lucide-icon/,
+  );
+  expect(await page.getByTestId('agent-mode-edit').locator('svg').innerHTML()).not.toBe(
+    await page.getByTestId('agent-mode-wish').locator('svg').innerHTML(),
+  );
+
+  await configureKey(page);
+  // 配置好 Key 之后空状态不该再出现「去设置」。
+  await expect(page.getByTestId('agent-open-settings')).toHaveCount(0);
+  const llm = await stubLlm(page, [textChunk('好。') + DONE]);
+  await send(page, '改一下标题颜色');
+  await expect(page.getByTestId('agent-msg-assistant').last()).toContainText('好', { timeout: 20_000 });
+
+  const body = llm.bodies()[0]! as {
+    messages?: { role?: string; content?: unknown }[];
+    tools?: { function?: { name?: string } }[];
+  };
+  const users = (body.messages ?? []).filter((m) => m.role === 'user');
+  expect(JSON.stringify(users)).toContain('[agent mode — edit]');
+  // 模式只改提示词，不改工具集。
+  expect(body.tools?.length ?? 0).toBeGreaterThan(10);
+});
+
+test('空状态：已配置 Key 时不显示「去设置」按钮', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'artmatic.agent',
+      JSON.stringify({
+        prefsRev: 4,
+        providerId: 'deepseek',
+        overrides: { deepseek: { apiKey: 'sk-configured', model: 'deepseek-chat' } },
+        temperature: 0,
+        effort: 'off',
+        maxSteps: 200,
+        screenshots: true,
+        mediaPoolConfirm: true,
+        subagents: true,
+        reviewAfterTurn: false,
+        sessionOnly: false,
+      }),
+    );
+  });
+  await openPanel(page);
+  await expect(page.getByTestId('agent-empty')).toBeVisible();
+  await expect(page.getByTestId('agent-open-settings')).toHaveCount(0);
+});
+
 test('消息多到一屏时能滚动，且每条消息保持自己的高度（不被 flex 压扁）', async ({ page }) => {
   await openPanel(page);
   await configureKey(page);

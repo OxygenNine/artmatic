@@ -89,7 +89,7 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   组，也不经过控制平面（不写工程 / 不进撤销）。`clear()` 重置回 `core`；子代理走
   `opts.tools` 预设清单，绕过工具集且白名单挡住 meta。MCP 侧继续用
   `artmatic_use_toolset` + `notifications/tools/list_changed`。
-- 工具表里的 `requires` 过滤（`search` / `fetch` / `subagents` / `goal`）在工具集之前
+- 工具表里的 `requires` 过滤（`search` / `fetch` / `subagents`）在工具集之前
   生效；`toolsets` 的组计数按过滤后仍可用的工具算。
 - `web_search` / `web_fetch` 是 **appOnly**：它们要用页面里那份 API key，网关拿不到。
   还带 `requires: 'search' | 'fetch'` —— 由 `toolsFor(apis)` 按注册表过滤，
@@ -116,7 +116,7 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - `typo_measure` 是**纯读**的几何体检（文字实际内容高度 / 溢出 / 相交 / 出画）。
   文字度量优先用 DOM，没有 DOM 时标 `estimated:true`；别把估算当实测。
   `fontResolved:false` / `summary.unresolvedFonts` 报「声明了但没装」的族（含行内覆盖），
-  此时读数是回落字体的宽度。字体三档清单在 `get_typography_capabilities().fonts`。
+  此时读数是回落字体的宽度。字体三档清单在 `get_typography_capabilities({sections:["fonts"]}).fonts`。
 - `render_frame` / `frame_signature` 的 `only` 是**观察用**隔离（浅拷贝一个
   project 给渲染器，不改 store、不 bump version）。它只在出图这一帧生效。
   `trackId` / `elementId` 都接受数组。**隔离会连特效轨一起隐藏** —— 它是「看某一层
@@ -329,7 +329,7 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 
 - **工程色板库在 `get_capabilities().palette`**（`roles` / `roleSlots` / `current` /
   `themes`：id / 名称 / 内置与否 / Agent 描述 / 五个角色色值）；完整槽位色值在
-  `get_typography_capabilities().themes`（含 `description` / `roles` / `colors`）。
+  `get_typography_capabilities({sections:["themes"]}).themes`（含 `description` / `roles` / `colors`）。
   `get_scene().palette`、`describe().palette` 给当前工程色板；`get_scene().clips[].palette`
   给片段私有方案（文本片段读 `doc.theme`）。
 - **写工具在 look 工具集**（默认不公布，避免 core 超过 80 条告警线）：`set_palette`
@@ -354,6 +354,11 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   `variant_sheet` 的 effect 候选格同样回传详细版。
 - `detail:'ids'` 只给 id；`params` 给完整参数表（键 / 类型 / 区间 / 选项 / 默认值 /
   能否打关键帧）。**参数表可以很大**，所以支持 `ids` 过滤。
+- **排版能力清单必须分段读**：完整 `getTypographyCapabilities` 有 58k+ 字符，超过
+  `TOOL_TEXT_LIMIT`（20k），直接返回会被 `clip` 从某个 generator 参数中间剪断（非法
+  JSON）。所以控制平面无参只回**索引**（`TypographyCapabilitiesIndex`：段键 + JSON 字数），
+  `sections` 取顶层段、`generatorIds` 过滤最大的 `generators` 段；`executor` 在所选段仍超限时
+  回 `invalid-argument`（带 limit / chars）而不是把 JSON 剪半。单测守卫每段都落在 20k 内。
 - **`defAliases` 是「中文名 → id」的反向索引**（`def-aliases.ts`），两档都给：
   显示名从 `nameKey` 自动派生，口语同义词表在 `i18n/locales/<lang>/aliases.ts`
   （别名是语言相关的用户词汇，不是 def 的属性）。写入侧五个入口
@@ -393,7 +398,7 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   （`line` 在工厂里那条白色 4px 描边也一样被覆盖）。面板路径的实心紫是为「人先看见
   再改色」服务的，agent 的默认值必须**不改动画面** —— 一块没打算要的紫足以毁掉
   一张合成图，而 640 宽的截图里分辨不出它是不是默认值。默认值写在
-  `get_typography_capabilities().units.defaults` 里，别只写在代码注释里。
+  `get_typography_capabilities({sections:["units"]}).units.defaults` 里，别只写在代码注释里。
 - **生成器用 `fill` 画**：`barcode` / `hudticks` 这类是密集的闭合矩形，`stroke`
   会描每一根的轮廓，宽度一过就煳成实心板。这条写进了各自 spec 的 `notes`。
 - 布局优先走 `typo_layout`，别让模型手算坐标。布局结果回显每个元素的新 frame。
@@ -408,7 +413,7 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   （`scaleContent` 决定要不要过 `resizeDocument`）、`typo_update_group`（成组只建壳，
   不给样式壳不可见）、`typo_save_theme` / `typo_remove_theme` + `typo_set_theme({scope})`、
   `typo_reorder_element({op:'index'})`。配色的 `colors` 是**局部补丁**，槽位键从
-  `get_typography_capabilities().themeSlots` 取；删方案要连引用一起抹。
+  `get_typography_capabilities({sections:["themeSlots"]}).themeSlots` 取；删方案要连引用一起抹。
   `typo_save_theme` 带 `id` + `scope:'clip'` 时若**别的文本片段也在用那份方案**，
   会另存副本（返回的 `theme.id` 是副本 id）—— 与 UI「编辑方案」同一条写时复制
   判据（`core/schema.ts::textClipCountUsingTheme`）。要改所有用它的人就
@@ -432,7 +437,7 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   两条不能猜错的语义：**镜头不改变图层矩形**（位图永远覆盖 `doc.size`，推出画布 = 出画）、
   **全 depth 0 时画面与没有镜头逐像素相同**（缓存键也逐字相同 —— `docHash` 刻意不含
   camera / depth，它们的效果由 `camera.ts::parallaxSignature` 表达）。
-  模型的判断依据在 `get_typography_capabilities().units.camera / depth / cameraTracks`。
+  模型的判断依据在 `get_typography_capabilities({sections:["units"]}).units.camera / depth / cameraTracks`。
 - **镜头关键帧是第二条求值路径**：`typo_set_camera_animation({ channel, keys })`
   写 `doc.animations` 里的 `camera.*` 轨道（**整条覆盖写**，`null` / `[]` 删轨道），
   读回在 `get_typography_doc → cameraTracks`。三条不能猜错的语义：**有帧的通道
@@ -447,7 +452,7 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
 - **动画是文档的一部分**：`typo_set_animation` / `typo_add_element.animation` 写的是
   `typography/animation.ts` 的 CSS 动画（预览与导出同一条求值路径）。
   `keys[].at` 收 0..1 或 `{ beat: n }`（换算在 `control-plane.ts`，文档模型只收 0..1）；
-  预设名必须从 `get_typography_capabilities().animations.presets` 取 —— 猜错拼写
+  预设名必须从 `get_typography_capabilities({sections:["animations"]}).animations.presets` 取 —— 猜错拼写
   的表现是「动画没生效、也不报错」。视图里回显**完整动画字段**，否则模型读不回
   自己设过什么。
 - **格式刷 / 动画刷**（2026-10-24）：`typo_copy_style({ sourceId, targetIds, what })`
@@ -455,7 +460,7 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   只搬外观（填充 / 描边 / 圆角 / 文本样式 / 图片处理 / 阴影与虚化），不搬内容、几何、
   `opacity` / `blend`；`what:'animation'` **整份替换**并重新发号。返回 `changed`
   = 真的改了几个（0 = 本来就一样，不是错误）。能力清单在
-  `get_typography_capabilities().styleCopy` —— 少了它，模型会拿它当 duplicate 用。
+  `get_typography_capabilities({sections:["styleCopy"]}).styleCopy` —— 少了它，模型会拿它当 duplicate 用。
 - `typo_replace_doc` 的 `droppedKeys` 是契约的一部分：未知键逐条报出来（
   `elements[2].colour`），静默归一化会让模型照着一份自己以为对的文档继续做。
   同理 `docView` 的 `full` 对缺 `fonts` / `elements` 的旧文档必须兜底（曾经整档崩 `internal`）。
@@ -465,14 +470,14 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   **默认描边不能省**：图标路径是一条描边线，`fill:none` + `stroke:null` 会让它彻底
   不可见（与生成器那条默认相反）。未知名字在改动之前报错并列全部错名，别改成
   「跳过坏的、插好的」—— 那会留下半批元素而模型以为成功。能力清单在
-  `get_typography_capabilities().icons`（模型只信这张表）。
+  `get_typography_capabilities({sections:["icons"]}).icons`（模型只信这张表）。
 
 ## 排版文档脚本（`doc.scripts`）
 
 - 工具：`typo_set_scripts({ clipId, scripts })` 整表替换（一笔撤销，数组顺序 = 执行
   顺序）；`[]` 清空，**省略字段保留**（与 `animations` 同一条无损往返纪律）。
   `get_typography_doc({detail:'full'})` 带 `scripts`；`typo_replace_doc` 省略时保留。
-- **能力清单是 API 的唯一真源**：`get_typography_capabilities().scripts` 给
+- **能力清单是 API 的唯一真源**：`get_typography_capabilities({sections:["scripts"]}).scripts` 给
   `ctx` 字段 / 元素与逐字句柄 / 纯函数 / `needs` / 上限 / 模板 / `running` / `rules`。
   改 `ctx` 的任何方法都必须同时改这里与 `mcp/tools.mjs` 的 `typo_set_scripts` 描述。
 - 写入前**编译检查**（`checkScriptSyntax`，只编译不执行）：语法错误在改动之前抛
@@ -744,6 +749,16 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
 - **投递只有两条路**：父轮进行中在 loop 顶部 drain 收件箱（下一步调模型之前）；
   父轮已结束就排队，随用户下一次输入送出。**不在「模型没有 tool call → break」
   那个点注入** —— 那等于自动续轮。
+- **并发上限 8**（`MAX_CONCURRENT_SUBAGENTS`）：工具描述与系统提示都明确告诉主代理，
+  派活时按 8 个并行来分。`SUMMARY_MAX_CHARS = 20_000`（结果 summary 的上限），
+  契约正文里的字数说明与常量同步。
+- **子代理回传图片**：工具产出的每张图都经 `llm/image-store.ts::registerAgentImage`
+  登记成持久化地址 `artmatic-image://<id>`（内容哈希，同图同址；字节写
+  `<工程>/agent/images/<id>.png`，内存里留副本给本进程读取），地址写进工具回执 JSON
+  的 `data.imageUrl`。子代理结果契约的 `images` 数组（或 summary 里的内联
+  `![alt](artmatic-image://...)`）被 `parseSubagentResult` 收进 `SubagentResult.images`；
+  投递时 runner 解析回图片本体，父会话既收到带地址的文本也收到图片（走
+  `mediaParts` → 图片注入 / 事件）。只解析 `artmatic-image://`，不请求外部 URL。
 - **禁轮询靠工具面**：只有 spawn / wait / cancel，没有状态查询，`wait_for_agent`
   也不带 timeout 参数。加任何一个「查进度」的入口，这条保证就没了。
   用户可见性是另一回事：抽屉里有「子代理」页签（`SubagentCard` 的第二个视图）。
@@ -765,9 +780,9 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
   只 `withPinnedSize` 一次**（每格 pin → 还原 = 每格一次 canvas 重建 + 一次 DOM
   量测）。
 
-## 笔记、计划、目标与轮末审查
+## 笔记、计划与轮末审查
 
-四样东西共用一条判据：**模型的失败是「忘了」和「局部最优」，不是「不会」**。
+几样东西共用一条判据：**模型的失败是「忘了」和「局部最优」，不是「不会」**。
 
 - **`<工程>/agent/project.md`（笔记）与 `plan.md`（计划）是过程，不是工程数据**：
   不进 `project.json`、不进撤销、不进 `.artmatic` 包（`project/agent-memo.ts`）。
@@ -784,10 +799,14 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
   而不是记账 —— 压缩与硬裁剪是唯一会让注入消失的两条路，扫描天然自愈。
 - **计划提醒每 8 步一次**（`PLAN_REMINDER_STEPS`，只在还有 `- [ ]` 时发），位置在
   工具批 + 截图之后、插话之后。每次注入都是一次前缀断裂，给 3 会让缓存基本失效。
-- **`/goal` 是唯一的自动续轮**，且必须逐轮显式开启（不落偏好）。停不停由
-  `agent/goal.ts::goalVerdict` 判 —— 四条机械判据（次数 / 进展 / 重复阶梯 / 中止），
-  不在循环里散写 `if`。`goal_done` 与 `ask_user` 同一类：**session 直接拦截**，
-  不进 executor（`requires: 'goal'` 让它只在那一轮出现）。
+- **Wish / Edit 是唯一的自主度轴**（`agent/mode.ts`）：两档工具集完全相同，能对工程做的操作
+  一样，差别只在提示词规定的「画面决定权归谁」——Wish 归 Agent，Edit 归用户。模式指令由
+  `session.send(..., { mode })` 贴在本轮 **user 消息尾部**，按历史里最后一条 `[agent mode — X]`
+  标签去重，切换模式时追加一条；**绝不进系统提示**（整会话常量是前缀缓存的前提）。
+  `/plan` 与 `/goal` 命令已移除（`goal.ts` / `goal_done` 一并删掉）；`plan.md` 仍是 Wish 写分镜、
+  Edit 对照计划的地方。Wish 的「假设了什么」只在**对已有工程做许愿式编辑 / 新增画面**时说明；
+  从零构建不列假设，除非用户中途给出自己的意见。Wish 里若用户只有模糊想法，写计划阶段可以
+  `ask_user` 对齐需求；完全放手则自主决定，不打扰。
 - **轮末审查是独立上下文的只读子代理**（`agent/review.ts` + runner 的 `detached`，
   预设固定 `view`）：闸门七条（`shouldReview`），结论只产出一张卡，用户点「继续修」
   才回到主代理。审查失败**不留红字** —— 它是加分项，不是任务的一部分。

@@ -100,6 +100,7 @@ import {
   type AgentMemo,
   type WriteMemoResult,
 } from '../project/agent-memo';
+import { readAgentImage as readAgentImageFile, writeAgentImage as writeAgentImageFile } from '../project/agent-images';
 import { MEMO_MAX_CHARS, memoRev } from '../agent/memo';
 import type { AgentMemoKind } from '../agent/types';
 import { upsertAgentSession, type AgentSessionRecord } from '../agent/history';
@@ -3025,6 +3026,28 @@ class AppState {
     // 顶栏图标与弹窗共用这一份：写完立刻更新，不等下一次切工程。
     if (kind === 'plan') this.agentPlan = { text, rev: entry[kind]!.rev };
     return { ok: true, rev: entry[kind]!.rev };
+  }
+
+  /**
+   * 把 Agent 渲染的图片写到 `<工程>/agent/images/<id>.png`。
+   * 没有工程目录（工程还没保存过）时返回 false —— 地址只在内存里有效。
+   */
+  async persistAgentImage(id: string, bytes: Uint8Array): Promise<boolean> {
+    const dir = this.activeProject.dir;
+    if (!dir) return false;
+    try {
+      return await writeAgentImageFile(dir, id, bytes);
+    } catch (e) {
+      console.warn('[agent-image] write failed', id, e);
+      return false;
+    }
+  }
+
+  async loadAgentImage(id: string): Promise<{ bytes: Uint8Array; mimeType: string } | null> {
+    const dir = this.activeProject.dir;
+    if (!dir) return null;
+    const bytes = await readAgentImageFile(dir, id).catch(() => null);
+    return bytes ? { bytes, mimeType: 'image/png' } : null;
   }
 
   /**

@@ -89,6 +89,12 @@ call changes the actual project, and every write is undoable.
 - A frame at t=0 is often empty (generators need time to grow). Judge motion with
   \`render_sequence\`, not with one early frame.
 
+# Subagents
+- \`spawn_agent\` gives a separate agent its own context window. Up to 8 subagents can run at once;
+  write the task as goal + ids to inspect + exact output. Do not poll — results arrive on their own.
+- A subagent can return rendered images: its result references persistent addresses
+  (\`artmatic-image://<id>\`), and the image itself is attached to the result message.
+
 # Notes, plan, and colour
 - \`note_read\` / \`note_write\` own \`<project>/agent/project.md\`: progress, palette, visual
   conventions, traps. Read it before non-trivial work; update it when the look or the direction

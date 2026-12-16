@@ -1011,7 +1011,7 @@ executor.ts   工具名 → 控制平面调用（唯一的应用内映射表）
   动画系统开放给 agent，三种形态：`css`（`@keyframes` 块 + 一条 `animation`
   简写的原文，与「自定义动画」弹窗同一套 `parseCustomCss` 校验，失败时把
   `CustomCssError` 的原因原样回给模型）、`preset`（14 个，名字在
-  `get_typography_capabilities().animations.presets`）、`keys[]`
+  `get_typography_capabilities({sections:["animations"]}).animations.presets`）、`keys[]`
   （`at` 为 0..1 或 `{ beat: n }`；`x/y/sx/sy/rot/blur/opacity`）。`mode:'add'`
   叠加第二条，`null` 清空。`typo_add_element` 接受同一字段，一次成型。
 - **读回形状必须能原样写回**：`animationView` 给 `iterations`（不是 `loop`）、

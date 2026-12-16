@@ -42,7 +42,7 @@ import {
 import { costOf, tokensOf, type UsageTokens } from './billing';
 import { renderAttachedSkills } from '../skills/registry';
 import { PLAN_REMINDER_STEPS, memoContextText, memoTag, planReminder, projectAssetsContextText } from '../memo';
-import { goalContinuationText, goalVerdict } from '../goal';
+import { AGENT_MODE_MARKER, modeDirectiveText, modeTag, type AgentMode } from '../mode';
 import { uploadImage, fileStillValid } from './files';
 import { cacheStatsOf, mergeCacheStats } from './usage';
 import { TOOL_BY_NAME, toolsFor, type ToolSpec } from '../tools';
@@ -62,7 +62,8 @@ import { parseToolArguments } from './tool-args';
 import { apisOf, contextLimitOf, supportsImages } from './providers/registry';
 import type { ToolExecutor } from './executor';
 import type { SuspendGate } from './suspend-gate';
-import { PARENT_OWNER, writeTargetsOf, type SubagentInbox, type WriteFence } from './subagents';
+import { PARENT_OWNER, writeTargetsOf, type SubagentDelivery, type SubagentInbox, type WriteFence } from './subagents';
+import { attachImageRefs, registerAgentImage } from './image-store';
 import {
   LlmError,
   type AgentStatus,
@@ -155,14 +156,6 @@ export function estimateTokens(text: string): number {
 const REPEAT_WARN = 3;
 const REPEAT_WARN_AGAIN = 6;
 const REPEAT_HARD = 12;
-/**
- * `/goal` 一轮里最多自动续跑几次。
- *
- * 这是**唯一被允许的「自动续轮」**（`send()` 的循环里那处 `continue`），而且
- * 必须由用户显式开启。四道闸（次数 / 进展 / 重复阶梯 / 中止信号）缺一不可：
- * 一条跑飞的链在没人看着的时候能把一整天的额度烧完。
- */
-export const MAX_GOAL_CONTINUES = 4;
 
 /** 连续重复的计数状态：`key` 是紧邻上一次的判据键，`count` 是它连了几次。 */
 export interface RepeatStreak {
@@ -813,9 +806,36 @@ export class AgentSession {
    * 直接 400（见重复调用那段注释的实测结论）。也不发 `kind:'user'` 事件 ——
    * 那不是用户说的话，面板上由子代理卡自己交代。
    */
-  private drainSubagents(): void {
+  private async drainSubagents(signal?: AbortSignal): Promise<void> {
     const pending = this.opts.subagents?.takeResults() ?? [];
-    for (const text of pending) this.messages.push({ role: 'user', content: text });
+    for (const item of pending) await this.deliverSubagentResult(item, signal);
+  }
+
+  /** 把一条子代理结论（含它引用的图片）投递进父会话。 */
+  private async deliverSubagentResult(item: SubagentDelivery, signal?: AbortSignal): Promise<void> {
+    const imgs = item.images ?? [];
+    if (!imgs.length) {
+      this.messages.push({ role: 'user', content: item.text });
+      return;
+    }
+    const keep = (this.opts.screenshots?.() ?? true) && this.imagesAllowed();
+    if (keep) {
+      const built = await this.mediaParts(item.text, imgs, (i) => `subagent-${i + 1}`, signal);
+      this.messages.push({ role: 'user', content: built.parts });
+    } else {
+      this.messages.push({
+        role: 'user',
+        content: `${item.text}\n[the subagent returned ${imgs.length} image(s); this model cannot read images]`,
+      });
+    }
+    for (const img of imgs) {
+      this.opts.onEvent({
+        kind: 'image',
+        base64: img.base64,
+        mimeType: img.mimeType,
+        caption: img.caption,
+      });
+    }
   }
 
   /**
@@ -861,6 +881,37 @@ export class AgentSession {
   }
 
   /**
+   * 本轮是否需要把模式声明贴进 user 消息尾部。
+   *
+   * 同一模式不重复贴；扫历史里最后一条 `[agent mode — X]` 标签，压缩 / 裁剪把
+   * 旧消息丢掉之后会自动补回来。模式声明只跟在 user 消息尾部 —— 系统提示是整
+   * 会话常量，改它会让全部历史按未命中计费。
+   */
+  private modeDirectiveFor(mode: AgentMode | undefined): string {
+    if (!mode) return '';
+    const tag = modeTag(mode);
+    let latest: string | null = null;
+    for (const m of this.messages) {
+      const text =
+        typeof m.content === 'string'
+          ? m.content
+          : (m.content ?? [])
+              .map((p) => (p.type === 'text' ? p.text : ''))
+              .filter(Boolean)
+              .join('\n');
+      let from = 0;
+      while (from < text.length) {
+        const at = text.indexOf(AGENT_MODE_MARKER, from);
+        if (at < 0) break;
+        const lineEnd = text.indexOf('\n', at);
+        latest = lineEnd < 0 ? text.slice(at) : text.slice(at, lineEnd);
+        from = at + AGENT_MODE_MARKER.length;
+      }
+    }
+    return latest === tag ? '' : modeDirectiveText(mode);
+  }
+
+  /**
    * 中途的计划提醒。
    *
    * 每 `PLAN_REMINDER_STEPS` 步一次，**只在还有没勾的条目时**发 —— 一条已在
@@ -868,56 +919,6 @@ export class AgentSession {
    * user 消息且**不发 `kind:'user'` 事件**：面板上不该出现一句用户没说过的话
    * （与子代理结果同一条纪律）。
    */
-  /**
-   * `/goal` 的续跑判定。返回 `continue: false` 时调用方直接收尾。
-   *
-   * 四道闸缺一不可：次数上限、**进展**（写次数 / 场景版本 / 用过的工具名至少动
-   * 一个）、重复阶梯（连续同一调用到 6 次就不再加燃料）、中止信号。少任何一条，
-   * 「不在乎 token」都会变成「在没人看的时候把额度烧完」。
-   */
-  private async goalContinue(input: {
-    done: number;
-    mark: { writes: number; version: number; tools: Set<string> };
-    writes: number;
-    version: number;
-    streak: RepeatStreak;
-    usedTools: Set<string>;
-    signal: AbortSignal;
-  }): Promise<{ continue: boolean; mark: { writes: number; version: number; tools: Set<string> } }> {
-    const mark = {
-      writes: input.writes,
-      version: input.version,
-      tools: new Set(input.usedTools),
-    };
-    if (input.signal.aborted) return { continue: false, mark };
-    const verdict = goalVerdict({
-      done: input.done,
-      max: MAX_GOAL_CONTINUES,
-      mark: { writes: input.mark.writes, version: input.mark.version, tools: [...input.mark.tools] },
-      writes: input.writes,
-      version: input.version,
-      streak: input.streak.count,
-      repeatLimit: REPEAT_WARN_AGAIN,
-      tools: [...input.usedTools],
-    });
-    if (verdict !== 'continue') {
-      this.opts.onEvent({ kind: 'notice', text: tr(`agent.goal.${verdict}`) });
-      return { continue: false, mark };
-    }
-    this.opts.onEvent({
-      kind: 'notice',
-      text: tr('agent.goal.continuing', { n: input.done + 1, of: MAX_GOAL_CONTINUES }),
-    });
-    this.messages.push({ role: 'user', content: goalContinuationText(input.done, MAX_GOAL_CONTINUES) });
-    return { continue: true, mark };
-  }
-
-  /** 场景版本（进展判据之一）。拿不到就是 -1，那个判据不参与。 */
-  private async sceneVersionOf(): Promise<number> {
-    const v = await this.opts.control.sceneVersion().catch(() => null);
-    return v?.ok ? v.data.version : -1;
-  }
-
   private async maybeRemindPlan(step: number, signal: AbortSignal): Promise<void> {
     if (signal.aborted) return;
     if (step - this.lastPlanRemindStep < PLAN_REMINDER_STEPS) return;
@@ -1025,35 +1026,20 @@ export class AgentSession {
     images: { base64: string; mimeType: string }[] = [],
     refs: readonly ContextRef[] = [],
     skills: readonly string[] = [],
-    opts: { goal?: boolean } = {},
+    opts: { mode?: AgentMode } = {},
   ): Promise<void> {
     const typed = text.trim();
     /*
-     * `/goal`：一直做到 `goal_done` 为止。**这是整套循环里唯一的自动续轮**，
-     * 所以它必须由用户逐轮显式开启（不落偏好：刷新之后事务与挂起闸门都没了，
-     * 自动续跑会把新会话写进一个没有 undo 边界的工程）。
-     */
-    const goal = opts.goal === true;
-    let goalDone = false;
-    let goalContinues = 0;
-    /** 上一次续跑时的进展快照（写次数 / 场景版本 / 用过的工具名）。 */
-    let goalMark: { writes: number; version: number; tools: Set<string> } = {
-      writes: -1,
-      version: -1,
-      tools: new Set(),
-    };
-    /** 本轮用过的工具名。新名字算「进展」——换打法本身就是进展。 */
-    const goalUsedTools = new Set<string>();
-    /*
-     * 这一句的语境 = 用户标注的对象 + 用户点名的技能 + 此刻的界面 + 工程笔记 /
-     * 计划，**全部贴在消息尾部**。顺序固定：同样的输入必须生成同样的字节，
-     * 否则第二轮的前缀就不是第一轮的严格前缀，缓存直接失效。
+     * 这一句的语境 = 模式声明 + 用户标注的对象 + 用户点名的技能 + 此刻的界面 +
+     * 工程笔记 / 计划，**全部贴在消息尾部**。顺序固定：同样的输入必须生成同样的
+     * 字节，否则第二轮的前缀就不是第一轮的严格前缀，缓存直接失效。
      *
      * 子代理关掉 UI 那一段（`contextSuffix: false`）：它不该关心用户在看哪儿。
      * 技能与标注不跟着关 —— 子代理是「这件事的另一个执行者」，它需要同样的宾语；
      * 笔记 / 计划也不关（勘察子代理要读得到它们，`plan_read` 是第二条路）。
      */
     const suffix = [
+      this.modeDirectiveFor(opts.mode),
       renderAttachedRefs(refs),
       renderAttachedSkills(skills),
       this.opts.contextSuffix === false ? '' : this.uiSnapshotText(),
@@ -1066,10 +1052,12 @@ export class AgentSession {
      * 上一轮跑完但没人取的子代理结果。用户选了「空闲不自动开新轮」，所以它们
      * 搭在这里送出去 —— 抢在 `if (!content)` 之前，否则纯结果的那一次会被丢掉。
      */
-    const queued = this.opts.subagents?.takeResults() ?? [];
+    const queuedDeliveries = this.opts.subagents?.takeResults() ?? [];
+    const queued = queuedDeliveries.map((d) => d.text);
+    const queuedImages = queuedDeliveries.flatMap((d) => d.images ?? []);
     const base = queued.length ? [typed, ...queued].filter(Boolean).join('\n\n') : typed;
     const content = suffix ? (base ? `${base}\n\n${suffix}` : suffix) : base;
-    if (!content && !images.length) return;
+    if (!content && !images.length && !queuedImages.length) return;
     if (this.busy) {
       this.opts.onEvent({ kind: 'error', message: tr('agent.llm.busy'), code: 'busy' });
       return;
@@ -1101,20 +1089,33 @@ export class AgentSession {
      */
 
     let attachedFiles: StoredFile[] = [];
-    if (images.length) {
+    const incomingImages = [...queuedImages, ...images];
+    if (incomingImages.length) {
       const keep = this.imagesAllowed();
       if (keep) {
-        const built = await this.mediaParts(content, images, (i) => `attach-${i + 1}`, signal);
+        const built = await this.mediaParts(content, incomingImages, (i) => `attach-${i + 1}`, signal);
         this.messages.push({ role: 'user', content: built.parts });
         attachedFiles = built.files;
       } else {
+        const parts = [
+          images.length ? `the user attached ${images.length} image(s)` : '',
+          queuedImages.length ? `a subagent returned ${queuedImages.length} image(s)` : '',
+        ].filter(Boolean);
         this.messages.push({
           role: 'user',
-          content: `${content}\n\n[the user attached ${images.length} image(s); this model cannot read images]`.trim(),
+          content: `${content}\n\n[${parts.join(' and ')}; this model cannot read images]`.trim(),
         });
       }
     } else {
       this.messages.push({ role: 'user', content });
+    }
+    for (const img of queuedImages) {
+      this.opts.onEvent({
+        kind: 'image',
+        base64: img.base64,
+        mimeType: img.mimeType,
+        caption: img.caption,
+      });
     }
     // 面板上只显示用户自己打的字：标注块是给模型的，铺进气泡里只是噪声。
     this.opts.onEvent({
@@ -1158,8 +1159,6 @@ export class AgentSession {
           fetch: Boolean(apis.fetch),
           // 设置里关掉 / 没有宿主 ⇒ `spawn_agent` 不出现在这一轮的 schema 里。
           subagents: Boolean(this.opts.subagents?.available()),
-          // `goal_done` 只在 /goal 那一轮出现：平时的轮次里它没有语义。
-          goal,
         });
       /*
        * 工具集默认只公布 core（`toolsets.ts`）：meta 工具永远在，其余组由
@@ -1197,7 +1196,7 @@ export class AgentSession {
          * **只在循环顶部**，不在「模型没有 tool call → break」那个点：那里注入
          * 等于自动续轮，而用户明确不要空闲时自动开新轮。模型收尾了就走排队。
          */
-        this.drainSubagents();
+        await this.drainSubagents(signal);
         await this.maybeCompact(signal);
         this.ensureCurrent(generation);
         /*
@@ -1313,27 +1312,6 @@ export class AgentSession {
             resetStreak();
             if (step < maxSteps - 1) continue;
           }
-          /*
-           * `/goal`：模型说完了、但目标没被 `goal_done` 标记完成 ⇒ 自动续跑。
-           * 用户说话优先（上一段先 drain），两者不同时注入 —— 两条指令混在一起，
-           * 模型会把它们揉成一段。
-           */
-          if (goal && !goalDone && step < maxSteps - 1) {
-            const next = await this.goalContinue({
-              done: goalContinues,
-              mark: goalMark,
-              writes,
-              version: await this.sceneVersionOf(),
-              streak,
-              usedTools: goalUsedTools,
-              signal,
-            });
-            goalMark = next.mark;
-            if (next.continue) {
-              goalContinues += 1;
-              continue;
-            }
-          }
           break;
         }
         if (signal.aborted) throw new LlmError('cancelled', tr('agent.llm.cancelled'));
@@ -1350,7 +1328,6 @@ export class AgentSession {
         for (const call of result.toolCalls) {
           const spec = TOOL_BY_NAME.get(call.name);
           const callId = call.id;
-          goalUsedTools.add(call.name);
           let args: Record<string, unknown> = {};
           /*
            * 白名单闸门。**必须在 `ask_user` 分支之前**：那一支不经过
@@ -1435,26 +1412,6 @@ export class AgentSession {
               ...(out.code ? { code: out.code } : {}),
               text: out.text,
               ms: Date.now() - metaStart,
-            });
-            resetStreak();
-            continue;
-          }
-
-          /*
-           * `goal_done` 与 `ask_user` 同一类：**不经过控制平面**。它不改工程，
-           * 只是给循环一个停止信号 —— 走 execute 只会多一次 IPC 与一条白栅栏。
-           */
-          if (call.name === 'goal_done') {
-            goalDone = true;
-            const out: ToolOutcome = { ok: true, text: JSON.stringify({ ok: true, data: { done: true } }) };
-            this.pushToolResult(callId, out);
-            this.opts.onEvent({
-              kind: 'tool',
-              callId,
-              name: 'goal_done',
-              args: {},
-              status: 'ok',
-              text: out.text,
             });
             resetStreak();
             continue;
@@ -1649,6 +1606,18 @@ export class AgentSession {
           }
 
           if (guidance) out = { ...out, text: `${out.text}${guidance}` };
+          /*
+           * 工具产出的图片统一登记成 `artmatic-image://<id>`：地址写进回执文本，
+           * 子代理之后就能在结果里引用它（父会话据此拿到图本体）。
+           */
+          if (out.images?.length) {
+            const records = out.images.map((img) => registerAgentImage(img));
+            out = {
+              ...out,
+              text: attachImageRefs(out.text, records),
+              images: out.images.map((img, i) => ({ ...img, url: records[i]!.url })),
+            };
+          }
           if (out.ok && WRITE_TOOLS.has(call.name)) writes += 1;
           this.pushToolResult(callId, out);
           this.opts.onEvent({
@@ -1700,14 +1669,6 @@ export class AgentSession {
 
         if (signal.aborted) throw new LlmError('cancelled', tr('agent.llm.cancelled'));
         if (step === maxSteps - 1) {
-          /*
-           * goal 模式下撞到步数上限不是「坏回答」，是「预算用完了」：
-           * 报一条 notice 收尾，别让用户看到一条刺眼的失败。
-           */
-          if (goal && !goalDone) {
-            this.opts.onEvent({ kind: 'notice', text: tr('agent.goal.maxSteps', { n: maxSteps }) });
-            break;
-          }
           throw new LlmError('bad-response', tr('agent.llm.maxSteps', { n: maxSteps }));
         }
         /*

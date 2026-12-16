@@ -44,10 +44,13 @@ import {
   presetWritable,
   type DetachedOutcome,
   type SpawnRequest,
+  type SubagentDelivery,
+  type SubagentDeliveryImage,
   type SubagentHost,
   type SubagentResult,
   type WriteFence,
 } from './subagents';
+import { resolveAgentImage } from './image-store';
 
 export interface SubagentRunnerOpts {
   control: AgentControlPlane;
@@ -102,7 +105,31 @@ export function resultText(run: Run): string {
   if (r.evidence.length) lines.push(`evidence: ${r.evidence.join(' | ')}`);
   if (r.gaps.length) lines.push(`gaps: ${r.gaps.join(' | ')}`);
   if (r.needsDecision) lines.push(`needs decision from the user: ${r.needsDecision}`);
+  if (r.images?.length) {
+    lines.push(
+      `images: ${r.images
+        .map((img) => (img.caption ? `${img.url} (${img.caption})` : img.url))
+        .join(' | ')}`,
+    );
+  }
   return lines.join('\n');
+}
+
+/** 把结果里引用的持久化地址解析成本可注入的图片本体（内存里没有就跳过，地址仍在文本里）。 */
+function deliveryImages(result: SubagentResult | undefined): SubagentDeliveryImage[] {
+  if (!result?.images?.length) return [];
+  const out: SubagentDeliveryImage[] = [];
+  for (const ref of result.images) {
+    const rec = resolveAgentImage(ref.url);
+    if (!rec) continue;
+    out.push({
+      base64: rec.base64,
+      mimeType: rec.mimeType,
+      caption: ref.caption || rec.caption || `Subagent image ${ref.url}`,
+      url: rec.url,
+    });
+  }
+  return out;
 }
 
 export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
@@ -407,10 +434,12 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
       );
     }
 
+    const injected: SubagentDeliveryImage[] = [];
     const results = targets.map((run) => {
       const alreadyReported = run.delivered;
       run.delivered = true;
       run.pending = false;
+      if (!alreadyReported) injected.push(...deliveryImages(run.result));
       return {
         agentId: run.id,
         preset: run.preset,
@@ -422,10 +451,16 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
         summary: run.result?.summary ?? '',
         evidence: run.result?.evidence ?? [],
         gaps: run.result?.gaps ?? [],
+        ...(run.result?.images?.length ? { images: run.result.images } : {}),
         needsDecision: run.result?.needsDecision ?? null,
       };
     });
-    return outcome({ ok: results.every((r) => r.status === 'ok'), results });
+    const base: ToolOutcome = outcome({ ok: results.every((r) => r.status === 'ok'), results });
+    if (!injected.length) return base;
+    return {
+      ...base,
+      images: injected.map((img) => ({ base64: img.base64, mimeType: img.mimeType, caption: img.caption })),
+    };
   }
 
   async function cancel(agentId: string): Promise<ToolOutcome> {
@@ -485,14 +520,14 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
       carry = { hit: 0, miss: 0, out: 0 };
     },
 
-    takeResults(): string[] {
+    takeResults(): SubagentDelivery[] {
       const ready = undelivered();
       if (!ready.length) return [];
-      const out: string[] = [];
+      const out: SubagentDelivery[] = [];
       for (const run of ready) {
         run.delivered = true;
         run.pending = false;
-        out.push(resultText(run));
+        out.push({ text: resultText(run), images: deliveryImages(run.result) });
       }
       return out;
     },

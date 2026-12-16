@@ -23,6 +23,7 @@
 │                       小型状态（256 KB 上限、防抖 500 ms、移除插件时连带删），见
 │                       `src/plugins/AGENTS.md`
 ├── agent/sessions/     Agent 对话历史（一个会话 = 一个 <id>.json），见 `agent-history.ts`
+├── agent/images/       Agent 渲染图片的持久化副本（`artmatic-image://<id>`），见 `agent-images.ts`
 ├── agent/project.md    Agent 的长期笔记（进度 / 色板 / 视觉约定 / 坑），见 `agent-memo.ts`
 ├── agent/plan.md       当前任务的计划（## 章节 + `- [ ]` 清单），用户可在顶栏弹窗里改
 └── thumbs/             缩略图缓存（可丢弃）：`cover.webp` 是工程封面，删了下次保存再生成

@@ -38,6 +38,19 @@ export {
   type WriteFence,
 } from './subagents';
 export { createSubagentRunner, type SubagentRunnerOpts } from './subagent-runner';
+export {
+  AGENT_IMAGE_SCHEME,
+  attachImageRefs,
+  extractAgentImageUrls,
+  loadAgentImage,
+  registerAgentImage,
+  resetAgentImages,
+  resolveAgentImage,
+  setAgentImageStorage,
+  type AgentImageInput,
+  type AgentImageRecord,
+  type AgentImageStorage,
+} from './image-store';
 /* 对话之外的厂商 API：联网检索 / 文件上传 / 余额 / 计费（UI 只从这里取）。 */
 export {
   costOf,

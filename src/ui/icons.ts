@@ -37,6 +37,8 @@ import Baseline from '@lucide/svelte/icons/baseline';
 import Blend from '@lucide/svelte/icons/blend';
 import Bold from '@lucide/svelte/icons/bold';
 import Brain from '@lucide/svelte/icons/brain';
+import Bot from '@lucide/svelte/icons/bot';
+import BotCheck from '@lucide/svelte/icons/bot-check';
 import BringToFront from '@lucide/svelte/icons/bring-to-front';
 import Camera from '@lucide/svelte/icons/camera';
 import CaseSensitive from '@lucide/svelte/icons/case-sensitive';
@@ -122,6 +124,7 @@ import PanelRight from '@lucide/svelte/icons/panel-right';
 import Palette from '@lucide/svelte/icons/palette';
 import Pause from '@lucide/svelte/icons/pause';
 import Pencil from '@lucide/svelte/icons/pencil';
+import PenLine from '@lucide/svelte/icons/pen-line';
 import PenTool from '@lucide/svelte/icons/pen-tool';
 import Pipette from '@lucide/svelte/icons/pipette';
 import Play from '@lucide/svelte/icons/play';
@@ -212,6 +215,8 @@ export const ICONS = {
   blend: Blend,
   bold: Bold,
   brain: Brain,
+  bot: Bot,
+  'bot-check': BotCheck,
   'bring-to-front': BringToFront,
   'axis-3d': Axis3d,
   box: Box,
@@ -297,6 +302,7 @@ export const ICONS = {
   palette: Palette,
   pause: Pause,
   pencil: Pencil,
+  'pen-line': PenLine,
   'pen-tool': PenTool,
   pipette: Pipette,
   play: Play,

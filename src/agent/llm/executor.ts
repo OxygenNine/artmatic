@@ -319,8 +319,37 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             }),
           );
 
-        case 'get_typography_capabilities':
-          return unwrap(await control.getTypographyCapabilities());
+        case 'get_typography_capabilities': {
+          const sections = Array.isArray(args.sections)
+            ? args.sections.filter((x): x is string => typeof x === 'string')
+            : [];
+          const generatorIds = Array.isArray(args.generatorIds)
+            ? args.generatorIds.filter((x): x is string => typeof x === 'string')
+            : [];
+          const res = await control.getTypographyCapabilities({
+            ...(sections.length ? { sections } : {}),
+            ...(generatorIds.length ? { generatorIds } : {}),
+          });
+          if (res.ok) {
+            const text = JSON.stringify({ ok: true, data: res.data });
+            /*
+             * 不把超长 JSON 交给 `clip` 从中间剪断（会变成非法 JSON，模型无法解析）。
+             * 分段后仍超限时回结构化失败，让模型改取更小的段或减少段数。
+             */
+            if (text.length > TOOL_TEXT_LIMIT) {
+              return errText(
+                `Requested typography capability sections serialize to ${text.length} chars, over the ` +
+                  `${TOOL_TEXT_LIMIT}-char tool result limit. Request fewer/smaller sections (one at a time; ` +
+                  'use generatorIds to narrow generators), or call get_typography_capabilities() with no ' +
+                  'sections to read the index and section sizes.',
+                'invalid-argument',
+                { chars: text.length, limit: TOOL_TEXT_LIMIT },
+              );
+            }
+            return { ok: true, text };
+          }
+          return unwrap(res);
+        }
 
         case 'get_typography_doc':
           return unwrap(

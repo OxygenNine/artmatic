@@ -29,7 +29,8 @@
  * ## 为什么读 `.svelte` 源文件而不是编译产物
  *
  * 每个图标文件里有一行由 lucide 构建模板写死的
- * `const iconData = { "name": ..., "node": [...] };` —— 结构化的 iconNode
+ * `export const __iconData = { "name": ..., "node": [...] };`（v1.93 起；旧版是
+ * `const iconData = ...`）—— 结构化的 iconNode
  * （标签 + 属性），比 `?raw` 一个 `.svg` 更可控：颜色 / 线宽由我们决定
  * （见 `icon-shapes.ts`），而不是从别人写死的 `stroke="currentColor"` 里抠。
  *
@@ -101,8 +102,8 @@ const paths = new Map<string, string | null>();
 const inflight = new Map<string, Promise<string | null>>();
 let warned = false;
 
-/** 图标数据是 lucide 构建模板写死的单行 JSON。 */
-const ICON_DATA_RE = /const iconData = (\{[\s\S]*?\});/;
+/** 图标数据是 lucide 构建模板写死的单行 JSON（v1.93 起导出的名字是 `__iconData`）。 */
+const ICON_DATA_RE = /const (?:__)?iconData\s*=\s*(\{[\s\S]*?\});/;
 
 function parseIconData(raw: string): IconNode | null {
   const m = ICON_DATA_RE.exec(raw);
