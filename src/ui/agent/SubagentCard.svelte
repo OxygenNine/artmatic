@@ -57,7 +57,7 @@
   data-status={status}
 >
   <button type="button" class="head" onclick={() => (open = !open)} aria-expanded={open}>
-    <span class="dot" aria-hidden="true"></span>
+    <span class="icon" aria-hidden="true"><Icon name="bot" size={13} /></span>
     <span class="name">{tr('agent.subagent.spawned')}</span>
     <span class="preset">{presetLabel}</span>
     <span class="status">{statusText}</span>
@@ -99,46 +99,47 @@
   .sub-card {
     flex: 0 0 auto;
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: 10px;
     background: var(--surface-1);
     font-size: var(--fs-sm);
     overflow: hidden;
+    --sub-color: var(--text-muted);
+  }
+  .sub-card.running {
+    --sub-color: var(--accent);
+  }
+  .sub-card.error {
+    --sub-color: var(--danger);
+  }
+  .sub-card.cancelled {
+    --sub-color: var(--warning, var(--text-muted));
   }
   .head {
     display: flex;
     align-items: center;
     gap: var(--sp-2);
     width: 100%;
-    padding: 4px var(--sp-2);
+    padding: 6px var(--sp-2);
     background: transparent;
     border: none;
-    color: var(--text-secondary);
+    color: var(--sub-color);
     font-size: 11px;
     text-align: left;
     cursor: pointer;
   }
   .head:hover {
-    background: var(--surface-hover);
+    background: transparent;
+    color: color-mix(in srgb, var(--sub-color) 72%, var(--text-primary));
   }
-  .dot {
-    width: 6px;
-    height: 6px;
+  .icon {
+    display: inline-flex;
     flex-shrink: 0;
-    border-radius: 50%;
-    background: var(--text-muted);
   }
-  .sub-card.running .dot {
-    background: var(--accent);
+  .running .icon {
     animation: sub-pulse 1s ease-in-out infinite;
   }
-  .sub-card.error .dot {
-    background: var(--danger);
-  }
-  .sub-card.cancelled .dot {
-    background: var(--warning, var(--text-muted));
-  }
   .name {
-    color: var(--text-primary);
+    color: inherit;
     font-size: 11px;
   }
   .preset {
@@ -216,6 +217,11 @@
     line-height: 1.45;
     white-space: pre-wrap;
     word-break: break-word;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .running .icon {
+      animation: none;
+    }
   }
   @keyframes sub-pulse {
     0%,

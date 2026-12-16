@@ -1046,8 +1046,16 @@ Svelte 组件的 `<style>` 是 scoped 的，组件规则不会外泄 —— **�
   正文是 `{@html}` 注入的 HTML，**不在 Svelte 模板里** ⇒ 样式必须写
   `.md :global(...)`，否则作用域类加不到注入节点上（表现是「有结构、完全没样式」）。
 - **工具卡显示的是「设置轨道」而不是 `set_track`**：`ui/agent/tool-labels.ts`
-  把 id 转成 `agent.toolName.<camelCase>`；状态用名字前的小圆点编码，
-  不用左边框色条。整轮结束后所有过程卡自动折叠。
+  把 id 转成 `agent.toolName.<camelCase>`；图标与「哪些工具保留卡片」在
+  `ui/agent/tool-icons.ts`（大部分工具是无边框 icon + 名字，hover 只加深文字；
+  截图 / 拼图 / 派生子代理保留卡片）。状态用整行颜色编码：成功灰、运行中主题色、
+  失败红。整轮结束后过程行自动折叠；展开后的入参与结果在同一个 `div.detail` 里，
+  不分段卡片、不设内部滚动条。`theme.showDetails`（设置→外观「详细信息显示」）
+  控制是否显示响应时间、token 数与每秒 token 数。
+- **`ask_user` 问答卡替代输入框位置**（`AgentDrawer` 的 `activeAsk` 分支）：等待
+  回答期间输入框隐藏并阻断输入，但抽屉组件保持挂载，`input` / 附件草稿原样保留，
+  回答或跳过后恢复。多问的上一问 / 跳过 / 推荐项与「全部作答后发送」都在
+  `AskUserCard.svelte`；跳过直接填 i18n `agent.ask.skipped` 文案。
 - **Modal 打开期间全局快捷键整段让路**（`appState.modalDepth`，由 `controls/Modal.svelte`
   增减）。两个 keydown 都挂在 window 上时 `preventDefault()` 挡不住对方 —— 少了这条，
   弹窗里按空格会把主时间线一起播起来。计数刻意**不是 `$state`**：`$effect` 里

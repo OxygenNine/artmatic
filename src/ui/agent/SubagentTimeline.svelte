@@ -78,7 +78,7 @@
     word-break: break-word;
   }
   .shot {
-    border-radius: 3px;
+    border-radius: 10px;
     border: 1px solid var(--border);
     overflow: hidden;
   }
@@ -88,6 +88,7 @@
     height: auto;
     max-height: 220px;
     object-fit: contain;
+    border-radius: 10px;
   }
   .notice {
     margin: 0;

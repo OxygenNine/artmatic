@@ -26,6 +26,7 @@
  */
 
 import type { ToolSource } from '../types';
+import type { AskQuestion } from '../ask-user';
 
 /* ------------------------------------------------------------------ 配置 */
 
@@ -350,6 +351,8 @@ export interface ToolCallEvent {
   text?: string;
   code?: string;
   ms?: number;
+  /** 产出这次调用的模型步消耗的输出 token（详细模式显示）。 */
+  tokens?: number;
   /** 联网检索的出处（面板上那张「来源」列表，见 `ToolOutcome.sources`）。 */
   sources?: ToolSource[];
 }
@@ -359,8 +362,13 @@ export type SessionEvent =
   | { kind: 'assistant'; text: string }
   | { kind: 'reasoning'; text: string }
   | { kind: 'image'; base64: string; mimeType: string; caption: string; file?: StoredFile }
-  /** 模型通过 `ask_user` 主动暂停（面板弹一张问答卡）。 */
-  | { kind: 'ask'; question: string; options: string[]; allowFreeText: boolean }
+  /** 模型通过 `ask_user` 主动暂停（面板弹一张问答卡，可一次多问）。 */
+  | { kind: 'ask'; questions: AskQuestion[] }
+  /**
+   * 一次模型请求的统计（请求耗时、输出 token、每秒 token）。
+   * 界面在「详细信息显示」里用它标注思考块；子代理侧不透传（见 subagent-runner）。
+   */
+  | { kind: 'step'; ms: number; tokens: number; tps: number }
   /** 会话层自己的提示（重复调用提醒、上下文压缩等），不是模型的输出。 */
   | { kind: 'notice'; text: string }
   /** 上下文用量（面板的环形进度条）。`tokens` 优先取服务端 usage。 */

@@ -32,6 +32,7 @@
 import { tr } from '../../i18n/index.svelte';
 import type { AgentControlPlane } from '../control-plane';
 import type { ControlResult } from '../types';
+import { parseAskQuestions, type AskAnswer, type AskQuestion } from '../ask-user';
 import {
   interjectionText,
   renderAttachedRefs,
@@ -247,7 +248,7 @@ export interface SessionOptions {  config: LlmConfig;
    * 模型调用 `ask_user` 时由面板弹一张问答卡，回答直接作为工具结果回给模型。
    * 返回 `null` = 用户取消（工具结果里写 cancelled）。
    */
-  onAskUser?(req: { question: string; options: string[]; allowFreeText: boolean }): Promise<string | null>;
+  onAskUser?(req: { questions: AskQuestion[] }): Promise<AskAnswer[] | null>;
   /**
    * 每轮是否允许把截图注入对话。默认 true。
    *
@@ -1214,6 +1215,7 @@ export class AgentSession {
         }
 
         let streamed = '';
+        const stepStartedAt = Date.now();
         const result = await streamChat(this.opts.config, this.messages, tools, signal, {
           onText: (d) => {
             if (generation !== this.generation) return;
@@ -1271,6 +1273,14 @@ export class AgentSession {
           this.contextTokens = estimateMessagesTokens(this.messages);
         }
         this.emitContext();
+        /*
+         * 这一步的响应统计（详细模式用）：耗时、输出 token 与每秒输出速率。
+         * 在工具执行之前发出，界面上对应「思考」块与随后的工具入参行。
+         */
+        const stepMs = Date.now() - stepStartedAt;
+        const stepTokens = spent.out;
+        const stepTps = stepMs > 0 ? stepTokens / (stepMs / 1000) : 0;
+        this.opts.onEvent({ kind: 'step', ms: stepMs, tokens: stepTokens, tps: stepTps });
 
         const assistant: WireMessage = {
           role: 'assistant',
@@ -1350,7 +1360,16 @@ export class AgentSession {
               }),
             };
             this.pushToolResult(callId, out);
-            this.opts.onEvent({ kind: 'tool', callId, name: call.name, args: {}, status: 'error', code: 'not-available', text: out.text });
+            this.opts.onEvent({
+              kind: 'tool',
+              callId,
+              name: call.name,
+              args: {},
+              status: 'error',
+              code: 'not-available',
+              text: out.text,
+              tokens: stepTokens,
+            });
             resetStreak();
             continue;
           }
@@ -1361,7 +1380,7 @@ export class AgentSession {
               text: JSON.stringify({ ok: false, error: { code: 'not-found', message: tr('agent.llm.toolUnknown', { name: call.name }) } }),
             };
             this.pushToolResult(callId, out);
-            this.opts.onEvent({ kind: 'tool', callId, name: call.name, args: {}, status: 'error', code: 'not-found', text: out.text });
+            this.opts.onEvent({ kind: 'tool', callId, name: call.name, args: {}, status: 'error', code: 'not-found', text: out.text, tokens: stepTokens });
             resetStreak();
             continue;
           }
@@ -1380,7 +1399,7 @@ export class AgentSession {
               }),
             };
             this.pushToolResult(callId, out);
-            this.opts.onEvent({ kind: 'tool', callId, name: call.name, args: {}, status: 'error', code: 'invalid-argument', text: out.text });
+            this.opts.onEvent({ kind: 'tool', callId, name: call.name, args: {}, status: 'error', code: 'invalid-argument', text: out.text, tokens: stepTokens });
             resetStreak();
             continue;
           }
@@ -1412,6 +1431,7 @@ export class AgentSession {
               ...(out.code ? { code: out.code } : {}),
               text: out.text,
               ms: Date.now() - metaStart,
+              tokens: stepTokens,
             });
             resetStreak();
             continue;
@@ -1423,13 +1443,21 @@ export class AgentSession {
            */
           if (call.name === 'ask_user') {
             const askStart = Date.now();
-            const question = typeof args.question === 'string' ? args.question.trim() : '';
-            const options = Array.isArray(args.options)
-              ? args.options.filter((x): x is string => typeof x === 'string').slice(0, 6)
-              : [];
-            const allowFreeText = args.allowFreeText !== false;
+            const questions = parseAskQuestions(args);
             let out: ToolOutcome;
-            if (!question || !this.opts.onAskUser) {
+            if (!questions.length) {
+              out = {
+                ok: false,
+                code: 'invalid-argument',
+                text: JSON.stringify({
+                  ok: false,
+                  error: {
+                    code: 'invalid-argument',
+                    message: 'ask_user needs at least one non-empty question (questions[] or question).',
+                  },
+                }),
+              };
+            } else if (!this.opts.onAskUser) {
               out = {
                 ok: false,
                 code: 'unsupported',
@@ -1440,29 +1468,30 @@ export class AgentSession {
               };
             } else {
               this.setStatus('awaiting-user');
-              this.opts.onEvent({ kind: 'ask', question, options, allowFreeText });
-              const answer = await this.opts.onAskUser({ question, options, allowFreeText });
+              this.opts.onEvent({ kind: 'ask', questions });
+              const answers = await this.opts.onAskUser({ questions });
               this.ensureCurrent(generation);
               this.setStatus('tool');
               out =
-                answer === null
+                answers === null
                   ? {
                       ok: false,
                       code: 'cancelled',
                       text: JSON.stringify({ ok: false, error: { code: 'cancelled', message: 'user cancelled' } }),
                     }
-                  : { ok: true, text: JSON.stringify({ ok: true, data: { answer } }) };
+                  : { ok: true, text: JSON.stringify({ ok: true, data: { answers } }) };
             }
             this.pushToolResult(callId, out);
             this.opts.onEvent({
               kind: 'tool',
               callId,
               name: 'ask_user',
-              args: { question },
+              args,
               status: out.ok ? 'ok' : 'error',
               ...(out.code ? { code: out.code } : {}),
               text: out.text,
               ms: Date.now() - askStart,
+              tokens: stepTokens,
             });
             resetStreak();
             continue;
@@ -1504,7 +1533,7 @@ export class AgentSession {
             throw new LlmError('bad-response', tr('agent.llm.loop', { n }));
           }
 
-          this.opts.onEvent({ kind: 'tool', callId, name: call.name, args, status: 'running' });
+          this.opts.onEvent({ kind: 'tool', callId, name: call.name, args, status: 'running', tokens: stepTokens });
           const startedAt = Date.now();
           let out = await this.opts.execute(call.name, args, {
             ...(this.opts.ownerId ? { ownerId: this.opts.ownerId } : {}),
@@ -1630,6 +1659,7 @@ export class AgentSession {
             text: out.text,
             ...(out.sources?.length ? { sources: out.sources } : {}),
             ms: Date.now() - startedAt,
+            tokens: stepTokens,
           });
           if (out.images?.length) images.push(...out.images);
           if (signal.aborted) break;

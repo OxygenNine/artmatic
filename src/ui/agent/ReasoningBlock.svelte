@@ -6,21 +6,25 @@
    * 全部展开的话面板会被历史思考占满，而用户要读的是结论。
    * 用户手动开合过的块不再自动变（`touched`）：那是明确的意图，不是默认值。
    *
-   * 正文容器有 `max-height`（推理可以很长，不该把回复挤到屏幕外），所以**必须自己
-   * 跟随底部**：文字一直在末尾追加，不跟随的话用户永远只看得见最开头那几行，
-   * 还得手动往下拖。跟随用「松手即停」的开关而不是每帧强行贴底 —— 用户往上翻去读
-   * 前面时不能被拽回来。
+   * 标题行显示耗时（`思考 (2s)`）；设置→外观开启「详细信息显示」后再追加
+   * 每秒 token 数与输出 token 数。
    */
   import Icon from '../Icon.svelte';
   import { agentState } from './agent-state.svelte';
+  import { theme } from '../theme.svelte';
+  import { formatTokens } from './tool-icons';
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
     text: string;
     /** 这是最后一条消息，且模型还在跑 —— 唯一该自动展开的状态。 */
     active: boolean;
+    startedAt?: number;
+    ms?: number;
+    tokens?: number;
+    tps?: number;
   }
-  const { text, active }: Props = $props();
+  const { text, active, startedAt, ms, tokens, tps }: Props = $props();
 
   /** 用户手动开合过：之后不再自动跟随 `active`。 */
   let touched = $state(false);
@@ -28,6 +32,23 @@
   let textEl = $state<HTMLDivElement | null>(null);
   /** 贴底跟随。用户手动往上翻时置 false，滚回底部再恢复。 */
   let stick = $state(true);
+
+  /* 运行中每秒更新一次耗时（完成后用 `ms`）。 */
+  let now = $state(Date.now());
+  $effect(() => {
+    if (!active) return;
+    now = Date.now();
+    const id = setInterval(() => (now = Date.now()), 1000);
+    return () => clearInterval(id);
+  });
+
+  const elapsedMs = $derived.by(() => {
+    if (ms !== undefined) return ms;
+    if (!active) return 0;
+    return Math.max(0, now - (startedAt ?? now));
+  });
+  const seconds = $derived(elapsedMs > 0 ? Math.max(1, Math.round(elapsedMs / 1000)) : 0);
+  const detailed = $derived(theme.showDetails);
 
   /*
    * `pre` 而不是普通 effect：挂载那一刻也要在**首帧之前**决定展开状态，
@@ -60,9 +81,15 @@
 
 <div class="reasoning" data-testid="agent-reasoning">
   <button type="button" class="head" onclick={toggle} aria-expanded={open}>
-    <Icon name="brain" size={11} />
+    <Icon name="brain" size={13} />
     <span class="label">{tr('agent.reasoning')}</span>
+    {#if seconds > 0}<span class="time" data-testid="agent-reasoning-time">({seconds}s)</span>{/if}
     <span class="spacer"></span>
+    {#if detailed && tokens !== undefined && tokens > 0}
+      <span class="detail-meta" data-testid="agent-reasoning-stats">
+        {#if tps !== undefined}{Math.round(tps)}tok/s | {/if}{formatTokens(tokens)}
+      </span>
+    {/if}
     <span class="caret"><Icon name={open ? 'chevron-down' : 'chevron-right'} size={11} /></span>
   </button>
   {#if open}
@@ -73,31 +100,42 @@
 <style>
   .reasoning {
     flex: 0 0 auto;
-    border-left: 2px solid var(--border-strong, var(--border));
-    padding-left: var(--sp-2);
   }
   .head {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 5px;
     width: 100%;
-    padding: 2px 0;
+    padding: 4px 6px;
     background: transparent;
     border: none;
     color: var(--text-muted);
-    font-size: 10px;
+    font-size: 11px;
+    line-height: 1.4;
     text-align: left;
     cursor: pointer;
+    transition: color var(--motion-duration-hover, 80ms) var(--motion-ease, ease-out);
   }
-  .head:hover {
-    color: var(--text-secondary);
+  .head:hover:not(:disabled) {
+    background: transparent;
+    color: var(--text-primary);
   }
   .label {
-    color: var(--text-secondary);
-    letter-spacing: 0.04em;
+    color: inherit;
+  }
+  .time {
+    color: inherit;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
   }
   .spacer {
     flex: 1;
+  }
+  .detail-meta {
+    color: var(--text-muted);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .caret {
     display: inline-flex;
@@ -105,7 +143,8 @@
   .text {
     max-height: 220px;
     overflow-y: auto;
-    padding: 2px var(--sp-2) var(--sp-2) 0;
+    overscroll-behavior: contain;
+    padding: 2px 6px var(--sp-2) 6px;
     color: var(--text-muted);
     font-size: 10px;
     line-height: 1.55;

@@ -39,6 +39,30 @@ import Bold from '@lucide/svelte/icons/bold';
 import Brain from '@lucide/svelte/icons/brain';
 import Bot from '@lucide/svelte/icons/bot';
 import BotCheck from '@lucide/svelte/icons/bot-check';
+import BookOpen from '@lucide/svelte/icons/book-open';
+import Clapperboard from '@lucide/svelte/icons/clapperboard';
+import CircleCheck from '@lucide/svelte/icons/circle-check';
+import CircleX from '@lucide/svelte/icons/circle-x';
+import FileBracesCorner from '@lucide/svelte/icons/file-braces-corner';
+import FileCode from '@lucide/svelte/icons/file-code';
+import FileCog from '@lucide/svelte/icons/file-cog';
+import FilePenLine from '@lucide/svelte/icons/file-pen-line';
+import FileSearch from '@lucide/svelte/icons/file-search';
+import FileText from '@lucide/svelte/icons/file-text';
+import Film from '@lucide/svelte/icons/film';
+import Gauge from '@lucide/svelte/icons/gauge';
+import Globe from '@lucide/svelte/icons/globe';
+import LayersMinus from '@lucide/svelte/icons/layers-minus';
+import LayersPlus from '@lucide/svelte/icons/layers-plus';
+import ListChecks from '@lucide/svelte/icons/list-checks';
+import Loader from '@lucide/svelte/icons/loader';
+import MessageCircleQuestionMark from '@lucide/svelte/icons/message-circle-question-mark';
+import Mic from '@lucide/svelte/icons/mic';
+import PencilLine from '@lucide/svelte/icons/pencil-line';
+import Redo from '@lucide/svelte/icons/redo';
+import ScrollText from '@lucide/svelte/icons/scroll-text';
+import Undo from '@lucide/svelte/icons/undo';
+import Wrench from '@lucide/svelte/icons/wrench';
 import BringToFront from '@lucide/svelte/icons/bring-to-front';
 import Camera from '@lucide/svelte/icons/camera';
 import CaseSensitive from '@lucide/svelte/icons/case-sensitive';
@@ -130,6 +154,7 @@ import Pipette from '@lucide/svelte/icons/pipette';
 import Play from '@lucide/svelte/icons/play';
 import Plus from '@lucide/svelte/icons/plus';
 import Repeat from '@lucide/svelte/icons/repeat';
+import Replace from '@lucide/svelte/icons/replace';
 import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
 import RotateCw from '@lucide/svelte/icons/rotate-cw';
 import Save from '@lucide/svelte/icons/save';
@@ -137,6 +162,7 @@ import Scissors from '@lucide/svelte/icons/scissors';
 import Scaling from '@lucide/svelte/icons/scaling';
 import Search from '@lucide/svelte/icons/search';
 import Send from '@lucide/svelte/icons/send';
+import Shuffle from '@lucide/svelte/icons/shuffle';
 import SendToBack from '@lucide/svelte/icons/send-to-back';
 import Settings from '@lucide/svelte/icons/settings';
 import SlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
@@ -214,6 +240,7 @@ export const ICONS = {
   baseline: Baseline,
   blend: Blend,
   bold: Bold,
+  'book-open': BookOpen,
   brain: Brain,
   bot: Bot,
   'bot-check': BotCheck,
@@ -229,6 +256,9 @@ export const ICONS = {
   'chevron-right': ChevronRight,
   'chevron-up': ChevronUp,
   circle: Circle,
+  'circle-check': CircleCheck,
+  'circle-x': CircleX,
+  clapperboard: Clapperboard,
   'clipboard-paste': ClipboardPaste,
   focus: Focus,
   'grid-3x3': Grid3x3,
@@ -242,8 +272,17 @@ export const ICONS = {
   download: Download,
   droplet: Droplet,
   'ellipsis-vertical': EllipsisVertical,
-  eye: Eye,
+  'eye': Eye,
   'eye-off': EyeOff,
+  film: Film,
+  gauge: Gauge,
+  globe: Globe,
+  'file-braces-corner': FileBracesCorner,
+  'file-code': FileCode,
+  'file-cog': FileCog,
+  'file-pen-line': FilePenLine,
+  'file-search': FileSearch,
+  'file-text': FileText,
   'file-plus': FilePlus,
   'file-x': FileX,
   archive: Archive,
@@ -270,6 +309,10 @@ export const ICONS = {
   italic: Italic,
   keyboard: Keyboard,
   layers: Layers,
+  'layers-plus': LayersPlus,
+  'layers-minus': LayersMinus,
+  'list-checks': ListChecks,
+  loader: Loader,
   lock: Lock,
   'lock-open': LockOpen,
   magnet: Magnet,
@@ -278,6 +321,8 @@ export const ICONS = {
   maximize: Maximize,
   'message-circle': MessageCircle,
   'message-circle-plus': MessageCirclePlus,
+  'message-circle-question-mark': MessageCircleQuestionMark,
+  mic: Mic,
   metronome: Metronome,
   minimize: Minimize,
   'minimize-2': Minimize2,
@@ -302,17 +347,22 @@ export const ICONS = {
   palette: Palette,
   pause: Pause,
   pencil: Pencil,
+  'pencil-line': PencilLine,
   'pen-line': PenLine,
   'pen-tool': PenTool,
   pipette: Pipette,
   play: Play,
   plus: Plus,
   repeat: Repeat,
+  redo: Redo,
+  replace: Replace,
   'rotate-cw': RotateCw,
   save: Save,
   scissors: Scissors,
+  'scroll-text': ScrollText,
   search: Search,
   send: Send,
+  shuffle: Shuffle,
   'send-to-back': SendToBack,
   settings: Settings,
   'sliders-horizontal': SlidersHorizontal,
@@ -346,6 +396,7 @@ export const ICONS = {
   'triangle-alert': TriangleAlert,
   type: Type,
   underline: Underline,
+  undo: Undo,
   ungroup: Ungroup,
   upload: Upload,
   video: Video,
@@ -353,6 +404,7 @@ export const ICONS = {
   'volume-x': VolumeX,
   'wand-sparkles': WandSparkles,
   waypoints: Waypoints,
+  wrench: Wrench,
   puzzle: Puzzle,
   'layout-grid': LayoutGrid,
   list: ListIcon,

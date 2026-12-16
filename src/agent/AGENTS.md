@@ -682,6 +682,11 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
 - **400 自愈**：`bad-response + 400` 之后清空模型历史并提示。**上下文超限例外**
   （归 `context`）：那是装不下，不是历史被污染 —— 压缩，不要清空。
 - `ask_user` 是 **appOnly** 工具：由 session 直接拦截并向 UI 要答案（`onAskUser`）。
+  它一次可问最多 5 问（`questions[]`，每问可带 `options` 与必须属于选项之一的
+  `recommended`；旧的单 `question` / `options` 写法继续兼容），归一化在纯模块
+  `agent/ask-user.ts`。回执是 `{ answers: [{ question, answer }] }`；跳过由 UI
+  写入固定文案（i18n `agent.ask.skipped`）。问答卡在等待期间**替代输入框位置**并
+  隐藏输入框，结束后恢复原草稿。
 - **上下文窗口按 `(provider, model)` 取**（`contextLimitOf`，从 32k 到 1M）；
   75% 时用同一个模型（不带 tools）把前半段压成交接说明，保留最近 8 条。
   硬裁剪兜底，**绝不能切在 assistant/tool 之间**。

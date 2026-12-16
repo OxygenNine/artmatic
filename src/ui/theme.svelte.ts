@@ -42,6 +42,7 @@ interface Persisted {
   fontScale: FontScale;
   motionEnabled: boolean;
   motionSpeed: MotionSpeed;
+  showDetails: boolean;
 }
 
 function isHex(v: unknown): v is string {
@@ -80,6 +81,7 @@ function load(): Persisted {
     fontScale: 1,
     motionEnabled: true,
     motionSpeed: 'normal',
+    showDetails: false,
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -90,6 +92,7 @@ function load(): Persisted {
       fontScale?: unknown;
       motionEnabled?: unknown;
       motionSpeed?: unknown;
+      showDetails?: unknown;
     };
     return {
       mode: normalizeMode(parsed.mode),
@@ -98,6 +101,7 @@ function load(): Persisted {
       motionEnabled:
         typeof parsed.motionEnabled === 'boolean' ? parsed.motionEnabled : fallback.motionEnabled,
       motionSpeed: normalizeMotionSpeed(parsed.motionSpeed),
+      showDetails: typeof parsed.showDetails === 'boolean' ? parsed.showDetails : fallback.showDetails,
     };
   } catch {
     // 隐私模式 / 配额满 / JSON 损坏：都不该让应用起不来。
@@ -111,6 +115,8 @@ class ThemeState {
   fontScale = $state<FontScale>(1);
   motionEnabled = $state(true);
   motionSpeed = $state<MotionSpeed>('normal');
+  /** 设置 → 外观：「详细信息显示」（Agent 的响应时间 / token / 每秒 token）。 */
+  showDetails = $state(false);
 
   constructor() {
     const p = load();
@@ -119,6 +125,7 @@ class ThemeState {
     this.fontScale = p.fontScale;
     this.motionEnabled = p.motionEnabled;
     this.motionSpeed = p.motionSpeed;
+    this.showDetails = p.showDetails;
   }
 
   /** 给 installTheme / canvasPalette 用。每次返回新对象，供 $effect 判等传播。 */
@@ -174,6 +181,12 @@ class ThemeState {
     this.persist();
   }
 
+  setShowDetails(enabled: boolean): void {
+    if (this.showDetails === enabled) return;
+    this.showDetails = enabled;
+    this.persist();
+  }
+
   /**
    * rail 的二态切换：**只认亮/暗两档**。
    *
@@ -205,6 +218,7 @@ class ThemeState {
     this.fontScale = 1;
     this.motionEnabled = true;
     this.motionSpeed = 'normal';
+    this.showDetails = false;
     this.persist();
   }
 
@@ -218,6 +232,7 @@ class ThemeState {
           fontScale: this.fontScale,
           motionEnabled: this.motionEnabled,
           motionSpeed: this.motionSpeed,
+          showDetails: this.showDetails,
         }),
       );
     } catch {

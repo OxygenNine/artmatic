@@ -481,12 +481,38 @@ export const AGENT_TOOLS: ToolSpec[] = [
   {
     name: 'ask_user',
     description:
-      'Pause and ask the user a direct question. Use it when the request is ambiguous, when a ' +
-      'destructive action needs a decision, or when you are blocked after repeated failed calls. ' +
-      'Do NOT guess the answer. The task resumes with the answer as the tool result.',
+      'Pause and ask the user one or more questions (up to 5) in a single pause. Use it when the request is ' +
+      'ambiguous, when a destructive action needs a decision, or when you are blocked after repeated failed calls. ' +
+      'Prefer `questions` when you have several things to ask at once. Each question may carry 2-4 options and ' +
+      '`recommended` must be one of them (the UI marks it as the agent\'s recommendation). The user can also type ' +
+      'a custom answer or skip (a skipped question comes back as the panel\'s literal skip marker, not a real answer). ' +
+      'Do NOT guess the answer. The task resumes with `{ answers: [{ question, answer }] }` as the tool result.',
     params: [
-      req('question', 'string', 'One short question, in the user\'s language.'),
-      p('options', 'stringArray', 'Optional quick choices (2-4). The user can still type a custom answer.'),
+      p(
+        'questions',
+        'json',
+        'Up to 5 questions in ONE pause. Each item: { question, options?: string[], recommended?: string, allowFreeText?: boolean }.',
+        {
+          schema: {
+            type: 'array',
+            minItems: 1,
+            maxItems: 5,
+            items: {
+              type: 'object',
+              properties: {
+                question: { type: 'string' },
+                options: { type: 'array', items: { type: 'string' } },
+                recommended: { type: 'string' },
+                allowFreeText: { type: 'boolean' },
+              },
+              required: ['question'],
+            },
+          },
+        },
+      ),
+      p('question', 'string', 'Single-question shorthand (legacy). Prefer `questions`.'),
+      p('options', 'stringArray', 'Options for the single-question shorthand (2-4).'),
+      p('recommended', 'string', 'Recommended option label for the single-question shorthand (must be in options).'),
       p('allowFreeText', 'boolean', 'Allow a free-form answer (default true).'),
     ],
     writes: false,

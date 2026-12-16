@@ -45,6 +45,7 @@
   import { tip } from '../tip';
   import { currencySymbol } from '../../agent/llm/index';
   import { appState } from '../app-state.svelte';
+  import { theme } from '../theme.svelte';
   import { DENSITY } from '../tokens';
   import { tr } from '../../i18n/index.svelte';
   import { tick } from 'svelte';
@@ -66,6 +67,14 @@
    * 输入框位置换成「返回主代理」。
    */
   const subs = $derived(agentState.messages.filter((m) => m.role === 'subagent'));
+  /**
+   * 正在等待回答的问答卡：它直接**替代输入框的位置**（输入框隐藏并阻断输入，
+   * 但 `input` 等草稿状态留在本组件里，问答结束后原样恢复）。
+   */
+  const activeAsk = $derived.by(() => {
+    void agentState.pendingAsk;
+    return agentState.activeAskMessage;
+  });
   let viewingId = $state<string | null>(null);
   const viewing = $derived(
     viewingId ? (subs.find((m) => m.subagent?.agentId === viewingId)?.subagent ?? null) : null,
@@ -487,6 +496,12 @@
 
   /* 缓存命中率：`null` = 这家不上报（不显示），不是 0%。 */
   const cachePct = $derived(agentState.lastCache ? Math.round(agentState.lastCache.rate * 100) : 0);
+  const turnTps = $derived.by(() => {
+    if (!theme.showDetails) return 0;
+    const out = agentState.usage?.completion ?? 0;
+    if (out <= 0 || agentState.lastMs <= 0) return 0;
+    return Math.round(out / (agentState.lastMs / 1000));
+  });
   const cacheTitle = $derived(
     agentState.lastCache
       ? tr('agent.cacheTip', {
@@ -687,13 +702,17 @@
         <ReasoningBlock
           text={msg.text}
           active={agentState.busy && i === agentState.messages.length - 1}
+          startedAt={msg.startedAt}
+          ms={msg.ms}
+          tokens={msg.tokens}
+          tps={msg.tps}
         />
       {:else if msg.role === 'tool'}
         <ToolCallCard {msg} />
       {:else if msg.role === 'subagent'}
         <SubagentCard {msg} />
       {:else if msg.role === 'ask'}
-        <AskUserCard {msg} />
+        {#if msg.id !== activeAsk?.id}<AskUserCard {msg} />{/if}
       {:else if msg.role === 'notice'}
         <div class="notice" class:cv={i < agentState.messages.length - 1} data-testid="agent-notice">{msg.text}</div>
       {:else if msg.role === 'image'}
@@ -729,7 +748,7 @@
 
     <PluginApprovalCard />
 
-    {#if agentState.busy && agentState.messages[agentState.messages.length - 1]?.role !== 'tool'}
+    {#if agentState.busy && agentState.messages[agentState.messages.length - 1]?.role !== 'tool' && !agentState.pendingAsk}
       <div class="thinking" data-testid="agent-thinking-indicator">
         <span></span><span></span><span></span>
         <em>{statusText}</em>
@@ -742,6 +761,7 @@
           {#if totalTokens > 0}{tr('agent.usage', { prompt: agentState.usage?.prompt ?? 0, completion: agentState.usage?.completion ?? 0 })}{/if}
           {#if totalTokens > 0 && agentState.lastMs > 0}<span class="sep">·</span>{/if}
           {#if agentState.lastMs > 0}{tr('agent.turnTime', { s: (agentState.lastMs / 1000).toFixed(1) })}{/if}
+          {#if turnTps > 0}<span class="sep">·</span><span data-testid="agent-turn-tps">{turnTps}tok/s</span>{/if}
           {#if agentState.lastCache}
             <span class="sep">·</span>
             <span
@@ -825,6 +845,10 @@
         <span>{tr('agent.subagent.back')}</span>
       </button>
     </div>
+  {:else if activeAsk}
+  <div class="composer ask-slot" bind:clientHeight={composerH} data-testid="agent-ask-slot">
+    <AskUserCard msg={activeAsk} />
+  </div>
   {:else}
   <!-- 悬浮输入框：绝对定位，消息区用它的真实高度留出底部空间。 -->
   <div class="composer" bind:clientHeight={composerH} data-testid="agent-composer">
@@ -1242,7 +1266,7 @@
     padding: var(--sp-3);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 6px;
     /* 全局 app.css 把 UI 文本设为不可选；对话内容必须可选（复制 / 右键菜单）。 */
     user-select: text;
     -webkit-user-select: text;
@@ -1554,9 +1578,14 @@
     padding: 0;
     background: transparent;
     border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    border-radius: 10px;
     overflow: hidden;
     cursor: zoom-in;
+  }
+  /* 覆盖 app.css 的全局 button:hover 底色：图片块悬停只该有缩放指针，不带填充。 */
+  button.shot:hover:not(:disabled),
+  button.shot:focus-visible {
+    background: transparent;
   }
   .shot :global(img) {
     display: block;
@@ -1564,6 +1593,7 @@
     height: auto;
     max-height: 240px;
     object-fit: contain;
+    border-radius: 10px;
   }
   .shot-cap {
     padding: 3px var(--sp-2);

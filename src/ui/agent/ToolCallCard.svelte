@@ -1,19 +1,19 @@
 <script lang="ts">
   /**
-   * ToolCallCard — 一条工具调用的折叠卡。
+   * ToolCallCard — 一条工具调用。
    *
-   * 三件不显然的事：
-   *  1. **标题是显示名，不是工具 id**：用户看的是「设置轨道」而不是
-   *     `set_track`（文案表 `agent.toolName.*`，缺键时回落到 id）。
-   *  2. 状态用**名字前的一个小圆点**编码（绿 / 红 / 主题色脉冲），不靠左边框
-   *     的色条 —— 那一列颜色在密集列表里几乎看不见。
-   *  3. 默认折叠；失败时**在生成过程中**自动展开一次，整轮结束后统一折叠
-   *     （用户要的是「过程收起来」，不是十几张卡片铺满面板）。
+   * 绝大多数工具是**无边框行**（icon + 显示名），hover 时背景仍透明、只加深文字；
+   * 只有产出图像 / 需要看图的工具（截图、拼图）与派生子代理保留卡片外框。
+   *
+   * 状态直接用整行颜色编码：成功灰、运行中主题色、失败红。展开后的入参与结果
+   * 合并进同一个 `div.detail`，不分两段卡片、不加内部滚动条。
    */
   import Icon from '../Icon.svelte';
   import type { AgentMessage } from './agent-state.svelte';
   import { agentState } from './agent-state.svelte';
   import { toolLabel } from './tool-labels';
+  import { toolIcon, toolKeepsCard, formatMs, formatTokens } from './tool-icons';
+  import { theme } from '../theme.svelte';
   import { openExternal } from '../external-link';
   import { tr } from '../../i18n/index.svelte';
 
@@ -34,17 +34,13 @@
   });
 
   $effect(() => {
-    // 整轮结束：把过程收起来（包括失败卡；用户想看再点开）。
+    // 整轮结束：把过程收起来（包括失败；用户想看再点开）。
     if (!agentState.busy && msg.toolStatus !== 'running') open = false;
   });
 
-  const statusText = $derived(
-    msg.toolStatus === 'running'
-      ? tr('agent.tool.running')
-      : msg.toolStatus === 'error'
-        ? tr('agent.tool.error')
-        : tr('agent.tool.ok'),
-  );
+  const isCard = $derived(toolKeepsCard(msg.toolName));
+  const icon = $derived(toolIcon(msg.toolName));
+  const detailed = $derived(theme.showDetails);
 
   /** 出处最多列 5 条（再多就不是「来源」而是搜索结果列表了）。 */
   const SHOWN_SOURCES = 5;
@@ -69,25 +65,44 @@
       return String(v);
     }
   }
+
+  const hasArgs = $derived.by(() => {
+    if (msg.args === undefined || msg.args === null) return false;
+    if (typeof msg.args === 'object' && !Array.isArray(msg.args)) {
+      return Object.keys(msg.args as Record<string, unknown>).length > 0;
+    }
+    return true;
+  });
+  const argsText = $derived(hasArgs ? pretty(msg.args) : tr('agent.tool.none'));
 </script>
 
 <div
   class="tool-card"
+  class:card={isCard}
   class:running={msg.toolStatus === 'running'}
   class:error={msg.toolStatus === 'error'}
   class:ok={msg.toolStatus === 'ok'}
   data-testid="agent-tool-card"
   data-tool={msg.toolName}
   data-status={msg.toolStatus}
+  data-card={isCard}
 >
   <button type="button" class="head" onclick={() => (open = !open)} aria-expanded={open}>
-    <span class="dot" aria-hidden="true"></span>
+    <span class="icon" aria-hidden="true"><Icon name={icon} size={13} /></span>
     <span class="name">{toolLabel(msg.toolName ?? '')}</span>
-    <span class="status">{statusText}</span>
-    {#if msg.code}<span class="code">{msg.code}</span>{/if}
+    {#if detailed && msg.toolName}
+      <span class="raw">({msg.toolName})</span>
+    {/if}
+    {#if msg.code && (msg.toolStatus === 'error' || detailed)}
+      <span class="code">{msg.code}</span>
+    {/if}
     <span class="spacer"></span>
-    {#if msg.ms !== undefined}
-      <span class="ms">{msg.ms} ms</span>
+    {#if detailed && msg.ms !== undefined}
+      <span class="meta" data-testid="agent-tool-ms">{formatMs(msg.ms)}</span>
+    {/if}
+    {#if detailed && msg.tokens !== undefined && msg.tokens > 0}
+      <span class="meta-sep">|</span>
+      <span class="meta" data-testid="agent-tool-tokens">{formatTokens(msg.tokens)}</span>
     {/if}
     <span class="caret"><Icon name={open ? 'chevron-down' : 'chevron-right'} size={11} /></span>
   </button>
@@ -111,12 +126,12 @@
   {/if}
 
   {#if open}
-    <div class="body">
-      <div class="label">{tr('agent.tool.args')}</div>
-      <pre>{pretty(msg.args)}</pre>
+    <div class="detail" data-testid="agent-tool-detail">
+      <div class="detail-label">{tr('agent.tool.args')}</div>
+      <div class="detail-value">{argsText}</div>
       {#if msg.text}
-        <div class="label">{tr('agent.tool.result')}</div>
-        <pre class:err={msg.toolStatus === 'error'}>{pretty(msg.text)}</pre>
+        <div class="detail-label">{tr('agent.tool.result')}</div>
+        <div class="detail-value" class:err={msg.toolStatus === 'error'}>{pretty(msg.text)}</div>
       {/if}
     </div>
   {/if}
@@ -125,55 +140,60 @@
 <style>
   .tool-card {
     flex: 0 0 auto;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface-1);
     font-size: var(--fs-sm);
+    --tool-color: var(--text-muted);
+    --tool-hover: var(--text-primary);
+  }
+  .tool-card.running {
+    --tool-color: var(--accent);
+    --tool-hover: color-mix(in srgb, var(--accent) 72%, var(--text-primary));
+  }
+  .tool-card.error {
+    --tool-color: var(--danger);
+    --tool-hover: color-mix(in srgb, var(--danger) 72%, var(--text-primary));
+  }
+  .tool-card.card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-1);
     overflow: hidden;
   }
   .head {
     display: flex;
     align-items: center;
-    gap: var(--sp-2);
+    gap: 5px;
     width: 100%;
-    padding: 4px var(--sp-2);
+    padding: 4px 6px;
     background: transparent;
     border: none;
-    color: var(--text-secondary);
+    color: var(--tool-color);
     font-size: 11px;
+    line-height: 1.4;
     text-align: left;
     cursor: pointer;
+    transition: color var(--motion-duration-hover, 80ms) var(--motion-ease, ease-out);
   }
-  .head:hover {
-    background: var(--surface-hover);
+  .card > .head {
+    padding: 6px 8px;
   }
-  /*
-   * 状态点：成功绿、失败红、运行中主题色 + 呼吸。
-   * 比左边框那一条色条更靠近文字，一眼能扫出一轮里哪一步坏了。
-   */
-  .dot {
-    width: 6px;
-    height: 6px;
+  .head:hover:not(:disabled) {
+    background: transparent;
+    color: var(--tool-hover);
+  }
+  .icon {
+    display: inline-flex;
     flex-shrink: 0;
-    border-radius: 50%;
-    background: var(--text-muted);
   }
-  .tool-card.ok .dot {
-    background: var(--success);
-  }
-  .tool-card.error .dot {
-    background: var(--danger);
-  }
-  .tool-card.running .dot {
-    background: var(--accent);
+  .running .icon {
     animation: tool-pulse 1s ease-in-out infinite;
   }
   .name {
-    color: var(--text-primary);
+    color: inherit;
     font-size: 11px;
   }
-  .status {
+  .raw {
     color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: 10px;
   }
   .code {
@@ -187,10 +207,15 @@
   .spacer {
     flex: 1;
   }
-  .ms {
+  .meta {
     color: var(--text-muted);
     font-size: 10px;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .meta-sep {
+    color: var(--border);
+    font-size: 10px;
   }
   .caret {
     display: inline-flex;
@@ -256,32 +281,35 @@
     font-size: 10px;
     align-self: center;
   }
-  .body {
-    padding: 0 var(--sp-2) var(--sp-2);
+  .detail {
+    margin: 0 6px 6px;
+    padding: 8px 10px;
+    max-height: 240px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 8px;
+    background: var(--surface-2);
   }
-  .label {
-    margin: 4px 0 2px;
+  .card > .detail {
+    margin: 0 8px 8px;
+  }
+  .detail-label {
+    margin-top: 6px;
     color: var(--text-muted);
     font-size: 10px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
   }
-  pre {
-    margin: 0;
-    padding: var(--sp-2);
-    max-height: 180px;
-    overflow: auto;
-    background: var(--surface-0);
-    border: 1px solid var(--border);
-    border-radius: 3px;
+  .detail-label:first-child {
+    margin-top: 0;
+  }
+  .detail-value {
     color: var(--text-secondary);
     font-family: var(--font-mono);
     font-size: 10px;
-    line-height: 1.45;
+    line-height: 1.5;
     white-space: pre-wrap;
     word-break: break-word;
   }
-  pre.err {
+  .detail-value.err {
     color: var(--danger);
   }
   @keyframes tool-pulse {
@@ -294,7 +322,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .tool-card.running .dot {
+    .running .icon {
       animation: none;
     }
   }

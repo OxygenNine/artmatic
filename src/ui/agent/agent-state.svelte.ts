@@ -68,6 +68,7 @@ import {
 import type { ProviderDef } from '../../agent/llm/index';
 import { resumedMessages, type AgentSessionRecord, type AgentStoredMessage, type ResumedMessage, type StoredFileRef } from '../../agent/history';
 import type { ToolSource } from '../../agent/types';
+import type { AskAnswer, AskQuestion } from '../../agent/ask-user';
 import { contextRefKey, mergeContextRefs, type ContextRef } from '../../agent/context';
 import { planChecklist } from '../../agent/memo';
 import type { AgentMode } from '../../agent/mode';
@@ -161,6 +162,11 @@ export interface AgentMessage {
   toolStatus?: 'running' | 'ok' | 'error';
   code?: string;
   ms?: number;
+  /** 详细模式用：产出这次工具调用的模型步输出 token 数。 */
+  tokens?: number;
+  /** `role:'reasoning'` 详细模式用：响应耗时 / 输出 token / 每秒 token。 */
+  tps?: number;
+  startedAt?: number;
   /**
    * 联网检索的出处（`web_search` / `web_fetch`）。卡片**不展开也显示**：
    * 收起来的是过程，不是「这句话是查来的」这件事本身。
@@ -175,10 +181,9 @@ export interface AgentMessage {
    */
   files?: StoredFileRef[];
   /** `role:'ask'` */
-  question?: string;
-  options?: string[];
-  allowFreeText?: boolean;
-  answer?: string | null;
+  questions?: AskQuestion[];
+  /** `null` = 取消（按停）；`undefined` = 等待回答。 */
+  answers?: AskAnswer[] | null;
   /**
    * `role:'subagent'`：子代理卡。
    *
@@ -216,9 +221,7 @@ export interface PendingApproval {
 }
 
 export interface PendingAsk {
-  question: string;
-  options: string[];
-  allowFreeText: boolean;
+  questions: AskQuestion[];
 }
 
 /** 排队中的插话（模型还在干活，本轮的下一次调用之前才注入）。 */
@@ -388,8 +391,10 @@ class AgentChannel {
   resumeWire: ResumedMessage[] | null = null;
 
   approvalResolve: ((ok: boolean) => void) | null = null;
-  askResolve: ((answer: string | null) => void) | null = null;
+  askResolve: ((answers: AskAnswer[] | null) => void) | null = null;
   activeAskId: string | null = null;
+  /** 正在流式生成的思考块消息 id（`step` 事件把耗时 / token 回填给它）。 */
+  private stepReasoningId: string | null = null;
 
   constructor(
     readonly projectId: string,
@@ -641,6 +646,8 @@ class AgentChannel {
     this.pendingAsk = null;
     this.askResolve?.(null);
     this.askResolve = null;
+    this.activeAskId = null;
+    this.stepReasoningId = null;
     this.activeSessionId = null;
     this.sessionCreatedAt = 0;
     this.resumeWire = null;
@@ -671,7 +678,12 @@ class AgentChannel {
         continue;
       }
       if (m.role === 'ask') {
-        stored.push({ role: 'user', text: `${m.text}\n→ ${m.answer ?? ''}`.trim() });
+        const qs = m.questions ?? [];
+        const ans = m.answers ?? [];
+        const text = qs
+          .map((q, i) => `${q.question}\n→ ${ans[i]?.answer ?? ''}`.trim())
+          .join('\n');
+        stored.push({ role: 'user', text });
         continue;
       }
       if (m.role === 'system' || m.role === 'notice') continue;
@@ -758,22 +770,27 @@ class AgentChannel {
     });
   }
 
-  /** 问答卡上的提交（null = 取消）。 */
-  resolveAsk(answer: string | null): void {
+  /** 问答卡上的提交（null = 取消/按停）。 */
+  resolveAsk(answers: AskAnswer[] | null): void {
     const resolve = this.askResolve;
     this.askResolve = null;
     this.pendingAsk = null;
     const id = this.activeAskId;
     this.activeAskId = null;
-    if (id) this.patch(id, { answer });
-    resolve?.(answer);
+    if (id) this.patch(id, { answers });
+    resolve?.(answers);
   }
 
-  askUser(req: PendingAsk): Promise<string | null> {
-    return new Promise<string | null>((resolve) => {
+  askUser(req: PendingAsk): Promise<AskAnswer[] | null> {
+    return new Promise<AskAnswer[] | null>((resolve) => {
       const id = nextId();
       this.activeAskId = id;
-      this.push({ id, role: 'ask', text: req.question, ...req, answer: undefined });
+      this.push({
+        id,
+        role: 'ask',
+        text: req.questions[0]?.question ?? '',
+        questions: req.questions,
+      });
       this.askResolve = resolve;
       this.pendingAsk = req;
       this.status = 'awaiting-user';
@@ -994,6 +1011,7 @@ class AgentChannel {
                 toolName: inner.name,
                 args: inner.args,
                 toolStatus: 'running',
+                ...(inner.tokens === undefined ? {} : { tokens: inner.tokens }),
               },
             ],
           },
@@ -1010,6 +1028,7 @@ class AgentChannel {
                     text: inner.text ?? '',
                     ...(inner.code ? { code: inner.code } : {}),
                     ...(inner.ms === undefined ? {} : { ms: inner.ms }),
+                    ...(inner.tokens === undefined ? {} : { tokens: inner.tokens }),
                   }
                 : t,
             ),
@@ -1053,7 +1072,13 @@ class AgentChannel {
     if (!last || last.role !== role) {
       this.flushDelta();
       const id = nextId();
-      this.push({ id, role, text: '' });
+      if (role === 'reasoning') this.stepReasoningId = id;
+      this.push({
+        id,
+        role,
+        text: '',
+        ...(role === 'reasoning' ? { startedAt: Date.now() } : {}),
+      });
       this.pendingDelta = { id, role, text };
     } else if (this.pendingDelta && this.pendingDelta.id === last.id) {
       this.pendingDelta.text += text;
@@ -1133,6 +1158,16 @@ class AgentChannel {
         // 卡片由 `askUser()` 插入（它要拿 id 回填答案），这里只更新状态。
         this.status = 'awaiting-user';
         break;
+      case 'step':
+        if (this.stepReasoningId) {
+          this.patch(this.stepReasoningId, {
+            ms: e.ms,
+            tokens: e.tokens,
+            tps: e.tps,
+          });
+          this.stepReasoningId = null;
+        }
+        break;
       case 'notice':
         this.push({ id: nextId(), role: 'notice', text: e.text });
         break;
@@ -1151,6 +1186,7 @@ class AgentChannel {
             toolName: e.name,
             args: e.args,
             toolStatus: 'running',
+            ...(e.tokens === undefined ? {} : { tokens: e.tokens }),
           });
         } else {
           this.patch(e.callId, {
@@ -1158,6 +1194,7 @@ class AgentChannel {
             text: e.text ?? '',
             ...(e.code ? { code: e.code } : {}),
             ...(e.ms === undefined ? {} : { ms: e.ms }),
+            ...(e.tokens === undefined ? {} : { tokens: e.tokens }),
             ...(e.sources?.length ? { sources: e.sources } : {}),
           });
         }
@@ -1330,6 +1367,12 @@ class AgentUiState {
   }
   get pendingAsk(): PendingAsk | null {
     return this.active.pendingAsk;
+  }
+  /** 当前等待回答的那张问答卡消息（用于替换输入框位置并隐藏流里的重复项）。 */
+  get activeAskMessage(): AgentMessage | null {
+    const id = this.active.activeAskId;
+    if (!id) return null;
+    return this.active.messages.find((m) => m.id === id) ?? null;
   }
   get queued(): QueuedInterjection[] {
     return this.active.queued;
@@ -1510,6 +1553,7 @@ class AgentUiState {
       ch.queued = [];
       ch.pending = null;
       ch.pendingAsk = null;
+      ch.activeAskId = null;
       return;
     }
     this.channels.delete(projectId);
@@ -1791,8 +1835,8 @@ class AgentUiState {
     this.active.resolveApproval(approved, rememberTry);
   }
 
-  resolveAsk(answer: string | null): void {
-    this.active.resolveAsk(answer);
+  resolveAsk(answers: AskAnswer[] | null): void {
+    this.active.resolveAsk(answers);
   }
 
   /**
@@ -1877,6 +1921,7 @@ class AgentUiState {
     ch.pendingAsk = null;
     ch.askResolve?.(null);
     ch.askResolve = null;
+    ch.activeAskId = null;
     ch.status = 'idle';
 
     // 立刻建会话：环形进度条要马上显示「背着多少上下文」，而不是等到下一次发送。

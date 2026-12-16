@@ -482,9 +482,68 @@ test('ask_user：模型主动暂停提问，回答后继续同一轮', async ({ 
   await expect(ask).toBeVisible({ timeout: 20_000 });
   await expect(ask).toContainText('用哪个颜色');
   await page.getByTestId('agent-ask-option').filter({ hasText: '红色' }).click();
+  // 全部作答后才出现发送键（单问也一样，统一走「作答 → 发送」）。
+  await page.getByTestId('agent-ask-send').click();
 
   await expect(page.getByTestId('agent-ask-answer')).toContainText('红色');
   await expect(page.getByTestId('agent-msg-assistant').last()).toContainText('就用红色', { timeout: 20_000 });
+});
+
+test('ask_user 多问题：推荐项、返回上一问、跳过文案与作答后发送', async ({ page }) => {
+  await openPanel(page);
+  await configureKey(page);
+
+  const llm = await stubLlm(page, [
+    toolCall('q1', 'ask_user', {
+      questions: [
+        {
+          question: '先做哪一步？',
+          options: ['写分镜', '先剪节奏'],
+          recommended: '先剪节奏',
+        },
+        { question: '要字幕吗？', options: ['要', '不要'], recommended: '要' },
+      ],
+    }) + DONE,
+    textChunk('收到，按你选的做。') + DONE,
+  ]);
+
+  await send(page, '帮我规划一下');
+  const ask = page.getByTestId('agent-ask');
+  await expect(ask).toBeVisible({ timeout: 20_000 });
+  // 问答卡替代输入框并阻断输入。
+  await expect(page.getByTestId('agent-composer')).toHaveCount(0);
+  await expect(page.getByTestId('agent-ask-progress')).toHaveText('1/2');
+  const rec = page.getByTestId('agent-ask-option').filter({ hasText: '先剪节奏' });
+  await expect(rec).toHaveAttribute('data-recommended', 'true');
+  await expect(rec).toContainText('（推荐）');
+  // 还没作答时没有发送键。
+  await expect(page.getByTestId('agent-ask-send')).toHaveCount(0);
+
+  // 点击预设回答进入下一问。
+  await rec.click();
+  await expect(page.getByTestId('agent-ask-progress')).toHaveText('2/2');
+  // 可以回到上一问，再回来。
+  await page.getByTestId('agent-ask-prev').click();
+  await expect(page.getByTestId('agent-ask-progress')).toHaveText('1/2');
+  await page.getByTestId('agent-ask-option').filter({ hasText: '先剪节奏' }).click();
+  await expect(page.getByTestId('agent-ask-progress')).toHaveText('2/2');
+
+  // 第二问跳过 → 填入固定文案，全部作答后才出现发送键。
+  await page.getByTestId('agent-ask-skip').click();
+  await expect(page.getByTestId('agent-ask-send')).toBeVisible();
+  await page.getByTestId('agent-ask-send').click();
+
+  await expect(page.getByTestId('agent-ask-answer')).toContainText('先剪节奏');
+  await expect(page.getByTestId('agent-ask-answer')).toContainText('用户跳过了这个问题');
+  await expect(page.getByTestId('agent-msg-assistant').last()).toContainText('按你选的做', {
+    timeout: 20_000,
+  });
+  // 发送后输入框恢复。
+  await expect(page.getByTestId('agent-composer')).toBeVisible();
+
+  const second = JSON.stringify(llm.bodies()[1]?.messages ?? []);
+  expect(second).toContain('先剪节奏');
+  expect(second).toContain('用户跳过了这个问题');
 });
 
 // 这一条跑在「没有目录」的工程上：历史只在内存里（与「工程没保存」同一语义）。
@@ -1447,6 +1506,7 @@ test('插话：运行期间可发送，卡片可编辑/撤销，内容在下一�
 
   // 回答问答卡 → 本轮继续 → 插话在**下一次请求**里
   await page.getByTestId('agent-ask-option').first().click();
+  await page.getByTestId('agent-ask-send').click();
   await expect(page.getByTestId('agent-msg-assistant').last()).toContainText('收到插话', {
     timeout: 20_000,
   });

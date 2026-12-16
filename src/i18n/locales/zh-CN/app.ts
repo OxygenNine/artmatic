@@ -267,6 +267,8 @@ export const app = {
   'app.fontScaleNormal': '标准',
   'app.fontScaleLarge': '大',
   'app.fontScaleXLarge': '特大',
+  'app.showDetails': '详细信息显示',
+  'app.showDetailsEnable': '显示响应时间、token 数与每秒 token 数',
   'app.motion': '界面动效',
   'app.motionEnable': '启用',
   'app.motionSpeed': '速度',
