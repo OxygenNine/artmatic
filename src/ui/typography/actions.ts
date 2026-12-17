@@ -104,10 +104,12 @@ import {
 } from '../../typography/image-effects';
 import {
   cropForAspect,
+  cropImageToBox,
   frameForAlign,
   resizeFrameCentered,
   type ImageAlignMode,
   type ImageCropRect,
+  type LocalCropBox,
 } from '../../typography/image-geometry';
 import {
   cloneFragment,
@@ -1176,6 +1178,11 @@ export interface TypographyActions {
   setImageCropAspect(ratio: number | null): void;
   /** 直接写裁剪窗（0..1 源比例），浮层之外的程序化入口用。 */
   setImageCrop(rect: ImageCropRect | null): void;
+  /**
+   * 画布上拖出的裁剪框：元素局部 px 矩形 → 新 crop + 缩小到裁剪区域的 frame
+   * （一笔撤销）。裁剪框与源图不相交 / 太小时不改文档。
+   */
+  applyImageCropBox(elId: string, box: LocalCropBox): void;
   /** 对齐到画布（居中 / 水平 / 垂直 / 适应 / 铺满 / 拉伸）。 */
   alignImagesToCanvas(mode: ImageAlignMode): void;
   /** 改尺寸，保持中心不动；`lockAspect` 按各自当前比例推另一边。 */
@@ -2799,6 +2806,26 @@ export function createTypographyActions(): TypographyActions {
             h: Math.max(0.02, Math.min(1, rect.h)),
           };
         }
+      });
+    },
+
+    applyImageCropBox(elId, box) {
+      editorState.commit(tr('typo.undo.imgCrop'), (doc) => {
+        const el = doc.elements.find((e) => e.id === elId);
+        if (!el || el.kind !== 'image' || el.locked) return;
+        const nat = imageSourceFor(el.assetId);
+        if (!nat || !(nat.w > 0) || !(nat.h > 0)) return;
+        const res = cropImageToBox(
+          el.frame,
+          { w: nat.w, h: nat.h },
+          el.crop ?? null,
+          el.fit,
+          box,
+        );
+        if (!res) return;
+        el.frame = res.frame;
+        el.crop = res.crop;
+        el.fit = res.fit;
       });
     },
 

@@ -82,6 +82,14 @@ export function handleTypographyKey(e: KeyboardEvent): void {
         editorState.editingTextId = null;
         return;
       }
+      if (editorState.cropEditId) {
+        editorState.setCropEdit(null);
+        return;
+      }
+      if (editorState.quadEditId) {
+        editorState.setQuadEdit(null);
+        return;
+      }
       // 顶点编辑态**先退出这一层**，而不是连选择集一起清掉：用户按 Escape
       // 十有八九是「这个点拖歪了，我要退出编辑」，把元素也取消选中会让他
       // 又得重新选一遍。与文本编辑的分层退出同理。

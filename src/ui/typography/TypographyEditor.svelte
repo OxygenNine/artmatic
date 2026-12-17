@@ -34,6 +34,7 @@
   import { imageSourceFor } from '../../engine/media-assets';
   import SelectionLayer from './SelectionLayer.svelte';
   import QuadEditLayer from './QuadEditLayer.svelte';
+  import CropLayer from './CropLayer.svelte';
   import NodeEditor from './NodeEditor.svelte';
   import SidePanel from './SidePanel.svelte';
   import KeyframePanel from './KeyframePanel.svelte';
@@ -122,7 +123,6 @@
 
   const { clipId }: { clipId: string } = $props();
 
-  const PAD = 24;
   /** actions 只是回调的集合，无内部状态；建一次就够。 */
   const actions = createTypographyActions();
 
@@ -378,6 +378,18 @@
     editorState.setQuadEdit(sel[0]!.id);
   }
 
+  /** 拖拽裁剪模式的开关（再点一次 / Esc / 裁完一次自动退出）。 */
+  function toggleImageCropBox(): void {
+    if (editorState.cropEditId) {
+      editorState.setCropEdit(null);
+      return;
+    }
+    const sel = editorState.selected;
+    if (sel.length !== 1 || sel[0]!.kind !== 'image' || sel[0]!.locked) return;
+    imageTool = null;
+    editorState.setCropEdit(sel[0]!.id);
+  }
+
   /** 当前文档的配色方案（浮层里的取色卡要用它画主题色）。 */
   const docTheme = $derived.by(() => {
     void appState.version;
@@ -519,6 +531,19 @@
   });
 
   /**
+   * 拖拽裁剪态：目标元素 + 它在屏幕上的框（含镜头视差 / 旋转）。
+   * 返回新对象（元素是原地改的），否则模板不会跟随 frame 变化。
+   */
+  const cropEditState = $derived.by(() => {
+    void appState.version;
+    const el = editorState.cropEdit;
+    const d = viewDoc;
+    if (!el || !d) return null;
+    const f = screenFrame(d, el);
+    return { el, rect: { x: f.x, y: f.y, w: f.w, h: f.h, rot: f.rot } };
+  });
+
+  /**
    * 每个选中元素的框 —— **返回新对象**，且带上 rot。
    *
    * 不能直接在模板里读 `el.frame.x`：元素是原地改的，Svelte 5 的模板 effect
@@ -628,6 +653,8 @@
         onOpenImageTool: toggleImageTool,
         onImageQuad: toggleImageQuad,
         quadEditing: !!editorState.quadEditId,
+        onImageCropBox: toggleImageCropBox,
+        cropEditing: !!editorState.cropEditId,
         imageTool,
         painter: editorState.painter?.kind ?? null,
         visibleOnly: editorState.visibleOnly,
@@ -1060,8 +1087,8 @@
   function toDoc(e: { clientX: number; clientY: number }): { x: number; y: number } {
     const wrap = paperWrapEl;
     if (!wrap) return { x: 0, y: 0 };
-    // 用 paper-wrap 的实际矩形而不是「视口原点 + 固定边距」：paper-wrap 是
-    // 水平居中的，内容比视口窄时左边距远大于 PAD，按固定值算会整体偏移。
+    // 用 paper-wrap 的实际矩形而不是「视口原点 + 固定边距」：paper-wrap 在
+    // 视口里居中（画布比视口小时两边都有余量），按固定值算会整体偏移。
     const r = wrap.getBoundingClientRect();
     return { x: (e.clientX - r.left) / zoom, y: (e.clientY - r.top) / zoom };
   }
@@ -2225,7 +2252,6 @@
         bind:this={paperWrapEl}
         style:width={`${docSize.w * zoom}px`}
         style:height={`${docSize.h * zoom}px`}
-        style:margin={`${PAD}px auto`}
       >
         <!--
           背景帧层：铺在最底下（先于 .paper），被编辑内容之下。
@@ -2375,8 +2401,8 @@
 
         <!--
           选择层必须挂在 .paper-wrap 里面：它的把手坐标是**按文档原点**算的，
-          挂到 viewport 上就会以 viewport 的左上角为基准，而 paper 是水平居中
-          且带 PAD 边距的 —— 结果是选择框整体偏移、把手完全点不中。
+          挂到 viewport 上就会以 viewport 的左上角为基准，而 paper 在视口里
+          居中 —— 结果是选择框整体偏移、把手完全点不中。
         -->
         <!--
           顶点编辑态下**不渲染**选择层：它的 8 个缩放把手画在框边上，而椭圆这类
@@ -2394,7 +2420,7 @@
           下一笔从选中元素身上起笔时指针down 就被它吃掉（表现为「画到这里
           突然画不动了」，而且只在有元素被选中时复现）。
         -->
-        {#if !nodeEditEl && !editorState.painter && !editorState.drawBrush}
+        {#if !nodeEditEl && !editorState.painter && !editorState.drawBrush && !cropEditState}
           <SelectionLayer
             rect={selectionBox}
             {zoom}
@@ -2405,6 +2431,24 @@
             onMove={(e) => onSelectionBoxDown(e)}
             onHandle={(h: HandleId, e: PointerEvent) => startResize(h, e)}
             onRotate={(e) => startRotate(e)}
+          />
+        {/if}
+
+        <!--
+          拖拽裁剪层：盖在图片上，拖出矩形即裁剪并把元素框缩到裁剪区域（一笔撤销）。
+          样式层与选择层互斥 —— 两者都吞 pointerdown。
+        -->
+        {#if cropEditState}
+          <CropLayer
+            el={cropEditState.el}
+            rect={cropEditState.rect}
+            {zoom}
+            toDoc={toDocOf(cropEditState.el.id)}
+            onapply={(box) => {
+              const id = cropEditState.el.id;
+              actions.applyImageCropBox(id, box);
+              editorState.setCropEdit(null);
+            }}
           />
         {/if}
 
@@ -2625,6 +2669,7 @@
         anchor={imageToolAnchor}
         onclose={() => (imageTool = null)}
         filter={imageFx.filter}
+        theme={docTheme}
         onchange={(f) => settleThen(tr('typo.undo.imgFilter'), () => actions.setImageFilter(f))}
         onlive={(f) => actions.setImageFilterLive(f)}
         onliveend={() => actions.endLive(tr('typo.undo.imgFilter'))}
@@ -2794,7 +2839,14 @@
   .viewport {
     flex: 1 1 auto;
     position: relative;
+    display: flex;
     overflow: auto;
+    /*
+     * 「刚撑出滚动条时整页每帧频闪」的根因：滚动条出现会改变 clientWidth /
+     * clientHeight → ResizeObserver 触发 autoFit 重算 zoom → 内容缩小 → 滚动条
+     * 消失 → 再次变大…… 预留滚动条槽位后，client 尺寸不再随滚动条有无跳动。
+     */
+    scrollbar-gutter: stable;
     min-height: 0;
     min-width: 0;
     /* 棋盘格底：让「文档本身是透明的」这件事看得见（排版层要叠到画面上）。 */
@@ -2841,6 +2893,14 @@
   }
   .paper-wrap {
     position: relative;
+    /*
+     * flex + margin:auto：画布比视口小时**两个方向都居中**（以前只有水平
+     * 居中，缩小时画布一直吸在最顶上）；比视口大时 auto margin 归零，滚动
+     * 区域从画布边缘开始，不会出现「左上角滚不到」的死区（flex 居中不会像
+     * justify-content:center 那样把溢出内容顶到负方向）。
+     */
+    flex: none;
+    margin: auto;
   }
   .paper,
   .raster-host {

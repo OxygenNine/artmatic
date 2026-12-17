@@ -18,6 +18,8 @@ export interface Rect {
   y: number;
   w: number;
   h: number;
+  /** 绕框中心的旋转（弧度）。缺省 0 = 轴对齐；命中测试按旋转矩形算。 */
+  rot?: number;
 }
 
 /** 智能参考线的吸附阈值（屏幕 px）。 */
@@ -110,6 +112,29 @@ export function hitTest(rects: Rect[], x: number, y: number): Rect | null {
  *
  * 顺序与 `hitTest` 一致：从最上层往下，第一个通过 `accept` 的就是结果。
  */
+/**
+ * 点是否在框内（含容差）。带 `rot` 的框按**旋转矩形**判定 —— 轴对齐外接框
+ * 对旋转元素是不对的：转 45° 后视觉上的角伸出了原框（点不中），原框的角
+ * 又是空的（点中却选不上）。
+ */
+function rectContains(r: Rect, x: number, y: number, slop: number): boolean {
+  const rot = r.rot ?? 0;
+  if (!rot) {
+    return (
+      x >= r.x - slop && x <= r.x + r.w + slop && y >= r.y - slop && y <= r.y + r.h + slop
+    );
+  }
+  const cx = r.x + r.w / 2;
+  const cy = r.y + r.h / 2;
+  const dx = x - cx;
+  const dy = y - cy;
+  const cos = Math.cos(-rot);
+  const sin = Math.sin(-rot);
+  const lx = dx * cos - dy * sin + r.w / 2;
+  const ly = dx * sin + dy * cos + r.h / 2;
+  return lx >= -slop && lx <= r.w + slop && ly >= -slop && ly <= r.h + slop;
+}
+
 export function hitTestFirst(
   rects: Rect[],
   x: number,
@@ -120,8 +145,7 @@ export function hitTestFirst(
   const accept = opts.accept;
   for (let i = rects.length - 1; i >= 0; i--) {
     const r = rects[i]!;
-    if (x < r.x - slop || x > r.x + r.w + slop) continue;
-    if (y < r.y - slop || y > r.y + r.h + slop) continue;
+    if (!rectContains(r, x, y, slop)) continue;
     if (accept && !accept(r.id)) continue;
     return r;
   }
@@ -142,7 +166,7 @@ export function hitTestAll(rects: Rect[], x: number, y: number): string[] {
   const out: string[] = [];
   for (let i = rects.length - 1; i >= 0; i--) {
     const r = rects[i]!;
-    if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) out.push(r.id);
+    if (rectContains(r, x, y, 0)) out.push(r.id);
   }
   return out;
 }
@@ -371,6 +395,20 @@ export interface ScaleOptions {
    * 元素看起来像在原地乱蹦。Alt（以中心为锚）时对面那条边跟着镜像。
    */
   grid?: { x: number; y: number } | null;
+  /**
+   * 智能参考线吸附（画布边 / 中线 + 其它元素）。与 `grid` 互斥
+   * （与 `snapMove` 同一套优先级：网格开着时只吃网格）。
+   *
+   * 只吸**被拖动的那条边**：缩放时用户盯着的是手里的把手，要它和某条线对齐；
+   * 让整个框去追最近的中线会把另一条边也带走，手感完全不对。
+   */
+  smart?: { others: Rect[]; canvas: Size; threshold: number } | null;
+}
+
+/** 一次缩放的结果 + 吸附到的参考线（参考线只画不写文档）。 */
+export interface ScaleResult {
+  frames: Map<string, Rect>;
+  guides: Guide[];
 }
 
 /**
@@ -388,8 +426,22 @@ export function scaleFrames(
   dy: number,
   opts: ScaleOptions,
 ): Map<string, Rect> {
+  return scaleFramesGuided(orig, handle, dx, dy, opts).frames;
+}
+
+/** `scaleFrames` 的带参考线版本（供手势层画智能参考线）。 */
+export function scaleFramesGuided(
+  orig: Rect[],
+  handle: HandleId,
+  dx: number,
+  dy: number,
+  opts: ScaleOptions,
+): ScaleResult {
   const b0 = boundsOf(orig);
-  const passthrough = () => new Map(orig.map((r) => [r.id, { ...r }]));
+  const passthrough = (): ScaleResult => ({
+    frames: new Map(orig.map((r) => [r.id, { ...r }])),
+    guides: [],
+  });
   if (orig.length === 0 || b0.w <= 0 || b0.h <= 0) return passthrough();
 
   const west = handle === 'nw' || handle === 'w' || handle === 'sw';
@@ -445,6 +497,51 @@ export function scaleFrames(
     }
   }
 
+  /*
+   * 智能参考线吸附：只吸被拖动的那条边（与网格互斥）。
+   * 用 `snapAxis` 的同一份目标线（画布边 / 中线 + 其它元素的三条线）。
+   */
+  const guides: Guide[] = [];
+  const smart = opts.smart && opts.smart.threshold > 0 && !(g && g.x > 1 && g.y > 1) ? opts.smart : null;
+  let snappedX = false;
+  let snappedY = false;
+  if (smart) {
+    const xTargets = axisTargetsV(smart.others, smart.canvas);
+    const yTargets = axisTargetsH(smart.others, smart.canvas);
+    if (west || east) {
+      const res = snapAxis([west ? x0 : x1], ['edge'], xTargets, smart.threshold);
+      if (res.hits.length) {
+        snappedX = true;
+        if (west) {
+          x0 += res.delta;
+          if (opts.fromCenter) x1 = 2 * (b0.x + b0.w / 2) - x0;
+        } else {
+          x1 += res.delta;
+          if (opts.fromCenter) x0 = 2 * (b0.x + b0.w / 2) - x1;
+        }
+        for (const hit of res.hits) {
+          guides.push({ axis: 'v', pos: hit.pos, kind: hit.kind, target: hit.target });
+        }
+      }
+    }
+    if (north || south) {
+      const res = snapAxis([north ? y0 : y1], ['edge'], yTargets, smart.threshold);
+      if (res.hits.length) {
+        snappedY = true;
+        if (north) {
+          y0 += res.delta;
+          if (opts.fromCenter) y1 = 2 * (b0.y + b0.h / 2) - y0;
+        } else {
+          y1 += res.delta;
+          if (opts.fromCenter) y0 = 2 * (b0.y + b0.h / 2) - y1;
+        }
+        for (const hit of res.hits) {
+          guides.push({ axis: 'h', pos: hit.pos, kind: hit.kind, target: hit.target });
+        }
+      }
+    }
+  }
+
   // 先防塌陷（框跑到另一边去了），再算比例。吸附可能把边压到锚点边上。
   if (x1 - x0 < MIN_SIZE) {
     if (west) x0 = x1 - MIN_SIZE;
@@ -462,9 +559,16 @@ export function scaleFrames(
     // 角把手用「变化更大」的那个轴做主导；边把手只有唯一可用的轴。
     const onlyX = (west || east) && !(north || south);
     const onlyY = (north || south) && !(west || east);
-    const k = onlyX ? kx : onlyY ? ky : Math.abs(kx) > Math.abs(ky) ? kx : ky;
+    const xDominant = !onlyY && (onlyX || Math.abs(kx) > Math.abs(ky));
+    const k = xDominant ? kx : ky;
     kx = k;
     ky = k;
+    // 只保留了主导轴的约束：另一轴的参考线已经不再成立，别画出来误导人。
+    if (xDominant && snappedY) {
+      for (let i = guides.length - 1; i >= 0; i--) if (guides[i]!.axis === 'h') guides.splice(i, 1);
+    } else if (!xDominant && snappedX) {
+      for (let i = guides.length - 1; i >= 0; i--) if (guides[i]!.axis === 'v') guides.splice(i, 1);
+    }
   }
 
   kx = Math.max(kx, MIN_SIZE / b0.w);
@@ -487,7 +591,7 @@ export function scaleFrames(
       h: r.h * ky,
     });
   }
-  return out;
+  return { frames: out, guides };
 }
 
 /**

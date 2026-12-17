@@ -20,6 +20,7 @@ import {
   docToLocal,
   resizeFramesRotated,
   rotateFrames,
+  scaleFramesGuided,
   snapAngle,
   snapMove,
   toRects,
@@ -203,6 +204,9 @@ export function startResizeGesture(
   // 多选时用 0：整个选区的外接框本来就没有统一的角度可言。
   const rot = sel.length === 1 ? (sel[0]!.frame.rot ?? 0) : 0;
   const origRot = new Map(sel.map((e) => [e.id, e.frame.rot]));
+  /** 其它可选元素：智能参考线的吸附目标（排除当前选择集自身）。 */
+  const selIds = new Set(editorState.selectedIds);
+  const others = editorState.selectableRects.filter((r) => !selIds.has(r.id));
 
   editorState.beginGesture();
   let moved = false;
@@ -215,12 +219,28 @@ export function startResizeGesture(
     if (!moved && Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
     moved = true;
 
-    const frames = resizeFramesRotated(orig, handle, dx, dy, rot, {
+    const grid = ev.altKey ? null : (env.gridSpacing ?? null);
+    const threshold = ev.altKey ? 0 : env.snapThreshold;
+    const opts = {
       keepRatio: ev.shiftKey,
       fromCenter: ev.altKey,
-      // 缩放也要吃网格吸附（原先只有移动吃）。Alt 关吸附时一并关掉。
-      grid: ev.altKey ? null : (env.gridSpacing ?? null),
-    });
+      // 缩放也要吃吸附：网格开时走网格，否则吸画布 / 其它元素的参考线。
+      grid,
+      smart:
+        rot === 0 && threshold > 0 && !(grid && grid.x > 1 && grid.y > 1)
+          ? { others, canvas: env.docSize, threshold }
+          : null,
+    };
+    let frames: Map<string, Rect>;
+    if (rot === 0) {
+      const res = scaleFramesGuided(orig, handle, dx, dy, opts);
+      frames = res.frames;
+      env.setGuides(res.guides);
+    } else {
+      // 旋转后的缩放必须在元素自身坐标系里做（见 resizeFramesRotated）；
+      // 智能参考线是文档坐标轴对齐的，旋转态只保留网格吸附。
+      frames = resizeFramesRotated(orig, handle, dx, dy, rot, { ...opts, smart: null });
+    }
     editorState.live((doc) => {
       for (const el of doc.elements) {
         const f = frames.get(el.id);
@@ -237,6 +257,7 @@ export function startResizeGesture(
 
   const onUp = (): void => {
     detach();
+    env.setGuides([]);
     if (moved) editorState.endGesture(tr('typo.undo.resize'));
     else editorState.cancelGesture();
   };

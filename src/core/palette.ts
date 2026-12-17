@@ -15,6 +15,7 @@
  */
 
 import { contrastRatio, hexToRgb } from './color';
+import { fnv1a } from './stable-json';
 import {
   DEFAULT_THEME_ID,
   PALETTE_ROLES,
@@ -251,7 +252,17 @@ export function resolveClipPaletteColors<T extends AnyClip>(
   if (refs.length === 0) return clip;
   const paletteId = clipPaletteId(project, clip);
   const theme = clipPaletteTheme(project, clip);
-  const sig = `${paletteId}|${JSON.stringify(theme.colors)}|${refs.join('\u0000')}`;
+  /*
+   * 签名必须覆盖**片段本身的内容**，不能只有「色板 + 引用串」：
+   * 解析结果是一份整片段的拷贝（`resolveSourceRefs` 会把有引用的 source 换成
+   * 新对象，缓存它让下游按源对象身份命中的缓存 —— 比如 `subtitleDocument` ——
+   * 不必每帧重建）。片段是**原地改**的：只校验引用串时，改一个非颜色字段
+   * （字幕字号、three 参数…）仍会命中旧拷贝，表现是「改了参数画面不动，
+   * 点一下片段（事务回滚重新 parse 出新的片段对象）才生效」。
+   * 内容不变时同一片段对象算出的哈希逐字相同 → 缓存仍然命中、对象身份稳定。
+   */
+  const clipSig = fnv1a(JSON.stringify(clip));
+  const sig = `${paletteId}|${JSON.stringify(theme.colors)}|${refs.join('\u0000')}|${clipSig}`;
   const hit = resolvedCache.get(clip);
   if (hit && hit.sig === sig) return hit.clip as T;
 

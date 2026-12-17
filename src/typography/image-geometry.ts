@@ -135,3 +135,143 @@ export function resizeFrameCentered(
     h,
   };
 }
+
+/* ------------------------------------------------------------ 拖拽裁剪 */
+
+/** 元素**局部坐标系**（未旋转、原点在 frame 左上角）里的裁剪框，单位 px。 */
+export interface LocalCropBox {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+export interface CropBoxResult {
+  /** 缩小到裁剪框后的新框（保持原旋转，中心落在裁剪框中心）。 */
+  frame: TextureFrame;
+  /** 新裁剪窗（源图 0..1）。 */
+  crop: ImageCropRect;
+  /** 确认后的 `fit`（`none` 无法铺满新框，提成 `cover`）。 */
+  fit: 'fill' | 'contain' | 'cover';
+}
+
+/**
+ * 画布上拖出的裁剪框 → 新 frame + 新 crop。
+ *
+ * 映射按**实际渲染几何**算（与 `css.ts::imageStyle` 的 crop + object-fit 一致）：
+ *   - 外层裁窗 crop（缺省整图）把源图 0..1 映射到元素框；
+ *   - `fill` 直接拉伸；`cover` / `contain` 按比例居中；`none` 按原始像素居中。
+ * 拖出的框对应源图上的一块矩形，结果把元素框缩到那块区域、crop 设成那块源矩形：
+ * 新框的宽高比 = 源矩形宽高比 ⇒ 内层 `<img>` 无论 cover / contain / fill 都
+ * 恰好铺满，没有二次裁切，也不会留黑边。
+ *
+ * 框拖出图片外（contain 的留边）时自动夹到可见图像范围内，frame 跟着缩成夹取
+ * 后的那块区域。太小（源图 < 1%）返回 null（调用方当作「取消」）。
+ */
+export function cropImageToBox(
+  frame: TextureFrame,
+  natural: Size,
+  crop: ImageCropRect | null,
+  fit: 'fill' | 'contain' | 'cover' | 'none',
+  box: LocalCropBox,
+): CropBoxResult | null {
+  const nw = natural?.w ?? 0;
+  const nh = natural?.h ?? 0;
+  const W = Math.max(1e-6, frame.w);
+  const H = Math.max(1e-6, frame.h);
+  if (!(nw > 0) || !(nh > 0) || !(W > 0) || !(H > 0)) return null;
+
+  const c =
+    crop && crop.w > 0 && crop.h > 0
+      ? crop
+      : { x: 0, y: 0, w: 1, h: 1 };
+  const Bw = W / c.w;
+  const Bh = H / c.h;
+
+  // object-fit 的缩放与居中偏移（与 CSS 同一套几何）。
+  let sx: number;
+  let sy: number;
+  if (fit === 'fill') {
+    sx = Bw / nw;
+    sy = Bh / nh;
+  } else if (fit === 'none') {
+    sx = 1;
+    sy = 1;
+  } else if (fit === 'contain') {
+    sx = sy = Math.min(Bw / nw, Bh / nh);
+  } else {
+    sx = sy = Math.max(Bw / nw, Bh / nh);
+  }
+  const ox = (Bw - nw * sx) / 2;
+  const oy = (Bh - nh * sy) / 2;
+
+  /** 元素局部 px → 源图 0..1。 */
+  const toSource = (lx: number, ly: number): { u: number; v: number } => {
+    const bpx = lx + c.x * Bw;
+    const bpy = ly + c.y * Bh;
+    return {
+      u: (bpx - ox) / (sx * nw),
+      v: (bpy - oy) / (sy * nh),
+    };
+  };
+  /** 源图 0..1 → 元素局部 px（`toSource` 的逆）。 */
+  const toLocal = (u: number, v: number): { x: number; y: number } => ({
+    x: ox + u * nw * sx - c.x * Bw,
+    y: oy + v * nh * sy - c.y * Bh,
+  });
+
+  const x0 = Math.min(box.x0, box.x1);
+  const x1 = Math.max(box.x0, box.x1);
+  const y0 = Math.min(box.y0, box.y1);
+  const y1 = Math.max(box.y0, box.y1);
+  if (x1 - x0 < 1 || y1 - y0 < 1) return null;
+
+  const a = toSource(x0, y0);
+  const b = toSource(x1, y1);
+  const clamp01 = (v: number): number => Math.min(1, Math.max(0, v));
+  const u0 = clamp01(Math.min(a.u, b.u));
+  const u1 = clamp01(Math.max(a.u, b.u));
+  const v0 = clamp01(Math.min(a.v, b.v));
+  const v1 = clamp01(Math.max(a.v, b.v));
+  if (u1 - u0 < 0.01 || v1 - v0 < 0.01) return null;
+
+  const tl = toLocal(u0, v0);
+  const br = toLocal(u1, v1);
+  const lw = Math.max(1, br.x - tl.x);
+  const lh = Math.max(1, br.y - tl.y);
+  const rot = frame.rot ?? 0;
+  const cxL = (tl.x + br.x) / 2;
+  const cyL = (tl.y + br.y) / 2;
+  // 局部中心 → 文档坐标（与 `geometry.ts::localToDoc` 同一套绕中心旋转）。
+  let cxW: number;
+  let cyW: number;
+  if (!rot) {
+    cxW = frame.x + cxL;
+    cyW = frame.y + cyL;
+  } else {
+    const dx = cxL - W / 2;
+    const dy = cyL - H / 2;
+    const cos = Math.cos(rot);
+    const sin = Math.sin(rot);
+    cxW = frame.x + W / 2 + dx * cos - dy * sin;
+    cyW = frame.y + H / 2 + dx * sin + dy * cos;
+  }
+  const r2 = (v: number): number => Math.round(v * 100) / 100;
+  const r5 = (v: number): number => Math.round(v * 100000) / 100000;
+  return {
+    frame: {
+      x: r2(cxW - lw / 2),
+      y: r2(cyW - lh / 2),
+      w: Math.max(1, r2(lw)),
+      h: Math.max(1, r2(lh)),
+      rot,
+    },
+    crop: {
+      x: r5(u0),
+      y: r5(v0),
+      w: r5(Math.max(0.01, u1 - u0)),
+      h: r5(Math.max(0.01, v1 - v0)),
+    },
+    fit: fit === 'none' ? 'cover' : fit,
+  };
+}

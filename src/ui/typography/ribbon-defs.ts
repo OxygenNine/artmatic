@@ -148,6 +148,10 @@ export interface TypographyRibbonInput {
   onImageQuad: (enable: boolean) => void;
   /** 当前是否处于四角调整模式（按钮的激活态）。 */
   quadEditing: boolean;
+  /** 拖拽裁剪模式的开合（在画布上拖出裁剪框）。 */
+  onImageCropBox: () => void;
+  /** 当前是否处于拖拽裁剪模式。 */
+  cropEditing: boolean;
   /** 当前打开的图片浮层（按钮的激活态；null = 都关着）。 */
   imageTool: ImageToolId | null;
   /** 手绘工具（铅笔 / 像素笔 / 荧光笔 / 橡皮擦）。null = 不在绘制态。 */
@@ -2286,6 +2290,15 @@ export function buildTypographyTabs(
                   onchange: (v) => input.onCropRatio(input.cropRatioW, v),
                 },
               ],
+            },
+            {
+              kind: 'toggle',
+              id: 'image-crop-box',
+              label: tr('rib.cropBox'),
+              icon: 'crop',
+              testid: 'ribbon-image-crop-box',
+              active: input.cropEditing,
+              onchange: () => input.onImageCropBox(),
             },
             {
               kind: 'toggle',

@@ -114,6 +114,18 @@ describe('resolveClipPaletteColors', () => {
     expect((resolveClipPaletteColors(p, clip) as unknown as { source: { color: string } }).source.color).toBe('#4f81bd');
   });
 
+  it('带色板引用的片段原地改非颜色字段必须失效缓存', () => {
+    const clip = solidClip('c1', '@accent');
+    const p = projectWith([clip]);
+    const first = resolveClipPaletteColors(p, clip);
+    clip.label = 'renamed';
+    const next = resolveClipPaletteColors(p, clip);
+    expect(next.label).toBe('renamed');
+    expect(next).not.toBe(first);
+    // 内容没再变时仍复用同一个解析对象（下游按源对象身份命中缓存）
+    expect(resolveClipPaletteColors(p, clip)).toBe(next);
+  });
+
   it('文本片段不在这里解析（由排版渲染层按 doc.theme 处理）', () => {
     const clip = {
       kind: 'source',

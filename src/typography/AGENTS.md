@@ -11,6 +11,15 @@
 
 ---
 
+- **带色板引用的片段解析缓存键必须包含片段内容**（`core/palette.ts::resolveClipPaletteColors`）：
+  `resolvedCache` 缓存的是整份「引用已解析」的片段拷贝（下游 `subtitleDocument` 等按源对象身份命中
+  缓存）。签名只含「色板 + 引用串」时，片段是原地改的：改任意非颜色字段（字幕字号、three 参数…）
+  仍会命中旧拷贝 —— 表现是「改了参数画面不动，点一下片段（事务回滚重新 parse 出新的片段对象）
+  才生效」。现在签名带 `fnv1a(JSON.stringify(clip))`，内容不变时哈希逐字相同、对象身份仍稳定。
+- **`TextStyle.vAlign` 在 autoHeight 下靠 `min-height` 生效**：`textStyle(..., minHeight=frame.h)`
+  把框高作为内容层最小高度（flex 需要容器比内容高才有自由空间），内容更多时照旧撑开。
+- **字形描边的已知限制**：`-webkit-text-stroke` 会对部分字体（字形由多个重叠部件拼成）的每个组成
+  部分分别描边 —— CSS 自身没有「合并轮廓后描边」的开关，`paint-order` 也救不了（HTML 文字不认）。
 - **色标（渐变停靠点）的两条约定**：文档里 `stops` 的数组顺序是**用户的编辑顺序**
   （面板上色标行不跳位），渲染前一律过 `document.normalizeStops`（钳制 0..1 + 按 offset
   排序）——SVG `<defs>` 与 CSS background 共用它，别各排一份；`applyPaintPatch` 在补丁
@@ -395,7 +404,9 @@
   - **纯 CSS**：边框（`ImageElement.border` → `css.ts::imageStyle` 的
     **`box-shadow: inset`**）。用 `border` 会挤占内容盒 —— 加一条 20px 的边等于
     把图裁小一圈，而 PPT 的图片边框是画在图上的。`width = 0` 时必须显式写
-    `none`（就地同步只 set 不 delete）。
+    `none`（就地同步只 set 不 delete）。`imageStyle` 的 `img` 两条分支同样必须
+    **逐键完整**：裁剪分支写过 `position/left/top/width%/height%`，无裁剪分支漏掉
+    复位的话「恢复整图」会残留上一份裁剪的放大与偏移。
   - **CPU canvas**：`adjust` / `recolor` / `filter`（`typography/image-effects.ts`
     是纯像素层，可单测）。顺序写死在 `image-fx.ts::renderFx`：
     **校正 → 柔化 → 锐化 → 滤镜 → 重新着色 → 抠图 → 四角**。换顺序会改变成品
@@ -411,7 +422,9 @@
     两点之间会自己鼓出去，表现成「只提亮中间、暗部却更暗」。
   - **滤镜的噪点 / 故障必须用坐标哈希**（`hash01`），不许 `Math.random()` ——
     否则导出每帧都在闪（AGENTS §1.2）。17 个滤镜的名字在 `IMAGE_FILTERS`，
-    文案在 `i18n/locales/zh-CN/ribbon.ts` 的 `rib.imgfx.*`。
+    文案在 `i18n/locales/zh-CN/ribbon.ts` 的 `rib.imgfx.*`（`posterize` 改名「量化色阶」）。
+    `duotone` 的两色（`ImageFilterState.shadow` / `highlight`，只收 `#rrggbb`）缺省回退
+    `DEFAULT_DUOTONE_*`；`fxKey` 必须把这两个字段算进去，换色才重算位图。
 - **图形的图片填充（`ShapeElement.imageFill`）是 `图片 + clipPath`，不是 `<pattern>`**：
   pattern 的坐标活在引用它的用户空间里，而自定义路径外面还套着
   `scale(w/100, h/100)`，图案会被非等比拉歪。结构固定为

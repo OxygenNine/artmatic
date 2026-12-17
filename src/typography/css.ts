@@ -477,7 +477,12 @@ function textShadow(style: TextStyle, theme: ThemeArg): string {
  * 上下裁掉（默认 16% 高的框装两行 9% 字号的标题就是必然发生）。
  * 光栅化与舞台走同一份声明，导出不会再出现截断。
  */
-export function textStyle(style: TextStyle, theme?: ThemeArg, autoHeight = false): CssDecls {
+export function textStyle(
+  style: TextStyle,
+  theme?: ThemeArg,
+  autoHeight = false,
+  minHeight = 0,
+): CssDecls {
   // 竖排时「垂直对齐」在视觉上变成了水平方向，所以主轴翻转。
   const vertical = style.writingMode === 'vertical-rl';
   const vAlign =
@@ -489,6 +494,14 @@ export function textStyle(style: TextStyle, theme?: ThemeArg, autoHeight = false
     top: '0',
     width: '100%',
     height: autoHeight ? 'auto' : '100%',
+    /*
+     * autoHeight 下高度随内容，但框的 `frame.h` 仍是**最小高度**：
+     * flex 只在容器比内容高时才有自由空间可分，没有 min-height 时
+     * `justify-content` 永远无空间可对齐 —— 表现是顶部 / 中间 / 底部
+     * 三档垂直对齐全失效（引入 autoHeight 之后回归的）。
+     * 内容比框高时照旧撑开（autoHeight 的初衷）。
+     */
+    'min-height': autoHeight && minHeight > 0 ? px(minHeight) : 'auto',
     display: 'flex',
     'flex-direction': vertical ? 'row' : 'column',
     'justify-content': vAlign,
@@ -713,9 +726,19 @@ export function imageStyle(
   if (!c || c.w <= 0 || c.h <= 0) {
     return {
       wrapper,
+      /*
+       * 声明表必须**逐键完整**：就地同步（`applyDecls`）只 set 不 delete。
+       * 裁剪态写进去的 position/left/top/width/height% 在「恢复整图」时如果
+       * 漏掉复位，`<img>` 会继续保持上一份裁剪的百分比放大与偏移，看起来
+       * 像整张图被几乎裁光。
+       */
       img: {
+        position: 'static',
+        left: 'auto',
+        top: 'auto',
         width: '100%',
         height: '100%',
+        'max-width': 'none',
         'object-fit': el.fit,
         display: 'block',
       },

@@ -447,6 +447,7 @@ export const agent = {
   'agent.copied': '已复制',
   'agent.copyFailed': '复制失败（浏览器拒绝剪贴板权限）',
   'agent.attachImage': '附图',
+  'agent.dropImage': '松开以添加图片',
   'agent.removeImage': '移除这张图',
   'agent.imageLimit': '最多 {n} 张图',
   'agent.imageTooLarge': '图片过大（上限 {mb} MB）',

@@ -245,6 +245,37 @@ describe('校验 / 判空', () => {
     expect(coerceImageFilter({ id: 'mosaic' })).toEqual({ id: 'mosaic', amount: 0.6 });
     expect(coerceImageFilter({ id: 'mosaic', amount: 5 })?.amount).toBe(1);
   });
+
+  it('双色调可自定义两色，必须 hex；换成别的滤镜不残留旧的两色', () => {
+    expect(coerceImageFilter({ id: 'duotone', shadow: '#112233', highlight: '#aabbcc' })).toEqual({
+      id: 'duotone',
+      amount: 0.6,
+      shadow: '#112233',
+      highlight: '#aabbcc',
+    });
+    expect(coerceImageFilter({ id: 'duotone', shadow: '@accent' })).toBeNull();
+    expect(coerceImageFilter({ id: 'duotone', highlight: 'red' })).toBeNull();
+    // 从双色调切走：两色不该被带过去
+    const switched = coerceImageFilter(
+      { id: 'invert' },
+      { id: 'duotone', amount: 0.6, shadow: '#112233', highlight: '#aabbcc' },
+    );
+    expect(switched).toEqual({ id: 'invert', amount: 0.6 });
+  });
+
+  it('双色调按自定义两色映射亮度；缺省沿用旧版深靛 → 暖橙', () => {
+    const dark = solid(0, 0, 0, 255);
+    applyImageFilter(dark, 2, 2, { id: 'duotone', amount: 1, shadow: '#000000', highlight: '#ffffff' });
+    expect([dark[0], dark[1], dark[2]]).toEqual([0, 0, 0]);
+    const light = solid(255, 255, 255, 255);
+    applyImageFilter(light, 2, 2, { id: 'duotone', amount: 1, shadow: '#000000', highlight: '#ff0000' });
+    expect([light[0], light[1], light[2]]).toEqual([255, 0, 0]);
+    const mid = solid(128, 128, 128, 255);
+    applyImageFilter(mid, 2, 2, { id: 'duotone', amount: 1 });
+    // 旧版硬编码：暗 #1a2348、亮 #ffb060，亮度≈0.502 → r≈141
+    expect(mid[0]).toBeGreaterThan(135);
+    expect(mid[0]).toBeLessThan(147);
+  });
 });
 
 describe('图片几何', () => {

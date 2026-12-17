@@ -279,6 +279,7 @@ export const ribbon = {
   'rib.crop3x2': '3:2',
   'rib.crop2x3': '2:3',
   'rib.cropReset': '恢复整图',
+  'rib.cropBox': '拖拽裁剪',
   'rib.cropRatioW': '宽比',
   'rib.cropRatioH': '高比',
 
@@ -311,7 +312,7 @@ export const ribbon = {
   'rib.imgfx.grayscale': '黑白',
   'rib.imgfx.sepia': '复古',
   'rib.imgfx.invert': '反色',
-  'rib.imgfx.posterize': '色调分离',
+  'rib.imgfx.posterize': '量化色阶',
   'rib.imgfx.threshold': '阈值',
   'rib.imgfx.duotone': '双色调',
   'rib.imgfx.blur': '模糊',

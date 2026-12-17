@@ -32,7 +32,11 @@
   import ReviewCard from './ReviewCard.svelte';
   import { renderMarkdown } from './markdown';
   import ProviderLogo from './ProviderLogo.svelte';
-  import { agentState, type AgentEffort, type QueuedInterjection } from './agent-state.svelte';
+  import {
+    agentState,
+    type AgentEffort,
+    type QueuedInterjection,
+  } from './agent-state.svelte';
   import {
     filterSlash,
     removeSlashToken,
@@ -50,7 +54,8 @@
   import { tr } from '../../i18n/index.svelte';
   import { tick } from 'svelte';
 
-  let input = $state('');
+  /** 输入框草稿与附件住在工程通道里：切面板不丢，切工程自然清空。 */
+  const input = $derived(agentState.input);
   let preview = $state<{ base64: string; mimeType: string; caption: string } | null>(null);
   let scroller: HTMLDivElement | null = null;
   let textarea = $state<HTMLTextAreaElement | null>(null);
@@ -102,13 +107,7 @@
   );
   const slashOpen = $derived(!!slash && slashMatches.length > 0);
 
-  interface Attachment {
-    name: string;
-    mimeType: string;
-    base64: string;
-    url: string;
-  }
-  let attachments = $state<Attachment[]>([]);
+  const attachments = $derived(agentState.attachments);
 
   const MAX_IMAGES = 4;
   const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -140,9 +139,9 @@
     const typed = input.trim();
     if (!typed && !attachments.length && !agentState.skillRefs.length) return;
     const images = attachments.map((a) => ({ base64: a.base64, mimeType: a.mimeType }));
-    input = '';
+    agentState.input = '';
     slash = null;
-    attachments = [];
+    agentState.attachments = [];
     if (textarea) textarea.style.height = '';
     void agentState.send(typed, images);
   }
@@ -150,10 +149,10 @@
   /** 撤回排队中的插话，接着改（附图一并放回）。 */
   function editQueued(q: QueuedInterjection): void {
     agentState.removeQueued(q.id);
-    input = input ? `${q.text}\n${input}` : q.text;
+    agentState.input = agentState.input ? `${q.text}\n${agentState.input}` : q.text;
     if (q.images?.length) {
-      attachments = [
-        ...attachments,
+      agentState.attachments = [
+        ...agentState.attachments,
         ...q.images.map((img) => ({
           name: tr('agent.image'),
           mimeType: img.mimeType,
@@ -226,7 +225,7 @@
     if (!item || !token) return;
     slash = null;
     const rest = removeSlashToken(input, token);
-    input = rest.text;
+    agentState.input = rest.text;
     if (item.kind === 'skill') agentState.attachSkill(item.id);
     await tick();
     if (textarea) {
@@ -266,10 +265,10 @@
     fileInput?.click();
   }
 
-  async function addFiles(files: FileList | null): Promise<void> {
+  async function addFiles(files: ArrayLike<File> | null | undefined): Promise<void> {
     for (const file of Array.from(files ?? [])) {
       if (!file.type.startsWith('image/')) continue;
-      if (attachments.length >= MAX_IMAGES) {
+      if (agentState.attachments.length >= MAX_IMAGES) {
         appState.flash(tr('agent.imageLimit', { n: MAX_IMAGES }));
         break;
       }
@@ -279,9 +278,9 @@
       }
       const url = await readAsDataUrl(file);
       const base64 = url.slice(url.indexOf(',') + 1);
-      attachments = [
-        ...attachments,
-        { name: file.name, mimeType: file.type || 'image/png', base64, url },
+      agentState.attachments = [
+        ...agentState.attachments,
+        { name: file.name || tr('agent.image'), mimeType: file.type || 'image/png', base64, url },
       ];
     }
     if (fileInput) fileInput.value = '';
@@ -297,7 +296,66 @@
   }
 
   function removeAttachment(i: number): void {
-    attachments = attachments.filter((_, idx) => idx !== i);
+    agentState.attachments = agentState.attachments.filter((_, idx) => idx !== i);
+  }
+
+  /** 剪贴板里的图片（Ctrl+V）。只有真的带了图片才接管这次粘贴，纯文本照旧。 */
+  function onPaste(e: ClipboardEvent): void {
+    const dt = e.clipboardData;
+    if (!dt) return;
+    const files: File[] = [];
+    for (const item of Array.from(dt.items ?? [])) {
+      if (item.kind !== 'file' || !item.type.startsWith('image/')) continue;
+      const f = item.getAsFile();
+      if (f) files.push(f);
+    }
+    if (!files.length) {
+      for (const f of Array.from(dt.files ?? [])) {
+        if (f.type.startsWith('image/')) files.push(f);
+      }
+    }
+    if (!files.length) return;
+    e.preventDefault();
+    void addFiles(files);
+  }
+
+  /** 从系统拖入图片作为参考图。 */
+  let draggingFiles = $state(false);
+  let dragDepth = 0;
+
+  function hasDraggedFiles(e: DragEvent): boolean {
+    return Array.from(e.dataTransfer?.types ?? []).includes('Files');
+  }
+
+  function onDragEnter(e: DragEvent): void {
+    if (!hasDraggedFiles(e)) return;
+    dragDepth += 1;
+    draggingFiles = true;
+  }
+
+  function onDragOver(e: DragEvent): void {
+    if (!hasDraggedFiles(e)) return;
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    draggingFiles = true;
+  }
+
+  function onDragLeave(e: DragEvent): void {
+    if (!hasDraggedFiles(e)) return;
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) draggingFiles = false;
+  }
+
+  function onDrop(e: DragEvent): void {
+    dragDepth = 0;
+    draggingFiles = false;
+    const dt = e.dataTransfer;
+    if (!dt) return;
+    const files = Array.from(dt.files ?? []).filter((f) => f.type.startsWith('image/'));
+    if (!files.length) return;
+    e.preventDefault();
+    e.stopPropagation();
+    void addFiles(files);
   }
 
   /* ------------------------------------------------------------ 下拉菜单 */
@@ -369,7 +427,7 @@
   function addSelectionToInput(): void {
     const text = ctxMenu?.text.trim();
     if (text) {
-      input = input ? `${input}\n${text}` : text;
+      agentState.input = agentState.input ? `${agentState.input}\n${text}` : text;
       textarea?.focus();
     }
     ctxMenu = null;
@@ -539,12 +597,23 @@
   class="agent-drawer"
   class:resizing
   class:preview-open={!!preview}
+  class:dragging-files={draggingFiles}
   data-testid="agent-drawer"
   data-busy={agentState.busy}
   style:width={`${appState.mediaPoolWidth}px`}
   style:min-width={`${DENSITY.poolMinW}px`}
   oncontextmenu={onContextMenu}
+  ondragenter={onDragEnter}
+  ondragover={onDragOver}
+  ondragleave={onDragLeave}
+  ondrop={onDrop}
 >
+  {#if draggingFiles}
+    <div class="drop-overlay" data-testid="agent-drop-overlay">
+      <Icon name="image-plus" size={22} />
+      <span>{tr('agent.dropImage')}</span>
+    </div>
+  {/if}
   <div
     class="drawer-resize"
     role="separator"
@@ -884,7 +953,7 @@
 
     {#if attachments.length}
       <div class="attachments">
-        {#each attachments as a, i (a.url)}
+        {#each attachments as a, i (i)}
           <div class="agent-thumb">
             <img src={a.url} alt={a.name} />
             <button
@@ -1032,7 +1101,7 @@
 
       <textarea
         bind:this={textarea}
-        bind:value={input}
+        bind:value={agentState.input}
         rows="2"
         spellcheck="false"
         data-exempt
@@ -1042,6 +1111,7 @@
         oninput={autosize}
         onkeyup={syncSlash}
         onclick={syncSlash}
+        onpaste={onPaste}
       ></textarea>
 
       <div class="input-foot">
@@ -1212,6 +1282,26 @@
   }
   .agent-drawer.resizing {
     user-select: none;
+  }
+  /* 拖入图片时的落点提示：盖住整条抽屉，给一个明确的可放手区域。 */
+  .drop-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    background: color-mix(in srgb, var(--surface-0) 82%, transparent);
+    border: 2px dashed var(--accent);
+    color: var(--accent);
+    font-size: var(--fs-sm);
+    pointer-events: none;
+  }
+  .agent-drawer.dragging-files {
+    outline: 1px dashed var(--accent);
+    outline-offset: -1px;
   }
   /* 截图放大是「全屏浮层」：抽屉自带的 z-index 会被右侧检查器盖住，临时抬到
      modal 之下 —— 只在这一刻抬，平时仍守 z-drawer 的层级。 */

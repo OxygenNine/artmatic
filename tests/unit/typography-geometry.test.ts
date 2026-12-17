@@ -12,6 +12,7 @@ import {
   rotateFrames,
   rotateVec,
   scaleFrames,
+  scaleFramesGuided,
   snapAngle,
   snapMove,
   toRects,
@@ -298,6 +299,24 @@ describe('hitTest', () => {
   });
 });
 
+describe('hitTest：旋转框按旋转矩形判定', () => {
+  it('45° 旋转框的角伸出了原 AABB：原框外的旋转后区域仍点得中', () => {
+    const rotated = [{ ...rect('r', 100, 100, 100, 100), rot: Math.PI / 4 }];
+    // 绕 (150,150) 转 45° 后顶角在 (150, 150-70.71) ≈ (150, 79.3) —— 在原框 y<100 之外
+    expect(hitTest(rotated, 150, 80)?.id).toBe('r');
+    // 原框左上角 (105,105) 转出去后是空的
+    expect(hitTest(rotated, 105, 105)).toBeNull();
+    // 中心仍然命中
+    expect(hitTest(rotated, 150, 150)?.id).toBe('r');
+  });
+
+  it('hitTestAll 同步认旋转', () => {
+    const rotated = [{ ...rect('r', 100, 100, 100, 100), rot: Math.PI / 4 }];
+    expect(hitTestAll(rotated, 150, 80)).toEqual(['r']);
+    expect(hitTestAll(rotated, 105, 105)).toEqual([]);
+  });
+});
+
 describe('hitTestFirst（带否决权 = 中空图形让下层可点）', () => {
   const rects = [rect('bottom', 0, 0, 100, 100), rect('top', 50, 50, 100, 100)];
 
@@ -344,6 +363,54 @@ describe('hitTestFirst（带否决权 = 中空图形让下层可点）', () => {
     expect(
       hitTestFirst(rects, 60, 60, { slop: 10, accept: (id) => id !== 'top' })!.id,
     ).toBe('bottom');
+  });
+});
+
+describe('scaleFramesGuided（缩放智能参考线吸附）', () => {
+  const noMods = { keepRatio: false, fromCenter: false };
+
+  it('拖右边吸到画布右边 / 其它元素边，并回传参考线', () => {
+    const other = rect('o', 400, 0, 100, 100);
+    const res = scaleFramesGuided([rect('a', 100, 100, 200, 100)], 'e', 98, 0, {
+      ...noMods,
+      smart: { others: [other], canvas: CANVAS, threshold: 6 },
+    });
+    // 右边缘 100+200+98=398 → 吸到 o 的左边 400
+    expect(res.frames.get('a')!.x + res.frames.get('a')!.w).toBe(400);
+    expect(res.frames.get('a')!.w).toBe(300);
+    expect(res.guides.some((g) => g.axis === 'v' && g.pos === 400 && g.target === 'o')).toBe(true);
+  });
+
+  it('拖右下角同时吸两个轴；threshold=0（Alt）时完全不吸', () => {
+    const res = scaleFramesGuided([rect('a', 10, 10, 100, 100)], 'se', 89, 239, {
+      ...noMods,
+      smart: {
+        others: [rect('o', 200, 350, 50, 50)],
+        canvas: CANVAS,
+        threshold: 6,
+      },
+    });
+    // x1 199 → 200（o 的左边）；y1 349 → 350（o 的顶边）
+    expect(res.frames.get('a')!.x + res.frames.get('a')!.w).toBe(200);
+    expect(res.frames.get('a')!.y + res.frames.get('a')!.h).toBe(350);
+    expect(res.guides).toHaveLength(2);
+    const free = scaleFramesGuided([rect('a', 100, 100, 200, 100)], 'e', 98, 0, {
+      ...noMods,
+      smart: { others: [rect('o', 400, 0, 100, 100)], canvas: CANVAS, threshold: 0 },
+    });
+    expect(free.frames.get('a')!.w).toBe(298);
+    expect(free.guides).toEqual([]);
+  });
+
+  it('网格与智能参考线互斥：网格开着时不吸参考线', () => {
+    const other = rect('o', 400, 0, 100, 100);
+    const res = scaleFramesGuided([rect('a', 100, 100, 200, 100)], 'e', 98, 0, {
+      ...noMods,
+      grid: { x: 50, y: 50 },
+      smart: { others: [other], canvas: CANVAS, threshold: 6 },
+    });
+    // 右边 398 量化到 50 格点 = 400（网格结果），不管怎样不能有参考线
+    expect(res.guides).toEqual([]);
   });
 });
 

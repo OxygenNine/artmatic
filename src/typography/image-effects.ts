@@ -150,7 +150,14 @@ export interface ImageFilterState {
   id: ImageFilterId;
   /** 0..1。 */
   amount: number;
+  /** `duotone` 的暗部色 / 亮部色（`#rrggbb`，缺省用内置配色）。 */
+  shadow?: string;
+  highlight?: string;
 }
+
+/** 双色调滤镜的默认两色（深靛 → 暖橙，与旧版硬编码值一致）。 */
+export const DEFAULT_DUOTONE_SHADOW = '#1a2348';
+export const DEFAULT_DUOTONE_HIGHLIGHT = '#ffb060';
 
 /* ------------------------------------------------------------ 默认值 / 判空 */
 
@@ -325,7 +332,28 @@ export function coerceImageFilter(raw: unknown, base?: ImageFilterState): ImageF
   if (!isImageFilterId(id)) return null;
   const amount = raw.amount === undefined ? (base?.amount ?? 0.6) : numIn(raw.amount, 0, 1);
   if (amount === null) return null;
-  return { id, amount };
+  const out: ImageFilterState = { id, amount };
+  /*
+   * 双色调的两色是可选项：只给 hex（CPU 逐像素用不了主题引用），缺省留给渲染回退。
+   * 只在 id 仍是双色调时从 `base` 继承 —— 换成别的滤镜时把旧的两色带过去
+   * 会让工程里留下一份对当前滤镜毫无意义的颜色。
+   */
+  if (id === 'duotone') {
+    const inherited = base?.id === 'duotone' ? base : undefined;
+    if (raw.shadow !== undefined) {
+      if (!isHex(raw.shadow)) return null;
+      out.shadow = raw.shadow;
+    } else if (inherited?.shadow) {
+      out.shadow = inherited.shadow;
+    }
+    if (raw.highlight !== undefined) {
+      if (!isHex(raw.highlight)) return null;
+      out.highlight = raw.highlight;
+    } else if (inherited?.highlight) {
+      out.highlight = inherited.highlight;
+    }
+  }
+  return out;
 }
 
 /* ------------------------------------------------------------ 数学 */
@@ -654,9 +682,13 @@ export function applyImageFilter(
       return;
     }
     case 'duotone': {
-      // 固定配色：深靛 → 暖橙（不开放参数，要自定义用「重新着色」）。
-      const [sr, sg, sb] = [26, 35, 72];
-      const [hr, hg, hb] = [255, 176, 96];
+      // 暗部 → 亮部两色（可由滤镜状态自定义；缺省是深靛 → 暖橙）。
+      const [sr, sg, sb] = hexToRgb255(
+        isHex(filter.shadow) ? filter.shadow : DEFAULT_DUOTONE_SHADOW,
+      );
+      const [hr, hg, hb] = hexToRgb255(
+        isHex(filter.highlight) ? filter.highlight : DEFAULT_DUOTONE_HIGHLIGHT,
+      );
       const out = new Uint8ClampedArray(data);
       for (let i = 0; i < out.length; i += 4) {
         const l = lumaAt(out, i) / 255;

@@ -2061,7 +2061,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'with one) / addAnimation (append) / removeAnimations:true. ' +
       'Image-only: adjust ({brightness,contrast,saturation,sharpen,soften,curves} — MERGES, null removes; ' +
       'curves is {master?,r?,g?,b?:[{x,y}]} in 0..1), recolor ({color,shadow,amount 0..1}), ' +
-      'border ({color,width} px, drawn inside), filter ({id,amount 0..1}, ids in ' +
+      'border ({color,width} px, drawn inside), filter ({id,amount 0..1, shadow?,highlight? hex for duotone}, ids in ' +
       'get_typography_capabilities({sections:["images"]}).images.filter.ids). Shape-only: imageFill ({assetId,fit}) clips that ' +
       'picture to the path — while it is set, `fill` is ignored (this is what crop-to-shape produces). ' +
       'Unknown keys are ignored. ' +

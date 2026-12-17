@@ -23,6 +23,11 @@
 
 ## 命中与把手尺寸（`hit-area.ts` · `SelectionLayer.svelte`）
 
+- **框带 `rot`：命中按旋转矩形判定**（`geometry.ts::rectContains`）。轴对齐外接框对旋转元素是错的
+  —— 转 45° 后视觉上的角伸出了原框（点不中）、原框的角又是空的（点中却选不上）。
+  `screenRects` 把 `screenFrame().rot` 一起带出来，`hitTestFirst` / `hitTestAll` 共用同一个旋转判定；
+  `selectableRects` 仍是未旋转框（吸附 / 对齐按未旋转框算，见文档头）。
+
 - **命中先看外接框，图形再过一道像素闸**：`hitTestFirst(rects, x, y, { accept, slop })`
   里的 `accept` 是 `hit-area.ts::isOpaqueAt` —— 图形按 `<path>` 的 `isPointInFill` 判断
   （`docToLocal` 换算到元素自身、`path.getCTM()` 换算到路径用户坐标，自定义路径的
@@ -52,6 +57,24 @@
   规则落在 `onSelectionBoxDown` 的 `onClick`（**没拖动**的那一次）：
   命中未选中 → `pickElement` 改选它；Shift / Alt 分支保持原样。
   拖动仍然只动当前选区 —— 按下就换选会让「从重叠元素上拖整组」变成拖单个。
+
+- **拖拽裁剪模式**（`editorState.cropEditId` · `CropLayer.svelte`，Ribbon「拖拽裁剪」）：在图片上直接
+  拖出矩形即裁剪，并把元素框**缩到裁剪区域**（`image-geometry.ts::cropImageToBox` 按实际渲染几何
+  —— crop + object-fit cover/contain/fill/none —— 把框映射到源矩形；新框宽高比 = 源矩形宽高比，
+  内层 `<img>` 铺满无二次裁切，`fit:none` 提成 `cover`）。与四角 / 顶点 / 画笔等互斥；拖框太小
+  （<6 屏幕 px 或源图 <1%）不改文档。**任何新增的裁剪入口都要走 `actions.applyImageCropBox` / 这条
+  纯函数**，不要直接写 `el.crop` 而把 frame 留着不动。
+- **裁剪是拖拽裁剪的快捷方式**：`setImageCropAspect` 仍只改居中 crop 窗口（不缩 frame，既有用例钉着）；
+  `setImageCrop(null)` 删 crop 后靠 `imageStyle` 的**完整声明表**复位 `position/left/top/width/height`
+  （就地同步只 set 不 delete）。
+- **画布缩放时视口是 flex + `margin:auto`**：画布比视口小 → 两个方向都居中（此前只有水平居中、
+  缩小时吸在最顶上）；比视口大 → auto margin 归零，滚动区域从画布边缘开始。`.viewport` 带
+  `scrollbar-gutter: stable`：滚动条出现会改 client 尺寸，不预留槽位时 `ResizeObserver → autoFit`
+  会形成「滚动条出现/消失」的每帧频闪回路。
+- **缩放也吃智能参考线吸附**：`gestures.ts` 对 `rot === 0` 走 `scaleFramesGuided`（只吸被拖动的那条边，
+  目标线 = 画布边/中线 + 其它元素三线，参考线与移动共用 `axisTargetsV/H`）；网格开着时与 `snapMove`
+  同理网格优先、智能参考线不参与。旋转态只吃网格（参考线是文档坐标轴对齐的）。Shift 保持比例时只保留
+  主导轴的参考线。
 
 ## 对齐 / 分布（`typography/groups.ts::selectionUnits`）
 

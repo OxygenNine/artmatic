@@ -155,7 +155,9 @@ function adjustHash(a: ImageAdjust | undefined): string {
 }
 
 function filterHash(f: ImageFilterState | undefined): string {
-  return f ? `${f.id},${f.amount.toFixed(3)}` : '-';
+  return f
+    ? `${f.id},${f.amount.toFixed(3)},${f.shadow ?? ''},${f.highlight ?? ''}`
+    : '-';
 }
 
 function recolorHash(r: ImageRecolor | undefined): string {

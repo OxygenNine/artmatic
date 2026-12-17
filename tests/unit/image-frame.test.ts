@@ -75,3 +75,93 @@ describe('createImageElement', () => {
     expect(el.fit).toBe('cover');
   });
 });
+
+describe('cropImageToBox（拖拽裁剪后缩到裁剪区域）', () => {
+  it('方图 contain 铺满方框：拖一半 → frame 缩到一半、crop 对应那一半', async () => {
+    const { cropImageToBox } = await import('../../src/typography/image-geometry');
+    const res = cropImageToBox(
+      { x: 100, y: 100, w: 400, h: 400, rot: 0 },
+      { w: 800, h: 800 },
+      null,
+      'contain',
+      { x0: 0, y0: 0, x1: 200, y1: 200 },
+    )!;
+    expect(res.frame).toEqual({ x: 100, y: 100, w: 200, h: 200, rot: 0 });
+    expect(res.crop.x).toBeCloseTo(0, 4);
+    expect(res.crop.y).toBeCloseTo(0, 4);
+    expect(res.crop.w).toBeCloseTo(0.5, 4);
+    expect(res.crop.h).toBeCloseTo(0.5, 4);
+    expect(res.fit).toBe('contain');
+  });
+
+  it('cover 横图裁进方框：只裁可见区域，结果仍铺满且不二次裁切', async () => {
+    const { cropImageToBox } = await import('../../src/typography/image-geometry');
+    // 1600×800 横图 cover 进 400×400 方框：只显示中间 800×800（u∈[0.25,0.75]）
+    const res = cropImageToBox(
+      { x: 0, y: 0, w: 400, h: 400, rot: 0 },
+      { w: 1600, h: 800 },
+      null,
+      'cover',
+      { x0: 100, y0: 100, x1: 300, y1: 300 },
+    )!;
+    expect(res.frame.w).toBeCloseTo(200, 2);
+    expect(res.frame.h).toBeCloseTo(200, 2);
+    expect(res.crop.x).toBeCloseTo(0.375, 4);
+    expect(res.crop.w).toBeCloseTo(0.25, 4);
+    expect(res.crop.y).toBeCloseTo(0.25, 4);
+    expect(res.crop.h).toBeCloseTo(0.5, 4);
+  });
+
+  it('拖出图片外（contain 留边）自动夹到可见图像范围；太小返回 null', async () => {
+    const { cropImageToBox } = await import('../../src/typography/image-geometry');
+    // 方图 contain 进 400×200 横框：上下各留 100px，可见区 y∈[100,300]
+    const res = cropImageToBox(
+      { x: 0, y: 0, w: 400, h: 200, rot: 0 },
+      { w: 100, h: 100 },
+      null,
+      'contain',
+      { x0: 0, y0: 0, x1: 400, y1: 200 },
+    )!;
+    expect(res.crop.y).toBeCloseTo(0, 4);
+    expect(res.crop.h).toBeCloseTo(1, 4);
+    expect(res.frame.h).toBeCloseTo(200, 2);
+    expect(
+      cropImageToBox(
+        { x: 0, y: 0, w: 400, h: 200, rot: 0 },
+        { w: 100, h: 100 },
+        null,
+        'contain',
+        { x0: 10, y0: 10, x1: 12, y1: 12 },
+      ),
+    ).toBeNull();
+  });
+
+  it('带 crop 再裁：相对当前源窗口换算；fit none 提成 cover', async () => {
+    const { cropImageToBox } = await import('../../src/typography/image-geometry');
+    // 已有 crop: 源右半 (x=0.5,w=0.5)，方图方框 + cover：
+    // B = 400×200，cover 把方图铺成 400×400 居中（上下各溢 100px）。
+    // 拖左半满高 → 源 u∈[0.5,0.75]、v∈[0.25,0.75]
+    const res = cropImageToBox(
+      { x: 0, y: 0, w: 200, h: 200, rot: 0 },
+      { w: 100, h: 100 },
+      { x: 0.5, y: 0, w: 0.5, h: 1 },
+      'cover',
+      { x0: 0, y0: 0, x1: 100, y1: 200 },
+    )!;
+    expect(res.crop.x).toBeCloseTo(0.5, 4);
+    expect(res.crop.w).toBeCloseTo(0.25, 4);
+    expect(res.crop.y).toBeCloseTo(0.25, 4);
+    expect(res.crop.h).toBeCloseTo(0.5, 4);
+    expect(res.frame.w).toBeCloseTo(100, 2);
+    expect(res.frame.h).toBeCloseTo(200, 2);
+    // fit none 不能铺满缩小的新框 → 提成 cover
+    const noneRes = cropImageToBox(
+      { x: 0, y: 0, w: 400, h: 400, rot: 0 },
+      { w: 400, h: 400 },
+      null,
+      'none',
+      { x0: 0, y0: 0, x1: 200, y1: 400 },
+    )!;
+    expect(noneRes.fit).toBe('cover');
+  });
+});

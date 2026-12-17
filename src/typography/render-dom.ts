@@ -431,7 +431,7 @@ function buildContent(
   if (el.kind === 'text') {
     const box = document.createElement('div');
     box.className = 'typo-text';
-    applyDecls(box, textStyle(el.style, theme, isAutoHeight(el)));
+    applyDecls(box, textStyle(el.style, theme, isAutoHeight(el), isAutoHeight(el) ? el.frame.h : 0));
     // 字形填充（渐变 / 径向 / 纹理）。放在 textStyle **之后** —— 它要能覆盖
     // textStyle 里的 `color`（裁切填充时字形本身是透明的）。
     applyDecls(box, textFillStyle(textFillOf(el), theme));
@@ -761,7 +761,7 @@ function syncElement(
   if (!content) return;
 
   if (el.kind === 'text') {
-    applyDecls(content, textStyle(el.style, theme, autoHeight));
+    applyDecls(content, textStyle(el.style, theme, autoHeight, autoHeight ? el.frame.h : 0));
     // 与 buildContent 同一份声明：切回纯色时这里负责**复位**上一次的裁切。
     applyDecls(content, textFillStyle(textFillOf(el), theme));
     // 同理：关掉描边时靠这份声明把宽度写回 0。

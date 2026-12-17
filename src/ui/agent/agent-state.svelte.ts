@@ -220,6 +220,14 @@ export interface PendingApproval {
   detail?: unknown;
 }
 
+/** Agent 输入框里的一张待发附图（base64 + 预览用 data URL）。 */
+export interface AgentAttachment {
+  name: string;
+  mimeType: string;
+  base64: string;
+  url: string;
+}
+
 export interface PendingAsk {
   questions: AskQuestion[];
 }
@@ -366,6 +374,16 @@ class AgentChannel {
    * 那比一次明确授权更糟。
    */
   allowTryThisSession = $state(false);
+
+  /**
+   * 输入框草稿与待发附图（按工程分家）。
+   *
+   * 住在通道里而不是抽屉组件里：抽屉切到别的面板会卸载，组件局部状态会
+   * 把写了一半的 prompt 一起带走；反过来切到别的工程时换的是另一条通道，
+   * 草稿自然清空（不会把 A 工程的话发进 B 工程）。
+   */
+  input = $state('');
+  attachments = $state<AgentAttachment[]>([]);
 
   /** 挂起闸门：这份工程不是当前激活的那份时关上（见 `suspend-gate.ts`）。 */
   readonly gate = new SuspendGate();
@@ -1397,6 +1415,18 @@ class AgentUiState {
   }
   get allowTryThisSession(): boolean {
     return this.active.allowTryThisSession;
+  }
+  get input(): string {
+    return this.active.input;
+  }
+  set input(v: string) {
+    this.active.input = v;
+  }
+  get attachments(): AgentAttachment[] {
+    return this.active.attachments;
+  }
+  set attachments(v: AgentAttachment[]) {
+    this.active.attachments = v;
   }
 
   /** 会话持有的 config（通道装配执行器时要同一份对象）。 */

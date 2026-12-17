@@ -242,6 +242,11 @@ describe('textStyle', () => {
     expect(s.position).toBe('relative');
     expect(s.height).toBe('auto');
     expect(s.overflow).toBe('hidden');
+    // 框高作为最小高度：flex 只在容器比内容高时有自由空间可分，
+    // 否则顶部 / 中间 / 底部三档垂直对齐会全部失效。
+    expect(textStyle(base, undefined, true, 120)['min-height']).toBe('120px');
+    expect(s['min-height']).toBe('auto');
+    expect(textStyle(base, undefined, false, 120)['min-height']).toBe('auto');
   });
 
   it('族名必须加引号 —— 「HYPixel 11px」裸拼会让整条声明失效', () => {
@@ -334,6 +339,12 @@ describe('imageStyle', () => {
     expect(img.width).toBe('100%');
     expect(img.height).toBe('100%');
     expect(img['object-fit']).toBe('contain');
+    // 声明表必须逐键完整：就地同步只 set 不 delete，裁剪态写过的定位 / 百分比
+    // 放大必须能被复位，否则「恢复整图」会保留上一份裁剪的放大与偏移。
+    expect(img.position).toBe('static');
+    expect(img.left).toBe('auto');
+    expect(img.top).toBe('auto');
+    expect(img['max-width']).toBe('none');
   });
 
   it('裁剪窗把源图放大并偏移，正好铺满元素框', () => {

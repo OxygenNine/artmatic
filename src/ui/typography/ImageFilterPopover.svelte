@@ -8,31 +8,51 @@
    *
    * 强度只有选了滤镜才出现；「无滤镜」是网格里的第一格（不是单独的开关）。
    */
+  import ColorField from '../controls/ColorField.svelte';
   import NumericField from '../controls/NumericField.svelte';
   import ImagePopShell from './ImagePopShell.svelte';
   import {
+    DEFAULT_DUOTONE_HIGHLIGHT,
+    DEFAULT_DUOTONE_SHADOW,
     IMAGE_FILTERS,
     type ImageFilterId,
     type ImageFilterState,
   } from '../../typography/image-effects';
+  import type { TypographyTheme } from '../../typography/theme';
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
     anchor: HTMLElement;
     onclose: () => void;
     filter: ImageFilterState | undefined;
+    /** 当前配色方案（双色调取色卡的主题色网格 + 引用解析）。 */
+    theme: TypographyTheme;
     onchange: (filter: ImageFilterState | null) => void;
     /** 强度拖动中（连续写）。 */
     onlive: (filter: ImageFilterState) => void;
     /** 强度拖动结束。 */
     onliveend: () => void;
   }
-  const { anchor, onclose, filter, onchange, onlive, onliveend }: Props = $props();
+  const { anchor, onclose, filter, theme, onchange, onlive, onliveend }: Props = $props();
 
   function pick(id: ImageFilterId): void {
     // 换滤镜沿用当前强度：用户调好的力度不该被重置成默认值。
-    onchange({ id, amount: filter?.amount ?? 0.6 });
+    const amount = filter?.amount ?? 0.6;
+    if (id === 'duotone') {
+      // 首次选双色调时把两色显式落库（缺省值就是旧版硬编码的那一对）。
+      onchange({
+        id,
+        amount,
+        shadow: filter?.shadow ?? DEFAULT_DUOTONE_SHADOW,
+        highlight: filter?.highlight ?? DEFAULT_DUOTONE_HIGHLIGHT,
+      });
+      return;
+    }
+    onchange({ id, amount });
   }
+
+  const duotoneShadow = $derived(filter?.shadow ?? DEFAULT_DUOTONE_SHADOW);
+  const duotoneHighlight = $derived(filter?.highlight ?? DEFAULT_DUOTONE_HIGHLIGHT);
 </script>
 
 <ImagePopShell {anchor} {onclose} title={tr('rib.imageFilter')} testid="img-filter-pop" width={286}>
@@ -61,6 +81,29 @@
     {/each}
   </div>
 
+  {#if filter?.id === 'duotone'}
+    <div class="duo-row">
+      <ColorField
+        label={tr('rib.imgRecolorLight')}
+        value={duotoneHighlight}
+        {theme}
+        testid="img-filter-duotone-highlight"
+        onchange={(v) => onchange({ ...filter, highlight: v })}
+      />
+      <span class="duo-cap">{tr('rib.imgRecolorLight')}</span>
+    </div>
+    <div class="duo-row">
+      <ColorField
+        label={tr('rib.imgRecolorShadow')}
+        value={duotoneShadow}
+        {theme}
+        testid="img-filter-duotone-shadow"
+        onchange={(v) => onchange({ ...filter, shadow: v })}
+      />
+      <span class="duo-cap">{tr('rib.imgRecolorShadow')}</span>
+    </div>
+  {/if}
+
   {#if filter}
     <NumericField
       label={tr('rib.imgFilterAmount')}
@@ -72,9 +115,9 @@
       value={Math.round(filter.amount * 100)}
       sliderTestid="img-filter-amount"
       numberTestid="img-filter-amount-num"
-      oninput={(v) => onlive({ id: filter.id, amount: v / 100 })}
+      oninput={(v) => onlive({ ...filter, amount: v / 100 })}
       onchange={(v) => {
-        onlive({ id: filter.id, amount: v / 100 });
+        onlive({ ...filter, amount: v / 100 });
         onliveend();
       }}
     />
@@ -109,5 +152,15 @@
   .cell.on {
     border-color: var(--accent);
     color: var(--text-primary);
+  }
+  .duo-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-1);
+  }
+  .duo-cap {
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
   }
 </style>

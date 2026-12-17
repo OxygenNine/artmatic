@@ -884,7 +884,9 @@ export function getTypographyCapabilities(
         'width 0 / null removes it.',
       filter: {
         form:
-          '{ id, amount 0..1 } — one preset at a time (`null` removes it). Spatial presets ' +
+          '{ id, amount 0..1, shadow?, highlight? } — one preset at a time (`null` removes it). ' +
+          '`shadow` / `highlight` are #rrggbb hex colours (optional, duotone only; default deep ' +
+          'indigo #1a2348 → warm orange #ffb060). Spatial presets ' +
           '(blur / sharpen / mosaic / sketch / neon / emboss / halftone) are applied at a raster ' +
           'capped to 2048 px on the long edge; colour presets run at full resolution.',
         ids: IMAGE_FILTERS.map((f) => f.id),

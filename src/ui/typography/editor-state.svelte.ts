@@ -121,6 +121,14 @@ class TypographyEditorState {
   quadEditId = $state<string | null>(null);
 
   /**
+   * 正在**拖拽裁剪框**的那个图片元素 id。
+   *
+   * 与 `quadEditId` 同一类「更细的编辑态」：只在单选时成立，选区一变就退出。
+   * 进入后选择层隐藏、图层接管 pointer 事件；拖出一个框即「裁剪并缩到框」。
+   */
+  cropEditId = $state<string | null>(null);
+
+  /**
    * **格式刷 / 动画刷**的待落点态。null = 没启用。
    *
    * 启用后下一次点击舞台上的元素 = 「把 sourceId 的格式 / 动画刷给它」，而不是
@@ -193,10 +201,33 @@ class TypographyEditorState {
     return el && el.kind === 'image' ? el : null;
   }
 
+  /** 处于拖拽裁剪态的那个图片元素。 */
+  get cropEdit(): ImageElement | null {
+    const id = this.cropEditId;
+    if (!id) return null;
+    const el = this.doc?.elements.find((e) => e.id === id);
+    return el && el.kind === 'image' ? el : null;
+  }
+
   /** 进入 / 退出四角调整（传 null 退出）。 */
   setQuadEdit(id: string | null): void {
     const el = id ? this.doc?.elements.find((e) => e.id === id) : null;
     this.quadEditId = el && el.kind === 'image' && !el.locked ? id : null;
+    if (this.quadEditId) this.cropEditId = null;
+  }
+
+  /** 进入 / 退出拖拽裁剪（传 null 退出）。 */
+  setCropEdit(id: string | null): void {
+    const el = id ? this.doc?.elements.find((e) => e.id === id) : null;
+    this.cropEditId = el && el.kind === 'image' && !el.locked ? id : null;
+    if (this.cropEditId) {
+      this.quadEditId = null;
+      this.nodeEditId = null;
+      this.painter = null;
+      this.pendingShape = null;
+      this.drawBrush = null;
+      this.stopEditing();
+    }
   }
 
   /** 切换手绘工具（再点一次同一支笔 = 退出绘制）。 */
@@ -209,6 +240,7 @@ class TypographyEditorState {
       // 顶点 / 四角手柄同样会吞掉 pointerdown（它们画在元素上，比画笔更靠内）。
       this.nodeEditId = null;
       this.quadEditId = null;
+      this.cropEditId = null;
       this.stopEditing();
     }
   }
@@ -298,8 +330,8 @@ class TypographyEditorState {
     for (const el of this.elements) {
       if (!el.visible || el.locked) continue;
       const f = screenFrame(view, el);
-      // 与 `toRects` 同口径：命中用**未旋转**的框，旋转交给 `isOpaqueAt` 的局部变换。
-      out.push({ id: el.id, x: f.x, y: f.y, w: f.w, h: f.h });
+      // 旋转进框：命中测试按旋转矩形判定，与元素实际画出来的范围一致。
+      out.push({ id: el.id, x: f.x, y: f.y, w: f.w, h: f.h, rot: f.rot });
     }
     return out;
   }
@@ -430,6 +462,7 @@ class TypographyEditorState {
     this.textRange = null;
     this.nodeEditId = null;
     this.quadEditId = null;
+    this.cropEditId = null;
     this.enteredGroupId = null;
     this.painter = null;
     this.pendingShape = null;
@@ -446,6 +479,7 @@ class TypographyEditorState {
     this.textRange = null;
     this.nodeEditId = null;
     this.quadEditId = null;
+    this.cropEditId = null;
     this.enteredGroupId = null;
     this.painter = null;
     this.pendingShape = null;
@@ -464,6 +498,10 @@ class TypographyEditorState {
     // 四角调整同样只在单选时成立：选区换了就退出（手柄会跟错元素）。
     if (this.quadEditId && (ids.length !== 1 || ids[0] !== this.quadEditId)) {
       this.quadEditId = null;
+    }
+    // 拖拽裁剪同理：目标元素变了就退出，免得下一次拖动裁到别人身上。
+    if (this.cropEditId && (ids.length !== 1 || ids[0] !== this.cropEditId)) {
+      this.cropEditId = null;
     }
     // 去重但保序：z 序是有意义的（后选中的应当是最后绘制的）。
     const next = [...new Set(ids)];
@@ -493,6 +531,7 @@ class TypographyEditorState {
     this.textRange = null;
     this.nodeEditId = null;
     this.quadEditId = null;
+    this.cropEditId = null;
     this.enteredGroupId = null;
     // 「点空白处」= 取消刷子 / 退出绘制态（同一类一次性模式）。
     this.painter = null;
