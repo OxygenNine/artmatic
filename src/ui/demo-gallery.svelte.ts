@@ -11,10 +11,16 @@
 
 import { appState, type OpenProject } from './app-state.svelte';
 import { listDemoIndex, loadDemo } from '../demo/index';
-import { loadSharedAudio, registerSharedAssets } from '../demo/shared';
+import {
+  allSharedAssetIds,
+  declareSharedAssets,
+  loadSharedAudio,
+  registerSharedAssets,
+} from '../demo/shared';
 import type { DemoMetaView } from '../agent/types';
 import {
   customDemoJson,
+  demoFolderNameProblem,
   matchesGalleryFilter,
   parseCustomDemoCard,
   uniqueDemoId,
@@ -23,7 +29,7 @@ import {
 } from '../demo/custom';
 import { createAssetStore, type AssetStore } from '../project/asset-store';
 import { ProjectStore } from '../core/project-store';
-import { cloneProject, type Project } from '../core/schema';
+import { createBlankProject } from '../core/demo-project';
 import { saveProject } from '../project/io';
 import {
   adoptNativeDir,
@@ -50,6 +56,20 @@ import { openProjectDirectory } from './project-actions';
 import { computeWaveform } from '../audio/decode';
 import { tr } from '../i18n/index.svelte';
 
+export type GalleryView = 'thumbs' | 'list';
+
+const GALLERY_VIEW_KEY = 'artmatic.demoGalleryView';
+
+function loadGalleryView(): GalleryView {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(GALLERY_VIEW_KEY) === 'list'
+      ? 'list'
+      : 'thumbs';
+  } catch {
+    return 'thumbs';
+  }
+}
+
 export interface GalleryState {
   builtins: GalleryCard[];
   customs: GalleryCard[];
@@ -60,6 +80,7 @@ export interface GalleryState {
   loaded: boolean;
   error: string | null;
   saving: boolean;
+  view: GalleryView;
 }
 
 export const gallery = $state<GalleryState>({
@@ -72,7 +93,18 @@ export const gallery = $state<GalleryState>({
   loaded: false,
   error: null,
   saving: false,
+  view: loadGalleryView(),
 });
+
+export function setGalleryView(view: GalleryView): void {
+  if (gallery.view === view) return;
+  gallery.view = view;
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(GALLERY_VIEW_KEY, view);
+  } catch {
+    /* 可丢弃偏好 */
+  }
+}
 
 function builtinCard(v: DemoMetaView): GalleryCard {
   return {
@@ -256,8 +288,9 @@ export async function openBuiltinDemo(id: string): Promise<boolean> {
     const loaded = await loadDemo(id);
     const store = new ProjectStore(loaded.project);
     const assets = createAssetStore();
-    await registerSharedAssets(assets, loaded.meta.assets);
-    await hydrateSharedAudio(loaded.meta.assets);
+    const sharedIds = allSharedAssetIds();
+    await registerSharedAssets(assets, sharedIds);
+    await hydrateSharedAudio(sharedIds);
     appState.adoptProject({
       store,
       assets,
@@ -310,6 +343,8 @@ export async function openGalleryCard(card: GalleryCard): Promise<boolean> {
 export interface CreateDemoInput {
   title: string;
   description: string;
+  /** 自定义工程文件夹名；缺省按标题生成唯一 slug。 */
+  folderName?: string;
 }
 
 export type CreateDemoOutcome =
@@ -317,10 +352,10 @@ export type CreateDemoOutcome =
   | { ok: false; error: string; cancelled?: boolean };
 
 /**
- * 把当前工程（没有工程时用 builtin-default）复制保存为一个自定义演示。
+ * 新建一个自定义演示：工程本体完全空白（一条空视觉轨 + 一条空音频轨），
+ * 不复制当前工程，也不会隐藏任何内置条目。
  *
- * 从内置演示另存时自动把原内置条目记入隐藏列表（「修改 = 隐藏原条目 + 另存为」，
- * 画廊上可一键恢复）。
+ * 媒体池仍然共享：全部共享素材照旧声明进工程并登记进素材仓。
  */
 export async function createCustomDemo(input: CreateDemoInput): Promise<CreateDemoOutcome> {
   const title = input.title.trim();
@@ -328,39 +363,36 @@ export async function createCustomDemo(input: CreateDemoInput): Promise<CreateDe
   if (gallery.saving) return { ok: false, error: tr('app.demoSaveBusy') };
   gallery.saving = true;
   try {
-    let sourceProject: Project;
-    let sourceAssets: AssetStore;
-    let hideBuiltinId: string | null = null;
-    if (appState.hasProject) {
-      const p = appState.activeProject;
-      sourceProject = p.store.project;
-      sourceAssets = p.assets;
-      if (p.demo?.kind === 'builtin') hideBuiltinId = p.demo.id;
-    } else {
-      const loaded = await loadDemo('builtin-default');
-      sourceProject = loaded.project;
-      sourceAssets = createAssetStore();
-      await registerSharedAssets(sourceAssets, loaded.meta.assets);
-    }
-
     let root = await ensureDemoRootForCreate();
     if (!root) return { ok: false, error: tr('app.demoPickCancelled'), cancelled: true };
 
     const entries = await root.list();
-    const id = uniqueDemoId(
-      title,
-      entries.filter((e) => e.kind === 'directory').map((e) => e.name),
-    );
+    const existingDirs = entries.filter((e) => e.kind === 'directory').map((e) => e.name);
+    let id: string;
+    const wantedFolder = input.folderName?.trim() ?? '';
+    if (wantedFolder) {
+      const problem = demoFolderNameProblem(wantedFolder);
+      if (problem === 'empty') return { ok: false, error: tr('app.demoNeedFolder') };
+      if (problem === 'invalid') return { ok: false, error: tr('app.demoInvalidFolder') };
+      if (existingDirs.includes(wantedFolder)) {
+        return { ok: false, error: tr('app.demoFolderExists', { name: wantedFolder }) };
+      }
+      id = wantedFolder;
+    } else {
+      id = uniqueDemoId(title, existingDirs);
+    }
     const dir = await root.openDir(id, { create: true });
-    const ledger = await sourceAssets.buildLedger();
-    // 复制一份并把工程名改成演示名：不动源工程，画廊与打开后的 tab 标题也一致。
-    const copy = cloneProject(sourceProject);
-    copy.name = title;
+    // 空白工程 + 共享媒体池：共享素材声明进素材表、字节登记进会话素材仓后随工程落盘。
+    const blank = createBlankProject(title);
+    declareSharedAssets(blank);
+    const assets = createAssetStore();
+    await registerSharedAssets(assets, allSharedAssetIds());
+    const ledger = await assets.buildLedger();
     await saveProject({
       dir,
-      project: copy,
+      project: blank,
       ledger,
-      openFor: (assetId) => sourceAssets.open(assetId),
+      openFor: (assetId) => assets.open(assetId),
       backup: false,
     });
     const createdAt = Date.now();
@@ -371,11 +403,6 @@ export async function createCustomDemo(input: CreateDemoInput): Promise<CreateDe
       { verify: true },
     );
 
-    if (hideBuiltinId) {
-      const next = [...new Set([...gallery.hidden, hideBuiltinId])];
-      await setDemoHiddenIds(next);
-      gallery.hidden = next;
-    }
     gallery.rootName = root.name;
     gallery.rootLocked = false;
     gallery.customs = await listCustomDemos(root);
@@ -387,6 +414,56 @@ export async function createCustomDemo(input: CreateDemoInput): Promise<CreateDe
     return { ok: false, error: detail };
   } finally {
     gallery.saving = false;
+  }
+}
+
+export interface UpdateCustomDemoInput {
+  description: string;
+}
+
+export type UpdateCustomDemoOutcome =
+  | { ok: true }
+  | { ok: false; error: string };
+
+/** 修改一个已落盘自定义演示的说明（demo.json），随后刷新画廊列表。 */
+export async function updateCustomDemo(
+  id: string,
+  input: UpdateCustomDemoInput,
+): Promise<UpdateCustomDemoOutcome> {
+  try {
+    const root = await resolveDemoRoot(true);
+    if (!root) return { ok: false, error: tr('app.demoRootLocked') };
+    const dir = await root.openDir(id, { create: false });
+    let meta: Record<string, unknown> = {};
+    const raw = await readTextIfExists(dir, 'demo.json');
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as unknown;
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          meta = parsed as Record<string, unknown>;
+        }
+      } catch {
+        /* 坏的 demo.json 按空对象重写，至少把这次编辑写进去 */
+      }
+    }
+    const card = gallery.customs.find((c) => c.id === id);
+    meta.id = id;
+    if (typeof meta.title !== 'string' || !meta.title.trim()) meta.title = card?.title ?? id;
+    if (meta.kind !== 'builtin' && meta.kind !== 'custom') meta.kind = 'custom';
+    if (typeof meta.createdAt !== 'number' || !Number.isFinite(meta.createdAt)) {
+      meta.createdAt = card?.createdAt ?? 0;
+    }
+    meta.description = input.description.trim();
+    await writeBytesAtomic(dir, 'demo.json', `${JSON.stringify(meta, null, 2)}\n`, {
+      verify: true,
+    });
+    gallery.customs = await listCustomDemos(root);
+    appState.flash(tr('app.demoUpdated', { name: card?.title ?? id }), 'success');
+    return { ok: true };
+  } catch (e) {
+    const detail = e instanceof Error ? e.message : String(e);
+    appState.flash(tr('app.demoSaveFailed', { detail }), 'error');
+    return { ok: false, error: detail };
   }
 }
 
@@ -416,8 +493,9 @@ export const demoGalleryDebug = {
     rootName: gallery.rootName,
   }),
   openDemo: (id: string) => openBuiltinDemo(id),
-  createFromActive: (title: string, description = '') =>
-    createCustomDemo({ title, description }),
+  createFromActive: (title: string, description = '', folderName?: string) =>
+    createCustomDemo({ title, description, ...(folderName !== undefined ? { folderName } : {}) }),
+  updateCustom: (id: string, description: string) => updateCustomDemo(id, { description }),
   removeCustom: async (id: string): Promise<boolean> => {
     const root = await resolveDemoRoot(true);
     if (!root) return false;

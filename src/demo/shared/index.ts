@@ -13,8 +13,9 @@
  */
 
 import type { AssetStore } from '../../project/asset-store';
+import type { Project } from '../../core/schema';
 import { contentOfBytes } from '../../project/fingerprint';
-import { DEMO_ASSET_ID } from '../../core/demo-project';
+import { DEMO_ASSET_ID, DEMO_DURATION } from '../../core/demo-project';
 import { renderDemoAudio } from '../../audio/demo-audio';
 import { tr } from '../../i18n/index.svelte';
 import type { MessageKey } from '../../i18n/locales';
@@ -35,6 +36,8 @@ export interface SharedAssetDef {
   nameKey?: MessageKey;
   /** 原始文件名（决定落盘扩展名；沙盒里只作记录）。 */
   originName: string;
+  /** 音频类的时长（秒）；图片没有。 */
+  durationSec?: number;
   source: SharedAssetSource;
 }
 
@@ -58,6 +61,7 @@ export const SHARED_ASSETS: Record<string, SharedAssetDef> = {
     name: 'Demo Beat',
     nameKey: 'tl.demoAudioAsset',
     originName: 'demo-song',
+    durationSec: DEMO_DURATION,
     source: { kind: 'generated-audio', render: () => renderDemoAudio() },
   },
   [DEMO_MASCOT_ID]: {
@@ -71,6 +75,35 @@ export const SHARED_ASSETS: Record<string, SharedAssetDef> = {
 
 export function isSharedAsset(id: string): boolean {
   return Object.prototype.hasOwnProperty.call(SHARED_ASSETS, id);
+}
+
+/** 全部共享素材 id（演示工程的共享媒体池就是这一组）。 */
+export function allSharedAssetIds(): string[] {
+  return Object.keys(SHARED_ASSETS);
+}
+
+/**
+ * 把共享素材声明进一份演示工程的素材表。
+ *
+ * 共享素材是**共享媒体池**：即使当前条目没有用到某张素材，它也应当出现在演示
+ * 工程的媒体池里（可以被拖进时间轴）。只在缺键时补，已有声明（比如
+ * builtin-default 自己的 demo-song）保持原样。字节仍由 registerSharedAssets
+ * 登记进会话的 AssetStore。
+ */
+export function declareSharedAssets(
+  project: Project,
+  ids: readonly string[] = allSharedAssetIds(),
+): void {
+  for (const id of ids) {
+    const def = SHARED_ASSETS[id];
+    if (!def || project.assets[id]) continue;
+    project.assets[id] = {
+      id,
+      kind: def.kind,
+      name: displayNameOf(def),
+      ...(def.durationSec !== undefined ? { durationSec: def.durationSec } : {}),
+    };
+  }
 }
 
 function displayNameOf(def: SharedAssetDef): string {

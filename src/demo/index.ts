@@ -13,7 +13,7 @@
 import { parseProject } from '../core/project-json';
 import { migrateProject } from '../core/schema';
 import type { DemoMetaView } from '../agent/types';
-import { isSharedAsset } from './shared';
+import { declareSharedAssets, isSharedAsset } from './shared';
 import { demoIdFromPath, type DemoMeta, type LoadedDemo } from './types';
 
 const metaLoaders = import.meta.glob('./*/demo.json', {
@@ -135,5 +135,7 @@ export async function loadDemo(id: string): Promise<LoadedDemo> {
       throw new Error(`demo ${clean}: project uses asset ${assetId} not listed in demo.json assets`);
     }
   }
+  // 共享媒体池：演示工程总能使用全部共享素材，而不只是它当前引用的那几个。
+  declareSharedAssets(migrated);
   return { meta, project: migrated };
 }

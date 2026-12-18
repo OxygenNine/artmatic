@@ -1137,7 +1137,12 @@ class AppState {
   /** 至少一个，顺序即选项卡顺序。**允许为空**（空 = 显示空界面）。 */
   projects = $state<OpenProject[]>([]);
   activeProjectId = $state<string>('');
-  /** Demo 画廊页是否打开（全局页：与工程视图同级，隐藏 .body 但不卸载 Preview）。 */
+  /**
+   * Demo 画廊**页签**是否存在。它是常驻顶栏的一个 tab：切到别的工程 / 视图时
+   * 只是不再「激活」，页签本身留着，可以再点回来或显式关闭（×）。
+   */
+  galleryTabOpen = $state(false);
+  /** Demo 画廊页当前是否激活（全局页：与工程视图同级，隐藏 .body 但不卸载 Preview）。 */
   galleryOpen = $state(false);
 
   private readonly placeholder = createPlaceholder();
@@ -1690,6 +1695,8 @@ class AppState {
       this.version = 0;
       this.docVersion = 0;
       this.player?.stop();
+      // 如果「演示工程」页签还开着，关掉最后一份工程后回到画廊页，而不是空状态首页。
+      if (this.galleryTabOpen) this.galleryOpen = true;
       return 'ok';
     }
 
@@ -1901,8 +1908,9 @@ class AppState {
     return this.activeProject.demo?.kind === 'builtin';
   }
 
-  /** 打开范例画廊页（全局页）。开着时隐藏 .body 但保留 Preview 挂载。 */
+  /** 打开 / 激活范例画廊页（全局页）。开着时隐藏 .body 但保留 Preview 挂载。 */
   openGallery(): void {
+    if (!this.galleryTabOpen) this.galleryTabOpen = true;
     if (this.galleryOpen) return;
     if (this.hasProject) {
       if (this.playing) this.pause();
@@ -1912,10 +1920,20 @@ class AppState {
     this.galleryOpen = true;
   }
 
+  /** 离开画廊页（切到工程 / 别的视图）。页签保留，只是不再激活。 */
   closeGallery(): void {
     if (!this.galleryOpen) return;
     this.galleryOpen = false;
     if (this.hasProject) this.refreshPreview();
+  }
+
+  /** 关闭画廊页签（顶栏上的 ×）。若它正激活，回到当前工程或空状态首页。 */
+  closeGalleryTab(): void {
+    if (!this.galleryTabOpen && !this.galleryOpen) return;
+    const wasOpen = this.galleryOpen;
+    this.galleryTabOpen = false;
+    this.galleryOpen = false;
+    if (wasOpen && this.hasProject) this.refreshPreview();
   }
 
   toggleGallery(): void {

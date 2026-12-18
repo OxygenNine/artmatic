@@ -682,7 +682,7 @@
       -->
       <div
         class="body"
-        class:is-hidden={appState.editorOpen || appState.layoutOpen || appState.galleryOpen}
+        class:is-hidden={appState.editorOpen || appState.layoutOpen || appState.galleryOpen || !appState.hasProject}
         class:is-grade={gradeOpen}
         class:is-particles={particlesOpen}
         style={`--pool-w: ${!gradeOpen && !particlesOpen && (appState.mediaPoolOpen || appState.agentOpen || appState.modulatorOpen || appState.issuesOpen || dockLeftOpen)

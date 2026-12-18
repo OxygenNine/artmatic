@@ -482,6 +482,9 @@ describe('范例库数据', () => {
     const legacy = await loadDemo('builtin-default');
     expect(legacy.meta.assets).toEqual(['demo-song']);
     expect(legacy.project.duration).toBe(24);
+    // 共享媒体池：演示工程即使没用到看板娘，也把它声明进素材表（媒体池可见）。
+    expect(legacy.project.assets['demo-mascot']).toMatchObject({ kind: 'image', name: 'Mascot' });
+    expect(loaded.project.assets['demo-mascot']).toBeTruthy();
     await expect(loadDemo('no-such-demo')).rejects.toThrow(/unknown demo/);
     await expect(loadDemo('../escape')).rejects.toThrow(/invalid demo id/);
   });

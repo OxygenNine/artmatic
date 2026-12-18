@@ -5,12 +5,14 @@
    * 与四个工程视图同级：App 隐藏 `.body` 但**不卸载** Preview（canvas 的 WebGL
    * 上下文不能丢）。页面本身是全局的：零工程时也开着、也能浏览内置演示。
    *
-   * 布局参考：顶部右上搜索；「自定义」区第一块是「创建演示工程」瓦片；
-   * 「内置」区右上筛选条件；卡片网格。卡片点击 = 新开一个演示 tab。
+   * 布局参考：顶部右上搜索 + 列表/缩略图切换；「自定义」区第一块是「创建演示工程」瓦片；
+   * 「内置」区右上筛选条件；卡片网格 / 紧凑列表。
    */
   import Icon from './Icon.svelte';
   import Modal from './controls/Modal.svelte';
   import Button from './controls/Button.svelte';
+  import IconButton from './controls/IconButton.svelte';
+  import Select from './controls/Select.svelte';
   import { appState } from './app-state.svelte';
   import {
     gallery,
@@ -23,8 +25,10 @@
     restoreHiddenBuiltins,
     openGalleryCard,
     createCustomDemo,
+    updateCustomDemo,
+    setGalleryView,
   } from './demo-gallery.svelte';
-  import type { GalleryCard } from '../demo/custom';
+  import { demoSlugStem, type GalleryCard } from '../demo/custom';
   import { tr } from '../i18n/index.svelte';
 
   let query = $state('');
@@ -35,10 +39,16 @@
 
   let createOpen = $state(false);
   let createName = $state('');
+  let createFolder = $state('');
+  let folderTouched = $state(false);
   let createDescription = $state('');
   let createError = $state<string | null>(null);
-  let createSourceTitle = $state<string | null>(null);
   let creating = $state(false);
+
+  let editTarget = $state<GalleryCard | null>(null);
+  let editDescription = $state('');
+  let editError = $state<string | null>(null);
+  let editing = $state(false);
 
   const builtins = $derived(visibleBuiltins());
   const allCards = $derived([...gallery.builtins, ...gallery.customs]);
@@ -52,6 +62,16 @@
   const activeFilterCount = $derived(
     (filterWhen ? 1 : 0) + (filterMood ? 1 : 0) + filterTags.length,
   );
+  const listView = $derived(gallery.view === 'list');
+
+  const whenSelectOptions = $derived([
+    { value: '', label: tr('app.demoFilterAll') },
+    ...whenOptions.map((v) => ({ value: v, label: v })),
+  ]);
+  const moodSelectOptions = $derived([
+    { value: '', label: tr('app.demoFilterAll') },
+    ...moodOptions.map((v) => ({ value: v, label: v })),
+  ]);
 
   /* 每次打开画廊页重新读索引 / 自定义目录（从外面新建了工程或改了隐藏偏好后回来）。 */
   let wasOpen = false;
@@ -84,18 +104,33 @@
     if (!root) return;
     gallery.rootName = root.name;
     gallery.rootLocked = false;
-    const p = appState.hasProject ? appState.activeProject : null;
-    createName = p ? p.store.project.name || tr('app.demoDefaultName') : tr('app.demoDefaultName');
+    createName = tr('app.demoDefaultName');
+    createFolder = demoSlugStem(createName);
+    folderTouched = false;
     createDescription = '';
-    createSourceTitle = p?.demo?.kind === 'builtin' ? p.demo.title : null;
     createOpen = true;
+  }
+
+  function onNameInput(value: string): void {
+    createName = value;
+    if (!folderTouched) createFolder = demoSlugStem(value);
+  }
+
+  function onFolderInput(value: string): void {
+    createFolder = value;
+    folderTouched = true;
   }
 
   async function submitCreate(): Promise<void> {
     if (creating || !createName.trim()) return;
     creating = true;
     createError = null;
-    const r = await createCustomDemo({ title: createName, description: createDescription });
+    const folder = createFolder.trim();
+    const r = await createCustomDemo({
+      title: createName,
+      description: createDescription,
+      ...(folder ? { folderName: folder } : {}),
+    });
     creating = false;
     if (r.ok) {
       createOpen = false;
@@ -103,6 +138,23 @@
       createError = r.error;
       if (r.cancelled) createOpen = false;
     }
+  }
+
+  function openEdit(card: GalleryCard): void {
+    editError = null;
+    editDescription = card.description;
+    editTarget = card;
+  }
+
+  async function submitEdit(): Promise<void> {
+    const target = editTarget;
+    if (editing || !target) return;
+    editing = true;
+    editError = null;
+    const r = await updateCustomDemo(target.id, { description: editDescription });
+    editing = false;
+    if (r.ok) editTarget = null;
+    else editError = r.error;
   }
 
   async function openCard(card: GalleryCard): Promise<void> {
@@ -122,6 +174,13 @@
       />
       <Icon name="search" size={14} />
     </label>
+    <IconButton
+      icon={listView ? 'layout-grid' : 'list'}
+      label={listView ? tr('app.demoViewThumbs') : tr('app.demoViewList')}
+      size="sm"
+      testid="demo-view-toggle"
+      onclick={() => setGalleryView(listView ? 'thumbs' : 'list')}
+    />
   </div>
 
   <div class="g-scroll">
@@ -157,33 +216,56 @@
         </div>
       </div>
 
-      <div class="g-grid">
-        <button
-          type="button"
-          class="g-card g-create"
-          data-testid="demo-create-tile"
-          onclick={() => void openCreate()}
-        >
-          <span class="g-cover g-cover-create">
-            <Icon name="plus" size={30} />
-          </span>
-          <span class="g-title">{tr('app.demoCreate')}</span>
-        </button>
-
-        {#each shownCustoms as c (c.id)}
+      <div class={listView ? 'g-list' : 'g-grid'}>
+        <div class="g-card-wrap">
           <button
             type="button"
-            class="g-card"
-            data-testid={`demo-card-${c.id}`}
-            data-kind="custom"
-            title={c.description}
-            onclick={() => void openCard(c)}
+            class="g-card g-create"
+            data-testid="demo-create-tile"
+            onclick={() => void openCreate()}
           >
-            <span class="g-cover">
-              <span class="g-cover-mark"><Icon name="sparkles" size={22} /></span>
-            </span>
-            <span class="g-title">{c.title}</span>
+            {#if !listView}
+              <span class="g-cover g-cover-create">
+                <Icon name="plus" size={30} />
+              </span>
+            {:else}
+              <Icon name="plus" size={14} />
+            {/if}
+            <span class="g-title">{tr('app.demoCreate')}</span>
           </button>
+        </div>
+
+        {#each shownCustoms as c (c.id)}
+          <div class="g-card-wrap" data-kind="custom">
+            <button
+              type="button"
+              class="g-card"
+              data-testid={`demo-card-${c.id}`}
+              data-kind="custom"
+              title={c.description}
+              onclick={() => void openCard(c)}
+            >
+              {#if !listView}
+                <span class="g-cover">
+                  <span class="g-cover-mark"><Icon name="sparkles" size={22} /></span>
+                </span>
+              {/if}
+              <span class="g-title">{c.title}</span>
+            </button>
+            <button
+              type="button"
+              class="g-card-edit"
+              aria-label={tr('app.demoEditCard', { name: c.title })}
+              title={tr('app.demoEditCard', { name: c.title })}
+              data-testid={`demo-edit-${c.id}`}
+              onclick={(e) => {
+                e.stopPropagation();
+                openEdit(c);
+              }}
+            >
+              <Icon name="pencil" size={12} />
+            </button>
+          </div>
         {/each}
       </div>
     </section>
@@ -221,24 +303,30 @@
 
       {#if filterOpen}
         <div class="g-filters" data-testid="demo-filters">
-          <label class="g-filter-field">
+          <div class="g-filter-field">
             <span>{tr('app.demoFilterWhen')}</span>
-            <select data-testid="demo-filter-when" bind:value={filterWhen}>
-              <option value="">{tr('app.demoFilterAll')}</option>
-              {#each whenOptions as value (value)}
-                <option value={value}>{value}</option>
-              {/each}
-            </select>
-          </label>
-          <label class="g-filter-field">
+            <Select
+              value={filterWhen}
+              options={whenSelectOptions}
+              onchange={(v) => (filterWhen = v)}
+              ariaLabel={tr('app.demoFilterWhen')}
+              testid="demo-filter-when"
+              optionTestidPrefix="demo-filter-when-opt"
+              minWidth={120}
+            />
+          </div>
+          <div class="g-filter-field">
             <span>{tr('app.demoFilterMood')}</span>
-            <select data-testid="demo-filter-mood" bind:value={filterMood}>
-              <option value="">{tr('app.demoFilterAll')}</option>
-              {#each moodOptions as value (value)}
-                <option value={value}>{value}</option>
-              {/each}
-            </select>
-          </label>
+            <Select
+              value={filterMood}
+              options={moodSelectOptions}
+              onchange={(v) => (filterMood = v)}
+              ariaLabel={tr('app.demoFilterMood')}
+              testid="demo-filter-mood"
+              optionTestidPrefix="demo-filter-mood-opt"
+              minWidth={120}
+            />
+          </div>
           <div class="g-filter-tags">
             <span>{tr('app.demoFilterTags')}</span>
             {#each tagOptions as tag (tag)}
@@ -270,21 +358,25 @@
       {#if shownBuiltins.length === 0}
         <p class="g-empty" data-testid="demo-empty">{tr('app.demoEmpty')}</p>
       {:else}
-        <div class="g-grid">
+        <div class={listView ? 'g-list' : 'g-grid'}>
           {#each shownBuiltins as c (c.id)}
-            <button
-              type="button"
-              class="g-card"
-              data-testid={`demo-card-${c.id}`}
-              data-kind="builtin"
-              title={c.description}
-              onclick={() => void openCard(c)}
-            >
-              <span class="g-cover">
-                <span class="g-cover-mark"><Icon name="clapperboard" size={22} /></span>
-              </span>
-              <span class="g-title">{c.title}</span>
-            </button>
+            <div class="g-card-wrap" data-kind="builtin">
+              <button
+                type="button"
+                class="g-card"
+                data-testid={`demo-card-${c.id}`}
+                data-kind="builtin"
+                title={c.description}
+                onclick={() => void openCard(c)}
+              >
+                {#if !listView}
+                  <span class="g-cover">
+                    <span class="g-cover-mark"><Icon name="clapperboard" size={22} /></span>
+                  </span>
+                {/if}
+                <span class="g-title">{c.title}</span>
+              </button>
+            </div>
           {/each}
         </div>
       {/if}
@@ -307,9 +399,25 @@
         class="g-input"
         data-testid="demo-create-name"
         maxlength="80"
-        bind:value={createName}
+        value={createName}
+        oninput={(e) => onNameInput(e.currentTarget.value)}
         disabled={creating}
       />
+      <label class="g-label" for="demo-create-folder">{tr('app.demoFolderName')}</label>
+      <div class="g-folder-row">
+        {#if gallery.rootName}
+          <span class="g-folder-prefix">{gallery.rootName} /</span>
+        {/if}
+        <input
+          id="demo-create-folder"
+          class="g-input"
+          data-testid="demo-create-folder"
+          maxlength="80"
+          value={createFolder}
+          oninput={(e) => onFolderInput(e.currentTarget.value)}
+          disabled={creating}
+        />
+      </div>
       <label class="g-label" for="demo-create-desc">{tr('app.demoDescription')}</label>
       <textarea
         id="demo-create-desc"
@@ -320,13 +428,7 @@
         bind:value={createDescription}
         disabled={creating}
       ></textarea>
-      {#if createSourceTitle}
-        <p class="g-note" data-testid="demo-create-hide-note">
-          {tr('app.demoHideOriginalNote', { name: createSourceTitle })}
-        </p>
-      {:else}
-        <p class="g-note">{tr('app.demoCopyFromCurrent')}</p>
-      {/if}
+      <p class="g-note">{tr('app.demoCopyFromCurrent')}</p>
       {#if createError}
         <p class="g-error" data-testid="demo-create-error">{createError}</p>
       {/if}
@@ -350,13 +452,55 @@
   </Modal>
 {/if}
 
+{#if editTarget}
+  <Modal
+    title={tr('app.demoEditTitle')}
+    testid="demo-edit-modal"
+    onclose={() => {
+      if (!editing) editTarget = null;
+    }}
+  >
+    <div class="g-form">
+      <label class="g-label" for="demo-edit-desc">{tr('app.demoDescription')}</label>
+      <textarea
+        id="demo-edit-desc"
+        class="g-textarea"
+        data-testid="demo-edit-description"
+        rows="4"
+        maxlength="400"
+        bind:value={editDescription}
+        disabled={editing}
+      ></textarea>
+      {#if editError}
+        <p class="g-error" data-testid="demo-edit-error">{editError}</p>
+      {/if}
+    </div>
+    {#snippet footer()}
+      <Button
+        label={tr('common.cancel')}
+        variant="outline"
+        testid="demo-edit-cancel"
+        disabled={editing}
+        onclick={() => (editTarget = null)}
+      />
+      <Button
+        label={tr('app.demoEditSave')}
+        variant="accent"
+        testid="demo-edit-confirm"
+        disabled={editing}
+        onclick={() => void submitEdit()}
+      />
+    {/snippet}
+  </Modal>
+{/if}
+
 <style>
   .gallery {
     display: flex;
     flex-direction: column;
     min-height: 0;
     height: 100%;
-    background: var(--bg);
+    background: var(--surface-0);
     color: var(--text-primary);
     overflow: hidden;
     grid-column: 1;
@@ -366,6 +510,7 @@
     display: flex;
     justify-content: flex-end;
     align-items: center;
+    gap: var(--sp-4);
     padding: 14px 32px 6px;
     flex-shrink: 0;
   }
@@ -510,6 +655,19 @@
     }
   }
 
+  .g-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px 10px;
+  }
+
+  .g-card-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
   .g-card {
     display: flex;
     flex-direction: column;
@@ -524,6 +682,11 @@
     cursor: pointer;
     font: inherit;
   }
+  /* 全局 button:hover 会加底色；画廊卡片始终透明，只靠封面边框 / 文字表达 hover。 */
+  .g-card,
+  .g-card:hover:not(:disabled) {
+    background: transparent;
+  }
   .g-cover {
     display: grid;
     place-items: center;
@@ -537,7 +700,7 @@
       border-color var(--motion-duration-hover, 120ms) var(--motion-ease, ease),
       transform var(--motion-duration-hover, 120ms) var(--motion-ease, ease);
   }
-  .g-card:hover .g-cover {
+  .g-card-wrap:hover .g-cover {
     border-color: var(--border-strong);
     transform: translateY(-1px);
   }
@@ -546,14 +709,21 @@
     display: grid;
     place-items: center;
   }
+  /* 与空状态首页的「创建工程」卡片（.new-card）同一套表面色与 hover。 */
   .g-cover-create {
-    background: var(--text-primary);
-    border-color: var(--text-primary);
-    color: var(--bg);
+    background: var(--surface-3);
+    border-color: var(--border);
+    color: var(--text-secondary);
+    transition:
+      color var(--motion-duration-hover, 120ms) var(--motion-ease, ease),
+      border-color var(--motion-duration-hover, 120ms) var(--motion-ease, ease),
+      background-color var(--motion-duration-hover, 120ms) var(--motion-ease, ease),
+      transform var(--motion-duration-hover, 120ms) var(--motion-ease, ease);
   }
-  .g-card:hover .g-cover-create {
-    border-color: var(--text-primary);
-    opacity: 0.9;
+  .g-card-wrap:hover .g-cover-create {
+    background: var(--surface-hover);
+    border-color: var(--accent);
+    color: var(--text-primary);
   }
   .g-title {
     max-width: 100%;
@@ -563,6 +733,74 @@
     font-size: var(--fs-md);
     font-weight: 500;
     color: var(--text-primary);
+  }
+
+  .g-card-edit {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    opacity: 0;
+    cursor: pointer;
+    transition:
+      opacity var(--motion-duration-hover, 120ms) var(--motion-ease, ease),
+      color var(--motion-duration-hover, 120ms) var(--motion-ease, ease);
+  }
+  .g-card-wrap:hover .g-card-edit,
+  .g-card-wrap:focus-within .g-card-edit {
+    opacity: 1;
+  }
+  .g-card-edit:hover {
+    color: var(--text-primary);
+    background: transparent;
+  }
+
+  /* 列表模式：紧凑多列、无缩略图；卡片本体依旧透明，边框画在行容器上。 */
+  .g-list .g-card-wrap {
+    flex-direction: row;
+    align-items: center;
+    height: 34px;
+    padding: 0 4px 0 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: transparent;
+  }
+  .g-list .g-card-wrap:hover {
+    border-color: var(--border-strong);
+  }
+  .g-list .g-card-wrap > .g-card {
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--sp-2);
+    height: 100%;
+    padding: 0 4px 0 10px;
+    color: var(--text-secondary);
+  }
+  .g-list .g-card-wrap > .g-card:hover {
+    color: var(--text-primary);
+  }
+  .g-list .g-title {
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    color: inherit;
+  }
+  .g-list .g-card-edit {
+    position: static;
+    flex-shrink: 0;
+    border-color: transparent;
+  }
+  .g-list .g-card-wrap:hover .g-card-edit,
+  .g-list .g-card-wrap:focus-within .g-card-edit {
+    opacity: 1;
   }
 
   .g-filters {
@@ -581,16 +819,6 @@
     align-items: center;
     gap: var(--sp-3);
     color: var(--text-muted);
-    font-size: var(--fs-xs);
-  }
-  .g-filter-field select {
-    height: 26px;
-    padding: 0 6px;
-    background: var(--input-bg);
-    color: var(--input-fg);
-    border: 1px solid var(--input-border);
-    border-radius: var(--radius-sm);
-    font: inherit;
     font-size: var(--fs-xs);
   }
   .g-filter-tags {
@@ -650,6 +878,21 @@
   .g-textarea {
     resize: vertical;
     min-height: 64px;
+  }
+  .g-folder-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+  .g-folder-prefix {
+    flex-shrink: 0;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
   }
   .g-note {
     margin: 2px 0 0;

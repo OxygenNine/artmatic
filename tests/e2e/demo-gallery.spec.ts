@@ -30,7 +30,7 @@ type W = {
       autosaveNow(): Promise<void>;
     };
     store: {
-      project: { name: string; tracks: unknown[] };
+      project: { name: string; tracks: unknown[]; assets: Record<string, { kind: string; name: string }> };
       commit(label: string, fn: (p: { name: string }) => void): boolean;
     };
     projects(): { name: string; dirty: boolean; active: boolean; saved: boolean; dir: string | null }[];
@@ -103,9 +103,18 @@ test('Rail 顺序与 Demo 画廊页：layout-dashboard 入口 / 搜索 / 筛选'
   await expect(page.getByTestId('demo-card-builtin-default')).toHaveCount(0);
   await page.getByTestId('demo-search').fill('');
 
-  // 筛选：标签 typography 只命中 builtin-default
+  // 筛选：下拉是 Artmatic 自绘控件，不是原生 select
   await page.getByTestId('demo-filter-toggle').click();
   await expect(page.getByTestId('demo-filters')).toBeVisible();
+  expect(await page.locator('[data-testid=demo-filters] select').count()).toBe(0);
+  await page.getByTestId('demo-filter-mood').click();
+  await expect(page.getByTestId('demo-filter-mood-pop')).toBeVisible();
+  await page.getByTestId('demo-filter-mood-opt-electric').click();
+  await expect(page.getByTestId('demo-card-neon-pulse')).toBeVisible();
+  await expect(page.getByTestId('demo-card-builtin-default')).toHaveCount(0);
+  await page.getByTestId('demo-filter-clear').click();
+
+  // 筛选：标签 typography 只命中 builtin-default
   await page.getByTestId('demo-filter-tag-typography').click();
   await expect(page.getByTestId('demo-card-builtin-default')).toBeVisible();
   await expect(page.getByTestId('demo-card-neon-pulse')).toHaveCount(0);
@@ -188,6 +197,7 @@ test('自定义 Demo：创建落盘、刷新页面后仍在画廊并可再打开
   await page.getByTestId('demo-create-tile').click();
   await expect(page.getByTestId('demo-create-modal')).toBeVisible();
   await page.getByTestId('demo-create-name').fill('My Custom Demo');
+  await expect(page.getByTestId('demo-create-folder')).toHaveValue('my-custom-demo');
   await page.getByTestId('demo-create-description').fill('Saved from current project');
   await page.getByTestId('demo-create-confirm').click();
   await expect(page.getByTestId('demo-create-modal')).toHaveCount(0);
@@ -253,7 +263,7 @@ test('自定义 Demo：创建落盘、刷新页面后仍在画廊并可再打开
   });
 });
 
-test('从内置演示另存为自定义 Demo：隐藏原条目并一键恢复', async ({ page }) => {
+test('从内置演示新建自定义 Demo：空白工程 + 共享媒体池，不隐藏原条目', async ({ page }) => {
   await boot(page);
   await freshDemoRoot(page);
 
@@ -266,24 +276,200 @@ test('从内置演示另存为自定义 Demo：隐藏原条目并一键恢复', 
   await page.getByTestId('rail-demo-gallery').click();
   await expect(page.getByTestId('demo-gallery')).toBeVisible();
   await page.getByTestId('demo-create-tile').click();
-  await expect(page.getByTestId('demo-create-hide-note')).toBeVisible();
+  await expect(page.getByTestId('demo-create-modal')).toBeVisible();
   await page.getByTestId('demo-create-name').fill('Variant Demo');
   await page.getByTestId('demo-create-confirm').click();
   await expect(page.getByTestId('demo-create-modal')).toHaveCount(0);
 
   await expect(page.getByTestId('demo-card-variant-demo')).toBeVisible();
-  await expect(page.getByTestId('demo-card-builtin-default')).toHaveCount(0);
-  await expect(page.getByTestId('demo-restore-hidden')).toBeVisible();
-
-  // 一键回退
-  await page.getByTestId('demo-restore-hidden').click();
   await expect(page.getByTestId('demo-card-builtin-default')).toBeVisible();
   await expect(page.getByTestId('demo-restore-hidden')).toHaveCount(0);
+  const hidden = await page.evaluate(() => (window as never as W).__artmatic.demo.state().hidden);
+  expect(hidden).toEqual([]);
 
-  // 另存出来的自定义 demo 可以直接打开（含共享音频的生成工程）
+  // 新建出来的是空白工程：一空视觉轨 + 一空音频轨，无片段；媒体池仍共享全部演示素材
   await page.getByTestId('demo-card-variant-demo').click();
   await page.waitForFunction(
     () => (window as never as W).__artmatic.store.project.name === 'Variant Demo',
   );
-  expect(await page.evaluate(() => (window as never as W).__artmatic.store.project.tracks.length)).toBe(7);
+  const opened = await page.evaluate(() => {
+    const p = (window as never as W).__artmatic.store.project;
+    return {
+      tracks: p.tracks as { kind: string; clips: unknown[] }[],
+      assets: Object.keys(p.assets),
+    };
+  });
+  expect(opened.tracks).toHaveLength(2);
+  expect(opened.tracks.every((t) => t.clips.length === 0)).toBe(true);
+  expect(opened.assets).toEqual(expect.arrayContaining(['demo-song', 'demo-mascot']));
+
+  await page.getByTestId('rail-media').click();
+  await expect(page.getByTestId('media-drawer')).toBeVisible();
+  await expect(page.locator('[data-testid=pool-name]', { hasText: 'Mascot' })).toBeVisible();
+  await expect(page.locator('[data-testid=pool-name]', { hasText: '演示节拍 120 BPM' })).toBeVisible();
+});
+
+
+test('共享媒体池：演示工程媒体池里能看到 mascot.webp 与演示节拍', async ({ page }) => {
+  await boot(page);
+  await page.getByTestId('rail-demo-gallery').click();
+  await page.getByTestId('demo-card-builtin-default').click();
+  await page.waitForFunction(
+    () => (window as never as W).__artmatic.demo.activeProjectDemo()?.kind === 'builtin',
+  );
+  await page.getByTestId('rail-media').click();
+  await expect(page.getByTestId('media-drawer')).toBeVisible();
+  await expect(page.locator('[data-testid=pool-name]', { hasText: 'Mascot' })).toBeVisible();
+  await expect(page.locator('[data-testid=pool-name]', { hasText: '演示节拍 120 BPM' })).toBeVisible();
+  const assets = await page.evaluate(() =>
+    Object.keys((window as never as W).__artmatic.store.project.assets),
+  );
+  expect(assets).toEqual(expect.arrayContaining(['demo-song', 'demo-mascot']));
+});
+
+test('画廊视图切换：列表模式紧凑无缩略图、卡片 hover 背景透明、创建卡片带加号', async ({ page }) => {
+  await boot(page);
+  await page.getByTestId('rail-demo-gallery').click();
+  const gallery = page.getByTestId('demo-gallery');
+  await expect(gallery).toBeVisible();
+  expect(await gallery.locator('.g-cover').count()).toBeGreaterThan(0);
+
+  const card = page.getByTestId('demo-card-builtin-default');
+  await card.hover();
+  const bg = await card.evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(bg).toBe('rgba(0, 0, 0, 0)');
+  await expect(page.getByTestId('demo-create-tile').locator('svg').first()).toBeVisible();
+  const createIcon = await page
+    .getByTestId('demo-create-tile')
+    .locator('.g-cover-create')
+    .evaluate((el) => {
+      const svg = el.querySelector('svg');
+      return {
+        cover: getComputedStyle(el).backgroundColor,
+        icon: svg ? getComputedStyle(svg).color : null,
+      };
+    });
+  expect(createIcon.icon).not.toBeNull();
+  expect(createIcon.icon).not.toBe(createIcon.cover);
+
+  await page.getByTestId('demo-view-toggle').click();
+  await expect(gallery.locator('.g-cover')).toHaveCount(0);
+  await expect(page.getByTestId('demo-card-neon-pulse')).toBeVisible();
+  await expect(page.getByTestId('demo-create-tile').locator('svg').first()).toBeVisible();
+  // 列表模式下卡片 hover 仍保持透明
+  await page.getByTestId('demo-card-neon-pulse').hover();
+  const listBg = await page
+    .getByTestId('demo-card-neon-pulse')
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+  expect(listBg).toBe('rgba(0, 0, 0, 0)');
+
+  await page.getByTestId('demo-view-toggle').click();
+  expect(await gallery.locator('.g-cover').count()).toBeGreaterThan(0);
+});
+
+test('画廊页签常驻：切到工程不消失、可再点回、有关闭按钮', async ({ page }) => {
+  await boot(page);
+  await openDemo(page);
+  await page.getByTestId('rail-demo-gallery').click();
+  await expect(page.getByTestId('demo-gallery')).toBeVisible();
+  const gtab = page.getByTestId('project-tab-gallery');
+  await expect(gtab).toBeVisible();
+  await expect(page.locator('.tab.gallery-tab')).toHaveAttribute('aria-selected', 'true');
+
+  // 切到现有工程：画廊页离开，但页签留在顶栏
+  await page.getByTestId('project-tab-0').click();
+  await expect(page.getByTestId('demo-gallery')).toHaveCount(0);
+  await expect(gtab).toBeVisible();
+  await expect(page.locator('.tab.gallery-tab')).toHaveAttribute('aria-selected', 'false');
+
+  // 点回画廊页签
+  await gtab.click();
+  await expect(page.getByTestId('demo-gallery')).toBeVisible();
+
+  // 关闭页签：回到现有工程
+  await page.getByTestId('project-tab-gallery-close').click();
+  await expect(page.getByTestId('demo-gallery')).toHaveCount(0);
+  await expect(gtab).toHaveCount(0);
+  await expect(page.getByTestId('project-tab-0')).toBeVisible();
+});
+
+test('无工程时关闭画廊页签：回到空状态，主编辑区保持隐藏不闪烁', async ({ page }) => {
+  await boot(page);
+  await page.getByTestId('rail-demo-gallery').click();
+  await expect(page.getByTestId('demo-gallery')).toBeVisible();
+  await page.getByTestId('project-tab-gallery-close').click();
+  await expect(page.getByTestId('demo-gallery')).toHaveCount(0);
+  await expect(page.getByTestId('project-tab-gallery')).toHaveCount(0);
+  await expect(page.getByTestId('empty-state')).toBeVisible();
+  const bodyHidden = await page.evaluate(() =>
+    document.querySelector('.body')?.classList.contains('is-hidden'),
+  );
+  expect(bodyHidden).toBe(true);
+});
+
+test('自定义演示：自定义文件夹名并可在创建后修改说明', async ({ page }) => {
+  await boot(page);
+  await openDemo(page);
+  await freshDemoRoot(page);
+  await page.getByTestId('rail-demo-gallery').click();
+  await page.getByTestId('demo-create-tile').click();
+  await expect(page.getByTestId('demo-create-modal')).toBeVisible();
+  await page.getByTestId('demo-create-name').fill('Folder Demo');
+  await page.getByTestId('demo-create-folder').fill('my-folder-name');
+  await page.getByTestId('demo-create-description').fill('first description');
+  await page.getByTestId('demo-create-confirm').click();
+  await expect(page.getByTestId('demo-create-modal')).toHaveCount(0);
+
+  const card = page.getByTestId('demo-card-my-folder-name');
+  await expect(card).toBeVisible();
+  await expect(card).toHaveAttribute('title', 'first description');
+  const listing = await page.evaluate(
+    (root) => (window as never as W).__artmatic.project.list(`${root}/my-folder-name`),
+    ROOT,
+  );
+  expect(listing.map((x) => x.name)).toEqual(
+    expect.arrayContaining(['project.json', 'assets.json', 'demo.json']),
+  );
+
+  // 编辑说明
+  await page.getByTestId('demo-edit-my-folder-name').click();
+  await expect(page.getByTestId('demo-edit-modal')).toBeVisible();
+  await page.getByTestId('demo-edit-description').fill('updated description');
+  await page.getByTestId('demo-edit-confirm').click();
+  await expect(page.getByTestId('demo-edit-modal')).toHaveCount(0);
+  await expect(card).toHaveAttribute('title', 'updated description');
+
+  const disk = await page.evaluate(async (root) => {
+    const text = await (window as never as W).__artmatic.project.read(
+      `${root}/my-folder-name/demo.json`,
+    );
+    return JSON.parse(text ?? '{}').description as string;
+  }, ROOT);
+  expect(disk).toBe('updated description');
+
+  // 刷新页面后说明仍在
+  await page.reload();
+  await page.waitForFunction(() => Boolean((window as never as W).__artmatic?.demo));
+  await page.waitForSelector('[data-testid=rail]');
+  await page.getByTestId('rail-demo-gallery').click();
+  await expect(page.getByTestId('demo-card-my-folder-name')).toHaveAttribute(
+    'title',
+    'updated description',
+  );
+});
+
+
+test('关闭从画廊打开的演示工程后回到演示工程页签，而不是空状态首页', async ({ page }) => {
+  await boot(page);
+  await page.getByTestId('rail-demo-gallery').click();
+  await page.getByTestId('demo-card-builtin-default').click();
+  await page.waitForFunction(
+    () => (window as never as W).__artmatic.demo.activeProjectDemo()?.kind === 'builtin',
+  );
+  await expect(page.getByTestId('demo-gallery')).toHaveCount(0);
+
+  await page.getByTestId('project-tab-close-0').click();
+  await expect(page.getByTestId('demo-gallery')).toBeVisible();
+  await expect(page.getByTestId('empty-state')).toHaveCount(0);
+  await expect(page.locator('.tab.gallery-tab')).toHaveAttribute('aria-selected', 'true');
 });

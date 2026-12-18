@@ -49,6 +49,24 @@ export function demoSlugStem(title: string): string {
   return s || 'demo';
 }
 
+/**
+ * 校验用户自定义的演示工程文件夹名。返回 `null` 表示合法。
+ *
+ * 允许 Unicode（中文目录名也是正常的），但拒绝路径分隔符、Windows 保留字符 /
+ * 保留设备名、纯点号与首尾空白 —— 这些名字在某个平台 / 文件系统上一定会出问题，
+ * 而且错误会拖到保存那一刻才炸。
+ */
+export function demoFolderNameProblem(name: string): 'empty' | 'invalid' | null {
+  const v = name.trim();
+  if (!v) return 'empty';
+  if (v.length > 80) return 'invalid';
+  if (v === '.' || v === '..' || v.startsWith('.')) return 'invalid';
+  if (v.endsWith('.')) return 'invalid';
+  if (/[\\/:*?"<>|\u0000-\u001f]/.test(v)) return 'invalid';
+  if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(v)) return 'invalid';
+  return null;
+}
+
 /** 在已有目录名之间挑一个唯一 id（`demo` / `demo-2` / `demo-3` …）。 */
 export function uniqueDemoId(title: string, existing: Iterable<string>): string {
   const base = demoSlugStem(title);

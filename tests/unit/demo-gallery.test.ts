@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   customDemoJson,
+  demoFolderNameProblem,
   demoSlugStem,
   matchesGalleryFilter,
   parseCustomDemoCard,
@@ -34,6 +35,21 @@ describe('自定义演示目录 id', () => {
     expect(uniqueDemoId('Neon Pulse', [])).toBe('neon-pulse');
     expect(uniqueDemoId('Neon Pulse', ['neon-pulse'])).toBe('neon-pulse-2');
     expect(uniqueDemoId('Neon Pulse', ['neon-pulse', 'neon-pulse-2'])).toBe('neon-pulse-3');
+  });
+
+  it('自定义文件夹名校验：允许中文与常见字符，拒绝路径分隔符 / 保留名 / 点开头', () => {
+    expect(demoFolderNameProblem('my-demo_2')).toBeNull();
+    expect(demoFolderNameProblem('我的演示 01')).toBeNull();
+    expect(demoFolderNameProblem('')).toBe('empty');
+    expect(demoFolderNameProblem('   ')).toBe('empty');
+    expect(demoFolderNameProblem('a/b')).toBe('invalid');
+    expect(demoFolderNameProblem('a\\b')).toBe('invalid');
+    expect(demoFolderNameProblem('a:b')).toBe('invalid');
+    expect(demoFolderNameProblem('.hidden')).toBe('invalid');
+    expect(demoFolderNameProblem('..')).toBe('invalid');
+    expect(demoFolderNameProblem('tail.')).toBe('invalid');
+    expect(demoFolderNameProblem('CON')).toBe('invalid');
+    expect(demoFolderNameProblem('x'.repeat(81))).toBe('invalid');
   });
 });
 

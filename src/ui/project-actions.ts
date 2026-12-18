@@ -68,7 +68,7 @@ import { isPathDir, pathDir, pathFromHandle, pathHandleMarker } from '../project
 import { runProjectDocHooks } from '../typography/hook-registry';
 import { createBlankProject, DEMO_ASSET_ID } from '../core/demo-project';
 import { loadDemo } from '../demo/index';
-import { loadSharedAudio, registerSharedAssets } from '../demo/shared';
+import { allSharedAssetIds, loadSharedAudio, registerSharedAssets } from '../demo/shared';
 import { decodeAudio, computeWaveform } from '../audio/decode';
 import { mimeForImageFilename, putImageBytes } from '../typography/image-assets';
 import { registerImageBytes, registerVideoMedia } from '../engine/media-assets';
@@ -351,8 +351,8 @@ export async function newProject(demo = false, spec: NewProjectSpec = {}): Promi
   });
 
   if (demo) {
-    // 音频是共享素材（程序生成），登记 + 解码一次给播放器与波形。
-    await registerDemoAssets();
+    // 共享媒体池：演示工程把全部共享素材登记进会话素材仓；音频解码一次给播放器与波形。
+    await registerSharedAssets(appState.assets, allSharedAssetIds());
     const buf = await loadSharedAudio(DEMO_ASSET_ID);
     if (buf) {
       appState.player.register(DEMO_ASSET_ID, buf);

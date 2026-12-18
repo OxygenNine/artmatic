@@ -20,7 +20,7 @@ import { ProjectStore } from '../core/project-store';
 import { createAssetStore } from '../project/asset-store';
 import { createRenderCore, type RenderCore } from '../render/render-core';
 import { analyzeAsset } from '../audio/analysis';
-import { loadSharedAudio, registerSharedAssets } from './shared';
+import { allSharedAssetIds, loadSharedAudio, registerSharedAssets } from './shared';
 import type { LoadedDemo } from './types';
 import type { DemoSandbox } from './context';
 import type { ThreeProbeView } from '../agent/types';
@@ -52,7 +52,7 @@ export async function createBrowserSandbox(
   const project = loaded.project;
   const store = new ProjectStore(project);
   const assets = createAssetStore();
-  await registerSharedAssets(assets, loaded.meta.assets);
+  await registerSharedAssets(assets, allSharedAssetIds());
 
   const audioBuffers = new Map<string, AudioBuffer>();
   for (const id of loaded.meta.assets) {

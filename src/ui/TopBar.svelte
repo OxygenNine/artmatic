@@ -129,7 +129,7 @@
     没有工程时不画选项卡区（含那个「+」）：首页已经在问「要不要新建一份」，
     顶栏再放一个按不动的加号只是噪声 —— 此刻整条 shell 是 `inert` 的。
   -->
-  {#if appState.hasProject || appState.galleryOpen}
+  {#if appState.hasProject || appState.galleryTabOpen}
     <div
       class="tabs"
       role="tablist"
@@ -140,12 +140,12 @@
         onReorder: (from, to) => appState.moveProject(from, to),
       }}
     >
-      {#if appState.galleryOpen}
+      {#if appState.galleryTabOpen}
         <div
           class="tab gallery-tab"
           role="tab"
-          aria-selected={true}
-          data-active="true"
+          aria-selected={appState.galleryOpen}
+          data-active={appState.galleryOpen ? 'true' : undefined}
         >
           <button
             type="button"
@@ -154,6 +154,15 @@
             onclick={() => appState.openGallery()}
           >
             <span class="tab-name">{tr('app.demoGalleryTitle')}</span>
+          </button>
+          <button
+            type="button"
+            class="tab-mini"
+            aria-label={tr('app.closeGalleryTab')}
+            data-testid="project-tab-gallery-close"
+            onclick={() => appState.closeGalleryTab()}
+          >
+            <Icon name="x" size={11} />
           </button>
         </div>
       {/if}
