@@ -95,12 +95,16 @@ test('Rail 顺序与 Demo 画廊页：layout-dashboard 入口 / 搜索 / 筛选'
   await expect(page.getByTestId('demo-create-tile')).toBeVisible();
   await expect(page.getByTestId('demo-builtin-section')).toBeVisible();
   await expect(page.getByTestId('demo-card-builtin-default')).toBeVisible();
-  await expect(page.getByTestId('demo-card-neon-pulse')).toBeVisible();
+  await expect(page.getByTestId('demo-card-type-cjk')).toBeVisible();
+  await expect(page.getByTestId('demo-card-type-tension-weight')).toBeVisible();
 
-  // 搜索
-  await page.getByTestId('demo-search').fill('pulse');
-  await expect(page.getByTestId('demo-card-neon-pulse')).toBeVisible();
+  // 搜索：中英文词都能命中（cjk / 竖排）
+  await page.getByTestId('demo-search').fill('cjk');
+  await expect(page.getByTestId('demo-card-type-cjk')).toBeVisible();
   await expect(page.getByTestId('demo-card-builtin-default')).toHaveCount(0);
+  await page.getByTestId('demo-search').fill('竖排');
+  await expect(page.getByTestId('demo-card-type-cjk')).toBeVisible();
+  await expect(page.getByTestId('demo-card-type-tension-weight')).toHaveCount(0);
   await page.getByTestId('demo-search').fill('');
 
   // 筛选：下拉是 Artmatic 自绘控件，不是原生 select
@@ -109,17 +113,29 @@ test('Rail 顺序与 Demo 画廊页：layout-dashboard 入口 / 搜索 / 筛选'
   expect(await page.locator('[data-testid=demo-filters] select').count()).toBe(0);
   await page.getByTestId('demo-filter-mood').click();
   await expect(page.getByTestId('demo-filter-mood-pop')).toBeVisible();
-  await page.getByTestId('demo-filter-mood-opt-electric').click();
-  await expect(page.getByTestId('demo-card-neon-pulse')).toBeVisible();
+  await page.getByTestId('demo-filter-mood-opt-classical').click();
+  await expect(page.getByTestId('demo-card-type-cjk')).toBeVisible();
   await expect(page.getByTestId('demo-card-builtin-default')).toHaveCount(0);
   await page.getByTestId('demo-filter-clear').click();
 
-  // 筛选：标签 typography 只命中 builtin-default
-  await page.getByTestId('demo-filter-tag-typography').click();
+  // 筛选：配色口径——黑白只命中控制变量的条目，彩色只命中 builtin-default
+  await page.getByTestId('demo-filter-palette').click();
+  await expect(page.getByTestId('demo-filter-palette-pop')).toBeVisible();
+  await page.getByTestId('demo-filter-palette-opt-mono').click();
+  await expect(page.getByTestId('demo-card-type-cjk')).toBeVisible();
+  await expect(page.getByTestId('demo-card-builtin-default')).toHaveCount(0);
+  await page.getByTestId('demo-filter-palette').click();
+  await page.getByTestId('demo-filter-palette-opt-color').click();
   await expect(page.getByTestId('demo-card-builtin-default')).toBeVisible();
-  await expect(page.getByTestId('demo-card-neon-pulse')).toHaveCount(0);
+  await expect(page.getByTestId('demo-card-type-cjk')).toHaveCount(0);
   await page.getByTestId('demo-filter-clear').click();
-  await expect(page.getByTestId('demo-card-neon-pulse')).toBeVisible();
+
+  // 筛选：技法标签 vertical-text 只命中 type-cjk
+  await page.getByTestId('demo-filter-tag-vertical-text').click();
+  await expect(page.getByTestId('demo-card-type-cjk')).toBeVisible();
+  await expect(page.getByTestId('demo-card-builtin-default')).toHaveCount(0);
+  await page.getByTestId('demo-filter-clear').click();
+  await expect(page.getByTestId('demo-card-type-tension-weight')).toBeVisible();
 
   // 再点 Rail 入口关掉画廊：回到无工程首页
   await page.getByTestId('rail-demo-gallery').click();
@@ -178,7 +194,8 @@ test('内置演示 tab：新开 tab、不落盘、不产生草稿、关闭不弹
   });
   expect(after.user).toBe(userBefore);
   expect(after.draftKeys).not.toContain(draftCheck.key);
-  expect(after.demo).toBeNull();
+  // 回到前台的是 tab 0（从首页「载入演示」开出的可保存副本，来源标 template），不是内置沙盒 tab。
+  expect(after.demo).toMatchObject({ kind: 'template', id: 'builtin-default' });
 });
 
 test('自定义 Demo：创建落盘、刷新页面后仍在画廊并可再打开', async ({ page }) => {
@@ -354,12 +371,12 @@ test('画廊视图切换：列表模式紧凑无缩略图、卡片 hover 背景�
 
   await page.getByTestId('demo-view-toggle').click();
   await expect(gallery.locator('.g-cover')).toHaveCount(0);
-  await expect(page.getByTestId('demo-card-neon-pulse')).toBeVisible();
+  await expect(page.getByTestId('demo-card-type-tension-weight')).toBeVisible();
   await expect(page.getByTestId('demo-create-tile').locator('svg').first()).toBeVisible();
   // 列表模式下卡片 hover 仍保持透明
-  await page.getByTestId('demo-card-neon-pulse').hover();
+  await page.getByTestId('demo-card-type-tension-weight').hover();
   const listBg = await page
-    .getByTestId('demo-card-neon-pulse')
+    .getByTestId('demo-card-type-tension-weight')
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(listBg).toBe('rgba(0, 0, 0, 0)');
 

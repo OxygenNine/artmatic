@@ -651,6 +651,7 @@ const control = createControlPlane(
       ]);
       return createBrowserSandbox(loaded, {
         createAudio: (getProject, bufferFor) => new ProjectAudio(getProject, bufferFor),
+        scriptsEnabled: () => appState.runTypoScripts,
       });
     },
   }),

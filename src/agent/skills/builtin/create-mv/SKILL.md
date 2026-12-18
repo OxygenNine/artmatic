@@ -128,6 +128,14 @@ every chorus byte-for-byte when the final chorus needs a larger payoff.
 6. Use `references/pro-generator-taste.md` for source selection and development,
    `references/pro-effects-taste.md` for effect hierarchy, and
    `references/full-text-pv.md` whenever lyrics or typography carry the piece.
+7. For a concrete reference, use the example library: `demo_search` / `demo_open` /
+   `demo_close` (toolset `look`), searching by `when` / `mood` / `palette` / `tags` — never
+   by generator or effect name — and open ONE entry at a time.
+
+Examples are single-variable studies, not MV templates: often comparison reels with Showcase
+variants, red Bad Case segments and a fixed grid — a sheet layout, not shot rhythm. Borrow
+one technique and rebuild it in your phrase plan. Monochrome is a control variable, not a
+recommendation; `builtin-default` is a smoke stage — borrow its mechanics, not its arrangement.
 
 Write a plugin only when the central motif cannot be expressed by existing generators,
 typography and effects. Read the relevant `help` topic first, prototype the smallest version,
@@ -198,3 +206,5 @@ section is finished or that a still image proves the whole MV works.
   enable them and do not describe the scripted result as visible before checking it.
 - Adding clips can extend project duration. Restore the intended ending with `set_project`
   when an accidental tail was created.
+- `demo_open` routes every tool to the throwaway sandbox until `demo_close`. Writing there
+  changes nothing in the user's project; close the sandbox before building or verifying it.

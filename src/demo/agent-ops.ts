@@ -1,72 +1,42 @@
 /**
  * agent-ops.ts — 范例库的纯逻辑：匹配 / 打分 / 分页（可在 Node 里单测）。
  *
- * 检索键是三组显式标签（`when` 情境 / `mood` 情绪 / `tags` 技法）+ 自由词 `q`。
- * 显式筛选是 AND；`q` 的每个词都必须命中（标题 > id > 标签 > 描述），按分数
- * 降序、同分按 id 升序 —— 排序必须稳定，模型按页翻的时候才不会看到重复行。
+ * 检索键按 `look-library-plan` 的约定：`when` 情境 / `mood` 气质 / `tags` 技法 /
+ * `palette` 配色口径，外加自由词 `q`。显式筛选是 AND；`q` 的每个词都必须命中
+ * （标题 > id > 标签与别名 > 描述），按分数降序、同分按 id 升序 —— 排序必须稳定，
+ * 模型按页翻的时候才不会看到重复行。
+ *
+ * 所有值都接受中英文别名（见 `vocab.ts`）；结果附带全库可用筛选值 `facets`，
+ * 模型不必预先记住词表。
  */
 
 import type { DemoMetaView, DemoSearchQuery, DemoSearchView } from '../agent/types';
+import {
+  collectDemoFacets,
+  demoMatchesQuery,
+  scoreDemoQuery,
+  type DemoQuery,
+} from './vocab';
 
 /** 每页条数。列表很小，但固定分页让 `page` / `pageCount` 有稳定语义。 */
 export const DEMO_PAGE_SIZE = 20;
-
-function lower(v: unknown): string {
-  return typeof v === 'string' ? v.trim().toLowerCase() : '';
-}
-
-function listOf(v: unknown): string[] {
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-}
-
-/** 一条元数据的可检索文本（全部小写）。 */
-function haystack(meta: DemoMetaView): { title: string; id: string; tags: string; desc: string } {
-  return {
-    title: lower(meta.title),
-    id: lower(meta.id),
-    tags: [...listOf(meta.when), ...listOf(meta.mood), ...listOf(meta.tags)].join(' ').toLowerCase(),
-    desc: lower(meta.description),
-  };
-}
 
 export function searchDemos(
   metas: readonly DemoMetaView[],
   query: DemoSearchQuery = {},
 ): DemoSearchView {
-  const q = lower(query.q);
-  const when = lower(query.when);
-  const mood = lower(query.mood);
-  const tags = listOf(query.tags).map((t) => t.trim().toLowerCase()).filter(Boolean);
-  const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+  const q: DemoQuery = {
+    ...(query.q !== undefined ? { q: query.q } : {}),
+    ...(query.when !== undefined ? { when: query.when } : {}),
+    ...(query.mood !== undefined ? { mood: query.mood } : {}),
+    ...(query.tags !== undefined ? { tags: query.tags } : {}),
+    ...(query.palette !== undefined ? { palette: query.palette } : {}),
+  };
 
   const scored: { meta: DemoMetaView; score: number }[] = [];
   for (const meta of metas) {
-    if (when && !listOf(meta.when).some((x) => x.toLowerCase() === when)) continue;
-    if (mood && !listOf(meta.mood).some((x) => x.toLowerCase() === mood)) continue;
-    if (tags.length > 0) {
-      const own = new Set(listOf(meta.tags).map((x) => x.toLowerCase()));
-      if (!tags.every((t) => own.has(t))) continue;
-    }
-
-    let score = terms.length > 0 ? 0 : 1;
-    if (terms.length > 0) {
-      const hay = haystack(meta);
-      let all = true;
-      for (const term of terms) {
-        let termScore = 0;
-        if (hay.title.includes(term)) termScore += 8;
-        if (hay.id.includes(term)) termScore += 4;
-        if (hay.tags.includes(term)) termScore += 3;
-        if (hay.desc.includes(term)) termScore += 1;
-        if (termScore === 0) {
-          all = false;
-          break;
-        }
-        score += termScore;
-      }
-      if (!all) continue;
-    }
-    scored.push({ meta, score });
+    if (!demoMatchesQuery(meta, q)) continue;
+    scored.push({ meta, score: scoreDemoQuery(meta, q) });
   }
 
   scored.sort((a, b) => b.score - a.score || a.meta.id.localeCompare(b.meta.id));
@@ -79,5 +49,13 @@ export function searchDemos(
   const start = (page - 1) * DEMO_PAGE_SIZE;
   const items = scored.slice(start, start + DEMO_PAGE_SIZE).map((x) => x.meta);
 
-  return { items, total, page, pageCount, pageSize: DEMO_PAGE_SIZE, active: null };
+  return {
+    items,
+    total,
+    page,
+    pageCount,
+    pageSize: DEMO_PAGE_SIZE,
+    facets: collectDemoFacets(metas),
+    active: null,
+  };
 }

@@ -6,6 +6,8 @@
  * （项目本身仍是 `project.json`，改名之后画廊优先显示工程名）。
  */
 
+import { demoMatchesQuery, type DemoPalette } from './vocab';
+
 export interface GalleryCard {
   id: string;
   title: string;
@@ -13,6 +15,7 @@ export interface GalleryCard {
   when: string[];
   mood: string[];
   tags: string[];
+  palette?: DemoPalette;
   createdAt: number;
   kind: 'builtin' | 'custom';
 }
@@ -22,6 +25,7 @@ export interface GalleryFilter {
   when?: string;
   mood?: string;
   tags?: readonly string[];
+  palette?: string;
 }
 
 function strArray(raw: unknown): string[] {
@@ -151,6 +155,7 @@ export function parseCustomDemoCard(
   }
   const createdAt =
     typeof meta.createdAt === 'number' && Number.isFinite(meta.createdAt) ? meta.createdAt : 0;
+  const palette = meta.palette === 'mono' || meta.palette === 'color' ? meta.palette : undefined;
   return {
     id: dirName,
     title: projectName || str(meta.title) || dirName,
@@ -158,37 +163,19 @@ export function parseCustomDemoCard(
     when: strArray(meta.when),
     mood: strArray(meta.mood),
     tags: strArray(meta.tags),
+    ...(palette ? { palette } : {}),
     createdAt,
     kind: 'custom',
   };
 }
 
-/** 画廊筛选：自由词每个词都要命中；when / mood 精确；tags 全部命中。 */
+/** 画廊筛选：与 Agent 搜索共用同一套词表 / 别名判定（自由词每个词都要命中）。 */
 export function matchesGalleryFilter(card: GalleryCard, filter: GalleryFilter): boolean {
-  const q = str(filter.q).toLowerCase();
-  if (q) {
-    const hay = [
-      card.title,
-      card.description,
-      card.id,
-      ...card.when,
-      ...card.mood,
-      ...card.tags,
-    ]
-      .join(' ')
-      .toLowerCase();
-    for (const term of q.split(/\s+/).filter(Boolean)) {
-      if (!hay.includes(term)) return false;
-    }
-  }
-  const when = str(filter.when).toLowerCase();
-  if (when && !card.when.some((x) => x.toLowerCase() === when)) return false;
-  const mood = str(filter.mood).toLowerCase();
-  if (mood && !card.mood.some((x) => x.toLowerCase() === mood)) return false;
-  const tags = (filter.tags ?? []).map((t) => t.trim().toLowerCase()).filter(Boolean);
-  if (tags.length > 0) {
-    const own = new Set(card.tags.map((x) => x.toLowerCase()));
-    if (!tags.every((t) => own.has(t))) return false;
-  }
-  return true;
+  return demoMatchesQuery(card, {
+    ...(filter.q !== undefined ? { q: filter.q } : {}),
+    ...(filter.when !== undefined ? { when: filter.when } : {}),
+    ...(filter.mood !== undefined ? { mood: filter.mood } : {}),
+    ...(filter.tags !== undefined ? { tags: filter.tags } : {}),
+    ...(filter.palette !== undefined ? { palette: filter.palette } : {}),
+  });
 }

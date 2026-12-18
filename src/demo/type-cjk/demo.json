@@ -1,0 +1,28 @@
+{
+  "id": "type-cjk",
+  "title": "中日韩文字排版",
+  "description": "内容说明：中文 / 日文 / 韩文方块字的排版示范：横排、竖排、把方块字本身当图形元素、拆分笔画并用点阵与棋盘纹理填充；4 个 Showcase。\n成立依据：整套统一用宋体（STZhongsong）400，字号从 97 到 258px 只拉开两级；文字块沿 1920×1080 固定栏宽对齐，竖排与细线把阅读方向说清楚，装饰只用双色纹理而不是额外颜色。\n可以参考什么：竖排中文用宋体细体配竖直细线；把方块字当几何块面与印章式落款；拆分字块或用点阵 / 棋盘填充做字形纹理。\n失效条件：换字体时中文静默回退到系统默认字体（必须使用已装中文字体）；竖排行距太紧读不出行序；装饰纹理压进文字区。\n配方：STZhongsong 400 + Inter；1920×1080@30fps；@lt1 底 / @dk1 字并互换反白；Showcase A–D 位于 0/2/4/6s。",
+  "when": [
+    "type-only"
+  ],
+  "mood": [
+    "classical",
+    "editorial",
+    "graphic"
+  ],
+  "tags": [
+    "vertical-text",
+    "cjk",
+    "songti",
+    "seal",
+    "texture-fill",
+    "radical-split"
+  ],
+  "palette": "mono",
+  "coverT": 1,
+  "assets": [
+    "demo-mascot",
+    "demo-song"
+  ],
+  "kind": "builtin"
+}

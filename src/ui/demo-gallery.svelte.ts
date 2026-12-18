@@ -114,6 +114,7 @@ function builtinCard(v: DemoMetaView): GalleryCard {
     when: [...v.when],
     mood: [...v.mood],
     tags: [...v.tags],
+    ...(v.palette ? { palette: v.palette } : {}),
     createdAt: 0,
     kind: 'builtin',
   };

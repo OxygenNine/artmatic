@@ -1,0 +1,27 @@
+{
+  "id": "type-tension-weight",
+  "title": "字重与字号张力",
+  "description": "内容说明：同一句歌词在黑白配色下拆成四块，用字重、字号、反白与细线拉开层级；4 个 Showcase 外加 2 个 Bad Case。\n成立依据：字重 400 与 700 对比、字号拉开到约 2 倍以上，再只给一个词反白，视线会先落在唯一的强调块上；背景只留低对比几何与细线承托。\n可以参考什么：一句歌词按词拆块，只给一块反白或描边；大小字比例锁在 2:1 上下；用 111–195px 大字配 24px 级别细字说明建立三级层级。\n失效条件：每块都加粗或反白等于没有强调；画面太空而重心简陋、把歌词当字幕而不是画面的一部分；加入无意义的歌曲信息与超出画面的文字（见 Bad Case A/B）。\n配方：Outfit 700 / Inter 400，1920×1080@30fps，@lt1 底与 @dk1 字；Showcase A–D 位于 0/2/4/6s，Bad Case 位于 8/10s。",
+  "when": [
+    "type-only"
+  ],
+  "mood": [
+    "bold",
+    "editorial",
+    "minimal"
+  ],
+  "tags": [
+    "lyric-layout",
+    "weight-contrast",
+    "scale-contrast",
+    "reverse-fill",
+    "split-phrase"
+  ],
+  "palette": "mono",
+  "coverT": 1,
+  "assets": [
+    "demo-mascot",
+    "demo-song"
+  ],
+  "kind": "builtin"
+}

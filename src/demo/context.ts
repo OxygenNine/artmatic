@@ -72,6 +72,7 @@ function publicMeta(m: DemoMeta): DemoMetaView {
     when: m.when,
     mood: m.mood,
     tags: m.tags,
+    ...(m.palette ? { palette: m.palette } : {}),
     coverT: m.coverT,
     kind: m.kind,
   };

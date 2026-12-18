@@ -1,0 +1,1442 @@
+{
+  "schemaVersion": 25,
+  "name": "type-as-shape",
+  "seed": 170369308,
+  "fps": 30,
+  "resolution": {
+    "w": 1920,
+    "h": 1080
+  },
+  "duration": 16,
+  "beatGrid": {
+    "bpm": 120,
+    "offset": 0,
+    "beatsPerBar": 4
+  },
+  "overlapBehavior": "reject",
+  "assets": {
+    "demo-song": {
+      "id": "demo-song",
+      "kind": "audio",
+      "name": "演示节拍 120 BPM",
+      "durationSec": 24
+    },
+    "demo-mascot": {
+      "id": "demo-mascot",
+      "kind": "image",
+      "name": "Mascot"
+    }
+  },
+  "tracks": [
+    {
+      "kind": "visual",
+      "id": "e2888e51-7ac7-417d-b834-ca1404a3c92c",
+      "name": "V1",
+      "enabled": true,
+      "clips": [
+        {
+          "kind": "source",
+          "id": "175a9982-49e5-41d8-b213-26cc0317b430",
+          "start": 0,
+          "end": 2,
+          "label": "Showcase A",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "4b4c37be-3057-4479-b386-e0e673ecac1a",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "e879cfc6-825a-4806-85d4-e23e632c7f7c",
+                  "name": "文本",
+                  "frame": {
+                    "x": -313.3529819838757,
+                    "y": 50.74908265523226,
+                    "w": 2546.7059639677514,
+                    "h": 785.5489810915207,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "ENEMY"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 700,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -68,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "transform3d": {
+                    "perspective": 500,
+                    "translate": {
+                      "x": 0,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "rotate": {
+                      "x": 25,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "scale": {
+                      "x": 1,
+                      "y": 1,
+                      "z": 1
+                    },
+                    "skew": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "origin": {
+                      "x": 0.5,
+                      "y": 0.5
+                    },
+                    "backface": "visible",
+                    "style": "flat"
+                  }
+                },
+                {
+                  "id": "b3ffc6a0-51d9-417a-b198-5879248bfef9",
+                  "name": "文本",
+                  "frame": {
+                    "x": 192.00000000000023,
+                    "y": 42.06090702785747,
+                    "w": 1536,
+                    "h": 298.5725854916253,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "MY"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 258.01,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "transform3d": {
+                    "perspective": 700,
+                    "translate": {
+                      "x": 0,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "rotate": {
+                      "x": -30,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "scale": {
+                      "x": 1,
+                      "y": 1,
+                      "z": 1
+                    },
+                    "skew": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "origin": {
+                      "x": 0.5,
+                      "y": 0.5
+                    },
+                    "backface": "visible",
+                    "style": "flat"
+                  }
+                },
+                {
+                  "id": "df618488-ebef-4653-b34e-551fd0f035ab",
+                  "name": "文本",
+                  "frame": {
+                    "x": 192,
+                    "y": 781.4274145083746,
+                    "w": 1536,
+                    "h": 298.5725854916253,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "IS "
+                    },
+                    {
+                      "text": "Invisible",
+                      "style": {
+                        "highlight": "@dk1",
+                        "color": "@lt1"
+                      }
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 224.36,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "uppercase",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "transform3d": {
+                    "perspective": 700,
+                    "translate": {
+                      "x": 0,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "rotate": {
+                      "x": -30,
+                      "y": 0,
+                      "z": 0
+                    },
+                    "scale": {
+                      "x": 1,
+                      "y": 1,
+                      "z": 1
+                    },
+                    "skew": {
+                      "x": 0,
+                      "y": 0
+                    },
+                    "origin": {
+                      "x": 0.5,
+                      "y": 0.5
+                    },
+                    "backface": "visible",
+                    "style": "flat"
+                  }
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        },
+        {
+          "kind": "source",
+          "id": "77b5019b-cd31-4de2-9228-f8c0eb32d29f",
+          "start": 2,
+          "end": 4,
+          "label": "Showcase B",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "4b4c37be-3057-4479-b386-e0e673ecac1a",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "b3ffc6a0-51d9-417a-b198-5879248bfef9",
+                  "name": "文本",
+                  "frame": {
+                    "x": 9.766749379652708,
+                    "y": 0,
+                    "w": 1076.58839708049,
+                    "h": 237.31786321824603,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "I DON'T",
+                      "style": {
+                        "fontSize": 241.97
+                      }
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 128.28,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -5.5,
+                    "lineHeight": 0.95,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "9b080f8a-c5c2-43b8-905e-48fc0392b3a2",
+                  "name": "文本",
+                  "frame": {
+                    "x": 1144.513503460375,
+                    "y": 273.5637370599412,
+                    "w": 1248.1020447231701,
+                    "h": 489.99411396944794,
+                    "rot": 1.5707963267948966
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "FIGHT"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 400,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -33,
+                    "lineHeight": 0.8,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "glyphStroke": {
+                    "color": "#ffffff",
+                    "width": 0,
+                    "style": "solid"
+                  }
+                },
+                {
+                  "id": "c36aef25-b1f4-4bb3-b81d-d70ecc58d8e1",
+                  "name": "文本",
+                  "frame": {
+                    "x": 9.766749379652708,
+                    "y": 183.76453484849952,
+                    "w": 1076.58839708049,
+                    "h": 237.31786321824603,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "KNOW",
+                      "style": {
+                        "fontSize": 241.97
+                      }
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 128.28,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -5.5,
+                    "lineHeight": 0.95,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "616221dc-c31d-4436-aeae-d0651e799855",
+                  "name": "文本",
+                  "frame": {
+                    "x": 9.766749379652708,
+                    "y": 842.682136781754,
+                    "w": 1076.58839708049,
+                    "h": 237.31786321824603,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "HOW TO",
+                      "style": {
+                        "fontSize": 241.97
+                      }
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 128.28,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -5.5,
+                    "lineHeight": 0.95,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "bcebbb7c-07fc-46a7-b2aa-451bd65c7d52",
+                  "name": "文本",
+                  "frame": {
+                    "x": 1106.2292304784426,
+                    "y": 273.56373705994133,
+                    "w": 1248.1020447231701,
+                    "h": 489.99411396944794,
+                    "rot": 1.5707963267948966
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "FIGHT"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 400,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -33,
+                    "lineHeight": 0.8,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "glyphStroke": {
+                    "color": "#ffffff",
+                    "width": 0,
+                    "style": "solid"
+                  },
+                  "fill": {
+                    "kind": "texture",
+                    "pattern": "dots",
+                    "color": "@dk1",
+                    "bg": "rgba(0,0,0,0)",
+                    "scale": 12,
+                    "thickness": 3
+                  }
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain",
+          "keySyncAt": 0
+        },
+        {
+          "kind": "source",
+          "id": "31d090a6-7862-43ca-b431-de36b55cec4b",
+          "start": 4,
+          "end": 6,
+          "label": "Showcase C",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "913c2b15-5cfe-49e8-b61a-ad113bb3f2bb",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "3b334526-4c76-4b23-914c-14492019e1ea",
+                  "name": "文本",
+                  "frame": {
+                    "x": -66.80204193645318,
+                    "y": 189.33832014287378,
+                    "w": 2104.138957816377,
+                    "h": 701.3233597142524,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "哭泣着"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 600,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "fill": {
+                    "kind": "texture",
+                    "pattern": "dots",
+                    "color": "@lt1",
+                    "bg": "@dk1",
+                    "scale": 20,
+                    "thickness": 3
+                  }
+                },
+                {
+                  "id": "2d8cb738-c2ed-427b-82aa-d7719240d853",
+                  "name": "文本",
+                  "frame": {
+                    "x": 192,
+                    "y": 454,
+                    "w": 1536,
+                    "h": 173,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "祈求着        "
+                    },
+                    {
+                      "text": " 结局",
+                      "style": {
+                        "highlight": "@lt1",
+                        "color": "@dk1"
+                      }
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 73.35,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 18.5,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        },
+        {
+          "kind": "source",
+          "id": "bcab3533-e6ae-4afc-83e8-d5e8e770a39b",
+          "start": 6,
+          "end": 8,
+          "label": "Showcase D",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "4681acb7-b7a8-4e56-bd6f-0a20310c3bf3",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "6371ded0-9375-4099-bf58-7bd311e1920f",
+                  "name": "文本",
+                  "frame": {
+                    "x": 257.84877941803666,
+                    "y": 108.94121602628724,
+                    "w": 683.0259007153381,
+                    "h": 260.2883125096929,
+                    "rot": -0.24228901186033158
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 0,
+                      "duration": 0.9980610002790177,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "aceb36a6-5a2c-490a-a03f-362e7dacebab-x",
+                      "kind": "tracks",
+                      "prop": "x",
+                      "keys": [
+                        {
+                          "t": 0,
+                          "v": -80,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.24734680175781248,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.7556122698102676,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.9980610002790177,
+                          "v": 80,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0,
+                      "duration": 0.9980610002790177,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "aceb36a6-5a2c-490a-a03f-362e7dacebab-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 0,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.24734680175781248,
+                          "v": 1,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.7556122698102676,
+                          "v": 1,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.9980610002790177,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "听雨的"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 200,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "b02c6410-2ef5-443d-8a63-14e59654f46b",
+                  "name": "文本",
+                  "frame": {
+                    "x": 310.1093395442847,
+                    "y": 210.18068964010843,
+                    "w": 1324.284485652436,
+                    "h": 748.4580947815074,
+                    "rot": -0.24228901186033158
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 0.2413266427176337,
+                      "duration": 0.2586733572823663,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "e5f94161-0179-425a-aa52-3ecef3a8a330-rot",
+                      "kind": "tracks",
+                      "prop": "rot",
+                      "keys": [
+                        {
+                          "t": 0.2413266427176337,
+                          "v": -40,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.5,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.2413266427176337,
+                      "duration": 0.2586733572823663,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "e5f94161-0179-425a-aa52-3ecef3a8a330-sx",
+                      "kind": "tracks",
+                      "prop": "sx",
+                      "keys": [
+                        {
+                          "t": 0.2413266427176337,
+                          "v": 0.85,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.5,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.2413266427176337,
+                      "duration": 0.2586733572823663,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "e5f94161-0179-425a-aa52-3ecef3a8a330-sy",
+                      "kind": "tracks",
+                      "prop": "sy",
+                      "keys": [
+                        {
+                          "t": 0.2413266427176337,
+                          "v": 0.85,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.5,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.2413266427176337,
+                      "duration": 0.7586733572823663,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "e5f94161-0179-425a-aa52-3ecef3a8a330-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 0.2413266427176337,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.5,
+                          "v": 1,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.7490818568638389,
+                          "v": 1,
+                          "ease": null
+                        },
+                        {
+                          "t": 1,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.7490818568638389,
+                      "duration": 0.2509181431361611,
+                      "iterations": 1,
+                      "easing": "ease-in",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "81753eae-c85e-46e9-ae85-4b2c4817a91d-transform",
+                      "kind": "tracks",
+                      "prop": "transform",
+                      "keys": [
+                        {
+                          "t": 0.7490818568638389,
+                          "v": "perspective(700px) rotateX(0deg)",
+                          "ease": null
+                        },
+                        {
+                          "t": 1,
+                          "v": "perspective(700px) rotateX(90deg)",
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "声音"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 600,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "f0956580-2655-44a4-8933-0fffddcb127f",
+                  "name": "文本",
+                  "frame": {
+                    "x": 934.7149285631203,
+                    "y": 683.2056378915944,
+                    "w": 683.0259007153381,
+                    "h": 260.2883125096929,
+                    "rot": -0.24228901186033158
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 0.9306121826171875,
+                      "duration": 0.9980610002790177,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "b250ab9f-b9e4-4429-a609-ef684b29033c",
+                      "kind": "tracks",
+                      "prop": "x",
+                      "keys": [
+                        {
+                          "t": 0.9306121826171875,
+                          "v": -80,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.177958984375,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.6862244524274552,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.9286731828962052,
+                          "v": 80,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.9306121826171875,
+                      "duration": 0.9980610002790177,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "6143029a-c7f2-4a96-8f03-b0a95736626d",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 0.9306121826171875,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.177958984375,
+                          "v": 1,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.6862244524274552,
+                          "v": 1,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.9286731828962052,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "一滴滴"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 200,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "87da88b1-10d1-4531-bcf9-1aead28c06a6",
+                  "name": "文本",
+                  "frame": {
+                    "x": 236.60311668448287,
+                    "y": 96.85919581450366,
+                    "w": 1324.284485652436,
+                    "h": 748.4580947815074,
+                    "rot": -0.24228901186033158
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 0.9482656424386159,
+                      "duration": 0.2586733572823662,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "ead2c28c-b54a-474f-ba0f-6af9be9f5930",
+                      "kind": "tracks",
+                      "prop": "rot",
+                      "keys": [
+                        {
+                          "t": 0.9482656424386159,
+                          "v": -40,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.206938999720982,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.9482656424386159,
+                      "duration": 0.2586733572823662,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "60152371-fbd0-44d4-8b0e-341043922672",
+                      "kind": "tracks",
+                      "prop": "sx",
+                      "keys": [
+                        {
+                          "t": 0.9482656424386159,
+                          "v": 0.85,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.206938999720982,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.9482656424386159,
+                      "duration": 0.2586733572823662,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "87811d04-294f-450f-be2a-1c58250ea8a7",
+                      "kind": "tracks",
+                      "prop": "sy",
+                      "keys": [
+                        {
+                          "t": 0.9482656424386159,
+                          "v": 0.85,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.206938999720982,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.9482656424386159,
+                      "duration": 1.0280609130859375,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "5c54977e-e833-4cea-ba31-ddd3c9bdd63b",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 0.9482656424386159,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.206938999720982,
+                          "v": 1,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.7254084123883924,
+                          "v": 1,
+                          "ease": null
+                        },
+                        {
+                          "t": 1.9763265555245535,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 1.7254084123883924,
+                      "duration": 0.2509181431361611,
+                      "iterations": 1,
+                      "easing": "ease-in",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "505e604d-6e25-4222-9250-5428ae31cbd1",
+                      "kind": "tracks",
+                      "prop": "transform",
+                      "keys": [
+                        {
+                          "t": 1.7254084123883924,
+                          "v": "perspective(700px) rotateX(0deg)",
+                          "ease": null
+                        },
+                        {
+                          "t": 1.9763265555245535,
+                          "v": "perspective(700px) rotateX(90deg)",
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "清晰"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 600,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "c0f2f98a-e07c-4aa0-9bea-b5faf29bc529",
+                  "name": "溅射",
+                  "frame": {
+                    "x": 15.171749597743656,
+                    "y": 540,
+                    "w": 584.1899801779621,
+                    "h": 584.1899801779621,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "svg",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null,
+                  "path": "M66.01,49.8C66.04,52.93 64.53,56.87 63.39,59.53C62.26,62.19 61.86,64.4 59.2,65.76C56.54,67.11 51.03,67.95 47.45,67.68C43.86,67.4 40.13,66.29 37.71,64.12C35.29,61.94 33.92,57.75 32.93,54.62C31.93,51.49 30.73,48.38 31.74,45.35C32.75,42.32 36.54,38.71 38.99,36.42C41.45,34.12 43.58,32.24 46.48,31.6C49.38,30.97 53.6,31.07 56.38,32.61C59.17,34.14 61.59,37.93 63.19,40.79C64.8,43.66 65.98,46.68 66.01,49.8ZM75.99,62.93C76.18,64.12 75.55,65.26 74.71,65.96C73.86,66.65 72.24,67.34 70.93,67.08C69.61,66.83 67.55,65.39 66.82,64.43C66.1,63.46 65.91,62.34 66.59,61.29C67.26,60.23 69.7,58.5 70.86,58.09C72.03,57.68 72.72,58.01 73.58,58.82C74.43,59.62 75.81,61.74 75.99,62.93ZM23.62,31.34C23.6,32.24 22.67,33.76 22.04,34.3C21.41,34.85 20.57,34.8 19.84,34.59C19.11,34.38 18.09,33.88 17.66,33.05C17.24,32.22 17.02,30.42 17.3,29.6C17.58,28.78 18.53,28.23 19.34,28.11C20.15,27.99 21.46,28.34 22.17,28.88C22.88,29.42 23.65,30.43 23.62,31.34ZM35.5,54.94C35.46,55.81 34.84,57.55 34.2,58.22C33.55,58.89 32.48,59.11 31.63,58.94C30.79,58.76 29.48,57.97 29.11,57.16C28.74,56.35 29.04,54.85 29.39,54.06C29.74,53.28 30.36,52.61 31.21,52.44C32.06,52.26 33.77,52.59 34.49,53.01C35.21,53.43 35.55,54.07 35.5,54.94ZM80.46,61.09C80.58,61.99 80.36,62.82 79.73,63.35C79.09,63.88 77.57,64.44 76.66,64.28C75.74,64.12 74.66,63.32 74.24,62.39C73.82,61.46 73.69,59.53 74.13,58.72C74.57,57.91 76.07,57.65 76.88,57.52C77.69,57.4 78.39,57.36 78.99,57.96C79.59,58.55 80.34,60.19 80.46,61.09ZM82.97,57.2C83.01,58.16 82.2,59.38 81.61,59.86C81.01,60.35 80.19,60.42 79.39,60.11C78.59,59.81 77.18,58.84 76.81,58.05C76.43,57.25 76.74,56.09 77.14,55.33C77.54,54.57 78.52,53.69 79.22,53.49C79.92,53.29 80.73,53.5 81.36,54.12C81.98,54.74 82.93,56.24 82.97,57.2ZM35.79,76.74C35.88,77.97 35.21,79.39 34.34,80.19C33.46,80.99 31.78,81.85 30.56,81.54C29.34,81.23 27.7,79.35 27,78.32C26.3,77.3 25.75,76.39 26.37,75.39C27,74.39 29.51,72.77 30.75,72.34C31.99,71.92 32.95,72.11 33.8,72.84C34.64,73.58 35.7,75.52 35.79,76.74ZM74.06,21.23C74.13,22.43 73.13,24.45 72.18,25.18C71.23,25.91 69.48,26.07 68.38,25.62C67.27,25.17 65.97,23.54 65.53,22.49C65.09,21.45 65.27,20.27 65.72,19.35C66.16,18.44 67.19,17.26 68.2,17.03C69.2,16.79 70.78,17.24 71.76,17.94C72.74,18.64 73.99,20.02 74.06,21.23ZM19.93,55.79C20,56.48 19.5,57.11 18.99,57.52C18.49,57.94 17.62,58.38 16.89,58.27C16.16,58.16 14.98,57.61 14.62,56.88C14.25,56.15 14.44,54.56 14.7,53.91C14.97,53.26 15.56,53.07 16.21,52.99C16.85,52.91 17.94,52.95 18.56,53.41C19.18,53.88 19.86,55.11 19.93,55.79ZM74.37,21.47C74.32,22.66 73.83,25.34 72.93,26.25C72.03,27.15 70.24,27.29 68.96,26.9C67.68,26.51 65.81,25.08 65.25,23.92C64.68,22.77 65,21.03 65.56,19.96C66.11,18.89 67.31,17.63 68.59,17.49C69.86,17.36 72.25,18.48 73.22,19.14C74.18,19.8 74.42,20.29 74.37,21.47ZM33.74,66.98C33.73,68.46 32.27,70.06 31.4,70.79C30.53,71.52 29.71,71.72 28.54,71.35C27.37,70.99 25.07,69.8 24.36,68.6C23.66,67.41 23.84,65.31 24.31,64.2C24.79,63.1 26.03,62.34 27.22,61.97C28.41,61.59 30.34,61.1 31.43,61.93C32.51,62.77 33.74,65.51 33.74,66.98ZM36,42.22C36.03,42.96 35.51,43.75 35.02,44.16C34.52,44.58 33.69,44.82 33,44.69C32.31,44.57 31.25,44.13 30.87,43.41C30.49,42.68 30.5,41.05 30.73,40.35C30.97,39.65 31.58,39.29 32.26,39.2C32.94,39.1 34.16,39.25 34.78,39.76C35.41,40.26 35.96,41.49 36,42.22ZM48.97,14.97C48.96,15.87 48.2,17.37 47.6,18.04C47,18.7 46.2,19.24 45.36,18.98C44.52,18.71 43.03,17.3 42.58,16.44C42.12,15.58 42.16,14.49 42.62,13.8C43.07,13.12 44.49,12.53 45.33,12.34C46.16,12.14 47.03,12.2 47.64,12.63C48.25,13.07 48.98,14.07 48.97,14.97ZM31.35,56.06C31.29,57.07 31.03,59.28 30.15,60.01C29.28,60.74 27.08,60.64 26.09,60.42C25.1,60.2 24.53,59.67 24.22,58.7C23.91,57.73 23.75,55.63 24.23,54.61C24.71,53.58 26.06,52.65 27.11,52.54C28.17,52.43 29.83,53.34 30.54,53.93C31.24,54.51 31.41,55.05 31.35,56.06ZM42.1,64.7C42.06,66.03 41.24,68.28 40.24,69.09C39.25,69.91 37.34,69.91 36.14,69.6C34.93,69.29 33.41,68.4 32.99,67.21C32.57,66.02 32.95,63.64 33.61,62.47C34.26,61.31 35.78,60.44 36.93,60.21C38.07,59.99 39.61,60.35 40.48,61.1C41.34,61.84 42.14,63.36 42.1,64.7Z",
+                  "gen": {
+                    "id": "splat",
+                    "seed": 55,
+                    "params": {
+                      "radius": 0.19,
+                      "blobs": 14,
+                      "spread": 0.18,
+                      "blobSize": 0.055,
+                      "wobble": 0.4
+                    }
+                  }
+                },
+                {
+                  "id": "b9c63333-cf56-4cd6-96a3-c8ab38c05bc3",
+                  "name": "溅射",
+                  "frame": {
+                    "x": 1361.2473405028693,
+                    "y": 436.65468762116166,
+                    "w": 447.8981188449907,
+                    "h": 447.8981188449907,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "svg",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null,
+                  "path": "M64.28,50.41C64.05,52.62 61.73,55.29 60.41,57.06C59.09,58.84 58.55,60.17 56.37,61.05C54.19,61.94 49.69,62.58 47.33,62.37C44.98,62.17 43.81,61.3 42.24,59.82C40.67,58.34 38.84,55.73 37.91,53.5C36.97,51.27 36.08,48.97 36.64,46.44C37.19,43.92 39.4,39.86 41.25,38.37C43.1,36.88 45.33,37.8 47.74,37.51C50.15,37.21 53.36,35.53 55.7,36.57C58.04,37.61 60.32,41.46 61.75,43.77C63.18,46.08 64.5,48.19 64.28,50.41ZM63.13,28.21C63.14,28.96 62.73,30.01 62.13,30.44C61.54,30.87 60.23,30.99 59.55,30.79C58.87,30.59 58.28,29.88 58.07,29.24C57.85,28.61 57.98,27.51 58.25,26.96C58.52,26.4 59.06,26.07 59.7,25.89C60.34,25.72 61.51,25.54 62.08,25.92C62.65,26.31 63.12,27.46 63.13,28.21ZM66.56,38.87C66.45,39.59 65.74,40.64 65.11,40.99C64.47,41.34 63.39,41.19 62.74,40.97C62.08,40.74 61.37,40.27 61.16,39.64C60.95,39.01 61.18,37.82 61.49,37.2C61.8,36.58 62.32,35.99 63.03,35.91C63.75,35.83 65.18,36.22 65.77,36.71C66.35,37.21 66.67,38.16 66.56,38.87ZM55.79,75.53C55.73,76.19 54.91,77.54 54.41,78.06C53.9,78.58 53.31,78.74 52.74,78.64C52.17,78.54 51.29,78.13 50.98,77.46C50.68,76.78 50.73,75.27 50.92,74.6C51.11,73.93 51.48,73.53 52.12,73.44C52.77,73.36 54.17,73.74 54.78,74.09C55.39,74.43 55.85,74.86 55.79,75.53ZM68.46,40.4C68.43,41.46 67.81,42.31 67.05,42.83C66.29,43.36 64.93,43.69 63.92,43.55C62.91,43.41 61.49,42.91 60.96,42.01C60.44,41.11 60.37,39.11 60.76,38.14C61.15,37.16 62.2,36.46 63.27,36.18C64.35,35.9 66.35,35.76 67.21,36.46C68.07,37.17 68.48,39.34 68.46,40.4ZM42.48,65.18C42.5,66.13 41.99,67.04 41.25,67.6C40.51,68.15 39.01,68.7 38.06,68.51C37.11,68.32 35.99,67.46 35.55,66.46C35.11,65.46 35.11,63.45 35.41,62.54C35.72,61.62 36.44,61.08 37.39,60.98C38.33,60.88 40.24,61.23 41.09,61.94C41.94,62.64 42.45,64.24 42.48,65.18ZM33.72,32.37C33.74,33.08 33.53,33.64 32.95,34.05C32.37,34.46 31.01,34.97 30.24,34.81C29.47,34.65 28.67,33.69 28.34,33.07C28.01,32.46 27.83,31.78 28.27,31.13C28.7,30.48 30.17,29.4 30.94,29.18C31.7,28.95 32.39,29.24 32.86,29.77C33.32,30.3 33.71,31.66 33.72,32.37ZM59.65,33.49C59.69,34.7 59.56,35.87 58.6,36.52C57.64,37.17 55.19,37.67 53.88,37.38C52.57,37.1 51.28,35.75 50.74,34.81C50.21,33.87 50.01,32.74 50.67,31.73C51.33,30.72 53.41,29.17 54.7,28.76C55.98,28.34 57.57,28.44 58.39,29.23C59.22,30.01 59.62,32.27 59.65,33.49ZM36.31,30C36.34,30.98 36.21,31.86 35.31,32.45C34.41,33.03 32,33.73 30.92,33.51C29.83,33.3 29.25,32.06 28.79,31.16C28.34,30.26 27.8,29.12 28.2,28.11C28.6,27.11 30.03,25.4 31.19,25.14C32.35,24.87 34.31,25.72 35.16,26.53C36.01,27.35 36.29,29.01 36.31,30ZM66.24,40.37C66.24,41.39 65.91,42.99 64.9,43.84C63.88,44.69 61.36,45.64 60.14,45.49C58.91,45.34 57.95,44.11 57.53,42.95C57.11,41.79 57.21,39.61 57.61,38.53C58.02,37.44 58.74,36.59 59.95,36.45C61.16,36.31 63.84,37.03 64.89,37.68C65.94,38.33 66.24,39.34 66.24,40.37Z",
+                  "gen": {
+                    "id": "splat",
+                    "seed": 2055093484,
+                    "params": {
+                      "radius": 0.15,
+                      "blobs": 9,
+                      "spread": 0.18,
+                      "blobSize": 0.055,
+                      "wobble": 0.4
+                    }
+                  }
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        }
+      ]
+    }
+  ],
+  "sections": [],
+  "beatMarks": [],
+  "issues": [
+    {
+      "id": "4ae74458-965a-4811-8598-5b66652f7113",
+      "start": 1,
+      "end": 1.0333333333333334,
+      "x": 0.5,
+      "y": 0.4837246488378218,
+      "w": 1,
+      "h": 0.5201906846332709,
+      "color": "#00b050",
+      "note": "Showcase A：核心词超出屏幕，3D躺倒，字距缩小，占据绝对中心"
+    },
+    {
+      "id": "d1760e6c-9674-4429-861b-31eb61b91715",
+      "start": 3,
+      "end": 3.033333333333333,
+      "x": 0.9039462444263794,
+      "y": 0.5,
+      "w": 0.19210751114724123,
+      "h": 1,
+      "color": "#00b050",
+      "note": "Showcase B：核心词位于画面一侧，刻意在画面其他区域留白"
+    },
+    {
+      "id": "972be11e-bc98-4ee3-8331-0d798ba6e92c",
+      "start": 5,
+      "end": 5.033333333333333,
+      "x": 0.5,
+      "y": 0.5119761829154803,
+      "w": 1,
+      "h": 0.600148219651053,
+      "color": "#00b050",
+      "note": "Showcase C：核心词作为背景，这句的其他歌词作为前景正常出现"
+    },
+    {
+      "id": "b0ceea89-af6e-4ce0-aabc-9e22915e015d",
+      "start": 7,
+      "end": 7.033333333333333,
+      "x": 0.6317998531505763,
+      "y": 0.736523206119316,
+      "w": 0.3423437565746483,
+      "h": 0.24700309000600434,
+      "color": "#52c41a",
+      "note": "Showcase D：核心词占据同一个位置，其他歌词更换位置出现"
+    }
+  ]
+}

@@ -1,0 +1,1270 @@
+{
+  "schemaVersion": 25,
+  "name": "type-tension-rotation",
+  "seed": 170369308,
+  "fps": 30,
+  "resolution": {
+    "w": 1920,
+    "h": 1080
+  },
+  "duration": 16,
+  "beatGrid": {
+    "bpm": 120,
+    "offset": 0,
+    "beatsPerBar": 4
+  },
+  "overlapBehavior": "reject",
+  "assets": {
+    "demo-song": {
+      "id": "demo-song",
+      "kind": "audio",
+      "name": "演示节拍 120 BPM",
+      "durationSec": 24
+    },
+    "demo-mascot": {
+      "id": "demo-mascot",
+      "kind": "image",
+      "name": "Mascot"
+    }
+  },
+  "tracks": [
+    {
+      "kind": "visual",
+      "id": "a8c7cd3b-2cb0-4343-8870-8e5dbc022101",
+      "name": "V2",
+      "enabled": true,
+      "clips": [
+        {
+          "kind": "source",
+          "id": "1b6ac1c0-387f-44bd-b33a-cee9716b49a5",
+          "start": 0,
+          "end": 8,
+          "label": "Showcase",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "79d69a1c-8fb9-4a58-a131-834cfb67ddaf",
+                  "name": "文本",
+                  "frame": {
+                    "x": 71.02188057343369,
+                    "y": 57.37452625814217,
+                    "w": 690.6821991799783,
+                    "h": 379.7351886001472,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 0.18816371372767857,
+                      "duration": 0.6,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "bc102e87-8aba-4f91-a654-fbdaae9a5fac-x",
+                      "kind": "tracks",
+                      "prop": "x",
+                      "keys": [
+                        {
+                          "t": 0.18816371372767857,
+                          "v": -80,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.7881637137276786,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.18816371372767857,
+                      "duration": 0.6,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "bc102e87-8aba-4f91-a654-fbdaae9a5fac-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 0.18816371372767857,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.7881637137276786,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "Why"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 278.26,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -15.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "depth": 1
+                },
+                {
+                  "id": "fe977add-86da-4f2d-b3c2-116701033963",
+                  "name": "文本",
+                  "frame": {
+                    "x": 71.02188057343369,
+                    "y": 284.01767747751245,
+                    "w": 690.6821991799783,
+                    "h": 379.7351886001472,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 0.30571463448660713,
+                      "duration": 0.6000000000000001,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "83cc6886-301a-43dc-8d06-8b8664faf7a1-x",
+                      "kind": "tracks",
+                      "prop": "x",
+                      "keys": [
+                        {
+                          "t": 0.30571463448660713,
+                          "v": -80,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.9057146344866072,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 0.30571463448660713,
+                      "duration": 0.6000000000000001,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "83cc6886-301a-43dc-8d06-8b8664faf7a1-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 0.30571463448660713,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 0.9057146344866072,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "I'm"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 278.26,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -15.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "depth": 1
+                },
+                {
+                  "id": "2c806f86-240d-4961-b499-de6dc2f97c12",
+                  "name": "文本",
+                  "frame": {
+                    "x": 1064.881980119805,
+                    "y": 919.5371487525201,
+                    "w": 1327.7330773592585,
+                    "h": 379.7351886001472,
+                    "rot": 1.5707963267948966
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 1.7032652064732143,
+                      "duration": 0.5999999999999999,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "34f2b2ba-b701-4f3e-91c3-f098809e0159-x",
+                      "kind": "tracks",
+                      "prop": "x",
+                      "keys": [
+                        {
+                          "t": 1.7032652064732143,
+                          "v": 80,
+                          "ease": null
+                        },
+                        {
+                          "t": 2.303265206473214,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 1.7032652064732143,
+                      "duration": 0.5999999999999999,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "34f2b2ba-b701-4f3e-91c3-f098809e0159-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 1.7032652064732143,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 2.303265206473214,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "Switching"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 320,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -15.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "depth": 1
+                },
+                {
+                  "id": "d98df3ec-e08e-4fb5-8970-cdab58d5d94e",
+                  "name": "文本",
+                  "frame": {
+                    "x": 596.2825287092413,
+                    "y": 934.8509928890257,
+                    "w": 1600.3171680535631,
+                    "h": 569.6251466055363,
+                    "rot": 1.5707963267948966
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 1.8730622209821428,
+                      "duration": 0.6000000000000001,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "a00b29d9-d087-4a14-a1fc-c5fac269f7ee-x",
+                      "kind": "tracks",
+                      "prop": "x",
+                      "keys": [
+                        {
+                          "t": 1.8730622209821428,
+                          "v": -80,
+                          "ease": null
+                        },
+                        {
+                          "t": 2.473062220982143,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 1.8730622209821428,
+                      "duration": 0.6000000000000001,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "a00b29d9-d087-4a14-a1fc-c5fac269f7ee-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 1.8730622209821428,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 2.473062220982143,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "Faster"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 500,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -15.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "depth": 1
+                },
+                {
+                  "id": "0c6c5c0f-33a8-44d4-a330-4251553477e4",
+                  "name": "文本",
+                  "frame": {
+                    "x": 368.206532795028,
+                    "y": 1448.4440789922276,
+                    "w": 786.9950939167678,
+                    "h": 379.7351886001472,
+                    "rot": 3.141592653589793
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 4.021633649553571,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "9a73091f-a4eb-49bf-b615-912466de10b8-y",
+                      "kind": "tracks",
+                      "prop": "y",
+                      "keys": [
+                        {
+                          "t": 4.021633649553571,
+                          "v": 80,
+                          "ease": null
+                        },
+                        {
+                          "t": 4.621633649553571,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 4.021633649553571,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "9a73091f-a4eb-49bf-b615-912466de10b8-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 4.021633649553571,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 4.621633649553571,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "Than"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 320,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -15.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "depth": 1
+                },
+                {
+                  "id": "e7b41f26-1877-44f9-97ce-3cd8f1c86aed",
+                  "name": "文本",
+                  "frame": {
+                    "x": -1228.817505956729,
+                    "y": 977.5748988814023,
+                    "w": 2384.019132668525,
+                    "h": 643.3948769425301,
+                    "rot": 3.141592653589793
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 4.2240827287946425,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "0973e8a8-c95d-41bb-90aa-65108d7a3707-y",
+                      "kind": "tracks",
+                      "prop": "y",
+                      "keys": [
+                        {
+                          "t": 4.2240827287946425,
+                          "v": -80,
+                          "ease": null
+                        },
+                        {
+                          "t": 4.824082728794642,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 4.2240827287946425,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "0973e8a8-c95d-41bb-90aa-65108d7a3707-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 4.2240827287946425,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 4.824082728794642,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "Channels"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 500,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -15.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "depth": 1
+                },
+                {
+                  "id": "529d902f-725e-4d33-81b5-1c744f453d72",
+                  "name": "文本",
+                  "frame": {
+                    "x": -1307.006880585291,
+                    "y": -157.42560716181885,
+                    "w": 414.10442444938417,
+                    "h": 643.3948769425301,
+                    "rot": -1.5707963267948966
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 5.667347935267857,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "f9b23b63-1b2b-4734-87c7-34d4a23bd256-x",
+                      "kind": "tracks",
+                      "prop": "x",
+                      "keys": [
+                        {
+                          "t": 5.667347935267857,
+                          "v": -80,
+                          "ease": null
+                        },
+                        {
+                          "t": 6.267347935267857,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 5.667347935267857,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "f9b23b63-1b2b-4734-87c7-34d4a23bd256-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 5.667347935267857,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 6.267347935267857,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "On"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 278.27,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -15.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "depth": 1
+                },
+                {
+                  "id": "68c180fd-6761-4351-8312-3e80b7f29b58",
+                  "name": "文本",
+                  "frame": {
+                    "x": -1268.3665094971816,
+                    "y": 99.11122542800976,
+                    "w": 824.6605697077432,
+                    "h": 522.864388860792,
+                    "rot": -1.5707963267948966
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 5.817550920758928,
+                      "duration": 0.7000000000000002,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "3dad236a-c158-4abe-a88a-5cc1e1e9f5fe-rot",
+                      "kind": "tracks",
+                      "prop": "rot",
+                      "keys": [
+                        {
+                          "t": 5.817550920758928,
+                          "v": -40,
+                          "ease": null
+                        },
+                        {
+                          "t": 6.517550920758929,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 5.817550920758928,
+                      "duration": 0.7000000000000002,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "3dad236a-c158-4abe-a88a-5cc1e1e9f5fe-sx",
+                      "kind": "tracks",
+                      "prop": "sx",
+                      "keys": [
+                        {
+                          "t": 5.817550920758928,
+                          "v": 0.85,
+                          "ease": null
+                        },
+                        {
+                          "t": 6.517550920758929,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 5.817550920758928,
+                      "duration": 0.7000000000000002,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "3dad236a-c158-4abe-a88a-5cc1e1e9f5fe-sy",
+                      "kind": "tracks",
+                      "prop": "sy",
+                      "keys": [
+                        {
+                          "t": 5.817550920758928,
+                          "v": 0.85,
+                          "ease": null
+                        },
+                        {
+                          "t": 6.517550920758929,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 5.817550920758928,
+                      "duration": 0.7000000000000002,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "3dad236a-c158-4abe-a88a-5cc1e1e9f5fe-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 5.817550920758928,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 6.517550920758929,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "TV"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 600,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -15.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "depth": 1
+                },
+                {
+                  "id": "67fd39f0-b914-42b2-925f-38e691ec66aa",
+                  "name": "文本",
+                  "frame": {
+                    "x": -1150.8034805923558,
+                    "y": -768.711918435544,
+                    "w": 515.8020489128979,
+                    "h": 1066.5013116549442,
+                    "rot": -1.5707963267948966
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 6.516328125,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "35da6bb8-11de-459d-88da-c9fe9232f0d9-y",
+                      "kind": "tracks",
+                      "prop": "y",
+                      "keys": [
+                        {
+                          "t": 6.516328125,
+                          "v": 80,
+                          "ease": null
+                        },
+                        {
+                          "t": 7.116328125,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 6.516328125,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "35da6bb8-11de-459d-88da-c9fe9232f0d9-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 6.516328125,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 7.116328125,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "?"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Outfit",
+                    "fontSize": 800,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -15.5,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "depth": 1
+                },
+                {
+                  "id": "e11cd23a-915d-4c8b-99fa-3adec2ab2bd7",
+                  "name": "tv",
+                  "frame": {
+                    "x": -1346.8756777215865,
+                    "y": 437.10971485828935,
+                    "w": 324,
+                    "h": 324,
+                    "rot": 4.71238898038469
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [
+                    {
+                      "delay": 6.464082728794643,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "1ee774e7-4389-4a9f-99c6-039c2d8df55f-x",
+                      "kind": "tracks",
+                      "prop": "x",
+                      "keys": [
+                        {
+                          "t": 6.464082728794643,
+                          "v": -80,
+                          "ease": null
+                        },
+                        {
+                          "t": 7.064082728794642,
+                          "v": 0,
+                          "ease": null
+                        }
+                      ]
+                    },
+                    {
+                      "delay": 6.464082728794643,
+                      "duration": 0.5999999999999996,
+                      "iterations": 1,
+                      "easing": "ease-out",
+                      "direction": "normal",
+                      "fill": "both",
+                      "id": "1ee774e7-4389-4a9f-99c6-039c2d8df55f-opacity",
+                      "kind": "tracks",
+                      "prop": "opacity",
+                      "keys": [
+                        {
+                          "t": 6.464082728794643,
+                          "v": 0,
+                          "ease": null
+                        },
+                        {
+                          "t": 7.064082728794642,
+                          "v": 1,
+                          "ease": null
+                        }
+                      ]
+                    }
+                  ],
+                  "kind": "shape",
+                  "shape": "svg",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@dk1",
+                    "width": 8.333333333333332,
+                    "style": "solid"
+                  },
+                  "path": "M70.83,8.33 L50,29.17 L29.17,8.33 M16.67,29.17 L83.33,29.17 C87.94,29.17 91.67,32.9 91.67,37.5 L91.67,83.33 C91.67,87.94 87.94,91.67 83.33,91.67 L16.67,91.67 C12.06,91.67 8.33,87.94 8.33,83.33 L8.33,37.5 C8.33,32.9 12.06,29.17 16.67,29.17 Z",
+                  "depth": 1
+                }
+              ],
+              "fonts": [],
+              "groups": [],
+              "animations": [
+                {
+                  "id": "cam:zoom",
+                  "kind": "tracks",
+                  "prop": "camera.zoom",
+                  "keys": [
+                    {
+                      "t": 0,
+                      "v": 1,
+                      "ease": [
+                        1,
+                        0,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 1.5,
+                      "v": 1,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 2,
+                      "v": 1
+                    },
+                    {
+                      "t": 3.5065304129464288,
+                      "v": 0.9785959542410715,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 4,
+                      "v": 0.76
+                    },
+                    {
+                      "t": 5.5,
+                      "v": 0.7965591448102679,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 6,
+                      "v": 1.02
+                    }
+                  ],
+                  "delay": 0,
+                  "duration": 6,
+                  "iterations": 1,
+                  "easing": "linear",
+                  "direction": "normal",
+                  "fill": "both"
+                },
+                {
+                  "id": "cam:y",
+                  "kind": "tracks",
+                  "prop": "camera.y",
+                  "keys": [
+                    {
+                      "t": 0,
+                      "v": 0,
+                      "ease": [
+                        1,
+                        0,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 1.5,
+                      "v": 88.3427734375,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 2,
+                      "v": 560
+                    },
+                    {
+                      "t": 3.5,
+                      "v": 584.0795514787947,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 4,
+                      "v": 830
+                    },
+                    {
+                      "t": 5.5,
+                      "v": 669.0409807477677,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 6,
+                      "v": -270
+                    }
+                  ],
+                  "delay": 0,
+                  "duration": 6,
+                  "iterations": 1,
+                  "easing": "linear",
+                  "direction": "normal",
+                  "fill": "both"
+                },
+                {
+                  "id": "cam:x",
+                  "kind": "tracks",
+                  "prop": "camera.x",
+                  "keys": [
+                    {
+                      "t": 0,
+                      "v": 0,
+                      "ease": [
+                        1,
+                        0,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 1.5,
+                      "v": 65.84687151227679,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 2,
+                      "v": 450
+                    },
+                    {
+                      "t": 3.5,
+                      "v": 352.78995884486613,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 4,
+                      "v": -640
+                    },
+                    {
+                      "t": 5.5,
+                      "v": -825.4896135602676,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 6,
+                      "v": -1860
+                    }
+                  ],
+                  "delay": 0,
+                  "duration": 6,
+                  "iterations": 1,
+                  "easing": "linear",
+                  "direction": "normal",
+                  "fill": "both"
+                },
+                {
+                  "id": "cam:rot",
+                  "kind": "tracks",
+                  "prop": "camera.rot",
+                  "keys": [
+                    {
+                      "t": 0,
+                      "v": 0,
+                      "ease": [
+                        1,
+                        0,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 1.5,
+                      "v": -15.74080287388393,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 2,
+                      "v": -90
+                    },
+                    {
+                      "t": 3.5,
+                      "v": -99.05508858816965,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 4,
+                      "v": -180
+                    },
+                    {
+                      "t": 5.5,
+                      "v": -194.19794573102678,
+                      "ease": [
+                        0,
+                        1,
+                        0.58,
+                        1
+                      ]
+                    },
+                    {
+                      "t": 6,
+                      "v": -270
+                    },
+                    {
+                      "t": 7.293468191964286,
+                      "v": -276
+                    }
+                  ],
+                  "delay": 0,
+                  "duration": 7.293468191964286,
+                  "iterations": 1,
+                  "easing": "linear",
+                  "direction": "normal",
+                  "fill": "both"
+                }
+              ]
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "kind": "visual",
+      "id": "db2665cb-82d7-451a-92a7-925d1100bd15",
+      "name": "V1",
+      "enabled": true,
+      "clips": [
+        {
+          "kind": "source",
+          "id": "8e29372e-c055-42c9-984c-6c8417b8df74",
+          "start": 0,
+          "end": 8,
+          "label": "纯色",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "solid",
+            "color": "@lt1"
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "stretch"
+        }
+      ]
+    }
+  ],
+  "sections": [],
+  "beatMarks": [],
+  "issues": []
+}

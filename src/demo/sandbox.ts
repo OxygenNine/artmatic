@@ -20,6 +20,11 @@ import { ProjectStore } from '../core/project-store';
 import { createAssetStore } from '../project/asset-store';
 import { createRenderCore, type RenderCore } from '../render/render-core';
 import { analyzeAsset } from '../audio/analysis';
+import { FontRegistry } from '../typography/font-registry';
+import { TypographyRuntime } from '../typography/runtime';
+import { createOffscreenHost, createTextBackendRegistry } from '../typography/rasterizer';
+import { resolveImageAsset } from '../typography/image-assets';
+import { tr } from '../i18n/index.svelte';
 import { allSharedAssetIds, loadSharedAudio, registerSharedAssets } from './shared';
 import type { LoadedDemo } from './types';
 import type { DemoSandbox } from './context';
@@ -40,6 +45,8 @@ export interface BrowserSandboxOptions {
     getProject: () => Project,
     bufferFor: (assetId: string) => AudioBuffer | null,
   ) => SandboxAudioSource;
+  /** 排版脚本文案总开关，与主应用读同一份偏好；缺省关闭。 */
+  scriptsEnabled?: () => boolean;
 }
 
 export async function createBrowserSandbox(
@@ -101,6 +108,39 @@ export async function createBrowserSandbox(
     throw new Error(`cannot create sandbox renderer: ${e instanceof Error ? e.message : String(e)}`);
   }
 
+  /*
+   * 排版运行时：Demo 库的主力是纯文字工程，而 render-core 刻意不 import
+   * typography（它同时服务没有排版子系统的 lab）。不在这里接上时，text / subtitle
+   * 源全部返回 null —— 沙盒里的单帧与逐帧截图只剩黑底和时间戳，而且不报错。
+   */
+  const fonts = new FontRegistry();
+  fonts.registerBundled();
+  const textBackends = createTextBackendRegistry(createOffscreenHost(), fonts);
+  const textRaster = new TypographyRuntime(core.kit, textBackends, fonts, {
+    onReady: () => store.invalidate(),
+    fps: () => store.project.fps,
+    projectSeed: () => store.project.seed,
+    scriptsEnabled: () => opts.scriptsEnabled?.() ?? false,
+    // 沙盒取帧是暂停态：走 exact 烘焙路径，不启用播放期的分段镜头。
+    isPlaying: () => false,
+  });
+  core.sources.setTextResolver(textRaster.resolve);
+  textRaster.resolveImage = resolveImageAsset;
+  textRaster.isImageOffline = (assetId) => !assets.has(assetId);
+  textRaster.offlineLabel = tr('pool.offline');
+  textRaster.customThemes = () => store.project.customThemes ?? [];
+  textRaster.defaultTheme = () => store.project.typographyTheme;
+  /*
+   * 取帧预热（与主应用同一条）：capture 的 renderAndRead 前会 await
+   * renderer.prepareFrame；文字位图是异步光栅化的，不预烘就会在首帧拿到 null。
+   */
+  core.renderer.setPrewarm(async (p, t) => {
+    await textRaster.prewarmFrame(p, t);
+    await core.video.prepareProject(p, t, core.kit.w);
+    await core.recall.prepare(p, t, core.kit.w);
+  });
+  core.renderer.setFontPrewarm((p) => textRaster.prewarmFonts(p));
+
   let released = false;
   return {
     store,
@@ -131,6 +171,11 @@ export async function createBrowserSandbox(
         core.video.dispose();
       } catch {
         /* 同上 */
+      }
+      try {
+        textRaster.dispose();
+      } catch {
+        /* 排版后端在后，释放失败只影响宿主清理，不该阻止关闭 */
       }
       core.renderer.kit.gl.getExtension('WEBGL_lose_context')?.loseContext();
     },

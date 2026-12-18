@@ -1,0 +1,26 @@
+{
+  "id": "type-as-shape",
+  "title": "文字即图形",
+  "description": "内容说明：把核心词放大到撑满甚至超出画幅，用出血裁切、3D 躺倒、紧字距、点阵纹理与错位重复把文字本身当主图形；4 个 Showcase。\n成立依据：核心词字号 258–700px（相对 1920×1080），被画框裁掉一部分后仍保留可辨识的词形；其余歌词退到次级位置，黑白两色把注意力全部压在字形的负形与笔画上。\n可以参考什么：核心词可以出血裁切，但不能裁掉关键字；用负字距（-68 到 -5.5）与 0.8–0.95 行高把字压成块面；用点阵纹理填充做第二层质感，并让核心词固定在同一个位置、只换周围歌词。\n失效条件：整句都塞满画幅而没有主次；裁掉的是唯一可读的关键词；同时叠加描边、渐变、纹理多种效果让字形失去轮廓。\n配方：Outfit 700 与 Inter 700；字号 128–700px；@lt1 底 / @dk1 字（部分反白）；Showcase A–D 位于 0/2/4/6s。",
+  "when": [
+    "type-only"
+  ],
+  "mood": [
+    "bold",
+    "graphic"
+  ],
+  "tags": [
+    "oversized-type",
+    "cropped-type",
+    "type-as-graphic",
+    "texture-fill",
+    "negative-tracking"
+  ],
+  "palette": "mono",
+  "coverT": 1,
+  "assets": [
+    "demo-mascot",
+    "demo-song"
+  ],
+  "kind": "builtin"
+}

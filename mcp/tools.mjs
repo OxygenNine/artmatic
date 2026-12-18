@@ -1496,14 +1496,18 @@ export const TOOLS = [
     kind: 'view',
     description:
       '搜索内置范例库（真实工程，不是截图）。纯读、无工程也可用、零 GPU。' +
-      'q 自由词；when / mood 精确匹配；tags 需全部命中。返回 items（id / title / description / ' +
-      'when / mood / tags / coverT / kind）与 total / page / pageCount / pageSize / active。' +
-      'description 写明它是什么 / 为什么成立 / 可以偷什么 / 什么会毁掉它。用 id 调 artmatic_demo_open。',
+      '先按情境与气质检索，不按特效名：when = 画面在片中的位置/任务，mood = 视觉气质，' +
+      'palette = mono（黑白控制变量）/ color（彩色），tags = 可复用的具体技法，q = 中英文自由词。' +
+      '所有筛选值都接受规范值或中英文别名（如 when:"标题卡" = "title-card"，palette:"黑白" = "mono"）。' +
+      '返回 items（id / title / description / when / mood / tags / palette / coverT / kind）与 ' +
+      'total / page / pageCount / pageSize / facets（全库可用筛选值）/ active。' +
+      'description 写明内容说明 / 成立依据 / 可以参考什么 / 失效条件。用 id 调 artmatic_demo_open。',
     args: {
-      q: F.string({ description: '自由词（标题 / id / 标签 / 描述）。' }),
-      when: F.string({ description: '情境标签，如 no-footage / beat-sync。' }),
-      mood: F.string({ description: '情绪标签，如 dark / electric。' }),
-      tags: F.stringArray({ description: '技法标签（全部命中）。' }),
+      q: F.string({ description: '自由词（标题 / id / 别名 / 描述；中英文均可）。' }),
+      when: F.string({ description: '情境，如 type-only / title-card / footage-bg / lyrics-space / transition / color / rhythm（接受别名）。' }),
+      mood: F.string({ description: '气质，如 minimal / bold / editorial / classical / cinematic / dark / retro（接受别名）。' }),
+      palette: F.string({ description: '配色口径：mono（黑白控制变量）/ color（彩色）；接受 黑白 / 彩色。' }),
+      tags: F.stringArray({ description: '技法标签（全部命中；接受别名）。' }),
       page: F.integer({ minimum: 1, description: '页码，默认 1。' }),
     },
   },

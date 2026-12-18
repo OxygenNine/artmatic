@@ -23,10 +23,12 @@
  */
 
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { ProjectStore } from '../src/core/project-store';
 import { SCHEMA_VERSION, defaultProject, migrateProject, newId, type AnyClip, type Project } from '../src/core/schema';
 import { parseProject, stringifyProject } from '../src/core/project-json';
+import { SHARED_ASSETS } from '../src/demo/shared';
+import { canonicalFacetValue, canonicalTag, normalizeDemoTerm } from '../src/demo/vocab';
 
 /* ------------------------------------------------------------------ 输出 */
 
@@ -360,6 +362,126 @@ function cmdDiff(args: Args): void {
   process.exit(1);
 }
 
+/* ------------------------------------------------------------- demo */
+
+/** 从 cwd 向上找仓库根（cli.mjs 的产物在 node_modules/.cache 里，不能由 import.meta.url 反推）。 */
+function findRepoRoot(): string {
+  let dir = process.cwd();
+  for (let i = 0; i < 8; i += 1) {
+    if (existsSync(join(dir, 'package.json')) && existsSync(join(dir, 'src', 'demo'))) return dir;
+    const up = dirname(dir);
+    if (up === dir) break;
+    dir = up;
+  }
+  return fail('找不到 Artmatic 仓库根：请在仓库目录内运行（需要 package.json 与 src/demo/）');
+}
+
+/**
+ * `demo add <源工程目录> [--id ID] [--force]`
+ *
+ * 把一份导出的普通工程目录规范化进 `src/demo/<id>/`：
+ *  - 只写 `project.json`（迁移 + 校验 + 统一序列化）与 `demo.json`（元数据 + 共享素材清单）；
+ *  - 拒绝任何非共享素材（范例库随应用分发，只允许 `src/demo/shared` 里的素材或零素材）；
+ *  - 元数据里的 when / mood / palette 会按词表归一化（中英文别名均可），未知值直接失败。
+ * 不复制 `assets/` / `thumbs/` / `agent/` / `session.json` —— 演示目录只需要两件真源。
+ */
+function cmdDemo(args: Args): void {
+  const verb = args.positional[0] ?? fail('用法：demo add <源工程目录> [--id ID] [--force]');
+  if (verb !== 'add') fail(`未知的 demo 子命令 ${verb}（可用：add）`);
+  const src = args.positional[1] ?? fail('用法：demo add <源工程目录> [--id ID] [--force]');
+  if (!existsSync(projectPath(src))) fail(`「${src}」里没有 ${PROJECT_FILE}`);
+  const { project } = readProject(src);
+
+  const unknownAssets = Object.keys(project.assets).filter((id) => !SHARED_ASSETS[id]);
+  if (unknownAssets.length > 0) {
+    fail(`工程引用了非共享素材：${unknownAssets.join(', ')}（范例库只允许共享素材或零素材）`);
+  }
+
+  const id = (args.flags.id ?? basename(resolve(src))).trim();
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) {
+    fail(`演示 id 必须是 kebab-case（小写字母 / 数字 / 连字符）：${id}`);
+  }
+
+  const outDir = join(findRepoRoot(), 'src', 'demo', id);
+  const outProject = join(outDir, 'project.json');
+  if (existsSync(outProject) && args.flags.force === undefined) {
+    fail(`src/demo/${id} 已存在（加 --force 覆盖）`);
+  }
+
+  let meta: Record<string, unknown> = {};
+  const metaPath = join(src, 'demo.json');
+  if (existsSync(metaPath)) {
+    try {
+      const parsed = JSON.parse(readFileSync(metaPath, 'utf8')) as unknown;
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        meta = parsed as Record<string, unknown>;
+      } else {
+        fail(`${metaPath} 必须是 JSON 对象`);
+      }
+    } catch (e) {
+      fail(`${metaPath} 不是合法 JSON：${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  const readStrings = (field: string): string[] => {
+    const raw = meta[field];
+    if (raw === undefined) return [];
+    if (!Array.isArray(raw) || raw.some((x) => typeof x !== 'string')) {
+      fail(`demo.json 的 "${field}" 必须是字符串数组`);
+    }
+    return (raw as string[]).map((x) => x.trim()).filter(Boolean);
+  };
+  const mapFacet = (kind: 'when' | 'mood', field: string): string[] =>
+    readStrings(field).map((v) => {
+      const canonical = canonicalFacetValue(kind, v);
+      if (!canonical) fail(`demo.json 的 "${field}" 含未知值：${v}（请用词表里的规范值或别名）`);
+      return canonical;
+    });
+
+  const title =
+    typeof meta.title === 'string' && meta.title.trim() ? meta.title.trim() : project.name.trim() || id;
+  const description = typeof meta.description === 'string' ? meta.description.trim() : '';
+  const when = mapFacet('when', 'when');
+  const mood = mapFacet('mood', 'mood');
+  const tags = readStrings('tags').map((t) => canonicalTag(t) ?? normalizeDemoTerm(t));
+
+  let palette: 'mono' | 'color' | undefined;
+  if (meta.palette !== undefined) {
+    const canonical = typeof meta.palette === 'string' ? canonicalFacetValue('palette', meta.palette) : null;
+    if (canonical !== 'mono' && canonical !== 'color') {
+      fail(`demo.json 的 "palette" 必须是 mono / color（接受 黑白 / 彩色）：${String(meta.palette)}`);
+    }
+    palette = canonical;
+  }
+
+  const rawCoverT =
+    typeof meta.coverT === 'number' && Number.isFinite(meta.coverT) && meta.coverT >= 0 ? meta.coverT : 0;
+  const coverT = Math.min(rawCoverT, project.duration);
+  const assets = Object.keys(project.assets).sort();
+  const outMeta = {
+    id,
+    title,
+    description,
+    when,
+    mood,
+    tags,
+    ...(palette ? { palette } : {}),
+    coverT,
+    assets,
+    kind: 'builtin',
+  };
+
+  mkdirSync(outDir, { recursive: true });
+  writeFileSync(outProject, `${stringifyProject(project, 2)}\n`);
+  writeFileSync(join(outDir, 'demo.json'), `${JSON.stringify(outMeta, null, 2)}\n`);
+
+  const clips = project.tracks.reduce((n, t) => n + t.clips.length, 0);
+  out(`✓ 已入库 ${id} → src/demo/${id}/`);
+  out(
+    `  ${title} · ${project.tracks.length} 轨 · ${clips} 个片段 · ${project.duration}s · when=[${when.join(', ')}] · palette=${palette ?? '未标注'}`,
+  );
+}
+
 /* ------------------------------------------------------------- help */
 
 function printHelp(): void {
@@ -373,6 +495,8 @@ function printHelp(): void {
   out('  clip mv <dir> <clipId> [--to trackId] [--start S]');
   out('  clip split <dir> <clipId> <at>');
   out('  diff <a> <b>          语义差异（有差异时退出码 1）');
+  out('  demo add <dir>        把导出的工程规范化入库到 src/demo/<id>/');
+  out('      [--id ID] [--force]（只允许共享素材；元数据按 when/mood/palette 词表归一化）');
   out('  render <dir> --out FILE [--format mp4|png|gif] [--range from:to] [--size WxH]');
   out('');
   out('  ⚠️ 本 CLI **永不渲染**：render 只是驱动器，像素由浏览器里的控制平面出。');
@@ -393,6 +517,8 @@ export function runCli(argv: string[]): void {
       return cmdClip({ positional: args.positional, flags: args.flags });
     case 'diff':
       return cmdDiff(args);
+    case 'demo':
+      return cmdDemo(args);
     case undefined:
     case 'help':
     case '--help':

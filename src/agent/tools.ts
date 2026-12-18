@@ -1011,16 +1011,22 @@ export const AGENT_TOOLS: ToolSpec[] = [
     name: 'demo_search',
     description:
       'Search the bundled example library (real Artmatic projects kept as tiny project.json files, ' +
-      'not screenshots). Read-only, no project needed, zero GPU. Give free text in `q` and/or exact ' +
-      'filters `when` / `mood` / one or more `tags`; result = { items: [{ id, title, description, ' +
-      'when, mood, tags, coverT, kind }], total, page, pageCount, pageSize, active }. `description` ' +
-      'says what the example is, why it works, what to steal and what breaks it. Use the returned ' +
-      '`id` with demo_open; do not try to guess ids.',
+      'not screenshots). Read-only, no project needed, zero GPU. Search by SITUATION and TEMPERAMENT ' +
+      'first — not by effect names: `when` = where the shot sits in the piece, `mood` = visual ' +
+      'temperament, `palette` = mono (black-and-white control variable) or color, `tags` = concrete ' +
+      'technique you can reference, `q` = free text (Chinese or English). Filters accept canonical ' +
+      'values or case-insensitive aliases (e.g. "title card", "black-and-white"). ' +
+      'Result = { items: [{ id, title, description, when, mood, tags, palette, coverT, kind }], ' +
+      'total, page, pageCount, pageSize, facets: { when, mood, tags, palette }, active }. `facets` ' +
+      'lists every available filter value in the library. `description` says what the example is, ' +
+      'why it works, what it can be referenced for and what breaks it. Use the returned `id` with demo_open; do ' +
+      'not try to guess ids.',
     params: [
-      p('q', 'string', 'Free-text query (matches title / id / tags / description).'),
-      p('when', 'string', 'Exact situation tag, e.g. no-footage, beat-sync.'),
-      p('mood', 'string', 'Exact mood tag, e.g. dark, electric.'),
-      p('tags', 'stringArray', 'Required technique tags (all must match).'),
+      p('q', 'string', 'Free-text query (matches title / id / aliases / description; Chinese or English).'),
+      p('when', 'string', 'Situation, e.g. type-only, title-card, footage-bg, lyrics-space, transition, color, rhythm (aliases accepted).'),
+      p('mood', 'string', 'Temperament, e.g. minimal, bold, editorial, classical, cinematic, dark, retro (aliases accepted).'),
+      p('palette', 'string', 'Color discipline: mono | color (aliases such as black-and-white accepted).'),
+      p('tags', 'stringArray', 'Required technique tags, all must match (aliases accepted).'),
       p('page', 'integer', 'Page number (1-based; clamped to pageCount).'),
     ],
     writes: false,

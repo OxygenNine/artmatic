@@ -619,7 +619,7 @@ export interface OpenProjectView {
  * 范例条目索引（`get_capabilities().demos` 与 `demo_search` 的列）。
  *
  * 模型只信能力清单，所以目录里的每一条都必须出现在这里；`detail` 里的
- * description 是「这是什么 / 为什么成立 / 可以偷什么 / 什么会毁掉它」。
+ * description 是「内容说明 / 成立依据 / 可以参考什么 / 失效条件」。
  */
 export interface DemoIndexEntry {
   id: string;
@@ -628,6 +628,8 @@ export interface DemoIndexEntry {
   when: string[];
   mood: string[];
   tags: string[];
+  /** 配色口径（黑白控制变量 / 彩色）；缺省 = 未标注。 */
+  palette?: 'mono' | 'color';
   kind: 'builtin' | 'user';
 }
 
@@ -641,7 +643,16 @@ export interface DemoSearchQuery {
   when?: string;
   mood?: string;
   tags?: string[];
+  palette?: string;
   page?: number;
+}
+
+/** 可用筛选值（规范词表）。模型先看它再填 when / mood / tags / palette。 */
+export interface DemoFacetsView {
+  when: string[];
+  mood: string[];
+  tags: string[];
+  palette: string[];
 }
 
 export interface DemoSearchView {
@@ -650,6 +661,8 @@ export interface DemoSearchView {
   page: number;
   pageCount: number;
   pageSize: number;
+  /** 全库可用筛选值（不随当前查询收窄）。 */
+  facets: DemoFacetsView;
   /** 当前激活的沙盒 id（没有 = null）。 */
   active: string | null;
 }

@@ -1,0 +1,2917 @@
+{
+  "schemaVersion": 25,
+  "name": "type-grid-swiss",
+  "seed": 170369308,
+  "fps": 30,
+  "resolution": {
+    "w": 1920,
+    "h": 1080
+  },
+  "duration": 16,
+  "beatGrid": {
+    "bpm": 120,
+    "offset": 0,
+    "beatsPerBar": 4
+  },
+  "overlapBehavior": "reject",
+  "assets": {
+    "demo-song": {
+      "id": "demo-song",
+      "kind": "audio",
+      "name": "演示节拍 120 BPM",
+      "durationSec": 24
+    },
+    "demo-mascot": {
+      "id": "demo-mascot",
+      "kind": "image",
+      "name": "Mascot"
+    }
+  },
+  "tracks": [
+    {
+      "kind": "visual",
+      "id": "25355695-59b6-48cb-a3a2-4e6a5a11477a",
+      "name": "V1",
+      "enabled": true,
+      "clips": [
+        {
+          "kind": "source",
+          "id": "5ae34701-8954-4b3b-b34e-3b44ccdfa5d9",
+          "start": 0,
+          "end": 2,
+          "label": "Showcase A",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "cc87d41f-7e09-46e8-84e1-ccbdb0af2d92",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "f70c9511-575d-4dfa-9df5-ffcda052a936",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 360,
+                    "h": 360,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "ab4c14af-8909-4d11-9967-1f0d56a9f1e9",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 360,
+                    "w": 360,
+                    "h": 360,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "rgba(0,0,0,0)"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "a607a954-2532-4ed6-9793-4c72c22319a5",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 960,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "ff735f79-70a4-4b7b-9e12-2c56b1a665f9",
+                  "name": "形状",
+                  "frame": {
+                    "x": 120,
+                    "y": 720,
+                    "w": 240,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "texture",
+                    "pattern": "dots",
+                    "color": "@dk1",
+                    "bg": "rgba(0,0,0,0)",
+                    "scale": 28,
+                    "thickness": 3
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "99c9f0c9-c99b-47ee-876f-9717dfc1804a",
+                  "name": "形状",
+                  "frame": {
+                    "x": 480,
+                    "y": 720,
+                    "w": 360,
+                    "h": 360,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "82bc1415-987e-42fb-b86f-a55ece38b4d3",
+                  "name": "形状",
+                  "frame": {
+                    "x": 840,
+                    "y": 360,
+                    "w": 360,
+                    "h": 360,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "rgba(0,0,0,0)"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "1d7c3b6d-d3d9-4810-aaa9-ad27e35fe6f7",
+                  "name": "文本",
+                  "frame": {
+                    "x": 120,
+                    "y": 240,
+                    "w": 720,
+                    "h": 119.99999999999999,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "There "
+                    },
+                    {
+                      "text": "wasn't",
+                      "style": {
+                        "color": "@dk1"
+                      }
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -5.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "615d40d7-3a83-482f-a143-31d97226041e",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1200,
+                    "y": 720,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "rgba(0,0,0,0)"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "5748ce78-b465-4d78-a9ad-9b23a1e09bb9",
+                  "name": "形状",
+                  "frame": {
+                    "x": 360,
+                    "y": 0,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "rgba(0,0,0,0)"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "e3c26202-e7d1-4f7a-81ff-399ad79b4ac4",
+                  "name": "形状",
+                  "frame": {
+                    "x": 840,
+                    "y": 960,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "rgba(0,0,0,0)"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "6fc5b26b-fff9-40e2-9e4d-9e1124c553eb",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 840,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "rgba(0,0,0,0)"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "03cefaf3-f3c4-4495-b7a4-bd4117d69c27",
+                  "name": "形状",
+                  "frame": {
+                    "x": 120,
+                    "y": 960,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "rgba(0,0,0,0)"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "beb977a9-867d-4cbc-8118-ea9fbca2f4fc",
+                  "name": "文本",
+                  "frame": {
+                    "x": 240,
+                    "y": 360,
+                    "w": 720,
+                    "h": 149,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "Anything"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -5.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true,
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@lt1"
+                      },
+                      {
+                        "offset": 0.14,
+                        "color": "@dk1"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "id": "73a89a08-ea41-419b-a65c-58071e8dd14e",
+                  "name": "文本",
+                  "frame": {
+                    "x": 360,
+                    "y": 480,
+                    "w": 720,
+                    "h": 149,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "to hold on, tho"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 73.35,
+                    "fontWeight": 400,
+                    "fontStyle": "normal",
+                    "letterSpacing": -5.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "f9b009f8-ec7a-46a4-8e48-c803fbb28ec6",
+                  "name": "形状",
+                  "frame": {
+                    "x": 720,
+                    "y": 240,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "rgba(0,0,0,0)"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        },
+        {
+          "kind": "source",
+          "id": "a4e4a789-55bb-4648-836a-a89bb256bd4b",
+          "start": 2,
+          "end": 4,
+          "label": "Showcase B",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "cc87d41f-7e09-46e8-84e1-ccbdb0af2d92",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "3e9370c5-85dd-40ab-baca-3d11def24608",
+                  "name": "形状",
+                  "frame": {
+                    "x": -600,
+                    "y": -600,
+                    "w": 2366.8398006435127,
+                    "h": 2366.8398006435127,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ring",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@dk1",
+                    "width": 2.7,
+                    "style": "solid"
+                  },
+                  "inner": 49.91749611321409
+                },
+                {
+                  "id": "f70c9511-575d-4dfa-9df5-ffcda052a936",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 240,
+                    "h": 600,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "1d7c3b6d-d3d9-4810-aaa9-ad27e35fe6f7",
+                  "name": "文本",
+                  "frame": {
+                    "x": 360,
+                    "y": 0,
+                    "w": 120,
+                    "h": 599.9999999999999,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "There wasn't"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -5.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "vertical-rl"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "beb977a9-867d-4cbc-8118-ea9fbca2f4fc",
+                  "name": "文本",
+                  "frame": {
+                    "x": 480,
+                    "y": 0,
+                    "w": 240,
+                    "h": 840,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "Anything"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 169.65,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -5.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "vertical-rl"
+                  },
+                  "autoHeight": true,
+                  "boxFill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  }
+                },
+                {
+                  "id": "73a89a08-ea41-419b-a65c-58071e8dd14e",
+                  "name": "文本",
+                  "frame": {
+                    "x": 720,
+                    "y": 0,
+                    "w": 120,
+                    "h": 479.99999999999994,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "to hold on, tho"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 73.35,
+                    "fontWeight": 400,
+                    "fontStyle": "normal",
+                    "letterSpacing": -5.5,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "vertical-rl"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "6889e4b2-2f26-4ff6-bdbe-fb62825a2c27",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1680,
+                    "y": 360,
+                    "w": 120,
+                    "h": 360,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null,
+                  "radius": 120
+                },
+                {
+                  "id": "a0a4bd27-c360-4f99-9d18-5c782c15d48b",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 840,
+                    "w": 120,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "corner-rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null,
+                  "corners": [
+                    0,
+                    0,
+                    148,
+                    0
+                  ]
+                },
+                {
+                  "id": "46599fea-268c-48b1-aeb8-5006757f881e",
+                  "name": "形状",
+                  "frame": {
+                    "x": 120,
+                    "y": 600,
+                    "w": 120,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "texture",
+                    "pattern": "checker",
+                    "color": "@dk1",
+                    "bg": "rgba(0,0,0,0)",
+                    "scale": 62,
+                    "thickness": 3
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "79c790bb-2f05-40a2-89c5-f4bcdc23f956",
+                  "name": "形状",
+                  "frame": {
+                    "x": 600,
+                    "y": 840,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "b43cddfa-9832-4316-b4fb-7851302c7f95",
+                  "name": "形状",
+                  "frame": {
+                    "x": 480,
+                    "y": 960,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 3.141592653589793
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "corner-rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null,
+                  "corners": [
+                    0,
+                    0,
+                    148,
+                    0
+                  ]
+                },
+                {
+                  "id": "75d84fc9-fe09-45c5-8422-202088073eaf",
+                  "name": "形状",
+                  "frame": {
+                    "x": 480,
+                    "y": 840,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "texture",
+                    "pattern": "checker",
+                    "color": "@dk1",
+                    "bg": "rgba(0,0,0,0)",
+                    "scale": 62,
+                    "thickness": 3
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "15cb86d1-ba22-4199-a04a-531be3f34c08",
+                  "name": "形状",
+                  "frame": {
+                    "x": -675.3307504255724,
+                    "y": -675.3307504255724,
+                    "w": 2517.5013014946576,
+                    "h": 2517.5013014946576,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ring",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@dk1",
+                    "width": 1.2,
+                    "style": "solid"
+                  },
+                  "inner": 141.9946359832062
+                },
+                {
+                  "id": "7628803e-381c-4cd5-8aaf-d934192c128e",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1560,
+                    "y": 120,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "5c9603fe-b575-4018-8654-b0d1912cf2e4",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1680,
+                    "y": 960,
+                    "w": 240,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "af4cace0-5570-4bab-8be2-799e973cdb8f",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1696.8222049500807,
+                    "y": 29.22359192045974,
+                    "w": 70.01759569343199,
+                    "h": 70.01759569343199,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "7dabc547-27db-4fe2-ba39-0de4fa5b69d5",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1651.3294910970458,
+                    "y": 900,
+                    "w": 28.67050890295434,
+                    "h": 28.67050890295434,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain",
+          "keySyncAt": 0
+        },
+        {
+          "kind": "source",
+          "id": "2422b846-98fd-49c9-b6e4-adc22f2205ed",
+          "start": 4,
+          "end": 6,
+          "label": "Showcase C",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "4d48d889-cc36-4f0b-9e4b-275632da897f",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "82f7bd19-f5af-4929-9638-b466941be5c9",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 960,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "3e00132e-4912-4e86-9aff-682726f20b54",
+                  "name": "形状",
+                  "frame": {
+                    "x": 360,
+                    "y": 240,
+                    "w": 1560,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "9b758997-0a08-4595-ae1c-52522db8d764",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 360,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "c0e8777d-d597-48a5-b21a-244b95eea420",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 240,
+                    "w": 240,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "notched-rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null,
+                  "radius": 120
+                },
+                {
+                  "id": "b009e180-7a61-4ae9-abcd-8c99fea3aa6d",
+                  "name": "文本",
+                  "frame": {
+                    "x": 720,
+                    "y": 0,
+                    "w": 600,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "There",
+                      "style": {
+                        "color": "@lt1"
+                      }
+                    },
+                    {
+                      "text": " wasn't"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 400,
+                    "fontStyle": "normal",
+                    "letterSpacing": -9,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "cd0d2f5d-788e-4cb4-b058-ebac0439cc89",
+                  "name": "文本",
+                  "frame": {
+                    "x": 360,
+                    "y": 240,
+                    "w": 720,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "ANYTHING"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -9,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@lt1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "7930377b-147a-4942-8288-5ceb21b4af03",
+                  "name": "文本",
+                  "frame": {
+                    "x": 240,
+                    "y": 360,
+                    "w": 600,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "to hold on, tho"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 400,
+                    "fontStyle": "normal",
+                    "letterSpacing": -9,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "285d8c2c-8b85-47b1-8339-b7465d581f10",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1560,
+                    "y": 0,
+                    "w": 360,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "9a805a2a-7879-4b77-a6fa-4e984743e78f",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1440,
+                    "y": 0,
+                    "w": 360,
+                    "h": 360,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "notched-rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null,
+                  "radius": 118.27792905118233
+                },
+                {
+                  "id": "160800f4-696d-43de-8126-55943f6c0d27",
+                  "name": "条形码",
+                  "frame": {
+                    "x": 0,
+                    "y": 600,
+                    "w": 1920,
+                    "h": 480,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "svg",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 90,
+                    "stops": [
+                      {
+                        "offset": 0.22,
+                        "color": "@lt1",
+                        "opacity": 0
+                      },
+                      {
+                        "offset": 1,
+                        "color": "@dk1",
+                        "opacity": 0.3
+                      }
+                    ]
+                  },
+                  "stroke": null,
+                  "path": "M0,0L4.07,0L4.07,100L0,100ZM6.4,0L8.38,0L8.38,100L6.4,100ZM11.52,0L16.55,0L16.55,100L11.52,100ZM21.1,0L21.84,0L21.84,100L21.1,100ZM25.8,0L29.15,0L29.15,100L25.8,100ZM34.17,0L38.94,0L38.94,100L34.17,100ZM43.75,0L45.54,0L45.54,100L43.75,100ZM46.88,0L48.87,0L48.87,100L46.88,100ZM53.18,0L54.07,0L54.07,100L53.18,100ZM57.56,0L59.25,0L59.25,100L57.56,100ZM62.42,0L66.13,0L66.13,100L62.42,100ZM67.98,0L72.32,0L72.32,100L67.98,100ZM74.4,0L78.87,0L78.87,100L74.4,100ZM80.38,0L82.04,0L82.04,100L80.38,100ZM85.7,0L90.65,0L90.65,100L85.7,100ZM92.16,0L96.99,0L96.99,100L92.16,100Z",
+                  "gen": {
+                    "id": "barcode",
+                    "seed": 70,
+                    "params": {
+                      "bars": 16,
+                      "minW": 0.4,
+                      "maxW": 4,
+                      "gap": 2,
+                      "tall": 1
+                    }
+                  }
+                },
+                {
+                  "id": "6fe6d79b-a146-4fde-9679-0c00712b1b02",
+                  "name": "形状",
+                  "frame": {
+                    "x": 840,
+                    "y": 360,
+                    "w": 1080,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "@lt1"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "ecef9f29-59f8-41d9-b418-faf9573ecd26",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1680,
+                    "y": 480,
+                    "w": 240,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "8d209caf-6e8b-4e26-9b18-4bd5b022de97",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1560,
+                    "y": 480,
+                    "w": 360,
+                    "h": 360,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "notched-rect",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "@lt1"
+                      }
+                    ]
+                  },
+                  "stroke": null,
+                  "radius": 118.27792905118233
+                },
+                {
+                  "id": "663dc86b-fb31-434b-b800-b0d35c03b99d",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1440,
+                    "y": 720,
+                    "w": 360,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "notched-rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null,
+                  "radius": 120
+                },
+                {
+                  "id": "1dc649ed-cfa7-4d10-8703-8b30f18bb673",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1346.823478831251,
+                    "y": 629.0960769085375,
+                    "w": 186.35304233749815,
+                    "h": 181.807846182925,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        },
+        {
+          "kind": "source",
+          "id": "abb495d8-f1b4-47f0-8295-d2fac33c5a0c",
+          "start": 6,
+          "end": 8,
+          "label": "Showcase D",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "8912a46b-a5e3-433c-b0d9-57eeb9ae23c2",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "fe54d87a-ee4c-48ac-9290-1e562c7e79f3",
+                  "name": "形状",
+                  "frame": {
+                    "x": 780,
+                    "y": 360,
+                    "w": 360,
+                    "h": 359.99999999999994,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "eb53a56c-cb93-4e2f-b755-7c6fe7425a97",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1080,
+                    "y": 240,
+                    "w": 120,
+                    "h": 119.99999999999997,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "7b0fd3cf-e37c-4c02-95fb-a8a99b09fe48",
+                  "name": "形状",
+                  "frame": {
+                    "x": 266.0334266681529,
+                    "y": 866.033426668153,
+                    "w": 67.93314666369417,
+                    "h": 67.93314666369416,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "0080f37e-654c-4241-8d3e-f3f10a3aa439",
+                  "name": "形状",
+                  "frame": {
+                    "x": 390.6274838128102,
+                    "y": 150.62748381281017,
+                    "w": 58.74503237437975,
+                    "h": 58.74503237437963,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "linear",
+                    "angle": 0,
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "@lt1"
+                      }
+                    ]
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "2f56ab39-8457-4d1d-8474-233e5ac6d8a0",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1440,
+                    "y": 600,
+                    "w": 239.9999999999999,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ellipse",
+                  "fill": {
+                    "kind": "texture",
+                    "pattern": "dots",
+                    "color": "@dk1",
+                    "bg": "rgba(0,0,0,0)",
+                    "scale": 18,
+                    "thickness": 3
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "94bec6b7-dac6-421e-b8e6-d9f7fb45681a",
+                  "name": "形状",
+                  "frame": {
+                    "x": 617.72,
+                    "y": 197.72,
+                    "w": 684.5685459638648,
+                    "h": 684.5685459638648,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ring",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@dk1",
+                    "width": 2,
+                    "style": "solid"
+                  },
+                  "inner": 71.79612845380618
+                },
+                {
+                  "id": "0dbdbc78-3541-45b9-851d-2071763d6168",
+                  "name": "形状",
+                  "frame": {
+                    "x": 300.73,
+                    "y": -119.27,
+                    "w": 1318.5571010390822,
+                    "h": 1318.5571010390822,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ring",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@dk1",
+                    "width": 2,
+                    "style": "solid"
+                  },
+                  "inner": 12.137073011208246
+                },
+                {
+                  "id": "c4cfba10-6c28-46bf-9c7f-bf589ce51f39",
+                  "name": "形状",
+                  "frame": {
+                    "x": 206.12,
+                    "y": -213.88,
+                    "w": 1507.761752563801,
+                    "h": 1507.761752563801,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ring",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@dk1",
+                    "width": 2,
+                    "style": "solid"
+                  },
+                  "inner": 493.05692946037436
+                },
+                {
+                  "id": "c6e4c41d-0e84-4b9d-9470-1a15e9e50bc0",
+                  "name": "形状",
+                  "frame": {
+                    "x": 240,
+                    "y": -171.84,
+                    "w": 1423.6716071957308,
+                    "h": 1423.6716071957308,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "ring",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@dk1",
+                    "width": 2,
+                    "style": "solid"
+                  },
+                  "inner": 124.57022127874576
+                },
+                {
+                  "id": "ebe2be17-99f1-48b7-b796-3297a5ae1094",
+                  "name": "文本",
+                  "frame": {
+                    "x": 120,
+                    "y": 480,
+                    "w": 600,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "ANYTHING"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -8,
+                    "lineHeight": 1.2,
+                    "align": "right",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "05fe86a9-fe68-416c-a46a-2bc7294221dc",
+                  "name": "文本",
+                  "frame": {
+                    "x": 1200,
+                    "y": 600,
+                    "w": 480,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "to hold,"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -8,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "7a3f36d8-3287-47ed-a197-3e12a0716e63",
+                  "name": "文本",
+                  "frame": {
+                    "x": 1200,
+                    "y": 720,
+                    "w": 480,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "tho"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -8,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "c1c083de-5709-457d-9c94-0cc6cfbd740b",
+                  "name": "形状",
+                  "frame": {
+                    "x": 120,
+                    "y": 480,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "0eddac26-2985-460d-8ec1-74614531416f",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1320,
+                    "y": 840,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "91d78252-b93a-4ac5-9d61-b90bc46705a3",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1440,
+                    "y": 960,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "1ffd01d9-7b61-45d6-b83b-54063aacb7a9",
+                  "name": "文本",
+                  "frame": {
+                    "x": 0,
+                    "y": 360,
+                    "w": 600,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "There wasn't"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": -8,
+                    "lineHeight": 1.2,
+                    "align": "right",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "7c49c4cb-3b62-4daa-87e3-0bdb8c349aed",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 360,
+                    "w": 120,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "texture",
+                    "pattern": "dots",
+                    "color": "@dk1",
+                    "bg": "rgba(0,0,0,0)",
+                    "scale": 18,
+                    "thickness": 3
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "bd59482d-fdb6-4672-aa2f-15fdc956a6e7",
+                  "name": "形状",
+                  "frame": {
+                    "x": 808.5,
+                    "y": 388.5,
+                    "w": 303,
+                    "h": 303,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "star",
+                  "fill": {
+                    "kind": "radial",
+                    "stops": [
+                      {
+                        "offset": 0,
+                        "color": "@dk1"
+                      },
+                      {
+                        "offset": 1,
+                        "color": "@lt1"
+                      }
+                    ]
+                  },
+                  "stroke": null,
+                  "radius": 19,
+                  "sides": 4,
+                  "waist": 0.11042148702554246
+                },
+                {
+                  "id": "dbe7167c-60bb-4c94-9170-d2f26010fd07",
+                  "name": "map-pin-off",
+                  "frame": {
+                    "x": 1350,
+                    "y": 760.0435935134589,
+                    "w": 60.00000000000001,
+                    "h": 60.00000000000001,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "svg",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@dk1",
+                    "width": 5,
+                    "style": "solid"
+                  },
+                  "path": "M53.13,29.54 C57.54,30.68 60.99,34.12 62.13,38.54 M71.13,71.13 C64.33,80.18 56.44,87.43 52.5,90.83 C51.02,91.94 48.98,91.94 47.5,90.83 C39.75,84.14 16.67,62.47 16.67,41.67 C16.67,34.86 18.75,28.22 22.63,22.63 M8.33,8.33 L91.67,91.67 M35.31,11.74 C45.64,6.67 57.86,7.29 67.63,13.37 C77.4,19.46 83.33,30.16 83.33,41.67 C83.33,46.6 82.04,51.57 79.96,56.39 M38.04,38.04 C36.71,42.45 37.91,47.24 41.17,50.5 C44.43,53.76 49.21,54.96 53.63,53.63"
+                },
+                {
+                  "id": "fd33f6e4-dc47-4f8d-8c2f-9c3fae10c629",
+                  "name": "brain-off",
+                  "frame": {
+                    "x": 1110,
+                    "y": 270,
+                    "w": 60.00000000000001,
+                    "h": 60.00000000000001,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "svg",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@lt1",
+                    "width": 5,
+                    "style": "solid"
+                  },
+                  "path": "M50,75 L50,50 M50,20.83 L50,26.43 M73.78,26.22 C75.99,21.59 75.15,16.07 71.65,12.31 C68.14,8.55 62.7,7.32 57.92,9.2 C53.14,11.08 50,15.7 50,20.83 C50,16.68 47.93,12.79 44.49,10.47 C41.04,8.15 36.67,7.69 32.82,9.25 M74.99,21.35 C79.95,22.63 84.05,26.12 86.1,30.81 C88.16,35.51 87.94,40.88 85.51,45.4 M81.85,81.85 C78.61,89 70.83,92.92 63.16,91.27 C55.49,89.62 50.01,82.85 50,75 C49.99,81.21 46.54,86.9 41.03,89.77 C35.52,92.63 28.88,92.2 23.79,88.65 C18.7,85.09 16.01,79 16.8,72.85 M8.33,8.33 L91.67,91.67 M83.33,43.9 C91.11,48.39 93.93,58.22 89.72,66.15 M14.49,45.4 C12.3,41.33 11.89,36.53 13.38,32.15 C14.86,27.77 18.09,24.21 22.3,22.3 M25,75 C17.46,75 10.85,69.93 8.9,62.65 C6.95,55.36 10.13,47.67 16.67,43.9 M37.5,54.17 C41.1,53.11 44.27,50.92 46.53,47.92 C46.72,47.65 46.92,47.38 47.1,47.1"
+                },
+                {
+                  "id": "630f4f5b-3e8e-4336-a43c-1e0ad7dc51ca",
+                  "name": "circle-dollar-sign-off",
+                  "frame": {
+                    "x": 277.8188296358471,
+                    "y": 877.8188296358471,
+                    "w": 44.36234072830576,
+                    "h": 44.36234072830576,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "svg",
+                  "fill": {
+                    "kind": "none"
+                  },
+                  "stroke": {
+                    "color": "@lt1",
+                    "width": 5,
+                    "style": "solid"
+                  },
+                  "path": "M50,75 L50,66.67 M50,26.43 L50,25 M64.23,64.23 C62.66,65.79 60.54,66.67 58.33,66.67 L33.33,66.67 M66.67,33.33 L56.9,33.33 M79.46,79.46 C63.19,95.73 36.81,95.73 20.54,79.46 C4.27,63.19 4.27,36.81 20.54,20.54 M8.33,8.33 L91.67,91.67 M34.82,11.2 C50.24,5.17 67.76,8.83 79.46,20.54 C91.17,32.24 94.83,49.76 88.8,65.18 M35.78,35.78 C33.39,38.16 32.68,41.74 33.97,44.86 C35.26,47.97 38.3,50 41.67,50 L50,50"
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        },
+        {
+          "kind": "source",
+          "id": "dd6c0f35-c32b-4687-a26a-d7629a0de5ac",
+          "start": 8,
+          "end": 10,
+          "label": "Bad Case A",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "abdbb2cc-9273-47d1-927e-083a699bfe89",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "821a2768-73b2-471c-b092-48f2a0fdf81a",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 600,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "905baf3d-dec9-4388-962d-2bfcc532c093",
+                  "name": "文本",
+                  "frame": {
+                    "x": 720,
+                    "y": 240,
+                    "w": 720,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "There wasn't"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "c425a9e9-0a93-4e06-9662-3f6c5f37d872",
+                  "name": "文本",
+                  "frame": {
+                    "x": 720,
+                    "y": 360,
+                    "w": 960,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "Anything"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 195.1,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "b202f6eb-5522-4c4d-8e7a-47e1ef4bca1d",
+                  "name": "文本",
+                  "frame": {
+                    "x": 720,
+                    "y": 600,
+                    "w": 720,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "to hold on, tho"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "44c9bb35-b867-4033-98f8-8afbbe4ecc04",
+                  "name": "形状",
+                  "frame": {
+                    "x": 720,
+                    "y": 720,
+                    "w": 1080,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        },
+        {
+          "kind": "source",
+          "id": "85971231-c34f-43e1-8f38-540b0bd6f8b4",
+          "start": 10,
+          "end": 12,
+          "label": "Badcase B",
+          "fadeSec": 0,
+          "curves": {},
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "c257a55d-cd32-420f-97bd-ff786e8eb4f2",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 1920,
+                    "h": 1080,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@lt1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "7c43a9b5-5320-440e-bb80-51aeb0773b8d",
+                  "name": "文本",
+                  "frame": {
+                    "x": 960,
+                    "y": 120,
+                    "w": 720,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "There wasn't "
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "71457219-5c3d-4141-97bd-14a8a727c978",
+                  "name": "文本",
+                  "frame": {
+                    "x": 720,
+                    "y": 240,
+                    "w": 720,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "anything"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 400,
+                    "fontStyle": "italic",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "ff0c0ee7-0225-47a9-a165-765549397007",
+                  "name": "文本",
+                  "frame": {
+                    "x": 0,
+                    "y": 480,
+                    "w": 720,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "to hold on"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 400,
+                    "fontStyle": "italic",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "a7feb46b-f571-4bd0-a41a-3cf2afda921f",
+                  "name": "文本",
+                  "frame": {
+                    "x": 720,
+                    "y": 960,
+                    "w": 720,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "tho"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 97,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 0,
+                    "lineHeight": 1.2,
+                    "align": "left",
+                    "vAlign": "middle",
+                    "color": "@dk1",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "89f60538-c6df-4600-9117-0da43b5bedd0",
+                  "name": "形状",
+                  "frame": {
+                    "x": 480,
+                    "y": 480,
+                    "w": 480,
+                    "h": 480,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "2e0cf02c-50ac-4616-b0f2-3aacb404dbc0",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1680,
+                    "y": 360,
+                    "w": 240,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "b5e21b6f-5034-4a6d-8ce7-9239698cb4d6",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 0,
+                    "w": 240,
+                    "h": 240,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "b6b01bf0-46ee-47df-9e1a-5c449dc547aa",
+                  "name": "形状",
+                  "frame": {
+                    "x": 960,
+                    "y": 600,
+                    "w": 240,
+                    "h": 360,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "3e53e1aa-a354-40a5-8c18-8dc1ebf8370d",
+                  "name": "形状",
+                  "frame": {
+                    "x": 240,
+                    "y": 0,
+                    "w": 480,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "999763d3-6139-44b5-90d5-f53112f2d341",
+                  "name": "形状",
+                  "frame": {
+                    "x": 1320,
+                    "y": 600,
+                    "w": 480,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "4241dea4-a9ab-4778-aa2f-86797b1f122c",
+                  "name": "形状",
+                  "frame": {
+                    "x": 0,
+                    "y": 960,
+                    "w": 240,
+                    "h": 120,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "@dk1"
+                  },
+                  "stroke": null
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        }
+      ]
+    }
+  ],
+  "sections": [],
+  "beatMarks": [],
+  "issues": [
+    {
+      "id": "8924681a-30a4-437b-85ec-6551a0cdce2c",
+      "start": 1,
+      "end": 1.0333333333333334,
+      "x": 0.21860477532499298,
+      "y": 0.44280558913501344,
+      "w": 0.43720955064998596,
+      "h": 0.45064305547458017,
+      "color": "#00b050",
+      "note": "Showcase A：左对齐的正方形网格，120px对应1920/1080下一个恰当的公约数。使用渐变制造视觉动线，和歌词方向一致。"
+    },
+    {
+      "id": "0beeac37-1a5c-417f-8720-480be90ec4f4",
+      "start": 3,
+      "end": 3.033333333333333,
+      "x": 0.28702404589664127,
+      "y": 0.5,
+      "w": 0.32795313428956785,
+      "h": 1,
+      "color": "#00b050",
+      "note": "Showcase B：同样网格，重心在左，竖排文本。右侧补充一些元素让画面不太空。英文可读性较差，歌词PV可设置底部歌词。"
+    },
+    {
+      "id": "56e8b4cf-a0ff-44f3-8f1e-60b4eeab2e6c",
+      "start": 5,
+      "end": 5.033333333333333,
+      "x": 0.3816875657624945,
+      "y": 0.22585454627649107,
+      "w": 0.5571541892690468,
+      "h": 0.45170909255298214,
+      "color": "#00b050",
+      "note": "Showcase C：从上至下的排版，利用横条和抽象几何图形。"
+    },
+    {
+      "id": "72707930-6667-439d-b42b-0e758706264d",
+      "start": 7,
+      "end": 7.033333333333333,
+      "x": 0.4964379512030041,
+      "y": 0.5286340406680383,
+      "w": 0.9512479687238715,
+      "h": 0.5028667494234558,
+      "color": "#52c41a",
+      "note": "Showcase D：中心对齐的排版，画面元素仍然对齐120px网格。使用图标、对立的几何图形（圆&方）制造视觉焦点。"
+    },
+    {
+      "id": "338352eb-e315-4297-9f29-d5a0806db4c2",
+      "start": 9,
+      "end": 9.033333333333333,
+      "x": 0.15714474659299923,
+      "y": 0.5,
+      "w": 0.31428949318599847,
+      "h": 1,
+      "color": "#ff0000",
+      "note": "Bad Case A：对齐网格，但是缺乏画面复杂度，排版也太保守，看起来像是PPT封面。"
+    },
+    {
+      "id": "33643c16-7ac7-492f-8d1f-bb7cc0a92b47",
+      "start": 11,
+      "end": 11.033333333333333,
+      "x": 0.44044928676934014,
+      "y": 0.6692256763009092,
+      "w": 0.4036539513728522,
+      "h": 0.5010009639101044,
+      "color": "#c00000",
+      "note": "Badcase B：虽然对齐了网格，但是画面几乎没有任何规律，视觉重心被意义不明而缺乏复杂度的图形占据，观众的视觉动线在画面上乱窜。"
+    }
+  ]
+}

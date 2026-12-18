@@ -34,6 +34,11 @@ For a long song, create a phrase / section template and vary scale, position, co
 camera at structural returns. Batch related element writes with `typo_add_elements` and
 `typo_update_elements`; array order is z order.
 
+When using the example library for typography, search by `when` (`type-only` / `lyrics-space` /
+`title-card`) plus `palette` or `tags` — not by effect names. The type studies are comparison
+reels on a fixed grid, not lyric timing; borrow the layout or camera behaviour and rebuild it
+for your own phrases. Their monochrome palette is a control variable, not a recommendation.
+
 ## 3. Make the static composition work first
 
 Create the text clip with `add_clip({ kind: 'text' })`, set its canvas and background, then

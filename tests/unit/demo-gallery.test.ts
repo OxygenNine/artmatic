@@ -17,6 +17,7 @@ const card = (over: Partial<GalleryCard> = {}): GalleryCard => ({
   when: ['title-card'],
   mood: ['dark'],
   tags: ['glitch', 'typography'],
+  palette: 'mono',
   createdAt: 1,
   kind: 'custom',
   ...over,
@@ -122,14 +123,22 @@ describe('画廊筛选', () => {
     expect(matchesGalleryFilter(card(), { q: 'neon missing' })).toBe(false);
   });
 
-  it('when / mood 精确匹配，tags 全部命中', () => {
+  it('when / mood / palette 与别名匹配，tags 全部命中', () => {
     expect(matchesGalleryFilter(card(), { when: 'title-card' })).toBe(true);
-    expect(matchesGalleryFilter(card(), { when: 'title' })).toBe(false);
+    expect(matchesGalleryFilter(card(), { when: '标题卡' })).toBe(true);
+    expect(matchesGalleryFilter(card(), { when: 'nonsense' })).toBe(false);
     expect(matchesGalleryFilter(card(), { mood: 'dark' })).toBe(true);
     expect(matchesGalleryFilter(card(), { mood: 'light' })).toBe(false);
+    expect(matchesGalleryFilter(card(), { palette: 'mono' })).toBe(true);
+    expect(matchesGalleryFilter(card(), { palette: '黑白' })).toBe(true);
+    expect(matchesGalleryFilter(card(), { palette: 'color' })).toBe(false);
     expect(matchesGalleryFilter(card(), { tags: ['glitch'] })).toBe(true);
     expect(matchesGalleryFilter(card(), { tags: ['glitch', 'typography'] })).toBe(true);
     expect(matchesGalleryFilter(card(), { tags: ['glitch', 'audio'] })).toBe(false);
+    expect(
+      matchesGalleryFilter(card({ tags: ['vertical-text'], mood: ['classical'] }), { q: '竖排' }),
+    ).toBe(true);
+    expect(matchesGalleryFilter(card({ mood: ['classical'] }), { mood: '古典' })).toBe(true);
   });
 
   it('空筛选全通过', () => {

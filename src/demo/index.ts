@@ -49,6 +49,13 @@ function normalizeMeta(id: string, raw: unknown): DemoMeta {
   const kind = r.kind === 'user' ? 'user' : r.kind === 'builtin' || r.kind === undefined ? 'builtin' : null;
   if (!kind) throw new Error(`demo ${id}: kind must be builtin or user`);
   const coverT = typeof r.coverT === 'number' && Number.isFinite(r.coverT) && r.coverT >= 0 ? r.coverT : 0;
+  let palette: 'mono' | 'color' | undefined;
+  if (r.palette !== undefined) {
+    if (r.palette !== 'mono' && r.palette !== 'color') {
+      throw new Error(`demo ${id}: palette must be "mono" or "color"`);
+    }
+    palette = r.palette;
+  }
   const assets = strArray(r.assets, 'assets', id);
   for (const assetId of assets) {
     if (!isSharedAsset(assetId)) throw new Error(`demo ${id}: unknown shared asset ${assetId}`);
@@ -60,6 +67,7 @@ function normalizeMeta(id: string, raw: unknown): DemoMeta {
     when: strArray(r.when, 'when', id),
     mood: strArray(r.mood, 'mood', id),
     tags: strArray(r.tags, 'tags', id),
+    ...(palette ? { palette } : {}),
     coverT,
     kind,
     assets,
@@ -102,6 +110,7 @@ export async function listDemoIndex(): Promise<DemoMetaView[]> {
     when: m.when,
     mood: m.mood,
     tags: m.tags,
+    ...(m.palette ? { palette: m.palette } : {}),
     coverT: m.coverT,
     kind: m.kind,
   }));

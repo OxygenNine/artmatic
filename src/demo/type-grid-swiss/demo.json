@@ -1,0 +1,27 @@
+{
+  "id": "type-grid-swiss",
+  "title": "瑞士栅格排版",
+  "description": "内容说明：在国际主义栅格上排文字与几何：所有元素对齐 120px 正方网格（1920×1080 的公约数），展示左对齐、竖排、自上而下、中心对齐四种构图，并附 2 个 Bad Case（4 个 Showcase + 2 个反例）。\n成立依据：97px 基准字号与 120px 网格反复出现，所有元素位置都有规律；渐变方向与阅读方向一致，形成从主到次的视觉动线；版式每格都换，但网格不断。\n可以参考什么：先用与画幅成公约数的网格单位（1920×1080 下 120px）锁定所有对齐；让渐变与细线跟随阅读顺序；中心对齐时用圆与方等对立几何制造焦点。\n失效条件：只对齐网格却画面过空、排版保守（像 PPT 封面）；元素无规律堆放、视觉动线乱窜（见 Bad Case A/B）。\n配方：Inter 400 / 700，字号 73 / 97 / 169px；120px 网格与 12px 细线；@lt1 底 / @dk1 字 + 黑白纹理；Showcase A–D 位于 0/2/4/6s，Bad Case 位于 8/10s。",
+  "when": [
+    "type-only"
+  ],
+  "mood": [
+    "graphic",
+    "editorial",
+    "minimal"
+  ],
+  "tags": [
+    "swiss-grid",
+    "grid-lines",
+    "whitespace",
+    "left-aligned",
+    "texture-fill"
+  ],
+  "palette": "mono",
+  "coverT": 1,
+  "assets": [
+    "demo-mascot",
+    "demo-song"
+  ],
+  "kind": "builtin"
+}

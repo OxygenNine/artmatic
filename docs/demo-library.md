@@ -90,8 +90,11 @@ src/demo/
 | 字段 | 说明 |
 |---|---|
 | `id` | kebab-case，与目录同名；文件名与索引的主键 |
-| `title` / `description` | description 直接写「这是什么 / 为什么成立 / 可以偷什么 / 什么会毁掉它」 |
-| `when` / `mood` / `tags` | 检索键。`when` 是情境（无素材 / 素材作背景 / 素材作主体 / 标题卡 / 歌词空间 / 转场 / 配色 / 节奏） |
+| `title` / `description` | description 直接写「内容说明 / 成立依据 / 可以参考什么 / 失效条件」 |
+| `when` | 情境（这张画面在片中的位置 / 任务）：`type-only` / `shape-only` / `footage-bg` / `footage-subject` / `title-card` / `lyrics-space` / `transition` / `color` / `rhythm` |
+| `mood` | 气质（视觉 temperament，不是特效名）：`minimal` / `bold` / `graphic` / `editorial` / `classical` / `cinematic` / `dark` / `bright` / `energetic` / `retro` |
+| `tags` | 可复用的具体技法（如 `weight-contrast` / `swiss-grid` / `camera-rotation` / `beat-cut`），禁止写 `bake` / `sim` / `realtime` 这类引擎名 |
+| `palette` | 配色口径：`mono`（黑白控制变量）/ `color`（彩色） |
 | `coverT` | 封面取帧时间（秒）；封面由脚本渲，不手截 |
 | `assets` | 引用的共享素材 assetId 列表（加载时登记进该会话的 `AssetStore`） |
 | `kind` | `builtin` / `user` |
@@ -110,7 +113,7 @@ src/demo/
 
 | 工具 | 做什么 | 成本 |
 |---|---|---|
-| `demo_search({ q?, when?, mood?, tags?, page? })` | 回**文本索引**（id / title / when / tags / 一行 description）+ 一张**封面联系表**（复用 `sheetLayout()`） | 约 1.5k token，零 GPU |
+| `demo_search({ q?, when?, mood?, palette?, tags?, page? })` | 回**文本索引**（id / title / when / mood / tags / palette / description）+ 全库可用筛选值 `facets`；别名与中英文自由词见 `src/demo/vocab.ts` | 约 1.5k token，零 GPU |
 | `demo_open({ id })` | 开一个无头沙盒会话并把控制平面的目标切过去；同一时刻只允许一个 | 一次 `get_scene` 的量 |
 | `demo_close()` | 拆掉沙盒，目标切回用户工程 | — |
 
@@ -188,12 +191,12 @@ src/demo/
 
 ## 7. 入库管线（开发者）
 
-`cli/main.ts` 已有 `new` / `validate` / `clip add` / `diff` / `render`，加一个 `demo add`：
+`cli/main.ts` 已有 `new` / `validate` / `clip add` / `diff` / `render`，以及 `demo add <源工程目录> [--id ID] [--force]`：
 
-1. 读一个导出的工程目录 → 规范化进 `src/demo/<id>/`；
-2. 跑 `validateProject` + 素材白名单（只允许共享素材与零素材）；
-3. 生成封面（沿用工程封面管线，按 `coverT` 渲一帧）；
-4. 更新索引。
+1. 读一个导出的工程目录 → 迁移 + 校验后规范化进 `src/demo/<id>/`（只写 `project.json` 与 `demo.json`，不复制 `assets/` / `thumbs/` / `agent/` / `session.json`）；
+2. 跑 `validateProject` + 素材白名单（只允许 `src/demo/shared` 里的共享素材或零素材；引用未知素材直接失败）；
+3. 元数据先按 `src/demo/vocab.ts` 的词表归一化：`when` / `mood` / `palette` 必须是词表值或中英文别名，未知值直接失败；`tags` 也走技法别名归一化；`assets` 取工程素材表里实际声明的共享素材 id；
+4. 索引由 `import.meta.glob` 自动发现，不手改。封面目前只记 `coverT`（按 `coverT` 渲封面的管线尚未接入）。
 
 **不做**浏览器内「开发者模式直接写仓库」：要句柄、权限与路径规则，收益只是省一次命令行。
 

@@ -1,0 +1,442 @@
+{
+  "when": {
+    "type-only": [
+      "纯排版",
+      "无素材",
+      "无素材排版",
+      "纯文字",
+      "文字排版",
+      "typography-only",
+      "text-only",
+      "no-footage",
+      "type"
+    ],
+    "shape-only": [
+      "图形占位",
+      "生成器占位",
+      "几何占位",
+      "无素材图形",
+      "图形",
+      "placeholder",
+      "generator",
+      "shape",
+      "graphic-only"
+    ],
+    "footage-bg": [
+      "素材作背景",
+      "素材背景",
+      "背景",
+      "footage-background",
+      "background",
+      "bg"
+    ],
+    "footage-subject": [
+      "素材作主体",
+      "素材主体",
+      "主体",
+      "footage-subject",
+      "subject"
+    ],
+    "title-card": [
+      "标题卡",
+      "片头",
+      "片尾",
+      "章节",
+      "结束屏",
+      "落版",
+      "title",
+      "titlecard",
+      "credits",
+      "chapter",
+      "end-screen"
+    ],
+    "lyrics-space": [
+      "歌词空间",
+      "歌词",
+      "镜头",
+      "镜头运动",
+      "lyrics",
+      "lyric-space",
+      "camera",
+      "world-space"
+    ],
+    "transition": [
+      "转场",
+      "衔接",
+      "硬切",
+      "叠化",
+      "transitions",
+      "cut",
+      "match-cut"
+    ],
+    "color": [
+      "配色",
+      "色彩",
+      "调色",
+      "色彩关系",
+      "palette",
+      "grade",
+      "color-theory"
+    ],
+    "rhythm": [
+      "节奏",
+      "一致性",
+      "节拍",
+      "卡点",
+      "beat-sync",
+      "beat",
+      "series",
+      "consistency",
+      "density"
+    ]
+  },
+  "mood": {
+    "minimal": [
+      "极简",
+      "克制",
+      "留白",
+      "简约",
+      "简洁",
+      "restrained",
+      "clean",
+      "whitespace"
+    ],
+    "bold": [
+      "强烈",
+      "高对比",
+      "张力",
+      "大字",
+      "夸张",
+      "冲击",
+      "high-contrast",
+      "dramatic",
+      "tension",
+      "loud"
+    ],
+    "graphic": [
+      "图形化",
+      "几何",
+      "网格",
+      "构成",
+      "栅格",
+      "geometric",
+      "grid",
+      "swiss"
+    ],
+    "editorial": [
+      "版面",
+      "杂志",
+      "排版",
+      "版式",
+      "type",
+      "typographic",
+      "magazine"
+    ],
+    "classical": [
+      "古典",
+      "传统",
+      "宋体",
+      "东亚",
+      "竖排",
+      "东方",
+      "traditional",
+      "cjk",
+      "elegant",
+      "songti"
+    ],
+    "cinematic": [
+      "电影感",
+      "电影",
+      "景深",
+      "镜头感",
+      "film",
+      "depth"
+    ],
+    "dark": [
+      "暗调",
+      "黑底",
+      "深底",
+      "暗",
+      "霓虹",
+      "neon",
+      "black"
+    ],
+    "bright": [
+      "明亮",
+      "浅底",
+      "白底",
+      "明快",
+      "high-key",
+      "light",
+      "white"
+    ],
+    "energetic": [
+      "动感",
+      "活力",
+      "节奏感",
+      "强节奏",
+      "dynamic",
+      "electric",
+      "punchy",
+      "beat"
+    ],
+    "retro": [
+      "复古",
+      "套印",
+      "胶片",
+      "怀旧",
+      "vintage",
+      "riso",
+      "film-grain"
+    ]
+  },
+  "palette": {
+    "mono": [
+      "黑白",
+      "单色",
+      "灰阶",
+      "黑底白字",
+      "白底黑字",
+      "monochrome",
+      "black-and-white",
+      "bw",
+      "grayscale",
+      "grey"
+    ],
+    "color": [
+      "彩色",
+      "多色",
+      "色彩",
+      "colorful",
+      "colour",
+      "full-color"
+    ]
+  },
+  "tags": {
+    "lyric-layout": [
+      "歌词排版",
+      "歌词",
+      "lyric",
+      "lyrics",
+      "lyric-typography"
+    ],
+    "weight-contrast": [
+      "字重对比",
+      "字重",
+      "粗细对比",
+      "weight"
+    ],
+    "scale-contrast": [
+      "字号对比",
+      "大小对比",
+      "scale",
+      "size-contrast"
+    ],
+    "reverse-fill": [
+      "反白",
+      "反色",
+      "inverted",
+      "inverse"
+    ],
+    "split-phrase": [
+      "拆句",
+      "拆词",
+      "分词",
+      "split",
+      "split-line"
+    ],
+    "oversized-type": [
+      "超大字",
+      "大字",
+      "巨字",
+      "oversized",
+      "big-type"
+    ],
+    "cropped-type": [
+      "裁切字",
+      "出血",
+      "裁切",
+      "cropped",
+      "bleed"
+    ],
+    "type-as-graphic": [
+      "文字即图形",
+      "字作图形",
+      "文字图形",
+      "type-as-shape",
+      "type-graphic"
+    ],
+    "texture-fill": [
+      "纹理填充",
+      "点阵",
+      "棋盘",
+      "网点",
+      "halftone",
+      "dots",
+      "checker",
+      "pattern-fill"
+    ],
+    "negative-tracking": [
+      "紧字距",
+      "负字距",
+      "字距",
+      "tracking",
+      "tight-tracking"
+    ],
+    "vertical-text": [
+      "竖排",
+      "竖排文字",
+      "vertical",
+      "vertical-cjk",
+      "tategaki"
+    ],
+    "cjk": [
+      "中日韩",
+      "中文",
+      "汉字",
+      "方块字",
+      "chinese",
+      "japanese",
+      "korean"
+    ],
+    "songti": [
+      "宋体",
+      "明朝体",
+      "serif",
+      "song"
+    ],
+    "seal": [
+      "印章",
+      "落款",
+      "印记",
+      "stamp"
+    ],
+    "radical-split": [
+      "拆部首",
+      "部首",
+      "偏旁",
+      "radical",
+      "decompose"
+    ],
+    "swiss-grid": [
+      "瑞士栅格",
+      "栅格",
+      "国际主义",
+      "网格排版",
+      "swiss",
+      "grid-system"
+    ],
+    "grid-lines": [
+      "网格线",
+      "对齐线",
+      "grid",
+      "guides",
+      "rules"
+    ],
+    "whitespace": [
+      "留白",
+      "空白",
+      "negative-space",
+      "space"
+    ],
+    "left-aligned": [
+      "左对齐",
+      "left-align",
+      "flush-left"
+    ],
+    "world-space": [
+      "世界空间",
+      "世界坐标",
+      "world",
+      "world-coordinates"
+    ],
+    "camera-rotation": [
+      "镜头旋转",
+      "旋转镜头",
+      "旋转",
+      "camera-rotate",
+      "rotation"
+    ],
+    "camera-zoom": [
+      "镜头缩放",
+      "推近",
+      "拉远",
+      "变焦",
+      "zoom",
+      "push-in"
+    ],
+    "keyframes": [
+      "关键帧",
+      "曲线",
+      "缓动",
+      "keyframe",
+      "curves",
+      "easing"
+    ],
+    "section-markers": [
+      "段落标记",
+      "分段",
+      "section",
+      "markers"
+    ],
+    "generator-swap": [
+      "生成器切换",
+      "切换生成器",
+      "generator-swap",
+      "swap"
+    ],
+    "curve-driven": [
+      "曲线驱动",
+      "参数曲线",
+      "curve",
+      "curves"
+    ],
+    "z-order": [
+      "层序",
+      "层级",
+      "z序",
+      "layer-order"
+    ],
+    "feedback": [
+      "反馈",
+      "拖尾",
+      "trail"
+    ],
+    "typography": [
+      "排版",
+      "文字",
+      "text"
+    ],
+    "transition-blend": [
+      "转场混合",
+      "混合模式",
+      "transition",
+      "blend"
+    ],
+    "beat-cut": [
+      "卡点",
+      "切拍",
+      "节拍",
+      "beat",
+      "cut-on-beat"
+    ],
+    "glitch": [
+      "故障",
+      "故障艺术",
+      "错位"
+    ],
+    "negative-space": [
+      "负空间",
+      "留白构图"
+    ],
+    "outline-fill": [
+      "描边字",
+      "描边",
+      "outline"
+    ],
+    "gradient-text": [
+      "渐变",
+      "gradient"
+    ]
+  }
+}

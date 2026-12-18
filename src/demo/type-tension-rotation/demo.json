@@ -1,0 +1,28 @@
+{
+  "id": "type-tension-rotation",
+  "title": "镜头旋转歌词空间",
+  "description": "内容说明：把一句歌词分散在世界画布各处，画面元素不动，只靠镜头旋转、平移与缩放依次聚焦到每个词；单个 8 秒 Showcase（文字层 0–8s，纯色底轨）。\n成立依据：镜头旋转走 90° 整数倍（0 → -90 → -180 → -270），配合平移与 zoom 0.76–1.02，每个停点把当前词带到画面中心；歌词字号 278–800px 的世界坐标始终不变，所以变化来自统一的镜头运动而不是逐词重排。\n可以参考什么：先在 1920 宽的世界空间里摆好每句歌词的坐标；镜头只走 90° 整数倍并在词与词之间停顿；用缓入缓出切换焦点，结尾把旋转收回整数圈。\n失效条件：旋转中途字被画幅裁掉或倒置难读；镜头路径穿过没有文字的空白区；逐词重排代替固定世界坐标。\n配方：Outfit 700，字号 278–800px；camera.x / y / zoom / rot 四组关键帧，0/2/4/6s 四个停点；@lt1 底 / @dk1 字；1920×1080@30fps。",
+  "when": [
+    "lyrics-space",
+    "type-only"
+  ],
+  "mood": [
+    "cinematic",
+    "energetic",
+    "bold"
+  ],
+  "tags": [
+    "world-space",
+    "camera-rotation",
+    "camera-zoom",
+    "lyric-layout",
+    "keyframes"
+  ],
+  "palette": "mono",
+  "coverT": 3,
+  "assets": [
+    "demo-mascot",
+    "demo-song"
+  ],
+  "kind": "builtin"
+}

@@ -14,6 +14,7 @@ import type { ControlContext, ControlResult, DemoMetaView } from '../../src/agen
 import { createDemoAwareContext, type DemoSandbox } from '../../src/demo/context';
 import { searchDemos } from '../../src/demo/agent-ops';
 import { listDemoIndex, loadDemo } from '../../src/demo/index';
+import { DEMO_VOCAB } from '../../src/demo/vocab';
 import { registerSharedAssets, SHARED_ASSETS, DEMO_MASCOT_ID } from '../../src/demo/shared';
 import type { DemoMeta, LoadedDemo } from '../../src/demo/types';
 import { ProjectStore } from '../../src/core/project-store';
@@ -27,10 +28,11 @@ import { tr } from '../../src/i18n/index.svelte';
 const META: DemoMeta = {
   id: 'sample',
   title: 'Sample Glitch',
-  description: 'A sample demo for tests. What to steal: curve-driven glitch.',
+  description: 'A sample demo for tests. What to reference: curve-driven glitch.',
   when: ['no-footage', 'beat-sync'],
-  mood: ['dark', 'electric'],
+  mood: ['dark', 'energetic'],
   tags: ['glitch', 'audio'],
+  palette: 'color',
   coverT: 2,
   kind: 'builtin',
   assets: ['demo-song'],
@@ -380,6 +382,46 @@ describe('searchDemos', () => {
     expect(searchDemos(entries, { tags: ['glitch', 'typography'] }).items).toEqual([]);
   });
 
+  it('中英文别名检索、配色筛选与 facets 词表', () => {
+    const metas: DemoMetaView[] = [
+      {
+        id: 'type-cjk',
+        title: '中日韩文字排版',
+        description: '内容说明：竖排与拆分部首。失效条件：字体回退。',
+        when: ['type-only'],
+        mood: ['classical'],
+        tags: ['vertical-text', 'songti'],
+        palette: 'mono',
+        coverT: 1,
+        kind: 'builtin',
+      },
+      {
+        id: 'title-bold',
+        title: '强烈标题卡',
+        description: '内容说明：大字标题卡。',
+        when: ['title-card'],
+        mood: ['bold'],
+        tags: ['credits'],
+        palette: 'color',
+        coverT: 1,
+        kind: 'builtin',
+      },
+    ];
+    expect(searchDemos(metas, { q: '竖排' }).items.map((x) => x.id)).toEqual(['type-cjk']);
+    expect(searchDemos(metas, { q: '标题卡' }).items.map((x) => x.id)).toEqual(['title-bold']);
+    expect(searchDemos(metas, { when: '标题卡' }).items.map((x) => x.id)).toEqual(['title-bold']);
+    expect(searchDemos(metas, { when: 'title card' }).items.map((x) => x.id)).toEqual(['title-bold']);
+    expect(searchDemos(metas, { mood: '古典' }).items.map((x) => x.id)).toEqual(['type-cjk']);
+    expect(searchDemos(metas, { palette: '黑白' }).items.map((x) => x.id)).toEqual(['type-cjk']);
+    expect(searchDemos(metas, { palette: 'color' }).items.map((x) => x.id)).toEqual(['title-bold']);
+    expect(searchDemos(metas, { tags: ['竖排'] }).items.map((x) => x.id)).toEqual(['type-cjk']);
+    const res = searchDemos(metas, {});
+    expect(res.facets.when).toEqual(['title-card', 'type-only']);
+    expect(res.facets.mood).toEqual(['bold', 'classical']);
+    expect(res.facets.tags).toEqual(['credits', 'songti', 'vertical-text']);
+    expect(res.facets.palette).toEqual(['color', 'mono']);
+  });
+
   it('分页稳定且越界页夹到末页', () => {
     const many = Array.from({ length: 45 }, (_, i) => ({
       ...entries[0]!,
@@ -444,7 +486,9 @@ describe('范例库数据', () => {
     for (const id of ids) {
       const metaRaw = JSON.parse(readFileSync(join(root, id, 'demo.json'), 'utf8')) as {
         id: string;
+        description?: unknown;
         assets?: string[];
+        palette?: unknown;
         coverT?: number;
         when?: unknown;
         mood?: unknown;
@@ -454,6 +498,16 @@ describe('范例库数据', () => {
       expect(Array.isArray(metaRaw.when)).toBe(true);
       expect(Array.isArray(metaRaw.mood)).toBe(true);
       expect(Array.isArray(metaRaw.tags)).toBe(true);
+      // 检索元数据必须落在 look-library-plan 的词表里，避免退回特效名 / 占位标签。
+      expect(['mono', 'color'], `${id}: palette 必须是 mono / color`).toContain(metaRaw.palette);
+      for (const w of metaRaw.when as string[]) {
+        expect(DEMO_VOCAB.when, `${id}: unknown when ${w}`).toContain(w);
+      }
+      for (const m of metaRaw.mood as string[]) {
+        expect(DEMO_VOCAB.mood, `${id}: unknown mood ${m}`).toContain(m);
+      }
+      expect((metaRaw.tags as string[]).length, `${id}: tags 不能为空`).toBeGreaterThan(0);
+      expect(String((metaRaw as { description?: unknown }).description ?? '').trim()).not.toBe('');
       for (const a of metaRaw.assets ?? []) expect(SHARED_ASSETS[a], `${id}: unknown asset ${a}`).toBeTruthy();
 
       const projRaw = JSON.parse(readFileSync(join(root, id, 'project.json'), 'utf8')) as {
@@ -473,18 +527,37 @@ describe('范例库数据', () => {
 
   it('index 懒加载能列出并加载真实条目（project 经迁移 / 校验）', async () => {
     const index = await listDemoIndex();
-    expect(index.map((x) => x.id)).toEqual(expect.arrayContaining(['builtin-default', 'neon-pulse']));
+    expect(index.map((x) => x.id)).toEqual(
+      expect.arrayContaining([
+        'builtin-default',
+        'type-as-shape',
+        'type-cjk',
+        'type-grid-swiss',
+        'type-tension-rotation',
+        'type-tension-weight',
+      ]),
+    );
     expect(index.find((x) => x.id === 'builtin-default')?.title).toBe('Artmatic Demo');
-    const loaded = await loadDemo('neon-pulse');
-    expect(loaded.meta.id).toBe('neon-pulse');
+    // 占位演示已删除：不再出现在索引里
+    expect(index.map((x) => x.id)).not.toContain('neon-pulse');
+    const loaded = await loadDemo('type-tension-weight');
+    expect(loaded.meta.id).toBe('type-tension-weight');
+    expect(loaded.meta.palette).toBe('mono');
+    expect(loaded.meta.when).toContain('type-only');
+    expect(loaded.meta.description).toContain('可以参考什么');
     expect(loaded.project.schemaVersion).toBe(SCHEMA_VERSION);
-    expect(loaded.project.tracks.length).toBeGreaterThanOrEqual(2);
+    expect(loaded.project.tracks.length).toBeGreaterThanOrEqual(1);
+    expect(loaded.project.assets).toMatchObject({
+      'demo-song': { kind: 'audio' },
+      'demo-mascot': { kind: 'image' },
+    });
     const legacy = await loadDemo('builtin-default');
     expect(legacy.meta.assets).toEqual(['demo-song']);
     expect(legacy.project.duration).toBe(24);
     // 共享媒体池：演示工程即使没用到看板娘，也把它声明进素材表（媒体池可见）。
     expect(legacy.project.assets['demo-mascot']).toMatchObject({ kind: 'image', name: 'Mascot' });
     expect(loaded.project.assets['demo-mascot']).toBeTruthy();
+    expect(loaded.meta.assets).toEqual(expect.arrayContaining(['demo-song', 'demo-mascot']));
     await expect(loadDemo('no-such-demo')).rejects.toThrow(/unknown demo/);
     await expect(loadDemo('../escape')).rejects.toThrow(/invalid demo id/);
   });

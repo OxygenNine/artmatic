@@ -370,6 +370,7 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
               ...(typeof args.when === 'string' ? { when: args.when } : {}),
               ...(typeof args.mood === 'string' ? { mood: args.mood } : {}),
               ...(Array.isArray(args.tags) ? { tags: args.tags.map(String) } : {}),
+              ...(typeof args.palette === 'string' ? { palette: args.palette } : {}),
               ...(typeof args.page === 'number' ? { page: args.page } : {}),
             }),
           );

@@ -29,12 +29,14 @@
     setGalleryView,
   } from './demo-gallery.svelte';
   import { demoSlugStem, type GalleryCard } from '../demo/custom';
+  import { vocabTerm } from '../demo/vocab';
   import { tr } from '../i18n/index.svelte';
 
   let query = $state('');
   let filterOpen = $state(false);
   let filterWhen = $state('');
   let filterMood = $state('');
+  let filterPalette = $state('');
   let filterTags = $state<string[]>([]);
 
   let createOpen = $state(false);
@@ -54,23 +56,41 @@
   const allCards = $derived([...gallery.builtins, ...gallery.customs]);
   const whenOptions = $derived([...new Set(allCards.flatMap((c) => c.when))].sort());
   const moodOptions = $derived([...new Set(allCards.flatMap((c) => c.mood))].sort());
+  const paletteOptions = $derived(
+    [...new Set(allCards.map((c) => c.palette).filter((p): p is 'mono' | 'color' => Boolean(p)))].sort(),
+  );
   const tagOptions = $derived([...new Set(allCards.flatMap((c) => c.tags))].sort());
-  const filter = $derived({ q: query, when: filterWhen, mood: filterMood, tags: filterTags });
+  const filter = $derived({
+    q: query,
+    when: filterWhen,
+    mood: filterMood,
+    palette: filterPalette,
+    tags: filterTags,
+  });
   const shownBuiltins = $derived(filterCards(builtins, filter));
   const shownCustoms = $derived(filterCards(gallery.customs, filter));
   const hiddenCount = $derived(gallery.hidden.length);
   const activeFilterCount = $derived(
-    (filterWhen ? 1 : 0) + (filterMood ? 1 : 0) + filterTags.length,
+    (filterWhen ? 1 : 0) + (filterMood ? 1 : 0) + (filterPalette ? 1 : 0) + filterTags.length,
   );
   const listView = $derived(gallery.view === 'list');
 
+  function facetLabel(kind: 'when' | 'mood' | 'palette', value: string): string {
+    const term = vocabTerm(kind, value);
+    return term ? tr(term.labelKey) : value;
+  }
+
   const whenSelectOptions = $derived([
     { value: '', label: tr('app.demoFilterAll') },
-    ...whenOptions.map((v) => ({ value: v, label: v })),
+    ...whenOptions.map((v) => ({ value: v, label: facetLabel('when', v) })),
   ]);
   const moodSelectOptions = $derived([
     { value: '', label: tr('app.demoFilterAll') },
-    ...moodOptions.map((v) => ({ value: v, label: v })),
+    ...moodOptions.map((v) => ({ value: v, label: facetLabel('mood', v) })),
+  ]);
+  const paletteSelectOptions = $derived([
+    { value: '', label: tr('app.demoFilterAll') },
+    ...paletteOptions.map((v) => ({ value: v, label: facetLabel('palette', v) })),
   ]);
 
   /* 每次打开画廊页重新读索引 / 自定义目录（从外面新建了工程或改了隐藏偏好后回来）。 */
@@ -94,6 +114,7 @@
   function clearFilters(): void {
     filterWhen = '';
     filterMood = '';
+    filterPalette = '';
     filterTags = [];
   }
 
@@ -325,6 +346,18 @@
               testid="demo-filter-mood"
               optionTestidPrefix="demo-filter-mood-opt"
               minWidth={120}
+            />
+          </div>
+          <div class="g-filter-field">
+            <span>{tr('app.demoFilterPalette')}</span>
+            <Select
+              value={filterPalette}
+              options={paletteSelectOptions}
+              onchange={(v) => (filterPalette = v)}
+              ariaLabel={tr('app.demoFilterPalette')}
+              testid="demo-filter-palette"
+              optionTestidPrefix="demo-filter-palette-opt"
+              minWidth={96}
             />
           </div>
           <div class="g-filter-tags">
