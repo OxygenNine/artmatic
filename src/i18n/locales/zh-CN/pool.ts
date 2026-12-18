@@ -76,6 +76,7 @@ export const pool = {
   /* 引用式素材：字节不在工程目录里，指向本机原文件。 */
   'pool.linked': '引用',
   'pool.linkedHint': '引用本机原文件，工程里不复制。打包工程或换机器前可「收集到工程」。',
+  'pool.copyFilePath': '复制文件路径',
   'pool.collect': '收集到工程',
   'pool.collectPending': '已标记为收集：保存工程时会把文件复制进 assets/',
   'pool.collected': '已收集到工程（assets/ 里现在有一份副本）',

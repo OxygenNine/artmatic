@@ -540,3 +540,255 @@ describe('排版嵌套 payload 的 JSON Schema', () => {
     expect(margin?.desc).toContain('align');
   });
 });
+
+/**
+ * 图片元素工具（滤镜等效果字段 + 裁剪 / 对齐 / 裁剪为形状）。
+ *
+ * 这些动作原先只有编辑器 Ribbon 够得着；这里钉住控制平面这一侧的形状、回读与
+ * 校验前置，保证「用户能点的图片工具，Agent 都能用」。
+ */
+describe('排版图片工具', () => {
+  function imageProject(): { h: Harness; clipId: string; imgId: string; assetId: string } {
+    const project = createBlankProject('img-tools');
+    project.assets['img1'] = { id: 'img1', kind: 'image', name: 'pic.png', size: { w: 400, h: 200 } };
+    return { h: harness(project), clipId: '', imgId: '', assetId: 'img1' };
+  }
+
+  async function addImage(
+    h: Harness,
+    clipId: string,
+    extra: Record<string, unknown> = {},
+  ): Promise<string> {
+    const added = await ok(
+      h.cp.addTypographyElement(clipId, {
+        kind: 'image',
+        assetId: 'img1',
+        frame: { x: 0, y: 0, w: 400, h: 200 },
+        ...extra,
+      } as never),
+    );
+    return added.elementId;
+  }
+
+  it('typo_update_element：crop 可写、crop:null 恢复整图（与编辑器「恢复整图」同一语义）', async () => {
+    const { h, assetId } = imageProject();
+    const clipId = await textClip(h);
+    const id = await addImage(h, clipId);
+
+    const cropped = await ok(
+      h.cp.updateTypographyElement(clipId, id, { crop: { x: 0.1, y: 0.2, w: 0.5, h: 0.4 } }),
+    );
+    expect(cropped.changed).toBe(true);
+    expect((cropped.element as { crop?: unknown }).crop).toEqual({ x: 0.1, y: 0.2, w: 0.5, h: 0.4 });
+
+    const restored = await ok(h.cp.updateTypographyElement(clipId, id, { crop: null }));
+    expect(restored.changed).toBe(true);
+    expect((restored.element as { crop?: unknown }).crop).toBeUndefined();
+
+    const bad = await h.cp.updateTypographyElement(clipId, id, { crop: { x: 0, y: 0, w: 1 } } as never);
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error.code).toBe('invalid-argument');
+    expect(assetId).toBe('img1');
+  });
+
+  it('typo_add_element：图片可以一次带上效果字段；图形可以带 imageFill', async () => {
+    const { h } = imageProject();
+    const clipId = await textClip(h);
+    const imageId = await addImage(h, clipId, {
+      fit: 'cover',
+      adjust: { brightness: 20 },
+      recolor: { color: '#ff0000', shadow: '#0000ff', amount: 0.7 },
+      border: { color: '@accent1', width: 6 },
+      filter: { id: 'duotone', amount: 0.8, shadow: '#112233', highlight: '#aabbcc' },
+    });
+    const doc = await ok(h.cp.getTypographyDoc(clipId, 'full'));
+    const img = doc.elements.find((e) => e.id === imageId) as unknown as {
+      fit?: string;
+      adjust?: unknown;
+      recolor?: unknown;
+      border?: unknown;
+      filter?: unknown;
+    };
+    expect(img.fit).toBe('cover');
+    expect(img.adjust).toEqual({
+      brightness: 20,
+      contrast: 0,
+      saturation: 0,
+      sharpen: 0,
+      soften: 0,
+    });
+    expect(img.recolor).toEqual({ color: '#ff0000', shadow: '#0000ff', amount: 0.7 });
+    expect(img.border).toEqual({ color: '@accent1', width: 6 });
+    expect(img.filter).toEqual({
+      id: 'duotone',
+      amount: 0.8,
+      shadow: '#112233',
+      highlight: '#aabbcc',
+    });
+
+    const shape = await ok(
+      h.cp.addTypographyElement(clipId, {
+        kind: 'shape',
+        shape: 'ellipse',
+        frame: { x: 0, y: 0, w: 200, h: 200 },
+        imageFill: { assetId: 'img1', fit: 'cover' },
+      } as never),
+    );
+    expect((shape.element as { imageFill?: unknown }).imageFill).toEqual({ assetId: 'img1', fit: 'cover' });
+  });
+
+  it('typo_image_op crop-aspect / crop-reset：居中裁剪、contain 提成 cover、恢复整图', async () => {
+    const { h, assetId } = imageProject();
+    const clipId = await textClip(h);
+    const id = await addImage(h, clipId);
+
+    // 400×200 裁成 1:1：源图取中间 200×200 的窗口 → x=0.25,w=0.5。
+    const res = await ok(
+      h.cp.imageTypographyOp(clipId, { op: 'crop-aspect', elementIds: [id], ratio: 1 }),
+    );
+    expect(res).toEqual({ elementIds: [id], changed: 1 });
+    const after = await ok(h.cp.getTypographyDoc(clipId, 'full'));
+    const el = after.elements.find((e) => e.id === id) as unknown as {
+      crop?: unknown;
+      fit?: string;
+    };
+    expect(el.crop).toEqual({ x: 0.25, y: 0, w: 0.5, h: 1 });
+    // 默认 contain 会留边 → 提到 cover。
+    expect(el.fit).toBe('cover');
+
+    // 裁成 2:1（原比例）：整图窗口，crop 仍是四边 0..1。
+    const wide = await ok(
+      h.cp.imageTypographyOp(clipId, { op: 'crop-aspect', elementIds: [id], ratio: 2 }),
+    );
+    expect(wide.changed).toBe(1);
+    const wideEl = (await ok(h.cp.getTypographyDoc(clipId, 'full'))).elements.find((e) => e.id === id) as unknown as {
+      crop?: { x: number; y: number; w: number; h: number };
+    };
+    expect(wideEl.crop!.x).toBeCloseTo(0, 5);
+    expect(wideEl.crop!.w).toBeCloseTo(1, 5);
+
+    const reset = await ok(h.cp.imageTypographyOp(clipId, { op: 'crop-reset', elementIds: [id] }));
+    expect(reset).toEqual({ elementIds: [id], changed: 1 });
+    const finalEl = (await ok(h.cp.getTypographyDoc(clipId, 'full'))).elements.find((e) => e.id === id) as unknown as {
+      crop?: unknown;
+    };
+    expect(finalEl.crop).toBeUndefined();
+    expect(assetId).toBe('img1');
+  });
+
+  it('typo_image_op crop-box：局部裁剪框缩小 frame 并写 crop', async () => {
+    const { h } = imageProject();
+    const clipId = await textClip(h);
+    const id = await addImage(h, clipId);
+
+    const box = { x0: 0, y0: 0, x1: 200, y1: 200 };
+    const res = await ok(
+      h.cp.imageTypographyOp(clipId, { op: 'crop-box', elementIds: [id], box }),
+    );
+    expect(res.changed).toBe(1);
+    const el = (await ok(h.cp.getTypographyDoc(clipId, 'full'))).elements.find((e) => e.id === id) as unknown as {
+      frame: { x: number; y: number; w: number; h: number; rot: number };
+      crop?: { x: number; y: number; w: number; h: number };
+      fit?: string;
+    };
+    expect(el.frame.w).toBeCloseTo(200, 2);
+    expect(el.frame.h).toBeCloseTo(200, 2);
+    expect(el.crop!.x).toBeCloseTo(0, 4);
+    expect(el.crop!.w).toBeCloseTo(0.5, 4);
+    expect(el.fit).toBe('contain');
+
+    // 只允许恰好一个元素。
+    const bad = await h.cp.imageTypographyOp(clipId, { op: 'crop-box', elementIds: [id, id], box });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error.code).toBe('invalid-argument');
+  });
+
+  it('typo_image_op clip-shape：就地变成图形 + imageFill，保留 id / 动画 / 组', async () => {
+    const { h } = imageProject();
+    const clipId = await textClip(h);
+    const id = await addImage(h, clipId, {
+      animation: { preset: 'fade-in', duration: 0.5 },
+    });
+
+    const res = await ok(
+      h.cp.imageTypographyOp(clipId, { op: 'clip-shape', elementIds: [id], shape: 'ellipse' }),
+    );
+    expect(res).toEqual({ elementIds: [id], changed: 1 });
+    const el = (await ok(h.cp.getTypographyDoc(clipId, 'full'))).elements.find((e) => e.id === id) as unknown as {
+      id: string;
+      kind: string;
+      shape?: string;
+      imageFill?: unknown;
+      animations?: unknown[];
+      fill?: unknown;
+    };
+    expect(el.id).toBe(id);
+    expect(el.kind).toBe('shape');
+    expect(el.shape).toBe('ellipse');
+    expect(el.imageFill).toEqual({ assetId: 'img1', fit: 'cover' });
+    expect(el.fill).toEqual({ kind: 'none' });
+    expect(el.animations?.length).toBe(1);
+
+    // line 没有面积，必须拒绝且不改文档。
+    const before = JSON.stringify(h.store.project);
+    const line = await h.cp.imageTypographyOp(clipId, {
+      op: 'clip-shape',
+      elementIds: [id],
+      shape: 'line',
+    });
+    expect(line.ok).toBe(false);
+    if (!line.ok) expect(line.error.code).toBe('invalid-argument');
+    expect(JSON.stringify(h.store.project)).toBe(before);
+  });
+
+  it('typo_image_op align-canvas：center / stretch 与模式校验', async () => {
+    const { h } = imageProject();
+    const clipId = await textClip(h);
+    const id = await addImage(h, clipId, { frame: { x: 10, y: 20, w: 400, h: 200 } });
+    const doc0 = await ok(h.cp.getTypographyDoc(clipId, 'full'));
+    const canvas = doc0.size;
+
+    const centered = await ok(
+      h.cp.imageTypographyOp(clipId, { op: 'align-canvas', elementIds: [id], mode: 'center' }),
+    );
+    expect(centered.changed).toBe(1);
+    let el = (await ok(h.cp.getTypographyDoc(clipId, 'full'))).elements.find((e) => e.id === id) as unknown as {
+      frame: { x: number; y: number; w: number; h: number };
+    };
+    expect(el.frame.x).toBeCloseTo((canvas.w - 400) / 2, 2);
+    expect(el.frame.y).toBeCloseTo((canvas.h - 200) / 2, 2);
+
+    const stretched = await ok(
+      h.cp.imageTypographyOp(clipId, { op: 'align-canvas', elementIds: [id], mode: 'stretch' }),
+    );
+    expect(stretched.changed).toBe(1);
+    const after = (await ok(h.cp.getTypographyDoc(clipId, 'full'))).elements.find((e) => e.id === id) as unknown as {
+      frame: { x: number; y: number; w: number; h: number };
+      fit?: string;
+    };
+    expect(after.frame).toMatchObject({ x: 0, y: 0, w: canvas.w, h: canvas.h });
+    expect(after.fit).toBe('fill');
+
+    const bad = await h.cp.imageTypographyOp(clipId, {
+      op: 'align-canvas',
+      elementIds: [id],
+      mode: 'diagonal' as never,
+    });
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error.code).toBe('invalid-argument');
+
+    // 不是图片 / 不存在的 id 在改动之前报错。
+    const textId = (await ok(h.cp.addTypographyElement(clipId, { kind: 'text', text: 'X' }))).elementId;
+    await ok(
+      h.cp.addTypographyElement(clipId, {
+        kind: 'shape',
+        shape: 'rect',
+        frame: { x: 0, y: 0, w: 10, h: 10 },
+      }),
+    );
+    const lines = await code(
+      h.cp.imageTypographyOp(clipId, { op: 'align-canvas', elementIds: [textId], mode: 'center' }),
+    );
+    expect(lines).toBe('invalid-argument');
+  });
+});

@@ -11,7 +11,7 @@
 
 import type { MenuItem } from './controls/menu-model';
 import type { ProjectRef } from '../project/handles';
-import { forgetRecentProject, openProjectFolder } from './project-actions';
+import { copyPathText, forgetRecentProject, openProjectFolder } from './project-actions';
 import { tr } from '../i18n/index.svelte';
 
 /**
@@ -19,6 +19,7 @@ import { tr } from '../i18n/index.svelte';
  *   `deleteProjectFromDisk(ref)`。
  */
 export function recentMenuItems(ref: ProjectRef, ondelete: (ref: ProjectRef) => void): MenuItem[] {
+  const path = ref.path ?? '';
   return [
     {
       id: 'open-folder',
@@ -27,6 +28,17 @@ export function recentMenuItems(ref: ProjectRef, ondelete: (ref: ProjectRef) => 
       testid: 'recent-menu-open',
       onselect: () => void openProjectFolder(ref),
     },
+    ...(path
+      ? [
+          {
+            id: 'copy-path',
+            label: tr('app.copyPath'),
+            icon: 'copy' as const,
+            testid: 'recent-menu-copy-path',
+            onselect: () => void copyPathText(path),
+          },
+        ]
+      : []),
     {
       // 只动列表，不碰磁盘 —— 所以没有二次确认：再打开一次就回来了。
       id: 'forget',

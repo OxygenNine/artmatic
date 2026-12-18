@@ -70,6 +70,13 @@ export interface PoolItem {
   linked?: boolean;
   /** linked 的原文件在本次会话里变过（只提示，不自动换内容）。 */
   stale?: boolean;
+  /**
+   * linked 素材的本机原文件绝对路径。
+   *
+   * 浏览器 FSA 句柄是不透明引用（`localOf` 给的是 `fsa:<id>`），拿不到真实路径；
+   * 那一路为 `null`，界面只显示「引用」徽标而不编造路径。
+   */
+  sourcePath?: string | null;
   /** 预剪辑范围（v13，只有视频有）。插入时用当前激活的那一个。 */
   ranges?: AssetTrimRange[];
   activeRange?: AssetTrimRange | null;
@@ -82,7 +89,13 @@ export interface PoolItem {
  * 而「这一行显示多大」只需要字节数。
  */
 type PoolSource = Pick<AssetStore, 'ids' | 'input' | 'size'> &
-  Partial<Pick<AssetStore, 'modeOf' | 'isStale' | 'originName' | 'addedAt' | 'modifiedAt'>>;
+  Partial<Pick<AssetStore, 'modeOf' | 'isStale' | 'originName' | 'addedAt' | 'modifiedAt' | 'localOf'>>;
+
+/** 本机原文件路径：`fsa:` 是句柄键，不是路径。 */
+function sourcePathOf(store: PoolSource, id: string): string | null {
+  const local = store.localOf?.(id) ?? null;
+  return local && !local.startsWith('fsa:') ? local : null;
+}
 
 export function buildPoolItems(
   declared: Readonly<Record<string, Asset>>,
@@ -113,6 +126,7 @@ export function buildPoolItems(
       missing: !input,
       linked: store.modeOf?.(id) === 'linked',
       stale: store.isStale?.(id) === true,
+      sourcePath: sourcePathOf(store, id),
       ...(a.kind === 'video' && a.ranges?.length
         ? { ranges: a.ranges, activeRange: activeRangeOf(a) }
         : {}),
@@ -134,6 +148,7 @@ export function buildPoolItems(
       addedAt: store.addedAt?.(id) ?? null,
       modifiedAt: store.modifiedAt?.(id) ?? null,
       missing: false,
+      sourcePath: sourcePathOf(store, id),
     });
   }
 

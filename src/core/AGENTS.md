@@ -386,6 +386,10 @@ placement pass（`src/engine/placement.frag.ts`）。
 `{ kind:'asset', assetId, channel }`（读一张图片素材）、`{ kind:'none' }`（有过、现在空着）。
 
 - 通道 `luma | alpha | r | g | b`，索引就是 GLSL 的 `u_channel`（`MASK_CHANNEL_INDEX`）。
+- **反色**：`clip` / `asset` 引用可带 `invert?: boolean`（只存 `true`，缺省省略）。语义是
+  `1 - 所选通道`（亮度、alpha、r/g/b 都一样），在渲染侧提取通道时取反，所以两种用法
+  （`composite` / `input`）自动一致。`maskRefTarget` 把它归一成 `invert: boolean`；
+  `sanitizeMaskRef` 对非布尔 `invert` 视为坏形状删掉。
 - 挂在**实例**上而不是片段上：同一片段的两个模块可以吃不同来源。
 - `kind:'none'` 与「没有这个字段」在渲染侧等价，但读回/撤销栈里不等价 ——
   删除被引用片段时**置 none 而不是删键**（`ProjectStore.clearMaskRefs`）。

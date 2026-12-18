@@ -32,6 +32,7 @@
   import Modal from './controls/Modal.svelte';
   import SideNav from './controls/SideNav.svelte';
   import Button from './controls/Button.svelte';
+  import IconButton from './controls/IconButton.svelte';
   import ConfirmDialog from './ConfirmDialog.svelte';
   import Menu from './controls/Menu.svelte';
   import Icon from './Icon.svelte';
@@ -46,6 +47,7 @@
     cleanupOrphanFiles,
     clearProjectTrash,
     deleteAllUnused,
+    copyPathText,
     deleteProjectFromDisk,
     deleteUnusedAsset,
     getProjectUsage,
@@ -60,6 +62,7 @@
     type ProjectUsage,
   } from './project-actions';
   import { importProjectPackage, packProjectNow, pickProjectPackage, type PickedPackage } from './package-actions';
+  import { isPathDir } from '../project/path-dir';
 
   interface Props {
     onclose: () => void;
@@ -96,10 +99,23 @@
 
   /* ------------------------------------------------------------ 概览 */
 
-  /** 当前工程的素材计数。`void appState.version` 让它在工程改动时重算。 */
+  /** 工程材料的素材计数。`void appState.version` 让它在工程改动时重算。 */
   const assetInfo = $derived.by(() => {
     void appState.version;
     return { count: appState.assets.ids().length, bytes: appState.assets.totalBytes() };
+  });
+
+  /** 当前工程目录的本机绝对路径（桌面壳的路径句柄才有；浏览器 FSA 拿不到）。 */
+  const projectPath = $derived.by(() => {
+    void appState.version;
+    void appState.projectDir;
+    const dir = appState.projectDir;
+    return isPathDir(dir) ? dir.path : '';
+  });
+  const projectDirName = $derived.by(() => {
+    void appState.version;
+    void appState.projectDir;
+    return appState.projectDir?.name ?? '';
   });
 
   /* ------------------------------------------------------- 素材审计 */
@@ -388,8 +404,22 @@
           <span>{tr('app.name')}</span>
           <span data-testid="project-name">{appState.projectName}</span>
           <span>{tr('app.location')}</span>
-          <span data-testid="project-location">
-            {tr(appState.projectDir ? 'app.dirConnected' : 'app.dirNotChosen')}
+          <span class="location" data-testid="project-location">
+            {#if projectPath}
+              <span class="mono loc-path" title={projectPath}>{projectPath}</span>
+              <IconButton
+                icon="copy"
+                label={tr('app.copyPath')}
+                tipText={tr('app.copyPath')}
+                size="sm"
+                testid="project-location-copy"
+                onclick={() => void copyPathText(projectPath)}
+              />
+            {:else if appState.projectDir}
+              {tr('app.dirConnected')}{#if projectDirName}<span class="mono dim"> · {projectDirName}</span>{/if}
+            {:else}
+              {tr('app.dirNotChosen')}
+            {/if}
           </span>
           <span>{tr('app.status')}</span>
           <span data-testid="project-dirty">
@@ -718,6 +748,17 @@
   /* 未保存用主题色：它是「该做点什么」的提示，不是错误。 */
   .dirty {
     color: var(--accent);
+  }
+  .location {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+    min-width: 0;
+  }
+  .loc-path {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    user-select: text;
   }
 
   .mono {

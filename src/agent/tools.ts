@@ -1365,9 +1365,10 @@ export const AGENT_TOOLS: ToolSpec[] = [
       "On target:'effect' you may pass `params`, `enabled`, `mask`, or any combination — switching a " +
       'single instance off is how you tell two candidate looks apart without removing anything.\n' +
       '`mask` binds an EXTERNAL mask texture to that instance (only effects whose capability lists ' +
-      "`flags.mask: true`, e.g. grade-qualifier). Shape: { kind: 'clip', clipId, channel } reads " +
-      "another clip's rendered layer, { kind: 'asset', assetId, channel } reads an image asset, " +
-      'null removes it. channel is luma | alpha | r | g | b (default luma). The referenced clip is ' +
+      "`flags.mask: true`, e.g. grade-qualifier). Shape: { kind: 'clip', clipId, channel, invert? } reads " +
+      "another clip's rendered layer, { kind: 'asset', assetId, channel, invert? } reads an image asset, " +
+      'null removes it. channel is luma | alpha | r | g | b (default luma); invert:true uses 1 - channel. ' +
+      'The referenced clip is ' +
       'evaluated at the same t as its own layer INCLUDING its bound effect chain, so it is a real ' +
       'dependency — a reference that would form a cycle (or nest deeper than 8) is rejected with ' +
       'code conflict.\n' +
@@ -1393,7 +1394,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       p(
         'mask',
         'json',
-        "target=effect only: external mask { kind, clipId|assetId, channel } or null to remove.",
+        "target=effect only: external mask { kind, clipId|assetId, channel, invert? } or null to remove.",
       ),
     ],
     writes: true,
@@ -1953,8 +1954,8 @@ export const AGENT_TOOLS: ToolSpec[] = [
     description:
       "Add a text / shape / image element. element.kind selects the variant: " +
       "{kind:'text', text, frame?, style?, fill?, boxFill?, boxStroke?} | " +
-      "{kind:'shape', shape, frame?, fill?, stroke?, radius?, sides?, waist?, inner?, angle?, corners?, path?} | " +
-      "{kind:'image', assetId, frame?, fit?, crop?}. " +
+      "{kind:'shape', shape, frame?, fill?, stroke?, radius?, sides?, waist?, inner?, angle?, corners?, path?, imageFill?} | " +
+      "{kind:'image', assetId, frame?, fit?, radius?, crop?, key?, quad?, adjust?, recolor?, border?, filter?}. " +
       'Every variant also accepts `animation` (one) or `animations` (array) — same schema as ' +
       'typo_set_animation (preset / keys / custom css), so the element can arrive already ' +
       'animated in ONE call — plus `transform3d` for element-level 3D. ' +
@@ -2059,10 +2060,17 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'pair it with pathUnit:"px" for text-outline paths), pathUnit, clipFrame, ' +
       'gen (to re-seed a generated shape), animations (replace the list) / animation (replace ' +
       'with one) / addAnimation (append) / removeAnimations:true. ' +
-      'Image-only: adjust ({brightness,contrast,saturation,sharpen,soften,curves} — MERGES, null removes; ' +
-      'curves is {master?,r?,g?,b?:[{x,y}]} in 0..1), recolor ({color,shadow,amount 0..1}), ' +
-      'border ({color,width} px, drawn inside), filter ({id,amount 0..1, shadow?,highlight? hex for duotone}, ids in ' +
-      'get_typography_capabilities({sections:["images"]}).images.filter.ids). Shape-only: imageFill ({assetId,fit}) clips that ' +
+      'Image-only: crop ({x,y,w,h} source ratios 0..1, or null = restore the full image), ' +
+      'key (chroma key {color #rrggbb, tolerance?, softness?, spill?} — MERGES, null removes), ' +
+      'quad ({tl,tr,br,bl}, each [x,y] in 0..1 frame space — null removes), ' +
+      'adjust ({brightness,contrast,saturation,sharpen,soften,curves} — MERGES, null removes; ' +
+      'curves is {master?,r?,g?,b?:[{x,y}]} in 0..1), recolor ({color,shadow,amount 0..1} — colors are ' +
+      '#rrggbb hex; MERGES, null removes), ' +
+      'border ({color #rrggbb or @theme ref, width} px, drawn inside; null removes), filter ({id,amount 0..1, ' +
+      'shadow?,highlight? #rrggbb for duotone}, ids in ' +
+      'get_typography_capabilities({sections:["images"]}).images.filter.ids; null removes). ' +
+      'Also see typo_image_op for crop-aspect / crop-reset / crop-box / clip-shape / align-canvas. ' +
+      'Shape-only: imageFill ({assetId,fit}) clips that ' +
       'picture to the path — while it is set, `fill` is ignored (this is what crop-to-shape produces). ' +
       'Unknown keys are ignored. ' +
       'Returns the whole element ' +
@@ -2341,6 +2349,57 @@ export const AGENT_TOOLS: ToolSpec[] = [
       p('amplitude', 'number', 'Max displacement in document px (0.2..48).'),
       p('wavelength', 'number', 'Noise wavelength in document px (8..400).'),
       p('seed', 'integer', 'PRNG seed; the same seed + geometry reproduces the same wobble.'),
+    ],
+    writes: true,
+  },
+  {
+    name: 'typo_image_op',
+    description:
+      'Image geometry tools (the editor "Image Format" ribbon actions), ONE op per call, one ' +
+      'undo entry. `elementIds` must name unlocked image elements (ids are validated before ' +
+      'anything changes). Returns { elementIds, changed } where elementIds are the ones actually ' +
+      'modified. Ops://n' +
+      '- crop-aspect { ratio }: crop to a SOURCE aspect ratio (width / height, positive number; ' +
+      '1 = square, 1.7778 = 16:9) as a centered window — needs the asset\'s stored pixel size. ' +
+      'contain / none fit is switched to cover so the window fills the frame.\n' +
+      '- crop-reset: restore the full image (drops `crop`; same as the crop menu "original").\n' +
+      '- crop-box { elementIds: [one id], box: { x0, y0, x1, y1 } }: same as dragging a crop box ' +
+      'on the canvas. box is in ELEMENT-LOCAL px (unrotated frame, origin = frame top-left, ' +
+      'axes across frame.w / frame.h); it shrinks the frame to the cropped region and writes the ' +
+      'matching crop. Degenerate results (< 1% of the source on an axis) are ignored.\n' +
+      '- clip-shape { shape }: turn images in place into a shape clipped to the picture (kind ' +
+      'becomes "shape", fill none, imageFill {assetId, fit:"cover"}); id, frame, name, blend, ' +
+      'opacity, visibility, lock, animations, transform3d, shadows, blur and group are preserved. ' +
+      'shape is a preset key from SHAPE_PRESETS (rect, round-rect, corner-rect, notched-rect, ' +
+      'ellipse, triangle, pentagon, hexagon, octagon, star5, star6, trapezoid, parallelogram, ' +
+      'diamond, pie, arc, chord, crescent, ring, frame, arrow); "line" is rejected.\n' +
+      '- align-canvas { mode }: mode = center | center-h | center-v | fit | fill | stretch. ' +
+      'center* moves the frame to the canvas center; fit / fill scale the frame to fit / fill the ' +
+      'canvas keeping its current aspect (centered) and set fit to contain / cover; stretch fills ' +
+      'the canvas and sets fit to fill.',
+    params: [
+      OPT_CLIP_ID,
+      req('op', 'string', 'crop-aspect | crop-reset | crop-box | clip-shape | align-canvas', {
+        enum: ['crop-aspect', 'crop-reset', 'crop-box', 'clip-shape', 'align-canvas'],
+      }),
+      req('elementIds', 'stringArray', 'Unlocked image element ids (crop-box: exactly one).'),
+      p('ratio', 'number', 'crop-aspect: source aspect ratio width / height (> 0).'),
+      p('box', 'json', 'crop-box: { x0, y0, x1, y1 } in element-local px.', {
+        schema: {
+          type: 'object',
+          properties: {
+            x0: { type: 'number' },
+            y0: { type: 'number' },
+            x1: { type: 'number' },
+            y1: { type: 'number' },
+          },
+          required: ['x0', 'y0', 'x1', 'y1'],
+        },
+      }),
+      p('shape', 'string', 'clip-shape: shape preset key (e.g. rect, ellipse, round-rect, star5).'),
+      p('mode', 'string', 'align-canvas: center | center-h | center-v | fit | fill | stretch', {
+        enum: ['center', 'center-h', 'center-v', 'fit', 'fill', 'stretch'],
+      }),
     ],
     writes: true,
   },

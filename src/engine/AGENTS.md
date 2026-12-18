@@ -134,7 +134,8 @@ function buildStack(project: Project, t: number): Stack {
   标签页卡死，比白蒙版坏得多）。
 - **不需要在这一帧的 op 列表里**：引用的是**片段**，不是「这一帧恰好画了什么」。
   被引用片段所在轨道被禁用、片段不在播放头下，都照样求值。
-- **一帧一次**：键是 `kind:id:channel`，两处引用同一个蒙版的同一通道只渲一次。
+- **一帧一次**：键是 `kind:id:channel`（带 `invert` 时再加 `:invert`），两处引用同一个蒙版的同一通道 / 同一反色设置只渲一次；
+  `invert` 在通道提取的 `MASK_FRAG` 里做 `v = 1 - v`（`u_invert` int），所以 `composite` 与 `input` 两种用法共享同一张反色蒙版。
 - **层草稿与绑定链草稿都按 `maskDepth` 分开**（`maskLayers` / `boundScratch`）：
   蒙版求值会在一条链跑到一半时去渲另一层，共用一张草稿就是把外层正在算的结果
   覆盖掉 —— 表现是「接了蒙版之后那层颜色不对」，不报错。

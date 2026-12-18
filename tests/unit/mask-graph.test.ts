@@ -104,7 +104,19 @@ describe('MaskRef 的形状', () => {
       assetId: 'a1',
       channel: 'alpha',
     });
+    expect(sanitizeMaskRef({ kind: 'clip', clipId: 'c1', channel: 'luma', invert: true })).toEqual({
+      kind: 'clip',
+      clipId: 'c1',
+      channel: 'luma',
+      invert: true,
+    });
+    expect(sanitizeMaskRef({ kind: 'clip', clipId: 'c1', channel: 'luma', invert: false })).toEqual({
+      kind: 'clip',
+      clipId: 'c1',
+      channel: 'luma',
+    });
     // 坏值一律 null（调用方据此删键），不抛：手改 JSON 不该让工程打不开。
+    expect(sanitizeMaskRef({ kind: 'clip', clipId: 'c1', channel: 'luma', invert: 'yes' })).toBeNull();
     expect(sanitizeMaskRef({ kind: 'clip', clipId: 'c1', channel: 'luminance' })).toBeNull();
     expect(sanitizeMaskRef({ kind: 'clip', channel: 'luma' })).toBeNull();
     expect(sanitizeMaskRef({ kind: 'video', id: 'x' })).toBeNull();
@@ -119,6 +131,13 @@ describe('MaskRef 的形状', () => {
       kind: 'clip',
       id: 'c',
       channel: 'r',
+      invert: false,
+    });
+    expect(maskRefTarget({ kind: 'clip', clipId: 'c', channel: 'r', invert: true })).toEqual({
+      kind: 'clip',
+      id: 'c',
+      channel: 'r',
+      invert: true,
     });
     expect(maskRefOf({ inputs: { mask: { kind: 'none' } } })).toEqual({ kind: 'none' });
     expect(maskRefOf({})).toBeNull();

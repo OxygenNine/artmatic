@@ -822,6 +822,29 @@ export async function saveProjectNow(): Promise<boolean> {
   return writeTo(p, p.dir, p.key);
 }
 
+/**
+ * 保存指定 id 的工程（关闭脏选项卡时的「保存并退出」）。
+ *
+ * 必须按 id 找而不是用当前工程：用户可能在目录选择器开着时切到别的选项卡，
+ * 而这里要保存的是**被关闭的那一份**。没有目录时走另存为并让用户选位置，
+ * 选完取消或保存失败都不关。
+ */
+export async function saveProjectById(id: string): Promise<boolean> {
+  if (appState.projectBusy) return false;
+  const p = appState.projects.find((x) => x.id === id);
+  if (!p) return false;
+  if (p.dir && p.key) return writeTo(p, p.dir, p.key);
+  if (!platform.fs && !hasDirectoryPicker()) {
+    appState.flash(tr('err.platform.saveDirUnsupported'), 'error');
+    return false;
+  }
+  const picked = await pickProjectDirectory('artmatic-save');
+  if (!picked) return false;
+  // 选择器期间可能已被关掉 / 打开流程替换：那一份不再属于当前选项卡就不写盘。
+  if (!appState.projects.includes(p)) return false;
+  return writeTo(p, picked.dir, picked.key);
+}
+
 /* ------------------------------------------------------- 渲染期素材恢复 */
 
 /**
@@ -1261,6 +1284,18 @@ export async function relinkAsset(assetId: string): Promise<boolean> {
     appState.flash(tr('app.cleanupFailed', { detail: msg(e) }), 'error');
     return false;
   }
+}
+
+/** 复制一段路径到系统剪贴板并给出提示。路径为空时什么都不做。 */
+export async function copyPathText(text: string): Promise<boolean> {
+  if (!text) return false;
+  const res = await platform.writeTextToClipboard(text);
+  if (res === 'ok') {
+    appState.flash(tr('app.pathCopied'), 'success');
+    return true;
+  }
+  appState.flash(tr('app.pathCopyFailed'), 'error');
+  return false;
 }
 
 /* ------------------------------------------------------------ 崩溃恢复 */

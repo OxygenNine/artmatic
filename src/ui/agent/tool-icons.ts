@@ -140,6 +140,7 @@ const TOOL_ICONS: Record<string, IconName> = {
   typo_divide: 'squares-divide',
   typo_convert_to_path: 'spline',
   typo_hand_drawn: 'pen-tool',
+  typo_image_op: 'crop',
   typo_set_canvas_size: 'frame',
   typo_set_camera: 'camera',
   typo_set_camera_animation: 'film',

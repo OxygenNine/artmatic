@@ -1398,6 +1398,21 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
             ),
           );
 
+        case 'typo_image_op':
+          return unwrap(
+            await control.imageTypographyOp(
+              typeof args.clipId === 'string' ? args.clipId : undefined,
+              {
+                op: String(args.op ?? '') as never,
+                elementIds: Array.isArray(args.elementIds) ? args.elementIds.map(String) : [],
+                ...(args.ratio !== undefined ? { ratio: Number(args.ratio) } : {}),
+                ...(args.box !== undefined ? { box: args.box as never } : {}),
+                ...(typeof args.shape === 'string' ? { shape: args.shape } : {}),
+                ...(typeof args.mode === 'string' ? { mode: args.mode as never } : {}),
+              },
+            ),
+          );
+
         case 'typo_set_camera':
           return unwrap(
             await control.setTypographyCamera(

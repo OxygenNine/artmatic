@@ -147,6 +147,7 @@ export const inspector = {
   'insp.maskChannelR': '红',
   'insp.maskChannelG': '绿',
   'insp.maskChannelB': '蓝',
+  'insp.maskInvert': '反色',
   'insp.maskCycle': '无法连接：这两条链互相引用（成环）',
 
   /* 调色精度：中间缓冲拿不到 16F 时的降级提示（判定见 core/grade.ts）。 */

@@ -27,13 +27,17 @@ import { loadPoolPinyin, poolPinyinHaystack } from '../../src/ui/pool-pinyin';
  * 落点顺延、撑长工程时长、撤销栈都是它的行为，替身会把被测对象换掉。
  */
 
-type PoolSource = Pick<AssetStore, 'ids' | 'input' | 'size'>;
+type PoolSource = Pick<AssetStore, 'ids' | 'input' | 'size'> & {
+  localOf: (id: string) => string | null;
+};
 
 interface FakeItem {
   kind: Asset['kind'];
   name: string;
   /** 不给 = 没有字节（generated 素材的形态）。 */
   bytes?: Uint8Array | null;
+  /** 本机原文件路径；给 `fsa:` 模拟浏览器句柄键。 */
+  local?: string | null;
 }
 
 function fakeStore(items: Record<string, FakeItem>): PoolSource {
@@ -44,6 +48,7 @@ function fakeStore(items: Record<string, FakeItem>): PoolSource {
       return it ? { kind: it.kind, name: it.name, originName: `${it.name}.bin` } : null;
     },
     size: (id) => items[id]?.bytes?.byteLength ?? null,
+    localOf: (id) => items[id]?.local ?? null,
   };
 }
 
@@ -112,6 +117,21 @@ describe('buildPoolItems：把工程表与素材仓合成一行', () => {
     const items = buildPoolItems({}, fakeStore({ x: { kind: 'image', name: 'half.png', bytes: new Uint8Array([7]) } }));
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ id: 'x', kind: 'image', name: 'half.png', missing: false });
+  });
+
+  it('sourcePath 只给本机绝对路径；浏览器的 fsa 句柄键不冒充路径', () => {
+    const items = buildPoolItems(
+      {
+        a: asset('image', 'desk.png'),
+        b: asset('image', 'web.png'),
+      },
+      fakeStore({
+        a: { kind: 'image', name: 'desk.png', local: 'D:\\media\\desk.png' },
+        b: { kind: 'image', name: 'web.png', local: 'fsa:b' },
+      }),
+    );
+    expect(items.find((i) => i.id === 'a')?.sourcePath).toBe('D:\\media\\desk.png');
+    expect(items.find((i) => i.id === 'b')?.sourcePath).toBeNull();
   });
 
 

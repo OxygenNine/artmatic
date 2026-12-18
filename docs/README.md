@@ -20,6 +20,7 @@
 | `typography-perf.md` | 排版捕获的实测与优化候选（含 B2 镜头下放、snapdom 升级实测、元素级分解方案） | **现行**（数字按 §7.5 之后的读） |
 | `preview-cache.md` | 预览渲染缓存（整帧烘 MP4）的设计、键与失效、播放三态 | **现行** |
 | `agent-control-plane.md` | Agent 控制平面的方法表、工具面、边界；含「仓库坐标」附录 | **现行** |
+| `demo-library.md` | Demo Library：范例工程库 + Agent 无头沙盒（取代 harness-v2 的 look_library 与沙盒片段） | **设计稿，未实现** |
 | `agent-harness-v2.md` | 0.4.1 Agent Harness V2 设计：感知 / 资产 / 批评三层 + 沙盒代码面 + 自主度模式 + Wish-Bench 评测 | **设计稿，未实现** |
 | `provider-matrix.md` | LLM 厂商差异矩阵（端点、鉴权、工具调用形状、待实测项） | **现行** |
 | `electron-compat.md` | 桌面壳：官方构建的编解码器、preload/IPC、`artmatic-asset://`、打包 | **现行** |

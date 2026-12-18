@@ -46,7 +46,9 @@
   因此加号**不需要脏检查**（它不覆盖任何东西）。
 - **关闭**：`closeProject(id, { force })` 返回 `'ok' | 'dirty' | 'missing'`。脏的返回 `'dirty'`
   由 UI 弹 `ConfirmDialog`，确认后才带 `force` 再调一次。**不是拒绝** —— 拒绝等于死胡同
-  （关不掉，又不知道下一步干什么）。确认框要说清后果是**丢失**。
+  （关不掉，又不知道下一步干什么）。确认框要说清后果是**丢失**，并带一个「保存并退出」
+  （`ConfirmDialog` 的 `extraLabel` / `onextra`）：先按 id 保存那份工程（`saveProjectById`，
+  没目录时走另存为），成功才带 `force` 关；目录选择失败或保存失败时选项卡保留。
 - **工程列表允许为空**。`appState.hasProject` 是唯一判据；空集时 `activeProject` 回落到一个
   **丢弃用的 `placeholder` 空白工程**，既不是抛错也不是「自动补一份新的」（后者正是
   「关掉空工程看起来没反应」的根因）。空界面（`ui/EmptyState.svelte`）仍是一层
@@ -644,7 +646,9 @@ Esc 回时间轴。离开时调 `appState.refreshPreview()`，否则预览尺寸
   接蒙版就只能退回时间轴，而「接哪里」正是要边看边定的东西。缺了它的表现是
   「明明加了局部选取，色轮区却只显示『需添加基础调色』」。
 - **蒙版接线是一个共用组件**（`ui/controls/MaskField.svelte`）：检查器与调色页同一份，
-  候选用 `maskPathExists(边表, 目标, 所有者)` 过滤（一次建图，不逐候选重建）。
+  候选用 `maskPathExists(边表, 目标, 所有者)` 过滤（一次建图，不逐候选重建）。通道下拉
+  旁还有一个「反色」复选（`invert`，`1 - 通道`），切换时写回同一个引用；拾取意图也带
+  当前 `channel` / `invert`，否则「先勾反色再点时间轴」会被静默丢成非反色。
   检查器里**每个特效实例都有这一行**（缺省 `composite` 模式在链上混回），不要再按
   def 决定要不要显示 —— 那会把「只有声明过的才能用」重新引进来。
 - 曲线是**四张并排**（主 / R / G / B），不是页签：调色最常做的是「提主曲线之后 R 偏了」，
@@ -997,6 +1001,8 @@ Svelte 组件的 `<style>` 是 scoped 的，组件规则不会外泄 —— **�
   关工程选项卡（`confirm-close-project-agent`）、新会话（`confirm-agent-new-chat`）、
   关页面（`beforeunload`，判据 `anyDirty || anyBusy`）。
 
+- **Agent 输入框发送键是偏好**（`AgentPrefs.sendKey`）：`enter`（默认，Enter 发送 /
+  Shift+Enter 换行）或 `shift-enter`（反之），在设置 → 行为里选。斜杠菜单仍先吃 Enter 选中。
 - **Agent 的输入框是浮动的，不是流里的最后一块**：`position: absolute` 贴底，
   消息区用 `bind:clientHeight` 量出来的真实高度留底部内边距。它内部有附图、
   模型 / 思考强度的二级菜单。消息列表里每个子项必须 `flex: 0 0 auto`

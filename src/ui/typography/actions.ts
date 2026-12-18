@@ -103,14 +103,15 @@ import {
   type ImageRecolor,
 } from '../../typography/image-effects';
 import {
-  cropForAspect,
-  cropImageToBox,
-  frameForAlign,
+  alignImageToCanvas,
+  cropImageElementToBox,
   resizeFrameCentered,
+  setImageCropAspect as setImageCropAspectOn,
   type ImageAlignMode,
   type ImageCropRect,
   type LocalCropBox,
 } from '../../typography/image-geometry';
+import { clipImagesToShape as clipImagesToShapeOp } from '../../typography/shape-convert';
 import {
   cloneFragment,
   expandToGroups,
@@ -2774,20 +2775,8 @@ export function createTypographyActions(): TypographyActions {
     setImageCropAspect(ratio) {
       editorState.commit(tr('typo.undo.imgCrop'), (doc) => {
         for (const el of onlyImage(doc)) {
-          if (ratio === null) {
-            delete el.crop;
-            continue;
-          }
-          const nat = imageSourceFor(el.assetId);
-          if (!nat) continue;
-          const rect = cropForAspect({ w: nat.w, h: nat.h }, ratio);
-          if (!rect) continue;
-          el.crop = rect;
-          /*
-           * `contain` / `none` 下裁出来的窗口会留边（窗口不是元素框的比例），
-           * 用户会以为「裁剪没生效」。提到 `cover` 之后窗口正好铺满。
-           */
-          if (el.fit === 'contain' || el.fit === 'none') el.fit = 'cover';
+          const nat = ratio === null ? null : imageSourceFor(el.assetId);
+          setImageCropAspectOn(el, nat, ratio);
         }
       });
     },
@@ -2815,36 +2804,13 @@ export function createTypographyActions(): TypographyActions {
         if (!el || el.kind !== 'image' || el.locked) return;
         const nat = imageSourceFor(el.assetId);
         if (!nat || !(nat.w > 0) || !(nat.h > 0)) return;
-        const res = cropImageToBox(
-          el.frame,
-          { w: nat.w, h: nat.h },
-          el.crop ?? null,
-          el.fit,
-          box,
-        );
-        if (!res) return;
-        el.frame = res.frame;
-        el.crop = res.crop;
-        el.fit = res.fit;
+        cropImageElementToBox(el, nat, box);
       });
     },
 
     alignImagesToCanvas(mode) {
       editorState.commit(tr('typo.undo.imgAlign'), (doc) => {
-        for (const el of onlyImage(doc)) {
-          const next = frameForAlign(el.frame, doc.size, mode);
-          el.frame = {
-            x: r2(next.x ?? el.frame.x),
-            y: r2(next.y ?? el.frame.y),
-            w: Math.max(1, r2(next.w ?? el.frame.w)),
-            h: Math.max(1, r2(next.h ?? el.frame.h)),
-            rot: el.frame.rot,
-          };
-          // `stretch` 要配 `fill` 才是「拉伸铺满」；其余两种配对应的等比语义。
-          if (mode === 'stretch') el.fit = 'fill';
-          else if (mode === 'fit' && el.fit === 'fill') el.fit = 'contain';
-          else if (mode === 'fill' && el.fit !== 'cover') el.fit = 'cover';
-        }
+        for (const el of onlyImage(doc)) alignImageToCanvas(el, doc.size, mode);
       });
     },
 
@@ -2864,44 +2830,10 @@ export function createTypographyActions(): TypographyActions {
     },
 
     clipImagesToShape(presetKey) {
-      const preset = SHAPE_PRESETS.find((p) => p.key === presetKey);
-      // 直线没有面积，拿来当裁剪框等于把图片删掉。
-      if (!preset || preset.id === 'line') return;
+      // 直线没有面积，拿来当裁剪框等于把图片删掉（共享函数同样过滤）。
+      if (!SHAPE_PRESETS.some((p) => p.key === presetKey)) return;
       editorState.commit(tr('typo.undo.clipShape'), (doc) => {
-        const ids = selectedIds();
-        doc.elements = doc.elements.map((el) => {
-          if (el.kind !== 'image' || !ids.has(el.id) || el.locked) return el;
-          /*
-           * **沿用同一个 id**：动画的 `data-anim-id`、组归属、当前选中全部靠它，
-           * 换 id 就等于「裁成形状之后动画没了、选择也丢了」。
-           * `docSignature` 带 kind，所以舞台会按新类型重建节点（那条路是必须的）。
-           */
-          const shape = createShapeElement(doc.size, preset.id, {
-            id: el.id,
-            name: el.name,
-            frame: { ...el.frame },
-            blend: el.blend,
-            opacity: el.opacity,
-            visible: el.visible,
-            locked: el.locked,
-            animations: el.animations,
-            transform3d: el.transform3d,
-            shadows: el.shadows,
-            blur: el.blur,
-            radius: preset.radius,
-            sides: preset.sides,
-            waist: preset.waist,
-            angle: preset.angle,
-            inner: preset.inner,
-            corners: preset.corners,
-            fill: { kind: 'none' },
-            stroke: null,
-          });
-          if (el.groupId) shape.groupId = el.groupId;
-          // 图片填满形状（`cover`）：裁成形状之后再留边就只是「一个框」。
-          shape.imageFill = { assetId: el.assetId, fit: 'cover' };
-          return shape;
-        });
+        clipImagesToShapeOp(doc, selectedIds(), presetKey);
       });
     },
 

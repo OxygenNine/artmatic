@@ -227,6 +227,40 @@ test('外部蒙版：被引用片段只覆盖左半 ⇒ 只有左半被调亮', 
   expect(Math.abs(greenRight[0] - baseRight[0]), 'channel=g 时蒙版应当是 0').toBeLessThanOrEqual(3);
 });
 
+test('蒙版反色：alpha 反色后只有右半生效，左半不动', async ({ page }) => {
+  await page.goto('/');
+  await page.waitForFunction(() => Boolean((window as never as { __artmatic?: unknown }).__artmatic));
+  const stage = await buildStage(page);
+
+  await page.evaluate(
+    ({ clipId, instanceId, maskClipId }) =>
+      (window as never as Api).__artmatic.store.setEffectMaskRef(clipId, instanceId, {
+        kind: 'clip',
+        clipId: maskClipId,
+        channel: 'alpha',
+        invert: true,
+      }),
+    { clipId: stage.fxClipId, instanceId: stage.fxInstanceId, maskClipId: stage.maskClipId },
+  );
+
+  const base = await page.evaluate(() => {
+    const A = (window as never as Api).__artmatic;
+    A.store.updateClip('e2e-mask-fx', 'e2e: 关掉特效', (c) => {
+      c.chain[0]!.enabled = false;
+    });
+    return true;
+  });
+  expect(base).toBe(true);
+  const leftBase = await pixelAt(page, 0.25);
+  const rightBase = await pixelAt(page, 0.75);
+
+  await setEnabled(page, stage, true);
+  const left = await pixelAt(page, 0.25);
+  const right = await pixelAt(page, 0.75);
+  expect(Math.abs(left[0] - leftBase[0]), '反色 alpha 在左半为 0，左半不该变').toBeLessThanOrEqual(3);
+  expect(right[0] - rightBase[0], '反色 alpha 在右半为 1，右半必须被调亮').toBeGreaterThan(40);
+});
+
 test('检查器里能接上：每个特效都有这一行', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => Boolean((window as never as Api).__artmatic));
@@ -264,6 +298,19 @@ test('检查器里能接上：每个特效都有这一行', async ({ page }) => 
     return clip?.chain?.[0]?.inputs?.mask ?? null;
   }, stage.fxClipId);
   expect(rechannelled).toEqual({ kind: 'clip', clipId: 'e2e-mask-src', channel: 'alpha' });
+
+  await page.getByTestId('effect-mask-invert').click();
+  const inverted = await page.evaluate((clipId) => {
+    const A = (window as never as Api).__artmatic;
+    const clip = A.store.findClip(clipId)?.clip as { chain?: { inputs?: { mask?: unknown } }[] } | undefined;
+    return clip?.chain?.[0]?.inputs?.mask ?? null;
+  }, stage.fxClipId);
+  expect(inverted).toEqual({
+    kind: 'clip',
+    clipId: 'e2e-mask-src',
+    channel: 'alpha',
+    invert: true,
+  });
 
   /*
    * 换成另一个特效（blur 的 shader 里没有一行蒙版代码）：这一行**仍然在**

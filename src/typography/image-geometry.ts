@@ -15,7 +15,7 @@
  */
 
 import type { MessageKey } from '../i18n/locales';
-import type { Size, TextureFrame } from './document';
+import type { ImageElement, Size, TextureFrame } from './document';
 
 export interface ImageCropRect {
   x: number;
@@ -274,4 +274,61 @@ export function cropImageToBox(
     },
     fit: fit === 'none' ? 'cover' : fit,
   };
+}
+
+/* ------------------------------------------------- 元素级操作（编辑器与 Agent 共用） */
+
+/**
+ * 把图片元素裁到某个**源图比例**（宽 / 高）。
+ *
+ * `ratio = null` = 恢复整图（删 `crop` 字段）。非 null 时必须有原始像素尺寸：
+ * 拿不到就什么都不改（返回 false）—— 按框的比例硬算会把图裁错。
+ * 与编辑器旧行为一致：裁比例后 `contain` / `none` 提成 `cover`（不然窗口留边）。
+ */
+export function setImageCropAspect(el: ImageElement, natural: Size | null, ratio: number | null): boolean {
+  const before = JSON.stringify({ crop: el.crop, fit: el.fit });
+  if (ratio === null) {
+    delete el.crop;
+  } else {
+    const rect = cropForAspect(natural ?? { w: 0, h: 0 }, ratio);
+    if (!rect) return false;
+    el.crop = rect;
+    if (el.fit === 'contain' || el.fit === 'none') el.fit = 'cover';
+  }
+  return JSON.stringify({ crop: el.crop, fit: el.fit }) !== before;
+}
+
+/**
+ * 把图片元素框缩到局部 px 裁剪框代表的区域（画布上拖出裁剪框的同一套语义）。
+ * 返回是否真的改了；退化裁剪框 / 缺原图尺寸 = false（调用方当作取消）。
+ */
+export function cropImageElementToBox(el: ImageElement, natural: Size | null, box: LocalCropBox): boolean {
+  const before = JSON.stringify({ frame: el.frame, crop: el.crop, fit: el.fit });
+  const res = cropImageToBox(el.frame, natural ?? { w: 0, h: 0 }, el.crop ?? null, el.fit, box);
+  if (!res) return false;
+  el.frame = res.frame;
+  el.crop = res.crop;
+  el.fit = res.fit;
+  return JSON.stringify({ frame: el.frame, crop: el.crop, fit: el.fit }) !== before;
+}
+
+/**
+ * 对齐画布：`center` / `center-h` / `center-v` 只移动框，`fit` / `fill` / `stretch`
+ * 改框并顺带把 `fit` 设成对应模式（`cover` / `fill`）。`rot` 保持不动。
+ */
+export function alignImageToCanvas(el: ImageElement, canvas: Size, mode: ImageAlignMode): boolean {
+  const before = JSON.stringify({ frame: el.frame, fit: el.fit });
+  const next = frameForAlign(el.frame, canvas, mode);
+  const r2 = (v: number): number => Math.round(v * 100) / 100;
+  el.frame = {
+    x: r2(next.x ?? el.frame.x),
+    y: r2(next.y ?? el.frame.y),
+    w: Math.max(1, r2(next.w ?? el.frame.w)),
+    h: Math.max(1, r2(next.h ?? el.frame.h)),
+    rot: el.frame.rot,
+  };
+  if (mode === 'stretch') el.fit = 'fill';
+  else if (mode === 'fit' && el.fit === 'fill') el.fit = 'contain';
+  else if (mode === 'fill' && el.fit !== 'cover') el.fit = 'cover';
+  return JSON.stringify({ frame: el.frame, fit: el.fit }) !== before;
 }

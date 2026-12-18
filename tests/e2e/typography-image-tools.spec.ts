@@ -27,7 +27,8 @@ interface DocElement {
   crop?: { x: number; y: number; w: number; h: number };
   border?: { color: string; width: number };
   adjust?: { brightness: number; contrast: number; saturation: number; sharpen: number; soften: number };
-  filter?: { id: string; amount: number };
+  recolor?: { color: string; shadow: string; amount: number };
+  filter?: { id: string; amount: number; shadow?: string; highlight?: string };
   imageFill?: { assetId: string; fit: string };
 }
 
@@ -231,6 +232,33 @@ test('图片格式：裁剪菜单里可以输入自定义比例（宽比 : 高�
     }, { timeout: 5000 })
     .toBeCloseTo(2, 2);
   expect((await readElement(page)).fit).toBe('cover');
+});
+
+test('图片格式：重新着色 / 双色调可从取色卡选主题色（CPU 颜色解析成裸 hex 落库）', async ({ page }) => {
+  await boot(page);
+  await insertAndSelectImage(page);
+
+  await page.getByTestId('ribbon-image-recolor').click();
+  await expect(page.getByTestId('img-recolor-pop')).toBeVisible();
+  await page.getByTestId('img-recolor-light').click();
+  await page.getByTestId('img-recolor-light-palette-theme-@accent1').click();
+  await expect
+    .poll(async () => (await readElement(page)).recolor?.color ?? '')
+    .toBe('#156082');
+  await page.getByTestId('img-recolor-shadow').click();
+  await page.getByTestId('img-recolor-shadow-palette-theme-@accent2').click();
+  await expect
+    .poll(async () => (await readElement(page)).recolor?.shadow ?? '')
+    .toBe('#e97132');
+
+  await page.getByTestId('img-recolor-pop-close').click();
+  await page.getByTestId('ribbon-image-filter').click();
+  await page.getByTestId('img-filter-duotone').click();
+  await page.getByTestId('img-filter-duotone-highlight').click();
+  await page.getByTestId('img-filter-duotone-highlight-palette-theme-@accent1').click();
+  await expect
+    .poll(async () => (await readElement(page)).filter?.highlight ?? '')
+    .toBe('#156082');
 });
 
 test('图片格式：裁剪为形状 = 图形 + imageFill，SVG 里真有 <image>', async ({ page }) => {

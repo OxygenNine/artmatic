@@ -16,8 +16,8 @@ import { tr } from '../i18n/index.svelte';
 export type ClipPickIntent =
   /** 把特效链绑定到某一层（`EffectClip.boundClipId`）。 */
   | { kind: 'bind'; ownerId: string }
-  /** 给某个特效实例接外部蒙版（`inputs.mask`），`channel` 是写入时的通道。 */
-  | { kind: 'mask'; ownerId: string; instanceId: string; channel: MaskChannel };
+  /** 给某个特效实例接外部蒙版（`inputs.mask`），`channel` / `invert` 是写入时的通道设置。 */
+  | { kind: 'mask'; ownerId: string; instanceId: string; channel: MaskChannel; invert?: boolean };
 
 class ClipPick {
   /** 正在拾取什么。null = 没在拾取。 */
@@ -97,10 +97,10 @@ class ClipPick {
   }
 
   /** 开 / 关蒙版拾取。 */
-  toggleMask(ownerId: string, instanceId: string, channel: MaskChannel): void {
+  toggleMask(ownerId: string, instanceId: string, channel: MaskChannel, invert = false): void {
     this.intent = this.isPickingMask(ownerId, instanceId)
       ? null
-      : { kind: 'mask', ownerId, instanceId, channel };
+      : { kind: 'mask', ownerId, instanceId, channel, ...(invert ? { invert: true } : {}) };
   }
 
   disarm(): void {
@@ -122,6 +122,7 @@ class ClipPick {
         kind: 'clip',
         clipId,
         channel: it.channel,
+        ...(it.invert ? { invert: true } : {}),
       });
       if (!ok) {
         appState.flash(tr('insp.maskCycle'), 'error');

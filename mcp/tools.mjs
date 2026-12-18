@@ -834,9 +834,9 @@ export const TOOLS = [
       enabled: F.boolean({ description: "target:'effect'：这条实例的开关。" }),
       mask: F.any({
         description:
-          "target:'effect'：外部蒙版。{ kind:'clip', clipId, channel } 读另一个片段这一帧的整帧层" +
-          '（含它的绑定特效链），{ kind:"asset", assetId, channel } 读图片素材，null 摘掉。' +
-          'channel 取 luma / alpha / r / g / b（缺省 luma）。只有 get_capabilities 里 ' +
+          "target:'effect'：外部蒙版。{ kind:'clip', clipId, channel, invert? } 读另一个片段这一帧的整帧层" +
+          '（含它的绑定特效链），{ kind:"asset", assetId, channel, invert? } 读图片素材，null 摘掉。' +
+          'channel 取 luma / alpha / r / g / b（缺省 luma）；invert:true 使用 1 - channel（反色）。只有 get_capabilities 里 ' +
           'flags.mask=true 的特效接受这个字段；成环或超过 8 层会被拒（code: conflict）。',
       }),
     },
@@ -1675,8 +1675,8 @@ export const TOOLS = [
     kind: 'write',
     description:
       '加排版元素。element.kind 决定形态：text{text,frame?,style?,fill?,boxFill?,boxStroke?,autoHeight?} |' +
-      'shape{shape,frame?,fill?,stroke?,radius?,sides?,waist?,inner?,angle?,path?,pathUnit?,clipFrame?} |' +
-      'image{assetId,frame?,fit?,crop?}。frame = {x,y,w,h,rot}（文档 px，左上原点）。' +
+      'shape{shape,frame?,fill?,stroke?,radius?,sides?,waist?,inner?,angle?,path?,pathUnit?,clipFrame?,imageFill?} |' +
+      'image{assetId,frame?,fit?,radius?,crop?,key?,quad?,adjust?,recolor?,border?,filter?}。frame = {x,y,w,h,rot}（文档 px，左上原点）。' +
       'agent 造图形缺省 fill:none、stroke:null；text 的 autoHeight 缺省 true（宽固定、高随内容）。' +
       '三者都接受 animation / animations（与 typo_set_animation 同 schema，含自定义 css）' +
       '与 transform3d（元素级 3D）。',
@@ -1748,12 +1748,15 @@ export const TOOLS = [
     description:
       '改一个元素：name / frame / blend / opacity / visible / locked / text / style / fill / boxFill /' +
       'boxStroke / glyphStroke / autoHeight（仅文本）/ stroke / radius / sides / waist / inner / angle / evenOdd /' +
-      ' fit / crop / gen / transform3d（逐层合并，null 关闭）/ path（仅 shape:"svg"，写入会烘焙掉生成器绑定）/' +
-      ' pathUnit / clipFrame / animations / animation / addAnimation / removeAnimations。' +
-      '图片元素另有 adjust（{brightness,contrast,saturation,sharpen,soften,curves}，逐层合并、null 关闭）/' +
-      ' recolor（{color,shadow,amount}）/ border（{color,width}，画在图内）/ filter（{id,amount, shadow?,highlight? 仅 duotone 的两色 hex}，id 见' +
+      ' fit / crop（{x,y,w,h} 源图 0..1，null = 恢复整图）/ gen / transform3d（逐层合并，null 关闭）/' +
+      ' path（仅 shape:"svg"，写入会烘焙掉生成器绑定）/ pathUnit / clipFrame / animations / animation / addAnimation / removeAnimations。' +
+      '图片元素另有 key（原色抠像 {color #rrggbb, tolerance?, softness?, spill?}，逐层合并、null 关闭）/' +
+      ' quad（四角 {tl,tr,br,bl}，每个 [x,y] 0..1，null 关闭）/' +
+      ' adjust（{brightness,contrast,saturation,sharpen,soften,curves}，逐层合并、null 关闭）/' +
+      ' recolor（{color,shadow,amount}，颜色 #rrggbb）/ border（{color,width}，颜色可 #rrggbb 或 @主题槽，画在图内）/' +
+      ' filter（{id,amount, shadow?,highlight? 仅 duotone 的两色 hex}，id 见' +
       ' get_typography_capabilities({sections:["images"]}).images.filter.ids）；图形另有 imageFill（{assetId,fit}，用路径裁剪图片，' +
-      '此时 fill 被忽略 —— 这就是「裁剪为形状」）。',
+      '此时 fill 被忽略 —— 这就是「裁剪为形状」）。图片裁剪 / 对齐 / 裁剪为形状等组合动作走 typo_image_op。',
     args: {
       clipId: F.string(),
       elementId: F.string({ required: true }),
@@ -1971,6 +1974,50 @@ export const TOOLS = [
       amplitude: F.number({ description: '最大位移（文档 px，0.2..48）。' }),
       wavelength: F.number({ description: '噪声波长（文档 px，8..400）。' }),
       seed: F.integer({ description: '随机种子（同种子 + 同几何 = 同一结果）。' }),
+    },
+  },
+  {
+    name: 'artmatic_typo_image_op',
+    kind: 'write',
+    description:
+      '图片几何工具（编辑器「图片格式」的同名动作），一次一个 op、一笔撤销；elementIds 必须是未锁定的图片元素。' +
+      '返回 { elementIds, changed }（实际被改动的元素）。op：' +
+      'crop-aspect { ratio } = 按源图宽高比居中裁剪（ratio = 宽/高，正数；须有素材原始像素尺寸），' +
+      'contain/none 会提成 cover；' +
+      'crop-reset = 恢复整图（删 crop）；' +
+      'crop-box { elementIds: [一个 id], box: { x0,y0,x1,y1 } } = 与画布上拖裁剪框相同（元素局部 px，' +
+      '未旋转框左上为原点；框缩到裁剪区域并写入 crop）；' +
+      'clip-shape { shape } = 裁剪为形状（就地变成 shape + imageFill {fit:"cover"}，保留 id / 动画 / 组；' +
+      'shape 为预设键：rect / round-rect / corner-rect / notched-rect / ellipse / triangle / pentagon / ' +
+      'hexagon / octagon / star5 / star6 / trapezoid / parallelogram / diamond / pie / arc / chord / ' +
+      'crescent / ring / frame / arrow，line 不可用）；' +
+      'align-canvas { mode } = 对齐画布（center / center-h / center-v / fit / fill / stretch）。',
+    args: {
+      clipId: F.string(),
+      op: F.string({
+        required: true,
+        enum: ['crop-aspect', 'crop-reset', 'crop-box', 'clip-shape', 'align-canvas'],
+      }),
+      elementIds: F.stringArray({ required: true, description: '未锁定的图片元素 id（crop-box 恰好一个）。' }),
+      ratio: F.number({ description: 'crop-aspect：源图宽高比 width / height（>0）。' }),
+      box: F.any({
+        description: 'crop-box：{ x0, y0, x1, y1 }，元素局部 px。',
+        schema: {
+          type: 'object',
+          properties: {
+            x0: { type: 'number' },
+            y0: { type: 'number' },
+            x1: { type: 'number' },
+            y1: { type: 'number' },
+          },
+          required: ['x0', 'y0', 'x1', 'y1'],
+        },
+      }),
+      shape: F.string({ description: 'clip-shape：形状预设键（rect / ellipse / round-rect / star5 …）。' }),
+      mode: F.string({
+        enum: ['center', 'center-h', 'center-v', 'fit', 'fill', 'stretch'],
+        description: 'align-canvas：对齐方式。',
+      }),
     },
   },
   {

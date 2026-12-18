@@ -22,6 +22,10 @@
     cancelLabel?: string;
     /** 确认是破坏性的：按钮用 danger 变体。 */
     danger?: boolean;
+    /** 可选第三动作（如「保存并退出」）：排在确认右侧，accent 变体。 */
+    extraLabel?: string;
+    extraTestid?: string;
+    onextra?: () => void;
     testid: string;
     onconfirm: () => void;
     oncancel: () => void;
@@ -33,6 +37,9 @@
     confirmLabel,
     cancelLabel = tr('common.cancel'),
     danger = false,
+    extraLabel,
+    extraTestid,
+    onextra,
     testid,
     onconfirm,
     oncancel,
@@ -49,6 +56,14 @@
       testid={`${testid}-ok`}
       onclick={onconfirm}
     />
+    {#if extraLabel && onextra}
+      <Button
+        label={extraLabel}
+        variant="accent"
+        testid={extraTestid ?? `${testid}-extra`}
+        onclick={onextra}
+      />
+    {/if}
   </div>
 </Modal>
 

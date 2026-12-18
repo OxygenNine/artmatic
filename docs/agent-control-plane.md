@@ -1091,6 +1091,7 @@ executor.ts   工具名 → 控制平面调用（唯一的应用内映射表）
 | `typo_boolean({ elementIds, op })` / `typo_divide({ elementIds })` | 布尔与拆分原先只在编辑器里（`actions.ts` 的私有函数），agent 既读不到也做不出 | 几何逻辑抽到 `typography/shape-convert.ts`（纯函数，编辑器与 agent 共用）。差集**按 z 序**，最底下的是被减数；结果为空 = `unsupported` 且**不改文档** |
 | `typo_convert_to_path({ elementIds })` | 参数化 / 生成器图形与文本转路径都在 UI 里；`path` 字段虽然可写，但没有「烘焙」这一步 | 图形就地转（同 id、0..100）；文本走**注入的** `ctx.outlineText`（`text-outline` 拉 `render-dom`，控制平面不能 import）。先全部算完再落库：任何一条失败都不改文档 |
 | `typo_update_element({ runs })` + `elementView` 回显 | 行内富文本只有编辑器能做；`runs` 以前在 `droppedKeys` 里 | 读侧只在「真有行内覆盖」时给 `runs`（否则 `text` 能原样重建，铺开白烧上下文）；写侧过 `rich-text.ts::coerceRuns`，拼错的 style 键直接报错 |
+| `typo_image_op({ op, elementIds, ... })` | 图片格式 Ribbon 的裁剪比例 / 恢复整图 / 拖拽裁剪框 / 裁剪为形状 / 对齐画布只在编辑器里；Agent 只能靠字段组合，裁剪为形状还要换 kind | 与 `actions.ts` 共用 `image-geometry.ts` / `shape-convert.ts` 的纯函数；`crop-aspect` / `crop-box` 读 `project.assets[id].size`，缺尺寸报 `unsupported`；`crop` 的 `null` 恢复整图；`typo_add_element` 的图形 `imageFill` 与图片效果字段同批补齐 |
 | `media_list()` / `media_op({ op, assetId? })` | 媒体池的 9 个动作会移动 / 删除磁盘文件，agent 完全够不着；`get_scene` 也不列素材 | 实现注入（`ctx.mediaPool`，住在 `ui/project-actions.ts`：需要目录句柄 / 素材仓 / 播放器）。**默认要用户确认**（偏好 `mediaPoolConfirm`，设置在「安全」分节），未确认 = `needs-approval`，用户点过之后会话层带 `confirm:true` 重放 —— 模型不能自己批准 |
 
 三个实现细节：

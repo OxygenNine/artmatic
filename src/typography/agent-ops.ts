@@ -515,6 +515,8 @@ export interface NewShapeInput extends AnimationCarrier, ElementExtras {
   shape: string;
   frame?: FramePatch;
   fill?: unknown;
+  /** 图片填充（与 `patchElement` 的 imageFill 同一形状；`fill` 会被忽略）。 */
+  imageFill?: unknown;
   stroke?: unknown;
   radius?: number;
   sides?: number;
@@ -541,6 +543,11 @@ export interface NewImageInput extends AnimationCarrier, ElementExtras {
   /** 抠像 / 四角（与片段同名字段，见 `core/image-fx.ts`）。 */
   key?: unknown;
   quad?: unknown;
+  /** 图片效果四件套：与 `patchElement` 同一形状与合并语义（缺省 = 不处理）。 */
+  adjust?: unknown;
+  recolor?: unknown;
+  border?: unknown;
+  filter?: unknown;
   name?: string;
   opacity?: number;
   blend?: string;
@@ -697,6 +704,10 @@ export function addShapeElement(doc: TypographyDocument, input: NewShapeInput): 
   if (Number.isFinite(Number(input.angle))) el.angle = Number(input.angle);
   const corners = coerceCorners(input.corners);
   if (corners) el.corners = corners;
+  if (input.imageFill !== undefined && input.imageFill !== null) {
+    const imageFill = coerceImageFill(input.imageFill);
+    if (imageFill) el.imageFill = imageFill;
+  }
   if (input.name) el.name = input.name;
   applyCommon(el, input);
   doc.elements = [...doc.elements, el];
@@ -730,6 +741,22 @@ export function addImageElement(
   if (key) el.key = key;
   const quad = input.quad === undefined ? null : coerceQuadCorners(input.quad);
   if (quad) el.quad = quad;
+  if (input.adjust !== undefined) {
+    const adjust = coerceImageAdjust(input.adjust);
+    if (adjust) el.adjust = adjust;
+  }
+  if (input.recolor !== undefined) {
+    const recolor = coerceImageRecolor(input.recolor);
+    if (recolor) el.recolor = recolor;
+  }
+  if (input.border !== undefined) {
+    const border = coerceImageBorder(input.border);
+    if (border && border.width > 0) el.border = border;
+  }
+  if (input.filter !== undefined) {
+    const filter = coerceImageFilter(input.filter);
+    if (filter) el.filter = filter;
+  }
   applyCommon(el, input);
   doc.elements = [...doc.elements, el];
   return el;
@@ -997,7 +1024,9 @@ export function patchElement(
       el.fit = raw.fit as ImageElement['fit'];
     }
     if (Number.isFinite(Number(raw.radius))) el.radius = Math.max(0, Number(raw.radius));
-    if (isRecord(raw.crop)) {
+    // `crop:null` = 恢复整图（与编辑器「恢复整图」同一语义）；缺项才是不动。
+    if (raw.crop === null) delete el.crop;
+    else if (isRecord(raw.crop)) {
       el.crop = {
         x: Math.max(0, Math.min(1, finite(raw.crop.x, 0))),
         y: Math.max(0, Math.min(1, finite(raw.crop.y, 0))),

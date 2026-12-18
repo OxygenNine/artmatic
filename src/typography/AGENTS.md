@@ -414,6 +414,10 @@
   - **判空才算「没有效果」**：`adjustIsDefault` / `recolorIsDefault` 决定
     `imageNeedsFx()` 与 `fxKey`。留一个全 0 的 `adjust` 会让老工程凭空走进
     CPU 路径（画质与性能都变，而用户什么都没改）。
+  - **裁剪 / 对齐画布 / 裁剪为形状的算式在 `image-geometry.ts` / `shape-convert.ts`**：
+    编辑器 `actions.ts` 与 Agent `typo_image_op` 共用，别在控制平面复制一份
+    `frameForAlign` / `cropImageToBox`。图片几何动作依赖素材原始像素尺寸
+    （`project.assets[id].size`），缺尺寸时 `crop-aspect` / `crop-box` 直接报错。
   - 带**空间滤波**（锐化 / 柔化 / 任何滤镜）时位图长边上限降到 **2048**
     （`MAX_EDGE_SPATIAL`）：`boxBlur` 每帧要开两块与位图同大的 scratch，
     4096² 是 67 MB/块。滤镜是风格化处理，2048 与 4096 肉眼无差。

@@ -16,12 +16,14 @@
 
 import { newId } from '../core/schema';
 import {
+  createShapeElement,
   type ElementShadow,
+  type ImageElement,
   type ShapeElement,
   type TextElement,
   type TypographyDocument,
 } from './document';
-import { shapeGeometry } from './shapes';
+import { SHAPE_PRESETS, shapeGeometry } from './shapes';
 import { handDrawnShape, type HandDrawnOptions } from './hand-drawn';
 import { mapNodes, parsePathNodes, serializePathNodes } from './path-nodes';
 import {
@@ -322,3 +324,53 @@ export function applyHandDrawn(
 
 /** 多边形的面积（给调用方判空用）。 */
 export type { MultiPoly };
+
+/**
+ * 「裁剪为形状」：把图片元素**就地**换成图形 + `imageFill: { assetId, fit: 'cover' }`。
+ *
+ * 沿用同一个 id（动画 / 组归属 / 选中都靠它），同时带上原来名字 / 框 / 混合 /
+ * 不透明度 / 可见性 / 锁定 / 动画 / 3D / 阴影 / 虚化与组归属。`line` 没有面积，
+ * 拿来当裁剪框等于把图删掉 —— 由调用方拒绝（这里跳过）。
+ *
+ * 返回真的被转换的元素 id（锁定的跳过，与编辑器同一口径）。
+ */
+export function clipImagesToShape(
+  doc: TypographyDocument,
+  ids: Iterable<string>,
+  presetKey: string,
+): string[] {
+  const preset = SHAPE_PRESETS.find((p) => p.key === presetKey && p.id !== 'line');
+  if (!preset) return [];
+  const picked = new Set(ids);
+  const out: string[] = [];
+  doc.elements = doc.elements.map((el) => {
+    if (el.kind !== 'image' || !picked.has(el.id) || el.locked) return el;
+    const img: ImageElement = el;
+    const shape = createShapeElement(doc.size, preset.id, {
+      id: img.id,
+      name: img.name,
+      frame: { ...img.frame },
+      blend: img.blend,
+      opacity: img.opacity,
+      visible: img.visible,
+      locked: img.locked,
+      animations: img.animations,
+      transform3d: img.transform3d,
+      shadows: img.shadows,
+      blur: img.blur,
+      radius: preset.radius,
+      sides: preset.sides,
+      waist: preset.waist,
+      angle: preset.angle,
+      inner: preset.inner,
+      corners: preset.corners,
+      fill: { kind: 'none' },
+      stroke: null,
+    });
+    if (img.groupId) shape.groupId = img.groupId;
+    shape.imageFill = { assetId: img.assetId, fit: 'cover' };
+    out.push(img.id);
+    return shape;
+  });
+  return out;
+}

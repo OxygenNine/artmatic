@@ -360,6 +360,21 @@ async function dispatch(name, args, extra) {
         ]),
       );
 
+    case 'artmatic_typo_image_op':
+      return unwrap(
+        await bridge.call('imageTypographyOp', [
+          args.clipId,
+          {
+            op: args.op,
+            elementIds: args.elementIds,
+            ...(args.ratio !== undefined ? { ratio: args.ratio } : {}),
+            ...(args.box !== undefined ? { box: args.box } : {}),
+            ...(args.shape !== undefined ? { shape: args.shape } : {}),
+            ...(args.mode !== undefined ? { mode: args.mode } : {}),
+          },
+        ]),
+      );
+
     case 'artmatic_typo_set_canvas_size':
       return unwrap(
         await bridge.call('setTypographyCanvasSize', [args.clipId, args.size, args.scaleContent === true]),

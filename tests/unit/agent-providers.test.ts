@@ -550,6 +550,16 @@ describe('配置迁移', () => {
     expect(() => migratePrefs({ overrides: 5 })).not.toThrow();
   });
 
+  it('发送键偏好：缺省 Enter，可记住 Shift+Enter，坏值回落默认', () => {
+    expect(migratePrefs({ prefsRev: 4, providerId: 'deepseek', overrides: {} }).sendKey).toBe('enter');
+    expect(
+      migratePrefs({ prefsRev: 4, providerId: 'deepseek', overrides: {}, sendKey: 'shift-enter' }).sendKey,
+    ).toBe('shift-enter');
+    expect(
+      migratePrefs({ prefsRev: 4, providerId: 'deepseek', overrides: {}, sendKey: 'ctrl' }).sendKey,
+    ).toBe('enter');
+  });
+
   it('sessionOnly 落盘时剥掉所有 key（内存不受影响）', () => {
     const prefs = migratePrefs({
       prefsRev: 4,

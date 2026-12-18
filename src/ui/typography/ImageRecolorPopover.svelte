@@ -9,7 +9,7 @@
   import NumericField from '../controls/NumericField.svelte';
   import ImagePopShell from './ImagePopShell.svelte';
   import type { ImageRecolor } from '../../typography/image-effects';
-  import type { TypographyTheme } from '../../typography/theme';
+  import { resolveThemeColor, type TypographyTheme } from '../../typography/theme';
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
@@ -48,7 +48,8 @@
       value={recolor.color}
       {theme}
       testid="img-recolor-light"
-      onchange={(v) => onchange({ color: v })}
+      /* 重新着色是 CPU 逐像素颜色：不收 `@accent1` 引用，取色卡的主题色在这里解析成裸 hex。 */
+      onchange={(v) => onchange({ color: resolveThemeColor(v, theme) })}
     />
     <span class="cap">{tr('rib.imgRecolorLight')}</span>
   </div>
@@ -58,7 +59,7 @@
       value={recolor.shadow}
       {theme}
       testid="img-recolor-shadow"
-      onchange={(v) => onchange({ shadow: v })}
+      onchange={(v) => onchange({ shadow: resolveThemeColor(v, theme) })}
     />
     <span class="cap">{tr('rib.imgRecolorShadow')}</span>
   </div>

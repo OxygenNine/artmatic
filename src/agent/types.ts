@@ -935,12 +935,14 @@ export interface Capabilities {
       kinds: ['clip', 'asset', 'none'];
       /** 通道顺序就是 `MaskChannel` 的规范顺序（也是 shader 的 `u_channel`）。 */
       channels: ('luma' | 'alpha' | 'r' | 'g' | 'b')[];
+      /** 可选 `invert:true` 的语义（取反所选通道）。 */
+      invert: string;
       maxDepth: number;
       cycleRejected: true;
       /** `composite` = 链上混回（缺省，所有特效）；`input` = 特效自己解释。 */
       modes: ('composite' | 'input')[];
       defaultMode: 'composite';
-      /** 写回形状：`{ kind, clipId | assetId, channel }`，或 `null` = 没有。 */
+      /** 写回形状：`{ kind, clipId | assetId, channel, invert? }`，或 `null` = 没有。 */
       shape: string;
     };
     /**
@@ -1134,16 +1136,22 @@ export interface TypographyCapabilities {
   images: {
     /** 色彩校正各键的区间（`adjust`）。 */
     adjust: Record<string, string>;
-    /** 重新着色的形状（两色 + 强度）。 */
+    /** 重新着色的形状（两色 + 强度；颜色 #rrggbb）。 */
     recolor: string;
     /** 图片边框（画在图内，不改元素框）。 */
     border: string;
     /** 滤镜：形状 + 全部可用 id。 */
     filter: { form: string; ids: string[] };
+    /** 抠像（色键）：形状、颜色格式与 null 清除语义。 */
+    key: string;
+    /** 四角透视：坐标空间、null 清除与退化四边形拒绝。 */
+    quad: string;
     /** 裁剪窗的定义与设置比例时同时改 `fit` 的副作用。 */
     crop: string;
     /** 图形的图片填充（「裁剪为形状」）。 */
     imageFill: string;
+    /** 图片几何工具（`typo_image_op`）：裁剪比例 / 恢复整图 / 拖拽裁剪框 / 裁剪为形状 / 对齐画布。 */
+    geometry: string;
   };
   /**
    * Lucide 图标（`typo_search_icons` / `typo_add_icons`）。
@@ -2275,6 +2283,8 @@ export type TypographyElementInput = (
       shape: string;
       frame?: Partial<TypographyFrame>;
       fill?: unknown;
+      /** 图片填充（用路径裁剪图片；设置后 fill 被忽略）。 */
+      imageFill?: unknown;
       stroke?: unknown;
       radius?: number;
       sides?: number;
@@ -2301,6 +2311,11 @@ export type TypographyElementInput = (
       /** 抠像（局部对象可）与四角（`{ tl, tr, br, bl }`）。 */
       key?: unknown;
       quad?: unknown;
+      /** 图片效果：色彩校正 / 重新着色 / 边框 / 滤镜（与 patch 同一形状）。 */
+      adjust?: unknown;
+      recolor?: unknown;
+      border?: unknown;
+      filter?: unknown;
       name?: string;
       opacity?: number;
       blend?: string;
@@ -2380,7 +2395,8 @@ export interface TypographyElementPatch {
   evenOdd?: boolean;
   /** image */
   fit?: 'fill' | 'contain' | 'cover' | 'none';
-  crop?: { x: number; y: number; w: number; h: number };
+  /** 裁剪窗（源图 0..1）；`null` = 恢复整图（删字段）。 */
+  crop?: { x: number; y: number; w: number; h: number } | null;
   /** 抠像参数（局部对象 = 只改给的键）；`null` = 关闭。只用于图片元素。 */
   key?: unknown;
   /** 四角透视（`{ tl,tr,br,bl }`，每个 `[x,y]`）；`null` = 关闭。退化四边形会被拒绝。 */

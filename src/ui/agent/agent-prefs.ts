@@ -27,6 +27,9 @@ export interface ProviderOverride {
   apiKey?: string;
 }
 
+/** 输入框的发送键：`enter` = Enter 发送 / Shift+Enter 换行；`shift-enter` 反之。 */
+export type AgentSendKey = 'enter' | 'shift-enter';
+
 export interface AgentPrefs {
   providerId: string;
   overrides: Partial<Record<string, ProviderOverride>>;
@@ -59,6 +62,8 @@ export interface AgentPrefs {
   sessionOnly: boolean;
   /** 自主度：Wish（Agent 决定画面）/ Edit（用户决定画面）。两档工具集相同。 */
   mode: AgentMode;
+  /** 发送键习惯（默认 Enter 发送，与改造前一致）。 */
+  sendKey: AgentSendKey;
 }
 
 export function defaultPrefs(): AgentPrefs {
@@ -74,6 +79,7 @@ export function defaultPrefs(): AgentPrefs {
     reviewAfterTurn: false,
     sessionOnly: false,
     mode: 'wish',
+    sendKey: 'enter',
   };
 }
 
@@ -196,6 +202,7 @@ export function migratePrefs(raw: unknown): AgentPrefs {
   out.reviewAfterTurn = typeof raw.reviewAfterTurn === 'boolean' ? raw.reviewAfterTurn : out.reviewAfterTurn;
   out.sessionOnly = typeof raw.sessionOnly === 'boolean' ? raw.sessionOnly : out.sessionOnly;
   out.mode = isAgentMode(raw.mode) ? raw.mode : out.mode;
+  out.sendKey = raw.sendKey === 'shift-enter' ? 'shift-enter' : out.sendKey;
 
   // 已经是新结构
   if (rev >= PREFS_REV && typeof raw.providerId === 'string') {

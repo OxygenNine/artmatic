@@ -20,6 +20,7 @@
   import { appState } from '../app-state.svelte';
   import { tr } from '../../i18n/index.svelte';
   import Field from './Field.svelte';
+  import Checkbox from './Checkbox.svelte';
   import IconButton from './IconButton.svelte';
   import Select from './Select.svelte';
   import { clipPick } from '../clip-pick.svelte';
@@ -79,6 +80,7 @@
   });
   const currentId = $derived(current?.kind === 'clip' ? current.clipId : '');
   const channel = $derived(current?.kind === 'clip' ? current.channel : defaultChannel);
+  const invert = $derived(current?.kind === 'clip' && current.invert === true);
 
   /**
    * 候选来源：工程里所有**画面片段**，会成环的直接不列出来（写了也会被 store 拒）。
@@ -115,6 +117,7 @@
       kind: 'clip',
       clipId: clipIdValue,
       channel,
+      ...(invert ? { invert: true } : {}),
     });
     // 候选已经过滤过，正常不会走到这里；写失败说明工程在两次判断之间被改过。
     rejected = ok ? null : tr('insp.maskCycle');
@@ -126,6 +129,17 @@
       kind: 'clip',
       clipId: current.clipId,
       channel: value as MaskChannel,
+      ...(invert ? { invert: true } : {}),
+    });
+  }
+
+  function setInvert(value: boolean): void {
+    if (current?.kind !== 'clip') return;
+    appState.store.setEffectMaskRef(clipId, inst.instanceId, {
+      kind: 'clip',
+      clipId: current.clipId,
+      channel: current.channel,
+      ...(value ? { invert: true } : {}),
     });
   }
 </script>
@@ -153,7 +167,7 @@
         size="sm"
         active={clipPick.isPickingMask(clipId, inst.instanceId)}
         testid={`${prefix}-pick`}
-        onclick={() => clipPick.toggleMask(clipId, inst.instanceId, channel)}
+        onclick={() => clipPick.toggleMask(clipId, inst.instanceId, channel, invert)}
       />
     {/if}
   </div>
@@ -163,13 +177,21 @@
 {/if}
 {#if current?.kind === 'clip'}
   <Field label={tr('insp.maskChannel')}>
-    <Select
-      value={channel}
-      options={MASK_CHANNELS.map((c) => ({ value: c, label: tr(CHANNEL_LABEL[c]) }))}
-      testid={`${prefix}-channel`}
-      optionTestidPrefix={`${prefix}-channel-opt`}
-      onchange={setChannel}
-    />
+    <div class="mf-row">
+      <Select
+        value={channel}
+        options={MASK_CHANNELS.map((c) => ({ value: c, label: tr(CHANNEL_LABEL[c]) }))}
+        testid={`${prefix}-channel`}
+        optionTestidPrefix={`${prefix}-channel-opt`}
+        onchange={setChannel}
+      />
+      <Checkbox
+        checked={invert}
+        label={tr('insp.maskInvert')}
+        testid={`${prefix}-invert`}
+        onchange={setInvert}
+      />
+    </div>
   </Field>
 {/if}
 {#if rejected}

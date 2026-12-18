@@ -615,6 +615,7 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
         inputKey: 'mask',
         kinds: ['clip', 'asset', 'none'],
         channels: [...MASK_CHANNELS],
+        invert: 'optional boolean (default false): use 1 - value for the selected channel (inverted luma / alpha / r / g / b)',
         maxDepth: MAX_MASK_DEPTH,
         cycleRejected: true,
         /**
@@ -625,7 +626,7 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
          */
         modes: ['composite', 'input'],
         defaultMode: 'composite',
-        shape: "set_params({ mask: { kind: 'clip', clipId, channel } | { kind: 'asset', assetId, channel } | { kind: 'none' } | null })",
+        shape: "set_params({ mask: { kind: 'clip', clipId, channel, invert? } | { kind: 'asset', assetId, channel, invert? } | { kind: 'none' } | null })",
       },
       /*
        * 粒子（v21）。`gpu-sim` 是第五型生成器：状态在 GPU 纹理里，
@@ -877,11 +878,12 @@ export function getTypographyCapabilities(
       },
       recolor:
         '{ color, shadow, amount 0..1 } — maps LUMINANCE onto the gradient shadow(luminance 0) → ' +
-        'color(luminance 1) and mixes it with the original by `amount`. amount 0 = no effect ' +
-        '(the colours are kept, so dragging the strength back up restores them).',
+        'color(luminance 1) and mixes it with the original by `amount`. Both colours are #rrggbb ' +
+        'hex (NOT theme refs — CPU pixel processing; resolve a theme slot to its hex first). ' +
+        'amount 0 = no effect (the colours are kept, so dragging the strength back up restores them).',
       border:
         '{ color, width } — width in document px, drawn INSIDE the image (the frame does not grow). ' +
-        'width 0 / null removes it.',
+        '`color` accepts #rrggbb or a theme ref (@accent1 / @dk1 ...). width 0 / null removes it.',
       filter: {
         form:
           '{ id, amount 0..1, shadow?, highlight? } — one preset at a time (`null` removes it). ' +
@@ -891,15 +893,33 @@ export function getTypographyCapabilities(
           'capped to 2048 px on the long edge; colour presets run at full resolution.',
         ids: IMAGE_FILTERS.map((f) => f.id),
       },
+      key:
+        'Chroma key { color #rrggbb, tolerance?, softness?, spill? } — colour must be #rrggbb hex ' +
+        '(resolve theme refs first). Fields MERGE; `key: null` removes it.',
+      quad:
+        'Perspective corners { tl, tr, br, bl }, each [x, y] in 0..1 of the element frame (origin ' +
+        'top-left, before frame.rot). A degenerate (zero-area) quad is rejected; `quad: null` ' +
+        'removes it, and the identity corners { tl:[0,0], tr:[1,0], br:[1,1], bl:[0,1] } reset it.',
       crop:
-        'crop is { x, y, w, h } as SOURCE ratios (0..1, (0,0) = top-left of the original image). ' +
-        'Setting an aspect ratio through the UI also switches `fit` to "cover" so the crop window ' +
-        'fills the frame — writing `crop` yourself does not change `fit`.',
+        'crop is { x, y, w, h } as SOURCE ratios (0..1, (0,0) = top-left of the original image); ' +
+        '`crop: null` restores the full image. Setting an aspect ratio through the UI also switches ' +
+        '`fit` to "cover" so the crop window fills the frame — writing `crop` yourself does not change `fit`.',
       imageFill:
         'Shapes may take `imageFill: { assetId, fit: "fill" | "contain" | "cover" }` — the shape ' +
         'path clips that picture (this is what "crop to shape" produces). While imageFill is set ' +
         'the path `fill` is IGNORED (a solid fill would cover the picture); set `fill` with a ' +
         '`kind` or `imageFill: null` to go back to a normal fill.',
+      geometry:
+        'Use `typo_image_op({ op, elementIds, ... })` for the image geometry ribbon ' +
+        'actions: crop-aspect { ratio } (source width/height, centered window; needs stored asset ' +
+        'pixel size; contain/none fit becomes cover), crop-reset (restore full image), ' +
+        'crop-box { elementIds:[one], box:{x0,y0,x1,y1} } (element-local px drag crop — shrinks the ' +
+        'frame to the box and writes the matching crop), clip-shape { shape } (in-place image → ' +
+        'shape + imageFill cover, keeping id/animations/group; shape is a preset key: rect, ' +
+        'round-rect, corner-rect, notched-rect, ellipse, triangle, pentagon, hexagon, octagon, ' +
+        'star5, star6, trapezoid, parallelogram, diamond, pie, arc, chord, crescent, ring, frame, ' +
+        'arrow; line rejected), align-canvas { mode: center | center-h | center-v | fit | fill | ' +
+        'stretch }. Returns { elementIds, changed } (actually modified ids).',
     },
     /*
      * 图标（Lucide）。**必须在能力清单里出现**：模型只信这张表，缺了它就会拿手写

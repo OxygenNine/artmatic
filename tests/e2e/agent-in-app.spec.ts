@@ -1862,3 +1862,28 @@ test('关掉正在跑 Agent 的工程：先问「确定中断吗」，取消则�
     timeout: 20_000,
   });
 });
+
+test('发送键偏好：选 Shift+Enter 发送后，Enter 只换行', async ({ page }) => {
+  await openPanel(page);
+  await configureKey(page);
+  const llm = await stubLlm(page, [textChunk('收到。') + DONE]);
+
+  await page.getByTestId('agent-settings').click();
+  await expect(page.getByTestId('agent-settings-modal')).toBeVisible();
+  await page.getByTestId('agent-settings-nav-behavior').click();
+  await page.getByTestId('agent-send-key').click();
+  await page.getByTestId('agent-send-key-opt-shift-enter').click();
+  await page.getByTestId('agent-settings-done').click();
+
+  const input = page.getByTestId('agent-input');
+  await input.fill('第一行');
+  await input.press('Enter');
+  await expect(input).toHaveValue('第一行\n');
+  expect(llm.calls()).toBe(0);
+
+  await input.press('Shift+Enter');
+  await expect(page.getByTestId('agent-msg-assistant').last()).toContainText('收到。', {
+    timeout: 20_000,
+  });
+  expect(llm.calls()).toBe(1);
+});

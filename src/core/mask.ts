@@ -67,8 +67,8 @@ export const MAX_MASK_DEPTH = 8;
  */
 export type MaskRef =
   | { kind: 'none' }
-  | { kind: 'clip'; clipId: string; channel: MaskChannel }
-  | { kind: 'asset'; assetId: string; channel: MaskChannel };
+  | { kind: 'clip'; clipId: string; channel: MaskChannel; invert?: boolean }
+  | { kind: 'asset'; assetId: string; channel: MaskChannel; invert?: boolean };
 
 export function isMaskChannel(v: unknown): v is MaskChannel {
   return typeof v === 'string' && (MASK_CHANNELS as readonly string[]).includes(v);
@@ -77,11 +77,11 @@ export function isMaskChannel(v: unknown): v is MaskChannel {
 /** 这条引用真的要读一张贴图吗（`none` 与缺省都不读）。 */
 export function maskRefTarget(
   ref: MaskRef | null | undefined,
-): { kind: 'clip' | 'asset'; id: string; channel: MaskChannel } | null {
+): { kind: 'clip' | 'asset'; id: string; channel: MaskChannel; invert: boolean } | null {
   if (!ref || ref.kind === 'none') return null;
   return ref.kind === 'clip'
-    ? { kind: 'clip', id: ref.clipId, channel: ref.channel }
-    : { kind: 'asset', id: ref.assetId, channel: ref.channel };
+    ? { kind: 'clip', id: ref.clipId, channel: ref.channel, invert: ref.invert === true }
+    : { kind: 'asset', id: ref.assetId, channel: ref.channel, invert: ref.invert === true };
 }
 
 /** 实例上的蒙版引用（读不到合法值就是 `null`）。 */
@@ -101,12 +101,14 @@ export function sanitizeMaskRef(raw: unknown): MaskRef | null {
   if (r.kind === 'clip') {
     if (typeof r.clipId !== 'string' || !r.clipId) return null;
     if (!isMaskChannel(r.channel)) return null;
-    return { kind: 'clip', clipId: r.clipId, channel: r.channel };
+    if (r.invert !== undefined && typeof r.invert !== 'boolean') return null;
+    return { kind: 'clip', clipId: r.clipId, channel: r.channel, ...(r.invert ? { invert: true } : {}) };
   }
   if (r.kind === 'asset') {
     if (typeof r.assetId !== 'string' || !r.assetId) return null;
     if (!isMaskChannel(r.channel)) return null;
-    return { kind: 'asset', assetId: r.assetId, channel: r.channel };
+    if (r.invert !== undefined && typeof r.invert !== 'boolean') return null;
+    return { kind: 'asset', assetId: r.assetId, channel: r.channel, ...(r.invert ? { invert: true } : {}) };
   }
   return null;
 }

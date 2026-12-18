@@ -276,6 +276,24 @@
           </div>
         </div>
       {:else if section === 'behavior'}
+        <div class="agent-row">
+          <span class="agent-lbl">{tr('agent.sendKey')}</span>
+          <div class="agent-ctl">
+            <Select
+              value={agentState.prefs.sendKey}
+              options={[
+                { value: 'enter', label: tr('agent.sendKeyEnter') },
+                { value: 'shift-enter', label: tr('agent.sendKeyShiftEnter') },
+              ]}
+              onchange={(v) =>
+                agentState.setPrefs({ sendKey: v === 'shift-enter' ? 'shift-enter' : 'enter' })}
+              ariaLabel={tr('agent.sendKey')}
+              testid="agent-send-key"
+              optionTestidPrefix="agent-send-key-opt"
+            />
+          </div>
+        </div>
+        <p class="agent-hint">{tr('agent.sendKeyHint')}</p>
         <Checkbox
           checked={agentState.prefs.screenshots}
           label={tr('agent.screenshots')}

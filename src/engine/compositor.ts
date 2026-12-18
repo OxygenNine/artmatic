@@ -282,6 +282,7 @@ const MASK_FRAG = `#version 300 es
 precision highp float;
 uniform sampler2D u_texture;
 uniform int u_channel;
+uniform int u_invert;
 in vec2 vUv;
 out vec4 outColor;
 void main() {
@@ -292,6 +293,7 @@ void main() {
   else if (u_channel == 3) v = c.g;
   else if (u_channel == 4) v = c.b;
   else v = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));
+  if (u_invert == 1) v = 1.0 - v;
   outColor = vec4(clamp(v, 0.0, 1.0), 0.0, 0.0, 1.0);
 }`;
 
@@ -1138,13 +1140,13 @@ export class Compositor {
   maskTexture(inst: EffectInstance, q: MaskQuery): Target | null {
     const target = maskRefTarget(maskRefOf(inst));
     if (!target) return null;
-    const key = `${target.kind}:${target.id}:${target.channel}`;
+    const key = `${target.kind}:${target.id}:${target.channel}${target.invert ? ':invert' : ''}`;
     const hit = this.maskFrame.get(key);
     if (hit !== undefined) return hit;
     // 先占位：渲染期成环时（写入口漏了检查 / 手改的工程）拿到 null，而不是无穷递归。
     this.maskFrame.set(key, null);
     this.maskUsed.add(key);
-    const out = this.resolveMask(key, target.kind, target.id, target.channel, q);
+    const out = this.resolveMask(key, target.kind, target.id, target.channel, target.invert, q);
     this.maskFrame.set(key, out);
     return out;
   }
@@ -1185,6 +1187,7 @@ export class Compositor {
     kind: 'clip' | 'asset',
     id: string,
     channel: MaskChannel,
+    invert: boolean,
     q: MaskQuery,
   ): Target | null {
     if (this.maskDepth >= MAX_MASK_DEPTH) return null;
@@ -1199,7 +1202,10 @@ export class Compositor {
     }
     dst.resize(mw, mh);
     this.maskProg.use();
-    this.maskProg.tex('u_texture', src.tex).u1i('u_channel', MASK_CHANNEL_INDEX[channel]);
+    this.maskProg
+      .tex('u_texture', src.tex)
+      .u1i('u_channel', MASK_CHANNEL_INDEX[channel])
+      .u1i('u_invert', invert ? 1 : 0);
     this.kit.pass(this.maskProg, dst);
     return dst;
   }

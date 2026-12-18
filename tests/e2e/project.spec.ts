@@ -522,6 +522,7 @@ test.describe('脏标记、多工程与侧栏接线', () => {
     await page.click('[data-testid=rail-project]');
     await expect(page.locator('[data-testid=modal-project]')).toBeVisible();
     await expect(page.locator('[data-testid=project-location]')).toContainText('已连接');
+    await expect(page.locator('[data-testid=project-location]')).toContainText(DIR);
     await expect(page.locator('[data-testid=project-dirty]')).toContainText('已保存');
   });
 
@@ -581,6 +582,29 @@ test.describe('脏标记、多工程与侧栏接线', () => {
     const left = await projects(page);
     expect(left).toHaveLength(1);
     expect(left[0]).toMatchObject({ active: true });
+  });
+
+  test('关闭脏工程时「保存并退出」先落盘再关', async ({ page }) => {
+    await page.evaluate((d) => (window as never as W).__artmatic.project.useOpfs(d), DIR);
+    await page.evaluate(() => (window as never as W).__artmatic.project.save());
+    await page.evaluate(() => {
+      (window as never as W).__artmatic.store.commit('e2e: 关闭前改动', (p) => {
+        p.name = '保存并退出测试';
+      });
+    });
+    expect(await page.evaluate(() => (window as never as W).__artmatic.appState.projectDirty)).toBe(true);
+
+    await page.click('[data-testid=project-tab-close-0]');
+    await expect(page.locator('[data-testid=confirm-close-project]')).toBeVisible();
+    await page.click('[data-testid=confirm-close-project-save]');
+
+    // 关闭发生在落盘成功之后：选项卡消失就说明这一次保存已经完成。
+    await expect.poll(async () => (await projects(page)).length).toBe(0);
+    const raw = await page.evaluate(
+      (d) => (window as never as W).__artmatic.project.read(`${d}/project.json`),
+      DIR,
+    );
+    expect((JSON.parse(raw!) as { name: string }).name).toBe('保存并退出测试');
   });
 
   test('未保存圆点：保存后消失，改动后立刻回来，而且能反复', async ({ page }) => {

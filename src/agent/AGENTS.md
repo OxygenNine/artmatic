@@ -424,6 +424,14 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   「选择配色方案」同一口径。**除非用户明确要全工程换色，别用 `project`。**
 - 图片元素的 `key` / `quad` 与片段共用 `core/image-fx.ts` 的 `coerce*`：两处各写一份
   的形态是「同一个 `{tolerance}` 在时间轴有效、在排版里被静默丢掉」。
+- **图片几何工具**（`typo_image_op`）：`crop-aspect` / `crop-reset` / `crop-box` /
+  `clip-shape` / `align-canvas` 与编辑器 Ribbon 同名动作共用 `image-geometry.ts`
+  （`setImageCropAspect` / `cropImageElementToBox` / `alignImageToCanvas`）和
+  `shape-convert.ts::clipImagesToShape`。别在控制平面另写一份裁剪几何。`crop` 字段
+  的 `null` 是「恢复整图」（删字段），`imageFill` 在 `typo_add_element` 图形分支
+  也会落库（否则读回再新建会丢图）；图片 `adjust` / `recolor` / `border` / `filter`
+  同样可以随新建一次写入。`typo_image_op` 的 `crop-aspect` / `crop-box` 读
+  `project.assets[id].size`；缺尺寸直接 `unsupported`，不猜比例。
 - **路径族**（2026-10-22 P3）：`typo_boolean`（差集按 z 序，最底下的是被减数）、
   `typo_divide`、`typo_convert_to_path`（文本轮廓走注入的 `ctx.outlineText` ——
   `text-outline` 拉 `render-dom`，控制平面不许 import）。几何逻辑在

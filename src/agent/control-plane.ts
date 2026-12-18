@@ -1426,6 +1426,26 @@ export interface AgentControlPlane {
     opts?: { amplitude?: number; wavelength?: number; seed?: number },
   ): Promise<ControlResult<{ elementIds: string[]; changed: number }>>;
   /**
+   * 图片几何工具（Ribbon「图片格式」的同名动作）：
+   *  - `crop-aspect`：按源图比例居中裁剪（`ratio` 宽/高）；
+   *  - `crop-reset`：恢复整图（删 crop）；
+   *  - `crop-box`：拖拽裁剪框（元素局部 px，框缩到裁剪区域）；
+   *  - `clip-shape`：裁剪为形状（就地换成图形 + imageFill，沿用 id / 动画）；
+   *  - `align-canvas`：对齐画布（center / center-h / center-v / fit / fill / stretch）。
+   * 返回实际改动的元素 id（`changed` = 个数）。
+   */
+  imageTypographyOp(
+    clipId: string | undefined,
+    req: {
+      op: 'crop-aspect' | 'crop-reset' | 'crop-box' | 'clip-shape' | 'align-canvas';
+      elementIds: string[];
+      ratio?: number | null;
+      box?: { x0: number; y0: number; x1: number; y1: number };
+      shape?: string;
+      mode?: 'center' | 'center-h' | 'center-v' | 'fit' | 'fill' | 'stretch';
+    },
+  ): Promise<ControlResult<{ elementIds: string[]; changed: number }>>;
+  /**
    * 整体替换文档。坏元素丢弃（`dropped`），**未知键逐条报出来**（`droppedKeys`）：
    * 静默归一化会让模型照着一份自己以为对的文档继续往下做。
    */
@@ -6544,6 +6564,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'divideTypographyShapes'
     | 'convertTypographyToPath'
     | 'handDrawnTypographyShapes'
+    | 'imageTypographyOp'
     | 'replaceTypographyDoc'
   > = {
     /**
@@ -6863,6 +6884,16 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
             seed: opts?.seed,
           },
         );
+      });
+    },
+
+    async imageTypographyOp(clipId, req) {
+      return run(() => {
+        const store = beforeWrite();
+        if (!isRecord(req) || typeof req.op !== 'string') {
+          throw new ControlFailure('invalid-argument', tr('agent.typo.badImageOp', { reason: 'op is required' }));
+        }
+        return typo.imageOp(store, typoClipId(clipId), req as never);
       });
     },
 

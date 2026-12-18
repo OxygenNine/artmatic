@@ -47,8 +47,17 @@ import {
   applyDivide,
   applyHandDrawn,
   applyTextToPath,
+  clipImagesToShape,
   convertShapeToPath,
 } from '../typography/shape-convert';
+import {
+  alignImageToCanvas,
+  cropImageElementToBox,
+  setImageCropAspect,
+  type ImageAlignMode,
+  type LocalCropBox,
+} from '../typography/image-geometry';
+import { SHAPE_PRESETS } from '../typography/shapes';
 import { applyElementAnimations, applyElementFormat } from '../typography/format-painter';
 import type { MessageKey } from '../i18n/locales';
 import { CUSTOM_CSS_ERROR_KEYS } from '../typography/animation';
@@ -71,6 +80,7 @@ import {
   addShapeElement,
   addTextElement,
   applyLayout,
+  coerceImageFill,
   coerceCameraKeys,
   coerceDocument,
   docView,
@@ -198,6 +208,15 @@ function validateNewInput(store: ProjectStore, input: TypographyElementInput): v
     ) {
       throw new ControlFailure('invalid-argument', tr('agent.typo.pathNotSvg', { id: '(new element)' }));
     }
+    if (input.imageFill !== undefined && input.imageFill !== null) {
+      const fill = coerceImageFill(input.imageFill);
+      if (!fill) {
+        throw new ControlFailure('invalid-argument', tr('agent.typo.badImageFx'), { imageFill: input.imageFill });
+      }
+      if (!store.project.assets[fill.assetId]) {
+        throw new ControlFailure('not-found', tr('agent.asset.notFound', { id: fill.assetId }), { assetId: fill.assetId });
+      }
+    }
   } else if (input.kind === 'image') {
     if (!input.assetId) {
       throw new ControlFailure('invalid-argument', tr('agent.typo.needAsset'));
@@ -213,6 +232,18 @@ function validateNewInput(store: ProjectStore, input: TypographyElementInput): v
     }
     if (input.quad !== undefined && input.quad !== null && !coerceQuadCorners(input.quad)) {
       throw new ControlFailure('invalid-argument', tr('agent.clip.badQuad'), { quad: input.quad });
+    }
+    if (input.adjust !== undefined && input.adjust !== null && !coerceImageAdjust(input.adjust)) {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.badImageFx'), { adjust: input.adjust });
+    }
+    if (input.recolor !== undefined && input.recolor !== null && !coerceImageRecolor(input.recolor)) {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.badImageFx'), { recolor: input.recolor });
+    }
+    if (input.border !== undefined && input.border !== null && !coerceImageBorder(input.border)) {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.badImageFx'), { border: input.border });
+    }
+    if (input.filter !== undefined && input.filter !== null && !coerceImageFilter(input.filter)) {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.badImageFx'), { filter: input.filter });
     }
   } else {
     throw new ControlFailure(
@@ -313,6 +344,12 @@ function validatePatch(el: TypographyElement, patch: Record<string, unknown>, el
   if (patch.quad !== undefined && patch.quad !== null && !coerceQuadCorners(patch.quad)) {
     throw new ControlFailure('invalid-argument', tr('agent.clip.badQuad'), { quad: patch.quad });
   }
+  if (patch.crop !== undefined && patch.crop !== null) {
+    const c = patch.crop;
+    if (!isRecordLike(c) || ![c.x, c.y, c.w, c.h].every((v) => Number.isFinite(Number(v)))) {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.badImageCrop'), { crop: patch.crop });
+    }
+  }
   /*
    * 图片效果四件套（校正 / 重新着色 / 边框 / 滤镜）。与抠图同一条纪律：
    * 形状不对要在**改动之前**报出来 —— `patchElement` 遇到坏形状是整条跳过，
@@ -350,10 +387,12 @@ function validatePatch(el: TypographyElement, patch: Record<string, unknown>, el
 }
 
 /** 在已拿到的文档上追加一个元素，返回新 id（调用点已在 commit 内）。 */
-function appendInput(doc: TypographyDocument, input: TypographyElementInput): string {
+function appendInput(store: ProjectStore, doc: TypographyDocument, input: TypographyElementInput): string {
   if (input.kind === 'text') return addTextElement(doc, input).id;
   if (input.kind === 'shape') return addShapeElement(doc, input).id;
-  return addImageElement(doc, input).id;
+  // 图片按素材原始像素尺寸定默认框（与编辑器插入同一口径；取不到按正方块）。
+  const natural = store.project.assets[input.assetId]?.size ?? null;
+  return addImageElement(doc, input, natural).id;
 }
 
 /** 新增元素。三种 kind 的校验都在这里做完，再进 commit。 */
@@ -368,7 +407,7 @@ export function addElement(
   let id = '';
   // 先算一次 id 会让后面的 commit 里拿不到工厂返回值，所以把工厂调用放在 commit 内。
   withDoc(store, clipId, `agent:typo_add_${input.kind}`, (d) => {
-    id = appendInput(d, input);
+    id = appendInput(store, d, input);
   });
   if (!id) throw new ControlFailure('internal', tr('agent.typo.noDoc', { id: clipId }));
   return { elementId: id, element: viewOf(store, clipId, id) };
@@ -398,7 +437,7 @@ export function addElements(
 
   const ids: string[] = [];
   withDoc(store, clipId, 'agent:typo_add_elements', (d) => {
-    for (const input of inputs) ids.push(appendInput(d, input));
+    for (const input of inputs) ids.push(appendInput(store, d, input));
   });
   if (ids.length !== inputs.length) {
     throw new ControlFailure('internal', tr('agent.typo.noDoc', { id: clipId }));
@@ -855,6 +894,32 @@ export function setCameraAnimation(
 
 /* ------------------------------------------------- 路径族：布尔 / 拆分 / 转路径 */
 
+/** 图片元素校验：全部存在、是 image、未锁定；去重后返回 id 列表。 */
+function requireImages(store: ProjectStore, clipId: string, ids: readonly string[]): string[] {
+  const doc = requireDoc(store, clipId);
+  if (!Array.isArray(ids) || ids.length < 1) {
+    throw new ControlFailure('invalid-argument', tr('agent.typo.batchEmpty', { what: 'elementIds' }));
+  }
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const id of ids) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    const el = doc.elements.find((e) => e.id === id);
+    if (!el) {
+      throw new ControlFailure('not-found', tr('agent.typo.elementNotFound', { id }), { elementId: id });
+    }
+    if (el.kind !== 'image') {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.notImage', { id }), { elementId: id });
+    }
+    if (el.locked) {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.locked', { id }), { elementId: id });
+    }
+    out.push(id);
+  }
+  return out;
+}
+
 /** 参与几何运算的元素：必须是存在、未锁定的图形（ids 顺序无关，运算按 z 序）。 */
 function requireShapes(
   store: ProjectStore,
@@ -949,6 +1014,128 @@ export function handDrawnShapes(
     });
   });
   return { elementIds: out.ids, changed: out.ids.length };
+}
+
+export type TypographyImageOpRequest =
+  | { op: 'crop-aspect'; elementIds: string[]; ratio: number }
+  | { op: 'crop-reset'; elementIds: string[] }
+  | { op: 'crop-box'; elementIds: string[]; box: LocalCropBox }
+  | { op: 'clip-shape'; elementIds: string[]; shape: string }
+  | { op: 'align-canvas'; elementIds: string[]; mode: ImageAlignMode };
+
+const IMAGE_ALIGN_MODES: readonly ImageAlignMode[] = [
+  'center',
+  'center-h',
+  'center-v',
+  'fit',
+  'fill',
+  'stretch',
+];
+
+/**
+ * 图片元素的几何工具（裁剪比例 / 拖拽裁剪框 / 裁剪为形状 / 对齐画布）。
+ *
+ * 与编辑器 Ribbon 上的同名工具共用 `image-geometry.ts` 与 `shape-convert.ts`
+ * 的纯函数；这里只做校验、取素材原始尺寸与一次 commit（一笔撤销）。
+ *
+ * 裁剪比例 / 裁剪框需要素材的原始像素尺寸（`project.assets[id].size`）——
+ * 取不到时整次失败，不猜一个比例把图裁歪。
+ */
+export function imageOp(
+  store: ProjectStore,
+  clipId: string,
+  req: TypographyImageOpRequest,
+): { elementIds: string[]; changed: number } {
+  if (!req || typeof req.op !== 'string') {
+    throw new ControlFailure('invalid-argument', tr('agent.typo.badImageOp', { reason: 'op is required' }));
+  }
+  const validOps = ['crop-aspect', 'crop-reset', 'crop-box', 'clip-shape', 'align-canvas'];
+  if (!validOps.includes(req.op)) {
+    throw new ControlFailure('invalid-argument', tr('agent.typo.badImageOp', { reason: `unknown op ${req.op}` }), {
+      validIds: validOps,
+    });
+  }
+  const ids = requireImages(store, clipId, req.elementIds);
+
+  if (req.op === 'crop-aspect') {
+    const ratio = req.ratio;
+    if (!(typeof ratio === 'number' && Number.isFinite(ratio) && ratio > 0)) {
+      throw new ControlFailure(
+        'invalid-argument',
+        tr('agent.typo.badImageOp', { reason: 'ratio must be a positive number (width / height)' }),
+        { ratio },
+      );
+    }
+  } else if (req.op === 'crop-box') {
+    if (req.elementIds.length !== 1 || ids.length !== 1) {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.badImageOp', { reason: 'crop-box takes exactly one elementId' }), {
+        elementIds: ids,
+      });
+    }
+    const b = req.box as unknown;
+    const okBox =
+      isRecordLike(b) &&
+      [b.x0, b.y0, b.x1, b.y1].every((v) => typeof v === 'number' && Number.isFinite(v));
+    if (!okBox) {
+      throw new ControlFailure(
+        'invalid-argument',
+        tr('agent.typo.badImageOp', { reason: 'box must be { x0, y0, x1, y1 } in element-local px' }),
+        { box: b },
+      );
+    }
+  } else if (req.op === 'clip-shape') {
+    const valid = SHAPE_PRESETS.filter((p) => p.id !== 'line').map((p) => p.key);
+    if (typeof req.shape !== 'string' || !valid.includes(req.shape)) {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.badClipShape', { shape: String(req.shape) }), {
+        validIds: valid,
+      });
+    }
+  } else if (req.op === 'align-canvas') {
+    if (!IMAGE_ALIGN_MODES.includes(req.mode)) {
+      throw new ControlFailure('invalid-argument', tr('agent.typo.badImageOp', { reason: `unknown align mode ${String(req.mode)}` }), {
+        validIds: [...IMAGE_ALIGN_MODES],
+      });
+    }
+  }
+
+  const naturalOf = (assetId: string): { w: number; h: number } | null => {
+    const size = store.project.assets[assetId]?.size;
+    return size && size.w > 0 && size.h > 0 ? size : null;
+  };
+  if (req.op === 'crop-aspect') {
+    for (const id of ids) {
+      const el = requireDoc(store, clipId).elements.find((e) => e.id === id);
+      if (!el || el.kind !== 'image') continue;
+      if (!naturalOf(el.assetId)) {
+        throw new ControlFailure('unsupported', tr('agent.typo.imageNoSize', { id }), { elementId: id });
+      }
+    }
+  } else if (req.op === 'crop-box') {
+    const el = requireDoc(store, clipId).elements.find((e) => e.id === ids[0]);
+    if (el && el.kind === 'image' && !naturalOf(el.assetId)) {
+      throw new ControlFailure('unsupported', tr('agent.typo.imageNoSize', { id: el.id }), { elementId: el.id });
+    }
+  }
+
+  const changedIds: string[] = [];
+  withDoc(store, clipId, `agent:typo_image_${req.op}`, (d) => {
+    for (const id of ids) {
+      const el = d.elements.find((e) => e.id === id);
+      if (!el || el.kind !== 'image') continue;
+      const touched =
+        req.op === 'crop-aspect'
+          ? setImageCropAspect(el, naturalOf(el.assetId), req.ratio)
+          : req.op === 'crop-reset'
+            ? setImageCropAspect(el, null, null)
+            : req.op === 'crop-box'
+              ? cropImageElementToBox(el, naturalOf(el.assetId), req.box)
+              : req.op === 'clip-shape'
+                ? clipImagesToShape(d, [id], req.shape).length > 0
+                : alignImageToCanvas(el, d.size, req.mode);
+      if (touched) changedIds.push(id);
+    }
+  });
+  return { elementIds: changedIds, changed: changedIds.length };
 }
 
 /** `TextOutlineFailure.code` → 文案键（都要能照做，不能只说「失败」）。 */const OUTLINE_ERROR_KEYS: Record<string, MessageKey> = {

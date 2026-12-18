@@ -16,7 +16,7 @@
   import ConfirmDialog from './ConfirmDialog.svelte';
   import PreClipModal from './preclip/PreClipModal.svelte';
   import { appState } from './app-state.svelte';
-  import { collectAsset, relinkAsset } from './project-actions';
+  import { collectAsset, copyPathText, relinkAsset } from './project-actions';
   import {
     ASSET_DRAG_MIME,
     assetUsageSeconds,
@@ -334,7 +334,7 @@
               onclick={() => rowClick(it)}
               oncontextmenu={(e) => openContextMenu(e, it)}
               title={compact
-                ? [it.name, metaOf(it)].filter(Boolean).join(' · ')
+                ? [it.name, it.sourcePath, metaOf(it)].filter(Boolean).join(' · ')
                 : it.kind === 'video'
                   ? tr('pool.preclipTip')
                   : undefined}
@@ -379,7 +379,7 @@
                 </span>
 
                 <span class="text">
-                  <span class="name" title={it.name} data-testid="pool-name">{it.name}</span>
+                  <span class="name" title={it.sourcePath ?? it.name} data-testid="pool-name">{it.name}</span>
                   <span class="sub">
                     {#if it.missing}
                       <span class="warn">{tr('pool.missing')}</span>
@@ -401,6 +401,11 @@
                         data-testid="pool-downscaled"
                         ><Icon name="info" size={11} /></span
                       >
+                    {/if}
+                    {#if it.sourcePath}
+                      <span class="source-path mono" title={it.sourcePath} data-testid="pool-source-path">
+                        {it.sourcePath}
+                      </span>
                     {/if}
                     {#if metaOf(it)}<span>{metaOf(it)}</span>{/if}
                   </span>
@@ -465,6 +470,19 @@
               testid: 'pool-menu-preclip',
               onselect: () => {
                 if (menuTarget) preclipItem = menuTarget;
+              },
+            },
+          ]
+        : []),
+      ...(menuTarget?.sourcePath
+        ? [
+            {
+              id: 'copy-path',
+              label: tr('pool.copyFilePath'),
+              icon: 'copy' as const,
+              testid: 'pool-menu-copy-path',
+              onselect: () => {
+                if (menuTarget?.sourcePath) void copyPathText(menuTarget.sourcePath);
               },
             },
           ]
@@ -641,12 +659,24 @@
   }
   .sub {
     display: flex;
+    align-items: center;
     gap: var(--sp-2);
     color: var(--text-muted);
     font-size: var(--fs-xs);
     font-variant-numeric: tabular-nums;
     overflow: hidden;
     white-space: nowrap;
+  }
+  /* 引用素材的源路径：压在名字下、单行省略（悬停看完整路径）。 */
+  .source-path {
+    display: block;
+    color: var(--text-muted);
+    font-size: 10px;
+    line-height: 14px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: text;
   }
   .warn {
     color: var(--danger);

@@ -188,7 +188,9 @@
         return;
       }
     }
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // 发送键是偏好：默认 Enter 发送（Shift+Enter 换行），也可以反过来。
+    const sendOnShift = agentState.prefs.sendKey === 'shift-enter';
+    if (e.key === 'Enter' && e.shiftKey === sendOnShift) {
       e.preventDefault();
       send();
       return;

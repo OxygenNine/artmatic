@@ -228,6 +228,12 @@
 - **硬切**（`cut-in` / `cut-out`）用 0.01s 的 opacity 0↔1 实现 —— `steps()` 在
   `animation-presets/types.ts` 里被明确禁止（缓动模型表达不了），别再试。
 
+- **CPU 逐像素颜色的取色卡要在 UI 边界把主题引用解析成裸 hex**：重新着色（`ImageRecolorPopover`）
+  与双色调两色（`ImageFilterPopover`）收的是 `#rrggbb`（`coerceImageRecolor` / `coerceImageFilter`
+  会拒掉 `@accent1`），而 `ColorField` 的主题色格返回的是引用；不解析的话「点主题色没反应、
+  取色卡不更新」（标准色是 hex 所以看起来只有主题色坏了）。写法是 `resolveThemeColor(v, theme)`
+  ——与图片抠图键色（`PropertiesPanel`）同一条。**边框**反过来可以存引用（CSS 路径由渲染期解析）。
+
 ## 右键菜单的反向导出（`typography-element-export`）
 
 - **入口在舞台右键菜单的最后一段**：`保存到本机` / `输出到媒体池`，各自挂二级菜单
@@ -471,6 +477,11 @@
 - **「四角调整」开关 = 进出模式，不删数据**：打开时补恒等四角并进
   `editorState.quadEditId`；关闭时**只退出模式**。点灭开关的人多半是想编辑
   别的东西，不是想扔掉拖了半天的透视（彻底移除字段仍在元素属性面板）。
+- **图片几何动作与 Agent 共用纯函数**：`setImageCropAspect` / `applyImageCropBox` /
+  `alignImagesToCanvas` / `clipImagesToShape` 走 `typography/image-geometry.ts` 与
+  `typography/shape-convert.ts`；Agent 侧对应 `typo_image_op`（crop-aspect / crop-reset /
+  crop-box / clip-shape / align-canvas）。新增图片工具动作时同时补两边，不要只在
+  `actions.ts` 里写 `el.frame` / `el.crop` 的算式。
 - **「裁剪为形状」= 图片就地换成图形 + `imageFill`**：沿用同一个 id（动画 /
   组归属 / 选中都靠它），`docSignature` 带 kind 所以舞台会按新类型重建。
   渲染细节见 `src/typography/AGENTS.md` 的「图形的图片填充」。

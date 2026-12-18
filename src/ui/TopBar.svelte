@@ -15,7 +15,7 @@
   import ConfirmDialog from './ConfirmDialog.svelte';
   import { appState } from './app-state.svelte';
   import { agentState } from './agent/agent-state.svelte';
-  import { newProject } from './project-actions';
+  import { newProject, saveProjectById } from './project-actions';
   import { reorder } from './drag-reorder';
   import { tip } from './tip';
   import { tr } from '../i18n/index.svelte';
@@ -99,6 +99,17 @@
     const target = pendingClose;
     pendingClose = null;
     if (target) appState.closeProject(target.id, { force: true });
+  }
+
+  /**
+   * 保存并关闭：先落盘，成功之后才关；取消目录选择或保存失败时选项卡留着。
+   * 关弹窗再 await 保存 —— 目录选择器要在这次点击的手势窗口里同步弹出。
+   */
+  async function saveAndClose(): Promise<void> {
+    const target = pendingClose;
+    pendingClose = null;
+    if (!target) return;
+    if (await saveProjectById(target.id)) appState.closeProject(target.id, { force: true });
   }
 </script>
 
@@ -229,6 +240,9 @@
     title={tr('app.discardTitle')}
     message={tr('app.discardMessage', { name: pendingClose.name })}
     confirmLabel={tr('app.discardConfirm')}
+    extraLabel={tr('app.saveAndExit')}
+    extraTestid="confirm-close-project-save"
+    onextra={() => void saveAndClose()}
     cancelLabel={tr('app.back')}
     danger
     testid="confirm-close-project"

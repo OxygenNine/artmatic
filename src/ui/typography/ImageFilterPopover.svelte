@@ -18,7 +18,7 @@
     type ImageFilterId,
     type ImageFilterState,
   } from '../../typography/image-effects';
-  import type { TypographyTheme } from '../../typography/theme';
+  import { resolveThemeColor, type TypographyTheme } from '../../typography/theme';
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
@@ -88,7 +88,7 @@
         value={duotoneHighlight}
         {theme}
         testid="img-filter-duotone-highlight"
-        onchange={(v) => onchange({ ...filter, highlight: v })}
+        onchange={(v) => onchange({ ...filter, highlight: resolveThemeColor(v, theme) })}
       />
       <span class="duo-cap">{tr('rib.imgRecolorLight')}</span>
     </div>
@@ -98,7 +98,7 @@
         value={duotoneShadow}
         {theme}
         testid="img-filter-duotone-shadow"
-        onchange={(v) => onchange({ ...filter, shadow: v })}
+        onchange={(v) => onchange({ ...filter, shadow: resolveThemeColor(v, theme) })}
       />
       <span class="duo-cap">{tr('rib.imgRecolorShadow')}</span>
     </div>
