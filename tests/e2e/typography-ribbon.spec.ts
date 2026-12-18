@@ -50,6 +50,7 @@ interface DocShape {
       shadow?:
         | { color: string; dx: number; dy: number; blur: number }
         | { color: string; dx: number; dy: number; blur: number }[];
+      writingMode?: 'horizontal-tb' | 'vertical-rl';
     };
     radius?: number;
     /** 星形的谷半径比例。 */
@@ -189,6 +190,45 @@ test('排版页里窄侧栏仍在（工程级动作不随页面消失）', async
   // 侧栏的导出入口也还在
   await page.getByTestId('rail-export').click();
   await expect(page.getByTestId('export-png')).toBeVisible();
+});
+
+test('文本框竖排：Ribbon 切换 writingMode，画布 DOM 跟着变、autoHeight 改按框高', async ({ page }) => {
+  await wide(page);
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+  await selectFirst(page);
+
+  const toggle = page.getByTestId('ribbon-writing-mode');
+  await expect(toggle).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await toggle.click();
+
+  expect((await readDoc(page)).elements[0]!.style!.writingMode).toBe('vertical-rl');
+  const readDom = () =>
+    page.evaluate(() => {
+      const shell = document.querySelector<HTMLElement>('.paper [data-el-id]')!;
+      const text = shell.querySelector<HTMLElement>('.typo-text')!;
+      const cs = getComputedStyle(text);
+      return {
+        writingMode: cs.writingMode,
+        flexDirection: cs.flexDirection,
+        shellHeight: shell.style.height,
+        active: document.querySelector('[data-testid=ribbon-writing-mode]')?.getAttribute('aria-pressed'),
+      };
+    });
+  const vert = await readDom();
+  expect(vert.writingMode).toBe('vertical-rl');
+  expect(vert.flexDirection).toBe('row');
+  expect(vert.shellHeight).toMatch(/px$/);
+  expect(vert.active).toBe('true');
+
+  await toggle.click();
+  expect((await readDoc(page)).elements[0]!.style!.writingMode).toBe('horizontal-tb');
+  const horiz = await readDom();
+  expect(horiz.writingMode).toBe('horizontal-tb');
+  expect(horiz.flexDirection).toBe('column');
+  expect(horiz.shellHeight).toBe('auto');
 });
 
 test('Ribbon 改属性落库，且可撤销', async ({ page }) => {

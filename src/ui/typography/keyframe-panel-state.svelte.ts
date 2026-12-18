@@ -37,6 +37,8 @@ class KeyframePanelState {
   asideOpen = $state(true);
   /** 选中的关键帧浮层（值 + 曲线）。null = 关着。 */
   pop = $state<KeyframePop | null>(null);
+  /** 多选关键帧时的批量编辑浮层（值 + 曲线）。null = 关着。 */
+  batchPop = $state<KeyframePop | null>(null);
   /**
    * 按住 Shift 拖关键帧时对齐到哪种刻度。
    *
@@ -44,6 +46,13 @@ class KeyframePanelState {
    * 布局偏好；拖动刻度换一个会话就该回到默认的「拍」）。
    */
   snapUnit = $state<KeySnapUnit>('beat');
+  /**
+   * Shift 对齐时，是否把**其它轨道上的关键帧**也当成吸附候选。
+   *
+   * 只在 Shift 吸附态生效：默认自由拖曳是面板的手感底线，不能被这个开关
+   * 变成「靠近别人的帧就粘住」。缺省开启是因为不改变单轨道拖动。
+   */
+  snapToKeys = $state(true);
 
   selectElement(id: string | null): void {
     if (this.elId === id) return;
@@ -51,6 +60,7 @@ class KeyframePanelState {
     this.animId = null;
     this.keys = [];
     this.pop = null;
+    this.batchPop = null;
   }
 
   selectTrack(id: string | null): void {
@@ -58,12 +68,14 @@ class KeyframePanelState {
     this.animId = id;
     this.keys = [];
     this.pop = null;
+    this.batchPop = null;
   }
 
   /** 点一帧：单选 + 可选地就地弹浮层。 */
   selectKey(animId: string, t: number, at?: KeyframePop): void {
     this.animId = animId;
     this.keys = [{ animId, t }];
+    this.batchPop = null;
     if (at) this.pop = at;
   }
 
@@ -71,6 +83,7 @@ class KeyframePanelState {
   selectKeys(list: KeySel[]): void {
     this.moveKeys(list);
     this.pop = null;
+    this.batchPop = null;
   }
 
   /**
@@ -84,13 +97,21 @@ class KeyframePanelState {
     if (list.length === 1) this.animId = list[0]!.animId;
   }
 
+  /** 批量编辑浮层（多选时由顶栏按钮打开）。 */
+  openBatchPop(at: KeyframePop): void {
+    this.pop = null;
+    this.batchPop = at;
+  }
+
   closePop(): void {
     this.pop = null;
+    this.batchPop = null;
   }
 
   clearKeys(): void {
     this.keys = [];
     this.pop = null;
+    this.batchPop = null;
   }
 }
 

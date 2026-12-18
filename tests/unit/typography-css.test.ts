@@ -11,6 +11,8 @@ import {
   shapePaintAttrs,
   spanStyle,
   strokePaintDefId,
+  runsWrapperStyle,
+  textBackdropAlignStyle,
   textBoxStyle,
   textFillBackgroundImage,
   textFillStyle,
@@ -218,6 +220,34 @@ describe('textStyle', () => {
     const s = textStyle({ ...base, writingMode: 'vertical-rl' });
     expect(s['flex-direction']).toBe('row');
     expect(s['writing-mode']).toBe('vertical-rl');
+  });
+
+  it('贴字底板的交叉轴对齐：横排左/右，竖排因 vertical-rl 交叉轴反向', () => {
+    expect(textBackdropAlignStyle({ ...base, align: 'left' })['align-items']).toBe('flex-start');
+    expect(textBackdropAlignStyle({ ...base, align: 'right' })['align-items']).toBe('flex-end');
+    expect(textBackdropAlignStyle({ ...base, align: 'center' })['align-items']).toBe('center');
+    expect(textBackdropAlignStyle({ ...base, align: 'justify' })['align-items']).toBe('stretch');
+    expect(
+      textBackdropAlignStyle({ ...base, align: 'left', writingMode: 'vertical-rl' })['align-items'],
+    ).toBe('flex-end');
+    expect(
+      textBackdropAlignStyle({ ...base, align: 'right', writingMode: 'vertical-rl' })['align-items'],
+    ).toBe('flex-start');
+  });
+
+  it('runs 内层盒无底板时保持 100% 宽；有底板时收成 auto 并带 padding/圆角/底色', () => {
+    expect(runsWrapperStyle().width).toBe('100%');
+    expect(runsWrapperStyle().padding).toBe('0');
+    const s = runsWrapperStyle(
+      { fill: { kind: 'solid', color: '#ff0000', opacity: 0.5 }, radius: 8, padding: 10 },
+      undefined,
+    );
+    expect(s.width).toBe('auto');
+    expect(s['max-width']).toBe('100%');
+    expect(s.padding).toBe('10px');
+    expect(s['border-radius']).toBe('8px');
+    expect(s['background-color']).toContain('#ff0000');
+    expect(s['background-color']).toContain('50%');
   });
 
   it('横排时主轴是列', () => {

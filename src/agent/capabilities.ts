@@ -774,6 +774,8 @@ export function getTypographyCapabilities(
         'frame.rot is the only rotation and it is applied around the box centre. ' +
         'autoHeight:true (default) means the box width is fixed and the height follows the text; ' +
         'text is no longer clipped vertically, and typo_measure treats overflowY as 0 (frame.h is a hint). ' +
+        'writingMode is "horizontal-tb" (default) or "vertical-rl" (columns top-to-bottom, right-to-left; ' +
+        'autoHeight is ignored when vertical — frame.h is the column length; text-outline rejects vertical). ' +
         'Inline rich text lives in `runs: [{ text, style? }]`; style keys are fontFamily / fontSize (px) / ' +
         'fontWeight / fontStyle / letterSpacing (px) / color / textDecoration / highlight — anything ' +
         'omitted inherits the element style. `runs` is only returned when a run overrides something; ' +

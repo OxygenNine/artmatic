@@ -128,6 +128,17 @@
      补恒等值 —— CSS 里「这帧没写 transform」是「从基础样式插值」，不是「保持上一帧」。
   6. **任意属性要过闸**：属性名 `^(--)?[A-Za-z][A-Za-z0-9-]*$`、值拒 `; { } < > url( !important`。
      它们会被拼进唯一那份 `<style>`，一个 `}` 就能闭合 `[data-anim-id]` 规则。
+- **竖排（`writingMode:'vertical-rl'`）**：`css.ts::textStyle` 写 `writing-mode` 并把 flex
+  主轴翻成 row；**`render-dom.ts::isAutoHeight` 对竖排返回 false** —— CSS 的 `height:auto`
+  在 vertical-rl 里会跟着包含块把框撑到整张画布高，而竖排的「行」本来就是纵向的；
+  `frame.h` 才是列长，与 `typo_measure` 的 `autoGrow = autoHeight && writingMode !== 'vertical-rl'`
+  同一口径。忽略这条的表现是「切成竖排后文本框突然满屏高、底部被裁」。
+- **贴字底板（`TextElement.textBackdrop`）画在内层 runs 盒，不是外壳 `boxFill`**：
+  `runsWrapperStyle(backdrop)` 把内层盒从 `width:100%` 收成 `width:auto; max-width:100%`
+  并加 padding / 圆角 / `background-*`；横向对齐靠 `textBackdropAlignStyle` 改
+  `.typo-text` 的 `align-items`（竖排时 vertical-rl 的交叉轴反向，left/right 要互换）。
+  字幕背景框是唯一当前使用方；`syncElement` 即使 runs 签名没变也必须重放内层盒样式
+  （否则改 padding / 圆角 / 透明度不生效）。
 - **`autoHeight` 是渲染契约，不是提示字段**：文本元素默认 `autoHeight:true`（宽固定、高随内容）。
   文本内容层与动画 / 脚本层必须保持正常流（`.typo-el` 无 box 动画时 absolute + `height:auto`，
   有 box 动画时 relative；内层 relative + `height:auto`），否则 `height:100%; overflow:hidden`
@@ -146,6 +157,10 @@
 - **四条实现规则**（不遵守会静默出错）：
   1. **字体子集化，按字形集哈希缓存**。不做这条每帧上百毫秒，做了是毫秒级。
      字形集只在打字时变化，命中率极高。
+     **字形必须按 `text-transform` 之后的显示文本收集**（`document.ts::collectGlyphs`）：
+     `uppercase` 把 `ago` 变成 `AGO`，只收原始 `run.text` 会让子集字体缺少大写字形 ——
+     舞台预览用完整 FontFace 看不出问题，光栅化内联子集后那些字母**静默回落到系统字体**
+     （看起来像「导出换了字体」），写进工程后重开仍稳定复现。
   2. **不要用 `embedFonts:false` 换性能** —— 实测它的差异量级与「故意换成另一个字体」
      几乎相同，等于换了字体。要性能就裁字体。
   3. **导出前必须 `await document.fonts.ready`**，否则首帧用回落字体量度，导出与预览

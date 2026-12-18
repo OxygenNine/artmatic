@@ -459,6 +459,19 @@ test('自定义演示：自定义文件夹名并可在创建后修改说明', as
 });
 
 
+test('主界面「载入演示」与画廊入口一致地打「演示」标', async ({ page }) => {
+  await boot(page);
+  // 零工程首页：rail 的工程面板仍可打开（操作页不依赖当前工程）
+  await page.getByTestId('rail-project').click();
+  await expect(page.getByTestId('project-demo')).toBeVisible();
+  await page.getByTestId('project-demo').click();
+  await expect(page.getByTestId('project-tab-demo-0')).toBeVisible();
+  expect(await page.evaluate(() => (window as never as W).__artmatic.demo.activeProjectDemo())).toMatchObject({
+    kind: 'template',
+    id: 'builtin-default',
+  });
+});
+
 test('关闭从画廊打开的演示工程后回到演示工程页签，而不是空状态首页', async ({ page }) => {
   await boot(page);
   await page.getByTestId('rail-demo-gallery').click();

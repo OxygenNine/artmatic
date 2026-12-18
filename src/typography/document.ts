@@ -823,6 +823,23 @@ export interface TextElement extends ElementBase {
    *  - 它**不是**动画/逐 run 的属性：行内 run 会继承同一个描边，改不了其中一段。
    */
   glyphStroke?: Stroke;
+  /**
+   * **贴字底板**（可选的圆角内层背景）：紧贴文字实际排版范围，随文字大小收放。
+   *
+   * 与 `boxFill`（外壳整框底，固定 frame 尺寸）是两件事：`boxFill` 铺满整块框，
+   * 这一层画在内容盒的紧贴子节点上，所以字幕 / 标题气泡的背景只会包住字，
+   * 不会变成一条整行黑带。`fill` 复用 `Paint`（纯色自带 `opacity`），
+   * `radius` / `padding` 都是**文档 px**。
+   */
+  textBackdrop?: TextBackdrop;
+}
+
+export interface TextBackdrop {
+  fill: Paint;
+  /** 圆角半径（文档 px）。 */
+  radius: number;
+  /** 文字四周的内边距（文档 px）。 */
+  padding: number;
 }
 
 /**
@@ -1251,6 +1268,9 @@ export function createTextElement(
     boxFill: over.boxFill,
     boxStroke: over.boxStroke,
     glyphStroke: over.glyphStroke,
+    // 缺省时**不写这个键**：coerceDocument 的未知键闸门按 key 扫元素，
+    // 留一个值为 undefined 的键会让插件钩子读回再写回时整条被拒。
+    ...(over.textBackdrop ? { textBackdrop: over.textBackdrop } : {}),
   };
 }
 
@@ -1640,6 +1660,13 @@ export function resizeDocument(doc: TypographyDocument, size: Size): TypographyD
     if (next.kind === 'text' && next.glyphStroke) {
       next.glyphStroke = { ...next.glyphStroke, width: next.glyphStroke.width * k };
     }
+    if (next.kind === 'text' && next.textBackdrop) {
+      next.textBackdrop = {
+        ...next.textBackdrop,
+        radius: next.textBackdrop.radius * k,
+        padding: next.textBackdrop.padding * k,
+      };
+    }
     return next;
   });
 
@@ -1655,10 +1682,45 @@ export function resizeDocument(doc: TypographyDocument, size: Size): TypographyD
 }
 
 /**
+ * CSS `text-transform` 的**纯函数**版本（单测直接调）。
+ *
+ * `capitalize` 的口径与 CSS 一致：每个「词」的首字母大写，词的边界是空白。
+ * 逐码点拼而不是 `replace(/\b\w/g, …)`：后者对中文与标点的边界与 CSS 不同。
+ *
+ * 放在 document.ts 是因为子集化（`collectGlyphs`）与文字转路径都要用它 ——
+ * 各自抄一份迟早会有一套漏掉某种 transform。
+ */
+export function applyTextTransform(text: string, mode: TextStyle['textTransform']): string {
+  switch (mode) {
+    case 'uppercase':
+      return text.toUpperCase();
+    case 'lowercase':
+      return text.toLowerCase();
+    case 'capitalize': {
+      let out = '';
+      let wordStart = true;
+      for (const ch of text) {
+        out += wordStart ? ch.toUpperCase() : ch;
+        wordStart = /\s/.test(ch);
+      }
+      return out;
+    }
+    default:
+      return text;
+  }
+}
+
+/**
  * 文档用到的全部码点（**子集化的输入**，见 font/subset-hb.ts）。
  *
+ * 必须按 **CSS `text-transform` 之后的显示文本**收集：`uppercase` 会把
+ * `ago` 变成 `AGO`，字形表里要的是大写码点。只收原始 `run.text` 的话，
+ * 子集字体里没有大写字形 —— 舞台预览用完整 FontFace 看不出问题，光栅化
+ * 内联子集后这些字母会静默回落到系统字体（看起来像「导出换了字体」），
+ * 且 `textTransform` 写进工程后稳定复现。
+ *
  * 按码点排序而不是按出现顺序：字形集只要内容相同就必须产出同一个字符串，
- * 否则「打字顺序不同 → 缓存键不同 → 反复重新子集化」。
+ * 否则「打字顺序不同 / 改了 transform → 缓存键不同 → 反复重新子集化」。
  * 排序用 codePointAt 而非码元，代理对（emoji / 生僻字）不会被拆坏。
  */
 export function collectGlyphs(doc: TypographyDocument): string {
@@ -1666,10 +1728,13 @@ export function collectGlyphs(doc: TypographyDocument): string {
   for (const el of doc.elements) {
     if (el.kind !== 'text') continue;
     // 每一段都要收 —— 只收第一段的话，后加粗的那几个字会缺字形（渲染成豆腐块）。
-    for (const run of el.runs) {
-      // for...of 按**码点**切分字符串。不要改成按 .length 索引 —— 那会把代理对切碎。
-      for (const ch of run.text) set.add(ch);
-    }
+    // 先拼完整文本再 transform：`capitalize` 的词边界可能跨 run。
+    const display = applyTextTransform(
+      el.runs.map((run) => run.text).join(''),
+      el.style.textTransform,
+    );
+    // for...of 按**码点**切分字符串。不要改成按 .length 索引 —— 那会把代理对切碎。
+    for (const ch of display) set.add(ch);
   }
   return [...set].sort((a, b) => a.codePointAt(0)! - b.codePointAt(0)!).join('');
 }

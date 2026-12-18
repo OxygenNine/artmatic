@@ -177,6 +177,14 @@ interface Section {
 样式里的 px 一律按 **1080 高的参考画布**计（`SUBTITLE_REF_HEIGHT`），渲染时按实际
 高度等比缩放：同一份字幕在 960×540 的预览与 1920×1080 的导出里占的画面比例相同。
 
+样式还带竖排（`writingMode: 'vertical-rl'`）、可调阴影（`shadowColor` / `shadowOffsetX/Y` /
+`shadowBlur`，px 同口径）、以及贴字背景框（`background` + `backgroundColor` /
+`backgroundRadius` / `backgroundPadding` / `backgroundOpacity`）。**阴影新字段只在缺省时
+按字号折回旧行为**（旧 `shadow:true` 是字号倍数，`sanitizeSubtitleStyle` 用 `size` 折回
+px），新增字幕 / 改动后的尺寸按固定 px 走；**背景框走文本元素的 `textBackdrop`**（内层
+贴合文字的圆角盒，不是外壳整框的 `boxFill`）。`subtitleDocument` 的缓存签名必须包含
+这些新字段，否则改阴影 / 背景参数会静默命中旧文档。
+
 **字幕数据坏掉只回落、不抛错**（字体名 / 颜色 / 字号越界都在
 `sanitizeSubtitleStyle` 里钳制）—— 与 `sections` / 配色方案同一条纪律。
 

@@ -5,6 +5,7 @@ import {
   demoSlugStem,
   matchesGalleryFilter,
   parseCustomDemoCard,
+  parseDemoSidecar,
   uniqueDemoId,
   type GalleryCard,
 } from '../../src/demo/custom';
@@ -97,6 +98,20 @@ describe('自定义演示元数据', () => {
     // 没有工程名时退回 meta.title 或目录名
     expect(parseCustomDemoCard('dir-c', JSON.stringify({ title: 'Meta' }), '{}')?.title).toBe('Meta');
     expect(parseCustomDemoCard('dir-c', null, '{}')?.title).toBe('dir-c');
+  });
+
+  it('parseDemoSidecar：目录里有 demo.json 即识别为演示，id 取目录名', () => {
+    expect(parseDemoSidecar('my-demo', JSON.stringify({ title: 'My Demo' }))).toEqual({
+      id: 'my-demo',
+      title: 'My Demo',
+    });
+    expect(parseDemoSidecar('my-demo', JSON.stringify({ id: 'other', title: '  ' }))).toEqual({
+      id: 'my-demo',
+      title: '',
+    });
+    expect(parseDemoSidecar('my-demo', null)).toBeNull();
+    expect(parseDemoSidecar('my-demo', '{oops')).toBeNull();
+    expect(parseDemoSidecar('my-demo', '[]')).toBeNull();
   });
 });
 

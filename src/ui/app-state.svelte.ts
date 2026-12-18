@@ -573,14 +573,18 @@ export interface OpenProject {
    */
   pluginPanels: SessionPanels;
   /**
-   * 从范例库打开的演示标记（内置 / 自定义）。
+   * 范例来源标记（内置 / 自定义 / 从主界面载入的范例副本）。
    *
    * - `builtin`：不落盘（`dir:null`）、不自动保存、关闭时不问保存直接丢，tab 打「演示」标；
-   * - `custom`：来自用户的演示工程目录（`<root>/<id>/`），是真实保存的工程，编辑照常落盘；
-   *   关闭脏工程仍走正常确认。
+   * - `custom`：来自用户的演示工程目录（`<root>/<id>/`，目录里有 `demo.json`），
+   *   是真实保存的工程，编辑照常落盘；关闭脏工程仍走正常确认；
+   * - `template`：从主界面「载入演示」复制的内置范例（普通可保存工程，
+   *   只是保留来源标记，tab 同样打「演示」标）。
+   *
+   * 打标看是否非空，**策略只看 `builtin`**（不落盘 / 禁保存）。
    */
   demo?: {
-    kind: 'builtin' | 'custom';
+    kind: 'builtin' | 'custom' | 'template';
     id: string;
     title: string;
   };

@@ -51,19 +51,49 @@ export interface SubtitleStyle {
   /** 描边宽度（参考画布 px，0 = 不描边）。 */
   strokeWidth: number;
   strokeColor: string;
+  /** 书写方向：横排（缺省）/ 竖排（`vertical-rl`，与排版文档同一口径）。 */
+  writingMode: 'horizontal-tb' | 'vertical-rl';
   /** 文字阴影（黑色硬阴影，增强在复杂画面上的可读性）。 */
   shadow: boolean;
+  /** 阴影颜色。 */
+  shadowColor: string;
+  /** 阴影水平偏移（参考画布 px）。 */
+  shadowOffsetX: number;
+  /** 阴影垂直偏移（参考画布 px）。 */
+  shadowOffsetY: number;
+  /** 阴影模糊（参考画布 px，0 = 硬边）。 */
+  shadowBlur: number;
+  /** 是否画贴合文字的圆角背景框。 */
+  background: boolean;
+  /** 背景框填充色。 */
+  backgroundColor: string;
+  /** 背景框圆角（参考画布 px）。 */
+  backgroundRadius: number;
+  /** 背景框内边距（参考画布 px）。 */
+  backgroundPadding: number;
+  /** 背景框整体不透明度（0..1）。 */
+  backgroundOpacity: number;
 }
 
 /**
  * 出厂样式。字号取 64（1080 上约占 6%），白色 + 阴影 —— 直接压在画面上
  * 也读得清；要别的观感在检查器里改，批量改由多选完成。
  */
+const DEFAULT_SUBTITLE_SIZE = 64;
+
+/** 旧的阴影是字号倍数（dy 4.5%、blur 12%）；缺新字段时按字号折回参考 px 保持老档不变。 */
+function legacyShadowY(size: number): number {
+  return Math.round(0.045 * size * 100) / 100;
+}
+function legacyShadowBlur(size: number): number {
+  return Math.round(0.12 * size * 100) / 100;
+}
+
 export function defaultSubtitleStyle(): SubtitleStyle {
   return {
     // 与排版文档的默认字族一致。CJK 由浏览器回退，不在这里指定系统字体。
     fontFamily: 'Inter',
-    size: 64,
+    size: DEFAULT_SUBTITLE_SIZE,
     weight: 700,
     color: '#ffffff',
     align: 'center',
@@ -72,7 +102,17 @@ export function defaultSubtitleStyle(): SubtitleStyle {
     tracking: 0,
     strokeWidth: 0,
     strokeColor: '#000000',
+    writingMode: 'horizontal-tb',
     shadow: true,
+    shadowColor: '#000000',
+    shadowOffsetX: 0,
+    shadowOffsetY: legacyShadowY(DEFAULT_SUBTITLE_SIZE),
+    shadowBlur: legacyShadowBlur(DEFAULT_SUBTITLE_SIZE),
+    background: false,
+    backgroundColor: '#000000',
+    backgroundRadius: 8,
+    backgroundPadding: 10,
+    backgroundOpacity: 0.6,
   };
 }
 
@@ -98,6 +138,12 @@ function color(v: unknown, fallback: string): string {
   return isSubtitleColor(v) ? v : fallback;
 }
 
+/** 复选框：缺省用默认，`true` / 1 为开（`'yes'` 之类的脏输入归关）。 */
+function flag(v: unknown, fallback: boolean): boolean {
+  if (v === undefined) return fallback;
+  return v === true || Number(v) === 1;
+}
+
 /**
  * 样式清洗：**坏值回落、绝不抛错**（与 `sections` / 配色方案同一条纪律）。
  * 一段字幕的样式坏掉不该让整份工程打不开 —— 它只是画得不好看。
@@ -109,12 +155,13 @@ export function sanitizeSubtitleStyle(raw: unknown): SubtitleStyle {
   const align = s.align === 'left' || s.align === 'right' ? s.align : 'center';
   const vertical =
     s.vertical === 'top' || s.vertical === 'middle' ? s.vertical : 'bottom';
+  const size = num(s.size, 8, 400, d.size);
   return {
     fontFamily:
       typeof s.fontFamily === 'string' && s.fontFamily.trim()
         ? s.fontFamily.slice(0, 128)
         : d.fontFamily,
-    size: num(s.size, 8, 400, d.size),
+    size,
     // 只收整百，避免手改出 437 这种无法在下拉里表示的权重。
     weight: Math.round(num(s.weight, 100, 900, d.weight) / 100) * 100,
     color: color(s.color, d.color),
@@ -124,7 +171,19 @@ export function sanitizeSubtitleStyle(raw: unknown): SubtitleStyle {
     tracking: num(s.tracking, -50, 200, d.tracking),
     strokeWidth: num(s.strokeWidth, 0, 200, d.strokeWidth),
     strokeColor: color(s.strokeColor, d.strokeColor),
-    shadow: s.shadow === undefined ? d.shadow : s.shadow === true,
+    writingMode: s.writingMode === 'vertical-rl' ? 'vertical-rl' : 'horizontal-tb',
+    shadow: flag(s.shadow, d.shadow),
+    shadowColor: color(s.shadowColor, d.shadowColor),
+    shadowOffsetX: num(s.shadowOffsetX, -100, 100, d.shadowOffsetX),
+    // 老工程只有 boolean shadow：缺偏移 / 模糊时按当时的字号倍数折回，
+    // 保证打开旧工程时阴影观感不变。
+    shadowOffsetY: num(s.shadowOffsetY, -100, 100, legacyShadowY(size)),
+    shadowBlur: num(s.shadowBlur, 0, 100, legacyShadowBlur(size)),
+    background: flag(s.background, d.background),
+    backgroundColor: color(s.backgroundColor, d.backgroundColor),
+    backgroundRadius: num(s.backgroundRadius, 0, 100, d.backgroundRadius),
+    backgroundPadding: num(s.backgroundPadding, 0, 100, d.backgroundPadding),
+    backgroundOpacity: num(s.backgroundOpacity, 0, 1, d.backgroundOpacity),
   };
 }
 
@@ -218,11 +277,30 @@ export const SUBTITLE_PARAMS: readonly SubtitleParamDef[] = [
       { value: 'bottom', labelKey: 'sub.verticalBottom' },
     ],
   },
+  {
+    key: 'writingMode',
+    type: 'select',
+    labelKey: 'sub.writingMode',
+    batch: true,
+    options: [
+      { value: 'horizontal-tb', labelKey: 'sub.writingHorizontal' },
+      { value: 'vertical-rl', labelKey: 'sub.writingVertical' },
+    ],
+  },
   { key: 'lineHeight', type: 'range', labelKey: 'sub.lineHeight', min: 0.8, max: 2.5, step: 0.05, unit: 'x', batch: true },
   { key: 'tracking', type: 'range', labelKey: 'sub.tracking', min: -8, max: 40, step: 0.5, unit: 'px', batch: true },
   { key: 'strokeWidth', type: 'range', labelKey: 'sub.strokeWidth', min: 0, max: 30, step: 0.5, unit: 'px', batch: true },
   { key: 'strokeColor', type: 'color', labelKey: 'sub.strokeColor', batch: true },
   { key: 'shadow', type: 'checkbox', labelKey: 'sub.shadow', batch: true },
+  { key: 'shadowColor', type: 'color', labelKey: 'sub.shadowColor', batch: true },
+  { key: 'shadowOffsetX', type: 'range', labelKey: 'sub.shadowOffsetX', min: -100, max: 100, step: 0.5, unit: 'px', batch: true },
+  { key: 'shadowOffsetY', type: 'range', labelKey: 'sub.shadowOffsetY', min: -100, max: 100, step: 0.5, unit: 'px', batch: true },
+  { key: 'shadowBlur', type: 'range', labelKey: 'sub.shadowBlur', min: 0, max: 100, step: 0.5, unit: 'px', batch: true },
+  { key: 'background', type: 'checkbox', labelKey: 'sub.background', batch: true },
+  { key: 'backgroundColor', type: 'color', labelKey: 'sub.backgroundColor', batch: true },
+  { key: 'backgroundRadius', type: 'range', labelKey: 'sub.backgroundRadius', min: 0, max: 100, step: 1, unit: 'px', batch: true },
+  { key: 'backgroundPadding', type: 'range', labelKey: 'sub.backgroundPadding', min: 0, max: 100, step: 1, unit: 'px', batch: true },
+  { key: 'backgroundOpacity', type: 'range', labelKey: 'sub.backgroundOpacity', min: 0, max: 1, step: 0.05, batch: true },
 ];
 
 /** 参数键 → 定义。 */
@@ -267,6 +345,10 @@ export function applySubtitleParam(style: SubtitleStyle, key: Exclude<SubtitlePa
     }
     if (key === 'vertical') {
       if (value === 'top' || value === 'middle' || value === 'bottom') style.vertical = value;
+      return;
+    }
+    if (key === 'writingMode') {
+      if (value === 'horizontal-tb' || value === 'vertical-rl') style.writingMode = value;
       return;
     }
     if (key === 'weight') {

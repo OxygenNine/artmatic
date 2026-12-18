@@ -227,6 +227,55 @@ export function applyTrackTiming<T extends TracksAnimation>(anim: T): T {
   return anim;
 }
 
+/* ------------------------------------------------------------ 拖拽判定（纯函数） */
+
+/**
+ * 找离 `t` 最近、且在 `tolerance` 秒内的关键帧时刻；没有则返回 null。
+ *
+ * 距离相同时取较早的时刻 —— 候选点的遍历顺序不该影响吸附结果。
+ */
+export function nearestKeyTime(
+  t: number,
+  candidates: readonly number[],
+  tolerance: number,
+): number | null {
+  let best: number | null = null;
+  let bestD = Infinity;
+  for (const c of candidates) {
+    if (!Number.isFinite(c)) continue;
+    const d = Math.abs(c - t);
+    if (d < bestD || (d === bestD && best !== null && c < best)) {
+      bestD = d;
+      best = c;
+    }
+  }
+  return best !== null && bestD <= tolerance ? best : null;
+}
+
+/**
+ * 整组位移 `delta` 之后，是否会有任何被拖关键帧和**同一轨道上没被拖的**
+ * 关键帧撞到同一时刻。
+ *
+ * 撞上时必须拒绝这次位移，而不是让 `normalizeKeys` 去重：去重会把旧帧吃掉，
+ * 拖动中只要经过它一次，移开也回不来。
+ */
+export function dragDeltaCollides(
+  origins: readonly { animId: string; t: number }[],
+  delta: number,
+  othersByTrack: ReadonlyMap<string, readonly number[]>,
+  eps = 1e-6,
+): boolean {
+  for (const o of origins) {
+    const others = othersByTrack.get(o.animId);
+    if (!others || others.length === 0) continue;
+    const dest = o.t + delta;
+    for (const t of others) {
+      if (Math.abs(dest - t) < eps) return true;
+    }
+  }
+  return false;
+}
+
 /* ------------------------------------------------------------ 声明生成 */
 
 /**

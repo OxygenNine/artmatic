@@ -15,7 +15,7 @@
   import IconButton from '../controls/IconButton.svelte';
   import NumberInput from '../controls/NumberInput.svelte';
   import { editorState } from './editor-state.svelte';
-  import { kfPanel } from './keyframe-panel-state.svelte';
+  import { kfPanel, type KeySel } from './keyframe-panel-state.svelte';
   import { createTypographyActions } from './actions';
   import { easingCss } from '../../typography/animation';
   import {
@@ -26,10 +26,13 @@
   import { tr } from '../../i18n/index.svelte';
 
   interface Props {
-    animId: string;
-    /** 关键帧时刻（秒）。写入按 `t` 匹配 —— 索引会被重排。 */
-    t: number;
+    /** 值目标：单帧模式是这一帧；批量模式是选中的全部帧。 */
+    keys: KeySel[];
+    /** 缓动目标：只含后面还有一段的帧（末帧没有出向缓动）。 */
+    easeKeys: KeySel[];
     value: number | string;
+    /** 多选时选中的帧值不一致（显示第一个值 + `≠`，写入仍作用于全部）。 */
+    mixedValue?: boolean;
     /** 数值通道才有单位与范围。 */
     unit: string;
     min?: number;
@@ -38,16 +41,61 @@
     /** `false` = 任意属性，值用文本框。 */
     numeric: boolean;
     ease: TrackEase | null;
-    /** 是否还有下一帧（末帧不能设出向缓动）。 */
-    hasNext: boolean;
-    /** 菱形中心的视口坐标。 */
+    /** 多选时选中的帧缓动不一致（不点亮任何缓动 chip）。 */
+    mixedEase?: boolean;
+    /** 浮层锚点的视口坐标。 */
     at: { x: number; y: number };
     onclose: () => void;
   }
-  const { animId, t, value, unit, min, max, step, numeric, ease, hasNext, at, onclose }: Props =
-    $props();
+  const {
+    keys,
+    easeKeys,
+    value,
+    mixedValue = false,
+    unit,
+    min,
+    max,
+    step,
+    numeric,
+    ease,
+    mixedEase = false,
+    at,
+    onclose,
+  }: Props = $props();
 
   const actions = createTypographyActions();
+  /** 多选批量模式：值作用于全部选中帧，缓动只作用于非末帧。 */
+  const batch = $derived(keys.length > 1);
+  const hasNext = $derived(easeKeys.length > 0);
+
+  function writeValue(v: number | string): void {
+    if (batch) {
+      actions.setKeysValue(keys, v);
+      return;
+    }
+    const one = keys[0];
+    if (one) actions.setKeyValue(one.animId, one.t, v);
+  }
+
+  function writeEase(next: TrackEase | null): void {
+    if (!hasNext) return;
+    if (batch) {
+      actions.setKeysEase(easeKeys, next);
+      return;
+    }
+    const one = easeKeys[0];
+    if (one) actions.setKeyEase(one.animId, one.t, next);
+  }
+
+  function liveEase(next: TrackEase | null): void {
+    if (!hasNext) return;
+    if (batch) {
+      actions.liveKeysEase(easeKeys, next);
+      return;
+    }
+    const one = easeKeys[0];
+    if (one) actions.liveKeyEase(one.animId, one.t, next);
+  }
 
   const WIDTH = 248;
   const PLOT_W = 216;
@@ -134,7 +182,7 @@
       next[which === 0 ? 1 : 3] = Math.round(p.y * 1000) / 1000;
       curve = next;
       moved = true;
-      actions.liveKeyEase(animId, t, next);
+      liveEase(next);
     };
     const up = (): void => {
       drag = null;
@@ -149,7 +197,7 @@
   function setEase(next: TrackEase | null): void {
     if (!hasNext) return;
     curve = toCurve(next);
-    actions.setKeyEase(animId, t, next);
+    writeEase(next);
   }
 
   function setCurve(next: Curve): void {
@@ -159,7 +207,9 @@
 
   /** 删除当前关键帧。删除是危险动作，放在浮层里而不是面板常驻顶栏。 */
   function removeKey(): void {
-    actions.removeKey(animId, t);
+    const one = keys[0];
+    if (!one) return;
+    actions.removeKey(one.animId, one.t);
     kfPanel.clearKeys();
     onclose();
   }
@@ -191,13 +241,16 @@
   bind:this={cardEl}
   data-testid="typo-kf-pop"
   role="dialog"
-  aria-label={tr('typo.kfKey')}
+  aria-label={batch ? tr('typo.kfSelCount', { n: keys.length }) : tr('typo.kfKey')}
   style:left={`${left}px`}
   style:top={`${top}px`}
   style:width={`${WIDTH}px`}
 >
   <div class="row">
     <span class="lab">{tr('typo.kfKeyValue')}</span>
+    {#if mixedValue}
+      <span class="mixed" title={tr('typo.kfMixed')} aria-hidden="true" data-testid="typo-kf-mixed-value">≠</span>
+    {/if}
     {#if numeric}
       <NumberInput
         value={numValue}
@@ -207,24 +260,26 @@
         suffix={unit}
         width={92}
         testid="typo-kf-key-value"
-        onchange={(v) => actions.setKeyValue(animId, t, v)}
+        onchange={(v) => writeValue(v)}
       />
     {:else}
       <input
         class="txt"
         value={String(value)}
         data-testid="typo-kf-key-value"
-        onchange={(e) => actions.setKeyValue(animId, t, e.currentTarget.value)}
+        onchange={(e) => writeValue(e.currentTarget.value)}
       />
     {/if}
     <span class="spacer"></span>
-    <IconButton
-      icon="delete"
-      label={tr('typo.kfKeyDelete')}
-      size="sm"
-      testid="typo-kf-key-del"
-      onclick={removeKey}
-    />
+    {#if !batch}
+      <IconButton
+        icon="delete"
+        label={tr('typo.kfKeyDelete')}
+        size="sm"
+        testid="typo-kf-key-del"
+        onclick={removeKey}
+      />
+    {/if}
     <IconButton icon="x" label={tr('common.close')} size="sm" onclick={onclose} />
   </div>
 
@@ -270,10 +325,13 @@
   </svg>
 
   <div class="chips">
+    {#if mixedEase}
+      <span class="mixed" title={tr('typo.kfMixed')} aria-hidden="true" data-testid="typo-kf-mixed-ease">≠</span>
+    {/if}
     <button
       type="button"
       class="chip"
-      class:on={ease === 'linear'}
+      class:on={!mixedEase && ease === 'linear'}
       disabled={!hasNext}
       data-testid="typo-kf-ease-linear"
       onclick={() => setEase('linear')}
@@ -283,7 +341,7 @@
     <button
       type="button"
       class="chip"
-      class:on={kind === 'curve' && ease !== 'linear'}
+      class:on={!mixedEase && kind === 'curve' && ease !== 'linear'}
       disabled={!hasNext}
       data-testid="typo-kf-ease-curve"
       onclick={() => setEase([0.42, 0, 0.58, 1])}
@@ -293,7 +351,7 @@
     <button
       type="button"
       class="chip"
-      class:on={kind === 'step'}
+      class:on={!mixedEase && kind === 'step'}
       disabled={!hasNext}
       data-testid="typo-kf-ease-step"
       onclick={() => setEase({ steps: 4, jump: 'end' })}
@@ -303,7 +361,7 @@
     <button
       type="button"
       class="chip"
-      class:on={!ease}
+      class:on={!mixedEase && !ease}
       disabled={!hasNext}
       data-testid="typo-kf-ease-inherit"
       onclick={() => setEase(null)}
@@ -384,6 +442,12 @@
   .hint {
     font-size: 9px;
     color: var(--text-muted);
+  }
+  .mixed {
+    color: var(--warning);
+    font-size: var(--fs-xs);
+    line-height: 1;
+    cursor: help;
   }
   .plot {
     display: block;

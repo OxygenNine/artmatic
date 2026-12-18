@@ -411,7 +411,7 @@
   .sep {
     color: var(--text-muted);
   }
-  /* 「演示」徽标：内置 / 自定义演示 tab 的标记。 */
+  /* 「演示」徽标：任何来源的演示工程（内置 / 自定义 / 主界面载入的副本）都打标。 */
   .demo-tag {
     flex-shrink: 0;
     padding: 0 4px;

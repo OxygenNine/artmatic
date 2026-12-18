@@ -106,6 +106,23 @@ export function customDemoJson(input: {
   )}\n`;
 }
 
+/** 自定义演示目录里 `demo.json` 的最小识别信息（id 取目录名，与画廊卡片一致）。 */
+export function parseDemoSidecar(
+  dirName: string,
+  demoJsonRaw: string | null,
+): { id: string; title: string } | null {
+  if (!demoJsonRaw) return null;
+  let meta: Record<string, unknown>;
+  try {
+    const m = JSON.parse(demoJsonRaw) as unknown;
+    if (!m || typeof m !== 'object' || Array.isArray(m)) return null;
+    meta = m as Record<string, unknown>;
+  } catch {
+    return null;
+  }
+  return { id: dirName, title: str(meta.title) };
+}
+
 /**
  * 读一个演示子目录的卡片；缺少可解析的 `project.json` 返回 null（坏目录跳过）。
  * 标题优先取 `project.json` 的 `name`，让工程改名后画廊跟着变。

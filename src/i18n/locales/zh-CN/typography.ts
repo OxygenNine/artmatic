@@ -361,6 +361,13 @@ export const typography = {
   'typo.kfSnapToSec': '吸附到秒',
   'typo.kfSnapToTenth': '吸附到 0.1 秒',
   'typo.kfSnapToFrame': '吸附到帧',
+  /* 其它轨道关键帧吸附开关（Shift 对齐时额外认这些候选点）。 */
+  'typo.kfSnapKeysOn': '对齐其它轨道关键帧：开',
+  'typo.kfSnapKeysOff': '对齐其它轨道关键帧：关',
+  'typo.kfSnapKeysHint': 'Shift 拖动时对齐其它轨道的关键帧',
+  /* 多选关键帧的批量编辑浮层。 */
+  'typo.kfBatchEdit': '批量编辑值与曲线',
+  'typo.kfMixed': '选中帧不一致；修改会写入全部',
   'typo.kfLoop': '循环',
   'typo.kfLoopOn': '循环：开',
   'typo.kfLoopOff': '循环：关',

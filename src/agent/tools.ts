@@ -1176,8 +1176,10 @@ export const AGENT_TOOLS: ToolSpec[] = [
       '`params` (keys from get_capabilities; `generator` also accepts the display-name aliases in ' +
       'get_capabilities.defAliases.generators). For text, `doc` is optional: an empty document is created ' +
       'and you fill it with typo_* tools. For subtitle, pass `text` (one line, no typography document) and ' +
-      'optionally `subtitleStyle` (keys: fontFamily / size / weight / color / align / lineHeight / tracking / ' +
-      'strokeWidth / strokeColor / shadow; sizes are px at a 1080-high reference frame). ' +
+      'optionally `subtitleStyle` (keys: fontFamily / size / weight / color / align / vertical / writingMode / ' +
+      'lineHeight / tracking / strokeWidth / strokeColor / shadow / shadowColor / shadowOffsetX / shadowOffsetY / ' +
+      'shadowBlur / background / backgroundColor / backgroundRadius / backgroundPadding / backgroundOpacity; ' +
+      'px sizes are at a 1080-high reference frame). ' +
       'For three, pass EITHER `code` (inline script, see ' +
       'get_capabilities.features.three) OR `ref: { plugin, name }` (a program the plugin ships — ' +
       'prefer this when the look should be reusable / editable in one place). ' +
@@ -1208,7 +1210,7 @@ export const AGENT_TOOLS: ToolSpec[] = [
       p('speed', 'number', 'Playback speed (kind=video).'),
       p('doc', 'json', 'Typography document (kind=text). Omit for a blank document.'),
       p('text', 'string', 'Subtitle text, one or more lines (kind=subtitle). Required, non-empty.'),
-      p('subtitleStyle', 'json', 'Partial subtitle style (kind=subtitle): fontFamily / size / weight / color / align / lineHeight / tracking / strokeWidth / strokeColor / shadow.'),
+      p('subtitleStyle', 'json', 'Partial subtitle style (kind=subtitle): fontFamily / size / weight / color / align / vertical / writingMode / lineHeight / tracking / strokeWidth / strokeColor / shadow / shadowColor / shadowOffsetX / shadowOffsetY / shadowBlur / background / backgroundColor / backgroundRadius / backgroundPadding / backgroundOpacity. writingMode: horizontal-tb | vertical-rl; background is boolean; shadow/background px sizes are on a 1080-high reference frame.'),
       p('code', 'string', 'JavaScript body for kind=three: define create(THREE, ctx) returning { scene, camera, update }.'),
       p('ref', 'json', 'kind=three alternative to `code`: { plugin, name } — use a three program the plugin ships (see plugin_list). Editing the plugin then updates every clip that references it.'),
       p('blend', 'string', 'Blend mode (see get_capabilities.blendModes).'),
@@ -1400,8 +1402,10 @@ export const AGENT_TOOLS: ToolSpec[] = [
       "target:'source' covers algo / solid / three / subtitle; for three the keys come from params() in the " +
       'clip code (unknown keys are rejected with `validIds`, values are clamped to the declared ' +
       'range / options / #rrggbb). For subtitle the keys are `text` plus the style keys ' +
-      '(fontFamily / size / weight / color / align / lineHeight / tracking / strokeWidth / ' +
-      'strokeColor / shadow) — unknown keys and out-of-domain values are rejected, and the reply ' +
+      '(fontFamily / size / weight / color / align / vertical / writingMode / lineHeight / tracking / ' +
+      'strokeWidth / strokeColor / shadow / shadowColor / shadowOffsetX / shadowOffsetY / shadowBlur / ' +
+      'background / backgroundColor / backgroundRadius / backgroundPadding / backgroundOpacity) — unknown keys ' +
+      'and out-of-domain values are rejected, and the reply ' +
       'carries the STORED values (clamps applied).\n' +
       "On target:'effect' you may pass `params`, `enabled`, `mask`, or any combination — switching a " +
       'single instance off is how you tell two candidate looks apart without removing anything.\n' +

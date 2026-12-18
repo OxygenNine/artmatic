@@ -114,6 +114,142 @@ test('字幕：检查器改文本 / 字号，画面真的出现文字', async ({
     .toBeGreaterThan(200);
 });
 
+test('字幕：竖排、阴影参数与背景框参数落库，背景框真的包住竖排文字', async ({ page }) => {
+  await bootBlank(page);
+  await page.evaluate(() => {
+    const A = (window as never as { __artmatic: { appState: { playT: number } } }).__artmatic;
+    A.appState.playT = 0;
+  });
+  await addSubtitleFromMenu(page);
+
+  // 竖排
+  await page.getByTestId('subtitle-param-writingMode').click();
+  await page.getByTestId('subtitle-param-opt-writingMode-vertical-rl').click();
+
+  // 背景框开启 + 参数
+  await page.getByTestId('subtitle-param-background').click();
+  const setNum = async (key: string, value: number): Promise<void> => {
+    const input = page.getByTestId(`subtitle-param-num-${key}`);
+    await input.fill(String(value));
+    await input.press('Enter');
+  };
+  await setNum('backgroundRadius', 14);
+  await setNum('backgroundPadding', 18);
+  await setNum('backgroundOpacity', 0.5);
+  await setNum('shadowOffsetX', 6);
+  await setNum('shadowOffsetY', 7);
+  await setNum('shadowBlur', 9);
+
+  const styleOf = () =>
+    page.evaluate(() => {
+      const A = (window as never as {
+        __artmatic: {
+          store: { project: { tracks: { clips: { source: { style: Record<string, unknown> } }[] }[] } };
+        };
+      }).__artmatic;
+      return A.store.project.tracks[0]!.clips[0]!.source.style;
+    });
+  await expect
+    .poll(async () => {
+      const s = await styleOf();
+      return {
+        writingMode: s.writingMode,
+        background: s.background,
+        backgroundRadius: s.backgroundRadius,
+        backgroundPadding: s.backgroundPadding,
+        backgroundOpacity: s.backgroundOpacity,
+        shadowOffsetX: s.shadowOffsetX,
+        shadowOffsetY: s.shadowOffsetY,
+        shadowBlur: s.shadowBlur,
+      };
+    })
+    .toEqual({
+      writingMode: 'vertical-rl',
+      background: true,
+      backgroundRadius: 14,
+      backgroundPadding: 18,
+      backgroundOpacity: 0.5,
+      shadowOffsetX: 6,
+      shadowOffsetY: 7,
+      shadowBlur: 9,
+    });
+
+  // 画面：把背景改成红色不透明，才看得见框（默认黑底黑框分不出来）。
+  // 同时验证竖排的贴字框是**高 > 宽**（横排会反过来）。
+  await page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: {
+        appState: { selectedClipId: string | null };
+        store: { updateClip: (id: string, label: string, fn: (c: { source: { style: Record<string, unknown> } }) => void) => void };
+      };
+    }).__artmatic;
+    const id = A.appState.selectedClipId!;
+    A.store.updateClip(id, 'e2e: red backdrop', (c) => {
+      c.source.style.backgroundColor = '#ff0000';
+      c.source.style.backgroundOpacity = 1;
+    });
+  });
+
+  await expect
+    .poll(
+      async () =>
+        page.evaluate(() => {
+          const A = (window as never as {
+            __artmatic: {
+              renderFrame: (t: number) => void;
+              readPixels: () => { data: number[]; w: number; h: number };
+            };
+          }).__artmatic;
+          A.renderFrame(0.4);
+          const { data, w, h } = A.readPixels();
+          let red = 0;
+          let white = 0;
+          let minX = w;
+          let maxX = -1;
+          let minY = h;
+          let maxY = -1;
+          for (let y = 0; y < h; y++) {
+            for (let x = 0; x < w; x++) {
+              const i = (y * w + x) * 4;
+              const r = data[i]!;
+              const g = data[i + 1]!;
+              const b = data[i + 2]!;
+              if (r > 180 && g < 80 && b < 80) {
+                red += 1;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              } else if (r > 200 && g > 200 && b > 200) {
+                white += 1;
+              }
+            }
+          }
+          return {
+            red,
+            white,
+            redTall: red > 0 && maxY - minY > (maxX - minX) * 1.2,
+          };
+        }),
+      { timeout: 15_000 },
+    )
+    .toMatchObject({ redTall: true });
+  // 白色字形仍在背景框里（文字没被背景盖掉）。
+  const counts = await page.evaluate(() => {
+    const A = (window as never as {
+      __artmatic: { renderFrame: (t: number) => void; readPixels: () => { data: number[]; w: number; h: number } };
+    }).__artmatic;
+    A.renderFrame(0.4);
+    const { data } = A.readPixels();
+    let white = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i]! > 200 && data[i + 1]! > 200 && data[i + 2]! > 200) white += 1;
+    }
+    return white;
+  });
+  expect(counts).toBeGreaterThan(50);
+});
+
 test('多选：两条字幕一起改字号；字幕 + 纯色不显示参数区', async ({ page }) => {
   await bootBlank(page);
   await addSubtitleFromMenu(page);

@@ -55,11 +55,21 @@ function signature(src: SubtitleSource): string {
     s.color,
     s.align,
     s.vertical,
+    s.writingMode,
     s.lineHeight,
     s.tracking,
     s.strokeWidth,
     s.strokeColor,
     s.shadow ? 1 : 0,
+    s.shadowColor,
+    s.shadowOffsetX,
+    s.shadowOffsetY,
+    s.shadowBlur,
+    s.background ? 1 : 0,
+    s.backgroundColor,
+    s.backgroundRadius,
+    s.backgroundPadding,
+    s.backgroundOpacity,
   ].join('\u0000');
 }
 
@@ -84,6 +94,7 @@ export function subtitleDocument(src: SubtitleSource, size: Size): TypographyDoc
    * （顶对齐、长句向下长），否则贴顶时多行字幕会从框底往上堆。
    */
   const vAlign = vertical === 'top' ? 'top' : vertical === 'middle' ? 'middle' : 'bottom';
+  const fontSize = Math.max(1, style.size * k);
   const el = createTextElement(size, {
     frame: {
       x: marginX,
@@ -97,16 +108,27 @@ export function subtitleDocument(src: SubtitleSource, size: Size): TypographyDoc
     style: {
       ...defaultTextStyle(size),
       fontFamily: style.fontFamily,
-      fontSize: Math.max(1, style.size * k),
+      fontSize,
       fontWeight: style.weight,
       letterSpacing: style.tracking * k,
       lineHeight: style.lineHeight,
       align: style.align,
       vAlign,
       color: style.color,
-      // 阴影尺寸是字号倍数（见 TextStyleShadow），所以与分辨率无关。
+      writingMode: style.writingMode,
+      /*
+       * 阴影尺寸在 TextStyleShadow 里是**字号倍数**；字幕的阴影参数是参考
+       * 画布 px，这里统一按 k 缩放后再除以实际字号折回倍数。
+       */
       shadow: style.shadow
-        ? [{ color: '#000000', dx: 0, dy: 0.045, blur: 0.12 }]
+        ? [
+            {
+              color: style.shadowColor,
+              dx: (style.shadowOffsetX * k) / fontSize,
+              dy: (style.shadowOffsetY * k) / fontSize,
+              blur: Math.max(0, style.shadowBlur * k) / fontSize,
+            },
+          ]
         : undefined,
     },
   });
@@ -114,6 +136,14 @@ export function subtitleDocument(src: SubtitleSource, size: Size): TypographyDoc
     // 描边是**居中**的（-webkit-text-stroke），会吃掉字形一半宽度；
     // 这里按「向外扩」的一半取值，观感与用户填的数字接近。
     el.glyphStroke = { color: style.strokeColor, width: style.strokeWidth * k };
+  }
+  if (style.background) {
+    // 贴合文字的圆角底板：走内层盒（textBackdrop），不是外壳整框的 boxFill。
+    el.textBackdrop = {
+      fill: { kind: 'solid', color: style.backgroundColor, opacity: style.backgroundOpacity },
+      radius: Math.max(0, style.backgroundRadius * k),
+      padding: Math.max(0, style.backgroundPadding * k),
+    };
   }
   doc.elements = [el];
   entry.docs.set(sizeKey, doc);

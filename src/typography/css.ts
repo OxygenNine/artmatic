@@ -27,6 +27,7 @@ import {
   type Paint,
   type ShapeElement,
   type Stroke,
+  type TextBackdrop,
   type TextElement,
   type TexturePattern,
   type TextStyle,
@@ -574,24 +575,32 @@ export function textStyle(
  *  - **总是返回完整声明**：就地同步（syncDocDom）不重建节点，切回「无填充」
  *    时必须能把上一份 background 复位。
  */
-export function textBoxStyle(el: TextElement, theme?: ThemeArg): CssDecls {
-  const fill = el.boxFill;
-  const out: CssDecls = {};
+function backgroundDecls(fill: Paint | undefined, theme?: ThemeArg): CssDecls {
   if (fill && fill.kind === 'solid') {
-    out['background-color'] = fade(resolveThemeColor(fill.color, theme), paintOpacity(fill));
-    out['background-image'] = 'none';
-    out['background-size'] = 'auto';
-  } else if (fill && fill.kind !== 'none') {
-    const cell = fill.kind === 'texture' ? Math.max(2, fill.scale) : null;
-    out['background-color'] = 'transparent';
-    out['background-image'] = textFillBackgroundImage(fill, theme);
-    // 纹理按周期平铺（与 textFillStyle 同一口径），渐变铺满整个文本框。
-    out['background-size'] = cell === null ? 'auto' : `${cell}px ${cell}px`;
-  } else {
-    out['background-color'] = 'transparent';
-    out['background-image'] = 'none';
-    out['background-size'] = 'auto';
+    return {
+      'background-color': fade(resolveThemeColor(fill.color, theme), paintOpacity(fill)),
+      'background-image': 'none',
+      'background-size': 'auto',
+    };
   }
+  if (fill && fill.kind !== 'none') {
+    const cell = fill.kind === 'texture' ? Math.max(2, fill.scale) : null;
+    return {
+      'background-color': 'transparent',
+      'background-image': textFillBackgroundImage(fill, theme),
+      // 纹理按周期平铺（与 textFillStyle 同一口径），渐变铺满整个盒子。
+      'background-size': cell === null ? 'auto' : `${cell}px ${cell}px`,
+    };
+  }
+  return {
+    'background-color': 'transparent',
+    'background-image': 'none',
+    'background-size': 'auto',
+  };
+}
+
+export function textBoxStyle(el: TextElement, theme?: ThemeArg): CssDecls {
+  const out: CssDecls = backgroundDecls(el.boxFill, theme);
   out['background-repeat'] = 'repeat';
 
   const s = el.boxStroke;
@@ -868,8 +877,50 @@ export function paintToBackground(p: Paint, theme?: ThemeArg): string {
  * 用 `<span>` + `display: block` 而不是 `<div>`：这样「编辑区里除了行内段
  * 不该有块级标签」这条判据仍然只看标签名就成立（见 rich-text 的遍历约定）。
  */
-export function runsWrapperStyle(): CssDecls {
-  return { display: 'block', width: '100%', 'min-width': '0' };
+export function runsWrapperStyle(backdrop?: TextBackdrop, theme?: ThemeArg): CssDecls {
+  const base: CssDecls = {
+    display: 'block',
+    width: '100%',
+    'min-width': '0',
+    'max-width': 'none',
+    'box-sizing': 'content-box',
+    padding: '0',
+    'border-radius': '0',
+    'background-color': 'transparent',
+    'background-image': 'none',
+    'background-size': 'auto',
+    'background-repeat': 'repeat',
+  };
+  if (!backdrop) return base;
+  return {
+    ...base,
+    /*
+     * 贴字底板：宽度交给 flex 的交叉轴对齐去摆（见 `textBackdropAlignStyle`），
+     * 不能写 100% —— 那会让底色铺满整块框。padding 算在 max-width 里。
+     */
+    width: 'auto',
+    'max-width': '100%',
+    'box-sizing': 'border-box',
+    padding: px(Math.max(0, backdrop.padding)),
+    'border-radius': px(Math.max(0, backdrop.radius)),
+    ...backgroundDecls(backdrop.fill, theme),
+  };
+}
+
+/**
+ * 贴字底板在场时 `.typo-text` 的交叉轴对齐。
+ *
+ * 横排时 `.typo-text` 是 column 主轴（justify-content 管垂直），交叉轴是水平，
+ * 所以 `align-items` 吃 `style.align`；竖排时是 row 主轴，交叉轴为水平且
+ * vertical-rl 的交叉起点在**右**，left/right 必须互换。底板为 auto 宽度，
+ * 对齐才有意义（没有底板时 wrapper 是 100% 宽，沿用 stretch）。
+ */
+export function textBackdropAlignStyle(style: TextStyle): CssDecls {
+  if (style.align === 'justify') return { 'align-items': 'stretch' };
+  const vertical = style.writingMode === 'vertical-rl';
+  if (style.align === 'left') return { 'align-items': vertical ? 'flex-end' : 'flex-start' };
+  if (style.align === 'right') return { 'align-items': vertical ? 'flex-start' : 'flex-end' };
+  return { 'align-items': 'center' };
 }
 
 /* ------------------------------------------------------------ 纹理几何（纯数据） */

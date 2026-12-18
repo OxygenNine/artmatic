@@ -435,11 +435,6 @@ import { hashSeed, mulberry32 } from '../core/prng';
     return typeof v === 'boolean' ? (v ? 1 : 0) : v;
   }
 
-  /** 字幕取色：原样存引用或裸 hex，渲染栈按片段色板解析。 */
-  function setSubtitleColor(clip: AnyClip, key: 'color' | 'strokeColor', value: string): void {
-    setSubtitleParam(clip, key, value);
-  }
-
   /** 字体候选：内置 + 本机 + 当前值（选过的字体被删掉时不至于显示空白）。 */
   const subtitleFontOptions = $derived.by(() => {
     const set = new Set<string>([...appState.fontFamilies, ...appState.localFontFamilies]);
@@ -829,17 +824,17 @@ import { hashSeed, mulberry32 } from '../core/prng';
           {:else if p.type === 'color'}
             <Field label={tr(p.labelKey)}>
               <ColorField
-            clipId={clip.id}
+                clipId={clip.id}
                 label={tr(p.labelKey)}
-                value={p.key === 'color' ? sub.style.color : sub.style.strokeColor}
+                value={String(subValue(sub.style, p.key))}
                 testid={`subtitle-param-${p.key}`}
-                onchange={(v) => setSubtitleColor(clip, p.key === 'color' ? 'color' : 'strokeColor', v)}
+                onchange={(v) => setSubtitleParam(clip, p.key, v)}
               />
             </Field>
           {:else}
             <Field label={tr(p.labelKey)}>
               <Checkbox
-                checked={sub.style.shadow}
+                checked={Number(subValue(sub.style, p.key)) !== 0}
                 testid={`subtitle-param-${p.key}`}
                 onchange={(v) => setSubtitleParam(clip, p.key, v ? 1 : 0)}
               />

@@ -166,6 +166,7 @@ export const ribbon = {
   'rib.alignHJustify': '两端',
   'rib.alignVTop': '顶',
   'rib.alignVMiddle': '中',
+  'rib.verticalText': '竖排',
   'rib.alignVBottom': '底',
 
   /* ------------------------------------------------ 开始 → 文本颜色 */

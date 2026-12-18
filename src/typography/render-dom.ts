@@ -44,6 +44,7 @@ import {
   scriptLayerStyle,
   shapePaintAttrs,
   spanStyle,
+  textBackdropAlignStyle,
   textBoxStyle,
   textFillStyle,
   glyphStrokeStyle,
@@ -300,9 +301,22 @@ function buildGroupShell(
   return shell;
 }
 
-/** 文本元素的 autoHeight 标记：宽固定、高随内容（渲染侧与写侧共享同一个字段）。 */
+/**
+ * 文本元素的 autoHeight 标记：宽固定、高随内容（渲染侧与写侧共享同一个字段）。
+ *
+ * **竖排不适用**：`writing-mode: vertical-rl` 里 CSS `height:auto` 会跟着包含块
+ * 撑满（实测 Chrome），而竖排的「行」本来就是纵向的 —— 交给 `frame.h` 固定，
+ * 与 `agent/typo-measure.ts` 的 `autoGrow = autoHeight && writingMode !== 'vertical-rl'`
+ * 同一口径。漏了这条的表现是竖排文字框突然变成整张画布高、底部被裁掉。
+ */
 function isAutoHeight(el: TypographyElement): boolean {
-  return el.kind === 'text' && el.autoHeight;
+  return el.kind === 'text' && el.autoHeight && el.style.writingMode !== 'vertical-rl';
+}
+
+/** 把内层 runs 盒的样式重放一遍（贴字底板 / 复位都靠它，就地同步无删除语义）。 */
+function syncRunsWrapper(box: HTMLElement, el: TextElement, theme: TypographyTheme): void {
+  const wrap = Array.from(box.children).find((c) => c.hasAttribute(RUNS_WRAP_ATTR));
+  if (wrap) applyDecls(wrap as HTMLElement, runsWrapperStyle(el.textBackdrop, theme));
 }
 
 function buildElement(
@@ -432,6 +446,8 @@ function buildContent(
     const box = document.createElement('div');
     box.className = 'typo-text';
     applyDecls(box, textStyle(el.style, theme, isAutoHeight(el), isAutoHeight(el) ? el.frame.h : 0));
+    // 贴字底板：内层盒收成 auto 宽后靠这里把它摆到水平对齐那一侧。
+    if (el.textBackdrop) applyDecls(box, textBackdropAlignStyle(el.style));
     // 字形填充（渐变 / 径向 / 纹理）。放在 textStyle **之后** —— 它要能覆盖
     // textStyle 里的 `color`（裁切填充时字形本身是透明的）。
     applyDecls(box, textFillStyle(textFillOf(el), theme));
@@ -444,6 +460,7 @@ function buildContent(
     applyRuns(box, el.runs, theme, {
       perChar: perChar && opts.editingId !== el.id,
     });
+    syncRunsWrapper(box, el, theme);
     if (!opts.forRaster) {
       // 舞台上的双击进入编辑由编辑器自己接管（设置 contenteditable）。
       // 这里只标出可编辑意图，不直接开 —— 否则选择手势会被文本框吃掉。
@@ -762,6 +779,8 @@ function syncElement(
 
   if (el.kind === 'text') {
     applyDecls(content, textStyle(el.style, theme, autoHeight, autoHeight ? el.frame.h : 0));
+    // 无底板时 textStyle 已把 align-items 复位成 stretch；有底板才覆盖。
+    if (el.textBackdrop) applyDecls(content, textBackdropAlignStyle(el.style));
     // 与 buildContent 同一份声明：切回纯色时这里负责**复位**上一次的裁切。
     applyDecls(content, textFillStyle(textFillOf(el), theme));
     // 同理：关掉描边时靠这份声明把宽度写回 0。
@@ -780,6 +799,9 @@ function syncElement(
     if (content.getAttribute(RUNS_SIG_ATTR) !== sig) {
       applyRuns(content, el.runs, theme, { perChar });
     }
+    // 内容没变时也要重放内层盒样式：底板参数（padding / 圆角 / 底色）变了
+    // 不一定要重建文字节点，漏掉这里就是「改了背景参数、画面不动」。
+    syncRunsWrapper(content, el, theme);
     applyEditingState(content, editing);
     return;
   }

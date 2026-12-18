@@ -32,11 +32,15 @@
   import {
     ANIM_CHANNELS,
     CHANNEL_META,
+    dragDeltaCollides,
     easeKindOf,
     identityValue,
     isChannel,
+    nearestKeyTime,
     sampleKeys,
     type AnimChannel,
+    type TrackEase,
+    type TrackKey,
     type TracksAnimation,
   } from '../../typography/animation-tracks';
   import { animTargetOf, iterationsOf, type AnimTarget } from '../../typography/animation';
@@ -49,12 +53,12 @@
     cameraKeyOf,
     createCameraTrack,
     isCameraChannel,
-    type CameraChannelMeta,
     type CameraKey,
   } from '../../typography/camera-tracks';
   import type { TypographyElement } from '../../typography/document';
   import {
     KEY_SNAP_UNITS,
+    MAGNET_SNAP_PX,
     beatAtTime,
     beatDur,
     snapKeyTime,
@@ -238,6 +242,70 @@
 
   function isSel(animId: string, t: number): boolean {
     return kfPanel.keys.some((k) => k.animId === animId && Math.abs(k.t - t) < 1e-6);
+  }
+
+  /** 属性量纲（元素通道 / 镜头通道 / 自定义属性各一套表，面板合成一处）。 */
+  function metaForProp(prop: string): {
+    numeric: boolean;
+    unit: string;
+    identity: number;
+    min?: number;
+    max?: number;
+    step: number;
+  } {
+    const cam = cameraKeyOf(prop);
+    if (cam) {
+      const m = CAMERA_CHANNEL_META[cameraChannelOf(cam)];
+      return { numeric: true, unit: m.unit, identity: m.identity, min: m.min, max: m.max, step: m.step };
+    }
+    const ch = channelOf(prop);
+    if (ch) {
+      const m = CHANNEL_META[ch];
+      return { numeric: true, unit: m.unit, identity: m.identity, min: m.min, max: m.max, step: m.step };
+    }
+    return { numeric: false, unit: '', identity: 0, step: 1 };
+  }
+
+  interface SelRecord {
+    animId: string;
+    t: number;
+    key: TrackKey;
+    track: TracksAnimation;
+    index: number;
+  }
+
+  /** 当前选择集对应的关键帧记录（找不到的静默跳过，例如切换元素后残留的选择）。 */
+  const selRecords = $derived.by((): SelRecord[] => {
+    void appState.version;
+    const out: SelRecord[] = [];
+    for (const s of kfPanel.keys) {
+      const a = tracks.find((x) => x.id === s.animId);
+      if (!a) continue;
+      const i = keyIndex(a, s.t);
+      if (i < 0) continue;
+      const key = a.keys[i]!;
+      out.push({ animId: s.animId, t: key.t, key, track: a, index: i });
+    }
+    return out;
+  });
+
+  function sameEase(a: TrackEase | null | undefined, b: TrackEase | null | undefined): boolean {
+    const na = a ?? null;
+    const nb = b ?? null;
+    if (na === nb) return true;
+    if (!na || !nb) return false;
+    if (Array.isArray(na) || Array.isArray(nb)) {
+      return (
+        Array.isArray(na) &&
+        Array.isArray(nb) &&
+        na.length === nb.length &&
+        na.every((v, i) => v === nb[i])
+      );
+    }
+    if (typeof na === 'object' && typeof nb === 'object') {
+      return na.steps === nb.steps && (na.jump ?? 'end') === (nb.jump ?? 'end');
+    }
+    return false;
   }
 
   /* ------------------------------------------------------------ 时间轴度量 */
@@ -448,8 +516,32 @@
     const dMin = -tMin;
     const dMax = clipDur - tMax;
 
+    /*
+     * 手势开始时对文档做一次快照（选择集 / 其它帧 / 其它轨道吸附点）：
+     *   · 拖动中 live 写入会把撞到同一时刻的帧交给 normalizeKeys 去重，
+     *     旧帧一旦被吃掉就再也回不来 —— 所以撞车必须**拒绝这次位移**，
+     *     而不是靠事后恢复；快照让判定不受前几帧写入的影响。
+     *   · 吸附候选只取**其它轨道**（不含任何有选中帧的轨道），否则会吸到
+     *     自己所在的轨道、或者同组被拖的帧上。
+     */
+    const draggedTracks = new Set(origins.map((o) => o.animId));
+    const othersByTrack = new Map<string, number[]>();
+    const snapTargets: number[] = [];
+    for (const a of tracks) {
+      const draggedTimes = origins.filter((o) => o.animId === a.id).map((o) => o.t);
+      const others = a.keys
+        .filter((k) => !draggedTimes.some((ot) => Math.abs(ot - k.t) < 1e-6))
+        .map((k) => k.t);
+      if (others.length) othersByTrack.set(a.id, others);
+      if (!draggedTracks.has(a.id)) {
+        for (const k of a.keys) snapTargets.push(k.t);
+      }
+    }
+
     const startX = e.clientX;
     let moved = false;
+    /** 指针确实拖过（哪怕此刻被撞车挡住）—— 用于区分「单击弹浮层」。 */
+    let dragged = false;
     editorState.beginGesture();
     statusHint.setGesture({
       actions: [
@@ -457,10 +549,20 @@
       ],
     });
     const move = (ev: PointerEvent): void => {
-      // **自由拖曳**；按住 Shift 才吸到刻度（旧版无条件吸附，0.5s 一跳，像拖不动）。
+      if (Math.abs(ev.clientX - startX) > 2) dragged = true;
+      // **自由拖曳**；按住 Shift 才吸附（旧版无条件吸附，0.5s 一跳，像拖不动）。
       let delta = (ev.clientX - startX) / px;
-      if (ev.shiftKey) delta = snapSec(t + delta) - t;
+      if (ev.shiftKey) {
+        const rawAnchor = t + delta;
+        let target: number | null = null;
+        if (kfPanel.snapToKeys && snapTargets.length) {
+          target = nearestKeyTime(rawAnchor, snapTargets, MAGNET_SNAP_PX / px);
+        }
+        delta = (target !== null ? target : snapSec(rawAnchor)) - t;
+      }
       delta = Math.max(dMin, Math.min(dMax, delta));
+      // 落点会撞上同轨道的未选中帧 ⇒ 保持上一个合法位移，别去覆盖旧帧。
+      if (dragDeltaCollides(origins, delta, othersByTrack)) return;
 
       const order = origins
         .map((_, i) => i)
@@ -484,7 +586,8 @@
       } else {
         editorState.cancelGesture();
         // 零位移 = 单击：多选时收缩到这一帧，并弹出它的值 / 曲线。
-        kfPanel.selectKey(animId, t, anchor);
+        // 撞车被挡住的拖动不算单击（不要抢走多选并弹浮层）。
+        if (!dragged) kfPanel.selectKey(animId, t, anchor);
       }
     };
     window.addEventListener('pointermove', move);
@@ -603,6 +706,12 @@
     kfPanel.selectTrack(null);
   }
 
+  /** 多选时打开批量编辑浮层，锚在顶栏按钮下方。 */
+  function openBatchPop(e: MouseEvent): void {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    kfPanel.openBatchPop({ x: r.left + r.width / 2, y: r.bottom });
+  }
+
   /* ------------------------------------------------------------ 工具栏渐变 */
 
   let fadeL = $state(false);
@@ -647,18 +756,41 @@
    * 元素通道与镜头通道各有一张表，这里合成一处 —— 浮层不知道也不关心
    * 「这一帧属于元素还是镜头」。
    */
-  const selMeta = $derived.by((): Omit<CameraChannelMeta, 'id' | 'key'> & { numeric: boolean } | null => {
+  const selMeta = $derived.by(() => {
     const prop = selKey?.anim.prop;
-    if (!prop) return null;
-    const cam = cameraKeyOf(prop);
-    if (cam) {
-      const m = CAMERA_CHANNEL_META[cameraChannelOf(cam)];
-      return { unit: m.unit, identity: m.identity, min: m.min, max: m.max, step: m.step, numeric: true };
-    }
-    const ch = channelOf(prop);
-    if (!ch) return { unit: '', identity: 0, step: 1, numeric: false };
-    const m = CHANNEL_META[ch];
-    return { unit: m.unit, identity: m.identity, min: m.min, max: m.max, step: m.step, numeric: true };
+    return prop ? metaForProp(prop) : null;
+  });
+
+  /**
+   * 多选批量编辑浮层的数据：值对全部选中帧生效，缓动只对**还有下一段**的帧
+   * 生效（末帧没有出向缓动，与单帧浮层的禁用口径一致）。
+   */
+  const batchInfo = $derived.by(() => {
+    if (kfPanel.keys.length < 2) return null;
+    const recs = selRecords;
+    if (!recs.length) return null;
+    const metas = recs.map((r) => metaForProp(r.track.prop));
+    const first = recs[0]!;
+    const m0 = metas[0]!;
+    const sameMeta = metas.every(
+      (m) => m.unit === m0.unit && m.min === m0.min && m.max === m0.max && m.step === m0.step,
+    );
+    const easeRecs = recs.filter((r) => r.index < r.track.keys.length - 1);
+    const e0 = easeRecs[0]?.key.ease ?? null;
+    return {
+      keys: recs.map((r) => ({ animId: r.animId, t: r.t })),
+      easeKeys: easeRecs.map((r) => ({ animId: r.animId, t: r.t })),
+      value: first.key.v,
+      mixedValue: recs.some((r) => r.key.v !== first.key.v),
+      numeric: metas.every((m) => m.numeric),
+      unit: sameMeta ? m0.unit : '',
+      min: sameMeta ? m0.min : undefined,
+      max: sameMeta ? m0.max : undefined,
+      step: sameMeta ? m0.step : m0.step || 1,
+      ease: e0,
+      mixedEase: easeRecs.some((r) => !sameEase(r.key.ease ?? null, e0)),
+      hasNext: easeRecs.length > 0,
+    };
   });
 </script>
 
@@ -761,6 +893,14 @@
         />
       {:else if kfPanel.keys.length > 1}
         <span class="lab">{tr('typo.kfSelCount', { n: kfPanel.keys.length })}</span>
+        <IconButton
+          icon="sliders-horizontal"
+          label={tr('typo.kfBatchEdit')}
+          size="sm"
+          active={!!kfPanel.batchPop}
+          testid="typo-kf-batch-edit"
+          onclick={openBatchPop}
+        />
       {:else}
         <span class="lab">{tr('typo.kfNoKey')}</span>
       {/if}
@@ -803,6 +943,15 @@
           onchange={(v) => (kfPanel.snapUnit = v)}
         />
       </span>
+      <IconButton
+        icon="magnet"
+        label={kfPanel.snapToKeys ? tr('typo.kfSnapKeysOn') : tr('typo.kfSnapKeysOff')}
+        tipText={tr('typo.kfSnapKeysHint')}
+        size="sm"
+        active={kfPanel.snapToKeys}
+        testid="typo-kf-snap-keys"
+        onclick={() => (kfPanel.snapToKeys = !kfPanel.snapToKeys)}
+      />
 
       <span class="sep"></span>
 
@@ -993,8 +1142,10 @@
 
 {#if pop && kfPanel.pop}
   <KeyframePopover
-    animId={pop.sel.anim.id}
-    t={pop.sel.key.t}
+    keys={[{ animId: pop.sel.anim.id, t: pop.sel.key.t }]}
+    easeKeys={pop.sel.index < pop.sel.anim.keys.length - 1
+      ? [{ animId: pop.sel.anim.id, t: pop.sel.key.t }]
+      : []}
     value={pop.sel.key.v}
     unit={selMeta?.unit ?? ''}
     min={selMeta?.min}
@@ -1002,8 +1153,23 @@
     step={selMeta?.step ?? 1}
     numeric={selMeta?.numeric ?? false}
     ease={pop.sel.key.ease ?? null}
-    hasNext={pop.sel.index < pop.sel.anim.keys.length - 1}
     at={kfPanel.pop}
+    onclose={() => kfPanel.closePop()}
+  />
+{:else if batchInfo && kfPanel.batchPop}
+  <KeyframePopover
+    keys={batchInfo.keys}
+    easeKeys={batchInfo.easeKeys}
+    value={batchInfo.value}
+    mixedValue={batchInfo.mixedValue}
+    unit={batchInfo.unit}
+    min={batchInfo.min}
+    max={batchInfo.max}
+    step={batchInfo.step}
+    numeric={batchInfo.numeric}
+    ease={batchInfo.ease}
+    mixedEase={batchInfo.mixedEase}
+    at={kfPanel.batchPop}
     onclose={() => kfPanel.closePop()}
   />
 {/if}

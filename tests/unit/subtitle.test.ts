@@ -304,6 +304,64 @@ describe('sanitizeSubtitleStyle', () => {
   it('样式键与默认值一一对应', () => {
     expect(SUBTITLE_STYLE_KEYS.sort()).toEqual(Object.keys(defaultSubtitleStyle()).sort());
   });
+
+  it('新增字段：竖排、阴影参数、背景框都有合法默认与钳制', () => {
+    const d = defaultSubtitleStyle();
+    expect(d.writingMode).toBe('horizontal-tb');
+    expect(d.background).toBe(false);
+    expect(d.shadowColor).toBe('#000000');
+    expect(d.backgroundOpacity).toBeGreaterThan(0);
+    expect(Number.isFinite(d.shadowOffsetY)).toBe(true);
+    expect(Number.isFinite(d.shadowBlur)).toBe(true);
+
+    const s = sanitizeSubtitleStyle({
+      writingMode: 'vertical-rl',
+      shadowColor: 'not-a-color',
+      shadowOffsetX: 999,
+      shadowOffsetY: -999,
+      shadowBlur: -5,
+      background: 1,
+      backgroundColor: '#112233',
+      backgroundRadius: 999,
+      backgroundPadding: -10,
+      backgroundOpacity: 9,
+    });
+    expect(s.writingMode).toBe('vertical-rl');
+    expect(s.shadowColor).toBe('#000000');
+    expect(s.shadowOffsetX).toBe(100);
+    expect(s.shadowOffsetY).toBe(-100);
+    expect(s.shadowBlur).toBe(0);
+    expect(s.background).toBe(true);
+    expect(s.backgroundColor).toBe('#112233');
+    expect(s.backgroundRadius).toBe(100);
+    expect(s.backgroundPadding).toBe(0);
+    expect(s.backgroundOpacity).toBe(1);
+    expect(sanitizeSubtitleStyle({ writingMode: 'sideways-lr' }).writingMode).toBe('horizontal-tb');
+  });
+
+  it('老档只有 boolean shadow 时按字号折回原阴影尺寸（不改变老工程观感）', () => {
+    const s = sanitizeSubtitleStyle({ size: 100, shadow: true });
+    expect(s.shadowOffsetX).toBe(0);
+    expect(s.shadowOffsetY).toBe(4.5);
+    expect(s.shadowBlur).toBe(12);
+    expect(s.background).toBe(false);
+  });
+
+  it('applySubtitleParam 也写新键（writingMode / background / 数值钳制）', () => {
+    const style = defaultSubtitleStyle();
+    applySubtitleParam(style, 'writingMode', 'vertical-rl');
+    expect(style.writingMode).toBe('vertical-rl');
+    applySubtitleParam(style, 'writingMode', 'bogus');
+    expect(style.writingMode).toBe('vertical-rl');
+    applySubtitleParam(style, 'background', 1);
+    expect(style.background).toBe(true);
+    applySubtitleParam(style, 'backgroundRadius', 999);
+    expect(style.backgroundRadius).toBe(100);
+    applySubtitleParam(style, 'backgroundOpacity', 2);
+    expect(style.backgroundOpacity).toBe(1);
+    applySubtitleParam(style, 'shadowColor', '#abcdef');
+    expect(style.shadowColor).toBe('#abcdef');
+  });
 });
 
 describe('sanitizeSubtitleText / subtitleLabel', () => {

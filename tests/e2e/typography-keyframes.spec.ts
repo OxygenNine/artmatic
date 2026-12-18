@@ -434,6 +434,192 @@ test('Shift 吸附的单位可选：0.1 秒 / 帧各自落在自己的刻度上'
   expect(Math.abs(t * 10 - Math.round(t * 10))).toBeGreaterThan(0.05);
 });
 
+/** 用控制面写/追加一条结构化轨道（给拖拽回归喂精确的原始时刻）。 */
+async function agentTrack(
+  page: Page,
+  clipId: string,
+  prop: string,
+  keys: { t: number; v: number }[],
+  mode: 'replace' | 'add' = 'replace',
+): Promise<void> {
+  await page.evaluate(
+    async ({ id, prop, keys, mode }) => {
+      const A = (window as never as {
+        __artmatic: {
+          store: { project: { tracks: { clips: { id: string; source?: { doc?: { elements: { id: string }[] } } }[] }[] } };
+          control: {
+            setTypographyAnimation: (
+              clipId: string,
+              elementId: string,
+              input: unknown,
+              mode: string,
+            ) => Promise<{ ok: boolean; error?: { message?: string } }>;
+          };
+        };
+      }).__artmatic;
+      let clip: { source?: { doc?: { elements: { id: string }[] } } } | undefined;
+      for (const t of A.store.project.tracks) {
+        for (const c of t.clips) if (c.id === id) clip = c;
+      }
+      const elementId = clip?.source?.doc?.elements[0]?.id;
+      if (!clip || !elementId) throw new Error('当前排版文档里没有元素');
+      const r = await A.control.setTypographyAnimation(
+        id,
+        elementId,
+        { prop, keys, easing: 'linear' },
+        mode,
+      );
+      if (!r.ok) throw new Error(`typo_set_animation 失败：${r.error?.message ?? ''}`);
+    },
+    { id: clipId, prop, keys, mode },
+  );
+}
+
+test('Shift 拖过同轨旧帧：拖动中不覆盖旧帧，越过之后旧帧仍保留', async ({ page }) => {
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+  await selectFirst(page);
+  await agentTrack(page, clipId, 'opacity', [
+    { t: 0, v: 1 },
+    { t: 0.5, v: 0.5 },
+    { t: 0.6, v: 0 },
+  ]);
+  await expect(page.getByTestId('typo-kf-key')).toHaveCount(3);
+
+  await page.getByTestId('typo-kf-snap-unit').click();
+  await page.getByTestId('typo-kf-snap-tenth').click();
+
+  const span = await clipSpan(page);
+  const lane = (await page.getByTestId('typo-kf-lane').first().boundingBox())!;
+  const pxPerSec = lane.width / (span.end - span.start);
+  const key = page.getByTestId('typo-kf-key').nth(2); // t = 0.6
+  const box = (await key.boundingBox())!;
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+
+  await page.mouse.move(cx, cy);
+  await page.keyboard.down('Shift');
+  await page.mouse.down();
+  // 先停在旧帧 0.5 上：此刻还在拖曳中，旧帧不许消失。
+  await page.mouse.move(cx - (0.6 - 0.5) * pxPerSec, cy, { steps: 4 });
+  let times = await keyTimes(page);
+  expect(times).toHaveLength(3);
+  expect(times.some((t) => Math.abs(t - 0.5) < 1e-3)).toBe(true);
+
+  // 继续往左越过旧帧到 0.4：拖动的帧落到 0.4，旧帧 0.5 原封不动。
+  await page.mouse.move(cx - (0.6 - 0.4) * pxPerSec, cy, { steps: 8 });
+  await page.mouse.up();
+  await page.keyboard.up('Shift');
+
+  times = await keyTimes(page);
+  expect(times).toHaveLength(3);
+  expect(times.some((t) => Math.abs(t - 0.4) < 1e-3)).toBe(true);
+  expect(times.some((t) => Math.abs(t - 0.5) < 1e-3)).toBe(true);
+
+  const keys = (await readDoc(page)).elements[0]!.animations[0]!.keys!;
+  expect(keys.find((k) => Math.abs(k.t - 0.5) < 1e-3)!.v).toBeCloseTo(0.5, 3);
+});
+
+test('吸附对齐其它轨道关键帧的开关：开启吸到 0.37，关闭回到刻度 0.4', async ({ page }) => {
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+  await selectFirst(page);
+  await agentTrack(page, clipId, 'opacity', [
+    { t: 0, v: 1 },
+    { t: 0.6, v: 0 },
+  ]);
+  await agentTrack(
+    page,
+    clipId,
+    'y',
+    [
+      { t: 0, v: 0 },
+      { t: 0.37, v: 40 },
+    ],
+    'add',
+  );
+  await expect(page.getByTestId('typo-kf-lane')).toHaveCount(2);
+
+  await page.getByTestId('typo-kf-snap-unit').click();
+  await page.getByTestId('typo-kf-snap-tenth').click();
+  const toggle = page.getByTestId('typo-kf-snap-keys');
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+
+  const span = await clipSpan(page);
+  const laneBox = (await page.getByTestId('typo-kf-lane').first().boundingBox())!;
+  const pxPerSec = laneBox.width / (span.end - span.start);
+
+  const dragOpacitySecondTo = async (localTarget: number): Promise<void> => {
+    const key = page.getByTestId('typo-kf-lane').first().getByTestId('typo-kf-key').nth(1);
+    const box = (await key.boundingBox())!;
+    const cx = box.x + box.width / 2;
+    const cy = box.y + box.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.keyboard.down('Shift');
+    await page.mouse.down();
+    await page.mouse.move(cx - (0.6 - localTarget) * pxPerSec, cy, { steps: 8 });
+    await page.mouse.up();
+    await page.keyboard.up('Shift');
+  };
+
+  const opacityTimes = async (): Promise<number[]> =>
+    (await readDoc(page)).elements[0]!.animations
+      .find((a) => a.prop === 'opacity')!
+      .keys!.map((k) => k.t);
+
+  // 指针停在 0.38：离其它轨道的 0.37 在容差内 ⇒ 吸到 0.37（不是刻度 0.4）。
+  await dragOpacitySecondTo(0.38);
+  let times = await opacityTimes();
+  expect(times.some((t) => Math.abs(t - 0.37) < 1e-3)).toBe(true);
+  expect(times.some((t) => Math.abs(t - 0.4) < 1e-3)).toBe(false);
+  await page.keyboard.press('Control+z');
+
+  // 关掉开关：同样指针位置只吸刻度 ⇒ 0.4，不再吸到 0.37。
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await dragOpacitySecondTo(0.38);
+  times = await opacityTimes();
+  expect(times.some((t) => Math.abs(t - 0.4) < 1e-3)).toBe(true);
+  expect(times.some((t) => Math.abs(t - 0.37) < 1e-3)).toBe(false);
+});
+
+test('多选关键帧：批量改值与批量改曲线（末帧不写缓动）', async ({ page }) => {
+  await boot(page);
+  const clipId = await addTextClip(page);
+  await openEditor(page, clipId);
+  await selectFirst(page);
+  await addTwoTracks(page);
+
+  const lanes = (await page.getByTestId('typo-kf-lanes').boundingBox())!;
+  await page.mouse.move(lanes.x + 2, lanes.y + 2);
+  await page.mouse.down();
+  await page.mouse.move(lanes.x + lanes.width * 0.9, lanes.y + lanes.height - 2, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator('[data-testid="typo-kf-key"].on')).toHaveCount(4);
+
+  await page.getByTestId('typo-kf-batch-edit').click();
+  await expect(page.getByTestId('typo-kf-pop')).toBeVisible();
+  // opacity 与 y 的初值不同 ⇒ 显示 ≠，但输入仍写入全部选中帧。
+  await expect(page.getByTestId('typo-kf-mixed-value')).toHaveCount(1);
+  await page.getByTestId('typo-kf-key-value').fill('0.25');
+  await page.getByTestId('typo-kf-key-value').press('Enter');
+
+  let doc = await readDoc(page);
+  for (const a of doc.elements[0]!.animations) {
+    for (const k of a.keys!) expect(Number(k.v)).toBeCloseTo(0.25, 3);
+  }
+
+  await page.getByTestId('typo-kf-ease-curve').click();
+  doc = await readDoc(page);
+  for (const a of doc.elements[0]!.animations) {
+    expect(a.keys![0]!.ease).toEqual([0.42, 0, 0.58, 1]);
+    // 末帧没有下一段：批量改曲线不写它（与单帧浮层禁用同一口径）。
+    expect(a.keys![1]!.ease).toBeUndefined();
+  }
+});
+
 test('轨道行可开关循环（iterations → infinite）', async ({ page }) => {
   await boot(page);
   const clipId = await addTextClip(page);

@@ -643,8 +643,10 @@ export const TOOLS = [
       text: F.string({ description: "kind:'subtitle' 的字幕文本（可多行，必填）。" }),
       subtitleStyle: F.any({
         description:
-          "kind:'subtitle' 的样式局部覆盖：fontFamily / size / weight / color / align / lineHeight / " +
-          'tracking / strokeWidth / strokeColor / shadow。px 以 1080 高的参考画布计。',
+          "kind:'subtitle' 的样式局部覆盖：fontFamily / size / weight / color / align / vertical / writingMode / " +
+          'lineHeight / tracking / strokeWidth / strokeColor / shadow / shadowColor / shadowOffsetX / shadowOffsetY / ' +
+          'shadowBlur / background / backgroundColor / backgroundRadius / backgroundPadding / backgroundOpacity。' +
+          'writingMode: horizontal-tb | vertical-rl；background 为布尔；px 以 1080 高的参考画布计。',
       }),
       ref: F.any({
         description:

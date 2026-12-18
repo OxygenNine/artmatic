@@ -69,6 +69,7 @@ import {
 import {
   applyTrackTiming,
   identityValue,
+  isChannel,
   normalizeKeyColor,
   sampleKeys,
   type TrackEase,
@@ -359,6 +360,29 @@ function eachTrack(
   }
   const own = (doc.animations ?? []).find((a) => a.id === animId);
   if (own) fn(own);
+}
+
+/** 文档里的全部结构化轨道（元素轨道 + 文档级镜头轨道）。批量关键帧写入用。 */
+function allTracksOf(doc: TypographyDocument): TracksAnimation[] {
+  const all: TracksAnimation[] = [...(doc.animations ?? [])];
+  for (const el of doc.elements) {
+    for (const a of el.animations) if (a.kind === 'tracks') all.push(a);
+  }
+  return all;
+}
+
+/** `animId → 时刻字符串集合`，用于按 (轨道, 时刻) 批量命中关键帧。 */
+function keyTargetMap(keys: readonly { animId: string; t: number }[]): Map<string, Set<string>> {
+  const want = new Map<string, Set<string>>();
+  for (const k of keys) {
+    let set = want.get(k.animId);
+    if (!set) {
+      set = new Set();
+      want.set(k.animId, set);
+    }
+    set.add(k.t.toFixed(6));
+  }
+  return want;
 }
 
 /**
@@ -1243,6 +1267,12 @@ export interface TypographyActions {
    * 一次写一批（框选后刷同一个颜色 = **一笔撤销**），逐个 commit 会灌满撤销栈。
    */
   setKeysColor(keys: { animId: string; t: number }[], color: string | null): void;
+  /** 批量改值（多选关键帧；一笔撤销）。数值通道会把字符串输入转成数字。 */
+  setKeysValue(keys: { animId: string; t: number }[], v: number | string): void;
+  /** 批量改缓动（多选关键帧；一笔撤销）。 */
+  setKeysEase(keys: { animId: string; t: number }[], ease: TrackEase | null): void;
+  /** 批量缓动浮层拖动中的实时写入（不进撤销栈）。 */
+  liveKeysEase(keys: { animId: string; t: number }[], ease: TrackEase | null): void;
   /** 缓动浮层拖动中的实时写入（不进撤销栈，松手由手势结算）。 */
   liveKeyEase(animId: string, t: number, ease: TrackEase | null): void;
   /** 拖动关键帧：手势里调（`live`，不 commit）。 */
@@ -3170,6 +3200,55 @@ export function createTypographyActions(): TypographyActions {
             if (!want.has(`${a.id}@${k.t.toFixed(6)}`)) continue;
             if (hex) k.color = hex;
             else delete k.color;
+          }
+        }
+      });
+    },
+
+    setKeysValue(keys, v) {
+      if (!keys.length) return;
+      const want = keyTargetMap(keys);
+      editorState.commit(tr('typo.undo.keyValue'), (doc) => {
+        for (const a of allTracksOf(doc)) {
+          const set = want.get(a.id);
+          if (!set) continue;
+          const numeric = !!cameraKeyOf(a.prop) || isChannel(a.prop);
+          for (const k of a.keys) {
+            if (!set.has(k.t.toFixed(6))) continue;
+            if (numeric) {
+              const n = typeof v === 'number' ? v : Number(v);
+              if (Number.isFinite(n)) k.v = n;
+            } else {
+              k.v = String(v);
+            }
+          }
+        }
+      });
+    },
+
+    setKeysEase(keys, ease) {
+      if (!keys.length) return;
+      const want = keyTargetMap(keys);
+      editorState.commit(tr('typo.undo.keyEase'), (doc) => {
+        for (const a of allTracksOf(doc)) {
+          const set = want.get(a.id);
+          if (!set) continue;
+          for (const k of a.keys) {
+            if (set.has(k.t.toFixed(6))) k.ease = ease;
+          }
+        }
+      });
+    },
+
+    liveKeysEase(keys, ease) {
+      if (!keys.length) return;
+      const want = keyTargetMap(keys);
+      editorState.live((doc) => {
+        for (const a of allTracksOf(doc)) {
+          const set = want.get(a.id);
+          if (!set) continue;
+          for (const k of a.keys) {
+            if (set.has(k.t.toFixed(6))) k.ease = ease;
           }
         }
       });

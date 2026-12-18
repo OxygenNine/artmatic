@@ -21,6 +21,10 @@
 
 - 脏圆点读的是 **`savedDocVersion !== store.docVersion`**（内容版本），不是 `version`
   （重绘信号）。拖动播放头 / 选中片段 / 视频取帧都不该让工程变脏。
+- 「演示」徽标看 `OpenProject.demo` 是否非空；它只表达**来源**（内置 / 自定义 /
+  主界面「载入演示」的副本），所以任何入口打开都要带上：自定义演示由打开目录时读
+  `demo.json` 识别，不依赖画廊传递。**不落盘 / 禁保存等策略只看 `kind === 'builtin'`**，
+  别把可保存的演示副本也套上这套策略。
 - `playT` / 选中集 / `view` 是**会话状态**：改了不算工程内容，但会经
   `appState.onSessionChange` 落进 `<工程>/session.json`，下次打开回到原处。
   写 `view` 走 `setProjectView()`、写选中走 `writeSelection()` —— 绕过它们就记不住。

@@ -277,6 +277,34 @@ describe('collectGlyphs', () => {
     d.elements = [createShapeElement(d.size, 'rect'), createImageElement(d.size, 'x')];
     expect(collectGlyphs(d)).toBe('');
   });
+
+  it('按 text-transform 之后的显示文本收字形（子集必须含大写 / 小写字形）', () => {
+    // 回归：Showcase D「AGO」文本框（原文本 ago + textTransform:uppercase）。
+    // 只收原始 run.text 会让子集字体没有 A / G，光栅化后回落到系统字体，
+    // 而舞台预览用完整字体看不出来。
+    const upper = createTypographyDocument({ w: 100, h: 100 });
+    const up = createTextElement(upper.size, { text: 'ago' });
+    up.style.textTransform = 'uppercase';
+    upper.elements = [up];
+    expect(collectGlyphs(upper)).toBe('AGO');
+
+    const lower = createTypographyDocument({ w: 100, h: 100 });
+    const lo = createTextElement(lower.size, { text: 'AGO' });
+    lo.style.textTransform = 'lowercase';
+    lower.elements = [lo];
+    expect(collectGlyphs(lower)).toBe('ago');
+  });
+
+  it('capitalize 的词边界跨 run 也按完整文本算', () => {
+    const d = createTypographyDocument({ w: 100, h: 100 });
+    const el = createTextElement(d.size, {
+      runs: [{ text: 'hello ' }, { text: 'world' }],
+    });
+    el.style.textTransform = 'capitalize';
+    d.elements = [el];
+    // H、W 必须在内（中间那段的 w 不该被当成词首而额外收一个 w）
+    expect(collectGlyphs(d)).toBe(' HWdelor');
+  });
 });
 
 describe('字体引用', () => {

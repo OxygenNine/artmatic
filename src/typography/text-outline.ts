@@ -37,6 +37,7 @@
 import {
   EL_ID_ATTR,
   RUNS_WRAP_ATTR,
+  applyTextTransform,
   textShadowList,
   type ElementShadow,
   type Paint,
@@ -45,6 +46,9 @@ import {
   type TextStyle,
   type TypographyDocument,
 } from './document';
+
+// 既有调用方（含单测）从本模块导入；实现归 document.ts，供子集化共用。
+export { applyTextTransform };
 import { buildDocDom } from './render-dom';
 import { mapNodes, parsePathNodes, serializePathNodes, type SubPath } from './path-nodes';
 import { resolveThemeColor, themeById, type TypographyTheme } from './theme';
@@ -102,32 +106,6 @@ function needsBox(el: TextElement): boolean {
     (el.boxFill !== undefined && el.boxFill.kind !== 'none') ||
     (el.boxStroke != null && el.boxStroke.width > 0)
   );
-}
-
-/**
- * CSS `text-transform` 的**纯函数**版本（单测直接调）。
- *
- * `capitalize` 的口径与 CSS 一致：每个「词」的首字母大写，词的边界是空白。
- * 逐码点拼而不是 `replace(/\b\w/g, …)`：后者对中文与标点的边界与 CSS 不同。
- */
-export function applyTextTransform(text: string, mode: TextStyle['textTransform']): string {
-  switch (mode) {
-    case 'uppercase':
-      return text.toUpperCase();
-    case 'lowercase':
-      return text.toLowerCase();
-    case 'capitalize': {
-      let out = '';
-      let wordStart = true;
-      for (const ch of text) {
-        out += wordStart ? ch.toUpperCase() : ch;
-        wordStart = /\s/.test(ch);
-      }
-      return out;
-    }
-    default:
-      return text;
-  }
 }
 
 /** 一个矩形 → 闭合子路径（局部像素）。 */

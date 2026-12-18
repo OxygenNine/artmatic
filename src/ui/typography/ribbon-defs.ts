@@ -716,6 +716,21 @@ export function buildTypographyTabs(
               onliveend: () => a.endTextPropLive(),
               onchange: (v) => a.setTextProp('lineHeight', v),
             },
+            {
+              kind: 'toggle',
+              id: 'writing-mode',
+              label: tr('rib.verticalText'),
+              icon: 'a-arrow-down',
+              testid: 'ribbon-writing-mode',
+              disabled: !hasText,
+              active: style?.writingMode === 'vertical-rl',
+              // 段落级属性：直接写元素级（行内选区对它没有意义）。
+              onchange: () =>
+                a.setTextProp(
+                  'writingMode',
+                  style?.writingMode === 'vertical-rl' ? 'horizontal-tb' : 'vertical-rl',
+                ),
+            },
           ],
         },
         /* 文本对齐拆成独立两组并排成两行：整组都是小按钮，一字排开要横着

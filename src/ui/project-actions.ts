@@ -68,6 +68,7 @@ import { isPathDir, pathDir, pathFromHandle, pathHandleMarker } from '../project
 import { runProjectDocHooks } from '../typography/hook-registry';
 import { createBlankProject, DEMO_ASSET_ID } from '../core/demo-project';
 import { loadDemo } from '../demo/index';
+import { parseDemoSidecar } from '../demo/custom';
 import { allSharedAssetIds, loadSharedAudio, registerSharedAssets } from '../demo/shared';
 import { decodeAudio, computeWaveform } from '../audio/decode';
 import { mimeForImageFilename, putImageBytes } from '../typography/image-assets';
@@ -340,14 +341,24 @@ export interface NewProjectSpec {
 export async function newProject(demo = false, spec: NewProjectSpec = {}): Promise<void> {
   if (appState.projectBusy) return;
   // 演示条目从范例库 JSON 读（`builtin-default`），工厂只负责生成那份 JSON。
-  const initial = demo
-    ? withSpec((await loadDemo('builtin-default')).project, spec)
-    : withSpec(createBlankProject(), spec);
+  const loaded = demo ? await loadDemo('builtin-default') : null;
+  const initial = withSpec(loaded ? loaded.project : createBlankProject(), spec);
   const store = new ProjectStore(initial);
   appState.adoptProject({
     store,
     savedDocVersion: -1,
     savedAt: 0,
+    // 主界面「载入演示」与画廊打开的是同一条内置范例；它是可保存的副本，
+    // 只打来源标（`template`），不套用内置演示的不落盘策略。
+    ...(loaded
+      ? {
+          demo: {
+            kind: 'template' as const,
+            id: loaded.meta.id,
+            title: loaded.meta.title,
+          },
+        }
+      : {}),
   });
 
   if (demo) {
@@ -382,6 +393,31 @@ function withSpec(p: Project, spec: NewProjectSpec): Project {
 
 /* ------------------------------------------------------------ 打开 */
 
+/**
+ * 目录里有 `demo.json` 就认作自定义演示工程。
+ *
+ * 只读侧车文件、不改工程内容：演示身份属于目录，不属于 `project.json`，
+ * 所以从任何入口（画廊 / 最近工程 / 打开工程）打开都一致。
+ */
+async function demoMarkerInDir(
+  dir: FsDirHandle,
+  projectName: string,
+): Promise<OpenProject['demo'] | undefined> {
+  try {
+    const raw = await readTextIfExists(dir, 'demo.json');
+    if (!raw) return undefined;
+    const sidecar = parseDemoSidecar(dir.name, raw);
+    if (!sidecar) return undefined;
+    return {
+      kind: 'custom',
+      id: sidecar.id,
+      title: sidecar.title || projectName || dir.name,
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 /** 打开一份工程并把它**挂到选项卡上**（原来是替换当前那份，现在是多开）。 */
 async function openAt(
   dir: FsDirHandle,
@@ -408,6 +444,12 @@ async function openAt(
   appState.openProgress = { name: dir.name, step: 'read', done: 0, total: 0 };
   try {
     const res = await openProject(dir);
+    /*
+     * 演示身份不能只靠调用方传标记：同一份自定义演示从「最近工程 / 打开工程」
+     * 进来时也得认得出来（目录里有 `demo.json`），否则 tab 上的「演示」标会随
+     * 入口消失。显式传入优先（画廊打开时已知元数据）。
+     */
+    const demo = opts.demo ?? (await demoMarkerInDir(dir, res.project.name));
 
     const k = key ?? (await keyForHandle(raw, dir.name));
     putDirHandle(k, dir, raw);
@@ -446,7 +488,7 @@ async function openAt(
       issues: res.issues,
       // 上次离开时的播放头 / 选中 / 视图。读不到（旧工程、手删了）就是从头开始。
       session: res.session,
-      ...(opts.demo ? { demo: opts.demo } : {}),
+      ...(demo ? { demo } : {}),
     });
     /*
      * 会话状态读进来之后才算「已落盘」：否则一次尚未改动的打开会在第一次
