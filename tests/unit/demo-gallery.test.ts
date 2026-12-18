@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import {
+  customDemoJson,
+  demoSlugStem,
+  matchesGalleryFilter,
+  parseCustomDemoCard,
+  uniqueDemoId,
+  type GalleryCard,
+} from '../../src/demo/custom';
+
+const card = (over: Partial<GalleryCard> = {}): GalleryCard => ({
+  id: 'c1',
+  title: 'Neon Loop',
+  description: 'Glitch title card',
+  when: ['title-card'],
+  mood: ['dark'],
+  tags: ['glitch', 'typography'],
+  createdAt: 1,
+  kind: 'custom',
+  ...over,
+});
+
+describe('自定义演示目录 id', () => {
+  it('标题转 kebab-case ASCII；非 ASCII 标题退到 demo', () => {
+    expect(demoSlugStem('  Neon Pulse!! ')).toBe('neon-pulse');
+    expect(demoSlugStem('我的演示')).toBe('demo');
+    expect(demoSlugStem('')).toBe('demo');
+    expect(demoSlugStem('Café Glitch')).toBe('cafe-glitch');
+    // 连续非字母数字折叠成一个连字符
+    expect(demoSlugStem('a___b...c')).toBe('a-b-c');
+  });
+
+  it('冲突追加数字后缀，不覆盖已有目录', () => {
+    expect(uniqueDemoId('Neon Pulse', [])).toBe('neon-pulse');
+    expect(uniqueDemoId('Neon Pulse', ['neon-pulse'])).toBe('neon-pulse-2');
+    expect(uniqueDemoId('Neon Pulse', ['neon-pulse', 'neon-pulse-2'])).toBe('neon-pulse-3');
+  });
+});
+
+describe('自定义演示元数据', () => {
+  it('customDemoJson 写出稳定可读的 demo.json', () => {
+    const raw = customDemoJson({ id: 'x', title: 'X', description: 'd', createdAt: 123 });
+    expect(raw.endsWith('\n')).toBe(true);
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    expect(parsed).toMatchObject({
+      id: 'x',
+      title: 'X',
+      description: 'd',
+      when: [],
+      mood: [],
+      tags: [],
+      coverT: 0,
+      kind: 'custom',
+      createdAt: 123,
+    });
+  });
+
+  it('parseCustomDemoCard：工程名优先于 demo.json 标题；坏目录跳过', () => {
+    const parsed = parseCustomDemoCard(
+      'dir-a',
+      JSON.stringify({ title: 'Old Title', description: 'desc', when: ['w'], mood: ['m'], tags: ['t'], createdAt: 42 }),
+      JSON.stringify({ name: 'New Name' }),
+    );
+    expect(parsed).toEqual({
+      id: 'dir-a',
+      title: 'New Name',
+      description: 'desc',
+      when: ['w'],
+      mood: ['m'],
+      tags: ['t'],
+      createdAt: 42,
+      kind: 'custom',
+    });
+    // 没有 project.json 的不是演示
+    expect(parseCustomDemoCard('bad', null, null)).toBeNull();
+    // project.json 不是 JSON → 跳过
+    expect(parseCustomDemoCard('bad', null, '{oops')).toBeNull();
+    // demo.json 损坏只丢展示信息
+    const fallback = parseCustomDemoCard('dir-b', '{oops', JSON.stringify({ name: 'P' }));
+    expect(fallback).toMatchObject({ id: 'dir-b', title: 'P', description: '', tags: [], createdAt: 0 });
+    // 没有工程名时退回 meta.title 或目录名
+    expect(parseCustomDemoCard('dir-c', JSON.stringify({ title: 'Meta' }), '{}')?.title).toBe('Meta');
+    expect(parseCustomDemoCard('dir-c', null, '{}')?.title).toBe('dir-c');
+  });
+});
+
+describe('画廊筛选', () => {
+  it('q 每个词都要命中，大小写不敏感', () => {
+    expect(matchesGalleryFilter(card(), { q: 'neon' })).toBe(true);
+    expect(matchesGalleryFilter(card(), { q: 'GLITCH card' })).toBe(true);
+    expect(matchesGalleryFilter(card(), { q: 'neon missing' })).toBe(false);
+  });
+
+  it('when / mood 精确匹配，tags 全部命中', () => {
+    expect(matchesGalleryFilter(card(), { when: 'title-card' })).toBe(true);
+    expect(matchesGalleryFilter(card(), { when: 'title' })).toBe(false);
+    expect(matchesGalleryFilter(card(), { mood: 'dark' })).toBe(true);
+    expect(matchesGalleryFilter(card(), { mood: 'light' })).toBe(false);
+    expect(matchesGalleryFilter(card(), { tags: ['glitch'] })).toBe(true);
+    expect(matchesGalleryFilter(card(), { tags: ['glitch', 'typography'] })).toBe(true);
+    expect(matchesGalleryFilter(card(), { tags: ['glitch', 'audio'] })).toBe(false);
+  });
+
+  it('空筛选全通过', () => {
+    expect(matchesGalleryFilter(card(), {})).toBe(true);
+  });
+});

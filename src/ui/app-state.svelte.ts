@@ -572,6 +572,18 @@ export interface OpenProject {
    * （`project-session.ts` → `session.json`）。丢了只是面板关着。
    */
   pluginPanels: SessionPanels;
+  /**
+   * 从范例库打开的演示标记（内置 / 自定义）。
+   *
+   * - `builtin`：不落盘（`dir:null`）、不自动保存、关闭时不问保存直接丢，tab 打「演示」标；
+   * - `custom`：来自用户的演示工程目录（`<root>/<id>/`），是真实保存的工程，编辑照常落盘；
+   *   关闭脏工程仍走正常确认。
+   */
+  demo?: {
+    kind: 'builtin' | 'custom';
+    id: string;
+    title: string;
+  };
 }
 
 /**
@@ -1125,6 +1137,8 @@ class AppState {
   /** 至少一个，顺序即选项卡顺序。**允许为空**（空 = 显示空界面）。 */
   projects = $state<OpenProject[]>([]);
   activeProjectId = $state<string>('');
+  /** Demo 画廊页是否打开（全局页：与工程视图同级，隐藏 .body 但不卸载 Preview）。 */
+  galleryOpen = $state(false);
 
   private readonly placeholder = createPlaceholder();
 
@@ -1493,6 +1507,8 @@ class AppState {
     agentSessions?: AgentSessionRecord[];
     /** 上次离开时的播放头 / 选中 / 视图（`project/session.ts`）。没有 = 从头开始。 */
     session?: ProjectSession | null;
+    /** 范例库来源（内置 / 自定义演示）；普通工程省略。 */
+    demo?: OpenProject['demo'];
     /** 立刻激活。默认 true。 */
     activate?: boolean;
   }): OpenProject {
@@ -1516,6 +1532,7 @@ class AppState {
       // 深拷贝一份：`session` 可能是磁盘解析出来的对象，直接引用会让
       // 「拖一下浮窗」改到那份只该读的数据上。
       pluginPanels: structuredClone(session.panels ?? defaultSessionPanels()),
+      ...(init.demo ? { demo: init.demo } : {}),
     };
     this.projects.push(p);
     if (init.activate !== false) this.activateProject(p.id);
@@ -1606,6 +1623,8 @@ class AppState {
     this.onProjectSwitch?.();
 
     this.activeProjectId = id;
+    // 打开 / 切到任何工程都离开画廊页。
+    this.galleryOpen = false;
     this.subscribeActive();
     // 计划是每份工程一份的：切了前台就让顶栏那个图标跟着换（异步，失败当没有）。
     void this.refreshAgentPlan();
@@ -1875,6 +1894,33 @@ class AppState {
   get particlesClipId(): string | null {
     const v = this.activeProject.view;
     return v.kind === 'particles' ? v.clipId : null;
+  }
+
+  /** 当前工程是不是内置演示 tab（不落盘：不自动保存、关闭不问保存）。 */
+  get activeIsBuiltinDemo(): boolean {
+    return this.activeProject.demo?.kind === 'builtin';
+  }
+
+  /** 打开范例画廊页（全局页）。开着时隐藏 .body 但保留 Preview 挂载。 */
+  openGallery(): void {
+    if (this.galleryOpen) return;
+    if (this.hasProject) {
+      if (this.playing) this.pause();
+      this.pendingGestureCancel?.();
+      this.pendingGestureCancel = null;
+    }
+    this.galleryOpen = true;
+  }
+
+  closeGallery(): void {
+    if (!this.galleryOpen) return;
+    this.galleryOpen = false;
+    if (this.hasProject) this.refreshPreview();
+  }
+
+  toggleGallery(): void {
+    if (this.galleryOpen) this.closeGallery();
+    else this.openGallery();
   }
 
   /** 有没有工程视图开着（时间轴之外的全屏子系统）。 */
@@ -2655,6 +2701,7 @@ class AppState {
      * 亮起来却什么都不出现。
      */
     if (open) this.closeGradeEditor();
+    if (open) this.closeGallery();
     this.mediaPoolOpen = open;
     // 左列只有一个位置：打开媒体池就收起 Agent / 调制器 / 问题标记。
     if (open) {
@@ -2672,6 +2719,7 @@ class AppState {
   setModulatorOpen(open: boolean): void {
     if (this.modulatorOpen === open) return;
     if (open) this.closeGradeEditor();
+    if (open) this.closeGallery();
     this.modulatorOpen = open;
     // 左列只有一个位置：开它就收起另外三个。
     if (open) {
@@ -2695,6 +2743,7 @@ class AppState {
   setIssuesOpen(open: boolean): void {
     if (this.issuesOpen === open) return;
     if (open) this.closeGradeEditor();
+    if (open) this.closeGallery();
     this.issuesOpen = open;
     if (open) {
       this.mediaPoolOpen = false;
@@ -2724,6 +2773,7 @@ class AppState {
   setAgentOpen(open: boolean): void {
     if (this.agentOpen === open) return;
     if (open) this.closeGradeEditor();
+    if (open) this.closeGallery();
     this.agentOpen = open;
     if (open) {
       this.mediaPoolOpen = false;

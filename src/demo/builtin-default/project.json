@@ -1,0 +1,695 @@
+{
+  "schemaVersion": 25,
+  "name": "Artmatic Demo",
+  "seed": 170369308,
+  "fps": 30,
+  "resolution": {
+    "w": 1920,
+    "h": 1080
+  },
+  "duration": 24,
+  "beatGrid": {
+    "bpm": 120,
+    "offset": 0,
+    "beatsPerBar": 4
+  },
+  "overlapBehavior": "reject",
+  "assets": {
+    "demo-song": {
+      "id": "demo-song",
+      "kind": "audio",
+      "name": "演示节拍 120 BPM",
+      "durationSec": 24
+    }
+  },
+  "tracks": [
+    {
+      "kind": "visual",
+      "id": "demo-track-v6",
+      "name": "V6 全局调色",
+      "enabled": true,
+      "clips": [
+        {
+          "id": "demo-clip-grade",
+          "start": 0,
+          "end": 24,
+          "label": "调色 · 暗角 · 颗粒",
+          "fadeSec": 0,
+          "curves": {},
+          "kind": "effect",
+          "chain": [
+            {
+              "instanceId": "demo-fx-color",
+              "defId": "color-correction",
+              "enabled": true,
+              "values": {
+                "brightness": 0.03,
+                "contrast": 0.12,
+                "saturation": 0.15,
+                "hue": 0
+              }
+            },
+            {
+              "instanceId": "demo-fx-vignette",
+              "defId": "vignette",
+              "enabled": true,
+              "values": {
+                "size": 0.35,
+                "amount": 0.3
+              }
+            },
+            {
+              "instanceId": "demo-fx-grain",
+              "defId": "grain",
+              "enabled": true,
+              "values": {
+                "amount": 0.06,
+                "rgb": 1,
+                "blendMode": "additive"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "visual",
+      "id": "demo-track-v5",
+      "name": "V5 标题排版",
+      "enabled": true,
+      "clips": [
+        {
+          "id": "demo-clip-title",
+          "start": 1,
+          "end": 7.6,
+          "label": "标题排版",
+          "fadeSec": 0,
+          "curves": {
+            "opacity": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 1.4,
+                  "v": 1,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 5,
+                  "v": 1,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 6.6,
+                  "v": 0,
+                  "interp": "smooth"
+                }
+              ]
+            },
+            "transform.y": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.52,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 1.6,
+                  "v": 0.5,
+                  "interp": "smooth"
+                }
+              ]
+            }
+          },
+          "kind": "source",
+          "source": {
+            "type": "text",
+            "doc": {
+              "size": {
+                "w": 1920,
+                "h": 1080
+              },
+              "background": {
+                "kind": "none"
+              },
+              "elements": [
+                {
+                  "id": "demo-el-rule",
+                  "name": "rule",
+                  "frame": {
+                    "x": 810,
+                    "y": 614,
+                    "w": 300,
+                    "h": 6,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "shape",
+                  "shape": "rect",
+                  "fill": {
+                    "kind": "solid",
+                    "color": "#5ad1ff"
+                  },
+                  "stroke": null
+                },
+                {
+                  "id": "demo-el-title",
+                  "name": "title",
+                  "frame": {
+                    "x": 160,
+                    "y": 372,
+                    "w": 1600,
+                    "h": 200,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "ARTMATIC"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 150,
+                    "fontWeight": 700,
+                    "fontStyle": "normal",
+                    "letterSpacing": 16,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "#f4f7ff",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                },
+                {
+                  "id": "demo-el-subtitle",
+                  "name": "subtitle",
+                  "frame": {
+                    "x": 160,
+                    "y": 664,
+                    "w": 1600,
+                    "h": 60,
+                    "rot": 0
+                  },
+                  "blend": "normal",
+                  "opacity": 1,
+                  "visible": true,
+                  "locked": false,
+                  "animations": [],
+                  "kind": "text",
+                  "runs": [
+                    {
+                      "text": "ALGORITHMIC ART · GLITCH · 120 BPM"
+                    }
+                  ],
+                  "style": {
+                    "fontFamily": "Inter",
+                    "fontSize": 32,
+                    "fontWeight": 400,
+                    "fontStyle": "normal",
+                    "letterSpacing": 10,
+                    "lineHeight": 1.2,
+                    "align": "center",
+                    "vAlign": "middle",
+                    "color": "#9fb8dd",
+                    "textDecoration": "none",
+                    "textTransform": "none",
+                    "textAutospace": "none",
+                    "writingMode": "horizontal-tb"
+                  },
+                  "autoHeight": true
+                }
+              ],
+              "fonts": [],
+              "groups": []
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "contain"
+        }
+      ]
+    },
+    {
+      "kind": "visual",
+      "id": "demo-track-v4",
+      "name": "V4 故障链",
+      "enabled": true,
+      "clips": [
+        {
+          "id": "demo-clip-glitch",
+          "start": 0,
+          "end": 24,
+          "label": "切片 · 通道错位 · 扫描线 · 拖尾",
+          "fadeSec": 0,
+          "curves": {
+            "demo-fx-slices.amount": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0.006,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 7,
+                  "v": 0.0108,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 8.4,
+                  "v": 0.055,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 11.6,
+                  "v": 0.022000000000000002,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 16.4,
+                  "v": 0.06325,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 19.4,
+                  "v": 0.015400000000000002,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 24,
+                  "v": 0.0048000000000000004,
+                  "interp": "smooth"
+                }
+              ]
+            },
+            "demo-fx-split.amount": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 1,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 7,
+                  "v": 1.8,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 8.4,
+                  "v": 3.5,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 11.6,
+                  "v": 1.4000000000000001,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 16.4,
+                  "v": 4.0249999999999995,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 19.4,
+                  "v": 0.9800000000000001,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 24,
+                  "v": 0.8,
+                  "interp": "smooth"
+                }
+              ]
+            }
+          },
+          "kind": "effect",
+          "chain": [
+            {
+              "instanceId": "demo-fx-split",
+              "defId": "channel-split",
+              "enabled": true,
+              "values": {
+                "amount": 1,
+                "angle": 0
+              }
+            },
+            {
+              "instanceId": "demo-fx-slices",
+              "defId": "slices",
+              "enabled": true,
+              "values": {
+                "count": 28,
+                "amount": 0.006,
+                "coverage": 0.35
+              }
+            },
+            {
+              "instanceId": "demo-fx-scanlines",
+              "defId": "scanlines",
+              "enabled": true,
+              "values": {
+                "intensity": 0.1,
+                "spacing": 4
+              }
+            },
+            {
+              "instanceId": "demo-fx-echo",
+              "defId": "echo",
+              "enabled": true,
+              "values": {
+                "decay": 0.88,
+                "floor": 0.03,
+                "weight": 0.3,
+                "zoom": 0.004,
+                "spin": 0
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "visual",
+      "id": "demo-track-v3",
+      "name": "V3 叠层",
+      "enabled": true,
+      "clips": [
+        {
+          "id": "demo-clip-ant",
+          "start": 8,
+          "end": 16,
+          "label": "兰顿蚂蚁",
+          "fadeSec": 0,
+          "curves": {},
+          "kind": "source",
+          "source": {
+            "type": "algo",
+            "generator": "langtons-ant",
+            "params": {
+              "variant": "RL",
+              "width": 384,
+              "height": 384,
+              "startMode": "center",
+              "count": "1",
+              "wrap": 1,
+              "rate": 900,
+              "colorBg": "#06070d",
+              "colorLive": "#c9a2ff"
+            }
+          },
+          "blend": "screen",
+          "opacity": 0.8,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "stretch",
+          "transitionOut": {
+            "defId": "GlitchMemories",
+            "duration": 1,
+            "values": {}
+          }
+        },
+        {
+          "id": "demo-clip-sand",
+          "start": 16,
+          "end": 24,
+          "label": "阿贝尔沙堆",
+          "fadeSec": 0,
+          "curves": {},
+          "kind": "source",
+          "source": {
+            "type": "algo",
+            "generator": "sandpile",
+            "params": {
+              "width": 256,
+              "height": 256,
+              "batch": 500,
+              "dropMode": "center",
+              "rate": 30,
+              "colorBg": "#05060c",
+              "colorLive": "#ffd489"
+            }
+          },
+          "blend": "screen",
+          "opacity": 0.8,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "stretch"
+        }
+      ]
+    },
+    {
+      "kind": "visual",
+      "id": "demo-track-v2",
+      "name": "V2 主视觉",
+      "enabled": true,
+      "clips": [
+        {
+          "id": "demo-clip-bifurcation",
+          "start": 0,
+          "end": 8,
+          "label": "Logistic 分岔图生长",
+          "fadeSec": 0,
+          "curves": {},
+          "kind": "source",
+          "source": {
+            "type": "algo",
+            "generator": "bifurcation",
+            "params": {
+              "map": "logistic",
+              "width": 1024,
+              "height": 512,
+              "rMin": 2.7,
+              "rMax": 4,
+              "steps": 2200,
+              "keep": 1200,
+              "colorMode": "density",
+              "gain": 70,
+              "speed": 280,
+              "colorBg": "#07060c",
+              "colorLive": "#ffd9a0"
+            }
+          },
+          "blend": "screen",
+          "opacity": 0.85,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "stretch",
+          "transitionOut": {
+            "defId": "CrossZoom",
+            "duration": 1.2,
+            "values": {
+              "strength": 0.9
+            }
+          }
+        },
+        {
+          "id": "demo-clip-flow",
+          "start": 8,
+          "end": 16,
+          "label": "音频反应墨线",
+          "fadeSec": 0,
+          "curves": {},
+          "kind": "source",
+          "source": {
+            "type": "algo",
+            "generator": "scene-flow",
+            "params": {
+              "density": 0.6,
+              "warp": 0.45,
+              "tone": 0.55,
+              "intRes": "480"
+            }
+          },
+          "blend": "screen",
+          "opacity": 0.8,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "stretch",
+          "transitionOut": {
+            "defId": "pixelize",
+            "duration": 1,
+            "values": {}
+          }
+        },
+        {
+          "id": "demo-clip-strands",
+          "start": 16,
+          "end": 24,
+          "label": "音频反应丝弦",
+          "fadeSec": 0,
+          "curves": {},
+          "kind": "source",
+          "source": {
+            "type": "algo",
+            "generator": "scene-strands",
+            "params": {
+              "density": 0.55,
+              "warp": 0.4,
+              "tone": 0.62,
+              "lift": 0.18,
+              "intRes": "480"
+            }
+          },
+          "blend": "screen",
+          "opacity": 0.9,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "stretch"
+        }
+      ]
+    },
+    {
+      "kind": "visual",
+      "id": "demo-track-v1",
+      "name": "V1 复平面底图",
+      "enabled": true,
+      "clips": [
+        {
+          "id": "demo-clip-mandelbrot",
+          "start": 0,
+          "end": 24,
+          "label": "Mandelbrot 推近",
+          "fadeSec": 0,
+          "curves": {
+            "zoom": {
+              "keys": [
+                {
+                  "t": 0,
+                  "v": 0,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 8,
+                  "v": 0.6,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 16,
+                  "v": 1.2,
+                  "interp": "smooth"
+                },
+                {
+                  "t": 24,
+                  "v": 1.7,
+                  "interp": "smooth"
+                }
+              ]
+            }
+          },
+          "kind": "source",
+          "source": {
+            "type": "algo",
+            "generator": "mandelbrot",
+            "params": {
+              "cx": -0.743,
+              "cy": 0.131,
+              "maxIter": 320,
+              "colorA": "#0d2340",
+              "colorB": "#ffd27f",
+              "colorIn": "#08182e",
+              "intRes": "480"
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": {
+            "x": 0.5,
+            "y": 0.5,
+            "sx": 1,
+            "sy": 1,
+            "rot": 0
+          },
+          "fit": "stretch"
+        }
+      ]
+    },
+    {
+      "kind": "audio",
+      "id": "demo-track-a1",
+      "name": "A1 音乐",
+      "enabled": true,
+      "bus": "master",
+      "clips": [
+        {
+          "id": "demo-clip-beats",
+          "start": 0,
+          "end": 24,
+          "label": "演示节拍",
+          "fadeSec": 0,
+          "curves": {},
+          "kind": "audio",
+          "assetId": "demo-song",
+          "srcIn": 0,
+          "fadeOut": 1.5
+        }
+      ]
+    }
+  ],
+  "sections": [
+    {
+      "id": "demo-section-intro",
+      "name": "序曲",
+      "start": 0
+    },
+    {
+      "id": "demo-section-develop",
+      "name": "发展",
+      "start": 8
+    },
+    {
+      "id": "demo-section-outro",
+      "name": "收束",
+      "start": 16
+    }
+  ],
+  "beatMarks": [],
+  "issues": []
+}

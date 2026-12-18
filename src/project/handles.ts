@@ -29,9 +29,13 @@ const DB_NAME = 'artmatic';
  * `VersionError`。所以封面必须跟句柄共用这一个模块 —— 另开一个 DB 会让两套
  * 升级逻辑各管一半，而漏掉的那一半表现为「最近工程永远没有缩略图」。
  */
-const DB_VERSION = 2;
+const DB_VERSION = 3;
 const STORE = 'dirHandles';
 const COVERS = 'covers';
+/** 范例画廊的可丢弃 UI 偏好：隐藏的内置演示 id 等。 */
+const DEMO_PREFS = 'demoPrefs';
+/** 用户选定的「演示工程」根目录句柄（与工程句柄分开存在同一个 store）。 */
+export const DEMO_ROOT_HANDLE_KEY = 'artmatic.demoRoot';
 const RECENT_KEY = 'artmatic.recentProjects';
 /**
  * 最近工程列表上限。
@@ -125,6 +129,7 @@ function openDb(): Promise<IDBDatabase> {
       const db = req.result;
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
       if (!db.objectStoreNames.contains(COVERS)) db.createObjectStore(COVERS);
+      if (!db.objectStoreNames.contains(DEMO_PREFS)) db.createObjectStore(DEMO_PREFS);
     };
     /*
      * blocked：别的页面还没让出**更低版本**的连接（典型是升级前一直没关的老标签页）。
@@ -265,6 +270,41 @@ export async function deleteCover(key: string): Promise<void> {
     db.close();
   } catch {
     /* 同上：删不掉只是多占一点 IndexedDB，不值得报错 */
+  }
+}
+
+/* ------------------------------------------------------------ 范例偏好 */
+
+const DEMO_HIDDEN_KEY = 'hiddenBuiltins';
+
+/** 用户隐藏的内置演示 id（IndexedDB 偏好，可丢弃）。读失败 = 没有隐藏。 */
+export async function getDemoHiddenIds(): Promise<string[]> {
+  try {
+    const db = await openDb();
+    const tx = db.transaction(DEMO_PREFS, 'readonly');
+    const req = tx.objectStore(DEMO_PREFS).get(DEMO_HIDDEN_KEY);
+    const value = await new Promise<unknown>((resolve, reject) => {
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    await txDone(tx);
+    db.close();
+    return Array.isArray(value) ? value.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** 写回隐藏的内置演示 id 列表。失败静默（可丢弃偏好）。 */
+export async function setDemoHiddenIds(ids: readonly string[]): Promise<void> {
+  try {
+    const db = await openDb();
+    const tx = db.transaction(DEMO_PREFS, 'readwrite');
+    tx.objectStore(DEMO_PREFS).put([...new Set(ids)], DEMO_HIDDEN_KEY);
+    await txDone(tx);
+    db.close();
+  } catch {
+    /* 偏好丢了不影响工程真相 */
   }
 }
 

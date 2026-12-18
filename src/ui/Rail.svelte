@@ -3,13 +3,13 @@
    * Rail — 窄图标侧栏（44px）。纯图标 + tooltip，从上到下三块：
    *
    *   ① LOGO
-   *   ② 快捷键 · 保存 ｜ 媒体池 · 工程 · 插件 ｜ Agent · 问题标记 ｜ 导出
+   *   ② 快捷键 · 保存 · 管理工程 · Demo画廊 ｜ 媒体池 · 调制器 · 插件 ｜ Agent · 问题标记 ｜ 导出
    *   ③ 设置 · 明暗切换
    *
    * ② 的分组按「什么时候会想点它」切，短横线就是组界：
-   *   - 快捷键 / 保存：正在做的那件事上的即时动作（看一眼按键、落盘）；
-   *   - 媒体池 / 工程 / 插件：这份工程里有什么、它能怎么扩展 —— 三个都回答
-   *     「工程的范围」（素材清单 / 生命周期 / 扩展），所以同组；
+   *   - 快捷键 / 保存 / 管理工程 / Demo 画廊：应用与工程的入口动作
+   *     （保存与工程生命周期相邻，画廊是全局范例库）；
+   *   - 媒体池 / 调制器 / 插件：这份工程里有什么、它能怎么扩展；
    *   - Agent：唯一会主动跟你对话的东西，单独一格；问题标记紧挨它 ——
    *     两者都是「对这份工程有话说」的入口，而批注是辅助动作，排在下方；
    *   - 导出：一件事的终点，与入口分开，免得误触。
@@ -119,15 +119,31 @@
       onclick={() => void saveProjectNow()}
     />
 
+    <!-- 管理工程：紧接在保存下面（工程生命周期与落盘相邻）。 -->
+    <IconButton
+      icon="folder"
+      label={tr('app.project')}
+      tipText={tr('app.projectPanelTip')}
+      testid="rail-project"
+      active={panel === 'project'}
+      onclick={() => (panel = 'project')}
+    />
+    <!-- Demo 画廊：全局范例库页（零工程时也开着）。 -->
+    <IconButton
+      icon="layout-dashboard"
+      label={tr('app.demoGallery')}
+      tipText={tr('app.demoGalleryTip')}
+      testid="rail-demo-gallery"
+      active={appState.galleryOpen}
+      onclick={() => appState.toggleGallery()}
+    />
+
     <div class="rail-sep" aria-hidden="true"></div>
 
     <!--
-      媒体池与「工程 / 插件」同组：三个都在回答「这份工程的范围」——
-      素材清单 / 生命周期 / 扩展。媒体池点开的是**左边**那条抽屉
-      （检查器在右边，两个开关互不相干）。
-
-      两个视图共用同一个开关：时间轴那边是「拖素材建片段」的来源，排版页那边
-      是「拖图片进画布」的来源 —— 同一份素材清单，两处各渲染一份抽屉。
+      媒体池 / 调制器 / 插件：都回答「这份工程的范围」（素材清单 / 工程级实体 /
+      扩展），放在同一组；媒体池点开的是**左边**那条抽屉（检查器在右边，两个开关
+      互不相干）。时间轴与排版页共用同一个开关。
     -->
     <IconButton
       icon="images"
@@ -138,18 +154,9 @@
       disabled={noProject}
       onclick={() => appState.toggleMediaPool()}
     />
-    <IconButton
-      icon="folder"
-      label={tr('app.project')}
-      tipText={tr('app.projectPanelTip')}
-      testid="rail-project"
-      active={panel === 'project'}
-      onclick={() => (panel = 'project')}
-    />
     <!--
-      调制器是**工程级**实体（`Project.modulators`），所以与工程 / 插件同组，
-      而不是挤在检查器里：它要被复用到十几条片段上，入口必须独立于「当前选中
-      哪条片段」。开的是左列抽屉 —— 右侧检查器要同时可见，好把条目拖到参数行上。
+      调制器是**工程级**实体（`Project.modulators`），入口独立于当前选中片段。
+      开的是左列抽屉 —— 右侧检查器要同时可见，好把条目拖到参数行上。
     -->
     <IconButton
       icon="square-function"
@@ -160,7 +167,7 @@
       disabled={noProject}
       onclick={() => appState.toggleModulatorPanel()}
     />
-    <!-- 插件是**工程级**的扩展（每个工程一套，随工程目录走），所以紧挨工程。 -->
+    <!-- 插件是**工程级**的扩展（每个工程一套，随工程目录走）。 -->
     <IconButton
       icon="puzzle"
       label={tr('pl.title')}

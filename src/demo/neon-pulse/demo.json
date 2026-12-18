@@ -1,0 +1,11 @@
+{
+  "id": "neon-pulse",
+  "title": "Neon Pulse",
+  "description": "What: a four-bar 120 BPM glitch loop built from one Mandelbrot realtime source and one adjustment-layer effect chain (channel-split -> slices -> scanlines), plus the shared demo beat as an audio clip. Why it works: the only source is a full-frame realtime generator, so frame 0 already has a picture; the glitch strength is a smooth curve on slices.amount (quiet -> hit -> settle), and the effect track is above the source track so it grades the whole frame. What to steal: curve-driven glitch strength, a thin top adjustment track instead of per-clip filters, and a generated audio asset instead of an imported file. What breaks it: moving the effect track below the source (the chain becomes invisible), replacing the realtime source with a slow bake/sim on frame 0, or hardcoding a flat glitch amount with no curve.",
+  "when": ["no-footage", "beat-sync"],
+  "mood": ["electric", "dark"],
+  "tags": ["realtime", "glitch", "audio", "curves"],
+  "coverT": 4,
+  "assets": ["demo-song"],
+  "kind": "builtin"
+}

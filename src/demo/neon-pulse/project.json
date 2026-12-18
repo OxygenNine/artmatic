@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 25,
+  "name": "Neon Pulse",
+  "seed": 20261218,
+  "fps": 30,
+  "resolution": { "w": 960, "h": 540 },
+  "duration": 8,
+  "beatGrid": { "bpm": 120, "offset": 0, "beatsPerBar": 4 },
+  "overlapBehavior": "reject",
+  "assets": {
+    "demo-song": {
+      "id": "demo-song",
+      "kind": "audio",
+      "name": "Demo Beat",
+      "durationSec": 24
+    }
+  },
+  "tracks": [
+    {
+      "kind": "visual",
+      "id": "trk-fx",
+      "name": "V2 Glitch",
+      "enabled": true,
+      "clips": [
+        {
+          "id": "clip-fx",
+          "start": 0,
+          "end": 8,
+          "label": "Glitch chain",
+          "fadeSec": 0,
+          "curves": {
+            "fx-slices.amount": {
+              "keys": [
+                { "t": 0, "v": 0.004, "interp": "smooth" },
+                { "t": 2, "v": 0.05, "interp": "smooth" },
+                { "t": 6, "v": 0.012, "interp": "smooth" },
+                { "t": 8, "v": 0.03, "interp": "smooth" }
+              ]
+            }
+          },
+          "kind": "effect",
+          "chain": [
+            {
+              "instanceId": "fx-split",
+              "defId": "channel-split",
+              "enabled": true,
+              "values": { "amount": 1, "angle": 0 }
+            },
+            {
+              "instanceId": "fx-slices",
+              "defId": "slices",
+              "enabled": true,
+              "values": { "count": 28, "amount": 0.006, "coverage": 0.35 }
+            },
+            {
+              "instanceId": "fx-scan",
+              "defId": "scanlines",
+              "enabled": true,
+              "values": { "intensity": 0.1, "spacing": 4 }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "visual",
+      "id": "trk-src",
+      "name": "V1 Mandelbrot",
+      "enabled": true,
+      "clips": [
+        {
+          "id": "clip-mandel",
+          "start": 0,
+          "end": 8,
+          "label": "Mandelbrot",
+          "fadeSec": 0,
+          "curves": {
+            "zoom": {
+              "keys": [
+                { "t": 0, "v": 0, "interp": "smooth" },
+                { "t": 8, "v": 1.4, "interp": "smooth" }
+              ]
+            }
+          },
+          "kind": "source",
+          "source": {
+            "type": "algo",
+            "generator": "mandelbrot",
+            "params": {
+              "cx": -0.743,
+              "cy": 0.131,
+              "maxIter": 320,
+              "colorA": "#0d2340",
+              "colorB": "#ffd27f",
+              "colorIn": "#08182e",
+              "intRes": "480"
+            }
+          },
+          "blend": "normal",
+          "opacity": 1,
+          "transform": { "x": 0.5, "y": 0.5, "sx": 1, "sy": 1, "rot": 0 },
+          "fit": "stretch"
+        }
+      ]
+    },
+    {
+      "kind": "audio",
+      "id": "trk-audio",
+      "name": "A1 Demo Beat",
+      "enabled": true,
+      "bus": "master",
+      "clips": [
+        {
+          "id": "clip-audio",
+          "start": 0,
+          "end": 8,
+          "label": "Demo Beat",
+          "fadeSec": 0,
+          "curves": {},
+          "kind": "audio",
+          "assetId": "demo-song",
+          "srcIn": 0,
+          "fadeOut": 0.5
+        }
+      ]
+    }
+  ],
+  "sections": [
+    { "id": "sec-pulse", "name": "Pulse", "start": 0 }
+  ],
+  "beatMarks": [],
+  "issues": []
+}

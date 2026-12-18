@@ -62,6 +62,7 @@
       inParticles: p.view.kind === 'particles',
       inLayout: p.view.kind === 'layout3d',
       active: p.id === appState.activeProjectId,
+      demo: p.demo ?? null,
     }));
   });
 
@@ -70,6 +71,12 @@
    * 也不知道下一步该干什么（他常常只是想丢掉这次试验）。
    */
   function requestClose(id: string, name: string): void {
+    // 内置演示 tab 不落盘：修改也不会保存，关闭直接丢（不弹保存确认、不产生草稿）。
+    const target = appState.projects.find((p) => p.id === id);
+    if (target?.demo?.kind === 'builtin') {
+      appState.closeProject(id, { force: true });
+      return;
+    }
     // Agent 任务在跑就先问「确定中断吗」—— 它是这几次确认里最不可逆的一件：
     // 脏数据还能靠保存救回来，跑到一半的那一轮（包括已经花掉的 token）不能。
     if (agentState.hasActiveTask(id)) {
@@ -122,29 +129,50 @@
     没有工程时不画选项卡区（含那个「+」）：首页已经在问「要不要新建一份」，
     顶栏再放一个按不动的加号只是噪声 —— 此刻整条 shell 是 `inert` 的。
   -->
-  {#if appState.hasProject}
+  {#if appState.hasProject || appState.galleryOpen}
     <div
       class="tabs"
       role="tablist"
       aria-label={tr('app.openProjects')}
       use:reorder={{
         axis: 'x',
-        itemSelector: '.tab',
+        itemSelector: '.tab[data-project]',
         onReorder: (from, to) => appState.moveProject(from, to),
       }}
     >
+      {#if appState.galleryOpen}
+        <div
+          class="tab gallery-tab"
+          role="tab"
+          aria-selected={true}
+          data-active="true"
+        >
+          <button
+            type="button"
+            class="tab-main"
+            data-testid="project-tab-gallery"
+            onclick={() => appState.openGallery()}
+          >
+            <span class="tab-name">{tr('app.demoGalleryTitle')}</span>
+          </button>
+        </div>
+      {/if}
       {#each tabs as t (t.id)}
         <div
           class="tab"
+          data-project
           role="tab"
-          aria-selected={t.active}
-          data-active={t.active ? 'true' : undefined}
+          aria-selected={t.active && !appState.galleryOpen}
+          data-active={t.active && !appState.galleryOpen ? 'true' : undefined}
         >
           <button
             type="button"
             class="tab-main"
             data-testid={`project-tab-${t.i}`}
-            onclick={() => appState.activateProject(t.id)}
+            onclick={() => {
+              if (appState.galleryOpen) appState.closeGallery();
+              appState.activateProject(t.id);
+            }}
           >
             <!--
               视图标记：排版页用 A 字，调色页用色轮。它回答的是「这份工程现在
@@ -170,6 +198,11 @@
               <span class="sep">·</span>
             {/if}
             <span class="tab-name">{t.name}</span>
+            {#if t.demo}
+              <span class="demo-tag" data-testid={`project-tab-demo-${t.i}`}>
+                {tr('app.demoBadge')}
+              </span>
+            {/if}
             {#if t.dirty}
               <span class="dot" title={tr('app.unsavedChanges')} data-testid={`project-tab-dirty-${t.i}`}></span>
             {/if}
@@ -208,16 +241,21 @@
         </div>
       {/each}
 
-      <button
-        type="button"
-        class="ic-btn sm new-project"
-        aria-label={tr('app.newProject')}
-        data-testid="topbar-new-project"
-        use:tip={{ text: tr('app.newProjectTip') }}
-        onclick={() => void newProject(false)}
-      >
-        <Icon name="plus" size={12} />
-      </button>
+      {#if appState.hasProject}
+        <button
+          type="button"
+          class="ic-btn sm new-project"
+          aria-label={tr('app.newProject')}
+          data-testid="topbar-new-project"
+          use:tip={{ text: tr('app.newProjectTip') }}
+          onclick={() => {
+            appState.closeGallery();
+            void newProject(false);
+          }}
+        >
+          <Icon name="plus" size={12} />
+        </button>
+      {/if}
     </div>
   {/if}
 </header>
@@ -363,6 +401,19 @@
   }
   .sep {
     color: var(--text-muted);
+  }
+  /* 「演示」徽标：内置 / 自定义演示 tab 的标记。 */
+  .demo-tag {
+    flex-shrink: 0;
+    padding: 0 4px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    line-height: 1;
   }
   /* 视图标记的包壳：只为了让 E2E 能指到「这个 tab 在调色页」。 */
   .tab-view {

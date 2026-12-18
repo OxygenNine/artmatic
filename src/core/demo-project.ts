@@ -50,6 +50,7 @@ import {
   defaultTextStyle,
 } from '../typography/document';
 import { tr } from '../i18n/index.svelte';
+import { stringifyProject } from './project-json';
 
 export const DEMO_ASSET_ID = 'demo-song';
 export const DEMO_DURATION = 24;
@@ -83,6 +84,8 @@ function baseClip(id: string, start: number, end: number, label: string) {
 const IDENTITY = { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 };
 
 interface AlgoClipOpts {
+  /** 固定 id：默认演示工程的 JSON 由这个工厂逐字节导出，不能带随机 uuid。 */
+  id: string;
   start: number;
   end: number;
   label: string;
@@ -97,7 +100,7 @@ interface AlgoClipOpts {
 
 function algoClip(o: AlgoClipOpts): SourceClip {
   const clip: SourceClip = {
-    ...baseClip(newId(), o.start, o.end, o.label),
+    ...baseClip(o.id, o.start, o.end, o.label),
     kind: 'source',
     source: { type: 'algo', generator: o.generator, params: o.params },
     blend: o.blend ?? 'normal',
@@ -111,18 +114,23 @@ function algoClip(o: AlgoClipOpts): SourceClip {
 }
 
 /** 特效实例。带 key 的写法是为了让调用方能拿到 instanceId 去挂参数曲线。 */
-function fx(defId: string, values: Record<string, number | string> = {}): EffectInstance {
-  return { instanceId: newId(), defId, enabled: true, values };
+function fx(
+  instanceId: string,
+  defId: string,
+  values: Record<string, number | string> = {},
+): EffectInstance {
+  return { instanceId, defId, enabled: true, values };
 }
 
 function effectClip(
+  id: string,
   start: number,
   end: number,
   label: string,
   chain: EffectInstance[],
   curves: Record<string, Curve> = {},
 ): EffectClip {
-  return { ...baseClip(newId(), start, end, label), kind: 'effect', chain, curves };
+  return { ...baseClip(id, start, end, label), kind: 'effect', chain, curves };
 }
 
 /* ------------------------------------------------------------ 开箱 demo */
@@ -153,6 +161,7 @@ function titleDocument() {
   const base = defaultTextStyle(doc.size);
 
   const title = createTextElement(doc.size, {
+    id: 'demo-el-title',
     name: 'title',
     text: 'ARTMATIC',
     frame: { x: 160, y: 372, w: 1600, h: 200, rot: 0 },
@@ -162,12 +171,14 @@ function titleDocument() {
   // 标题与副题之间的一道细横线。用 shape 而不是 text 的下划线：
   // 下划线贴着字身，这里要的是一条独立的版式线。
   const rule = createShapeElement(doc.size, 'rect', {
+    id: 'demo-el-rule',
     name: 'rule',
     frame: { x: 810, y: 614, w: 300, h: 6, rot: 0 },
     fill: { kind: 'solid', color: '#5ad1ff' },
   });
 
   const subtitle = createTextElement(doc.size, {
+    id: 'demo-el-subtitle',
     name: 'subtitle',
     text: 'ALGORITHMIC ART · GLITCH · 120 BPM',
     frame: { x: 160, y: 664, w: 1600, h: 60, rot: 0 },
@@ -201,6 +212,7 @@ export function createDemoProject(): Project {
    * 而 `colorIn` 是深蓝而不是纯黑，于是那些区域还能当叠加层的背景板。
    */
   const mandelbrot = algoClip({
+    id: 'demo-clip-mandelbrot',
     start: 0,
     end: DEMO_DURATION,
     label: tr('tl.demoClipMandelbrot'),
@@ -232,6 +244,7 @@ export function createDemoProject(): Project {
    * 有状态的三型里 `sim` 放在 V3（蚂蚁 / 沙堆），不在这条轨上。
    */
   const bifurcation = algoClip({
+    id: 'demo-clip-bifurcation',
     start: 0,
     end: S2,
     label: tr('tl.demoClipBifurcation'),
@@ -258,6 +271,7 @@ export function createDemoProject(): Project {
    * `scene-flow` 一上来就铺满全幅，而且是音频反应型的 —— 它跟着 demo 节拍走。
    */
   const flow = algoClip({
+    id: 'demo-clip-flow',
     start: S2,
     end: S3,
     label: tr('tl.demoClipFlow'),
@@ -269,6 +283,7 @@ export function createDemoProject(): Project {
   });
 
   const strands = algoClip({
+    id: 'demo-clip-strands',
     start: S3,
     end: DEMO_DURATION,
     label: tr('tl.demoClipStrands'),
@@ -287,6 +302,7 @@ export function createDemoProject(): Project {
    * 而不是「多了一层」。第一版这里的 `cyclic-ca` 正是栽在这上面。
    */
   const ant = algoClip({
+    id: 'demo-clip-ant',
     start: S2,
     end: S3,
     label: tr('tl.demoClipAnt'),
@@ -302,6 +318,7 @@ export function createDemoProject(): Project {
   });
 
   const sand = algoClip({
+    id: 'demo-clip-sand',
     start: S3,
     end: DEMO_DURATION,
     label: tr('tl.demoClipSand'),
@@ -323,12 +340,12 @@ export function createDemoProject(): Project {
    *   → echo 最后把上面所有破损拖成尾巴。
    * echo 是**反馈型**（跨帧历史），放在末尾而不是开头，免得历史里存的是没坏过的画面。
    */
-  const slices = fx('slices', { count: 28, amount: 0.006, coverage: 0.35 });
-  const split = fx('channel-split', { amount: 1, angle: 0 });
-  const scanlines = fx('scanlines', { intensity: 0.1, spacing: 4 });
-  const echo = fx('echo', { decay: 0.88, floor: 0.03, weight: 0.3, zoom: 0.004, spin: 0 });
+  const slices = fx('demo-fx-slices', 'slices', { count: 28, amount: 0.006, coverage: 0.35 });
+  const split = fx('demo-fx-split', 'channel-split', { amount: 1, angle: 0 });
+  const scanlines = fx('demo-fx-scanlines', 'scanlines', { intensity: 0.1, spacing: 4 });
+  const echo = fx('demo-fx-echo', 'echo', { decay: 0.88, floor: 0.03, weight: 0.3, zoom: 0.004, spin: 0 });
 
-  const glitch = effectClip(0, DEMO_DURATION, tr('tl.demoClipGlitch'), [split, slices, scanlines, echo], {
+  const glitch = effectClip('demo-clip-glitch', 0, DEMO_DURATION, tr('tl.demoClipGlitch'), [split, slices, scanlines, echo], {
     [`${slices.instanceId}.amount`]: glitchCurve(0.006, 0.055),
     [`${split.instanceId}.amount`]: glitchCurve(1, 3.5),
   });
@@ -336,7 +353,7 @@ export function createDemoProject(): Project {
   /* -------------------------------------------------------- V5 标题 */
 
   const title: SourceClip = {
-    ...baseClip(newId(), 1, 7.6, tr('tl.demoClipTitle')),
+    ...baseClip('demo-clip-title', 1, 7.6, tr('tl.demoClipTitle')),
     kind: 'source',
     source: { type: 'text', doc: titleDocument() },
     blend: 'normal',
@@ -376,10 +393,10 @@ export function createDemoProject(): Project {
    * 于是整幅画面（除中心一个小圆）被整体乘上 0.58，实测把平均亮度从 61 压到 34。
    * 想要「只压四角」，size 得往小里给。
    */
-  const grade = effectClip(0, DEMO_DURATION, tr('tl.demoClipGrade'), [
-    fx('color-correction', { brightness: 0.03, contrast: 0.12, saturation: 0.15, hue: 0 }),
-    fx('vignette', { size: 0.35, amount: 0.3 }),
-    fx('grain', { amount: 0.06, rgb: 1, blendMode: 'additive' }),
+  const grade = effectClip('demo-clip-grade', 0, DEMO_DURATION, tr('tl.demoClipGrade'), [
+    fx('demo-fx-color', 'color-correction', { brightness: 0.03, contrast: 0.12, saturation: 0.15, hue: 0 }),
+    fx('demo-fx-vignette', 'vignette', { size: 0.35, amount: 0.3 }),
+    fx('demo-fx-grain', 'grain', { amount: 0.06, rgb: 1, blendMode: 'additive' }),
   ]);
 
   /**
@@ -390,21 +407,21 @@ export function createDemoProject(): Project {
    * 音频轨与视觉栈无关，放最后由它去。
    */
   p.tracks = [
-    { kind: 'visual', id: newId(), name: tr('tl.demoTrackV6'), enabled: true, clips: [grade] },
-    { kind: 'visual', id: newId(), name: tr('tl.demoTrackV5'), enabled: true, clips: [title] },
-    { kind: 'visual', id: newId(), name: tr('tl.demoTrackV4'), enabled: true, clips: [glitch] },
-    { kind: 'visual', id: newId(), name: tr('tl.demoTrackV3'), enabled: true, clips: [ant, sand] },
-    { kind: 'visual', id: newId(), name: tr('tl.demoTrackV2'), enabled: true, clips: [bifurcation, flow, strands] },
-    { kind: 'visual', id: newId(), name: tr('tl.demoTrackV1'), enabled: true, clips: [mandelbrot] },
+    { kind: 'visual', id: 'demo-track-v6', name: tr('tl.demoTrackV6'), enabled: true, clips: [grade] },
+    { kind: 'visual', id: 'demo-track-v5', name: tr('tl.demoTrackV5'), enabled: true, clips: [title] },
+    { kind: 'visual', id: 'demo-track-v4', name: tr('tl.demoTrackV4'), enabled: true, clips: [glitch] },
+    { kind: 'visual', id: 'demo-track-v3', name: tr('tl.demoTrackV3'), enabled: true, clips: [ant, sand] },
+    { kind: 'visual', id: 'demo-track-v2', name: tr('tl.demoTrackV2'), enabled: true, clips: [bifurcation, flow, strands] },
+    { kind: 'visual', id: 'demo-track-v1', name: tr('tl.demoTrackV1'), enabled: true, clips: [mandelbrot] },
     {
       kind: 'audio',
-      id: newId(),
+      id: 'demo-track-a1',
       name: tr('tl.demoTrackA1'),
       enabled: true,
       bus: 'master',
       clips: [
         {
-          ...baseClip(newId(), 0, DEMO_DURATION, tr('tl.demoClipBeats')),
+          ...baseClip('demo-clip-beats', 0, DEMO_DURATION, tr('tl.demoClipBeats')),
           kind: 'audio',
           assetId: DEMO_ASSET_ID,
           srcIn: 0,
@@ -421,9 +438,19 @@ export function createDemoProject(): Project {
    * 「标尺上方那条灰带」是可交互的；三段现成的名字同时也是「它长什么样」的样例。
    */
   p.sections = [
-    { id: newId(), name: tr('tl.demoSectionIntro'), start: 0 },
-    { id: newId(), name: tr('tl.demoSectionDevelop'), start: S2 },
-    { id: newId(), name: tr('tl.demoSectionOutro'), start: S3 },
+    { id: 'demo-section-intro', name: tr('tl.demoSectionIntro'), start: 0 },
+    { id: 'demo-section-develop', name: tr('tl.demoSectionDevelop'), start: S2 },
+    { id: 'demo-section-outro', name: tr('tl.demoSectionOutro'), start: S3 },
   ];
   return p;
+}
+
+/**
+ * 默认演示工程的 JSON 文本（`builtin-default/project.json` 的唯一生成方式）。
+ *
+ * 工厂的 id 全是固定的，所以两次调用逐字节一致，入库 JSON 与工厂输出可以
+ * 直接比字符串 —— 任何一方漂了，`tests/unit/demo-library.test.ts` 立刻红。
+ */
+export function demoProjectJson(): string {
+  return `${stringifyProject(createDemoProject(), 2)}\n`;
 }

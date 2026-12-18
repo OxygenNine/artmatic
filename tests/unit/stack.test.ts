@@ -1,17 +1,31 @@
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { buildStack, walkOps, type RenderOp, type ResolvedSource } from '../../src/engine/stack';
-import { createDemoProject } from '../../src/core/demo-project';
+import { parseProject } from '../../src/core/project-json';
+import { migrateProject, type Project } from '../../src/core/schema';
 import { quadInverseMatrix } from '../../src/core/quad';
 import {
   defaultProject,
   identityQuad,
   newId,
   type EffectClip,
-  type Project,
   type SourceClip,
   type Track,
   type VisualTrack,
 } from '../../src/core/schema';
+
+/**
+ * z 守卫读的是**入库的范例工程**（`src/demo/builtin-default/project.json`），不是
+ * 内存里的工厂输出 —— 这样改错 JSON 或 JSON 与工厂漂了都能在栈序断言里冒出来。
+ */
+function demoProject(): Project {
+  const text = readFileSync(
+    fileURLToPath(new URL('../../src/demo/builtin-default/project.json', import.meta.url)),
+    'utf8',
+  );
+  return migrateProject(parseProject(text) as Record<string, unknown>);
+}
 
 /** 造一个「一轨一个纯色片段」的工程，用于只观察 z 映射。 */
 function projectWithTracks(names: string[]): Project {
@@ -93,7 +107,7 @@ describe('buildStack 的 z 序 = 列表顶部在前景', () => {
   });
 
   it('demo 工程：每个 op 的 z 都等于「轨道下标取反」', () => {
-    const p = createDemoProject();
+    const p = demoProject();
     const visual = p.tracks.filter((t) => t.kind === 'visual');
     /*
      * 轨名约定是 `V{n}`，列表自上而下 = 前景→背景 ⇒ 编号必须**降序**，
@@ -131,7 +145,7 @@ describe('buildStack 的 z 序 = 列表顶部在前景', () => {
 
 
   it('demo 工程最后一轨是音频（与视觉栈的 z 无关）', () => {
-    const p = createDemoProject();
+    const p = demoProject();
     expect(p.tracks[p.tracks.length - 1]!.kind).toBe('audio');
   });
 });

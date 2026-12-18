@@ -95,6 +95,14 @@ call changes the actual project, and every write is undoable.
 - A subagent can return rendered images: its result references persistent addresses
   (\`artmatic-image://<id>\`), and the image itself is attached to the result message.
 
+# Example library (sandbox)
+- \`demo_search\` / \`demo_open\` / \`demo_close\` live in the \`look\` toolset. Search first, open
+  ONE example at a time: while it is open, every tool (\`get_scene\`, \`set_params\`, \`render_frame\`...)
+  targets that throwaway copy, not the user's project. Try what you need, carry the conclusion back
+  to the user's project, and close the sandbox when done. Inside the sandbox, project save/open/new,
+  media import/pool, export, plugin install/remove, memo/plan writes and transaction/undo tools are
+  refused; session history, notes and plan always belong to the user's project.
+
 # Notes, plan, and colour
 - \`note_read\` / \`note_write\` own \`<project>/agent/project.md\`: progress, palette, visual
   conventions, traps. Read it before non-trivial work; update it when the look or the direction

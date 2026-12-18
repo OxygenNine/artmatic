@@ -613,6 +613,74 @@ export interface OpenProjectView {
   dir: string | null;
 }
 
+/* ------------------------------------------------------------ 范例库 */
+
+/**
+ * 范例条目索引（`get_capabilities().demos` 与 `demo_search` 的列）。
+ *
+ * 模型只信能力清单，所以目录里的每一条都必须出现在这里；`detail` 里的
+ * description 是「这是什么 / 为什么成立 / 可以偷什么 / 什么会毁掉它」。
+ */
+export interface DemoIndexEntry {
+  id: string;
+  title: string;
+  description: string;
+  when: string[];
+  mood: string[];
+  tags: string[];
+  kind: 'builtin' | 'user';
+}
+
+/** `demo_search` 的行：索引字段 + 封面取帧秒。 */
+export interface DemoMetaView extends DemoIndexEntry {
+  coverT: number;
+}
+
+export interface DemoSearchQuery {
+  q?: string;
+  when?: string;
+  mood?: string;
+  tags?: string[];
+  page?: number;
+}
+
+export interface DemoSearchView {
+  items: DemoMetaView[];
+  total: number;
+  page: number;
+  pageCount: number;
+  pageSize: number;
+  /** 当前激活的沙盒 id（没有 = null）。 */
+  active: string | null;
+}
+
+/** `demo_open` 的回执：条目 + 沙盒工程摘要。 */
+export interface DemoOpenView extends DemoMetaView {
+  active: string;
+  sandbox: true;
+  durationSec: number;
+  fps: number;
+  resolution: { w: number; h: number };
+  tracks: number;
+  clips: number;
+}
+
+/**
+ * 范例库接缝（`src/demo/context.ts` 实现）。
+ *
+ * `open` 成功后，路由层把 `ControlContext` 的解析结果全部指向沙盒；
+ * `close` 拆掉它并释放离屏渲染器。`src/agent/` 不直接 import `src/demo/`。
+ */
+export interface DemoControlSeam {
+  /** 全部条目的索引（`get_capabilities().demos`）。 */
+  index(): Promise<DemoMetaView[]>;
+  search(query?: DemoSearchQuery): Promise<DemoSearchView>;
+  open(id: string): Promise<DemoOpenView>;
+  close(): Promise<{ closed: boolean; was: string | null }>;
+  /** 当前激活的沙盒（没有 = null）。控制平面用它拒绝 home-only 工具。 */
+  active(): { id: string; title: string } | null;
+}
+
 /* ------------------------------------------------------- 能力（参数化） */
 
 /** `ids` 只给 id；`params` 额外给展示名与完整参数表。 */
@@ -772,6 +840,11 @@ export interface Capabilities {
    * 由控制平面在返回前合并（模块级的 `getCapabilities` 拿不到插件宿主）。
    */
   plugins?: PluginUiCapability[];
+  /**
+   * 范例库索引（`src/demo/`）。由控制平面合并（目录来自 import.meta.glob，
+   * 模块级能力表不认识它）。模型用 id 走 `demo_open` 前先在这里确认存在。
+   */
+  demos?: DemoMetaView[];
   /**
    * 工程色板库（v0.4.1）：角色表 + 当前工程色板 + 内置/自定义方案与 Agent 描述。
    * 由控制平面合并（自定义方案住在工程里，模块级缓存取不到）。
@@ -1893,6 +1966,16 @@ export interface ThreeProbeView {
 export interface ControlContext {
   /** 当前激活工程的 store。无工程时返回 null。 */
   getStore(): import('../core/project-store').ProjectStore | null;
+  /**
+   * 用户工程的 store（沙盒激活时仍指向用户工程）。
+   *
+   * 事务与撤销永远绑在它上面：会话层每轮 `beginTx` / `endTx` 必须打在用户
+   * 工程上，否则沙盒换掉 `getStore()` 会让事务悬空。缺省 = 与 `getStore()` 同源
+   * （headless / 单测宿主没有沙盒）。
+   */
+  getHomeStore?(): import('../core/project-store').ProjectStore | null;
+  /** 范例库接缝（`src/demo/` 实现）。缺省 = 这个宿主没有范例库。 */
+  demos?: DemoControlSeam;
   /** 渲染门面。预览 canvas 还没挂载时为 null。 */
   getRenderer(): import('../engine/renderer').Renderer | null;
   /**

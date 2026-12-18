@@ -1007,6 +1007,47 @@ export const AGENT_TOOLS: ToolSpec[] = [
     writes: true,
   },
 
+  {
+    name: 'demo_search',
+    description:
+      'Search the bundled example library (real Artmatic projects kept as tiny project.json files, ' +
+      'not screenshots). Read-only, no project needed, zero GPU. Give free text in `q` and/or exact ' +
+      'filters `when` / `mood` / one or more `tags`; result = { items: [{ id, title, description, ' +
+      'when, mood, tags, coverT, kind }], total, page, pageCount, pageSize, active }. `description` ' +
+      'says what the example is, why it works, what to steal and what breaks it. Use the returned ' +
+      '`id` with demo_open; do not try to guess ids.',
+    params: [
+      p('q', 'string', 'Free-text query (matches title / id / tags / description).'),
+      p('when', 'string', 'Exact situation tag, e.g. no-footage, beat-sync.'),
+      p('mood', 'string', 'Exact mood tag, e.g. dark, electric.'),
+      p('tags', 'stringArray', 'Required technique tags (all must match).'),
+      p('page', 'integer', 'Page number (1-based; clamped to pageCount).'),
+    ],
+    writes: false,
+  },
+  {
+    name: 'demo_open',
+    description:
+      'Open ONE example from demo_search in a private headless sandbox and switch ALL subsequent ' +
+      'tools to that throwaway copy (get_scene, set_params, render_frame, ...). The user\'s project, ' +
+      'undo stack, playhead and UI stay untouched; nothing is saved. Only one sandbox may be open ' +
+      'at a time (returns conflict with the active id). Inside the sandbox these are refused with ' +
+      '`unsupported`: save/open/new project, import_media, media_op, export, plugin install/remove, ' +
+      'memo/plan writes, and begin_tx / end_tx / cancel_tx / undo / redo (those always belong to ' +
+      'the user\'s project). Call demo_close when done. Returns entry metadata + project summary ' +
+      'and sandbox:true.',
+    params: [req('id', 'string', 'Example id from demo_search.')],
+    writes: false,
+  },
+  {
+    name: 'demo_close',
+    description:
+      'Close the active example sandbox, release its offscreen renderer and switch all tools back ' +
+      'to the user\'s project. Returns { closed, was } — closed:false when no sandbox is active.',
+    params: [],
+    writes: false,
+  },
+
   /* ------------------------------------------------------------ 笔记 / 计划 */
   {
     name: 'note_read',

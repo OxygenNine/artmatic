@@ -398,6 +398,12 @@ async function dispatch(name, args, extra) {
       return unwrap(await bridge.call('replaceTypographyDoc', [args.clipId, args.doc]));
     case 'artmatic_get_clip':
       return unwrap(await bridge.call('getClip', [args.clipId]));
+    case 'artmatic_demo_search':
+      return unwrap(await bridge.call('demoSearch', [args]));
+    case 'artmatic_demo_open':
+      return unwrap(await bridge.call('demoOpen', [args.id]));
+    case 'artmatic_demo_close':
+      return unwrap(await bridge.call('demoClose', []));
     case 'artmatic_list_projects':
       return unwrap(await bridge.call('listProjects'));
     case 'artmatic_undo_state':

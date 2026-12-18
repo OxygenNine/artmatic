@@ -15,7 +15,7 @@ import './app.css';
 // `button:hover` 会盖掉 `.ic-btn:hover`（纯图标按钮要保持透明底）。
 import './ui/controls/controls.css';
 import { createBlankProject, DEMO_ASSET_ID } from './core/demo-project';
-import { renderDemoAudio } from './audio/demo-audio';
+import { loadSharedAudio } from './demo/shared';
 import { computeWaveform } from './audio/decode';
 import { appState } from './ui/app-state.svelte';
 import { layoutUi } from './ui/layout3d/layout-state.svelte';
@@ -70,12 +70,14 @@ import { setAssetParamKeySource } from './core/asset-params';
 import { loadCapacityProfile } from './ui/capacity-profile';
 import { mascotStats } from './ui/mascot/squeak';
 import { createControlPlane } from './agent/index';
+import { createDemoAwareContext } from './demo/context';
 import { createPluginRuntime, setPluginControl } from './ui/plugins/plugin-bridge';
 import { agentPluginView } from './ui/plugins/plugin-agent-view';
 import { captureUiScreenshot } from './ui/ui-screenshot';
 import { closePanel, isPanelOpen, openPanel, panelKey } from './ui/plugins/plugin-panels';
 import { agentState, registerControlPlane } from './ui/agent/agent-state.svelte';
 import { buildUiContext } from './ui/agent/context-bridge';
+import { demoGalleryDebug } from './ui/demo-gallery.svelte';
 import type { ControlContext, OpenProjectView } from './agent/types';
 import type { Renderer } from './engine/renderer';
 
@@ -172,16 +174,18 @@ onStorageBlocked(() => {
  */
 void loadCapacityProfile();
 
-// 演示音频：程序生成（无外部文件依赖），解码/波形都在后台完成。
-const demoBuffer = await renderDemoAudio();
-appState.player.register(DEMO_ASSET_ID, demoBuffer);
-// 登记成 generated：它是几行代码算出来的，存进 assets/ 反而是让工程目录
-// 带着一份可以随时重建的字节。（`newProject(true)` 走的是同一个函数。）
-registerDemoAssets();
-appState.waveforms = {
-  ...appState.waveforms,
-  [DEMO_ASSET_ID]: await computeWaveform(demoBuffer),
-};
+// 演示音频：共享素材（程序生成，无外部文件依赖），解码/波形都在后台完成。
+const demoBuffer = await loadSharedAudio(DEMO_ASSET_ID);
+if (demoBuffer) {
+  appState.player.register(DEMO_ASSET_ID, demoBuffer);
+  // 登记成 generated：它是几行代码算出来的，存进 assets/ 反而是让工程目录
+  // 带着一份可以随时重建的字节。（`newProject(true)` 走的是同一个共享素材登记。）
+  await registerDemoAssets();
+  appState.waveforms = {
+    ...appState.waveforms,
+    [DEMO_ASSET_ID]: await computeWaveform(demoBuffer),
+  };
+}
 appState.renderer.renderFrame(appState.store.project, appState.playT);
 
 // 调试 / E2E 钩子。
@@ -638,7 +642,19 @@ const controlContext: ControlContext = {
   },
 };
 
-const control = createControlPlane(controlContext);
+const control = createControlPlane(
+  createDemoAwareContext(controlContext, {
+    createSandbox: async (loaded) => {
+      const [{ createBrowserSandbox }, { ProjectAudio }] = await Promise.all([
+        import('./demo/sandbox'),
+        import('./ui/project-audio'),
+      ]);
+      return createBrowserSandbox(loaded, {
+        createAudio: (getProject, bufferFor) => new ProjectAudio(getProject, bufferFor),
+      });
+    },
+  }),
+);
 /*
  * 把控制平面交给界面层的 Agent 状态（它需要同一份实例来执行工具调用）。
  *
@@ -702,6 +718,8 @@ void appState.plugins.attachRuntime(createPluginRuntime());
     return platform;
   },
   project: projectDebug,
+  /** Demo 画廊调试口（OPFS 根目录 / 标题等；系统目录选择器 E2E 驱动不了）。 */
+  demo: demoGalleryDebug,
   plugins: pluginDebug,
   /** 打开的工程列表，摊平成纯数据（page 里能直接断言，且可序列化）。 */
   projects: (): OpenProjectView[] => projectList(),

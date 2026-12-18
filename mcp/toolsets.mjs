@@ -59,6 +59,9 @@ export const TOOLSETS = {
       'artmatic_set_palette',
       'artmatic_save_palette',
       'artmatic_set_design_tokens',
+      'artmatic_demo_search',
+      'artmatic_demo_open',
+      'artmatic_demo_close',
     ],
   },
 };

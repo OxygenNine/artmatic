@@ -362,6 +362,24 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
         case 'get_clip':
           return unwrap(await control.getClip(String(args.clipId ?? '')));
 
+        /* ---------------------------------------------------------- 范例库 */
+        case 'demo_search':
+          return unwrap(
+            await control.demoSearch({
+              ...(typeof args.q === 'string' ? { q: args.q } : {}),
+              ...(typeof args.when === 'string' ? { when: args.when } : {}),
+              ...(typeof args.mood === 'string' ? { mood: args.mood } : {}),
+              ...(Array.isArray(args.tags) ? { tags: args.tags.map(String) } : {}),
+              ...(typeof args.page === 'number' ? { page: args.page } : {}),
+            }),
+          );
+
+        case 'demo_open':
+          return unwrap(await control.demoOpen(String(args.id ?? '')));
+
+        case 'demo_close':
+          return unwrap(await control.demoClose());
+
         /* ------------------------------------------------------------ 3D 草稿 */
         case 'layout3d_read':
           return unwrap(

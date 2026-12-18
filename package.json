@@ -45,6 +45,7 @@
     "dev": "vite",
     "build": "node scripts/gen-llm-routes.mjs && vite build && node scripts/check-bundle.mjs",
     "gen:llm-routes": "node scripts/gen-llm-routes.mjs",
+    "gen:demo-project": "node scripts/gen-demo-project.mjs",
     "preview": "vite preview",
     "serve": "node bin/artmatic.mjs",
     "prepack": "pnpm run build",

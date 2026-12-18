@@ -259,6 +259,9 @@ import {
   type TypographyMeasure,
   type UndoState,
   type AgentMemoKind,
+  type DemoOpenView,
+  type DemoSearchQuery,
+  type DemoSearchView,
 } from './types';
 import type { UiContextSnapshot } from './context';
 
@@ -778,6 +781,23 @@ export interface AgentControlPlane {
    * **唯一**能提前发现自己选错了特效 / 参数的手段（`effects/compile-all.ts`）。
    */
   compileAll(): Promise<ControlResult<{ okCount: number; total: number; failures: CompileResult[] }>>;
+  /* ------------------------------------------------------------ 范例库 */
+  /**
+   * 搜索范例库（纯索引，零 GPU）。
+   *
+   * 两阶段是硬要求：先用它挑条目，再 `demoOpen` 一次只开一个 —— 全开等于
+   * 几十次 `get_scene`。
+   */
+  demoSearch(query?: DemoSearchQuery): Promise<ControlResult<DemoSearchView>>;
+  /**
+   * 打开一条范例 → 无头沙盒会话，并把后续工具的目标切到沙盒。
+   *
+   * 同一时刻只允许一个沙盒；用户工程、撤销栈、手柄状态都不受影响。
+   */
+  demoOpen(id: string): Promise<ControlResult<DemoOpenView>>;
+  /** 关闭当前沙盒并释放离屏渲染器；目标切回用户工程。 */
+  demoClose(): Promise<ControlResult<{ closed: boolean; was: string | null }>>;
+
   /* 写 */
   /** `at` = 插入下标（0 = 最前景）；缺省时视觉轨进最前、音频轨接在最后。 */
   addTrack(kind: 'visual' | 'audio', name?: string, at?: number): Promise<ControlResult<{ trackId: string }>>;
@@ -1579,6 +1599,28 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   /** 插件草稿区（源码只活在本次会话的内存里，安装之后磁盘才是真源）。 */
   const pluginDrafts: DraftStore = new Map();
 
+  /* ------------------------------------------------------- 范例沙盒限制 */
+
+  /** 是否有范例沙盒正在运行（目标路由由 `DemoAwareContext` 负责，这里只管限制）。 */
+  function sandboxActive(): boolean {
+    return ctx.demos?.active() != null;
+  }
+
+  /** 只允许落在用户工程上的动作（写盘 / 导出 / 媒体池 / 插件安装 / 写 memo）。 */
+  function assertHomeOnly(what: string): void {
+    if (!sandboxActive()) return;
+    throw new ControlFailure('unsupported', tr('agent.demo.homeOnly', { what }), {
+      sandbox: ctx.demos?.active()?.id ?? null,
+    });
+  }
+
+  /** 用户工程的 store（事务与撤销永远落在它上面）。 */
+  function needHomeStore(): ProjectStore {
+    const store = ctx.getHomeStore?.() ?? ctx.getStore();
+    if (!store) throw new ControlFailure('no-project', tr('agent.ctx.noProject'));
+    return store;
+  }
+
   /* ---------------------------------------------------------- 取实例 */
 
   function needStore(): ProjectStore {
@@ -1830,13 +1872,15 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     },
 
     async getCapabilities(opt) {
-      // 插件与工程色板只有控制平面拿得到，模块级的 `getCapabilities` 拼不出来。
-      return run<Capabilities>(() => {
+      // 插件、范例索引与工程色板只有控制平面拿得到，模块级的 `getCapabilities` 拼不出来。
+      return run<Capabilities>(async () => {
         const project = ctx.getStore()?.project ?? null;
+        const demos = ctx.demos ? await ctx.demos.index() : undefined;
         return {
           ...getCapabilities(opt),
           plugins: pluginUiList(),
           palette: getPaletteCapabilities(project?.customThemes ?? null, project?.typographyTheme ?? null),
+          ...(demos ? { demos } : {}),
         };
       });
     },
@@ -1952,7 +1996,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     async undoState() {
       return run<UndoState>(() => {
-        const store = ctx.getStore();
+        // 事务与撤销永远绑用户工程：沙盒里也报用户工程那一份。
+        const store = ctx.getHomeStore?.() ?? ctx.getStore();
         return {
           canUndo: store?.canUndo() ?? false,
           canRedo: store?.canRedo() ?? false,
@@ -4300,6 +4345,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     async mediaPoolOp(req) {
       return run(async () => {
+        assertHomeOnly('media_op');
         const store = beforeWrite();
         if (!ctx.mediaPool) {
           throw new ControlFailure('unsupported', tr('agent.media.unsupported'));
@@ -4344,6 +4390,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
      */
     async importMedia(req) {
       return run(async () => {
+        assertHomeOnly('import_media');
         const store = beforeWrite();
         if (!ctx.importMedia) {
           throw new ControlFailure('unsupported', tr('agent.media.importUnsupported'));
@@ -4426,9 +4473,15 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     async beginTx(owner = 'model') {
       return run(() => {
-        const store = beforeWrite();
+        // 事务是用户工程的那一笔；沙盒里模型按事务/撤销属于不该发生的事。
+        if (owner !== 'session') assertHomeOnly('transaction');
+        // 与 beforeWrite 同一套手势收尾，但目标恒为 home store：沙盒激活时
+        // 路由层把两个钩子变 no-op（不打断用户），事务仍落在用户工程上。
+        ctx.stopTextEditing?.();
+        ctx.cancelPendingGesture();
+        const home = needHomeStore();
         if (txOpen) throw new ControlFailure('conflict', tr('agent.tx.open'));
-        store.beginTx();
+        home.beginTx();
         txOpen = true;
         txOwner = owner;
         return { open: true };
@@ -4437,7 +4490,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     async endTx(text, owner = 'model') {
       return run(() => {
-        const store = needStore();
+        if (owner !== 'session') assertHomeOnly('transaction');
+        const store = needHomeStore();
         if (!txOpen) throw new ControlFailure('conflict', tr('agent.tx.none'));
         if (txOwner === 'session' && owner !== 'session') {
           throw new ControlFailure('conflict', tr('agent.tx.owned'));
@@ -4450,7 +4504,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     async cancelTx(owner = 'model') {
       return run(() => {
-        const store = needStore();
+        if (owner !== 'session') assertHomeOnly('transaction');
+        const store = needHomeStore();
         if (!txOpen) return { open: false };
         if (txOwner === 'session' && owner !== 'session') {
           throw new ControlFailure('conflict', tr('agent.tx.owned'));
@@ -4464,15 +4519,17 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     async undo() {
       return run(() => {
+        assertHomeOnly('undo');
         ctx.cancelPendingGesture();
-        return { changed: needStore().undo() };
+        return { changed: needHomeStore().undo() };
       });
     },
 
     async redo() {
       return run(() => {
+        assertHomeOnly('redo');
         ctx.cancelPendingGesture();
-        return { changed: needStore().redo() };
+        return { changed: needHomeStore().redo() };
       });
     },
   };
@@ -5680,6 +5737,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
      */
     async readAgentMemo(kind) {
       return run(() => {
+        // 笔记 / 计划属于用户工程：沙盒里读不到（提示词说明了这一点）。
+        if (sandboxActive()) return null;
         const readMemo = ctx.readAgentMemo;
         if (!readMemo) throw new ControlFailure('unsupported', tr('agent.memo.noHost'));
         return readMemo(kind);
@@ -5688,6 +5747,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     async writeAgentMemo(kind, text) {
       return run(async () => {
+        assertHomeOnly('memo');
         const writeMemo = ctx.writeAgentMemo;
         if (!writeMemo) throw new ControlFailure('unsupported', tr('agent.memo.noHost'));
         const r = await writeMemo(kind, text);
@@ -6361,6 +6421,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   /* ------------------------------------------------------------ 导 */
 
   async function runOneExport(opt: ExportRequest): Promise<ExportArtifact> {
+    assertHomeOnly('export');
     // 与 UI 共用；`exportRun` 在 MP4 的探测 / 音频预热之后才置上，挡不住连点。
     const release = tryAcquireExport('agent');
     if (!release) throw new ControlFailure('busy', tr('agent.export.busy'));
@@ -6507,6 +6568,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
   const projectActions: Pick<AgentControlPlane, 'saveProject' | 'openProject' | 'newProject'> = {
     async saveProject() {
       return run(async () => {
+        assertHomeOnly('save_project');
         if (!(await ctx.saveProject())) {
           throw new ControlFailure('unsupported', tr('agent.export.saveFailed'));
         }
@@ -6516,6 +6578,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     async openProject(name) {
       return run(async () => {
+        assertHomeOnly('open_project');
         ctx.cancelPendingGesture();
         const opened = await ctx.openProject(name);
         return { opened };
@@ -6524,6 +6587,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     async newProject(spec) {
       return run(async () => {
+        assertHomeOnly('new_project');
         ctx.cancelPendingGesture();
         const made = await ctx.newProject(spec ?? {});
         if (!made) throw new ControlFailure('busy', tr('agent.project.busy'));
@@ -6999,16 +7063,17 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     },
 
     async pluginInstall(pluginId, confirm) {
-      return run(() =>
-        installPlugin({
+      return run(() => {
+        assertHomeOnly('plugin_install');
+        return installPlugin({
           host: ctx.getPluginHost?.() ?? null,
           drafts: pluginDrafts,
           projectKey: ctx.getProjectKey?.() ?? null,
           persist: ctx.persistPlugin ?? null,
           pluginId,
           confirm: confirm === true,
-        }),
-      );
+        });
+      });
     },
 
     async pluginList() {
@@ -7027,14 +7092,15 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     },
 
     async pluginRemove(pluginId) {
-      return run(() =>
-        removePlugin({
+      return run(() => {
+        assertHomeOnly('plugin_remove');
+        return removePlugin({
           host: ctx.getPluginHost?.() ?? null,
           drafts: pluginDrafts,
           remove: ctx.removePlugin ?? null,
           pluginId,
-        }),
-      );
+        });
+      });
     },
 
     async pluginSource(pluginId) {
@@ -7315,6 +7381,32 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     },
   };
 
+  /* ------------------------------------------------------------ 范例库 */
+
+  const demos: Pick<AgentControlPlane, 'demoSearch' | 'demoOpen' | 'demoClose'> = {
+    async demoSearch(query) {
+      return run(async () => {
+        if (!ctx.demos) throw new ControlFailure('unsupported', tr('agent.demo.noHost'));
+        return await ctx.demos.search(query ?? {});
+      });
+    },
+
+    async demoOpen(id) {
+      return run(async () => {
+        if (!ctx.demos) throw new ControlFailure('unsupported', tr('agent.demo.noHost'));
+        assertNoExport();
+        return await ctx.demos.open(String(id ?? ''));
+      });
+    },
+
+    async demoClose() {
+      return run(async () => {
+        if (!ctx.demos) throw new ControlFailure('unsupported', tr('agent.demo.noHost'));
+        return await ctx.demos.close();
+      });
+    },
+  };
+
   return {
     ...read,
     ...layout3d,
@@ -7325,6 +7417,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     ...typography,
     ...plugins,
     ...paletteTools,
+    ...demos,
     /*
      * 同步读闭包里的两个事务标志（没有 IO，所以不进 `read` 的 Promise 包装）。
      * 写栅栏用它判「父轮还在不在事务里」。

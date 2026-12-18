@@ -36,6 +36,7 @@
   import CurveEditor from './curve-editor/CurveEditor.svelte';
   import DockStack from './plugins/DockStack.svelte';
   import PluginPanelLayer from './plugins/PluginPanelLayer.svelte';
+  import DemoGallery from './DemoGallery.svelte';
   import { hasOpenDock } from './plugins/plugin-panels';
   import {
     curveEditorTargets,
@@ -281,6 +282,11 @@
       if (appState.gradeOpen && e.key === 'Escape') {
         e.preventDefault();
         appState.closeGradeEditor();
+        return;
+      }
+      if (appState.galleryOpen && e.key === 'Escape') {
+        e.preventDefault();
+        appState.closeGallery();
         return;
       }
       // 粒子页同调色页：Esc 回时间轴。两个全屏子系统用同一手势退出。
@@ -667,7 +673,7 @@
     -->
     <Rail />
 
-    <div class="page" inert={!appState.hasProject}>
+    <div class="page" inert={!appState.hasProject && !appState.galleryOpen}>
       <!--
         主界面**永不卸载**，切到排版页只是 display:none。
         卸载 Preview 的 <canvas> 会丢掉 WebGL 上下文 —— kit 里所有 Program /
@@ -676,7 +682,7 @@
       -->
       <div
         class="body"
-        class:is-hidden={appState.editorOpen || appState.layoutOpen}
+        class:is-hidden={appState.editorOpen || appState.layoutOpen || appState.galleryOpen}
         class:is-grade={gradeOpen}
         class:is-particles={particlesOpen}
         style={`--pool-w: ${!gradeOpen && !particlesOpen && (appState.mediaPoolOpen || appState.agentOpen || appState.modulatorOpen || appState.issuesOpen || dockLeftOpen)
@@ -841,6 +847,11 @@
         <DockStack side="right" />
       </div>
 
+      <!-- Demo 画廊页：与工程视图同级；打开时 .body 只是 display:none，Preview 不卸载。 -->
+      {#if appState.galleryOpen}
+        <DemoGallery />
+      {/if}
+
       <!-- 排版编辑页：同格兄弟，同一时刻只有一个在流内。 -->
       {#if appState.editorOpen && appState.activeTypoClipId}
         <TypographyEditor clipId={appState.activeTypoClipId} />
@@ -876,7 +887,7 @@
   <StatusBar />
 </div>
 
-{#if !appState.hasProject}
+{#if !appState.hasProject && !appState.galleryOpen}
   <EmptyState />
 {/if}
 

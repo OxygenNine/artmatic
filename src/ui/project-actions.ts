@@ -66,8 +66,9 @@ import { migrateProject, type Project } from '../core/schema';
 import { adoptCoverFromDir, refreshProjectCover } from './project-cover.svelte';
 import { isPathDir, pathDir, pathFromHandle, pathHandleMarker } from '../project/path-dir';
 import { runProjectDocHooks } from '../typography/hook-registry';
-import { createBlankProject, createDemoProject, DEMO_ASSET_ID } from '../core/demo-project';
-import { renderDemoAudio } from '../audio/demo-audio';
+import { createBlankProject, DEMO_ASSET_ID } from '../core/demo-project';
+import { loadDemo } from '../demo/index';
+import { loadSharedAudio, registerSharedAssets } from '../demo/shared';
 import { decodeAudio, computeWaveform } from '../audio/decode';
 import { mimeForImageFilename, putImageBytes } from '../typography/image-assets';
 import { registerImageBytes, registerVideoMedia } from '../engine/media-assets';
@@ -309,17 +310,13 @@ export async function deleteProjectFromDisk(ref: ProjectRef): Promise<boolean> {
 /* ------------------------------------------------------------ 新建 */
 
 /**
- * 把演示工程依赖的「程序生成素材」登记进某个素材仓。
+ * 把演示工程依赖的共享素材登记进某个素材仓。
  *
- * 这些素材由代码确定性重放，所以不落盘（`mode: 'generated'`），
- * 而且因为 id 固定、生成确定，**多份 demo 工程共用同一条**没问题。
+ * 走 `src/demo/shared`（与范例沙盒同一条路）：`demo-song` 由代码确定性重放，
+ * 不落盘（`mode: 'generated'`）；id 固定、生成确定，多份 demo 共用同一条。
  */
-export function registerDemoAssets(target: AssetStore = appState.assets): void {
-  target.putGenerated(DEMO_ASSET_ID, {
-    kind: 'audio',
-    name: tr('tl.demoAudioAsset'),
-    originName: 'demo-song',
-  });
+export function registerDemoAssets(target: AssetStore = appState.assets): Promise<void> {
+  return registerSharedAssets(target, [DEMO_ASSET_ID]);
 }
 
 /** 新建工程时可改的初始值（缺省 = `createBlankProject()` 的默认）。 */
@@ -342,7 +339,11 @@ export interface NewProjectSpec {
  */
 export async function newProject(demo = false, spec: NewProjectSpec = {}): Promise<void> {
   if (appState.projectBusy) return;
-  const store = new ProjectStore(withSpec(demo ? createDemoProject() : createBlankProject(), spec));
+  // 演示条目从范例库 JSON 读（`builtin-default`），工厂只负责生成那份 JSON。
+  const initial = demo
+    ? withSpec((await loadDemo('builtin-default')).project, spec)
+    : withSpec(createBlankProject(), spec);
+  const store = new ProjectStore(initial);
   appState.adoptProject({
     store,
     savedDocVersion: -1,
@@ -350,11 +351,13 @@ export async function newProject(demo = false, spec: NewProjectSpec = {}): Promi
   });
 
   if (demo) {
-    // 音频是程序生成的，解码一次给播放器与波形。id 固定，所以多份 demo 共用。
-    registerDemoAssets();
-    const buf = await renderDemoAudio();
-    appState.player.register(DEMO_ASSET_ID, buf);
-    appState.waveforms = { ...appState.waveforms, [DEMO_ASSET_ID]: await computeWaveform(buf) };
+    // 音频是共享素材（程序生成），登记 + 解码一次给播放器与波形。
+    await registerDemoAssets();
+    const buf = await loadSharedAudio(DEMO_ASSET_ID);
+    if (buf) {
+      appState.player.register(DEMO_ASSET_ID, buf);
+      appState.waveforms = { ...appState.waveforms, [DEMO_ASSET_ID]: await computeWaveform(buf) };
+    }
   }
 
   appState.flash(demo ? tr('proj.newDemoFlash') : tr('proj.newBlankFlash'));
@@ -380,7 +383,12 @@ function withSpec(p: Project, spec: NewProjectSpec): Project {
 /* ------------------------------------------------------------ 打开 */
 
 /** 打开一份工程并把它**挂到选项卡上**（原来是替换当前那份，现在是多开）。 */
-async function openAt(dir: FsDirHandle, raw: unknown, key?: string): Promise<boolean> {
+async function openAt(
+  dir: FsDirHandle,
+  raw: unknown,
+  key?: string,
+  opts: { demo?: OpenProject['demo']; recordRecent?: boolean } = {},
+): Promise<boolean> {
   // 选择器 / 权限申请期间可能有保存或删除开始；入口统一再挡一次。
   if (appState.projectBusy) return false;
   appState.projectBusy = true;
@@ -438,6 +446,7 @@ async function openAt(dir: FsDirHandle, raw: unknown, key?: string): Promise<boo
       issues: res.issues,
       // 上次离开时的播放头 / 选中 / 视图。读不到（旧工程、手删了）就是从头开始。
       session: res.session,
+      ...(opts.demo ? { demo: opts.demo } : {}),
     });
     /*
      * 会话状态读进来之后才算「已落盘」：否则一次尚未改动的打开会在第一次
@@ -495,19 +504,21 @@ async function openAt(dir: FsDirHandle, raw: unknown, key?: string): Promise<boo
       appState.flash(tr('pl.hookOpened', { n: hooked.changedClips }), 'success');
     }
 
-    appState.recentProjects = rememberProject({
-      key: k,
-      // 工程名（不是目录名）：用户给工程起的名字才是他认得出来的那个。
-      name: store.project.name,
-      dirName: dir.name,
-      // 有路径才谈得上「在资源管理器里打开 / 删掉目录」，见 path-dir.ts。
-      ...(isPathDir(dir) ? { path: dir.path } : {}),
-      openedAt: Date.now(),
-      assetCount: Object.keys(res.ledger.entries).length,
-    });
-    // 磁盘上可能已经有一张上次保存留下的封面（缓存被清过 / 换了机器）。
-    // 此刻权限刚申请过，读它不会再弹第二个授权框。
-    void adoptCoverFromDir(dir, k);
+    if (opts.recordRecent !== false) {
+      appState.recentProjects = rememberProject({
+        key: k,
+        // 工程名（不是目录名）：用户给工程起的名字才是他认得出来的那个。
+        name: store.project.name,
+        dirName: dir.name,
+        // 有路径才谈得上「在资源管理器里打开 / 删掉目录」，见 path-dir.ts。
+        ...(isPathDir(dir) ? { path: dir.path } : {}),
+        openedAt: Date.now(),
+        assetCount: Object.keys(res.ledger.entries).length,
+      });
+      // 磁盘上可能已经有一张上次保存留下的封面（缓存被清过 / 换了机器）。
+      // 此刻权限刚申请过，读它不会再弹第二个授权框。
+      void adoptCoverFromDir(dir, k);
+    }
 
     // 只数 error 级的：info 级的（unhashed / untracked）是提示不是故障，
     // 每次都弹一句「有 N 个问题」会让真正该看的 missing 被淹没。
@@ -562,9 +573,18 @@ export async function openProjectPicker(): Promise<boolean> {
  */
 export async function openProjectDirectory(
   dir: FsDirHandle,
-  opts: { raw?: unknown; key?: string } = {},
+  opts: {
+    raw?: unknown;
+    key?: string;
+    demo?: OpenProject['demo'];
+    /** 自定义范例目录不进「最近工程」列表（它的真相在演示目录里）。 */
+    recordRecent?: boolean;
+  } = {},
 ): Promise<boolean> {
-  return openAt(dir, opts.raw ?? null, opts.key);
+  return openAt(dir, opts.raw ?? null, opts.key, {
+    ...(opts.demo ? { demo: opts.demo } : {}),
+    ...(opts.recordRecent !== undefined ? { recordRecent: opts.recordRecent } : {}),
+  });
 }
 
 /**
@@ -803,6 +823,10 @@ async function writeTo(p: OpenProject, dir: FsDirHandle, key: string): Promise<b
 /** 另存为：选一个新目录（或已有目录，会覆盖其中的工程文件）。 */
 export async function saveProjectAs(): Promise<boolean> {
   if (appState.projectBusy) return false;
+  if (appState.activeIsBuiltinDemo) {
+    appState.flash(tr('app.demoSaveAsCustomOnly'));
+    return false;
+  }
   if (!platform.fs && !hasDirectoryPicker()) {
     appState.flash(tr('err.platform.saveDirUnsupported'), 'error');
     return false;
@@ -818,6 +842,10 @@ export async function saveProjectAs(): Promise<boolean> {
 export async function saveProjectNow(): Promise<boolean> {
   if (appState.projectBusy) return false;
   const p = appState.activeProject;
+  if (p.demo?.kind === 'builtin') {
+    appState.flash(tr('app.demoSaveAsCustomOnly'));
+    return false;
+  }
   if (!p.dir || !p.key) return saveProjectAs();
   return writeTo(p, p.dir, p.key);
 }
@@ -833,6 +861,7 @@ export async function saveProjectById(id: string): Promise<boolean> {
   if (appState.projectBusy) return false;
   const p = appState.projects.find((x) => x.id === id);
   if (!p) return false;
+  if (p.demo?.kind === 'builtin') return false;
   if (p.dir && p.key) return writeTo(p, p.dir, p.key);
   if (!platform.fs && !hasDirectoryPicker()) {
     appState.flash(tr('err.platform.saveDirUnsupported'), 'error');
@@ -936,6 +965,16 @@ async function hydrateRenderAssets(
 async function hydrateAsset(store: AssetStore, id: string): Promise<void> {
   const input = store.input(id);
   if (!input) return;
+
+  if (input.kind === 'audio') {
+    // 共享演示音频（如 `demo-song`）走 generated 台账，没有任何字节文件：
+    // 播放器缓冲由共享素材按需渲染。补在这里，自定义演示重开时也有声音。
+    const shared = await loadSharedAudio(id);
+    if (shared) {
+      appState.player.register(id, shared);
+      appState.waveforms = { ...appState.waveforms, [id]: await computeWaveform(shared) };
+    }
+  }
 
   if (input.kind === 'video') {
     const media = await store.openVideo(id);

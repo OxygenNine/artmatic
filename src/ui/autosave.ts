@@ -56,6 +56,8 @@ export const autosave = new Autosave({
   snapshot(): AutosaveSnapshot | null {
     if (!appState.hasProject) return null;
     const p = appState.activeProject;
+    // 内置演示 tab 不落盘：既不写正式目录，也不产生本地草稿（关闭直接丢）。
+    if (p.demo?.kind === 'builtin') return null;
     return {
       key: p.draftKey,
       name: p.store.project.name || tr('proj.unnamed'),
@@ -69,7 +71,10 @@ export const autosave = new Autosave({
 
   dirty(): boolean {
     // 与 `projectDirty` 同一口径（内容版本）：播放头 / 选中 / 视频取帧都不算改动。
-    return appState.hasProject && appState.projectDirty;
+    if (!appState.hasProject) return false;
+    const p = appState.activeProject;
+    if (p.demo?.kind === 'builtin') return false;
+    return appState.projectDirty;
   },
 
   async writeFormal(snap: AutosaveSnapshot): Promise<void> {

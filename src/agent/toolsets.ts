@@ -47,6 +47,9 @@ const LOOK_TOOLS = new Set([
   'set_palette',
   'save_palette',
   'set_design_tokens',
+  'demo_search',
+  'demo_open',
+  'demo_close',
 ]);
 
 export function isMetaTool(name: string): boolean {

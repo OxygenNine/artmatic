@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { createDemoProject, DEMO_DURATION } from '../../src/core/demo-project';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { createDemoProject, demoProjectJson, DEMO_DURATION } from '../../src/core/demo-project';
+import { parseProject, stringifyProject } from '../../src/core/project-json';
+import { migrateProject } from '../../src/core/schema';
 import { getGenerator } from '../../src/algos/registry';
 import { getEffect } from '../../src/effects/registry';
 import { getTransition } from '../../src/effects/transitions/registry';
@@ -26,6 +30,28 @@ import type { EffectClip, Project, SourceClip, VisualTrack } from '../../src/cor
  */
 
 const P = createDemoProject();
+
+describe('范例库 builtin-default 与工厂等价', () => {
+  const jsonPath = fileURLToPath(
+    new URL('../../src/demo/builtin-default/project.json', import.meta.url),
+  );
+  const text = readFileSync(jsonPath, 'utf8');
+
+  it('入库 JSON 是工厂的逐字节导出（改工厂必须重跑 gen:demo-project）', () => {
+    expect(text).toBe(demoProjectJson());
+    expect(text).toBe(`${stringifyProject(createDemoProject(), 2)}\n`);
+  });
+
+  it('解析 / 迁移后的 JSON 与 createDemoProject() 深度相等', () => {
+    const loaded = migrateProject(parseProject(text) as Record<string, unknown>);
+    expect(loaded).toEqual(createDemoProject());
+  });
+
+  it('工厂是确定性的（入库比对才有意义）', () => {
+    expect(createDemoProject()).toEqual(createDemoProject());
+    expect(demoProjectJson()).toBe(demoProjectJson());
+  });
+});
 
 function visualTracks(p: Project): VisualTrack[] {
   return p.tracks.filter((t): t is VisualTrack => t.kind === 'visual');

@@ -181,6 +181,7 @@ import SquareDashed from '@lucide/svelte/icons/square-dashed';
 import SquareFunction from '@lucide/svelte/icons/square-function';
 import Star from '@lucide/svelte/icons/star';
 import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
 import ListIcon from '@lucide/svelte/icons/list';
 import Strikethrough from '@lucide/svelte/icons/strikethrough';
 import Sun from '@lucide/svelte/icons/sun';
@@ -407,6 +408,7 @@ export const ICONS = {
   wrench: Wrench,
   puzzle: Puzzle,
   'layout-grid': LayoutGrid,
+  'layout-dashboard': LayoutDashboard,
   list: ListIcon,
   microscope: Microscope,
   delete: DeleteIcon,

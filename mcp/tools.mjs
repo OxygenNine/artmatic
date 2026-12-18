@@ -1490,6 +1490,40 @@ export const TOOLS = [
     },
   },
   {
+    name: 'artmatic_demo_search',
+    kind: 'view',
+    description:
+      '搜索内置范例库（真实工程，不是截图）。纯读、无工程也可用、零 GPU。' +
+      'q 自由词；when / mood 精确匹配；tags 需全部命中。返回 items（id / title / description / ' +
+      'when / mood / tags / coverT / kind）与 total / page / pageCount / pageSize / active。' +
+      'description 写明它是什么 / 为什么成立 / 可以偷什么 / 什么会毁掉它。用 id 调 artmatic_demo_open。',
+    args: {
+      q: F.string({ description: '自由词（标题 / id / 标签 / 描述）。' }),
+      when: F.string({ description: '情境标签，如 no-footage / beat-sync。' }),
+      mood: F.string({ description: '情绪标签，如 dark / electric。' }),
+      tags: F.stringArray({ description: '技法标签（全部命中）。' }),
+      page: F.integer({ minimum: 1, description: '页码，默认 1。' }),
+    },
+  },
+  {
+    name: 'artmatic_demo_open',
+    kind: 'view',
+    description:
+      '在私有离屏沙盒里打开一条范例并把后续全部工具的目标切到这份临时副本（用户工程 / 撤销栈 / ' +
+      '播放头 / 界面均不受影响，不落盘）。同一时刻只允许一个沙盒（否则 conflict）。沙盒内 ' +
+      'save/open/new 工程、import_media、media_op、export、插件安装/移除、写 memo/plan、' +
+      'begin_tx / end_tx / cancel_tx / undo / redo 一律返回 unsupported。用完调 artmatic_demo_close。',
+    args: {
+      id: F.string({ required: true, description: '范例 id（来自 demo_search）。' }),
+    },
+  },
+  {
+    name: 'artmatic_demo_close',
+    kind: 'view',
+    description: '关闭当前范例沙盒并释放离屏渲染器，工具目标切回用户工程。返回 { closed, was }。',
+    args: {},
+  },
+  {
     name: 'artmatic_export',
     kind: 'export',
     description:

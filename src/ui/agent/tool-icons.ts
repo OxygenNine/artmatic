@@ -38,6 +38,9 @@ const TOOL_ICONS: Record<string, IconName> = {
   note_write: 'pencil-line',
   plan_read: 'list-checks',
   plan_write: 'pencil-line',
+  demo_search: 'search',
+  demo_open: 'folder-open',
+  demo_close: 'circle-x',
 
   /* 画面查看 */
   render_frame: 'eye',

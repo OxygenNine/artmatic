@@ -1,0 +1,11 @@
+{
+  "id": "builtin-default",
+  "title": "Artmatic Demo",
+  "description": "What: the 24-second 120 BPM full-path smoke stage: six visual tracks (V6 global grade / V5 typography title / V4 glitch chain with curve-driven effect params / V3 sim overlays with transitions / V2 bake, sim and realtime generators / V1 realtime Mandelbrot bed) over one program-generated beat. Why it works: V1 is realtime so frame 0 is never black; every generator family, a feedback effect, transitions and typography rasterization appear inside the 24s; the top adjustment tracks grade everything below in z order. What to steal: four-bar section markers, per-section generator swaps with transitions whose blend matches the incoming clip, curve-driven effect strength with a quiet baseline, and params that only override the keys they need. What breaks it: moving the effect tracks below the visuals, deleting V1's realtime bed, or changing the shared audio asset id demo-song without registering it in demo.json assets.",
+  "when": ["no-footage", "beat-sync", "title-card", "transitions", "color"],
+  "mood": ["dark", "eclectic"],
+  "tags": ["realtime", "bake", "sim", "glitch", "typography", "transitions", "audio", "curves"],
+  "coverT": 10,
+  "assets": ["demo-song"],
+  "kind": "builtin"
+}
