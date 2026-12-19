@@ -73,6 +73,12 @@ import { contextRefKey, mergeContextRefs, type ContextRef } from '../../agent/co
 import { planChecklist } from '../../agent/memo';
 import type { AgentMode } from '../../agent/mode';
 import {
+  nextProfileChoice,
+  resolveProfile,
+  type AgentProfileId,
+  type ProfileChoice,
+} from '../../agent/profile';
+import {
   REVIEW_WALL_MS,
   parseVerdict,
   reviewFollowUp,
@@ -443,6 +449,7 @@ class AgentChannel {
         config: () => this.host.llmConfig,
         enabled: () => this.host.prefs.subagents,
         screenshots: () => this.host.prefs.screenshots,
+        profile: () => this.host.profile,
         // 子代理写的是同一份工程：父会话被挂起时它们也必须停手。
         suspend: this.gate,
         onEvent: (e) => {
@@ -453,6 +460,7 @@ class AgentChannel {
       this.session = new AgentSession({
         config: this.host.llmConfig,
         control,
+        profile: this.host.profile,
         execute: createToolExecutor(control, {
           llm: () => this.host.llmConfig,
           fence,
@@ -556,7 +564,10 @@ class AgentChannel {
     host.contextRefs = [];
     const skills = host.takeSkillRefs();
     try {
-      await session.send(text, images, refs, skills, { mode: host.prefs.mode });
+      await session.send(text, images, refs, skills, {
+        mode: host.prefs.mode,
+        profile: host.profile,
+      });
     } finally {
       // clear / 恢复历史之后这一轮已经作废，不能改新一轮的 busy 与指标。
       // 切工程**不**作废（那只是挂起），所以这一支照常收尾 —— 只是写进
@@ -745,6 +756,7 @@ class AgentChannel {
       title,
       createdAt: this.sessionCreatedAt || Date.now(),
       updatedAt: Date.now(),
+      profile: this.host.profile,
       messages: stored,
     };
     /*
@@ -1328,6 +1340,30 @@ class AgentUiState {
     this.setPrefs({ mode });
   }
 
+  /** 极简模式三态选择（auto / minimal / full）。 */
+  get profileChoice(): ProfileChoice {
+    return this.prefs.profile;
+  }
+
+  /** 当前生效的 Profile（auto 时按 Wish/Edit 解析）。 */
+  get profile(): AgentProfileId {
+    return resolveProfile(this.prefs.profile, this.prefs.mode);
+  }
+
+  setProfileChoice(choice: ProfileChoice): void {
+    if (this.prefs.profile === choice) return;
+    this.setPrefs({ profile: choice });
+  }
+
+  cycleProfile(): void {
+    this.setProfileChoice(nextProfileChoice(this.prefs.profile));
+  }
+
+  /** 把当前生效的 Profile 同步到活着的会话（下一次请求生效）。 */
+  private syncProfile(): void {
+    this.active.session?.setProfile(this.profile);
+  }
+
   /** 当前提供商的 key（渲染时直接读，不用另开一份 `$state` 镜像）。 */
   get apiKey(): string {
     return activeApiKey(this.prefs);
@@ -1702,6 +1738,7 @@ class AgentUiState {
     // 切模型会改上下文窗口：环形进度条的刻度要跟着走。
     this.active.context = { ...this.active.context, limit: this.contextLimit };
     this.syncConfig();
+    if ('profile' in patch || 'mode' in patch) this.syncProfile();
     this.persist();
   }
 
@@ -1936,6 +1973,8 @@ class AgentUiState {
     ch.messages = restoredUiMessages(fresh);
     ch.activeSessionId = fresh.id;
     ch.sessionCreatedAt = fresh.createdAt;
+    // 会话保存了 Profile 选择：恢复时连它一起恢复（没有记录就跟随 auto）。
+    if (fresh.profile) this.setProfileChoice(fresh.profile);
 
     ch.lastWrites = 0;
     ch.lastMs = 0;

@@ -516,9 +516,9 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
         params: {
           declaredBy: 'params()' as const,
           shape:
-            '[{ key, type: "range" | "select" | "checkbox" | "color", label?, defaultValue, ' +
-            'min?, max?, step?, options?, rebuild? }]',
-          types: ['range', 'select', 'checkbox', 'color'],
+            '[{ key, type: "range" | "select" | "checkbox" | "color" | "asset" | "text", label?, defaultValue, ' +
+            'min?, max?, step?, options?, group?, rebuild?, visibleWhen? }]',
+          types: ['range', 'select', 'checkbox', 'color', 'asset', 'text'],
           writeVia: 'set_params({ clipId, target: "source", params })',
           readVia: 'get_scene -> clips[].source.params (values); the schema is params() inside source.code',
           /*
@@ -527,6 +527,10 @@ export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[
            */
           keyframable: 'range params with rebuild !== true; curve key = param key; set_curve writes them',
           uiEditable: true,
+          controls:
+            'controls(params) OPTIONAL pure function returns screen-aligned rects ' +
+            '[{ id, label, rect: { x, y, w, h }, drag?: { x?, y?, w?, h? } }] in normalized picture ' +
+            'coordinates (0..1); drag keys must be non-rebuild range params. Rendered by the three control page.',
         },
       },
       videoPreclip: { ranges: true, frameAccurate: true, activeRange: true },

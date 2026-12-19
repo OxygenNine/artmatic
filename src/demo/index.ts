@@ -14,7 +14,7 @@ import { parseProject } from '../core/project-json';
 import { migrateProject } from '../core/schema';
 import type { DemoMetaView } from '../agent/types';
 import { declareSharedAssets, isSharedAsset } from './shared';
-import { demoIdFromPath, type DemoMeta, type LoadedDemo } from './types';
+import { demoIdFromPath, DEMO_READING_METHOD, type DemoMeta, type LoadedDemo } from './types';
 
 const metaLoaders = import.meta.glob('./*/demo.json', {
   eager: false,
@@ -113,6 +113,7 @@ export async function listDemoIndex(): Promise<DemoMetaView[]> {
     ...(m.palette ? { palette: m.palette } : {}),
     coverT: m.coverT,
     kind: m.kind,
+    reading: [...DEMO_READING_METHOD],
   }));
 }
 

@@ -89,14 +89,14 @@
 
 **实施顺序**：
 
-- [ ] `params()` 扩展：`text` 类型、`group` 分组；同步 `coerceThreeValue`、控制面校验、场景读回与 `THREE_CODE_CONTRACT`；
-- [ ] `controls(params)` 协议：编译期摘取、归一化与校验纯函数（`src/three/code.ts`）、拖拽映射纯函数（换算参数跨度、曲线/调制锁定判断）；
-- [ ] 操控页 UI：`ProjectView` / `clipEditorOf` / `openClipEditor` 分派、全屏页面组件（复用主 Preview）、左侧面板、画面叠加层与手柄、片段内时间条、源码页签占位、空状态、i18n 文案；
-- [ ] 时间轴角标与检查器入口；操控页拖拽一手势一撤销接入 `ProjectStore`；
-- [ ] Profile 定义与四个入口过滤、capabilities 裁剪与 `features.three` 前置、Profile 提示词；
-- [ ] 子代理与 MCP 的 Profile 继承和拒绝；
-- [ ] 测试：单测（参数归一化、`controls` 校验与拖拽换算、Profile 过滤与拒绝、MCP 一致性）；E2E（双击进入操控页、拖拽写参数、单次撤销、曲线驱动禁拖、空状态、极简模式隐藏并拒绝排版 / 生成器 / 插件 / 3D 草稿工具且保留 three 与观察工具）；
-- [ ] 文档同步：修订 `docs/three-clips.md` §6 与「不暴露参数 / 不做代码编辑器」等过时表述；修订 `src/three/AGENTS.md`「不要做」中「不要给它加参数」；在 `src/agent/AGENTS.md` 与 `docs/agent-control-plane.md` 记录 Profile 与工具入口约束；
+- [x] `params()` 扩展：`text` 类型、`group` 分组；同步 `coerceThreeValue`、控制面校验、场景读回与 `THREE_CODE_CONTRACT`；
+- [x] `controls(params)` 协议：编译期摘取、归一化与校验纯函数（`src/three/code.ts`）、拖拽映射纯函数（换算参数跨度、曲线/调制锁定判断）；
+- [x] 操控页 UI：`ProjectView` / `clipEditorOf` / `openClipEditor` 分派、全屏页面组件（复用主 Preview）、左侧面板、画面叠加层与手柄、片段内时间条、源码页签占位、空状态、i18n 文案；
+- [x] 时间轴角标与检查器入口；操控页拖拽一手势一撤销接入 `ProjectStore`；
+- [x] Profile 定义与四个入口过滤、capabilities 裁剪与 `features.three` 前置、Profile 提示词；
+- [x] 子代理与 MCP 的 Profile 继承和拒绝；
+- [x] 测试：单测（参数归一化、`controls` 校验与拖拽换算、Profile 过滤与拒绝、MCP 一致性）；E2E（双击进入操控页、拖拽写参数、单次撤销、曲线驱动禁拖、空状态、极简模式隐藏并拒绝排版 / 生成器 / 插件 / 3D 草稿工具且保留 three 与观察工具）；
+- [x] 文档同步：修订 `docs/three-clips.md` §6 与「不暴露参数 / 不做代码编辑器」等过时表述；修订 `src/three/AGENTS.md`「不要做」中「不要给它加参数」；在 `src/agent/AGENTS.md` 与 `docs/agent-control-plane.md` 记录 Profile 与工具入口约束；
 - [ ] 后续（不阻塞首版）：源码页签引入 CodeMirror，高亮 `params()` 定义与引用位置。理由：用户可能是专业创作者或具备基础代码能力，不必看懂全部代码，至少可以手动修改参数默认值、上下限或常数项，无需消耗 token 指挥模型。
 
 **验收**：

@@ -27,6 +27,8 @@
   import GradeInfo from './grade/GradeInfo.svelte';
   import Scrubber from './Scrubber.svelte';
   import ParticleEditor from './particles/ParticleEditor.svelte';
+  import ThreeEditor from './three/ThreeEditor.svelte';
+  import ThreeClipBar from './three/ThreeClipBar.svelte';
   import { hasFullscreenEditor } from './clip-editor';
   import { gradePanels } from './grade/grade-panels.svelte';
   import Mascot from './mascot/Mascot.svelte';
@@ -295,6 +297,13 @@
         appState.closeParticleEditor();
         return;
       }
+      // 操控页：Agent 面板开着时先关面板，再按一次才回时间轴。
+      if (appState.threeOpen && e.key === 'Escape') {
+        e.preventDefault();
+        if (appState.agentOpen) appState.setAgentOpen(false);
+        else appState.closeThreeEditor();
+        return;
+      }
 
       // —— 覆盖浏览器原生快捷键 ——
       // 这几组在浏览器里有默认行为（保存网页 / 打印 / 查找 / 前进后退），
@@ -362,7 +371,7 @@
         return;
       }
 
-      if (appState.gradeOpen || appState.particlesOpen) {
+      if (appState.gradeOpen || appState.particlesOpen || appState.threeOpen) {
         if (e.code === 'Space' && !activeElementOwnsSpace()) {
           e.preventDefault();
           appState.togglePlay();
@@ -612,6 +621,17 @@
   });
   const particlesOpen = $derived(appState.particlesOpen && particleClip !== null);
 
+  /** three 操控页的目标片段。片段被删 / 被改成非 three 后页面自动退出。 */
+  const threeClip = $derived.by(() => {
+    void appState.version;
+    const id = appState.threeClipId;
+    if (!id) return null;
+    const found = appState.store.findClip(id);
+    if (!found || found.clip.kind !== 'source' || found.clip.source.type !== 'three') return null;
+    return found.clip;
+  });
+  const threeOpen = $derived(appState.threeOpen && threeClip !== null);
+
   /**
    * 右列（检查器 + 右侧插件分节共用一条）要不要在场。
    *
@@ -650,6 +670,7 @@
   $effect(() => {
     if (appState.gradeOpen && gradeClip === null) appState.closeGradeEditor();
     if (appState.particlesOpen && particleClip === null) appState.closeParticleEditor();
+    if (appState.threeOpen && threeClip === null) appState.closeThreeEditor();
   });
 </script>
 
@@ -685,13 +706,16 @@
         class:is-hidden={appState.editorOpen || appState.layoutOpen || appState.galleryOpen || !appState.hasProject}
         class:is-grade={gradeOpen}
         class:is-particles={particlesOpen}
-        style={`--pool-w: ${!gradeOpen && !particlesOpen && (appState.mediaPoolOpen || appState.agentOpen || appState.modulatorOpen || appState.issuesOpen || dockLeftOpen)
+        class:is-three={threeOpen}
+        style={`--pool-w: ${!gradeOpen && !particlesOpen && !threeOpen && (appState.mediaPoolOpen || appState.agentOpen || appState.modulatorOpen || appState.issuesOpen || dockLeftOpen)
           ? `${appState.mediaPoolWidth}px`
-          : '0px'}; --drawer-w: ${!gradeOpen && !particlesOpen && dockRightOpen
+          : '0px'}; --drawer-w: ${!gradeOpen && !particlesOpen && !threeOpen && dockRightOpen
           ? `${appState.drawerWidth}px`
           : '0px'}; --grade-w: ${gradeOpen && gradePanels.dockOpen
           ? `${appState.drawerWidth}px`
-          : '0px'}`}
+          : '0px'}; --tp-right-w: ${threeOpen && appState.agentOpen
+          ? `${appState.mediaPoolWidth}px`
+          : '300px'}`}
       >
         <!--
           左列 = **一个容器**：媒体池 / Agent / 调制器（互斥，同一时刻只有一个）
@@ -710,6 +734,12 @@
             **不渲染 Preview** —— 中列就是下面那块常驻的 `.stage`。
           -->
           <ParticleEditor clipId={appState.particlesClipId} />
+        {:else if threeOpen && appState.threeClipId}
+          <!--
+            three 操控页：左列参数 / 右列源码与 Agent，中列仍是常驻的 `.stage`。
+            画面叠加的控件层在 Preview.svelte 里（与 canvas 同一个坐标基准）。
+          -->
+          <ThreeEditor clipId={appState.threeClipId} />
         {:else if !gradeOpen && !appState.editorOpen && (appState.agentOpen || appState.modulatorOpen || appState.issuesOpen || appState.mediaPoolOpen || dockLeftOpen)}
           <div class="left-col" data-focus-panel={leftPanelId}>
             {#if appState.agentOpen}
@@ -746,6 +776,8 @@
               <GradeInfo />
             {:else if particlesOpen}
               <Scrubber testid="particle-scrub" />
+            {:else if threeOpen}
+              <ThreeClipBar clipId={appState.threeClipId ?? ''} />
             {:else}
               <Transport />
               <span class="toolbar-tail">
@@ -777,7 +809,7 @@
             夹角热区：轨道区与抽屉的交界。只在对应抽屉开着时出现
             （关着时没有第二件事可做，一个只能调高度的方块只会让人以为坏了）。
           -->
-          {#if !gradeOpen && (appState.mediaPoolOpen || appState.agentOpen || appState.modulatorOpen || appState.issuesOpen) && !appState.editorOpen}
+          {#if !gradeOpen && (appState.mediaPoolOpen || appState.agentOpen || appState.modulatorOpen || appState.issuesOpen) && !appState.editorOpen && !threeOpen}
             <div
               class="corner-resize left"
               role="separator"
@@ -786,7 +818,7 @@
               onpointerdown={(e) => startCornerResize(e, 'pool')}
             ></div>
           {/if}
-          {#if dockRightOpen && !gradeOpen}
+          {#if dockRightOpen && !gradeOpen && !threeOpen}
             <div
               class="corner-resize right"
               role="separator"
@@ -800,7 +832,7 @@
             状态，卸载就丢。隐藏期间它自己会把尺寸量成 0，回时间轴时
             `refreshPreview` 会重排一次（与排版页同一条路径）。
           -->
-          <div class="tracks" class:hidden={gradeOpen || particlesOpen} data-focus-panel="timeline">
+          <div class="tracks" class:hidden={gradeOpen || particlesOpen || threeOpen} data-focus-panel="timeline">
             <Timeline />
           </div>
           {#if gradeOpen}
@@ -1021,6 +1053,23 @@
   .body.is-particles :global(.h-resize),
   .body.is-particles :global(.corner-resize) {
     display: none;
+  }
+  /*
+   * three 操控页：左列可调项 | 中列画面 | 右列源码 / Agent。
+   * 与粒子页同一套网格写法：换页只换列宽，不卸载 canvas / 不移动 Preview。
+   */
+  .body.is-three {
+    grid-template-columns: var(--tp-left-w, 296px) minmax(0, 1fr) var(--tp-right-w, 300px);
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .body.is-three :global(.h-resize),
+  .body.is-three :global(.corner-resize) {
+    display: none;
+  }
+  @media (max-width: 1100px) {
+    .body.is-three {
+      grid-template-columns: var(--tp-left-w, 248px) minmax(0, 1fr) var(--tp-right-w, 260px);
+    }
   }
   @media (max-width: 1100px) {
     /* 窄窗口：右栏折成抽屉（见 ParticleEditor.svelte），网格退回两列。 */

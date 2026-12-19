@@ -288,6 +288,53 @@ test('上下文环形常驻，用量来自服务端 usage', async ({ page }) => 
   await expect(ring).toHaveAttribute('data-pct', '12');
 });
 
+test('输入框：加号二次菜单收纳附图与审查，极简模式三态图标在 Wish 下默认生效', async ({ page }) => {
+  await openPanel(page);
+  const toggle = page.getByTestId('agent-profile-toggle');
+  await expect(toggle).toHaveAttribute('data-state', 'auto');
+  await expect(toggle).toHaveAttribute('data-profile', 'minimal');
+  // 附图 / 审查默认收在加号菜单里
+  await expect(page.getByTestId('agent-attach')).toHaveCount(0);
+  await expect(page.getByTestId('agent-review-toggle')).toHaveCount(0);
+  await page.getByTestId('agent-composer-plus').click();
+  await expect(page.getByTestId('agent-composer-tools-menu')).toBeVisible();
+  await expect(page.getByTestId('agent-attach')).toBeVisible();
+  await page.getByTestId('agent-review-toggle').click();
+  await expect(page.getByTestId('agent-composer-tools-menu')).toHaveCount(0);
+
+  // 三态循环：auto → minimal → full → auto
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('data-state', 'minimal');
+  await expect(toggle).toHaveAttribute('data-profile', 'minimal');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('data-state', 'full');
+  await expect(toggle).toHaveAttribute('data-profile', 'full');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('data-state', 'auto');
+  // auto 跟随自主度：Edit 下解析为完整，切回 Wish 默认极简
+  await page.getByTestId('agent-mode-edit').click();
+  await expect(toggle).toHaveAttribute('data-profile', 'full');
+  await page.getByTestId('agent-mode-wish').click();
+  await expect(toggle).toHaveAttribute('data-profile', 'minimal');
+
+  // 极简模式下发给模型的工具表不含排版 / 生成器 / 3D 草稿
+  await configureKey(page);
+  const llm = await stubLlm(page, [textChunk('好。') + DONE]);
+  await send(page, '做一个 three 场景');
+  await expect(page.getByTestId('agent-msg-assistant').last()).toContainText('好', { timeout: 20_000 });
+  const body = llm.bodies()[0]! as {
+    messages?: { role?: string; content?: unknown }[];
+    tools?: { function?: { name?: string } }[];
+  };
+  const toolNames = (body.tools ?? []).map((t) => t.function?.name ?? '');
+  expect(toolNames).toContain('add_clip');
+  expect(toolNames).toContain('set_three_code');
+  expect(toolNames).not.toContain('typo_add_element');
+  expect(toolNames).not.toContain('layout3d_edit');
+  expect(toolNames).not.toContain('set_generator');
+  expect(JSON.stringify(body.messages?.[0])).toContain('Session profile: minimal');
+});
+
 test('输入框：悬浮在底部、模型/强度菜单、附图', async ({ page }) => {
   await openPanel(page);
   await configureKey(page);

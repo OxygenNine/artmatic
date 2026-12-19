@@ -24,6 +24,7 @@
 
 import type { ToolOutcome } from './types';
 import type { ToolSpec } from '../tools';
+import { toolAllowedInProfile, type AgentProfileId } from '../profile';
 import { AGENT_TOOLS } from '../tools';
 import { extractAgentImageUrls } from './image-store';
 
@@ -358,7 +359,7 @@ export function isPreset(v: unknown): v is SubagentPreset {
  * 只读预设里混进来的 `writes: true` 工具被剔掉（漏标一个的后果是子代理绕过
  * scope 直接改工程）。
  */
-export function presetTools(preset: SubagentPreset): ToolSpec[] {
+export function presetTools(preset: SubagentPreset, profile: AgentProfileId = 'full'): ToolSpec[] {
   const def = PRESET_DEFS[preset];
   const writable = presetWritable(preset);
   const names = new Set<string>([...def.tools, ...def.writes]);
@@ -368,6 +369,8 @@ export function presetTools(preset: SubagentPreset): ToolSpec[] {
     const spec = byName.get(name);
     if (!spec) continue;
     if (spec.writes && !writable) continue;
+    // 子代理预设来自父工具面：Profile 禁的工具同样不进它的清单。
+    if (!toolAllowedInProfile(name, profile)) continue;
     out.push(spec);
   }
   return out;

@@ -115,6 +115,8 @@ export type ControlErrorCode =
   | 'cancelled'
   /** 写盘 / 执行代码需要用户确认（插件安装）。 */
   | 'needs-approval'
+  /** 当前会话 Profile 不提供这个工具 / 片段类型 / 写入（极简模式）。 */
+  | 'not-available'
   /** 兜底：不该发生。 */
   | 'internal';
 
@@ -631,6 +633,11 @@ export interface DemoIndexEntry {
   /** 配色口径（黑白控制变量 / 彩色）；缺省 = 未标注。 */
   palette?: 'mono' | 'color';
   kind: 'builtin' | 'user';
+  /**
+   * 解读范例的方法（单变量研究、Bad Case、黑白作为控制变量）。由范例库在
+   * 索引与 `demo_open` 回执里统一附带，不依赖技能文件。
+   */
+  reading?: string[];
 }
 
 /** `demo_search` 的行：索引字段 + 封面取帧秒。 */
@@ -822,6 +829,8 @@ export interface ToolSource {
 }
 
 export interface Capabilities {
+  /** 当前会话的 Agent Profile（`minimal` 时清单已按 Profile 裁剪）。 */
+  profile?: 'full' | 'minimal';
   generators: GeneratorCapability[];
   effects: EffectCapability[];
   transitions: TransitionCapability[];
@@ -1123,6 +1132,8 @@ export interface Capabilities {
         keyframable: string;
         /** 参数面板由 `params()` 驱动。代码里没声明就没有对应控件。 */
         uiEditable: boolean;
+        /** `controls(params)` 的画面控件协议说明。 */
+        controls?: string;
       };
     };
     /**

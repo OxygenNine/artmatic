@@ -55,6 +55,14 @@ import {
   type Track,
 } from '../core/schema';
 import type { Curve } from '../core/curve';
+import {
+  addClipKindAllowed,
+  addClipKindsForProfile,
+  applyProfileToCapabilities,
+  frozenClipCurveKeyAllowed,
+  isFrozenSourceType,
+  type AgentProfileId,
+} from './profile';
 import { hashSeed, mulberry32 } from '../core/prng';
 import { randomizeValues } from '../core/randomize';
 import { maskRefCreatesCycle, maskRefOf, sanitizeMaskRef, type MaskRef } from '../core/mask';
@@ -633,7 +641,10 @@ export interface AgentControlPlane {
   describe(): Promise<ControlResult<DescribeInfo>>;
   /* 读 */
   getScene(opt?: { t?: number; detail?: SceneDetail }): Promise<ControlResult<SceneSnapshot | SceneIdSnapshot>>;
-  getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[] }): Promise<ControlResult<Capabilities>>;
+  getCapabilities(
+    opt?: { detail?: CapabilityDetail; ids?: string[] },
+    profile?: AgentProfileId,
+  ): Promise<ControlResult<Capabilities>>;
   /**
    * 读一份**给模型看的笔记**（`<工程>/agent/project.md` 或 `plan.md`）。
    *
@@ -810,6 +821,7 @@ export interface AgentControlPlane {
   addClip(
     trackId: string,
     input: SourceClipInput,
+    profile?: AgentProfileId,
   ): Promise<ControlResult<{ clipId: string; start: number; end: number; three?: ThreeProbeView }>>;
   addEffectClip(trackId: string, input: EffectClipInput): Promise<ControlResult<{ clipId: string }>>;
   removeClip(clipId: string): Promise<ControlResult<{ removed: string }>>;
@@ -825,6 +837,7 @@ export interface AgentControlPlane {
   setClipSourceParams(
     clipId: string,
     params: Record<string, number | string>,
+    profile?: AgentProfileId,
   ): Promise<ControlResult<{ changed: boolean; values: Record<string, number | string> }>>;
   /**
    * 「一键随机」：按参数表里声明的规则重抽一组值，**一笔撤销**写进工程。
@@ -833,6 +846,7 @@ export interface AgentControlPlane {
   randomizeSourceParams(
     clipId: string,
     keys?: string[],
+    profile?: AgentProfileId,
   ): Promise<ControlResult<{ changed: boolean; values: Record<string, number | string> }>>;
   /**
    * 把媒体池里的一张图片（SVG / PNG）按模拟网格采样成 `pattern` 参数，
@@ -846,6 +860,7 @@ export interface AgentControlPlane {
     clipId: string,
     param: string,
     assetId: string,
+    profile?: AgentProfileId,
   ): Promise<ControlResult<{ param: string; pattern: string; w: number; h: number }>>;
   /**
    * 改一个特效实例：参数 / 启用开关 / 外部蒙版。三者至少给一个 ——
@@ -879,6 +894,7 @@ export interface AgentControlPlane {
     clipId: string,
     generator: string,
     params?: Record<string, number | string>,
+    profile?: AgentProfileId,
   ): Promise<ControlResult<{ generator: string; params: Record<string, number | string> }>>;
   /**
    * 改一个 three 片段（实验）的代码。**这就是它的全部内容** —— 没有参数。
@@ -928,6 +944,7 @@ export interface AgentControlPlane {
     clipId: string,
     param: string,
     curve: Curve | null,
+    profile?: AgentProfileId,
   ): Promise<ControlResult<{ changed: boolean; param: string }>>;
 
   /* --------------------------------------------------- 调制器（v20） */
@@ -959,13 +976,16 @@ export interface AgentControlPlane {
    * 同 ref 同 mode 的槽已存在时只改增益，不叠第二条 —— 两条一模一样的槽会让
    * 增益翻倍，而列表里看起来只有一行是「重复」的。
    */
-  bindModulator(req: {
-    clipId: string;
-    param: string;
-    modulatorId: string;
-    gain?: number;
-    mode?: 'add' | 'mul';
-  }): Promise<
+  bindModulator(
+    req: {
+      clipId: string;
+      param: string;
+      modulatorId: string;
+      gain?: number;
+      mode?: 'add' | 'mul';
+    },
+    profile?: AgentProfileId,
+  ): Promise<
     ControlResult<{ param: string; slots: { ref: string; gain: number; mode: 'add' | 'mul' }[] }>
   >;
   /** 解绑：给了 `modulatorId` 只摘那一档，否则清空这个参数的全部调制。 */
@@ -973,6 +993,7 @@ export interface AgentControlPlane {
     clipId: string,
     param: string,
     modulatorId?: string,
+    profile?: AgentProfileId,
   ): Promise<ControlResult<{ param: string; slots: number }>>;
   /**
    * 往链里加一个特效。返回的 `keyPrefix` 就是 `set_curve` 该用的前缀
@@ -1480,16 +1501,19 @@ export interface AgentControlPlane {
    * 不 import 源码、不产生任何实例 —— 试挂会在主世界执行这份代码。
    * 面板弹卡，用户点了才带 `confirm: true` 再调一次。
    */
-  pluginTry(input: {
-    id: string;
-    name: string;
-    /**
-     * 省略 = 用草稿（这次会话里经 `plugin_view` / `plugin_edit` 得出来的那份），
-     * 没有草稿再读磁盘上的已安装文件。改插件不必复述整份源码。
-     */
-    source?: string;
-    confirm?: boolean;
-  }): Promise<ControlResult<PluginTryResult>>;
+  pluginTry(
+    input: {
+      id: string;
+      name: string;
+      /**
+       * 省略 = 用草稿（这次会话里经 `plugin_view` / `plugin_edit` 得出来的那份），
+       * 没有草稿再读磁盘上的已安装文件。改插件不必复述整份源码。
+       */
+      source?: string;
+      confirm?: boolean;
+    },
+    profile?: AgentProfileId,
+  ): Promise<ControlResult<PluginTryResult>>;
   /** 分页读源码（带行号）。`offset` 是 1-based 起始行，`limit` 默认 200 / 上限 500。 */
   pluginView(input: {
     pluginId: string;
@@ -1522,6 +1546,7 @@ export interface AgentControlPlane {
   pluginInstall(
     pluginId: string,
     confirm?: boolean,
+    profile?: AgentProfileId,
   ): Promise<
     ControlResult<{
       pluginId: string;
@@ -1871,17 +1896,20 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       });
     },
 
-    async getCapabilities(opt) {
+    async getCapabilities(opt, profile) {
       // 插件、范例索引与工程色板只有控制平面拿得到，模块级的 `getCapabilities` 拼不出来。
       return run<Capabilities>(async () => {
+        const prof = profile ?? 'full';
         const project = ctx.getStore()?.project ?? null;
         const demos = ctx.demos ? await ctx.demos.index() : undefined;
-        return {
+        const merged: Capabilities = {
           ...getCapabilities(opt),
+          ...(prof === 'minimal' ? { profile: 'minimal' as const } : {}),
           plugins: pluginUiList(),
           palette: getPaletteCapabilities(project?.customThemes ?? null, project?.typographyTheme ?? null),
           ...(demos ? { demos } : {}),
         };
+        return applyProfileToCapabilities(merged, prof);
       });
     },
 
@@ -2648,13 +2676,27 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
 
     /* ---- 片段 ---- */
 
-    async addClip(trackId, input) {
+    async addClip(trackId, input, profile) {
       return run(async () => {
         const store = beforeWrite();
+        const prof = profile ?? 'full';
         const track = store.track(trackId);
         if (!track) throw new ControlFailure('not-found', tr('agent.track.notFound', { id: trackId }));
         if (track.kind === 'audio') {
           throw new ControlFailure('invalid-argument', tr('agent.track.audioOnlyAudio'));
+        }
+        /*
+         * Profile 对 kind 的收窄必须在控制平面入口校验（不能只靠 schema 隐藏）：
+         * MCP、子代理与直接调用都走这一条。
+         */
+        const kind = typeof input?.kind === 'string' ? input.kind : '';
+        if (!addClipKindAllowed(kind, prof)) {
+          const kinds = addClipKindsForProfile(prof);
+          throw new ControlFailure(
+            'not-available',
+            tr('agent.profile.kindForbidden', { kind: kind || '?', kinds: kinds.join(' / ') }),
+            { profile: prof, validIds: kinds },
+          );
         }
         const spec = validateSourceInput(store, input);
         const clip = makeSourceClip(spec);
@@ -3119,10 +3161,18 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
      *
      * `keys` 可限定只随机某几个键（「只换配色」）。不传 = 全部可随机的项。
      */
-    async randomizeSourceParams(clipId: string, keys?: string[]) {
+    async randomizeSourceParams(clipId: string, keys?: string[], profile?: AgentProfileId) {
       return run(() => {
         const store = beforeWrite();
         const clip = needSourceClip(store, clipId);
+        const prof = profile ?? 'full';
+        if (isFrozenSourceType(clip.source.type, prof)) {
+          throw new ControlFailure(
+            'not-available',
+            tr('agent.profile.sourceFrozen', { type: clip.source.type }),
+            { profile: prof, validIds: ['three'] },
+          );
+        }
         const defs: ParamDef[] =
           clip.source.type === 'algo'
             ? paramsOf(clip.source.generator)
@@ -3168,10 +3218,18 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       });
     },
 
-    async setClipSourceParams(clipId, params) {
+    async setClipSourceParams(clipId, params, profile) {
       return run(() => {
         const store = beforeWrite();
         const clip = needSourceClip(store, clipId);
+        const prof = profile ?? 'full';
+        if (isFrozenSourceType(clip.source.type, prof)) {
+          throw new ControlFailure(
+            'not-available',
+            tr('agent.profile.sourceFrozen', { type: clip.source.type }),
+            { profile: prof, validIds: ['three', 'solid'] },
+          );
+        }
         const given = checkScalars(params, 'params');
         if (clip.source.type === 'algo') {
           const defs = paramsOf(clip.source.generator);
@@ -3253,9 +3311,15 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       });
     },
 
-    async seedPatternFromAsset(clipId, param, assetId) {
+    async seedPatternFromAsset(clipId: string, param: string, assetId: string, profile?: AgentProfileId) {
       return run(async () => {
         const store = beforeWrite();
+        const prof = profile ?? 'full';
+        if (isFrozenSourceType('algo', prof)) {
+          throw new ControlFailure('not-available', tr('agent.profile.sourceFrozen', { type: 'algo' }), {
+            profile: prof,
+          });
+        }
         const clip = needSourceClip(store, clipId);
         if (clip.source.type !== 'algo') {
           throw new ControlFailure('unsupported', tr('agent.algo.notAlgo', { id: clipId, type: clip.source.type }));
@@ -3319,9 +3383,15 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       });
     },
 
-    async setGenerator(clipId, generator, params) {
+    async setGenerator(clipId, generator, params, profile) {
       return run(() => {
         const store = beforeWrite();
+        const prof = profile ?? 'full';
+        if (isFrozenSourceType('algo', prof)) {
+          throw new ControlFailure('not-available', tr('agent.profile.sourceFrozen', { type: 'algo' }), {
+            profile: prof,
+          });
+        }
         const clip = needSourceClip(store, clipId);
         if (clip.source.type !== 'algo') {
           throw new ControlFailure('unsupported', tr('agent.algo.notAlgo', { id: clipId, type: clip.source.type }));
@@ -3509,12 +3579,24 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       });
     },
 
-    async setCurve(clipId, param, curve) {
+    async setCurve(clipId, param, curve, profile) {
       return run(() => {
         const store = beforeWrite();
         const { clip } = needClip(store, clipId);
         // 可读名 → 规范键（`blur.amount` → `<uuid>.amount`）。歧义时报候选。
         const key = resolveCurveKey(clip, param);
+        const prof = profile ?? 'full';
+        if (
+          clip.kind === 'source' &&
+          isFrozenSourceType(clip.source.type, prof) &&
+          !frozenClipCurveKeyAllowed(key)
+        ) {
+          throw new ControlFailure(
+            'not-available',
+            tr('agent.profile.sourceFrozen', { type: clip.source.type }),
+            { profile: prof, validIds: ['opacity', 'transform.*'] },
+          );
+        }
         // 缺 `interp` 时按 smooth 落库（工具描述里写明了默认值）。
         const normalized = curve === null ? null : withDefaultInterp(curve);
         if (normalized !== null) validateCurve(key, normalized);
@@ -3620,7 +3702,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       });
     },
 
-    async bindModulator(req) {
+    async bindModulator(req, profile) {
       return run(() => {
         const store = beforeWrite();
         const { clip } = needClip(store, req.clipId);
@@ -3632,6 +3714,18 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         }
         // 与 set_curve 同一套可读名解析：`blur.amount` → `<uuid>.amount`，歧义即报错。
         const param = resolveCurveKey(clip, req.param);
+        const prof = profile ?? 'full';
+        if (
+          clip.kind === 'source' &&
+          isFrozenSourceType(clip.source.type, prof) &&
+          !frozenClipCurveKeyAllowed(param)
+        ) {
+          throw new ControlFailure(
+            'not-available',
+            tr('agent.profile.sourceFrozen', { type: clip.source.type }),
+            { profile: prof, validIds: ['opacity', 'transform.*'] },
+          );
+        }
         const gain = req.gain === undefined ? MOD_DEFAULT_GAIN : Number(req.gain);
         if (!Number.isFinite(gain)) {
           throw new ControlFailure('invalid-argument', tr('agent.mod.badGain', { gain: String(req.gain) }));
@@ -3643,11 +3737,23 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       });
     },
 
-    async unbindModulator(clipId, param, modulatorId) {
+    async unbindModulator(clipId, param, modulatorId, profile) {
       return run(() => {
         const store = beforeWrite();
         const { clip } = needClip(store, clipId);
         const key = resolveCurveKey(clip, param);
+        const prof = profile ?? 'full';
+        if (
+          clip.kind === 'source' &&
+          isFrozenSourceType(clip.source.type, prof) &&
+          !frozenClipCurveKeyAllowed(key)
+        ) {
+          throw new ControlFailure(
+            'not-available',
+            tr('agent.profile.sourceFrozen', { type: clip.source.type }),
+            { profile: prof, validIds: ['opacity', 'transform.*'] },
+          );
+        }
         const current = clip.mods?.[key] ?? [];
         const next = modulatorId ? current.filter((s) => s.ref !== modulatorId) : [];
         if (next.length === current.length) {
@@ -6988,7 +7094,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'closePluginPanel'
     | 'invokePluginAction'
   > = {
-    async pluginTry(input) {
+    async pluginTry(input, profile) {
       return run(async () => {
         needStore();
         return tryPlugin({
@@ -6996,6 +7102,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           projectKey: ctx.getProjectKey?.() ?? null,
           drafts: pluginDrafts,
           readSource: ctx.readPluginSource ?? null,
+          profile: profile ?? 'full',
+          unload: ctx.unloadPlugin ?? null,
           input: {
             id: String(input?.id ?? ''),
             name: String(input?.name ?? ''),
@@ -7062,7 +7170,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       );
     },
 
-    async pluginInstall(pluginId, confirm) {
+    async pluginInstall(pluginId, confirm, profile) {
       return run(() => {
         assertHomeOnly('plugin_install');
         return installPlugin({
@@ -7071,6 +7179,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           projectKey: ctx.getProjectKey?.() ?? null,
           persist: ctx.persistPlugin ?? null,
           pluginId,
+          profile: profile ?? 'full',
           confirm: confirm === true,
         });
       });

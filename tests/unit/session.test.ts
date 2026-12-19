@@ -75,6 +75,11 @@ describe('parseSession：坏输入逐项降级', () => {
     expect(parseSession({ view: { kind: 'typography' } })?.view).toEqual({ kind: 'timeline' });
     expect(parseSession({ view: { kind: 'timeline' } })?.view).toEqual({ kind: 'timeline' });
   });
+
+  it('three 操控页视图可以往返', () => {
+    const s = parseSession({ playT: 1, selectedClipIds: [], view: { kind: 'three', clipId: 't1' } });
+    expect(s?.view).toEqual({ kind: 'three', clipId: 't1' });
+  });
 });
 
 describe('serializeSession：内容没变 → 字节没变', () => {

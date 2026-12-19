@@ -140,7 +140,7 @@ export interface UiContextSnapshot {
    * `timeline` = 时间轴主界面；`typography` = 排版编辑器；`grade` = 调色页；
    * `particles` = 粒子编辑器（参数量大的全屏子系统同一族）。
    */
-  view: 'timeline' | 'typography' | 'grade' | 'particles';
+  view: 'timeline' | 'typography' | 'grade' | 'particles' | 'three';
   /** 播放头（秒）。与 `ControlContext.getPlayT()` 同口径，未吸附。 */
   playT: number;
   fps: number;
@@ -184,7 +184,9 @@ export function renderUiContext(snap: UiContextSnapshot): string {
           ? 'the particle editor (full-screen parameter workspace)'
           : snap.view === 'grade'
             ? 'the color grading page'
-            : 'the timeline'),
+            : snap.view === 'three'
+              ? 'the three clip control page'
+              : 'the timeline'),
     `- Playhead: ${seconds}s = frame ${frame} = bar ${bar}, beat ${beat} (${bpb} beats/bar, ${snap.beatGrid.bpm} bpm)`,
     refLine('Selected clips', snap.selectedClips),
     refLine('Selected typography elements', snap.selectedElements),

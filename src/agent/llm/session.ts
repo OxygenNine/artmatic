@@ -58,6 +58,13 @@ import {
   type ToolsetId,
 } from '../toolsets';
 import { RESUME_NOTE, SUMMARY_SYSTEM, SYSTEM_PROMPT, summaryRequest } from './prompt';
+import {
+  filterToolsForProfile,
+  toolAllowedInProfile,
+  toolsetAllowedInProfile,
+  withProfilePrompt,
+  type AgentProfileId,
+} from '../profile';
 import { streamChat } from './transport';
 import { parseToolArguments } from './tool-args';
 import { apisOf, contextLimitOf, supportsImages } from './providers/registry';
@@ -289,6 +296,13 @@ export interface SessionOptions {  config: LlmConfig;
    * 必须是**整会话不变的常量** —— 同一条缓存纪律，见 `uiSnapshotText()`。
    */
   systemPrompt?: string;
+  /**
+   * 会话级 Agent Profile（`full` / `minimal`）。缺省 `full`。
+   *
+   * 决定系统提示附加片段、公布前的工具过滤与执行前的拒绝（见 `profile.ts`）。
+   * 会话中途切换走 `setProfile()`，会整体替换系统提示并收窄已挂载工具集。
+   */
+  profile?: AgentProfileId;
   /** 这一轮可用的工具清单。缺省 = `toolsFor(...)` 的全集过滤。 */
   tools?: readonly ToolSpec[];
   /** 独立上下文预算。缺省 = 当前模型的窗口。 */
@@ -472,8 +486,11 @@ export class AgentSession {
   private lastPlanRemindStep = 0;
   /** 已挂载的工具集（默认只有 core）；`use_toolset` 改它，下一次模型调用生效。 */
   private activeToolsets: Set<ToolsetId> = initialToolsets();
+  /** 当前会话的 Profile（见 `profile.ts`）。 */
+  private profile: AgentProfileId = 'full';
 
   constructor(private readonly opts: SessionOptions) {
+    this.profile = opts.profile ?? 'full';
     // 系统提示是**纯常量**，见 `uiSnapshotText` 的注释（缓存纪律）。
     this.messages = [{ role: 'system', content: this.sysPrompt }];
     const restored = (opts.initialMessages ?? []).filter(
@@ -552,7 +569,27 @@ export class AgentSession {
 
   /** 系统提示的唯一读取点。见 `SessionOptions.systemPrompt` 的注释。 */
   private get sysPrompt(): string {
-    return this.opts.systemPrompt ?? SYSTEM_PROMPT;
+    return withProfilePrompt(this.opts.systemPrompt ?? SYSTEM_PROMPT, this.profile);
+  }
+
+  /** 当前 Profile（子代理 / 测试读）。 */
+  get currentProfile(): AgentProfileId {
+    return this.profile;
+  }
+
+  /**
+   * 切换 Profile。系统提示随会话级配置整体替换（会付出一次前缀未命中，
+   * 但 Profile 切换本来就是用户显式动作），已挂载工具集立刻按新 Profile 收窄。
+   */
+  setProfile(profile: AgentProfileId): void {
+    if (this.profile === profile) return;
+    this.profile = profile;
+    if (this.messages[0]?.role === 'system') {
+      this.messages[0] = { role: 'system', content: this.sysPrompt };
+    }
+    this.activeToolsets = new Set(
+      [...this.activeToolsets].filter((id) => toolsetAllowedInProfile(id, profile)),
+    );
   }
 
   /** 当前 (provider, model) 的上下文窗口。切换模型后立刻生效。 */
@@ -603,8 +640,11 @@ export class AgentSession {
     });
 
     if (tool === 'toolsets') {
-      const data = summarizeToolsets(available, this.activeToolsets, (id) =>
-        tr(TOOLSET_LABEL_KEYS[id]),
+      const data = summarizeToolsets(
+        available,
+        this.activeToolsets,
+        (id) => tr(TOOLSET_LABEL_KEYS[id]),
+        this.profile,
       );
       return { out: { ok: true, text: JSON.stringify({ ok: true, data }) } };
     }
@@ -620,12 +660,22 @@ export class AgentSession {
     if (args.on !== undefined && typeof args.on !== 'boolean') {
       return { out: fail('invalid-argument', tr('agent.toolset.badOn')) };
     }
-    const change = applyToolsetChange(available, this.activeToolsets, rawName, args.on !== false);
+    const change = applyToolsetChange(
+      available,
+      this.activeToolsets,
+      rawName,
+      args.on !== false,
+      this.profile,
+    );
     if (!change.ok) {
       return {
-        out: fail('not-found', tr('agent.toolset.unknown', { name: rawName }), {
-          validIds: change.validIds,
-        }),
+        out: fail(
+          change.code,
+          change.code === 'not-available'
+            ? tr('agent.profile.toolsetForbidden', { name: rawName })
+            : tr('agent.toolset.unknown', { name: rawName }),
+          { validIds: change.validIds },
+        ),
       };
     }
     return {
@@ -1027,8 +1077,9 @@ export class AgentSession {
     images: { base64: string; mimeType: string }[] = [],
     refs: readonly ContextRef[] = [],
     skills: readonly string[] = [],
-    opts: { mode?: AgentMode } = {},
+    opts: { mode?: AgentMode; profile?: AgentProfileId } = {},
   ): Promise<void> {
+    if (opts.profile) this.setProfile(opts.profile);
     const typed = text.trim();
     /*
      * 这一句的语境 = 模式声明 + 用户标注的对象 + 用户点名的技能 + 此刻的界面 +
@@ -1153,7 +1204,7 @@ export class AgentSession {
        * 「发给模型的 schema 里没有」挡不住幻觉调用，而 `TOOL_BY_NAME` 是全集。
        */
       const apis = apisOf(this.opts.config.providerId);
-      const availableTools =
+      const baseAvailable =
         this.opts.tools ??
         toolsFor({
           search: Boolean(apis.search),
@@ -1162,12 +1213,19 @@ export class AgentSession {
           subagents: Boolean(this.opts.subagents?.available()),
         });
       /*
+       * Profile 过滤在公布前完成：被禁的工具不进 schema；执行前还会再拒绝一次
+       * （见循环里 `toolAllowedInProfile`），挡住模型从历史 / 索引里编出的名字。
+       */
+      const availableTools = filterToolsForProfile(baseAvailable, this.profile);
+      /*
        * 工具集默认只公布 core（`toolsets.ts`）：meta 工具永远在，其余组由
        * `use_toolset` 挂载。子代理传 `opts.tools`（预设清单）时绕过这一层 ——
        * 它们的能力范围由父代理的预设定死，不是另一个可切换的工具集。
        */
-      let tools = this.opts.tools ?? advertiseTools(availableTools, this.activeToolsets);
-      const toolNames = this.opts.tools ? new Set(this.opts.tools.map((t) => t.name)) : null;
+      let tools = this.opts.tools
+        ? filterToolsForProfile(this.opts.tools, this.profile)
+        : advertiseTools(availableTools, this.activeToolsets, this.profile);
+      const toolNames = this.opts.tools ? new Set(tools.map((t) => t.name)) : null;
       /*
        * 连续重复计数（见 `REPEAT_WARN`）：只在**紧邻的上一次**调用同工具同参数时累加。
        * 每轮任务新建一份 = 新任务自动清零；插话（用户开口）也清零，见 drain 处。
@@ -1340,6 +1398,36 @@ export class AgentSession {
           const callId = call.id;
           let args: Record<string, unknown> = {};
           /*
+           * Profile 闸门：在 `execute` / `ask_user` / meta 分支之前。schema 里
+           * 没有挡不住模型从历史或索引里照抄一个被禁的名字。
+           */
+          if (!toolAllowedInProfile(call.name, this.profile)) {
+            const out: ToolOutcome = {
+              ok: false,
+              code: 'not-available',
+              text: JSON.stringify({
+                ok: false,
+                error: {
+                  code: 'not-available',
+                  message: tr('agent.profile.forbiddenTool', { name: call.name }),
+                },
+              }),
+            };
+            this.pushToolResult(callId, out);
+            this.opts.onEvent({
+              kind: 'tool',
+              callId,
+              name: call.name,
+              args: {},
+              status: 'error',
+              code: 'not-available',
+              text: out.text,
+              tokens: stepTokens,
+            });
+            resetStreak();
+            continue;
+          }
+          /*
            * 白名单闸门。**必须在 `ask_user` 分支之前**：那一支不经过
            * `execute`，只靠「schema 里没给」挡不住模型自己编一个名字 ——
            * 子代理幻觉调用 `ask_user` 会真的给用户弹一张问答卡。
@@ -1418,7 +1506,7 @@ export class AgentSession {
             );
             if (handled.nextActive) {
               this.activeToolsets = handled.nextActive;
-              tools = advertiseTools(availableTools, this.activeToolsets);
+              tools = advertiseTools(availableTools, this.activeToolsets, this.profile);
             }
             const out = handled.out;
             this.pushToolResult(callId, out);
@@ -1539,6 +1627,7 @@ export class AgentSession {
             ...(this.opts.ownerId ? { ownerId: this.opts.ownerId } : {}),
             // `wait_for_agent` 靠它响应父代理的「停止」；不传就要等满墙钟。
             signal,
+            profile: this.profile,
           });
           this.ensureCurrent(generation);
           // 厂商按次计费不出现在 usage 里，记下来给 turn-end 的账单用。
@@ -1619,17 +1708,20 @@ export class AgentSession {
               );
             } else if (approved && kind === 'try') {
               out = outcomeOf(
-                await this.opts.control.pluginTry({
-                  id: String(args.id ?? pluginId),
-                  name: String(args.name ?? ''),
-                  // 模型没传 source = 用草稿（`plugin_edit` 之后那条路）。
-                  // 这里**不能**塞空串：控制平面会把它当成「有一份空源码」。
-                  ...(typeof args.source === 'string' ? { source: args.source } : {}),
-                  confirm: true,
-                }),
+                await this.opts.control.pluginTry(
+                  {
+                    id: String(args.id ?? pluginId),
+                    name: String(args.name ?? ''),
+                    // 模型没传 source = 用草稿（`plugin_edit` 之后那条路）。
+                    // 这里**不能**塞空串：控制平面会把它当成「有一份空源码」。
+                    ...(typeof args.source === 'string' ? { source: args.source } : {}),
+                    confirm: true,
+                  },
+                  this.profile,
+                ),
               );
             } else if (approved && pluginId) {
-              out = outcomeOf(await this.opts.control.pluginInstall(pluginId, true));
+              out = outcomeOf(await this.opts.control.pluginInstall(pluginId, true, this.profile));
             }
             this.ensureCurrent(generation);
           }

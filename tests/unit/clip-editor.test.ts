@@ -69,4 +69,8 @@ describe('clipEditorOf', () => {
     expect(hasFullscreenEditor('particles')).toBe(true);
     expect(clipEditorOf(source('algo', 'particles'))).toBe('particles');
   });
+
+  it('three：源类型即操控页，不论有没有声明 params / controls', () => {
+    expect(clipEditorOf(source('three'))).toBe('three');
+  });
 });

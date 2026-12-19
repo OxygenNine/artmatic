@@ -540,7 +540,7 @@
 ## 可调项过多的功能做成全屏子系统
 
 参数超过约 20 项时，检查器的一列平铺放不下。这类功能要做成工程视图，双击片段进入。
-排版、调色、粒子三个编辑器都遵守下面几条。
+排版、调色、粒子与 three 操控页都遵守下面几条。
 
 工程视图存在 `ProjectView`（`ui/app-state.svelte.ts`）上。切到别的工程再切回来，
 页面还停在原处。页面只存 `clipId`，内容始终读 `store.project`。
@@ -586,6 +586,21 @@ Esc 回时间轴。离开时调 `appState.refreshPreview()`，否则预览尺寸
 `clip` 派生必须 `structuredClone` 出一份新引用（同 `Inspector.svelte::found`）：
 只 `void appState.version` 时 store 是原地改的、`found.clip` 恒等 ⇒ Svelte 5 判定
 「派生没变」⇒ 拖滑杆时**画面在动、把手与数字不动**（`ui/AGENTS.md`「根因一」）。
+
+## three 操控页（`ui/three/`）
+
+双击任意 three 片段进入（`view.kind === 'three'`）。三列写在 `.body.is-three`：
+左列 `ThreePanels` 按 `params()` 的 `group` 列可调项，中列仍是常驻 `Preview`，
+右列 `ThreeSourcePanel` 是只读源码 + Agent 面板入口，工具条换成片段内时间条
+`ThreeClipBar`。时间轴角标用 `data-adjustable` 区分是否声明了 `params()` / `controls()`。
+
+画面叠加层 `ThreeOverlay` 挂在 `Preview.svelte` 的 `.pv-stage` 里（与 canvas 同一
+坐标基准），矩形全部来自代码的 `controls(params)`，宿主不存平行几何数据。拖拽是
+`beginTx → touch → endTx` 的一笔撤销，Esc / pointercancel / 卸载都 `cancelTx`；
+被曲线或调制器驱动的参数面板禁用滑杆、叠加层 `data-movable="false"` 且不可手拖。
+曲线值用 `resolveThreeParams` + `resolveParam` 求值（与渲染同一入口），
+`ThreePanels` 的滑杆必须自己接 `NumberInput` 的 `onliveend`（`NumericField` 不转发
+它；值实时更新时 NumberInput 不再触发 `onchange`，事务会悬空）。
 
 ## 调色页（`ui/grade/`）
 

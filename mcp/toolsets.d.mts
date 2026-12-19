@@ -13,9 +13,13 @@ export declare const TOOLSETS: Record<string, ToolsetDef>;
 export declare const TOOLSET_NAMES: string[];
 export declare const META_TOOL_NAMES: string[];
 export declare function toolsetOf(toolName: string): string;
-export declare function toolsInToolset(name: string): string[];
-export declare function parseToolsetSpec(raw: string | undefined): {
+export declare function toolsetsForProfile(profile?: string): string[];
+export declare function toolsInToolset(name: string, profile?: string): string[];
+export declare function parseToolsetSpec(
+  raw: string | undefined,
+  profile?: string,
+): {
   active: string[];
   unknown: string[];
 };
-export declare function advertisedNames(active: Iterable<string>): Set<string>;
+export declare function advertisedNames(active: Iterable<string>, profile?: string): Set<string>;

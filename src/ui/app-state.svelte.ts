@@ -454,7 +454,8 @@ export type ProjectView =
   | { kind: 'typography'; clipId: string }
   | { kind: 'grade'; clipId: string }
   | { kind: 'particles'; clipId: string }
-  | { kind: 'layout3d'; clipId: string };
+  | { kind: 'layout3d'; clipId: string }
+  | { kind: 'three'; clipId: string };
 
 /**
  * 「打开工程」的四个阶段，按**真实发生顺序**排。
@@ -1565,6 +1566,7 @@ class AppState {
     if (kind === 'typography') return { kind: 'typography', clipId: view.clipId };
     if (kind === 'grade') return { kind: 'grade', clipId: view.clipId };
     if (kind === 'layout3d') return { kind: 'layout3d', clipId: view.clipId };
+    if (kind === 'three') return { kind: 'three', clipId: view.clipId };
     return { kind: 'particles', clipId: view.clipId };
   }
 
@@ -1907,6 +1909,17 @@ class AppState {
     return v.kind === 'particles' ? v.clipId : null;
   }
 
+  /** 当前工程停在 three 操控页（与其它全屏子系统互斥）。 */
+  get threeOpen(): boolean {
+    return this.activeProject.view.kind === 'three';
+  }
+
+  /** 操控页正在编辑的片段 id（`null` = 不在操控页）。 */
+  get threeClipId(): string | null {
+    const v = this.activeProject.view;
+    return v.kind === 'three' ? v.clipId : null;
+  }
+
   /** 当前工程是不是内置演示 tab（不落盘：不自动保存、关闭不问保存）。 */
   get activeIsBuiltinDemo(): boolean {
     return this.activeProject.demo?.kind === 'builtin';
@@ -2043,6 +2056,10 @@ class AppState {
       this.openLayoutEditor(clip.id);
       return;
     }
+    if (editor === 'three') {
+      this.openThreeEditor(clip.id);
+      return;
+    }
     // 没有专属子系统的片段：只打开检查器抽屉，**不发「功能尚未实现」** ——
     // 纯色 / 字幕 / 生成器这类本来就该在检查器里改，提示反而像出了问题。
     this.drawerOpen = true;
@@ -2119,6 +2136,37 @@ class AppState {
     this.renderer?.onSeek();
   }
 
+  /**
+   * 进 three 操控页。复用主 `Preview` 与 `playT`，不另开 WebGL 上下文。
+   *
+   * 播放头不在片段内时先落到片段起点：操控页显示的是合成画面，播放头在外面
+   * 时那条片段根本不在画面里，叠加的可调框会浮在别的画面上。
+   */
+  openThreeEditor(clipId: string): void {
+    const found = this.store.findClip(clipId);
+    if (!found || found.clip.kind !== 'source' || found.clip.source.type !== 'three') return;
+    this.selectedClipId = clipId;
+    this.setProjectView({ kind: 'three', clipId });
+    if (this.mediaPoolOpen) this.mediaPoolOpen = false;
+    if (this.agentOpen) this.agentOpen = false;
+    if (this.modulatorOpen) this.modulatorOpen = false;
+    if (this.issuesOpen) this.issuesOpen = false;
+    if (this.playing) this.pause();
+    if (this.playT < found.clip.start || this.playT >= found.clip.end) this.seek(found.clip.start);
+    else this.renderer?.onSeek();
+  }
+
+  closeThreeEditor(projectId: string = this.activeProjectId): void {
+    const p = this.projects.find((x) => x.id === projectId);
+    if (!p || p.view.kind !== 'three') return;
+    if (projectId === this.activeProjectId) {
+      this.pendingGestureCancel?.();
+      this.pendingGestureCancel = null;
+    }
+    this.setProjectView({ kind: 'timeline' }, projectId);
+    if (projectId === this.activeProjectId) this.refreshPreview();
+  }
+
   closeLayoutView(projectId: string = this.activeProjectId): void {
     const p = this.projects.find((x) => x.id === projectId);
     if (!p || p.view.kind !== 'layout3d') return;
@@ -2141,8 +2189,7 @@ class AppState {
     if (projectId === this.activeProjectId) this.refreshPreview();
   }
 
-  closeGradeEditor(projectId: string = this.activeProjectId): void {
-    const p = this.projects.find((x) => x.id === projectId);
+  closeGradeEditor(projectId: string = this.activeProjectId): void {    const p = this.projects.find((x) => x.id === projectId);
     if (!p || p.view.kind !== 'grade') return;
     if (projectId === this.activeProjectId) {
       this.pendingGestureCancel?.();

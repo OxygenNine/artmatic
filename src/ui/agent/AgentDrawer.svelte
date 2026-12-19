@@ -65,6 +65,23 @@
   /** 「新会话」在任务跑到一半时点：先弹确认（会中断这一轮）。 */
   let confirmNewChat = $state(false);
   let menuEl = $state<HTMLDivElement | null>(null);
+  /** 输入框左下角「+」的二级菜单（附图 / 自动审查）。 */
+  let toolsMenuOpen = $state(false);
+  let composerToolsEl = $state<HTMLDivElement | null>(null);
+
+  /** 极简模式三态图标：自动 / 极简 / 完整。 */
+  const PROFILE_ICON = {
+    auto: 'focus',
+    minimal: 'minimize-2',
+    full: 'maximize',
+  } as const;
+  const profileStateLabel = $derived.by(() => {
+    const choice = agentState.profileChoice;
+    return tr(
+      choice === 'auto' ? 'agent.profile.auto' : choice === 'minimal' ? 'agent.profile.minimal' : 'agent.profile.full',
+    );
+  });
+  const profileTip = $derived(tr('agent.profile.toggleTip', { state: profileStateLabel }));
 
   /*
    * 子代理列表只喂给输入框上方的悬浮入口（`SubagentDock`）。点开一个子代理 =
@@ -198,6 +215,10 @@
     if (e.key === 'Escape' && agentState.busy) {
       e.preventDefault();
       agentState.stop();
+    }
+    if (e.key === 'Escape' && toolsMenuOpen) {
+      e.preventDefault();
+      toolsMenuOpen = false;
     }
   }
 
@@ -361,6 +382,15 @@
   }
 
   /* ------------------------------------------------------------ 下拉菜单 */
+
+  $effect(() => {
+    if (!toolsMenuOpen) return;
+    const onDown = (e: PointerEvent): void => {
+      if (composerToolsEl && !composerToolsEl.contains(e.target as Node)) toolsMenuOpen = false;
+    };
+    window.addEventListener('pointerdown', onDown, true);
+    return () => window.removeEventListener('pointerdown', onDown, true);
+  });
 
   $effect(() => {
     if (!menuOpen) return;
@@ -1126,29 +1156,76 @@
           data-testid="agent-file-input"
           onchange={(e) => void addFiles((e.currentTarget as HTMLInputElement).files)}
         />
-        <IconButton
-          icon="image-plus"
-          label={tr('agent.attachImage')}
-          size="sm"
-          testid="agent-attach"
-          onclick={pickFiles}
-        />
-        <IconButton
-          icon="microscope"
-          label={tr('agent.review.toggle')}
-          tipText={tr('agent.review.toggleTip')}
-          size="sm"
-          testid="agent-review-toggle"
-          active={agentState.prefs.reviewAfterTurn}
-          onclick={() => agentState.setPrefs({ reviewAfterTurn: !agentState.prefs.reviewAfterTurn })}
-        />
+        <div class="composer-tools" bind:this={composerToolsEl}>
+          <IconButton
+            icon="plus"
+            label={tr('agent.composer.moreTools')}
+            size="sm"
+            testid="agent-composer-plus"
+            active={toolsMenuOpen}
+            onclick={() => {
+              toolsMenuOpen = !toolsMenuOpen;
+              menuOpen = false;
+            }}
+          />
+          {#if toolsMenuOpen}
+            <div class="agent-menu tools-menu" role="menu" data-testid="agent-composer-tools-menu">
+              <button
+                type="button"
+                class="agent-menu-item tools-item"
+                role="menuitem"
+                data-testid="agent-attach"
+                onclick={() => {
+                  toolsMenuOpen = false;
+                  pickFiles();
+                }}
+              >
+                <Icon name="image-plus" size={12} />
+                <span>{tr('agent.attachImage')}</span>
+              </button>
+              <button
+                type="button"
+                class="agent-menu-item tools-item"
+                class:active={agentState.prefs.reviewAfterTurn}
+                role="menuitemcheckbox"
+                aria-checked={agentState.prefs.reviewAfterTurn}
+                data-testid="agent-review-toggle"
+                onclick={() => {
+                  agentState.setPrefs({ reviewAfterTurn: !agentState.prefs.reviewAfterTurn });
+                  toolsMenuOpen = false;
+                }}
+              >
+                <Icon name="microscope" size={12} />
+                <span>{tr('agent.review.toggle')}</span>
+                {#if agentState.prefs.reviewAfterTurn}
+                  <span class="tools-check"><Icon name="check" size={11} /></span>
+                {/if}
+              </button>
+            </div>
+          {/if}
+          <button
+            type="button"
+            class="profile-toggle"
+            data-testid="agent-profile-toggle"
+            data-state={agentState.profileChoice}
+            data-profile={agentState.profile}
+            aria-label={profileTip}
+            use:tip={{ text: profileTip, placement: 'top' }}
+            onclick={() => agentState.cycleProfile()}
+          >
+            <Icon name={PROFILE_ICON[agentState.profileChoice]} size={12} />
+          </button>
+        </div>
         <button
           type="button"
           class="model-chip"
           data-testid="agent-composer-meta"
           title={tr('agent.composer.more')}
           aria-expanded={menuOpen}
-          onclick={() => (menuOpen = !menuOpen)}
+          onclick={() => {
+            menuOpen = !menuOpen;
+            toolsMenuOpen = false;
+          }}
         >
           <ProviderLogo id={agentState.prefs.providerId} size={12} />
           <span class="model-name">{agentState.model}</span>
@@ -1931,6 +2008,53 @@
   }
   .hidden-file {
     display: none;
+  }
+  .composer-tools {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+  }
+  .tools-menu {
+    min-width: 168px;
+    padding: 4px;
+  }
+  .tools-item {
+    gap: 6px;
+  }
+  .tools-check {
+    display: inline-flex;
+    align-items: center;
+    margin-left: auto;
+    color: var(--accent);
+  }
+  .profile-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .profile-toggle:hover {
+    background: var(--surface-hover);
+    color: var(--text-primary);
+  }
+  .profile-toggle[data-state='auto'] {
+    color: var(--text-secondary);
+  }
+  .profile-toggle[data-state='minimal'] {
+    background: var(--accent-weak);
+    color: var(--accent);
+  }
+  .profile-toggle[data-state='full'] {
+    color: var(--text-muted);
   }
   .model-chip {
     display: inline-flex;

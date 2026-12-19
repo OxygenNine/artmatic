@@ -3,6 +3,7 @@
   import { appState } from './app-state.svelte';
   import PreviewToolbar from './PreviewToolbar.svelte';
   import QuadHandles from './QuadHandles.svelte';
+  import ThreeOverlay from './three/ThreeOverlay.svelte';
   import IssueOverlay from './issues/IssueOverlay.svelte';
   import PlanShotOverlay from './agent/PlanShotOverlay.svelte';
   import { createIssueAt } from './issues/issue-actions';
@@ -318,6 +319,10 @@
     -->
     <IssueOverlay {canvas} stage={stageEl} />
     <QuadHandles {canvas} stage={stageEl} />
+    <!-- three 操控页的控件层：复用同一块 stage / canvas，不另开上下文。 -->
+    {#if appState.threeOpen}
+      <ThreeOverlay />
+    {/if}
   </div>
   <!--
     两帧并排浮层。`#gl` 是 static、这是 absolute → 它盖在 GL 画布上；工具栏在它之后

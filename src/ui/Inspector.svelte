@@ -1538,6 +1538,24 @@ import { hashSeed, mulberry32 } from '../core/prng';
                   onchange={(v) => setThreeParam(clip, p.key, v)}
                 />
               </Field>
+            {:else if p.type === 'text'}
+              <Field label={resolveLabel(p.label, tr)}>
+                <TextField
+                  value={String(val)}
+                  ariaLabel={resolveLabel(p.label, tr)}
+                  maxLength={128}
+                  testid={`three-param-${p.key}`}
+                  onchange={(v) => setThreeParam(clip, p.key, v)}
+                />
+              </Field>
+            {:else if p.type === 'asset'}
+              <AssetField
+                label={resolveLabel(p.label, tr)}
+                value={String(val)}
+                items={() => patternAssets.list()}
+                testid={`three-param-${p.key}`}
+                onchange={(v) => setThreeParam(clip, p.key, v)}
+              />
             {/if}
           {/each}
         {:else if !threeRef}
@@ -2030,6 +2048,13 @@ import { hashSeed, mulberry32 } from '../core/prng';
           icon="sparkles"
           testid="edit-particles"
           onclick={() => appState.openParticleEditor(clip.id)}
+        />
+      {:else if clipEditorOf(clip) === 'three'}
+        <Button
+          label={tr('insp.editThree')}
+          icon="sliders-horizontal"
+          testid="edit-three"
+          onclick={() => appState.openThreeEditor(clip.id)}
         />
       {/if}
       <Button

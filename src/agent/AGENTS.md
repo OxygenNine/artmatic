@@ -83,6 +83,17 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
   `core` —— 新增排版 / 插件 / 3D 工具必须用对应前缀，否则会落进 core 把默认公布数推高；
   感知层新工具要同时进 `toolsets.ts::LOOK_TOOLS` 与 `mcp/toolsets.mjs` 的 look 名单。
   `tests/unit/agent-toolsets.test.ts` 断言两端逐工具组归属一致。
+- **Profile（会话级能力面，`profile.ts`）在工具集之上再收一道**：`full` / `minimal`
+  （three-only，Wish 下默认生效，三态偏好在 `AgentPrefs.profile`，生效值随会话记录保存）。
+  `minimal` 隐藏并拒绝 `typo_*` / `layout3d_*` / `get_typography_*` / `set_generator` /
+  `seed_pattern_from_asset`；工具集只允许 `core` / `plugin` / `look`（`use_toolset` 与 summary
+  同规则收窄）；`add_clip` kind 只收 `three` / `solid` / `image` / `video`（控制平面入口也校验）；
+  已有 text/subtitle/algo/layout 片段照常渲染但专用内容不可写；`plugin_*` 保留，但插件清单只允许
+  `effects` 与 `three`（静态检查在 `import` 之前拒绝 `generators` 与 `typography`）。
+  四个入口保持一致：公布前过滤（session / MCP `list`）、执行前拒绝（session / executor / MCP
+  `CallTool`）、子代理 `presetTools(preset, profile)`、控制平面方法显式接 `profile` 参数。
+  `getCapabilities` 按 Profile 裁剪并把 `features.three` 放在清单最前。MCP 侧镜像规则在
+  `mcp/profile.mjs`，由 `tests/unit/agent-profile.test.ts` 逐工具对齐。加受限能力时四处同改。
 - **应用内切换工具集是会话内的**：`AgentSession.activeToolsets` 默认 `{core}`；模型调
   `use_toolset({ name, on? })` 后立刻重算 `tools`，**下一次模型调用**的 schema 就换；
   `toolsets` 返回索引与挂载状态。两个 meta 工具标 `meta:true`，永远可见、不计数、不进

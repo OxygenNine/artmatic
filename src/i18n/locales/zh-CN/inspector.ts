@@ -208,6 +208,7 @@ export const inspector = {
   'insp.editTypography': '编辑排版',
   'insp.editGrade': '编辑调色',
   'insp.editLayout3d': '编辑 3D 草稿',
+  'insp.editThree': '编辑 three 片段',
   'insp.splitAtPlayhead': '在播放头分割',
 
   /* ------------------------------------------------ 关键帧 / 曲线 */

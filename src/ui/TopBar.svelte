@@ -61,6 +61,7 @@
       inGrade: p.view.kind === 'grade',
       inParticles: p.view.kind === 'particles',
       inLayout: p.view.kind === 'layout3d',
+      inThree: p.view.kind === 'three',
       active: p.id === appState.activeProjectId,
       demo: p.demo ?? null,
     }));
@@ -205,6 +206,11 @@
                 <Icon name="box" size={11} />
               </span>
               <span class="sep">·</span>
+            {:else if t.inThree}
+              <span class="tab-view" data-testid={`project-tab-three-${t.i}`}>
+                <Icon name="code" size={11} />
+              </span>
+              <span class="sep">·</span>
             {/if}
             <span class="tab-name">{t.name}</span>
             {#if t.demo}
@@ -217,7 +223,7 @@
             {/if}
           </button>
 
-          {#if t.inTypo || t.inGrade || t.inParticles || t.inLayout}
+          {#if t.inTypo || t.inGrade || t.inParticles || t.inLayout || t.inThree}
             <!-- 回到时间轴。用箭头而不是 ×：同一行里还有「关闭工程」，
                  两个 × 会让人分不清哪个是哪个。 -->
             <button
@@ -232,7 +238,9 @@
                     ? appState.closeParticleEditor(t.id)
                     : t.inLayout
                       ? appState.closeLayoutView(t.id)
-                      : appState.closeGradeEditor(t.id)}
+                      : t.inThree
+                        ? appState.closeThreeEditor(t.id)
+                        : appState.closeGradeEditor(t.id)}
             >
               <Icon name="arrow-left" size={11} />
             </button>

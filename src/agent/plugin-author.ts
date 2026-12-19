@@ -29,6 +29,7 @@ import { listTypoHooks } from '../typography/hook-registry';
 import { tr } from '../i18n/index.svelte';
 import { checkPluginSource } from './plugin-check';
 import { applyUniqueEdit, grepSource, sourceLines, viewSource } from './plugin-text';
+import { pluginBlockViolation, type AgentProfileId } from './profile';
 import { ControlFailure } from './types';
 import type {
   AgentPluginHost,
@@ -166,6 +167,25 @@ async function resolveSource(opts: PluginSourceRef & { pluginId: string }): Prom
 
 /* --------------------------------------------------------------- 试挂 */
 
+/**
+ * Profile 对插件清单的限制：极简模式只允许 effects 与 three，不允许
+ * generators（含 SDF 生成器）与 typography。静态检查在 import 之前做 ——
+ * 被拒的清单根本不会进主世界执行。
+ */
+async function assertProfileAllowsManifest(
+  source: string,
+  profile: AgentProfileId | undefined,
+): Promise<void> {
+  if (!profile || profile === 'full') return;
+  const checked = await checkPluginSource(source);
+  const violation = pluginBlockViolation(checked.blocks, profile);
+  if (!violation) return;
+  throw new ControlFailure('not-available', tr('agent.profile.pluginRestricted'), {
+    profile,
+    blocked: violation,
+  });
+}
+
 export async function tryPlugin(opts: {
   host: AgentPluginHost | null;
   projectKey: string | null;
@@ -174,6 +194,10 @@ export async function tryPlugin(opts: {
   input: { id: string; name: string; source?: string };
   /** 用户已确认「这次可以在页面里执行」。默认 false = 返回 needs-approval。 */
   confirm?: boolean;
+  /** 当前会话 Profile；minimal 时拒绝 generators / typography 块。 */
+  profile?: AgentProfileId;
+  /** 运行期兜底：动态构造的清单静态检查看不出块，挂载后再按 info 拒绝并卸载。 */
+  unload?: ((pluginId: string) => Promise<void>) | null;
 }): Promise<PluginTryResult> {
   const { host, projectKey, drafts } = opts;
   if (!host) throw new ControlFailure('not-ready', tr('agent.plugin.noHost'));
@@ -191,6 +215,8 @@ export async function tryPlugin(opts: {
   const id = resolved.pluginId;
   const source = resolved.source;
   const name = opts.input.name || resolved.name || id;
+
+  await assertProfileAllowsManifest(source, opts.profile);
 
   const bytes = encode(source);
 
@@ -236,6 +262,22 @@ export async function tryPlugin(opts: {
 
   const registered = qualifiedIds(outcome.pluginId, info);
   const issues = mergeIssues(outcome.issues, info?.issues ?? []);
+  /*
+   * 动态构造的清单（`export const plugin = make()`）静态检查拿不到块，这里按
+   * 实际挂载结果再判一次：极简模式下出现 generator / hook 就卸载并拒绝。
+   */
+  if (
+    opts.profile === 'minimal' &&
+    ((info?.generatorCount ?? 0) > 0 || (info?.hookCount ?? 0) > 0)
+  ) {
+    await opts.unload?.(outcome.pluginId);
+    drafts.delete(outcome.pluginId);
+    if (outcome.pluginId !== id) drafts.delete(id);
+    throw new ControlFailure('not-available', tr('agent.profile.pluginRestricted'), {
+      profile: opts.profile,
+      pluginId: outcome.pluginId,
+    });
+  }
   const status = info?.status ?? (outcome.ok ? 'ok' : 'failed');
   const ok = status === 'ok' || status === 'partial';
 
@@ -404,11 +446,15 @@ export async function installPlugin(opts: {
   persist: ((pluginId: string, source: string) => Promise<boolean>) | null;
   pluginId: string;
   confirm: boolean;
+  /** 当前会话 Profile；minimal 时拒绝 generators / typography 块。 */
+  profile?: AgentProfileId;
 }): Promise<InstallResult> {
   const { host, drafts, pluginId, confirm } = opts;
   if (!host) throw new ControlFailure('not-ready', tr('agent.plugin.noHost'));
   const draft = drafts.get(pluginId);
   if (!draft) throw new ControlFailure('not-found', tr('agent.plugin.noDraft', { id: pluginId }), { pluginId });
+
+  await assertProfileAllowsManifest(draft.source, opts.profile);
 
   // 同 `tryPlugin`：校验是后台队列，不等就可能把一条编不过的插件放行。
   await host.verifyNow?.(pluginId);

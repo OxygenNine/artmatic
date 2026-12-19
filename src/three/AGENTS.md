@@ -16,7 +16,8 @@
 
 | 文件 | 职责 |
 |---|---|
-| `code.ts` | 契约文本 `THREE_CODE_CONTRACT`、体积上限、`compileThreeCode`（**只编译不执行**）。纯函数，控制平面也 import 它 |
+| `code.ts` | 契约文本 `THREE_CODE_CONTRACT`、体积上限、`compileThreeCode`（**只编译不执行**）、`params()` 归一化、`controls(params)` 归一化与校验、两者按源码缓存。纯函数，控制平面也 import 它 |
+| `controls.ts` | 操控页纯逻辑：`groupThreeParams`、`isThreeParamDriven`、`controlCapability`、`dragThreeControl`（归一化位移 → 参数补丁） |
 | `runtime.ts` | 独立 three 上下文 → 每个消费方一张纹理。`bind()` / `probe()` / `forget()` |
 
 `agent/control-plane.ts` **只** import `code.ts`（写入前语法检查）；`runtime.ts`
@@ -47,11 +48,18 @@
 - **参数表住在代码里**（`params()`），值住在 `source.params`。检查器、控制平面、
   运行时都读 `readThreeParams(code)`（按源码缓存）——**不要在任何一处硬编码参数表**，
   那正是「代码改了名、界面上还挂着旧滑块」的来源。
-- 参数类型有五种：`range` / `select` / `checkbox` / `color` / `asset`。
+- 参数类型有六种：`range` / `select` / `checkbox` / `color` / `asset` / `text`。
   `asset` 的值是**图片素材 id**（空串 = 未绑），代码拿它喂 `ctx.texture(id)`；
   视频在 three 侧没有解码路径，所以 `accept` 只有 `'image'`。它到 `ParamDef` 之后
   就是一个普通的 `asset` 参数 —— 控制平面的「assetId 必须指向工程里的图」那条
   前置、以及 `listAssetParamKeys()` 的引用修复都自动覆盖，不必另开一条路。
+  `text` 是短文案（上限 `THREE_PARAM_VALUE_MAX` = 128），静态值、不可关键帧。
+  `group` 只是面板分组名（操控页按首次声明顺序分组）。
+- `controls(params)` 返回屏幕对齐矩形 `[{ id, label, rect, drag? }]`，坐标是画面
+  归一化 0..1（左上原点）；只有 `range` 且非 `rebuild` 的键能绑进 `drag`，其余
+  在 `validateThreeControls` 里静默摘掉。宿主不反解场景树、不存平行几何数据：
+  矩形由代码按当前值算，拖拽按 `dragThreeControl` 的「位移 ×（max - min）」写回
+  `source.params`，一手势一笔撤销。曲线 / 调制驱动的参数不可手拖（面板也禁用）。
 - 值**每帧就地写进 `ctx.params` 同一个对象**：`create` 里存下的引用必须一直有效。
   只写定义表里的键（删掉的参数不能变成幽灵键）。
 - `rebuild: true` 的参数参与重建签名（`threeRebuildSignature`），其余只改值。
@@ -108,8 +116,11 @@
 
 ## 不要做
 
-- 不要给它加参数（`source.params`）。改画面 = 改代码，这条是功能定义。
-- 不要给 UI 加代码编辑器。用户改不来 JS，而一个半吊子的编辑器只会让
-  「这段为什么长这样」没有答案。
+- 不要把参数表或控件布局硬编码在宿主里：**代码是唯一真相**，`params()` /
+  `controls()` 声明什么，检查器与操控页就画什么。宿主只投影与写回。
+- 不要从 Three 场景反推对象树或几何属性，也不做通用的场景 / 材质检查器与节点式
+  编程界面。操控页只处理屏幕对齐矩形与 `params()` 的旋钮。
+- 不要给源码页签接代码编辑器（首版只读；改代码仍走 `set_three_code` /
+  `plugin_edit`）。给用户 JS 编辑器等于让用户替模型调试。
 - 不要在 `ctx` 里加异步入口（`fetch` / loader / `resolveAsset`）。`resolve` 是同步
   路径，异步入口会把缺席帧变成竞态。

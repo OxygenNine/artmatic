@@ -38,8 +38,9 @@ SourceClip.source = {
 
 **参数表住在代码里**（`params()`），值住在工程里。这是刻意的分工：代码是唯一真相，
 面板只是它的投影 —— 代码里删掉一个参数，面板上那个滑块就跟着消失，不会留下一个
-「挂着但改不动」的控件。没有 UI 代码编辑器：改代码仍然只有 agent 工具
-（`set_three_code`），改参数有滑块（检查器）+ `set_params`（Agent 与插件共用）。
+「挂着但改不动」的控件。没有 UI 代码编辑器（操控页的源码页签首版只读）：改代码
+仍然只有 agent 工具（`set_three_code`），改参数有滑块（检查器 / 操控页）+
+`set_params`（Agent 与插件共用）。
 
 代码契约的唯一真源是 `src/three/code.ts::THREE_CODE_CONTRACT`，它同时出现在
 `get_capabilities().features.three.contract` 和工具描述里 —— 改契约只改那一处。
@@ -72,21 +73,53 @@ function params() {
 }
 ```
 
-五种类型：`range` / `select` / `checkbox` / `color` / `asset`（与 `effects/types.ts`
+六种类型：`range` / `select` / `checkbox` / `color` / `asset` / `text`（与 `effects/types.ts`
 的参数是同构的，检查器直接吃）。`asset` 的值是**图片素材 id**（空串 = 未绑），
 喂给 `ctx.texture(id)`；视频素材在 three 侧没有解码路径，所以只收图片。
+`text` 是短文案（上限 128 字符）。`group` 是面板分组名（字面量，按声明顺序分组，
+未声明者进默认组）。
 值每帧**就地**写进 `ctx.params` —— 代码在 `create` 里存下的引用一直有效，不必
 自己缓存。`rebuild: true` 的参数改了会整份重建场景（几何分段数那类），其余只改值。
 
 `range` 参数的值每帧经 `core/modulation.ts::resolveParam` 求值（曲线键就是参数键，
 与算法参数同一个 `clip.curves` 空间），所以它们**能打关键帧、也能绑调制器**；
-`select` / `checkbox` / `color` / `asset` 始终是静态值。`rebuild: true` 的参数不参与
+`select` / `checkbox` / `color` / `asset` / `text` 始终是静态值。`rebuild: true` 的参数不参与
 求值（也不给关键帧）：值每帧变就等于每帧重建场景。曲线求值后仍走 `coerceThreeValue`
 夹取，与静态值那条路是同一份规则。
 
 **不要为了「显得可调」而加参数。** 判据是人真的会想拧、而代码自己猜不到答案：
 光强 / 颜色、镜头（距离、FOV、滚转）、程序化外观的密度与调色。动画本身驱动的量
 不该开成参数（那是 `update(t)` 的活）。
+
+### 操控页与 `controls(params)`
+
+双击 three 片段进入操控页（`ProjectView.kind === 'three'`）：左列按 `group` 列出
+`params()`，中间复用主 `Preview` 叠加 `controls(params)` 声明的高频矩形，底部是
+片段内时间条，右列是只读源码与 Agent 面板入口。
+
+```js
+function controls(v) {
+  return [
+    {
+      id: 'title',
+      label: 'Title',
+      rect: { x: 0.08, y: 0.62, w: 0.6, h: 0.14 }, // 画面归一化坐标 0..1，左上原点
+      drag: { x: 'titleX', y: 'titleY', w: 'titleW' }, // 可选：各轴绑定的参数键
+    },
+  ];
+}
+```
+
+- `controls(v)` 是纯函数（不碰 THREE），入参是求值后的参数值；宿主只做命中检测、
+  画选择框与手柄，不保存任何与代码平行的几何数据。
+- `rect` 只支持屏幕对齐矩形（旋转与其他复杂变换走参数面板）。归一化位移乘以绑定
+  参数的 `max - min` 跨度写入 `source.params`，一次手势一笔撤销。
+- `drag` 绑定的键必须是 `range` 且非 `rebuild` 的参数，其他键被忽略。被曲线或调制器
+  驱动的参数在面板里显示实际值并禁用滑杆，在画面上标记为自动驱动且不可手拖。
+- `controls()` 缺失、返回空数组或没有绑定项时仍可进入操控页：有参数就显示参数面板，
+  两者都没有时显示空状态（源码 / 让 Agent 添加可调项入口）。
+- 镜头轨迹不新增 `source.camera` 之类字段：相机位置、缩放、滚转由代码声明为
+  `range` 参数（如 `camX` / `camY` / `camZoom` / `camRoll`），轨迹用曲线与调制器表达。
 
 ### 素材
 
@@ -137,7 +170,7 @@ three 的 `import()` 是懒的：工程里没有 three 片段时那 750 KB 不�
 |---|---|---|
 | §1.3 确定性 | 不承诺「同一 t 两渲相同」 | 使用者要的是**好看**，不是可重放的合成。代码允许 `Math.random()`、允许 `update` 里攒状态 —— 强行确定等于把模型写的动画降级成「t 的纯函数」，而那正是它比内置生成器强的地方 |
 | §1.4 主线程 | 每帧在主线程同步渲一次 three + 一次纹理上传 | 改成 Worker + OffscreenCanvas 会让 `resolve` 变成异步，而**导出**（`runExport` 的紧循环）与**闪回**（`render/recall.ts`）都在同步路径上。代价是每帧多 0.04–0.06 ms 主线程（实测见 §4），但它是**线性累加**的：一屏五个 three 片段就是五倍 |
-| §1.9 可调参数 | 没有参数、UI 里没有编辑入口 | 这一项不是「UI 不可达的功能」，而是「**内容就是代码**」。给滑块等于给模型一个更差的接口；给代码框等于让用户去写 JS，两样都不是这个功能要的 |
+| §1.9 可调参数 | 代码是内容、只对 Agent 开放写入；参数值对用户开放（检查器 + 操控页） | 参数表由代码的 `params()` 声明，值留在 `source.params`，宿主不维护平行的旋钮表或镜头数据。源码页签首版只读：给用户 JS 编辑器等于让用户替模型调试，改代码仍走 `set_three_code` / `plugin_edit` |
 
 `SCHEMA_VERSION` **不抬**：旧版打开带 three 片段的工程时 `resolve` 落到 default
 返回 `null`（这一层不出图），`validateProject` 不认识这个 `type` 也不会删它 ——
@@ -189,8 +222,14 @@ shader」对照我们的 SDF 生成器（都复核过非黑像素）：
 
 ## 6. 不做什么
 
-- 不暴露参数、不做 three 代码的编辑器、不做 `OrbitControls` 之类的 addon 白名单。
-- 不让 three 片段读工程素材（贴图 / 视频帧）。要做的话先解决「素材解码是异步的、
-  而 resolve 是同步的」这件事 —— 现在 `ctx` 里没有异步入口是**刻意的**。
+- 不做通用的 three 场景编辑器、场景树 / 材质检查器 / 节点式编程界面，不从 Three
+  场景反推对象树；操控页只投影代码声明的 `params()` 与 `controls()`。
+- 不要求 Agent 另存镜头轨迹或控件布局数据，避免与代码形成双真相。
+- 不把人工排版迁入 three 片段，也不为程序化 / 着色器内部细节生成可视化控件。
+- 不做 three 代码的内联编辑器（源码页签首版只读；改代码走 Agent 工具），不做
+  `OrbitControls` 之类的 addon 白名单。
+- 不让 three 片段读视频帧（图片素材走 `ctx.texture(assetId)`；视频在 three 侧没有解码路径）。
+  要做视频的话先解决「素材解码是异步的、而 resolve 是同步的」这件事 —— 现在 `ctx`
+  里没有异步入口是**刻意的**。
 - 不做帧缓存（预览缓存 `preview-cache` 只缓存合成结果，three 层跟着一起被缓存，
   不需要单独一条路径）。

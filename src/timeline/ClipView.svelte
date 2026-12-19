@@ -12,6 +12,8 @@
   import type { AnyClip, Track } from '../core/schema';
   import { tr } from '../i18n/index.svelte';
   import { clipPick } from '../ui/clip-pick.svelte';
+  import { readThreeControls, readThreeParams } from '../three/code';
+  import { resolveThreeCode } from '../three/ref';
 
   const { track, clip }: { track: Track; clip: AnyClip } = $props();
 
@@ -132,6 +134,16 @@
   const editorKind = $derived.by(() => {
     void appState.version;
     return clipEditorOf(clip);
+  });
+
+  /** three 片段是否声明了可调项（params / controls）：角标据此区分图标。 */
+  const threeAdjustable = $derived.by(() => {
+    void appState.version;
+    void appState.pluginRevision;
+    if (clip.kind !== 'source' || clip.source.type !== 'three') return false;
+    const code = resolveThreeCode(clip.source, (r) => appState.plugins.threeCode(r.plugin, r.name));
+    if (!code) return false;
+    return readThreeParams(code).length > 0 || readThreeControls(code, clip.source.params).length > 0;
   });
 
   /**
@@ -387,6 +399,7 @@
       class="editor-mark"
       data-testid="clip-editor-mark"
       data-editor={editorKind}
+      data-adjustable={editorKind === 'three' ? String(threeAdjustable) : undefined}
       aria-hidden="true"
     >
       <Icon
@@ -396,7 +409,11 @@
             ? 'sparkles'
             : editorKind === 'layout3d'
               ? 'box'
-              : 'type'}
+              : editorKind === 'three'
+                ? threeAdjustable
+                  ? 'sliders-horizontal'
+                  : 'code'
+                : 'type'}
         size={10}
       />
     </span>

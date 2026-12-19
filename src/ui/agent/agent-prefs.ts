@@ -16,6 +16,7 @@ import { DEFAULT_PROVIDER_ID, PROVIDER_BY_ID, PROVIDERS } from '../../agent/llm/
 import type { ProviderDef } from '../../agent/llm/providers/types';
 import { DEFAULT_LLM_CONFIG, type LlmConfig, type ReasoningEffort } from '../../agent/llm/types';
 import { isAgentMode, type AgentMode } from '../../agent/mode';
+import { isProfileChoice, type ProfileChoice } from '../../agent/profile';
 
 /** localStorage 结构版本：4 = per-provider 覆盖表（3 及以前是扁平的单家配置）。 */
 export const PREFS_REV = 4;
@@ -62,6 +63,11 @@ export interface AgentPrefs {
   sessionOnly: boolean;
   /** 自主度：Wish（Agent 决定画面）/ Edit（用户决定画面）。两档工具集相同。 */
   mode: AgentMode;
+  /**
+   * 极简模式三态：`auto`（Wish 下默认开启，Edit 下关闭）/ `minimal` / `full`。
+   * 会话保存的是生效的 Profile（见 `agent/history.ts`）。
+   */
+  profile: ProfileChoice;
   /** 发送键习惯（默认 Enter 发送，与改造前一致）。 */
   sendKey: AgentSendKey;
 }
@@ -79,6 +85,7 @@ export function defaultPrefs(): AgentPrefs {
     reviewAfterTurn: false,
     sessionOnly: false,
     mode: 'wish',
+    profile: 'auto',
     sendKey: 'enter',
   };
 }
@@ -202,6 +209,7 @@ export function migratePrefs(raw: unknown): AgentPrefs {
   out.reviewAfterTurn = typeof raw.reviewAfterTurn === 'boolean' ? raw.reviewAfterTurn : out.reviewAfterTurn;
   out.sessionOnly = typeof raw.sessionOnly === 'boolean' ? raw.sessionOnly : out.sessionOnly;
   out.mode = isAgentMode(raw.mode) ? raw.mode : out.mode;
+  out.profile = isProfileChoice(raw.profile) ? raw.profile : out.profile;
   out.sendKey = raw.sendKey === 'shift-enter' ? 'shift-enter' : out.sendKey;
 
   // 已经是新结构

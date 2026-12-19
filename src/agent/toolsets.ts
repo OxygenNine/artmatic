@@ -11,6 +11,12 @@
  */
 
 import type { MessageKey } from '../i18n/locales';
+import {
+  allowedToolsetsForProfile,
+  toolAllowedInProfile,
+  toolsetAllowedInProfile,
+  type AgentProfileId,
+} from './profile';
 
 export type ToolsetId = 'core' | 'typography' | 'plugin' | 'layout3d' | 'look';
 
@@ -74,21 +80,27 @@ export interface ToolsetToolLike {
   meta?: true;
 }
 
-/** 这一轮真正发给模型的工具：meta 永远在，其余只在已挂载的组里。 */
+/** 这一轮真正发给模型的工具：meta 永远在，其余只在已挂载且 Profile 允许的组里。 */
 export function advertiseTools<T extends ToolsetToolLike>(
   available: readonly T[],
   active: ReadonlySet<ToolsetId>,
+  profile: AgentProfileId = 'full',
 ): T[] {
-  return available.filter((t) => t.meta === true || active.has(toolsetOf(t.name)));
+  return available.filter(
+    (t) =>
+      toolAllowedInProfile(t.name, profile) &&
+      (t.meta === true || active.has(toolsetOf(t.name))),
+  );
 }
 
-/** 某组的工具名（不含 meta）。 */
+/** 某组的工具名（不含 meta）；按 Profile 过滤掉被禁的工具。 */
 export function toolsInToolset<T extends ToolsetToolLike>(
   available: readonly T[],
   id: ToolsetId,
+  profile: AgentProfileId = 'full',
 ): string[] {
   return available
-    .filter((t) => t.meta !== true && toolsetOf(t.name) === id)
+    .filter((t) => t.meta !== true && toolsetOf(t.name) === id && toolAllowedInProfile(t.name, profile))
     .map((t) => t.name);
 }
 
@@ -109,14 +121,16 @@ export function summarizeToolsets<T extends ToolsetToolLike>(
   available: readonly T[],
   active: ReadonlySet<ToolsetId>,
   labelOf: (id: ToolsetId) => string,
+  profile: AgentProfileId = 'full',
 ): ToolsetSummary {
-  const visible = advertiseTools(available, active);
+  const visible = advertiseTools(available, active, profile);
+  const allowed = allowedToolsetsForProfile(profile);
   return {
-    active: TOOLSET_IDS.filter((id) => active.has(id)),
+    active: TOOLSET_IDS.filter((id) => active.has(id) && toolsetAllowedInProfile(id, profile)),
     advertised: visible.length,
-    total: available.length,
-    sets: TOOLSET_IDS.map((id) => {
-      const tools = toolsInToolset(available, id);
+    total: available.filter((t) => toolAllowedInProfile(t.name, profile)).length,
+    sets: TOOLSET_IDS.filter((id) => allowed.includes(id)).map((id) => {
+      const tools = toolsInToolset(available, id, profile);
       return {
         name: id,
         label: labelOf(id),
@@ -139,7 +153,7 @@ export type ToolsetChange =
     }
   | {
       ok: false;
-      code: 'not-found';
+      code: 'not-found' | 'not-available';
       validIds: (ToolsetId | 'all')[];
     };
 
@@ -149,26 +163,36 @@ export function applyToolsetChange<T extends ToolsetToolLike>(
   active: ReadonlySet<ToolsetId>,
   rawName: string,
   on: boolean,
+  profile: AgentProfileId = 'full',
 ): ToolsetChange {
   const asked = rawName.trim();
+  const allowed = allowedToolsetsForProfile(profile);
   if (asked !== 'all' && !TOOLSET_IDS.includes(asked as ToolsetId)) {
-    return { ok: false, code: 'not-found', validIds: [...TOOLSET_IDS, 'all'] };
+    return { ok: false, code: 'not-found', validIds: [...allowed, 'all'] };
+  }
+  if (asked !== 'all' && !toolsetAllowedInProfile(asked as ToolsetId, profile)) {
+    return { ok: false, code: 'not-available', validIds: [...allowed, 'all'] };
   }
   const targets: readonly ToolsetId[] =
-    asked === 'all' ? TOOLSET_IDS : [asked as ToolsetId];
-  const before = advertiseTools(available, active).map((t) => t.name);
+    asked === 'all' ? allowed : [asked as ToolsetId];
+  const before = advertiseTools(available, active, profile).map((t) => t.name);
   const next = new Set(active);
-  for (const id of targets) {
-    if (on) next.add(id);
-    else next.delete(id);
+  if (asked === 'all' && on) {
+    // `all` 只挂 Profile 允许的组：被禁的组不能借 `all` 绕回来。
+    for (const id of allowed) next.add(id);
+  } else {
+    for (const id of targets) {
+      if (on) next.add(id);
+      else next.delete(id);
+    }
   }
-  const after = advertiseTools(available, next).map((t) => t.name);
+  const after = advertiseTools(available, next, profile).map((t) => t.name);
   const beforeSet = new Set(before);
   const afterSet = new Set(after);
   return {
     ok: true,
     next,
-    active: TOOLSET_IDS.filter((id) => next.has(id)),
+    active: TOOLSET_IDS.filter((id) => next.has(id) && allowed.includes(id)),
     advertised: after.length,
     added: after.filter((n) => !beforeSet.has(n)),
     removed: before.filter((n) => !afterSet.has(n)),

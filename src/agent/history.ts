@@ -27,6 +27,7 @@
  */
 
 import type { ToolSource } from './types';
+import { isAgentProfile, type AgentProfileId } from './profile';
 
 export type AgentStoredRole = 'user' | 'assistant' | 'tool' | 'error' | 'reasoning' | 'image';
 
@@ -66,6 +67,8 @@ export interface AgentSessionRecord {
   /** 毫秒时间戳（界面显示用；不参与渲染）。 */
   createdAt: number;
   updatedAt: number;
+  /** 这条会话保存时生效的 Agent Profile（旧记录没有）。 */
+  profile?: AgentProfileId;
   messages: AgentStoredMessage[];
 }
 
@@ -177,6 +180,7 @@ export function sanitizeAgentSession(raw: unknown): AgentSessionRecord | null {
     title: (typeof raw.title === 'string' && raw.title.trim() ? raw.title : '').slice(0, MAX_TITLE),
     createdAt: Number.isFinite(created) ? created : 0,
     updatedAt: Number.isFinite(updated) ? updated : 0,
+    ...(isAgentProfile(raw.profile) ? { profile: raw.profile } : {}),
     messages,
   };
 }

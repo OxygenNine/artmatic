@@ -38,7 +38,7 @@ import type { MusicSampler } from '../core/modulation';
 import { tr } from '../i18n/index.svelte';
 import { searchDemos } from './agent-ops';
 import { listDemoMetas, loadDemo } from './index';
-import type { DemoMeta, LoadedDemo } from './types';
+import { DEMO_READING_METHOD, type DemoMeta, type LoadedDemo } from './types';
 
 export interface DemoSandbox {
   store: ProjectStore;
@@ -75,6 +75,7 @@ function publicMeta(m: DemoMeta): DemoMetaView {
     ...(m.palette ? { palette: m.palette } : {}),
     coverT: m.coverT,
     kind: m.kind,
+    reading: [...DEMO_READING_METHOD],
   };
 }
 

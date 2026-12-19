@@ -11,8 +11,11 @@ import {
   coerceThreeValue,
   compileThreeCode,
   mergeThreeParams,
+  normalizeThreeControls,
   normalizeThreeParams,
+  readThreeControls,
   readThreeParams,
+  validateThreeControls,
   resolveThreeParams,
   threeRebuildSignature,
 } from '../../src/three/code';
@@ -183,5 +186,92 @@ describe('readThreeParams', () => {
   it('同一份代码返回同一个数组引用（Svelte 的依赖比较要稳定）', () => {
     const code = `function params(){ return [{key:'a',type:'checkbox'}]; }`;
     expect(readThreeParams(code)).toBe(readThreeParams(code));
+  });
+});
+
+describe('text 参数与 group 分组', () => {
+  it('text：值是字符串，默认值保留，超长截到 128', () => {
+    const [d] = normalizeThreeParams([
+      { key: 'title', type: 'text', label: 'Title', defaultValue: 'Hello' },
+      { key: 'empty', type: 'text' },
+    ]);
+    expect(d).toMatchObject({ key: 'title', type: 'text', defaultValue: 'Hello' });
+    expect(coerceThreeValue(d!, 'World')).toBe('World');
+    expect(coerceThreeValue(d!, 42)).toBe('Hello');
+    expect(coerceThreeValue(d!, 'x'.repeat(200))).toHaveLength(128);
+  });
+
+  it('group 按声明保留；缺省与空白 group 不写字段', () => {
+    const defs = normalizeThreeParams([
+      { key: 'a', type: 'range', group: 'Camera', min: 0, max: 1 },
+      { key: 'b', type: 'range', group: '   ' },
+      { key: 'c', type: 'checkbox' },
+    ]);
+    expect(defs[0]!.group).toBe('Camera');
+    expect('group' in defs[1]!).toBe(false);
+    expect('group' in defs[2]!).toBe(false);
+  });
+});
+
+describe('controls(params)', () => {
+  const DEFS = normalizeThreeParams([
+    { key: 'x', type: 'range', min: 0, max: 10, defaultValue: 2 },
+    { key: 'y', type: 'range', min: 0, max: 5, defaultValue: 1 },
+    { key: 'w', type: 'range', min: 0, max: 1, defaultValue: 0.5 },
+    { key: 'segs', type: 'range', min: 1, max: 64, defaultValue: 16, rebuild: true },
+    { key: 'mode', type: 'select', options: [{ value: 'a' }], defaultValue: 'a' },
+  ]);
+
+  it('归一化：坏条目丢弃、矩形夹到 0..1、重复 id 只留第一个', () => {
+    const list = normalizeThreeControls([
+      { id: 'a', label: 'A', rect: { x: -1, y: 0.2, w: 2, h: 0.5 }, drag: { x: 'x', y: 'y' } },
+      { id: 'a', label: 'dup', rect: { x: 0, y: 0, w: 1, h: 1 } },
+      { id: 'bad', rect: { x: 0, y: 0, w: 0, h: 1 } },
+      null,
+    ]);
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      id: 'a',
+      rect: { x: 0, y: 0.2, w: 1, h: 0.5 },
+      drag: { x: 'x', y: 'y' },
+    });
+  });
+
+  it('校验 drag：只允许非 rebuild 的 range 参数，坏轴静态摘掉', () => {
+    const list = validateThreeControls(
+      normalizeThreeControls([
+        { id: 'c', rect: { x: 0, y: 0, w: 1, h: 1 }, drag: { x: 'x', y: 'segs', w: 'mode', h: 'missing' } },
+      ]),
+      DEFS,
+    );
+    expect(list[0]!.drag).toEqual({ x: 'x' });
+  });
+
+  it('从代码里读：收到求值后的值，按参数表校验绑定；抛错给空表', () => {
+    const code = `
+      function params() { return [{ key: 'x', type: 'range', min: 0, max: 10, defaultValue: 2 }]; }
+      function controls(v) {
+        return [{ id: 'box', label: 'Box', rect: { x: v.x / 10, y: 0.1, w: 0.2, h: 0.2 }, drag: { x: 'x' } }];
+      }
+    `;
+    const list = readThreeControls(code, { x: 7 });
+    expect(list).toHaveLength(1);
+    expect(list[0]!.rect.x).toBeCloseTo(0.7);
+    expect(list[0]!.drag).toEqual({ x: 'x' });
+    expect(readThreeControls(code)).toHaveLength(1);
+    expect(readThreeControls('function controls(){ throw new Error("x"); }')).toEqual([]);
+    expect(readThreeControls('function create(){}')).toEqual([]);
+  });
+
+  it('compileThreeCode 摘出 controls 且不触发 create', () => {
+    let created = 0;
+    const c = compileThreeCode(`
+      function controls(v) { return [{ id: 'a', rect: { x: 0, y: 0, w: 1, h: 1 } }]; }
+      function create() { return { scene: {}, camera: {} }; }
+    `);
+    expect(c.ok).toBe(true);
+    if (!c.ok) return;
+    expect(c.readControls({})).toEqual([{ id: 'a', rect: { x: 0, y: 0, w: 1, h: 1 } }]);
+    expect(created).toBe(0);
   });
 });

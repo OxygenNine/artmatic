@@ -25,7 +25,7 @@ import type { AnyClip } from '../core/schema';
  * 的版面是照粒子写的 —— 按 kind 判会让它双击进到一页大半控件与它无关，
  * 看起来像「复用的时候忘删了」。
  */
-export type ClipEditorKind = 'grade' | 'typography' | 'particles' | 'layout3d';
+export type ClipEditorKind = 'grade' | 'typography' | 'particles' | 'layout3d' | 'three';
 
 /** 这个生成器有没有配好全屏编辑页（缺省没有）。 */
 export function hasFullscreenEditor(generatorId: string): boolean {
@@ -48,6 +48,8 @@ export function clipEditorOf(clip: AnyClip): ClipEditorKind | null {
   // 3D 草稿：判据就是源类型。它没有「参数表」可放到检查器里 ——
   // 场景本身只能在三列页面里编辑。
   if (clip.kind === 'source' && clip.source.type === 'layout') return 'layout3d';
+  // three 片段：参数由代码声明、控件由 controls() 声明，操控页是它们的高频投影。
+  if (clip.kind === 'source' && clip.source.type === 'three') return 'three';
   if (clip.kind === 'effect' && clip.chain.some((i) => isGradeDef(i.defId))) return 'grade';
   if (clip.kind === 'source' && clip.source.type === 'algo' && hasFullscreenEditor(clip.source.generator)) {
     return 'particles';

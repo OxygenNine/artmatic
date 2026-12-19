@@ -21,6 +21,7 @@
  */
 
 import { TOOLS } from './tools.mjs';
+import { toolAllowedInProfile, toolsetAllowedInProfile } from './profile.mjs';
 
 export const TOOLSETS = {
   core: {
@@ -69,6 +70,11 @@ export const TOOLSETS = {
 /** 顺序即 `artmatic_toolsets` 与 `all` 的输出顺序。 */
 export const TOOLSET_NAMES = Object.keys(TOOLSETS);
 
+/** 某个 Profile 下可挂载的工具集（顺序稳定）。 */
+export function toolsetsForProfile(profile = 'full') {
+  return TOOLSET_NAMES.filter((name) => toolsetAllowedInProfile(name, profile));
+}
+
 /** 工具集自身的开关（`kind: 'meta'`）**永远公布**，否则第一句就没法开口问。 */
 export const META_TOOL_NAMES = TOOLS.filter((t) => t.kind === 'meta').map((t) => t.name);
 
@@ -81,9 +87,11 @@ export function toolsetOf(toolName) {
   return 'core';
 }
 
-/** 某一组里的工具名（不含 meta）。 */
-export function toolsInToolset(name) {
-  return TOOLS.filter((t) => t.kind !== 'meta' && toolsetOf(t.name) === name).map((t) => t.name);
+/** 某一组里的工具名（不含 meta）；按 Profile 过滤被禁工具。 */
+export function toolsInToolset(name, profile = 'full') {
+  return TOOLS.filter(
+    (t) => t.kind !== 'meta' && toolsetOf(t.name) === name && toolAllowedInProfile(t.name, profile),
+  ).map((t) => t.name);
 }
 
 /**
@@ -92,17 +100,18 @@ export function toolsInToolset(name) {
  * 不认识的名字**不阻断启动**（配置错不该让整个网关起不来），收集起来由调用方
  * 写进 stderr。
  */
-export function parseToolsetSpec(raw) {
+export function parseToolsetSpec(raw, profile = 'full') {
   const names = String(raw ?? '')
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean);
   if (names.length === 0) return { active: ['core'], unknown: [] };
-  if (names.includes('all')) return { active: [...TOOLSET_NAMES], unknown: [] };
+  const allowed = toolsetsForProfile(profile);
+  if (names.includes('all')) return { active: [...allowed], unknown: [] };
   const active = [];
   const unknown = [];
   for (const n of names) {
-    if (TOOLSETS[n]) {
+    if (TOOLSETS[n] && toolsetAllowedInProfile(n, profile)) {
       if (!active.includes(n)) active.push(n);
     } else {
       unknown.push(n);
@@ -112,8 +121,11 @@ export function parseToolsetSpec(raw) {
 }
 
 /** 当前该公布给客户端的工具名集合（meta 永远在内）。 */
-export function advertisedNames(active) {
+export function advertisedNames(active, profile = 'full') {
   const out = new Set(META_TOOL_NAMES);
-  for (const s of active) for (const n of toolsInToolset(s)) out.add(n);
+  for (const s of active) {
+    if (!toolsetAllowedInProfile(s, profile)) continue;
+    for (const n of toolsInToolset(s, profile)) out.add(n);
+  }
   return out;
 }

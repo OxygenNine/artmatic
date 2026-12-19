@@ -80,7 +80,7 @@ export interface ThreeApiContext {
 
 /* ------------------------------------------------------------------ 参数表 */
 
-export type ThreeParamType = 'range' | 'select' | 'checkbox' | 'color' | 'asset';
+export type ThreeParamType = 'range' | 'select' | 'checkbox' | 'color' | 'asset' | 'text';
 
 export interface ThreeParamOption {
   value: string;
@@ -129,6 +129,34 @@ export interface ThreeParamDef {
    * 由 `params()` 里的声明透传过来。
    */
   random?: RandomSpec | false;
+  /**
+   * 面板分组名（字面量）。操控页按声明顺序分组，未声明者归入默认组。
+   */
+  group?: string;
+}
+
+/** 操控页叠加层的屏幕对齐矩形（画面归一化坐标，左上原点，0..1）。 */
+export interface ThreeControlRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** 矩形各轴绑定的参数键；拖动产生的归一化位移 ×（max - min）写入 `source.params`。 */
+export interface ThreeControlDrag {
+  x?: string;
+  y?: string;
+  w?: string;
+  h?: string;
+}
+
+/** `controls(params)` 返回的单条声明（已归一化）。 */
+export interface ThreeControlDef {
+  id: string;
+  label: Label;
+  rect: ThreeControlRect;
+  drag?: ThreeControlDrag;
 }
 
 /**
@@ -207,10 +235,14 @@ export function normalizeThreeParams(raw: unknown): ThreeParamDef[] {
     const type = it.type;
     const visibleWhen = it.visibleWhen as ThreeParamDef['visibleWhen'];
     const random = readRandomSpec(it.random);
-    /** 五个分支共用：`visibleWhen` 是函数、`random` 是对象时才带出去。 */
+    const groupRaw = typeof it.group === 'string' ? it.group.trim().slice(0, 64) : '';
+    const group = groupRaw || undefined;
+    /** 六个分支共用：`visibleWhen` 是函数、`group` 非空、`random` 是对象时才带出去。 */
     const push = (d: ThreeParamDef): void => {
-      const withVis = typeof visibleWhen === 'function' ? { ...d, visibleWhen } : d;
-      out.push(random === undefined ? withVis : { ...withVis, random });
+      let next = d;
+      if (typeof visibleWhen === 'function') next = { ...next, visibleWhen };
+      if (group) next = { ...next, group };
+      out.push(random === undefined ? next : { ...next, random });
     };
 
     if (type === 'range') {
@@ -274,6 +306,13 @@ export function normalizeThreeParams(raw: unknown): ThreeParamDef[] {
        */
       push({ key, type: 'asset', label, defaultValue: shortText(it.defaultValue, ''), accept: 'image', rebuild });
       seen.add(key);
+      continue;
+    }
+
+    if (type === 'text') {
+      // 短文案（CanvasTexture 之类）；空串合法，超长截到统一上限。
+      push({ key, type: 'text', label, defaultValue: shortText(it.defaultValue, ''), rebuild });
+      seen.add(key);
     }
   }
   return out;
@@ -299,6 +338,8 @@ export function coerceThreeValue(def: ThreeParamDef, value: unknown): number | s
     case 'asset':
       // 空串合法（解绑）；非字符串一律当成「没绑」，不把数字 id 变成幽灵引用。
       return typeof value === 'string' ? value.trim().slice(0, THREE_PARAM_VALUE_MAX) : '';
+    case 'text':
+      return typeof value === 'string' ? value.slice(0, THREE_PARAM_VALUE_MAX) : String(def.defaultValue);
   }
 }
 
@@ -358,12 +399,98 @@ export function threeRebuildSignature(
   return sig;
 }
 
+/* ------------------------------------------------------------------ 操控页控件 */
+
+const CONTROL_DRAG_AXES = ['x', 'y', 'w', 'h'] as const;
+
+function finiteOrNull(v: unknown): number | null {
+  const n = typeof v === 'number' ? v : Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * 把 `controls(params)` 的返回值归一化成声明表。
+ *
+ * 与 `normalizeThreeParams` 同一条纪律：永不抛，坏条目逐条丢弃或夹取。
+ * 只做形状层；`drag` 绑定的键是否为合法的 range 参数在 `validateThreeControls`。
+ */
+export function normalizeThreeControls(raw: unknown): ThreeControlDef[] {
+  if (!Array.isArray(raw)) return [];
+  const out: ThreeControlDef[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') continue;
+    const it = item as Record<string, unknown>;
+    const id = typeof it.id === 'string' ? it.id.trim().slice(0, 64) : '';
+    if (!id || seen.has(id)) continue;
+    const rectRaw = it.rect;
+    if (!rectRaw || typeof rectRaw !== 'object' || Array.isArray(rectRaw)) continue;
+    const r = rectRaw as Record<string, unknown>;
+    const x = finiteOrNull(r.x);
+    const y = finiteOrNull(r.y);
+    const w = finiteOrNull(r.w);
+    const h = finiteOrNull(r.h);
+    if (x === null || y === null || w === null || h === null) continue;
+    const rect: ThreeControlRect = {
+      x: clamp(x, 0, 1),
+      y: clamp(y, 0, 1),
+      w: clamp(w, 0, 1),
+      h: clamp(h, 0, 1),
+    };
+    if (rect.w <= 1e-6 || rect.h <= 1e-6) continue;
+    const label = labelText(shortText(it.label, id));
+    const dragRaw = it.drag;
+    let drag: ThreeControlDrag | undefined;
+    if (dragRaw && typeof dragRaw === 'object' && !Array.isArray(dragRaw)) {
+      const d: ThreeControlDrag = {};
+      for (const axis of CONTROL_DRAG_AXES) {
+        const v = (dragRaw as Record<string, unknown>)[axis];
+        if (typeof v === 'string' && v.trim()) d[axis] = v.trim().slice(0, 64);
+      }
+      if (Object.keys(d).length > 0) drag = d;
+    }
+    out.push(drag ? { id, label, rect, drag } : { id, label, rect });
+    seen.add(id);
+  }
+  return out;
+}
+
+/**
+ * 校验 `drag` 绑定的参数键：必须是 `range` 且非 `rebuild`。
+ * 不满足的轴静默摘掉（一个绑定写错的控件仍然可以被选中查看，不该整条消失）。
+ */
+export function validateThreeControls(
+  controls: readonly ThreeControlDef[],
+  defs: readonly ThreeParamDef[],
+): ThreeControlDef[] {
+  const byKey = new Map(defs.map((d) => [d.key, d]));
+  const out: ThreeControlDef[] = [];
+  for (const c of controls) {
+    if (!c.drag) {
+      out.push(c);
+      continue;
+    }
+    const drag: ThreeControlDrag = {};
+    for (const axis of CONTROL_DRAG_AXES) {
+      const key = c.drag[axis];
+      if (!key) continue;
+      const def = byKey.get(key);
+      if (!def || def.type !== 'range' || def.rebuild) continue;
+      drag[axis] = key;
+    }
+    out.push(Object.keys(drag).length > 0 ? { id: c.id, label: c.label, rect: c.rect, drag } : { id: c.id, label: c.label, rect: c.rect });
+  }
+  return out;
+}
+
 export interface ThreeCompileOk {
   ok: true;
   /** 调用即执行用户的 `create`。渲染侧与试跑都走它。 */
   run: (THREE: unknown, ctx: ThreeApiContext) => unknown;
   /** 只读参数表：不执行 `create`，也不需要 THREE。 */
   readParams: () => unknown;
+  /** 只读操控控件：入参是求值后的参数值，不执行 `create`。 */
+  readControls: (values: Record<string, number | string>) => unknown;
 }
 
 export interface ThreeCompileErr {
@@ -394,12 +521,13 @@ export function compileThreeCode(code: string): ThreeCompile {
       error: `code is ${code.length} chars, limit is ${THREE_CODE_MAX_CHARS}`,
     };
   }
-  let read: () => { create: unknown; params: unknown };
+  type MetaApi = { create: unknown; params: unknown; controls: unknown };
+  let read: () => MetaApi;
   try {
     /*
      * 末尾那个 `return` 前的空行是必须的：代码最后一行可能是 `//` 注释。
-     * 返回一个对象而不是直接调 create —— 因为 `params()` 也要能被单独调到，
-     * 而它不该触发 `create` 的任何副作用。
+     * 返回一个对象而不是直接调 create —— 因为 `params()` / `controls()` 也要能被
+     * 单独调到，而它们不该触发 `create` 的任何副作用。
      */
     read = new Function(
       'THREE',
@@ -407,11 +535,19 @@ export function compileThreeCode(code: string): ThreeCompile {
       `"use strict";\n${code}\n;return {
         create: typeof create === "function" ? create : null,
         params: typeof params === "function" ? params : null,
+        controls: typeof controls === "function" ? controls : null,
       };`,
-    ) as () => { create: unknown; params: unknown };
+    ) as () => MetaApi;
   } catch (err) {
     return { ok: false, error: messageOf(err) };
   }
+  /*
+   * 元数据（params / controls）共用一份惰性求值的 api：同一份代码的顶层定义
+   * 只执行一次。`run` 仍每次重新执行顶层代码，保持「重建场景 = 整份代码重新
+   * 求值」的既有语义。
+   */
+  let metaApi: MetaApi | null = null;
+  const meta = (): MetaApi => (metaApi ??= read());
   return {
     ok: true,
     run: (THREE, ctx) => {
@@ -419,27 +555,39 @@ export function compileThreeCode(code: string): ThreeCompile {
       return typeof api.create === 'function' ? (api.create as (T: unknown, C: unknown) => unknown)(THREE, ctx) : null;
     },
     readParams: () => {
-      const api = read();
+      const api = meta();
       return typeof api.params === 'function' ? (api.params as () => unknown)() : null;
+    },
+    readControls: (values) => {
+      const api = meta();
+      return typeof api.controls === 'function'
+        ? (api.controls as (v: Record<string, number | string>) => unknown)(values)
+        : null;
     },
   };
 }
 
-/**
- * 参数表缓存。键是**代码字符串**本身。
- *
- * 检查器每次重绘都会问一次（它是 `$derived`），而 `new Function` + 调一次用户
- * 代码虽然不贵，但每帧都做就是白烧。缓存还顺带保证了**同一份代码拿到同一个
- * 数组引用**，Svelte 的依赖比较不会因为「内容一样但对象新」而无休止重算。
- */
-const paramCache = new Map<string, ThreeParamDef[]>();
-const PARAM_CACHE_MAX = 32;
+interface ThreeCodeMeta {
+  defs: ThreeParamDef[];
+  readControls: ((values: Record<string, number | string>) => unknown) | null;
+}
 
-/** 读一份代码的参数表。Never throws；编译失败或 `params()` 抛错都给空表。 */
-export function readThreeParams(code: string): ThreeParamDef[] {
-  const hit = paramCache.get(code);
+/**
+ * 参数表 / 控件表缓存。键是**代码字符串**本身。
+ *
+ * 检查器每次重绘都会问一次（它是 `$derived`），操控页叠加层每帧也会问一次
+ * `controls(values)`；`new Function` + 调一次用户代码虽然不贵，但每帧都做就是
+ * 白烧。缓存还顺带保证了**同一份代码拿到同一个数组引用**，Svelte 的依赖比较
+ * 不会因为「内容一样但对象新」而无休止重算。
+ */
+const codeMetaCache = new Map<string, ThreeCodeMeta>();
+const META_CACHE_MAX = 32;
+
+function codeMetaOf(code: string): ThreeCodeMeta {
+  const hit = codeMetaCache.get(code);
   if (hit) return hit;
   let defs: ThreeParamDef[] = [];
+  let readControls: ThreeCodeMeta['readControls'] = null;
   const compiled = compileThreeCode(code);
   if (compiled.ok) {
     try {
@@ -448,13 +596,40 @@ export function readThreeParams(code: string): ThreeParamDef[] {
       // `params()` 抛错 = 没有参数可用。别把它变成「整个片段不可编辑」的错误。
       defs = [];
     }
+    readControls = compiled.readControls;
   }
-  paramCache.set(code, defs);
-  if (paramCache.size > PARAM_CACHE_MAX) {
-    const oldest = paramCache.keys().next().value;
-    if (oldest !== undefined) paramCache.delete(oldest);
+  const meta: ThreeCodeMeta = { defs, readControls };
+  codeMetaCache.set(code, meta);
+  if (codeMetaCache.size > META_CACHE_MAX) {
+    const oldest = codeMetaCache.keys().next().value;
+    if (oldest !== undefined) codeMetaCache.delete(oldest);
   }
-  return defs;
+  return meta;
+}
+
+/** 读一份代码的参数表。Never throws；编译失败或 `params()` 抛错都给空表。 */
+export function readThreeParams(code: string): ThreeParamDef[] {
+  return codeMetaOf(code).defs;
+}
+
+/**
+ * 读一份代码的操控控件表。`values` 是参数值（缺省用默认值）；`controls(values)`
+ * 抛错 / 编译失败 / 没声明都给空表。返回值已按参数表校验过 `drag` 绑定。
+ */
+export function readThreeControls(
+  code: string,
+  values?: Record<string, number | string>,
+): ThreeControlDef[] {
+  const meta = codeMetaOf(code);
+  const reader = meta.readControls;
+  if (!reader) return [];
+  let raw: unknown = null;
+  try {
+    raw = reader(mergeThreeParams(meta.defs, values));
+  } catch {
+    return [];
+  }
+  return validateThreeControls(normalizeThreeControls(raw), meta.defs);
 }
 
 /**
@@ -488,7 +663,7 @@ function create(THREE, ctx) {
 - Two shapes are equally valid: a scene graph (meshes + lights + a real camera), or ONE fullscreen quad with a ShaderMaterial and your own GLSL. Raymarched / SDF looks are usually cheaper and sharper as a fullscreen shader — do not build geometry just to fake them.
 - ctx: { width, height, fps, seed, duration, clipId, renderer, params, texture }. width/height change between preview and export sizes — return resize(w, h) if the scene depends on them (the camera aspect is updated for you otherwise).
 - params(): OPTIONAL, and do not add it by reflex. Expose a knob only when a human would want to tweak it and the code cannot know the answer — light intensity / colour, camera framing (distance, field of view, roll), and knobs of a genuinely procedural look (density, warp, palette). Do NOT expose values that the animation itself drives over time, and do not turn every constant into a slider. Zero params is a perfectly good clip.
-  Types: 'range' (min/max/step/defaultValue, numbers), 'select' (options [{value,label}], defaultValue string), 'checkbox' (defaultValue 0|1), 'color' (defaultValue '#rrggbb'), 'asset' (defaultValue is an IMAGE asset id, '' = none). Values arrive in ctx.params (same object each frame, already clamped). Add rebuild: true ONLY when the value changes geometry structure (segment counts, instance counts) — those rebuild the scene on change. Add visibleWhen: (v) => v.mode === 'x' when a knob only applies to one option of another param.
+  Types: 'range' (min/max/step/defaultValue, numbers), 'select' (options [{value,label}], defaultValue string), 'checkbox' (defaultValue 0|1), 'color' (defaultValue '#rrggbb'), 'asset' (defaultValue is an IMAGE asset id, '' = none), 'text' (single-line string, defaultValue string, max 128 chars). Values arrive in ctx.params (same object each frame, already clamped). Add rebuild: true ONLY when the value changes geometry structure (segment counts, instance counts) — those rebuild the scene on change. Add visibleWhen: (v) => v.mode === 'x' when a knob only applies to one option of another param. Add group: 'Camera' to group knobs in the human control page (groups ordered by first declaration; unlabeled knobs go to the default group).\n- controls(params): OPTIONAL pure function (no THREE access) returning the screen-aligned boxes the human control page overlays on the picture, computed from the evaluated parameter values:\n  function controls(v) {\n    return [\n      { id: 'title', label: 'Title', rect: { x: 0.08, y: 0.62, w: 0.6, h: 0.14 }, drag: { x: 'titleX', y: 'titleY', w: 'titleW' } },\n    ];\n  }\n  rect is normalized to the picture (0..1, origin top-left, w/h > 0). Only screen-aligned rectangles; rotation and other complex transforms stay on parameters. drag is OPTIONAL and maps rect axes to parameter keys: dragging an axis adds the normalized delta * (max - min) of the bound param and writes it to source.params. Bound keys MUST be non-rebuild 'range' params (other keys are ignored); params driven by a curve or modulator are marked automatic and cannot be dragged. Missing controls() or an empty array is valid — the clip just has no draggable boxes.
 - ctx.texture(assetId): project IMAGE assets as THREE.Texture (video assets return null). Textures are cached per asset and rebuilt when the asset changes; calling it every frame is fine. It returns null until the image is decoded — do not cache the null. Feed it from an 'asset' param: ctx.texture(String(ctx.params.logoAsset ?? '')). The texture's image is the decoded source, so you can draw it to a 2D canvas to trace a silhouette.
 - Nothing on screen? three_status reports drawCalls and filled. drawCalls=0 = nothing drawable in the scene (or all culled); drawCalls>0 with filled=0 = it DID draw but every pixel is transparent or black (camera at/behind the near plane, vertex shader writing w=0, material alpha 0). None of those throw, so check the numbers before rewriting the scene. drawCalls counts only the LAST renderer.render() call (three resets its info per render), so a clip with its own render() post chain legitimately reports 1 — judge a multi-pass clip by filled, not by drawCalls.
 - No imports, no network, no asset loaders beyond ctx.texture, no addons (OrbitControls / GLTFLoader / postprocessing are NOT available). Build geometry and textures procedurally.

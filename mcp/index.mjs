@@ -12,6 +12,8 @@
  *   ARTMATIC_HEADLESS=0                  起有头浏览器（调试用）
  *   ARTMATIC_TOOLSET=core,typography     开局公布哪几组工具（默认 `core`；`all` = 全集）。
  *                                        其余组运行时用 `artmatic_use_toolset` 挂上。
+ *   ARTMATIC_PROFILE=minimal             Agent Profile（默认 `full`）：`minimal` 为极简 /
+ *                                        three-only，隐藏并拒绝排版 / 生成器 / 3D 草稿工具。
  *
  * ## 它做什么、不做什么（方案 §2.1）
  *
@@ -47,7 +49,16 @@ import {
   advertisedNames,
   parseToolsetSpec,
   toolsInToolset,
+  toolsetsForProfile,
 } from './toolsets.mjs';
+import {
+  addClipKindAllowed,
+  addClipKindsForProfile,
+  isProfileId,
+  parseProfile,
+  toolAllowedInProfile,
+  toolsetAllowedInProfile,
+} from './profile.mjs';
 
 /** 与内核同源：`package.json` 是版本号唯一真源（`vite.config.ts` 也读它）。 */
 const APP_VERSION = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -79,7 +90,11 @@ const log = (msg) => process.stderr.write(`[artmatic-mcp] ${msg}\n`);
  * 描述符约 52 KB JSON，而排版 29 个 + 插件 12 个在剪片时用不到。
  * `ARTMATIC_TOOLSET=all` 恢复旧行为。
  */
-const toolsetSpec = parseToolsetSpec(process.env.ARTMATIC_TOOLSET);
+const PROFILE = parseProfile(process.env.ARTMATIC_PROFILE);
+if (process.env.ARTMATIC_PROFILE && !isProfileId(String(process.env.ARTMATIC_PROFILE).trim())) {
+  log(`ARTMATIC_PROFILE 不认识：${process.env.ARTMATIC_PROFILE}（可用：full / minimal，默认 full）`);
+}
+const toolsetSpec = parseToolsetSpec(process.env.ARTMATIC_TOOLSET, PROFILE);
 const activeToolsets = new Set(toolsetSpec.active);
 if (toolsetSpec.unknown.length > 0) {
   log(`ARTMATIC_TOOLSET 里不认识：${toolsetSpec.unknown.join(', ')}（可用：${TOOLSET_NAMES.join(' / ')} / all）`);
@@ -118,40 +133,49 @@ async function dispatch(name, args, extra) {
     /* ------------------------------------------------------------ 工具集 */
     case 'artmatic_toolsets':
       return okResult({
-        active: [...activeToolsets],
-        advertised: advertisedNames(activeToolsets).size,
-        total: TOOL_BY_NAME.size,
-        sets: TOOLSET_NAMES.map((setName) => ({
+        profile: PROFILE,
+        active: [...activeToolsets].filter((n) => toolsetAllowedInProfile(n, PROFILE)),
+        advertised: advertisedNames(activeToolsets, PROFILE).size,
+        total: [...TOOL_BY_NAME.keys()].filter((n) => toolAllowedInProfile(n, PROFILE)).length,
+        sets: toolsetsForProfile(PROFILE).map((setName) => ({
           name: setName,
           label: TOOLSETS[setName].label,
-          count: toolsInToolset(setName).length,
+          count: toolsInToolset(setName, PROFILE).length,
           active: activeToolsets.has(setName),
-          tools: toolsInToolset(setName),
+          tools: toolsInToolset(setName, PROFILE),
         })),
       });
 
     case 'artmatic_use_toolset': {
       const asked = String(args.name ?? '').trim();
-      const targets = asked === 'all' ? TOOLSET_NAMES : TOOLSETS[asked] ? [asked] : null;
+      const allowed = toolsetsForProfile(PROFILE);
+      if (asked !== 'all' && TOOLSETS[asked] && !toolsetAllowedInProfile(asked, PROFILE)) {
+        return errResult({
+          code: 'not-available',
+          message: `当前 Profile（${PROFILE}）下不能挂载工具集 ${asked}`,
+          detail: { profile: PROFILE, validIds: [...allowed, 'all'] },
+        });
+      }
+      const targets = asked === 'all' ? allowed : TOOLSETS[asked] ? [asked] : null;
       if (!targets) {
         return errResult({
           code: 'not-found',
           message: `没有工具集 ${asked}`,
-          detail: { validIds: [...TOOLSET_NAMES, 'all'] },
+          detail: { validIds: [...allowed, 'all'] },
         });
       }
-      const before = advertisedNames(activeToolsets);
+      const before = advertisedNames(activeToolsets, PROFILE);
       for (const t of targets) {
         if (args.on === false) activeToolsets.delete(t);
         else activeToolsets.add(t);
       }
-      const after = advertisedNames(activeToolsets);
+      const after = advertisedNames(activeToolsets, PROFILE);
       const added = [...after].filter((n) => !before.has(n));
       const removed = [...before].filter((n) => !after.has(n));
       // 没变就别发通知：`list_changed` 会让客户端整份重拉工具表，自己也是要钱的。
       if (added.length || removed.length) await server.sendToolListChanged();
       return okResult({
-        active: [...activeToolsets],
+        active: [...activeToolsets].filter((n) => toolsetAllowedInProfile(n, PROFILE)),
         advertised: after.size,
         added,
         removed,
@@ -171,6 +195,7 @@ async function dispatch(name, args, extra) {
             ...(args.detail ? { detail: args.detail } : {}),
             ...(Array.isArray(args.ids) ? { ids: args.ids } : {}),
           },
+          PROFILE,
         ]),
       );
 
@@ -452,6 +477,13 @@ async function dispatch(name, args, extra) {
           await bridge.call('addEffectClip', [args.trackId, { ...base, chain: args.chain }]),
         );
       }
+      if (!addClipKindAllowed(args.kind, PROFILE)) {
+        return errResult({
+          code: 'not-available',
+          message: `当前 Profile（${PROFILE}）下 add_clip 不支持 kind=${args.kind}`,
+          detail: { profile: PROFILE, validIds: addClipKindsForProfile(PROFILE) },
+        });
+      }
       if (args.kind === 'algo') {
         const bad = await requireId(args.generator, 'generators', '生成器');
         if (bad) return bad;
@@ -479,6 +511,7 @@ async function dispatch(name, args, extra) {
             code: args.code,
             ref: args.ref,
           },
+          PROFILE,
         ]),
       );
     }
@@ -628,12 +661,13 @@ async function dispatch(name, args, extra) {
       return unwrap(
         await bridge.call('bindModulator', [
           { clipId: args.clipId, param: args.param, modulatorId: args.modulatorId, gain: args.gain, mode: args.mode },
+          PROFILE,
         ]),
       );
 
     case 'artmatic_unbind_modulator':
       return unwrap(
-        await bridge.call('unbindModulator', [args.clipId, args.param, args.modulatorId]),
+        await bridge.call('unbindModulator', [args.clipId, args.param, args.modulatorId, PROFILE]),
       );
 
     case 'artmatic_add_effect': {
@@ -990,6 +1024,7 @@ async function dispatch(name, args, extra) {
             ...(typeof args.source === 'string' ? { source: args.source } : {}),
             confirm: args.confirm === true,
           },
+          PROFILE,
         ]),
       );
 
@@ -1028,7 +1063,7 @@ async function dispatch(name, args, extra) {
       return unwrap(await bridge.call('pluginCheck', [args.pluginId]));
 
     case 'artmatic_plugin_install':
-      return unwrap(await bridge.call('pluginInstall', [args.pluginId, args.confirm === true]));
+      return unwrap(await bridge.call('pluginInstall', [args.pluginId, args.confirm === true, PROFILE]));
 
     case 'artmatic_plugin_list':
       return unwrap(await bridge.call('pluginList'));
@@ -1137,12 +1172,15 @@ const server = new Server(
       '工具按集公布：`artmatic_toolsets` 看索引，排版 / 插件那两组要先 `artmatic_use_toolset` 挂上。' +
       '先 get_capabilities 拿合法 id；参数表用 detail:"params" 按需展开。' +
       '写插件前先 artmatic_help(topic:"plugin-api")；安装需要用户在页面上确认。' +
-      '自循环判断优先用 frame_signature，需要看构图时再用 render_frame。',
+      '自循环判断优先用 frame_signature，需要看构图时再用 render_frame。' +
+      (PROFILE === 'minimal'
+        ? ' 当前为极简模式（three-only）：排版 / 生成器 / 3D 草稿工具不可用，add_clip 只收 three / solid / image / video，插件只允许 effects 与 three。'
+        : ''),
   },
 );
 
 server.setRequestHandler(ListToolsRequestSchema, async () => {
-  const shown = advertisedNames(activeToolsets);
+  const shown = advertisedNames(activeToolsets, PROFILE);
   return { tools: listToolDescriptors().filter((tool) => shown.has(tool.name)) };
 });
 
@@ -1151,6 +1189,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
   const tool = TOOL_BY_NAME.get(name);
   if (!tool) {
     return errResult({ code: 'not-found', message: `没有工具 ${name}`, detail: { validIds: [...TOOL_BY_NAME.keys()] } });
+  }
+  if (!toolAllowedInProfile(name, PROFILE)) {
+    return errResult({
+      code: 'not-available',
+      message: `当前 Profile（${PROFILE}）下工具 ${name} 不可用`,
+      detail: { profile: PROFILE },
+    });
   }
   const check = validateArgs(tool, request.params.arguments);
   if (!check.ok) return errResult(check.error);

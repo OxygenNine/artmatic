@@ -43,6 +43,19 @@ export interface PluginCheckResult {
   issues: PluginCheckIssue[];
   /** 静态能看到的导出名（`default` 也会出现）。 */
   exports: string[];
+  /**
+   * 清单里静态可见的扩展块（`effects` / `generators` / `three` / `typography`）。
+   * 只有 `export const plugin = { ... }` / `export default { ... }` 这种对象字面量
+   * 形态才给；动态构造的清单四项都是 false。Profile 用它拒绝受限块。
+   */
+  blocks: PluginManifestBlocks;
+}
+
+export interface PluginManifestBlocks {
+  effects: boolean;
+  generators: boolean;
+  three: boolean;
+  typography: boolean;
 }
 
 interface AstNode {
@@ -117,6 +130,7 @@ export async function checkPluginSource(source: string): Promise<PluginCheckResu
       lines,
       issues: [{ code: 'parser', line: 1, column: 1, detail: errorText(e) }],
       exports: [],
+      blocks: { effects: false, generators: false, three: false, typography: false },
     };
   }
 
@@ -142,11 +156,13 @@ export async function checkPluginSource(source: string): Promise<PluginCheckResu
         },
       ],
       exports: [],
+      blocks: { effects: false, generators: false, three: false, typography: false },
     };
   }
 
   const issues: PluginCheckIssue[] = [];
   const exports = new Set<string>();
+  const blocks: PluginManifestBlocks = { effects: false, generators: false, three: false, typography: false };
 
   walk(ast, (node) => {
     switch (node.type) {
@@ -252,11 +268,73 @@ export async function checkPluginSource(source: string): Promise<PluginCheckResu
     }
   });
 
+  /*
+   * 清单字面量里的扩展块（供 Profile 门槛使用）。只认对象字面量形态：
+   * `export const plugin = { ... }` 与 `export default { ... }`。
+   */
+  const nonEmptyValue = (node: AstNode | null | undefined): boolean => {
+    if (!node) return false;
+    if (node.type === 'ArrayExpression') return asArray(node.elements).length > 0;
+    if (node.type === 'ObjectExpression') {
+      const props = asArray(node.properties);
+      if (!props.length) return false;
+      // `typography: { hooks: [...] }` 或任意非空对象都算声明了。
+      for (const raw of props) {
+        const prop = asNode(raw);
+        const key = asNode(prop?.key);
+        const name =
+          key?.type === 'Identifier' && typeof key.name === 'string'
+            ? key.name
+            : key?.type === 'Literal' && typeof key.value === 'string'
+              ? key.value
+              : null;
+        if (name === 'hooks') return nonEmptyValue(asNode(prop?.value));
+      }
+      return true;
+    }
+    if (node.type === 'Literal') return node.value !== null && node.value !== '' && node.value !== false;
+    // 动态表达式：按「声明了」保守处理。
+    return true;
+  };
+  const scanManifest = (obj: AstNode): void => {
+    for (const rawProp of asArray(obj.properties)) {
+      const prop = asNode(rawProp);
+      if (prop?.type !== 'Property') continue;
+      const key = asNode(prop.key);
+      const name =
+        key?.type === 'Identifier' && typeof key.name === 'string'
+          ? key.name
+          : key?.type === 'Literal' && typeof key.value === 'string'
+            ? key.value
+            : null;
+      if (name === 'effects' || name === 'generators' || name === 'three' || name === 'typography') {
+        blocks[name] = blocks[name] || nonEmptyValue(asNode(prop.value));
+      }
+    }
+  };
+  walk(ast, (node) => {
+    if (node.type === 'ExportNamedDeclaration') {
+      const decl = asNode(node.declaration);
+      if (decl?.type !== 'VariableDeclaration') return;
+      for (const raw of asArray(decl.declarations)) {
+        const d = asNode(raw);
+        const id = asNode(d?.id);
+        if (id?.type !== 'Identifier' || id.name !== 'plugin') continue;
+        const init = asNode(d?.init);
+        if (init?.type === 'ObjectExpression') scanManifest(init);
+      }
+    } else if (node.type === 'ExportDefaultDeclaration') {
+      const decl = asNode(node.declaration);
+      if (decl?.type === 'ObjectExpression') scanManifest(decl);
+    }
+  });
+
   issues.sort((a, b) => a.line - b.line || a.column - b.column);
   return {
     ok: issues.length === 0,
     lines,
     issues,
     exports: [...exports].sort(),
+    blocks,
   };
 }

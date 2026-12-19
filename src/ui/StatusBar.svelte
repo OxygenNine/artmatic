@@ -57,11 +57,13 @@
         ? 'layout3d'
         : appState.particlesOpen
           ? 'particles'
-          : appState.editorOpen
-            ? 'typography'
-            : appState.gradeOpen
-              ? 'grade'
-              : 'timeline',
+          : appState.threeOpen
+            ? 'three'
+            : appState.editorOpen
+              ? 'typography'
+              : appState.gradeOpen
+                ? 'grade'
+                : 'timeline',
       clipCount,
       selectedIds: appState.selectedClipIds,
       selectedEditor: only ? clipEditorOf(only.clip) : null,

@@ -29,6 +29,7 @@ import {
   type WriteVerdict,
 } from './subagents';
 import { fetchPage, searchWeb, FETCH_TEXT_LIMIT, type SearchHit } from './web-tools';
+import { toolAllowedInProfile, type AgentProfileId } from '../profile';
 
 /** 工具结果回给模型时的文本上限（字符）。超出截断并注明。 */
 export const TOOL_TEXT_LIMIT = 20_000;
@@ -171,6 +172,8 @@ export interface ToolContext {
   ownerId?: string;
   /** 当轮的中止信号。`wait_for_agent` 靠它响应父代理的「停止」。 */
   signal?: AbortSignal;
+  /** 当轮的 Agent Profile；缺省 `full`。执行入口按它再拒一次被禁的工具。 */
+  profile?: AgentProfileId;
 }
 
 export type ToolExecutor = (
@@ -235,7 +238,19 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
 
   return async (name, args, ctx) => {
     const owner = ctx?.ownerId ?? PARENT_OWNER;
+    const profile: AgentProfileId = ctx?.profile ?? 'full';
     try {
+      /*
+       * Profile 闸门：即使会话层漏了拒绝，执行入口也不把被禁工具转给控制平面。
+       * 子代理 / 测试直接调 executor 时同一份规则同样生效。
+       */
+      if (!toolAllowedInProfile(name, profile)) {
+        return errText(
+          `Tool \`${name}\` is not available in the current session profile (${profile}).`,
+          'not-available',
+          { profile },
+        );
+      }
       /*
        * 写栅栏：父与子共用同一个 fence 实例，所以**父也会被挡住** —— 一个子代理
        * 声明了某条片段的写权，父在它跑完之前改那条片段就是 conflict。这才是
@@ -313,10 +328,13 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
 
         case 'get_capabilities':
           return unwrap(
-            await control.getCapabilities({
-              ...(args.detail === 'params' ? { detail: 'params' as const } : {}),
-              ...(Array.isArray(args.ids) ? { ids: args.ids.filter((x): x is string => typeof x === 'string') } : {}),
-            }),
+            await control.getCapabilities(
+              {
+                ...(args.detail === 'params' ? { detail: 'params' as const } : {}),
+                ...(Array.isArray(args.ids) ? { ids: args.ids.filter((x): x is string => typeof x === 'string') } : {}),
+              },
+              profile,
+            ),
           );
 
         case 'get_typography_capabilities': {
@@ -759,7 +777,9 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
 
         case 'add_clip':
           return unwrap(
-            await control.addClip(String(args.trackId ?? ''), {
+            await control.addClip(
+              String(args.trackId ?? ''),
+              {
               kind: args.kind as never,
               start: Number(args.start),
               end: Number(args.end),
@@ -782,7 +802,9 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
               ...(typeof args.opacity === 'number' ? { opacity: args.opacity } : {}),
               ...(typeof args.fit === 'string' ? { fit: args.fit as never } : {}),
               ...(typeof args.fadeSec === 'number' ? { fadeSec: args.fadeSec } : {}),
-            }),
+              },
+              profile,
+            ),
           );
 
         case 'add_effect_clip':
@@ -871,13 +893,14 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
               : await control.setClipSourceParams(
                   String(args.clipId ?? ''),
                   asRecord(args.params) as Record<string, number | string>,
+                  profile,
                 ),
           );
 
         case 'randomize_params': {
           const raw = args.keys;
           const keys = Array.isArray(raw) ? raw.map((k) => String(k)) : undefined;
-          return unwrap(await control.randomizeSourceParams(String(args.clipId ?? ''), keys));
+          return unwrap(await control.randomizeSourceParams(String(args.clipId ?? ''), keys, profile));
         }
 
         case 'set_generator':
@@ -888,6 +911,7 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
               args.params === undefined
                 ? undefined
                 : (asRecord(args.params) as Record<string, number | string>),
+              profile,
             ),
           );
 
@@ -897,6 +921,7 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
               String(args.clipId ?? ''),
               String(args.param ?? ''),
               String(args.assetId ?? ''),
+              profile,
             ),
           );
 
@@ -928,7 +953,12 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
 
         case 'set_curve':
           return unwrap(
-            await control.setCurve(String(args.clipId ?? ''), String(args.param ?? ''), (args.curve ?? null) as never),
+            await control.setCurve(
+              String(args.clipId ?? ''),
+              String(args.param ?? ''),
+              (args.curve ?? null) as never,
+              profile,
+            ),
           );
 
         case 'list_modulators':
@@ -950,13 +980,16 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
 
         case 'bind_modulator':
           return unwrap(
-            await control.bindModulator({
-              clipId: String(args.clipId ?? ''),
-              param: String(args.param ?? ''),
-              modulatorId: String(args.modulatorId ?? ''),
-              gain: typeof args.gain === 'number' ? args.gain : undefined,
-              mode: args.mode === 'mul' ? 'mul' : args.mode === 'add' ? 'add' : undefined,
-            }),
+            await control.bindModulator(
+              {
+                clipId: String(args.clipId ?? ''),
+                param: String(args.param ?? ''),
+                modulatorId: String(args.modulatorId ?? ''),
+                gain: typeof args.gain === 'number' ? args.gain : undefined,
+                mode: args.mode === 'mul' ? 'mul' : args.mode === 'add' ? 'add' : undefined,
+              },
+              profile,
+            ),
           );
 
         case 'unbind_modulator':
@@ -965,6 +998,7 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
               String(args.clipId ?? ''),
               String(args.param ?? ''),
               typeof args.modulatorId === 'string' && args.modulatorId ? args.modulatorId : undefined,
+              profile,
             ),
           );
 
@@ -1529,12 +1563,15 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
         /* ------------------------------------------------------------ 插件 */
         case 'plugin_try':
           return unwrap(
-            await control.pluginTry({
-              id: String(args.id ?? ''),
-              name: String(args.name ?? ''),
-              // 省略 = 用草稿（`plugin_edit` 之后那条路），见 `tryPlugin` 的注释。
-              ...(typeof args.source === 'string' ? { source: args.source } : {}),
-            }),
+            await control.pluginTry(
+              {
+                id: String(args.id ?? ''),
+                name: String(args.name ?? ''),
+                // 省略 = 用草稿（`plugin_edit` 之后那条路），见 `tryPlugin` 的注释。
+                ...(typeof args.source === 'string' ? { source: args.source } : {}),
+              },
+              profile,
+            ),
           );
 
         case 'plugin_view':
@@ -1571,7 +1608,7 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
 
         case 'plugin_install':
           // confirm:false → 未确认时返回 needs-approval，由面板弹确认卡。
-          return unwrap(await control.pluginInstall(String(args.pluginId ?? ''), false));
+          return unwrap(await control.pluginInstall(String(args.pluginId ?? ''), false, profile));
 
         case 'plugin_list':
           return unwrap(await control.pluginList());

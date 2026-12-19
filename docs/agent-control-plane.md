@@ -464,6 +464,39 @@ MCP 的 `content`（结构化 JSON 或图片块）。写类工具的 `label` 统
 `tests/unit/mcp-toolsets.test.ts` 钉住三件事：每个工具恰好落在一组、meta 不进组、
 **默认公布数 < 80**（客户端在这条线上开始提示影响回复质量）。
 
+### 4.6 Agent Profile（完整 / 极简）
+
+会话级能力面，真源是 `src/agent/profile.ts`（MCP 侧镜像 `mcp/profile.mjs`，规则由
+`tests/unit/agent-profile.test.ts` 逐工具比对）。`full` 是默认；`minimal`（极简 /
+three-only）把创作面收敛到 three 片段一条路径。
+
+应用内三态选择存在 `AgentPrefs.profile`：`auto`（Wish 下极简、Edit 下完整）/ `minimal` /
+`full`；生效的 Profile 随会话记录保存（`AgentSessionRecord.profile`），恢复会话时一并恢复。
+MCP 用 `ARTMATIC_PROFILE=minimal` 选择。
+
+| 范围 | `minimal` 下的规则 |
+|---|---|
+| 禁止工具 | 前缀 `typo_` / `layout3d_` / `get_typography_`，以及 `set_generator` / `seed_pattern_from_asset` |
+| 工具集 | 只能挂载 `core` / `plugin` / `look`；`use_toolset` 拒绝 `typography` / `layout3d` 与 `all` 里的这两组 |
+| `add_clip` | kind 只收 `three` / `solid` / `image` / `video`（控制平面入口校验，不只是 schema 隐藏） |
+| 已有片段 | `text` / `subtitle` / `algo` / `layout` 照常渲染并保留通用片段操作；`set_params`、`randomize_params`、`set_generator`、`seed_pattern_from_asset` 拒写其专用内容，`set_curve` 只放行 `opacity` / `transform.*` |
+| 插件 | `plugin_*` 工具保留；插件清单只允许 `effects` 与 `three`，静态检查在 `import` 之前拒绝 `generators` 与 `typography`（含 `typography.hooks`） |
+| 能力清单 | `get_capabilities(opt, profile)` 按 Profile 裁剪：`generators` / `defAliases` 为空、`layout3d` 省略、`sourceTypes` 收窄、去 subtitle / particles / fluid / issues / modulation 段；`palette` 只留 id / name / builtin，`demos` 只留索引字段（详情走 `palette_sheet` / `demo_search`）。`profile` 与 `features`（`three` 为首键）放在最前；整份 JSON 落在 20k 工具结果上限内 |
+
+**四个入口使用同一份规则**：
+
+1. 工具公布：`AgentSession` 在 `advertiseTools` 前过滤；MCP `tools/list` 用
+   `advertisedNames(active, profile)`。
+2. 执行入口：`AgentSession` 在调用 `execute` / `ask_user` / meta 之前拒绝一次；
+   `createToolExecutor` 在分发前再拒绝一次，并把 profile 传给控制平面的
+   `addClip` / `getCapabilities` / `setClipSourceParams` / `pluginTry` / `pluginInstall`。
+3. 子代理：`presetTools(preset, profile)` 过滤预设清单，子会话继承同一 Profile。
+4. MCP 网关：`CallTool` 入口拒绝被禁工具，`add_clip` kind / `use_toolset` 同规则拒绝，
+   控制平面调用显式传 `PROFILE`。
+
+极简模式的系统提示附加 `PROFILE_PROMPT_MINIMAL`（默认路径为 three 片段、排版编辑器不可用、
+插件块限制、Demo 解读方法），由 `SessionOptions.profile` 在会话构造 / `setProfile` 时拼上。
+
 ---
 
 ## 5. 视觉反馈方案

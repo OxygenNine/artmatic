@@ -51,6 +51,7 @@ import {
   type WriteFence,
 } from './subagents';
 import { resolveAgentImage } from './image-store';
+import type { AgentProfileId } from '../profile';
 
 export interface SubagentRunnerOpts {
   control: AgentControlPlane;
@@ -66,6 +67,8 @@ export interface SubagentRunnerOpts {
   onUsage?(tokens: { hit: number; miss: number; out: number }): void;
   /** 父会话的挂起闸门：子代理写的是同一份工程，必须一起停。 */
   suspend?: SuspendGate;
+  /** 父会话当前的 Profile：子代理继承同一份工具面收窄规则。 */
+  profile?: () => AgentProfileId;
 }
 
 interface Run {
@@ -291,12 +294,14 @@ export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {
     });
 
     let runRef: Run | null = null;
+    const profile = opts.profile?.() ?? 'full';
     const session = new AgentSession({
       config,
       control: opts.control,
       execute: childExec,
-      tools: presetTools(req.preset),
+      tools: presetTools(req.preset, profile),
       systemPrompt: presetSystemPrompt(req.preset),
+      profile,
       contextLimit: Math.min(contextLimitOf(config), SUBAGENT_CONTEXT_TOKENS),
       tx: false,
       ownerId: id,

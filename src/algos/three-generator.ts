@@ -23,7 +23,7 @@
  * 偷偷加一张「生成器 → 文案键」的映射表（那正是三维表漂移的起点）。
  */
 
-import { readThreeParams } from '../three/code';
+import { readThreeParams, THREE_PARAM_VALUE_MAX } from '../three/code';
 import type { ParamDef } from '../effects/types';
 import type { Label } from '../i18n/label';
 import type { GeneratorDef } from './types';
@@ -94,6 +94,16 @@ export function threeParamDefs(code: string): ParamDef[] {
           ...(d.rebuild ? { rebuild: true } : {}),
         });
         break;
+      case 'text':
+        out.push({
+          key: d.key,
+          labelKey: d.label,
+          type: 'text',
+          defaultValue: String(d.defaultValue),
+          maxLength: THREE_PARAM_VALUE_MAX,
+          ...(d.rebuild ? { rebuild: true } : {}),
+        });
+        break;
     }
     /*
      * 条件可见性原样带过去：检查器读 `ParamDef.visibleWhen`，不认「three 的参数
@@ -105,6 +115,7 @@ export function threeParamDefs(code: string): ParamDef[] {
     /* `random` 与 `visibleWhen` 同一条纪律：代码里声明了，这里必须原样带过去。
      * 漏掉的表现是「随机按钮从不改这两个颜色」—— 而代码那边明明写着色相窗口。 */
     if (d.random !== undefined && out.length > before && added) added.random = d.random;
+    if (d.group && out.length > before && added) added.group = d.group;
   }
   return out;
 }

@@ -33,6 +33,7 @@ import { mod } from './mod';
 import { issues } from './issues';
 import { subtitle } from './subtitle';
 import { layout } from './layout';
+import { three } from './three';
 
 export const zhCN = {
   ...common,
@@ -59,4 +60,5 @@ export const zhCN = {
   ...issues,
   ...subtitle,
   ...layout,
+  ...three,
 } as const;
