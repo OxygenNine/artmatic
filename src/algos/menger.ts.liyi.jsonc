@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "menger.ts",
+  "specs": [
+    {
+      "item": "CAM",
+      "reviewed": true,
+      "intent": "Menger 海绵运镜 GLSL 块 mengerCam：穿梭模式（u_camera==1）沿三轴周期隧道（axes=3，head 原点）走 sdfFlyCam + sdfCameraClear，环绕模式保留上游同步旋转 ro/rd 的推进轨道。",
+      "source_span": [
+        45,
+        88
+      ],
+      "source_hash": "sha256:496b7d76a957bff219669f9576281cff6f573eed172ef5a1564101cb96e17b30",
+      "source_anchor": "/**"
+    },
+    {
+      "item": "MENGER_FRAG",
+      "reviewed": true,
+      "intent": "基于 MENGER_GEOM 与 mengerCam 经 sdfFrag 拼装的 Menger 海绵完整片元着色器。",
+      "source_span": [
+        90,
+        90
+      ],
+      "source_hash": "sha256:a15a4a7b5c2cbd84624df180ab349c470b12a9cc3c1d6e768ddafd06c4facb62",
+      "source_anchor": "export const MENGER_FRAG = sdfFrag(MENGER_GEOM, { src: CAM, call: 'mengerCam(eye, rd);' });"
+    },
+    {
+      "item": "mengerDef",
+      "reviewed": true,
+      "intent": "Menger 海绵（menger）realtime 生成器定义：支持海绵/地毯变体、有界/无限延伸（无限时禁用扭转）、环绕/穿梭相机及保留参考取景的步数/雾/AO 默认值。",
+      "source_span": [
+        92,
+        199
+      ],
+      "source_hash": "sha256:f266b45f93875d0e6d1ff28b09ffc6662668e205da93800ad4a1a13e3090adf3",
+      "source_anchor": "export const mengerDef: GeneratorDef = {"
+    }
+  ]
+}

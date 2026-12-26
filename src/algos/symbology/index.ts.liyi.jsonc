@@ -1,0 +1,157 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "SymbologyId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        24,
+        31
+      ],
+      "tree_path": "type.SymbologyId",
+      "source_hash": "sha256:3b840c5b0c3d13927c31d66623ccafe5d3ab7fd322d5ab177e343ed63b9c6068",
+      "source_anchor": "export type SymbologyId ="
+    },
+    {
+      "item": "SYMBOLOGIES",
+      "reviewed": true,
+      "intent": "支持的 7 种机器可读符号有序列表（qr/code128/aztec/datamatrix/maxicode/gridmatrix/hanxin），决定选择器选项顺序。",
+      "source_span": [
+        34,
+        42
+      ],
+      "source_hash": "sha256:483c11e1d466a1477044a9e4126b662162f3028393ee1a37eb409b0d39ec7368",
+      "source_anchor": "export const SYMBOLOGIES: readonly SymbologyId[] = ["
+    },
+    {
+      "item": "STANDARD",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        45,
+        45
+      ],
+      "source_hash": "sha256:c0f7f5039cb053bd5c344f14087acb376a2f8ac2caf70610b8acf44bbca50887",
+      "source_anchor": "const STANDARD = new Set<SymbologyId>(['qr', 'code128']);"
+    },
+    {
+      "item": "CodeOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        47,
+        54
+      ],
+      "tree_path": "interface.CodeOptions",
+      "source_hash": "sha256:6e3b5af90eb85d8d2f1dd15ebf7304c03500f1975099c34b8f9f50f559f2a4b8",
+      "source_anchor": "export interface CodeOptions {"
+    },
+    {
+      "item": "CodeMatrix",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        69
+      ],
+      "tree_path": "interface.CodeMatrix",
+      "source_hash": "sha256:d807eeba9365388cf9d88cbeda159d7c4e7ab856d795a38f8199e65f1b8b8d7a",
+      "source_anchor": "export interface CodeMatrix {"
+    },
+    {
+      "item": "DEFAULT_QUIET",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        72,
+        72
+      ],
+      "source_hash": "sha256:2b3a8814e438c4824fea2c46474c79cb36d45ec975e2903fb286083b7a88b740",
+      "source_anchor": "export const DEFAULT_QUIET = 4;"
+    },
+    {
+      "item": "isSymbologyId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        74,
+        76
+      ],
+      "tree_path": "fn.isSymbologyId",
+      "source_hash": "sha256:e842a32ffa28e9f36dc7cc8a5d6b5b01a29b0b90dca06d466b7deff3350fa8be",
+      "source_anchor": "export function isSymbologyId(v: unknown): v is SymbologyId {"
+    },
+    {
+      "item": "FALLBACK_CONTENT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        79,
+        79
+      ],
+      "source_hash": "sha256:a98f928500c28effd6c32986930290a491a0f31aecb5f09777de70f0f9c4c004",
+      "source_anchor": "export const FALLBACK_CONTENT = 'ARTMATIC';"
+    },
+    {
+      "item": "layout",
+      "reviewed": true,
+      "intent": "将 2D ModuleMatrix 四周包上 quiet 模块白边并导出为 0/255 R8 字节矩阵 CodeMatrix。",
+      "source_span": [
+        81,
+        93
+      ],
+      "tree_path": "fn.layout",
+      "source_hash": "sha256:72b1209607ad395b2dd20afeb96f30393569a5e2bf8d26cf736a5d10e2c31171",
+      "source_anchor": "function layout(mat: ModuleMatrix, quiet: number): CodeMatrix {"
+    },
+    {
+      "item": "layoutBar",
+      "reviewed": true,
+      "intent": "将一维 Code 128 模块序列按条高 barHeight（>=3）、左右 quiet 白边及上下各 1 模块留白封装为 CodeMatrix（standard=true）。",
+      "source_span": [
+        96,
+        109
+      ],
+      "tree_path": "fn.layoutBar",
+      "source_hash": "sha256:b165327f4c1eb2f2b696e349feacfce6c6d180dfa7a854662db758efb56dec05",
+      "source_anchor": "function layoutBar(modules: Uint8Array, quiet: number, barHeight: number): CodeMatrix {"
+    },
+    {
+      "item": "encodeCode",
+      "reviewed": true,
+      "intent": "机器可读符号统一编码入口：非法符号 id 静默回落为 qr、空文本回退 FALLBACK_CONTENT，分派到 code128/qr 完整标准或五种结构复刻编码器并附带静区与 standard 标志输出。",
+      "source_span": [
+        118,
+        162
+      ],
+      "tree_path": "fn.encodeCode",
+      "source_hash": "sha256:56748a033fddba12d52084575e3d9917ff61f399a4e2d7cff1108690809aef0e",
+      "source_anchor": "export function encodeCode("
+    },
+    {
+      "item": "encodeQr",
+      "reviewed": true,
+      "intent": "从 ./qr 复导出完整标准 QR 编码入口及纠错级别类型 QrEcLevel。",
+      "source_span": [
+        164,
+        164
+      ],
+      "source_hash": "sha256:aa692bf105a5d9c0a9cd75a339b9ae191c30b1ea691d306a227c3afe86824484",
+      "source_anchor": "export { encodeQr, type QrEcLevel } from './qr';"
+    },
+    {
+      "item": "encodeCode128",
+      "reviewed": true,
+      "intent": "从 ./code128 复导出完整标准 Code 128 编码入口。",
+      "source_span": [
+        165,
+        165
+      ],
+      "source_hash": "sha256:19040149cace0e2bb8b3ecf15e38823da40d9e2b10c10a3f9d67299b01126b63",
+      "source_anchor": "export { encodeCode128 } from './code128';"
+    }
+  ]
+}

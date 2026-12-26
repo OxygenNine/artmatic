@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "errors.ts",
+  "specs": [
+    {
+      "item": "ErrorEnvelope",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        20
+      ],
+      "tree_path": "interface.ErrorEnvelope",
+      "source_hash": "sha256:00f9c85a58786241f465fbdbc607d0f5f6150975f5d547e7742d79448c26b4d0",
+      "source_anchor": "export interface ErrorEnvelope {"
+    },
+    {
+      "item": "str",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        26
+      ],
+      "tree_path": "fn.str",
+      "source_hash": "sha256:03b9c160d327b8130e80e927a3e5f9185750c8d904d340a1ad2fe1abb108e7d6",
+      "source_anchor": "function str(v: unknown): string {"
+    },
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "将字符串或数字类型的错误码转为字符串，其余类型返回空串。",
+      "source_span": [
+        29,
+        31
+      ],
+      "tree_path": "fn.id",
+      "source_hash": "sha256:40ce965228169253ba1ca7a454712630ca1df669d9d8613e288130e3bd8154a1",
+      "source_anchor": "function id(v: unknown): string {"
+    },
+    {
+      "item": "isRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        35
+      ],
+      "tree_path": "fn.isRecord",
+      "source_hash": "sha256:63443d3788846f02e7357814ec8d0ced5ed908b1227c0a3c81346314113b442c",
+      "source_anchor": "function isRecord(v: unknown): v is Record<string, unknown> {"
+    },
+    {
+      "item": "parseErrorEnvelope",
+      "reviewed": true,
+      "intent": "从响应文本提取 { code, message } 错误信封，兼容 {error}、error_code/error_msg、base_resp 与扁平 {code,message} 结构，非 JSON 或未识别时回退截断至 400 字符的原文。",
+      "source_span": [
+        45,
+        85
+      ],
+      "tree_path": "fn.parseErrorEnvelope",
+      "source_hash": "sha256:c30e7c05d7f9c47498c671be4251dd1c64232201bc93378b3d3a38d76c964f83",
+      "source_anchor": "export function parseErrorEnvelope(bodyText: string): ErrorEnvelope {"
+    },
+    {
+      "item": "hits",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        123,
+        126
+      ],
+      "tree_path": "fn.hits",
+      "source_hash": "sha256:430207f207a00b42669b506f01e4204f2102f46ff0467543d7b1cb97c5a296b6",
+      "source_anchor": "function hits(haystack: string, markers: readonly string[]): boolean {"
+    },
+    {
+      "item": "classifyHttpError",
+      "reviewed": true,
+      "intent": "优先检查解析后的错误文本特征再结合 HTTP 状态码映射为 LlmError：余额/402→balance，上下文与请求体超限/413→context，401/403→auth，429→rate-limit，408/504→timeout，5xx→server，其余→bad-response。",
+      "source_span": [
+        134,
+        154
+      ],
+      "tree_path": "fn.classifyHttpError",
+      "source_hash": "sha256:820bd9795db954db47e2ae759ef605a847359dadb548d1682bd7bcc1ffdb0abc",
+      "source_anchor": "export function classifyHttpError(status: number, bodyText: string): LlmError {"
+    },
+    {
+      "item": "classifyStreamError",
+      "reviewed": true,
+      "intent": "根据流式 error 事件的 type 子串归一分类为 server、rate-limit、auth 或 bad-response 的 LlmError。",
+      "source_span": [
+        157,
+        164
+      ],
+      "tree_path": "fn.classifyStreamError",
+      "source_hash": "sha256:3337b832b9ff9e30f8770ac61e821fe9a17510631306091f48a71c804b881d53",
+      "source_anchor": "export function classifyStreamError(type: string, message: string): LlmError {"
+    }
+  ]
+}

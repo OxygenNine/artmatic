@@ -1,0 +1,187 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "preview-cache-store.ts",
+  "specs": [
+    {
+      "item": "PreviewCacheStore",
+      "reviewed": true,
+      "intent": "管理工程目录下 cache/preview/ 磁盘预览缓存的类：以配对 .mp4/.json 扫描同步内存索引，自动清理孤儿与过期条目，读写失败降级以防影响工程打开与保存。",
+      "source_span": [
+        25,
+        211
+      ],
+      "tree_path": "class.PreviewCacheStore",
+      "source_hash": "sha256:e757600e0db002efb6794d02fb953f2981b52acd8305873e04b8424b56de6523",
+      "source_anchor": "export class PreviewCacheStore {"
+    },
+    {
+      "item": "PreviewCacheStore::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        28
+      ],
+      "tree_path": "class.PreviewCacheStore::method.constructor",
+      "source_hash": "sha256:8ddb8edc40f00718b3fac41dd2fee6976f894c3849f84e2edf129b26ac62de9c",
+      "source_anchor": "  private constructor(private readonly dir: FsDirHandle) {}"
+    },
+    {
+      "item": "PreviewCacheStore::open",
+      "reviewed": true,
+      "intent": "不创建目录地打开 cache/preview/ 并执行 scan() 初始化索引；目录不存在或打开异常返回 null。",
+      "source_span": [
+        34,
+        44
+      ],
+      "tree_path": "class.PreviewCacheStore::method.open",
+      "source_hash": "sha256:3a22dcbd1337542243825388a08214410293e725552cb48278006c7d8a82add7",
+      "source_anchor": "  static async open(root: FsDirHandle): Promise<PreviewCacheStore | null> {"
+    },
+    {
+      "item": "PreviewCacheStore::ensure",
+      "reviewed": true,
+      "intent": "创建（若缺失）cache/preview/ 目录并扫描索引，供首次写入前调用。",
+      "source_span": [
+        47,
+        52
+      ],
+      "tree_path": "class.PreviewCacheStore::method.ensure",
+      "source_hash": "sha256:070424b3b7d81e270b45a8a486517469928c5c872799d18032a98806965bff70",
+      "source_anchor": "  static async ensure(root: FsDirHandle): Promise<PreviewCacheStore> {"
+    },
+    {
+      "item": "PreviewCacheStore::entries",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        54,
+        56
+      ],
+      "tree_path": "class.PreviewCacheStore::method.entries",
+      "source_hash": "sha256:d308e7f78ddd69bedd581bcaa626745c89983fe000d44163b0dba27019efb9d1",
+      "source_anchor": "  entries(): PreviewCacheEntry[] {"
+    },
+    {
+      "item": "PreviewCacheStore::totalBytes",
+      "reviewed": true,
+      "intent": "汇总内存索引中所有预览缓存条目的字节总数。",
+      "source_span": [
+        58,
+        62
+      ],
+      "tree_path": "class.PreviewCacheStore::method.totalBytes",
+      "source_hash": "sha256:00f9bb2939c799827c96b1941b89d49fb79e8b824ad17814202a43682cdb4621",
+      "source_anchor": "  totalBytes(): number {"
+    },
+    {
+      "item": "PreviewCacheStore::get",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        64,
+        66
+      ],
+      "tree_path": "class.PreviewCacheStore::method.get",
+      "source_hash": "sha256:f669150f3f8818b6418fc824b7c9f4d024fa90e7f1c5abac075728284be50adb",
+      "source_anchor": "  get(sig: string, from: number): PreviewCacheEntry | null {"
+    },
+    {
+      "item": "PreviewCacheStore::scan",
+      "reviewed": true,
+      "intent": "重扫目录重建内存索引：保留版本一致且配对 .mp4 存在的 .json 条目，并尝试删除坏索引、旧版索引与缺少 .json 的孤儿 .mp4。",
+      "source_span": [
+        68,
+        102
+      ],
+      "tree_path": "class.PreviewCacheStore::method.scan",
+      "source_hash": "sha256:fef040b5ed8117573beb404a1cf15a40a21e2800acfab2e7e01c0a319ae3c103",
+      "source_anchor": "  async scan(): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheStore::readMeta",
+      "reviewed": true,
+      "intent": "读取并解析单个 .json 元数据，校验 sig 与有限数 from 并兜底其余数值字段；无效或异常返回 null。",
+      "source_span": [
+        104,
+        125
+      ],
+      "tree_path": "class.PreviewCacheStore::method.readMeta",
+      "source_hash": "sha256:20b0931535512f0a24d297c900da1673e7951025e831ad5a42d868329999aca4",
+      "source_anchor": "  private async readMeta(name: string): Promise<PreviewCacheEntry | null> {"
+    },
+    {
+      "item": "PreviewCacheStore::write",
+      "reviewed": true,
+      "intent": "以 verify:false 先原子写 .mp4 视频字节再写 .json 索引文件，确保索引可见即视频完整，随后按实际字节数更新内存索引。",
+      "source_span": [
+        132,
+        139
+      ],
+      "tree_path": "class.PreviewCacheStore::method.write",
+      "source_hash": "sha256:d909cc0e993e5026e69bc92e34a2946e640dee37614af3c4b5615edbc420a7ca",
+      "source_anchor": "  async write(entry: PreviewCacheEntry, bytes: Uint8Array): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheStore::readBlob",
+      "reviewed": true,
+      "intent": "按索引读取缓存 .mp4 为 Blob（无 readBlob 时拷贝为独立 buffer）；读取异常时从内存索引剔除该条目并返回 null。",
+      "source_span": [
+        142,
+        155
+      ],
+      "tree_path": "class.PreviewCacheStore::method.readBlob",
+      "source_hash": "sha256:e28feabea892950ec09cb5b11c403cdd364fe7b2814db236f05e5acb27213d61",
+      "source_anchor": "  async readBlob(entry: PreviewCacheEntry): Promise<Blob | null> {"
+    },
+    {
+      "item": "PreviewCacheStore::remove",
+      "reviewed": true,
+      "intent": "从内存索引删除指定条目并尝试移除对应的 .mp4 与 .json 文件，删除失败静默忽略。",
+      "source_span": [
+        163,
+        171
+      ],
+      "tree_path": "class.PreviewCacheStore::method.remove",
+      "source_hash": "sha256:c295a46dcab522de53e3c05ddcca581a6657c6eb964d929c351da4868a317bef",
+      "source_anchor": "  async remove(entry: PreviewCacheEntry): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheStore::gc",
+      "reviewed": true,
+      "intent": "根据 pickEvictions 算出的淘汰文件名逐个删除磁盘文件，统计释放的视频字节数并在发生删除时重扫索引。",
+      "source_span": [
+        180,
+        196
+      ],
+      "tree_path": "class.PreviewCacheStore::method.gc",
+      "source_hash": "sha256:a0ddd8de4f6ba765ec1d140eea846094fbb00856267370c43840808b5cf2dc69",
+      "source_anchor": "  async gc(budgetBytes: number, planned: readonly { from: number; to: number }[]): Promise<number> {"
+    },
+    {
+      "item": "PreviewCacheStore::clear",
+      "reviewed": true,
+      "intent": "尝试删除当前索引记录的全部缓存视频与元数据文件，清空内存索引并重扫目录。",
+      "source_span": [
+        199,
+        210
+      ],
+      "tree_path": "class.PreviewCacheStore::method.clear",
+      "source_hash": "sha256:92f7288c6b6654abef9a7913fb5cbbf286d1bc18f23185d0130b65ac10bf14cc",
+      "source_anchor": "  async clear(): Promise<void> {"
+    },
+    {
+      "item": "keyOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        213,
+        215
+      ],
+      "tree_path": "fn.keyOf",
+      "source_hash": "sha256:2d28f00684911725aa0ac111cc6723d268673c455d568425d08c436d3d5bb989",
+      "source_anchor": "function keyOf(sig: string, from: number): string {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "feedback.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "递归视频反馈着色器（feedback: true）：以 u_delta 驱动缩放（1 - u_scale * u_delta）和旋转变换中心坐标，若 u_warp > 0 则叠加随 u_time 漂移的双路 fbm 噪声偏移后钳制采样 u_feedback；对历史施以 hueRotate(prev, u_hue * u_delta) 与帧率无关衰减 pow(1 - u_decay * 0.06, u_delta * 60)，再按 u_blend（0 max、1 screen、2 add）与 u_texture 混合并取最大 alpha。",
+      "source_span": [
+        15,
+        54
+      ],
+      "source_hash": "sha256:f9607e5c50423a9cc07b2d7714d8421045dcc7269eb1a97c87572f31c800ee95",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

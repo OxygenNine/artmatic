@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "endpoint.ts",
+  "specs": [
+    {
+      "item": "fillPath",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        29
+      ],
+      "tree_path": "fn.fillPath",
+      "source_hash": "sha256:ce29219af735461996501ccaae334675e5d702ecd565ecc008707223314bc90e",
+      "source_anchor": "export function fillPath(template: string, model: string): string {"
+    },
+    {
+      "item": "queryString",
+      "reviewed": true,
+      "intent": "将查询参数字典编码为 ?k=v&... 查询串，未传或为空时返回空串。",
+      "source_span": [
+        32,
+        37
+      ],
+      "tree_path": "fn.queryString",
+      "source_hash": "sha256:0849501bf86cd58f09a0a7ed571c0da26d0a8ed7b90192161d4688e07a480291",
+      "source_anchor": "export function queryString(query: Readonly<Record<string, string>> | undefined): string {"
+    },
+    {
+      "item": "endpointTail",
+      "reviewed": true,
+      "intent": "计算不含 baseUrl 的端点路径与查询串：按有效模型规则决定协议、pathPrefix 与 endpointPath（跨协议回落到 CANONICAL_PATH），替换 {model} 并拼接 def.query；rule 显式传 null 时忽略模型规则。",
+      "source_span": [
+        47,
+        56
+      ],
+      "tree_path": "fn.endpointTail",
+      "source_hash": "sha256:79dc843e76b8c268bd9d54f974030cee9de652496bee7ed288dd39494850c706",
+      "source_anchor": "export function endpointTail(def: ProviderDef, model: string, rule?: ModelRule | null): string {"
+    },
+    {
+      "item": "endpointFor",
+      "reviewed": true,
+      "intent": "规范化 baseUrl（去首尾空白与尾斜杠）并拼接 endpointTail 得到绝对请求 URL。",
+      "source_span": [
+        59,
+        61
+      ],
+      "tree_path": "fn.endpointFor",
+      "source_hash": "sha256:6d12071f78395bc147dd5140a6def9517eb85529b9027d182f0fcd6b2dff85c3",
+      "source_anchor": "export function endpointFor(baseUrl: string, def: ProviderDef, model: string, rule?: ModelRule | null): string {"
+    },
+    {
+      "item": "authHeaders",
+      "reviewed": true,
+      "intent": "按 AuthSpec 生成鉴权请求头，支持 bearer、anthropic（x-api-key）或自定义头名与 bearer/raw 方案。",
+      "source_span": [
+        64,
+        69
+      ],
+      "tree_path": "fn.authHeaders",
+      "source_hash": "sha256:f13c124c21833b154c4c0dbd839183429581e208fc7a738453694ef672efb27f",
+      "source_anchor": "export function authHeaders(auth: AuthSpec, apiKey: string): Record<string, string> {"
+    },
+    {
+      "item": "mergeHeaders",
+      "reviewed": true,
+      "intent": "大小写不敏感地逐层叠加 HTTP 请求头，保留最后写入者的键名大小写，值为 null 时删除对应键。",
+      "source_span": [
+        77,
+        93
+      ],
+      "tree_path": "fn.mergeHeaders",
+      "source_hash": "sha256:7bd046081ad1a898d9d9372015d33cd4dd3fb6905865bda1ab46b265e18aac59",
+      "source_anchor": "export function mergeHeaders("
+    }
+  ]
+}

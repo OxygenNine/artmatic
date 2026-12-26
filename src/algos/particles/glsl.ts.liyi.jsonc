@@ -1,0 +1,109 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "glsl.ts",
+  "specs": [
+    {
+      "item": "ParticleProgramPart",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        27
+      ],
+      "tree_path": "type.ParticleProgramPart",
+      "source_hash": "sha256:55dcb28198b306200cc8667acd75f384e4b3779cce7da2403769cc8c3444a91b",
+      "source_anchor": "export type ParticleProgramPart = 'init' | 'step-pos' | 'step-vel' | 'points';"
+    },
+    {
+      "item": "particleProgramName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        30
+      ],
+      "tree_path": "fn.particleProgramName",
+      "source_hash": "sha256:a5e288c2de42492f5f89d79f68d53bb1963032677dfbb8cb38968c03af746f3c",
+      "source_anchor": "export function particleProgramName(id: string, part: ParticleProgramPart): string {"
+    },
+    {
+      "item": "ParticleShaders",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        39
+      ],
+      "tree_path": "interface.ParticleShaders",
+      "source_hash": "sha256:ec1469cd669fa0985ff235c2d6a99503306f81f31a9038affe99e3236f7c4138",
+      "source_anchor": "export interface ParticleShaders {"
+    },
+    {
+      "item": "INIT_FRAG",
+      "reviewed": true,
+      "intent": "粒子状态纹理初始化片元着色器：利用无 sin 闭式哈希在第 0 帧即分布好错开寿命相位的初始位置与速度，支持 8 位编码降级。",
+      "source_span": [
+        126,
+        138
+      ],
+      "source_hash": "sha256:e472fd8fee3c07731a2e7fcbe6e2afbe05eef9f9fddfe988689ce18e4059fb82",
+      "source_anchor": "export const INIT_FRAG = STATE_HEAD + EMIT_GLSL + `"
+    },
+    {
+      "item": "STEP_POS_FRAG",
+      "reviewed": true,
+      "intent": "粒子位置积分与寿命步进片元着色器：寿终时按 (slot, u_step, u_seed) 闭式随机生成新位置并采样发射密度图，未通过密度阈值则停在 life=0 等待。",
+      "source_span": [
+        172,
+        195
+      ],
+      "source_hash": "sha256:bccd8d84f69e7e0d2db657c95e8a6d3f0066eca17cfa73935e4ba88d626584a8",
+      "source_anchor": "export const STEP_POS_FRAG = STATE_HEAD + EMIT_GLSL + `"
+    },
+    {
+      "item": "STEP_VEL_FRAG",
+      "reviewed": true,
+      "intent": "粒子速度步进片元着色器：读取与 STEP_POS 相同的 src 纹理叠加重力/涡旋/向心/湍流/阻力，并在同条件重生分支同步重置初速。",
+      "source_span": [
+        198,
+        220
+      ],
+      "source_hash": "sha256:97684f1c16b52730289bde571bee7d9a02ef288dd442bc7ae38d5c546d61f020",
+      "source_anchor": "export const STEP_VEL_FRAG = STATE_HEAD + EMIT_GLSL + FORCE_GLSL + `"
+    },
+    {
+      "item": "POINT_VERT",
+      "reviewed": true,
+      "intent": "点精灵顶点着色器：通过 gl_VertexID 从状态纹理 texelFetch 位置与速度，按 2D/3D 相机投影、按 480p 基准归一 gl_PointSize 并做生命周期两端缩放淡入淡出。",
+      "source_span": [
+        229,
+        279
+      ],
+      "source_hash": "sha256:fa7b96d7ad3f31f51fce94bb8f0c466e769523b3ef68dd80489271f10d66d020",
+      "source_anchor": "export const POINT_VERT = `#version 300 es"
+    },
+    {
+      "item": "POINT_FRAG",
+      "reviewed": true,
+      "intent": "点精灵片元着色器：支持平滑圆形或随速度角旋转的精灵贴图（luma*alpha 或 alpha 通道），按寿命混色并输出直通 alpha。",
+      "source_span": [
+        282,
+        313
+      ],
+      "source_hash": "sha256:499913f8f14309230930d08935a510ca2ea69601e6bfe212c4d7ee739ed93ec3",
+      "source_anchor": "export const POINT_FRAG = `#version 300 es"
+    },
+    {
+      "item": "DEFAULT_PARTICLE_SHADERS",
+      "reviewed": true,
+      "intent": "ParticleEngine 与 compile-all 预编译共用的默认五段粒子着色器源码表。",
+      "source_span": [
+        316,
+        322
+      ],
+      "source_hash": "sha256:6b9d79ce0311024c5483b008240702e9c50dadf3a94a9b832fa106602dc58b2c",
+      "source_anchor": "export const DEFAULT_PARTICLE_SHADERS: ParticleShaders = {"
+    }
+  ]
+}

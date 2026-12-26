@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "wobble.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:12325b187e126ccb4208b337c9a923f73cdec7cf2307df14adb1f1a947f951eb",
+      "source_anchor": "export const id = 'wobble';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:1ccf34105deda5ebea9580153542d2ae69e89de3e0d06d98714a2b0caebb2228",
+      "source_anchor": "export const nameKey = 'fx.wobble';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义游移特效参数：最大像素偏移量 amount（0..100，默认 20）、噪声空间频率 frequency（1..5，默认 3）与演化速度 speed（0.1..5，默认 1）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:ef114e9e78d8d32f0d8c8cd3f01f785fdb77f39ace132968b0b0714a53492942",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

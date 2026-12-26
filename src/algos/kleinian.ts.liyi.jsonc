@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "kleinian.ts",
+  "specs": [
+    {
+      "item": "KLEINIAN_FRAG",
+      "reviewed": true,
+      "intent": "Kleinian 群极限集片元着色器：基于 Jos Leys 2-cycle 逃逸时间判据（平带折返 + Line3 对称反射 + Möbius 生成元 a 迭代）配合 2×2 超采样计算边界覆盖与深度，支持边界辉光与直通 alpha 透明底。",
+      "source_span": [
+        42,
+        148
+      ],
+      "source_hash": "sha256:2d6720b386c07a26c1feb78efa4789ba653655fb4bc2bf684eef68eeb4ab47ab",
+      "source_anchor": "export const KLEINIAN_FRAG = `"
+    },
+    {
+      "item": "kleinianDef",
+      "reviewed": true,
+      "intent": "Kleinian 极限集（kleinian）realtime 生成器定义：将 real 区间限定在 Line3 标定有效域 [1.8, 2.1] 内，支持对数缩放、二分/深度着色、边界辉光及透明底配色。",
+      "source_span": [
+        152,
+        224
+      ],
+      "source_hash": "sha256:76afbf64bf308307cb8cba6b2fe20de2d480ccec462645575a41f21636cc57d1",
+      "source_anchor": "export const kleinianDef: GeneratorDef = {"
+    }
+  ]
+}

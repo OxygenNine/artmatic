@@ -1,0 +1,113 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-commands.ts",
+  "specs": [
+    {
+      "item": "asRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        37,
+        39
+      ],
+      "tree_path": "fn.asRecord",
+      "source_hash": "sha256:2c1f49819b4077626e831867d7c758e68de9c57122a110258db750c91edb0d5c",
+      "source_anchor": "function asRecord(v: unknown): Record<string, unknown> {"
+    },
+    {
+      "item": "clipArg",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        42,
+        44
+      ],
+      "tree_path": "fn.clipArg",
+      "source_hash": "sha256:4975db7699c98c7e0fab8243d3ab48b5f7c95d053e0a3a67f5aa463f5375ac6e",
+      "source_anchor": "function clipArg(args: Record<string, unknown>): string | undefined {"
+    },
+    {
+      "item": "unwrap",
+      "reviewed": true,
+      "intent": "提取 ControlResult 成功数据，失败时抛出包含 error.message 的 Error。",
+      "source_span": [
+        47,
+        50
+      ],
+      "tree_path": "fn.unwrap",
+      "source_hash": "sha256:6fc5f8f97545ff391b0b3d8ad4f3588a555821b2aaa7e5e2f281541afbb92107",
+      "source_anchor": "function unwrap<T>(r: { ok: true; data: T } | { ok: false; error: { message: string } }): T {"
+    },
+    {
+      "item": "runPluginCommand",
+      "reviewed": true,
+      "intent": "将排版命名空间插件命令名与原始参数校验翻译后派发至 AgentControlPlane 对应方法并返回结果。",
+      "source_span": [
+        52,
+        99
+      ],
+      "tree_path": "fn.runPluginCommand",
+      "source_hash": "sha256:73cdf2ec1c98e14763ed6be3b938e12ce4cbcc7bf09226f519abdcd312ccb816",
+      "source_anchor": "export async function runPluginCommand("
+    },
+    {
+      "item": "PLUGIN_COMMAND_ARGS",
+      "reviewed": true,
+      "intent": "排版类插件命令必需与可选参数键白名单表，供工具描述与文档同步复用。",
+      "source_span": [
+        102,
+        108
+      ],
+      "source_hash": "sha256:2e465b38c599179b823f2beb2bde70a3f3dc8c9c8607eef53bf14deedfd6d8f0",
+      "source_anchor": "export const PLUGIN_COMMAND_ARGS: Record<PluginCommandName, { required: string[]; optional: string[] }> = {"
+    },
+    {
+      "item": "needClipId",
+      "reviewed": true,
+      "intent": "从参数对象中提取非空字符串 clipId，缺失或为空时抛出 Error。",
+      "source_span": [
+        112,
+        116
+      ],
+      "tree_path": "fn.needClipId",
+      "source_hash": "sha256:e1eb0c1c9fe393d290dc0f2e1443280ab5208e26fb912001b43a84f0e6edae70",
+      "source_anchor": "function needClipId(args: Record<string, unknown>): string {"
+    },
+    {
+      "item": "asScalars",
+      "reviewed": true,
+      "intent": "校验参数表值均为 number 或 string 标量并构造纯键值映射，非法类型抛出 Error。",
+      "source_span": [
+        119,
+        129
+      ],
+      "tree_path": "fn.asScalars",
+      "source_hash": "sha256:fe5abaa903769d1dfc833b126e7d18ca74d02ab80e6eab91485a77d994181b4a",
+      "source_anchor": "function asScalars(v: unknown, what: string): Record<string, number | string> {"
+    },
+    {
+      "item": "runPluginTimelineCommand",
+      "reviewed": true,
+      "intent": "将时间轴命名空间插件命令（set_params/set_clip_props/set_generator）校验参数后派发至控制平面对应方法。",
+      "source_span": [
+        135,
+        178
+      ],
+      "tree_path": "fn.runPluginTimelineCommand",
+      "source_hash": "sha256:43b164869c3e93b93896689d8467bca24a07f67272228a24b931cf385a8a8471",
+      "source_anchor": "export async function runPluginTimelineCommand("
+    },
+    {
+      "item": "PLUGIN_TIMELINE_COMMAND_ARGS",
+      "reviewed": true,
+      "intent": "时间轴类插件命令必需与可选参数键白名单表，与 Agent 工具对齐并受单测校验。",
+      "source_span": [
+        181,
+        188
+      ],
+      "source_hash": "sha256:526a2e46afac3109689cffcbd45a6235e80e3c551e6196840f98ec9f16102d85",
+      "source_anchor": "export const PLUGIN_TIMELINE_COMMAND_ARGS: Record<"
+    }
+  ]
+}

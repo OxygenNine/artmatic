@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "swirl.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "漩涡扭曲着色器（启用 linearFilter）：在宽高比校正空间计算距中心距离 d 及平方衰减权重 (1 - smoothstep(0, u_radius, d))^2，将角度 (u_angle + sin(u_time * u_speed * 0.8) * 60°) 按权重旋转采样向量并还原宽高比采样。",
+      "source_span": [
+        11,
+        32
+      ],
+      "source_hash": "sha256:be156d8cd25ecc5084af87606b67640916718f25705c4ea6047a6015d98cd6f6",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

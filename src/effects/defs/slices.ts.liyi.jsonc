@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "slices.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:f6e7b66aaee7248b23fabcc13886a856faa3d47d0af0c455b3c9205610197f82",
+      "source_anchor": "export const id = 'slices';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:8ed49cca302ea02deff40d64dfd20cee125bef11da4cdab1c5e92982acb8c4cc",
+      "source_anchor": "export const nameKey = 'fx.slices';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义切片错位特效参数：水平条带数 count（4..120，默认 36）、最大水平偏移比例 amount（0..0.3，默认 0.08）与条带触发覆盖率 coverage（0..1，默认 0.5）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:5e62f6bfadec8430c0199b402fd6e1b8f73e307ad7aad62dfef3a71aeec651fc",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

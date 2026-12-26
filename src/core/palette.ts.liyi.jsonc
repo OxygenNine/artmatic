@@ -1,0 +1,163 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/palette.ts",
+  "specs": [
+    {
+      "item": "clipPaletteId",
+      "reviewed": true,
+      "intent": "解析片段实际生效的配色方案 ID：文本片段优先取 doc.theme，其余片段优先取 clip.palette，缺省回落工程色板或默认方案。",
+      "source_span": [
+        34,
+        42
+      ],
+      "tree_path": "fn.clipPaletteId",
+      "source_hash": "sha256:ec56d555dde316c78a57373841c7ede66672d80d9da34bfba653b82eaddeabca",
+      "source_anchor": "export function clipPaletteId("
+    },
+    {
+      "item": "clipPaletteTheme",
+      "reviewed": true,
+      "intent": "根据片段与工程自定义方案列表查出对应的 TypographyTheme 对象。",
+      "source_span": [
+        44,
+        50
+      ],
+      "tree_path": "fn.clipPaletteTheme",
+      "source_hash": "sha256:730a8afff5458e18d608f98860e5986c5d347357324b9c10080df287d9987b69",
+      "source_anchor": "export function clipPaletteTheme("
+    },
+    {
+      "item": "projectPaletteTheme",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        52,
+        56
+      ],
+      "tree_path": "fn.projectPaletteTheme",
+      "source_hash": "sha256:bccf9e99507ecd80b37bf1688d8183a694d0951940a671aaf5d6aa2c8334b187",
+      "source_anchor": "export function projectPaletteTheme("
+    },
+    {
+      "item": "clipPaletteRoles",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        59,
+        64
+      ],
+      "tree_path": "fn.clipPaletteRoles",
+      "source_hash": "sha256:0186763b2788d3abb4f55e2c67785644632c41366cae0be0c0fd43f0e71016ee",
+      "source_anchor": "export function clipPaletteRoles("
+    },
+    {
+      "item": "hasPrivatePalette",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        70
+      ],
+      "tree_path": "fn.hasPrivatePalette",
+      "source_hash": "sha256:9873719abff1280fe6f692ce445fc420cea9a421de3c82d8ffb32c0b9de85e89",
+      "source_anchor": "export function hasPrivatePalette(clip: AnyClip): boolean {"
+    },
+    {
+      "item": "countClipsUsingPalette",
+      "reviewed": true,
+      "intent": "统计工程中引用指定配色方案 ID 的所有类型片段数量（包括文本 doc.theme 与其他片段 clip.palette），可排除指定片段。",
+      "source_span": [
+        73,
+        87
+      ],
+      "tree_path": "fn.countClipsUsingPalette",
+      "source_hash": "sha256:49428e3e5e864c3fb653d3bc98e35f97322d031aedbcec5a8e82e48cf5585647",
+      "source_anchor": "export function countClipsUsingPalette("
+    },
+    {
+      "item": "isRefString",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        91,
+        93
+      ],
+      "tree_path": "fn.isRefString",
+      "source_hash": "sha256:96f4b90594d20a28e1bcdba1fa6cff8fa082f1194a3de2254563e6bbdfde37ed",
+      "source_anchor": "function isRefString(v: unknown): v is string {"
+    },
+    {
+      "item": "resolveMaybeRef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        95,
+        97
+      ],
+      "tree_path": "fn.resolveMaybeRef",
+      "source_hash": "sha256:da8da0d1fbecd9bd48a39bad2b56cb9d79990f849d21b43b7132a5496e8ed55e",
+      "source_anchor": "function resolveMaybeRef(v: unknown, resolve: (s: string) => string): unknown {"
+    },
+    {
+      "item": "paletteRefStrings",
+      "reviewed": true,
+      "intent": "扫描非文本片段内所有可包含色板引用（@ 开头）的字段（特效链、抠图色、纯色、algo/three 参数、字幕样式、3D 场景与节点材质灯光）。",
+      "source_span": [
+        100,
+        147
+      ],
+      "tree_path": "fn.paletteRefStrings",
+      "source_hash": "sha256:d6462984b38feb73fbf388832598c9d66eab0009ec5ec835a2cbebe5cf895702",
+      "source_anchor": "function paletteRefStrings(clip: AnyClip): string[] {"
+    },
+    {
+      "item": "resolveSourceRefs",
+      "reviewed": true,
+      "intent": "按需不可变地解析 SourceClip['source'] 内部所有色板颜色引用；无引用变动时原样返回原对象以保持引用稳定。",
+      "source_span": [
+        149,
+        237
+      ],
+      "tree_path": "fn.resolveSourceRefs",
+      "source_hash": "sha256:8c800e5f119368eb107e4c82c0324b9357032c4fd79c60e7d0e43d77592b3843",
+      "source_anchor": "function resolveSourceRefs(src: SourceClip['source'], resolve: (s: string) => string): SourceClip['source'] {"
+    },
+    {
+      "item": "resolveClipPaletteColors",
+      "reviewed": true,
+      "intent": "在渲染栈中解析非文本片段的颜色引用：无引用或文本片段直接原样零分配返回；有引用时按（色板 ID、色值表、引用串与完整片段内容签名）使用 WeakMap 缓存解析副本。",
+      "source_span": [
+        246,
+        300
+      ],
+      "tree_path": "fn.resolveClipPaletteColors",
+      "source_hash": "sha256:cf289f41bb162e674ee14a55cfbe441b3a19c9aebab4d5a6b35a8076d6b24a5c",
+      "source_anchor": "export function resolveClipPaletteColors<T extends AnyClip>("
+    },
+    {
+      "item": "coerceRoleColors",
+      "reviewed": true,
+      "intent": "严格校验配色方案角色或槽位色值补丁：支持语义角色名映射到底层槽位，拒绝未知键或非法十六进制颜色。",
+      "source_span": [
+        305,
+        319
+      ],
+      "tree_path": "fn.coerceRoleColors",
+      "source_hash": "sha256:5505084a1c7cc3545dcde31e2088b230de183287bc7a3fa9c686ba4df6bc2d2e",
+      "source_anchor": "export function coerceRoleColors("
+    },
+    {
+      "item": "paletteContrast",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        322,
+        324
+      ],
+      "tree_path": "fn.paletteContrast",
+      "source_hash": "sha256:668eaef7d573d0142ea0a64a3ce87c882737cae07e3ab886f2179d8a2519ed59",
+      "source_anchor": "export function paletteContrast(a: string, b: string): number {"
+    }
+  ]
+}

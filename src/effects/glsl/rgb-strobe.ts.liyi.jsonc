@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "rgb-strobe.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "分通道频闪着色器：基于 clockPhase 加上 (0, 1, 2) * u_stagger 得到错位三通道相位并取 fract，对相位 <= u_duty 且对应开关（u_red/u_green/u_blue）开启的通道反相为 1 - c.rgb，保留源 alpha。",
+      "source_span": [
+        11,
+        34
+      ],
+      "source_hash": "sha256:7a29d7ce153f748e3ca1c10445077d36ff00cc2ddf548c72f950aab6dcf7b374",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

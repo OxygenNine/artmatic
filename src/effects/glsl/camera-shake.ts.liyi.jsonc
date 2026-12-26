@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "camera-shake.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "开启 linearFilter 的平滑机位摇晃单 pass 着色器（依赖 HASH_FAST_GLSL）。通过 smoothstep 插值一维哈希格点构成连续噪声 smooth1，叠加 1× 与 2.3× 双八度构成 shake1；以不同相位分别求横向/纵向平移 d（占帧高百分比 *0.01）及旋转弧度 ang（radians(u_rot)），在宽高比空间内求刚好覆盖整帧的最小防露边缩放 zoom（无动作时恒为 1），对坐标做逆平移、逆旋转与除 zoom 后限幅 [0,1] 采样 u_texture。",
+      "source_span": [
+        19,
+        72
+      ],
+      "source_hash": "sha256:657b2846b776e53b7bad772a981c07affd56bf96f25cf57fe94d1961553f6a28",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

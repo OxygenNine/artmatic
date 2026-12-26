@@ -1,0 +1,159 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/tone-curve.ts",
+  "specs": [
+    {
+      "item": "TONE_CURVE_WIDTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        25,
+        25
+      ],
+      "source_hash": "sha256:7cfc4eb5db40f383e2101c6b998e0d61fd1b22a3450241e09f021ee1bead81e4",
+      "source_anchor": "export const TONE_CURVE_WIDTH = 1024;"
+    },
+    {
+      "item": "TONE_CURVE_ROWS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:5463f584e9cb135ed76132d9883041d27eef93286f86209eb1fa3d799995b842",
+      "source_anchor": "export const TONE_CURVE_ROWS = 4;"
+    },
+    {
+      "item": "CurvePoint",
+      "reviewed": true,
+      "intent": "线性域 [0, 1] 内的色调曲线控制点。",
+      "source_span": [
+        29,
+        34
+      ],
+      "tree_path": "interface.CurvePoint",
+      "source_hash": "sha256:d413803350d3d12a3b4cd1f76d202173706985504427f6bbe7fa3826c3b9295b",
+      "source_anchor": "export interface CurvePoint {"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:21da3e00772595888555918a05dbc7f2e45f75ba11cfb58a7e3887caedf2999e",
+      "source_anchor": "const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : Number.isFinite(v) ? v : 0);"
+    },
+    {
+      "item": "identityPoints",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        44
+      ],
+      "tree_path": "fn.identityPoints",
+      "source_hash": "sha256:2d057b5e94b0981f31b8cbc953c89b84b30786b2640b20f125841baf268f82e6",
+      "source_anchor": "export function identityPoints(): CurvePoint[] {"
+    },
+    {
+      "item": "parseToneCurve",
+      "reviewed": true,
+      "intent": "永不抛错地解析色调曲线串，按 x 排序并去重接近点；有效点不足 2 个时回落恒等曲线。",
+      "source_span": [
+        52,
+        75
+      ],
+      "tree_path": "fn.parseToneCurve",
+      "source_hash": "sha256:e7e707f6a95899f2861dfc13ebd5e7bb40a93693e19807f176f328e79fab3489",
+      "source_anchor": "export function parseToneCurve(s: string | undefined | null): CurvePoint[] {"
+    },
+    {
+      "item": "fmt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        77,
+        80
+      ],
+      "source_hash": "sha256:d4f78b1b550ade30611512ab99ab1538d0eb7ce1fc15783a70a2eec8025f9fab",
+      "source_anchor": "const fmt = (v: number): string => {"
+    },
+    {
+      "item": "stringifyToneCurve",
+      "reviewed": true,
+      "intent": "将控制点序列化为分号分隔字符串；仅在不超过 2 个端点且为恒等时收敛为空串，保留用户显式添加在对角线上的中间控制点。",
+      "source_span": [
+        83,
+        92
+      ],
+      "tree_path": "fn.stringifyToneCurve",
+      "source_hash": "sha256:5084bb2daa12610205da5ae1d6d29e07bf93590711353ae7b3fce475bbf451d4",
+      "source_anchor": "export function stringifyToneCurve(points: readonly CurvePoint[]): string {"
+    },
+    {
+      "item": "isIdentity",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        95,
+        97
+      ],
+      "tree_path": "fn.isIdentity",
+      "source_hash": "sha256:5b6de60ba6ea603d26593466b5f09503374bf5cec04079f4535dd5fe3475a74a",
+      "source_anchor": "export function isIdentity(points: readonly CurvePoint[]): boolean {"
+    },
+    {
+      "item": "sampleToneCurve",
+      "reviewed": true,
+      "intent": "使用 Fritsch-Carlson 单调三次 Hermite 插值将线性域控制点采样为 width 长的查找表（端点外钳制、输出钳制 [0, 1]），从数学上杜绝三次样条过冲。",
+      "source_span": [
+        109,
+        178
+      ],
+      "tree_path": "fn.sampleToneCurve",
+      "source_hash": "sha256:471e5880e664e97a7250cc17422e267c93c3107110c1a500392cb8819c8d7bf9",
+      "source_anchor": "export function sampleToneCurve(points: readonly CurvePoint[], width = TONE_CURVE_WIDTH): Float32Array {"
+    },
+    {
+      "item": "evaluateToneCurve",
+      "reviewed": true,
+      "intent": "通过 sampleToneCurve 采样表线性插值求值单点 x，保证与 GPU 查找表结果一致。",
+      "source_span": [
+        181,
+        189
+      ],
+      "tree_path": "fn.evaluateToneCurve",
+      "source_hash": "sha256:81ef717a75372cc11f1ca8e2ed38ca095733715a8c3be970fa5196f46a697e40",
+      "source_anchor": "export function evaluateToneCurve(points: readonly CurvePoint[], x: number): number {"
+    },
+    {
+      "item": "pointToDisplay",
+      "reviewed": true,
+      "intent": "将线性存储的控制点转换到 sRGB 编码域用于编辑器绘制。",
+      "source_span": [
+        199,
+        201
+      ],
+      "tree_path": "fn.pointToDisplay",
+      "source_hash": "sha256:5480e48de6fec93b49b331432e9478a30e57c04e5339353b620b2006574068c9",
+      "source_anchor": "export function pointToDisplay(p: CurvePoint): { x: number; y: number } {"
+    },
+    {
+      "item": "pointFromDisplay",
+      "reviewed": true,
+      "intent": "将编辑器编码域坐标转换回线性域 [0, 1] 控制点。",
+      "source_span": [
+        204,
+        206
+      ],
+      "tree_path": "fn.pointFromDisplay",
+      "source_hash": "sha256:c1fe7b5f30940f23f12860c73c96b7310f360632eda1156beb395c72f6901067",
+      "source_anchor": "export function pointFromDisplay(x: number, y: number): CurvePoint {"
+    }
+  ]
+}

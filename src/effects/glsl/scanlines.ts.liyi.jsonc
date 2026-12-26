@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scanlines.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "扫描线着色器：将屏幕行相位 vUv.y * u_resolution.y * π / u_spacing 先 mod(..., 2π) 归约以消除 GPU 大参数 sin 精度漂移，再用 1 - u_intensity * (0.5 + 0.5*sin(phase)) 周期性压暗 RGB 并保留源 alpha。",
+      "source_span": [
+        26,
+        37
+      ],
+      "source_hash": "sha256:b2091b56e721ce0f0960027071d25d57da675dfff44439759ebc11dfc8a65156",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

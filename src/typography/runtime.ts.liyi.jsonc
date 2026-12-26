@@ -1,0 +1,424 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "runtime.ts",
+  "specs": [
+    {
+      "item": "docOfClip",
+      "reviewed": true,
+      "intent": "根据片段源类型提取待光栅化排版文档：text 直接取 source.doc，subtitle 按当前渲染尺寸合成单元素文档，其余返回 null。",
+      "source_span": [
+        50,
+        54
+      ],
+      "tree_path": "fn.docOfClip",
+      "source_hash": "sha256:9090c49a1283696d7f48f2e47d5266fa69874f95050a780c99eb59304e88e37b",
+      "source_anchor": "function docOfClip(clip: SourceClip, w: number, h: number): TypographyDocument | null {"
+    },
+    {
+      "item": "MAX_LIVE_RUNS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        62,
+        62
+      ],
+      "source_hash": "sha256:f0aab0b20e5bcb6afffba628d3c6cfeaf7508fe7957edba3e65936e5babe2a38",
+      "source_anchor": "export const MAX_LIVE_RUNS = 4;"
+    },
+    {
+      "item": "MAX_RASTER_ENTRIES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        75,
+        75
+      ],
+      "source_hash": "sha256:972f945b868712bd6b01382f0786fce41b0974146c77d900149403a9819357e4",
+      "source_anchor": "export const MAX_RASTER_ENTRIES = 32;"
+    },
+    {
+      "item": "EXPORT_ENTRIES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        85
+      ],
+      "source_hash": "sha256:9d7dad8310505d8c625b738d859280f43d1e7886a3084aa05d1a5025761d8003",
+      "source_anchor": "export const EXPORT_ENTRIES = 2;"
+    },
+    {
+      "item": "CacheEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        89,
+        95
+      ],
+      "tree_path": "interface.CacheEntry",
+      "source_hash": "sha256:7b73e34929fa2ffcdff766177c6cbdd74a65d078ba1c9e72509d9977a3eb2a06",
+      "source_anchor": "interface CacheEntry {"
+    },
+    {
+      "item": "LiveRun",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        98,
+        107
+      ],
+      "tree_path": "interface.LiveRun",
+      "source_hash": "sha256:18734d77db81271c3716107ffcfd2dfd9a7f3c6c80ac108e38b940af44d9aea9",
+      "source_anchor": "interface LiveRun {"
+    },
+    {
+      "item": "LivePlan",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        109,
+        115
+      ],
+      "tree_path": "interface.LivePlan",
+      "source_hash": "sha256:66114861a5e1dbe59abd91edec09b5ec16b42e9bfde396758cd140d56123c8ff",
+      "source_anchor": "interface LivePlan {"
+    },
+    {
+      "item": "TypographyRuntimeOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        117,
+        137
+      ],
+      "tree_path": "interface.TypographyRuntimeOptions",
+      "source_hash": "sha256:0b4a2296880e651f92542471286d8ce990b7038cef8392881ebfb5650249a012",
+      "source_anchor": "export interface TypographyRuntimeOptions {"
+    },
+    {
+      "item": "TypographyRuntime",
+      "reviewed": true,
+      "intent": "排版光栅化运行时与 GL 纹理 LRU 缓存：实现同步 TextResolver（命中直出、未命中异步调度并用 latest 同桶回退防播放频闪，播放期纯镜头动画文档可分连续 depth 段下放合成器）、导出逐帧 prewarmFrame/prewarmFonts 预热、rasterizeOnce 单帧直烘，以及保护在屏层/刚上传帧的预算淘汰机制。",
+      "source_span": [
+        139,
+        903
+      ],
+      "tree_path": "class.TypographyRuntime",
+      "source_hash": "sha256:2fb114faddb9c84985cd1a082c5708bac6d607ef0199794c901752097117a77b",
+      "source_anchor": "export class TypographyRuntime {"
+    },
+    {
+      "item": "TypographyRuntime::markLive",
+      "reviewed": true,
+      "intent": "记录当前帧 t 所需的缓存键；当帧号 t 切换时将旧 live 集合轮换为 livePrev。",
+      "source_span": [
+        203,
+        210
+      ],
+      "tree_path": "class.TypographyRuntime::method.markLive",
+      "source_hash": "sha256:cfaf575a0e7db2c1080caa12144292b76dcba45fa994eca724f4f14e8fa1c6c8",
+      "source_anchor": "  private markLive(key: string, t: number): void {"
+    },
+    {
+      "item": "TypographyRuntime::protectedKeys",
+      "reviewed": true,
+      "intent": "返回当前帧与上一帧在屏层缓存键的并集，禁止淘汰。",
+      "source_span": [
+        213,
+        217
+      ],
+      "tree_path": "class.TypographyRuntime::method.protectedKeys",
+      "source_hash": "sha256:bf6bca0f7448fa89df01e91c5ea952dc591c9b1f43394e7dedc475c956ab1f61",
+      "source_anchor": "  private protectedKeys(): Set<string> {"
+    },
+    {
+      "item": "TypographyRuntime::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        219,
+        224
+      ],
+      "tree_path": "class.TypographyRuntime::method.constructor",
+      "source_hash": "sha256:09f1745ea58881c7ae70de01b36a0511f049b0fb254c82b04526a22f4876d025",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "TypographyRuntime::keyFor",
+      "reviewed": true,
+      "intent": "结合帧号、脚本/钩子开关状态、超采样密度与继承色板生成 exact 路径的光栅化缓存键。",
+      "source_span": [
+        279,
+        289
+      ],
+      "tree_path": "class.TypographyRuntime::method.keyFor",
+      "source_hash": "sha256:2803eefa22dfe3a0458246b3ef28f1971b8ad40188e78d6979b7ce3ec15c495b",
+      "source_anchor": "  private keyFor(doc: TypographyDocument, localSec: number, w: number, h: number): string {"
+    },
+    {
+      "item": "TypographyRuntime::densityFor",
+      "reviewed": true,
+      "intent": "调用 camera::rasterDensity 计算当前播放/导出/一次性烘焙模式下的安全超采样密度。",
+      "source_span": [
+        298,
+        305
+      ],
+      "tree_path": "class.TypographyRuntime::method.densityFor",
+      "source_hash": "sha256:eb2e227f202e3d577a941a579031cc86513e2dbd81673e48551707ed0c6a6f8e",
+      "source_anchor": "  private densityFor(doc: TypographyDocument, w: number, h: number, preview = true): number {"
+    },
+    {
+      "item": "TypographyRuntime::rasterSizeFor",
+      "reviewed": true,
+      "intent": "基于 drawSizeFor 与 previewScale 推导目标光栅像素宽高，并按 getLimits().rasterEdge 钳位。",
+      "source_span": [
+        319,
+        337
+      ],
+      "tree_path": "class.TypographyRuntime::method.rasterSizeFor",
+      "source_hash": "sha256:f84444a869efc2796189b5600e6ac7c8ab135cd298b945616fd42d5d3f4194a2",
+      "source_anchor": "  private rasterSizeFor("
+    },
+    {
+      "item": "TypographyRuntime::liveActive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        345,
+        347
+      ],
+      "tree_path": "class.TypographyRuntime::method.liveActive",
+      "source_hash": "sha256:8f34cf343af8750299d3c6935aae431fb893fa0978ab5da056aa38eb1880dec1",
+      "source_anchor": "  private liveActive(): boolean {"
+    },
+    {
+      "item": "TypographyRuntime::livePlanFor",
+      "reviewed": true,
+      "intent": "对 text 片段按文档实例与时长缓存是否可走合成器施镜头的分段计划。",
+      "source_span": [
+        362,
+        371
+      ],
+      "tree_path": "class.TypographyRuntime::method.livePlanFor",
+      "source_hash": "sha256:5c847a565d94e48583549ab381ee0a9f4c486d27c08293d17bdb35ca8f393db4",
+      "source_anchor": "  private livePlanFor(clip: SourceClip): LivePlan | null {"
+    },
+    {
+      "item": "TypographyRuntime::buildLivePlan",
+      "reviewed": true,
+      "intent": "校验文档是否满足合成器施镜头条件（有镜头动画、无渲染钩子/启用脚本/元素动画/非 normal 混合、连续 depthRuns<=4 且不拆组、64px 量化外扩留边不超长边一半），按段拆分不含镜头的子文档。",
+      "source_span": [
+        373,
+        429
+      ],
+      "tree_path": "class.TypographyRuntime::method.buildLivePlan",
+      "source_hash": "sha256:536656c7be3b354a0e33908ed37f4ce88e30d267bc4a6d7863b979fe88d094ad",
+      "source_anchor": "  private buildLivePlan(doc: TypographyDocument, duration: number): LivePlan | null {"
+    },
+    {
+      "item": "TypographyRuntime::resolveLive",
+      "reviewed": true,
+      "intent": "同步解析 live 计划各段静态纹理并附带各段视差参数；任一段未就绪则调度缺段烘焙并整体返回 null（防元素逐个浮现）。",
+      "source_span": [
+        435,
+        490
+      ],
+      "tree_path": "class.TypographyRuntime::method.resolveLive",
+      "source_hash": "sha256:2c62ae300b90f68841daa1d4e3874bb38a63db73d3505eda7b92057e2e961d7a",
+      "source_anchor": "  private resolveLive("
+    },
+    {
+      "item": "TypographyRuntime::scheduleLive",
+      "reviewed": true,
+      "intent": "按 (clipId, live, 段哈希, 尺寸) 槽位去重，异步光栅化单个不含镜头的留边段并上传纹理后触发 onReady。",
+      "source_span": [
+        500,
+        532
+      ],
+      "tree_path": "class.TypographyRuntime::method.scheduleLive",
+      "source_hash": "sha256:54d10385576d0226b0a7349e4f2877d843ddc31638a29fb29a936597543c966a",
+      "source_anchor": "  private scheduleLive("
+    },
+    {
+      "item": "TypographyRuntime::requestFor",
+      "reviewed": true,
+      "intent": "构造统一的光栅化 RasterRequest，确保预览、预热与单帧直烘共享相同的时钟、种子、脚本开关、脱机探针与自定义色板。",
+      "source_span": [
+        540,
+        567
+      ],
+      "tree_path": "class.TypographyRuntime::method.requestFor",
+      "source_hash": "sha256:7570367c773cc4fdc8d2b32a6b417fcefcc05cc8b45f31e5a280b764b2022660",
+      "source_anchor": "  private requestFor("
+    },
+    {
+      "item": "TypographyRuntime::schedule",
+      "reviewed": true,
+      "intent": "预览期异步光栅化调度：按 (clipId, WxH) 槽位去重（导出模式不去重），落盘上传后触发 onReady。",
+      "source_span": [
+        586,
+        614
+      ],
+      "tree_path": "class.TypographyRuntime::method.schedule",
+      "source_hash": "sha256:20e3b4e87f1add1e5292cd490efbeab05dfba1b4c1073e706b2ee6d7aca65beb",
+      "source_anchor": "  private schedule("
+    },
+    {
+      "item": "TypographyRuntime::prewarmFrame",
+      "reviewed": true,
+      "intent": "导出预热入口：沿 buildStack 遍历时刻 t 实际参与渲染的所有排版与转场层，刷新命中层 clock 并并发 await 未命中层烘焙，同时抬高 exportKeep 覆盖本帧全部层数。",
+      "source_span": [
+        652,
+        682
+      ],
+      "tree_path": "class.TypographyRuntime::method.prewarmFrame",
+      "source_hash": "sha256:95eae819fa94bcd1277446fbf3bc61b75f65623257ef1dbe88481c67b5ca5a80",
+      "source_anchor": "  async prewarmFrame(project: Project, t: number): Promise<void> {"
+    },
+    {
+      "item": "TypographyRuntime::bakeNow",
+      "reviewed": true,
+      "intent": "共享同键 in-flight Promise 执行同步可 await 的单帧光栅化并上传纹理，供导出预热使用。",
+      "source_span": [
+        684,
+        710
+      ],
+      "tree_path": "class.TypographyRuntime::method.bakeNow",
+      "source_hash": "sha256:c0cdf76612b029c6012da1663d28d092af142dab402389f3e29a6c164c4a5f63",
+      "source_anchor": "  private async bakeNow("
+    },
+    {
+      "item": "TypographyRuntime::prewarmFonts",
+      "reviewed": true,
+      "intent": "导出前遍历工程所有可见排版与字幕片段，调用 fonts.ensure 确保全部字体就绪并完成子集内联。",
+      "source_span": [
+        713,
+        725
+      ],
+      "tree_path": "class.TypographyRuntime::method.prewarmFonts",
+      "source_hash": "sha256:ca63dcaa16f5687244383a587d1a4c48fbc0b385219d82585da0e684e4e8a37e",
+      "source_anchor": "  async prewarmFonts(project: Project): Promise<void> {"
+    },
+    {
+      "item": "TypographyRuntime::rasterizeOnce",
+      "reviewed": true,
+      "intent": "绕过缓存直接以非预览策略（全超采样）同步等待单帧光栅化结果，用于转图片素材或测试钩子。",
+      "source_span": [
+        736,
+        746
+      ],
+      "tree_path": "class.TypographyRuntime::method.rasterizeOnce",
+      "source_hash": "sha256:5db40010c3a1f2d16483bbef0851a20e68d4514cada9b73aaa90e67f1966118d",
+      "source_anchor": "  async rasterizeOnce("
+    },
+    {
+      "item": "TypographyRuntime::enterExportMode",
+      "reviewed": true,
+      "intent": "切换至导出模式并按当前保护策略与下限清理历史缓存。",
+      "source_span": [
+        748,
+        754
+      ],
+      "tree_path": "class.TypographyRuntime::method.enterExportMode",
+      "source_hash": "sha256:e28f13b35226c940b682a4b62717fe21ec8e59f11bb313c7b265d18643b74ffe",
+      "source_anchor": "  enterExportMode(): void {"
+    },
+    {
+      "item": "TypographyRuntime::exitExportMode",
+      "reviewed": true,
+      "intent": "退出导出模式并按预览字节预算与条目上限执行一次淘汰。",
+      "source_span": [
+        756,
+        759
+      ],
+      "tree_path": "class.TypographyRuntime::method.exitExportMode",
+      "source_hash": "sha256:ffe92ee1f283a5b358538a8391af0857f25673c2983880764e1b4ce3d747bbc8",
+      "source_anchor": "  exitExportMode(): void {"
+    },
+    {
+      "item": "TypographyRuntime::dispose",
+      "reviewed": true,
+      "intent": "标记已销毁，删除所有缓存 GL 纹理、清空映射并释放光栅化后端。",
+      "source_span": [
+        761,
+        771
+      ],
+      "tree_path": "class.TypographyRuntime::method.dispose",
+      "source_hash": "sha256:699ce532ba4b1293229914b414d318d9bf7f4758fa513f90e89c75c7947646e3",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "TypographyRuntime::stats",
+      "reviewed": true,
+      "intent": "返回缓存条目数、字节占用、预算、在屏保护数、overBudget 标记、累计捕获数与在飞单数统计。",
+      "source_span": [
+        774,
+        803
+      ],
+      "tree_path": "class.TypographyRuntime::method.stats",
+      "source_hash": "sha256:65d5f6725aa639782dd793d84c33ca6a6fafcb00eea23ac4c6c29ed1ef9a9454",
+      "source_anchor": "  stats(): {"
+    },
+    {
+      "item": "TypographyRuntime::upload",
+      "reviewed": true,
+      "intent": "启用 UNPACK_FLIP_Y_WEBGL（上传后还原）将光栅 canvas 上传为 LINEAR/CLAMP_TO_EDGE GL 纹理，更新 latest 回退桶并触发淘汰（保护刚上传键）。",
+      "source_span": [
+        807,
+        843
+      ],
+      "tree_path": "class.TypographyRuntime::method.upload",
+      "source_hash": "sha256:b3415fa9e61a10dc5f2bc4bb3a8d649f71d4936b5dda2eaa00d25a5c97f406ea",
+      "source_anchor": "  private upload(key: string, canvas: HTMLCanvasElement, w: number, h: number): void {"
+    },
+    {
+      "item": "TypographyRuntime::evict",
+      "reviewed": true,
+      "intent": "按 LRU 顺序淘汰超出条目数或字节预算的纹理：导出上传时保护 justUploaded，其余时机保护在屏层集合；无法继续淘汰时置位 overBudget 并停止。",
+      "source_span": [
+        859,
+        896
+      ],
+      "tree_path": "class.TypographyRuntime::method.evict",
+      "source_hash": "sha256:a0c4408e43bb2aac88b449829052b24f58f9bbbeb74a8780795cda543cfc2fd7",
+      "source_anchor": "  private evict(maxEntries: number, maxBytes: number, justUploaded?: string): void {"
+    },
+    {
+      "item": "TypographyRuntime::totalBytes",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        898,
+        902
+      ],
+      "tree_path": "class.TypographyRuntime::method.totalBytes",
+      "source_hash": "sha256:01651018696e784685aaee93e25c4f61ca2bbf627d0ed89ff6f73c5cd49aa3c2",
+      "source_anchor": "  private totalBytes(): number {"
+    },
+    {
+      "item": "clampInt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        905,
+        909
+      ],
+      "tree_path": "fn.clampInt",
+      "source_hash": "sha256:27bdee25cd1862573b9df198aefa951a10316faf2022a9fd2155e6ec85a42ec4",
+      "source_anchor": "function clampInt(v: number, max: number): number {"
+    },
+    {
+      "item": "sizeKeyOf",
+      "reviewed": true,
+      "intent": "提取缓存键第 0、1、3 段（docHash|WxH|modeSalt）构成缺帧回退桶键，跳过帧号与逐帧盐段。",
+      "source_span": [
+        923,
+        927
+      ],
+      "tree_path": "fn.sizeKeyOf",
+      "source_hash": "sha256:cc459ae92b0c966e9290e305029ccd3364484bd143b293fc77e08d8f0cf99a02",
+      "source_anchor": "function sizeKeyOf(key: string): string {"
+    }
+  ]
+}

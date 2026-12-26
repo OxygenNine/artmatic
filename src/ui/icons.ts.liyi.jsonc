@@ -1,0 +1,63 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "icons.ts",
+  "specs": [
+    {
+      "item": "ICONS",
+      "reviewed": true,
+      "intent": "UI 层唯一图标注册映射表，直接导入各个 @lucide/svelte 独立图标组件与少数自绘 SVG 图标以支持 tree-shaking 和加速冷启动。",
+      "source_span": [
+        220,
+        416
+      ],
+      "source_hash": "sha256:d231a12052b5e4560c22e7edfb44bc40337982c55f0b226dcf59afb7f614d91a",
+      "source_anchor": "export const ICONS = {"
+    },
+    {
+      "item": "IconName",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        418,
+        418
+      ],
+      "tree_path": "type.IconName",
+      "source_hash": "sha256:19967255d69a62b5827290aa8c0dd141622d680c79c6413c3aad9c5c644ea10c",
+      "source_anchor": "export type IconName = keyof typeof ICONS;"
+    },
+    {
+      "item": "ICON_NAMES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        420,
+        420
+      ],
+      "source_hash": "sha256:86a768973a9645b65c99994b9da84ffd13f8841fce77926f74e9ee492738b7c2",
+      "source_anchor": "export const ICON_NAMES = Object.keys(ICONS) as IconName[];"
+    },
+    {
+      "item": "TRACK_ICON",
+      "reviewed": true,
+      "intent": "轨道启用/静音状态与对应图标名的映射表（visual 用 eye/eye-off，audio 用 megaphone/megaphone-off）。",
+      "source_span": [
+        423,
+        426
+      ],
+      "source_hash": "sha256:41f6108ed47303e79eef1c123eebcf50ad94fb07d7f2640f13ea34db7d1bb5f5",
+      "source_anchor": "export const TRACK_ICON = {"
+    },
+    {
+      "item": "CLIP_ICON",
+      "reviewed": true,
+      "intent": "时间轴片段类型到对应图标名的只读映射表。",
+      "source_span": [
+        429,
+        434
+      ],
+      "source_hash": "sha256:c3a887a840608f75ad6959df8c5193a9d5333ea01e7f436d71fee4214a8a1007",
+      "source_anchor": "export const CLIP_ICON = {"
+    }
+  ]
+}

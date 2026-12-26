@@ -1,0 +1,393 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "theme.ts",
+  "specs": [
+    {
+      "item": "THEME_SLOTS",
+      "reviewed": true,
+      "intent": "配色方案的 10 个固定槽位按取色卡列序排列（lt1/dk1/lt2/dk2/accent1..6）。",
+      "source_span": [
+        57,
+        68
+      ],
+      "source_hash": "sha256:f2d5ce9a146501371431ab0115129ad418a1af8a95a978b6a98bc63e34cd170b",
+      "source_anchor": "export const THEME_SLOTS = ["
+    },
+    {
+      "item": "ThemeSlot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        70,
+        70
+      ],
+      "tree_path": "type.ThemeSlot",
+      "source_hash": "sha256:1bde331e2c933f63a7b0fb516bec602661c8e81b5b2ae2b23ef00c9be818974b",
+      "source_anchor": "export type ThemeSlot = (typeof THEME_SLOTS)[number];"
+    },
+    {
+      "item": "PALETTE_ROLES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        79,
+        79
+      ],
+      "source_hash": "sha256:49e6d156533b5fa355414d8bfaf75e5890a89bc58f0ffb8145ecc23afe919c8a",
+      "source_anchor": "export const PALETTE_ROLES = ['bg', 'ink', 'text', 'accent', 'muted'] as const;"
+    },
+    {
+      "item": "PaletteRole",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        81,
+        81
+      ],
+      "tree_path": "type.PaletteRole",
+      "source_hash": "sha256:9ad8c927620d442e6abc569f1b25c40d06560d3a3356601d7d061d96f9f55c52",
+      "source_anchor": "export type PaletteRole = (typeof PALETTE_ROLES)[number];"
+    },
+    {
+      "item": "PALETTE_ROLE_SLOTS",
+      "reviewed": true,
+      "intent": "语义角色（bg/ink/text/accent/muted）到主题槽位（lt1/dk1/dk2/accent1/lt2）的映射表。",
+      "source_span": [
+        83,
+        89
+      ],
+      "source_hash": "sha256:56fee473a5a53abd535b1432ce5187bc44da73763c029c286947213ca7bc42e5",
+      "source_anchor": "export const PALETTE_ROLE_SLOTS: Record<PaletteRole, ThemeSlot> = {"
+    },
+    {
+      "item": "PALETTE_ROLE_LABEL",
+      "reviewed": true,
+      "intent": "语义角色与 i18n 文案键映射表。",
+      "source_span": [
+        92,
+        98
+      ],
+      "source_hash": "sha256:634f55a06c4c2887852718d0f1ab12257feea1993654508431ab332a6a5506dc",
+      "source_anchor": "export const PALETTE_ROLE_LABEL: Record<PaletteRole, MessageKey> = {"
+    },
+    {
+      "item": "THEME_SLOT_LABEL",
+      "reviewed": true,
+      "intent": "10 个主题槽位与 i18n 无障碍文案键映射表。",
+      "source_span": [
+        101,
+        112
+      ],
+      "source_hash": "sha256:36ccf094d1b41295950710864c3f2a04e1a90b4f1c0ae30070caa70b9becc097",
+      "source_anchor": "export const THEME_SLOT_LABEL: Record<ThemeSlot, MessageKey> = {"
+    },
+    {
+      "item": "ShadeId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        116,
+        116
+      ],
+      "tree_path": "type.ShadeId",
+      "source_hash": "sha256:84b21353dd622441c6e11368cd38eca31a7e1afd3c53e4aec09891e8783bc0c3",
+      "source_anchor": "export type ShadeId = 'l80' | 'l60' | 'l40' | 'd25' | 'd50';"
+    },
+    {
+      "item": "SHADE_IDS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        119,
+        119
+      ],
+      "source_hash": "sha256:0aa7703d2ae59abeaffb0133892d3a872d7ade55f13f544cb4311a20bb9799ed",
+      "source_anchor": "export const SHADE_IDS: readonly ShadeId[] = ['l80', 'l60', 'l40', 'd25', 'd50'];"
+    },
+    {
+      "item": "SHADE_LABEL",
+      "reviewed": true,
+      "intent": "5 档明暗变体与 i18n 文案键映射表。",
+      "source_span": [
+        122,
+        128
+      ],
+      "source_hash": "sha256:97b1e2a879459871e5f0477a051075b331b761294930a489fee837263f7e08aa",
+      "source_anchor": "export const SHADE_LABEL: Record<ShadeId, MessageKey> = {"
+    },
+    {
+      "item": "mixTrunc",
+      "reviewed": true,
+      "intent": "对两个 RGB 颜色按比例 t 线性插值并用 Math.floor 截断取整，对齐实测 Office 端点灰阶。",
+      "source_span": [
+        163,
+        169
+      ],
+      "tree_path": "fn.mixTrunc",
+      "source_hash": "sha256:cc013fc5508b8280ec63ff4a063dcf3ab8bba633bd3fc4d3ae72c413cd2ac3c0",
+      "source_anchor": "function mixTrunc(from: Rgb, toward: Rgb, t: number): Rgb {"
+    },
+    {
+      "item": "shadeColor",
+      "reviewed": true,
+      "intent": "按三支标定规则计算槽位明暗变体：近白（l>=0.97）向黑混、近黑（l<=0.03）向白混（截断混合）、极亮（l>0.75）乘亮度系数、其余常规色套用 OOXML lumMod/lumOff；非 hex 原样返回。",
+      "source_span": [
+        177,
+        187
+      ],
+      "tree_path": "fn.shadeColor",
+      "source_hash": "sha256:f636b8064f3124658277da9567c6c6c376032650d0427b191e4305483cab083d",
+      "source_anchor": "export function shadeColor(hex: string, shade: ShadeId): string {"
+    },
+    {
+      "item": "TypographyTheme",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        202,
+        214
+      ],
+      "tree_path": "interface.TypographyTheme",
+      "source_hash": "sha256:db8064e9845fecd9ff5a34b309d29b87aa138597346e665e70138bee4d391f40",
+      "source_anchor": "export interface TypographyTheme {"
+    },
+    {
+      "item": "BUILTIN_THEMES",
+      "reviewed": true,
+      "intent": "由实测采样的 23 套内置配色方案列表，统一固定 lt1 为纯白、dk1 为纯黑。",
+      "source_span": [
+        247,
+        262
+      ],
+      "source_hash": "sha256:2ea37365dce4982ef43fe38ab8275648033b73816ddd5305340aeef5f1d6d4c4",
+      "source_anchor": "export const BUILTIN_THEMES: readonly TypographyTheme[] = RAW_THEMES.map((row) => ({"
+    },
+    {
+      "item": "DEFAULT_THEME_ID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        264,
+        264
+      ],
+      "source_hash": "sha256:7a1b8d433649f2e9e691a454fce4034d0f7641acf42cafb8a2369741be3372c1",
+      "source_anchor": "export const DEFAULT_THEME_ID = 'office';"
+    },
+    {
+      "item": "themeById",
+      "reviewed": true,
+      "intent": "按自定义方案 → 内置方案 → 默认方案('office')顺序查找配色方案，永不抛错。",
+      "source_span": [
+        275,
+        286
+      ],
+      "tree_path": "fn.themeById",
+      "source_hash": "sha256:0f166f05930f59ffe0429d78ff95272d93adf5e4e2784f54b66f6282dddfb4ce",
+      "source_anchor": "export function themeById("
+    },
+    {
+      "item": "isKnownTheme",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        289,
+        291
+      ],
+      "tree_path": "fn.isKnownTheme",
+      "source_hash": "sha256:249d78722430e4a07ea1f1222b6f9c9a419140cab920285899e75c458c136ad6",
+      "source_anchor": "export function isKnownTheme(id: string, custom?: readonly TypographyTheme[] | null): boolean {"
+    },
+    {
+      "item": "themeIds",
+      "reviewed": true,
+      "intent": "返回全部可选方案 id（内置在前、自定义在后）。",
+      "source_span": [
+        294,
+        296
+      ],
+      "tree_path": "fn.themeIds",
+      "source_hash": "sha256:605e05ac20386870c2291f90c21e6181417eb7c36c0bc747a9bfd6c123e741ac",
+      "source_anchor": "export function themeIds(custom?: readonly TypographyTheme[] | null): string[] {"
+    },
+    {
+      "item": "themeDisplayName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        299,
+        301
+      ],
+      "tree_path": "fn.themeDisplayName",
+      "source_hash": "sha256:830309c756c0b50f0448897a8175a874f67f525c4df58d9b2a5f8d81acc1f82f",
+      "source_anchor": "export function themeDisplayName(t: TypographyTheme): string {"
+    },
+    {
+      "item": "themeBands",
+      "reviewed": true,
+      "intent": "提取方案缩略图色带（dk2、lt2 及 accent1..6 共 8 色，排除纯黑白端点）。",
+      "source_span": [
+        310,
+        321
+      ],
+      "tree_path": "fn.themeBands",
+      "source_hash": "sha256:2b4ee87fd615bad97bb976a229634d07e4c957db24436884206100396bb83a23",
+      "source_anchor": "export function themeBands(t: TypographyTheme): string[] {"
+    },
+    {
+      "item": "cloneAsCustomTheme",
+      "reviewed": true,
+      "intent": "从已有方案复制生成新自定义方案：将 lt1/dk1 固定回纯白/纯黑并复制其余 8 槽色值。",
+      "source_span": [
+        332,
+        353
+      ],
+      "tree_path": "fn.cloneAsCustomTheme",
+      "source_hash": "sha256:a9585dbd5ca5a17179b6f8c0c879d615a3ac91155cc7e6bc78f8a6886ce5f220",
+      "source_anchor": "export function cloneAsCustomTheme("
+    },
+    {
+      "item": "withSlotColor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        356,
+        358
+      ],
+      "tree_path": "fn.withSlotColor",
+      "source_hash": "sha256:b275561201d5a518b545aac73633f3f753afd266d044fffef5a2eca1ef79c2eb",
+      "source_anchor": "export function withSlotColor(theme: TypographyTheme, slot: ThemeSlot, hex: string): TypographyTheme {"
+    },
+    {
+      "item": "copyTheme",
+      "reviewed": true,
+      "intent": "写时复制自定义方案（10 个槽位原样复制包含端点色，保留暗色方案结构）。",
+      "source_span": [
+        370,
+        372
+      ],
+      "tree_path": "fn.copyTheme",
+      "source_hash": "sha256:4a80b9faa764a31c292712f07e8739ca131fec174a8bd2c3fc4864e89ac7472f",
+      "source_anchor": "export function copyTheme(base: TypographyTheme, id: string, name: string): TypographyTheme {"
+    },
+    {
+      "item": "paletteRoleColors",
+      "reviewed": true,
+      "intent": "按 PALETTE_ROLE_SLOTS 映射读取配色方案对应的 5 个语义角色 hex 值。",
+      "source_span": [
+        383,
+        391
+      ],
+      "tree_path": "fn.paletteRoleColors",
+      "source_hash": "sha256:2d215d22600100746bc447a17da1cc2eee04001b5b54a84d192ceb196c2fd723",
+      "source_anchor": "export function paletteRoleColors(t: TypographyTheme): Record<PaletteRole, string> {"
+    },
+    {
+      "item": "mergeThemeColors",
+      "reviewed": true,
+      "intent": "将接受槽位名或语义角色名的局部颜色补丁合并到基准 colors，遇未知键或非法 hex 整批返回 null。",
+      "source_span": [
+        398,
+        413
+      ],
+      "tree_path": "fn.mergeThemeColors",
+      "source_hash": "sha256:f34377cef3816dc98ce89edea9f88d9eadb285beb555b2fd34aa275d6ccbab17",
+      "source_anchor": "export function mergeThemeColors("
+    },
+    {
+      "item": "sanitizeCustomThemes",
+      "reviewed": true,
+      "intent": "校验并清洗外来自定义方案列表：与内置 id 冲突、缺任何槽位或含非 hex 的条目整条丢弃，description 截断至 400 字。",
+      "source_span": [
+        422,
+        454
+      ],
+      "tree_path": "fn.sanitizeCustomThemes",
+      "source_hash": "sha256:6d8dc783f4c7b6b54d2ef25d246bef52a1f073a3e20f0356b68b17713990c9bd",
+      "source_anchor": "export function sanitizeCustomThemes(raw: unknown): TypographyTheme[] {"
+    },
+    {
+      "item": "themeRef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        461,
+        463
+      ],
+      "tree_path": "fn.themeRef",
+      "source_hash": "sha256:7691c86f119e7476e9bdd3183bb8a5cfea840932c60bb279d7cfe79c8a815881",
+      "source_anchor": "export function themeRef(slot: ThemeSlot, shade?: ShadeId | null): string {"
+    },
+    {
+      "item": "parseThemeRef",
+      "reviewed": true,
+      "intent": "严格解析 @slot[.shade] 或 @role[.shade] 颜色引用，非 @ 开头或槽位/变体不在白名单内返回 null。",
+      "source_span": [
+        471,
+        485
+      ],
+      "tree_path": "fn.parseThemeRef",
+      "source_hash": "sha256:d751d4cbd3a00b69c0f1929af8c913d243bcb10721a4c006b124b1eaffc6540b",
+      "source_anchor": "export function parseThemeRef(color: string): { slot: ThemeSlot; shade: ShadeId | null } | null {"
+    },
+    {
+      "item": "isThemeRef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        487,
+        489
+      ],
+      "tree_path": "fn.isThemeRef",
+      "source_hash": "sha256:012c3d9a1ac291e2cb32c1830bffd482fa91ecb591e162c1945c8af48132fefd",
+      "source_anchor": "export function isThemeRef(color: string): boolean {"
+    },
+    {
+      "item": "resolveThemeColor",
+      "reviewed": true,
+      "intent": "渲染出口颜色解析唯一入口：将主题/角色引用解析为最终 hex 并套用明暗变体，非引用色原样透传。",
+      "source_span": [
+        499,
+        509
+      ],
+      "tree_path": "fn.resolveThemeColor",
+      "source_hash": "sha256:5bacb2ba90de8842f0930306f3256a69b14f6fe7a26a46aab404c6055098ea21",
+      "source_anchor": "export function resolveThemeColor("
+    },
+    {
+      "item": "PaletteGrid",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        513,
+        522
+      ],
+      "tree_path": "interface.PaletteGrid",
+      "source_hash": "sha256:f1e9e9fc2120c7e7b7f2a0715cb85a98aa2ad7ccc0919dd45d6d98586fe7cd3f",
+      "source_anchor": "export interface PaletteGrid {"
+    },
+    {
+      "item": "paletteGrid",
+      "reviewed": true,
+      "intent": "构建取色卡 10 列 × 6 行主题色网格数据（首行原色、后 5 行变体及对应引用串）。",
+      "source_span": [
+        530,
+        538
+      ],
+      "tree_path": "fn.paletteGrid",
+      "source_hash": "sha256:53c924698da1d2b1baf20f1fdcfb47ba8c66393eb201a107678aa8e4ab9f3b58",
+      "source_anchor": "export function paletteGrid(theme: TypographyTheme): PaletteGrid {"
+    },
+    {
+      "item": "STANDARD_COLORS",
+      "reviewed": true,
+      "intent": "与配色方案无关的 10 个固定标准色板。",
+      "source_span": [
+        544,
+        555
+      ],
+      "source_hash": "sha256:d83548b144fc2d810923e2d3ca0e84ff80bef6e68e8de70624b81ecd40f17d80",
+      "source_anchor": "export const STANDARD_COLORS: readonly string[] = ["
+    }
+  ]
+}

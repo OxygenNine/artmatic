@@ -1,0 +1,426 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "path-ops.ts",
+  "specs": [
+    {
+      "item": "Pt",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        33
+      ],
+      "tree_path": "type.Pt",
+      "source_hash": "sha256:a1286d4810fed5999d6604e371cd1c3ab1d64e23f14cd94e90fdfddfd43f0426",
+      "source_anchor": "export type Pt = [number, number];"
+    },
+    {
+      "item": "Ring",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        35
+      ],
+      "tree_path": "type.Ring",
+      "source_hash": "sha256:c77cf7b69cf044563fb3d4e3d5694ca3a770cdfcd787f1fdb80c6f6ee516a2b2",
+      "source_anchor": "export type Ring = Pt[];"
+    },
+    {
+      "item": "Poly",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        36
+      ],
+      "tree_path": "type.Poly",
+      "source_hash": "sha256:4fe89bd146335619e24b509020457ff58dbc19bce34ae54ee9352d67aba50376",
+      "source_anchor": "export type Poly = Ring[];"
+    },
+    {
+      "item": "MultiPoly",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        37
+      ],
+      "tree_path": "type.MultiPoly",
+      "source_hash": "sha256:61d2c67312810db1468dc4660095ba58da8cd166525a0c67da88f2b2276e9230",
+      "source_anchor": "export type MultiPoly = Poly[];"
+    },
+    {
+      "item": "BoolOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        39
+      ],
+      "tree_path": "type.BoolOp",
+      "source_hash": "sha256:5bc2ed185682c8dff12cc770ffb6ffbdcd4fc95e6a19fb09de43e132a3280ce8",
+      "source_anchor": "export type BoolOp = 'union' | 'difference' | 'intersection' | 'xor';"
+    },
+    {
+      "item": "FillRule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        42
+      ],
+      "tree_path": "type.FillRule",
+      "source_hash": "sha256:f8bdeb6605737f44dd92d0c93bbd4d4f5c7338695b045855452627662996d6df",
+      "source_anchor": "export type FillRule = 'nonzero' | 'evenodd';"
+    },
+    {
+      "item": "ARITY",
+      "reviewed": true,
+      "intent": "SVG 路径命令（M/L/H/V/C/S/Q/T/A/Z）对应的参数个数表。",
+      "source_span": [
+        53,
+        55
+      ],
+      "source_hash": "sha256:3bb4458b2ea76ffaec9123ec88ea78d9240c3ffcf61639382ebb4239c982a4c1",
+      "source_anchor": "export const ARITY: Record<string, number> = {"
+    },
+    {
+      "item": "Cursor",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        57,
+        66
+      ],
+      "tree_path": "interface.Cursor",
+      "source_hash": "sha256:897f1bda18bb6265386c5c9b3ed153bab2eae149106541635c7cd6eb37f78bd5",
+      "source_anchor": "interface Cursor {"
+    },
+    {
+      "item": "samplesFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        68,
+        70
+      ],
+      "tree_path": "fn.samplesFor",
+      "source_hash": "sha256:7e7b0a68da6e2b3fcf265e8060bcb416318e8fb10776c32d8d868d2fc2efcaff",
+      "source_anchor": "function samplesFor(len: number): number {"
+    },
+    {
+      "item": "numberArgs",
+      "reviewed": true,
+      "intent": "提取 SVG 命令参数串中的数值列表（兼容省略分隔符与科学计数法）。",
+      "source_span": [
+        73,
+        75
+      ],
+      "tree_path": "fn.numberArgs",
+      "source_hash": "sha256:1622557e7e76b77c2f4796bd6c57b069378ad5b23c9d872ded2ce0a62f617706",
+      "source_anchor": "function numberArgs(s: string): number[] {"
+    },
+    {
+      "item": "arcArgs",
+      "reviewed": true,
+      "intent": "按 SVG 弧参数 7 元槽位节奏逐字符扫描提取参数，使第 4/5 槽的单字符 flag 与紧随数字粘连时不被误读为多位数。",
+      "source_span": [
+        88,
+        109
+      ],
+      "tree_path": "fn.arcArgs",
+      "source_hash": "sha256:fc663138b25681c4ae013540d9530c47746893fd4641d86c51cf7bf3a596fc75",
+      "source_anchor": "function arcArgs(s: string): number[] {"
+    },
+    {
+      "item": "tokenize",
+      "reviewed": true,
+      "intent": "将 SVG d 字符串切分为命令与参数数组序列（供 path-ops 与 path-nodes 共用），对 A/a 走专门的 arcArgs 扫描。",
+      "source_span": [
+        117,
+        126
+      ],
+      "tree_path": "fn.tokenize",
+      "source_hash": "sha256:6e638277bc6cd48a3a53578dba2f3b07f9b032d694e2801d70921418821869c9",
+      "source_anchor": "export function tokenize(d: string): { cmd: string; args: number[] }[] {"
+    },
+    {
+      "item": "pathToMultiPolygon",
+      "reviewed": true,
+      "intent": "将 SVG path 字符串扁平化为多边形环（曲线与弧按弦长离散，坐标四舍五入至 4 位小数）并按 fillRule 组装成外环加洞的 MultiPolygon。",
+      "source_span": [
+        135,
+        265
+      ],
+      "tree_path": "fn.pathToMultiPolygon",
+      "source_hash": "sha256:ae6d0ad953984503ca409621fec4c82379d000cb391cc25d150ce8d460bcae9c",
+      "source_anchor": "export function pathToMultiPolygon(d: string, fillRule: FillRule = 'nonzero'): MultiPoly {"
+    },
+    {
+      "item": "round4",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        267,
+        270
+      ],
+      "tree_path": "fn.round4",
+      "source_hash": "sha256:54d5f058572e6bde33b7de1e424bfe02b545e0f09565da367539f77d7973ca24",
+      "source_anchor": "function round4(v: number): number {"
+    },
+    {
+      "item": "RingMeta",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        275,
+        296
+      ],
+      "tree_path": "interface.RingMeta",
+      "source_hash": "sha256:cc54cab8423fc5223340b008ad207c6896840f1a9a399742030f572c9b4417dd",
+      "source_anchor": "interface RingMeta {"
+    },
+    {
+      "item": "pointInRing",
+      "reviewed": true,
+      "intent": "射线奇偶法判定二维点是否落在多边形环内。",
+      "source_span": [
+        299,
+        310
+      ],
+      "tree_path": "fn.pointInRing",
+      "source_hash": "sha256:3175257abc0e46c309450a6aeb485e019d6992c5ba71c346e24e43e480ee1d9e",
+      "source_anchor": "function pointInRing(p: Pt, ring: Ring): boolean {"
+    },
+    {
+      "item": "interiorPoint",
+      "reviewed": true,
+      "intent": "获取多边形环内部一点供包含关系判定：优先试质心，凹环质心落出环外时沿边内法线退回步进探测。",
+      "source_span": [
+        319,
+        364
+      ],
+      "tree_path": "fn.interiorPoint",
+      "source_hash": "sha256:15c4fd006c2bb4259adf275cbbe084659b96eb43ac58c88ac2b15721d040e69c",
+      "source_anchor": "function interiorPoint(ring: Ring): Pt {"
+    },
+    {
+      "item": "oriented",
+      "reviewed": true,
+      "intent": "强制调整环的顶点顺序为外环逆时针（ccw=true）或洞顺时针（ccw=false）。",
+      "source_span": [
+        371,
+        374
+      ],
+      "tree_path": "fn.oriented",
+      "source_hash": "sha256:70d4292c5d8e764be699d9f694716a4635128853c9e59a8288f34f7b01386309",
+      "source_anchor": "function oriented(ring: Ring, ccw: boolean): Ring {"
+    },
+    {
+      "item": "assembleRings",
+      "reviewed": true,
+      "intent": "按面积降序构建环的最小包含父子层级，并依 evenodd（奇偶深度）或 nonzero（祖先绕数和）判定填充态边界，从而正确组合外环（CCW）与嵌套洞（CW）成 MultiPoly。",
+      "source_span": [
+        395,
+        472
+      ],
+      "tree_path": "fn.assembleRings",
+      "source_hash": "sha256:db8a8b2969a37e8fc5f01283b5df132754cb9fe0ba2eda28d4c81a943cbe4d97",
+      "source_anchor": "function assembleRings(rings: Ring[], fillRule: FillRule): MultiPoly {"
+    },
+    {
+      "item": "sampleQuad",
+      "reviewed": true,
+      "intent": "按近似弦长离散二次贝塞尔曲线段。",
+      "source_span": [
+        474,
+        491
+      ],
+      "tree_path": "fn.sampleQuad",
+      "source_hash": "sha256:c00a1420b3975de8abf5d41f2aa21480ae59fa8bebf9c39ceec15ab0965aeabb",
+      "source_anchor": "function sampleQuad("
+    },
+    {
+      "item": "sampleCubic",
+      "reviewed": true,
+      "intent": "按近似弦长离散三次贝塞尔曲线段。",
+      "source_span": [
+        493,
+        517
+      ],
+      "tree_path": "fn.sampleCubic",
+      "source_hash": "sha256:6e01d7a2d0a558eae75a727b34375cee2a1dd8ff1e2d1d0e89bfd95800fa2bba",
+      "source_anchor": "function sampleCubic("
+    },
+    {
+      "item": "sampleArc",
+      "reviewed": true,
+      "intent": "按 SVG 规范 F.6.5 将椭圆弧转中心参数化并离散为折线点（起终点重合忽略、零半径退化为直线、小半径等比放大）。",
+      "source_span": [
+        527,
+        603
+      ],
+      "tree_path": "fn.sampleArc",
+      "source_hash": "sha256:36f85ae83ecda041280fe6d56e13e5b4ea1767db21317c6e69399766c40ca25f",
+      "source_anchor": "function sampleArc("
+    },
+    {
+      "item": "MultiPolyBounds",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        607,
+        612
+      ],
+      "tree_path": "interface.MultiPolyBounds",
+      "source_hash": "sha256:cb9e9c03a59738beb1e19addeb8685baf69ce9e787b3979fef03449e0d8c1533",
+      "source_anchor": "export interface MultiPolyBounds {"
+    },
+    {
+      "item": "boundsOfMulti",
+      "reviewed": true,
+      "intent": "计算 MultiPolygon 的轴对齐外接矩形，空几何返回 null。",
+      "source_span": [
+        614,
+        631
+      ],
+      "tree_path": "fn.boundsOfMulti",
+      "source_hash": "sha256:053e85e211d302734430f023741f7493b434c1eb03b70dc16f1229c4820da94e",
+      "source_anchor": "export function boundsOfMulti(mp: MultiPoly): MultiPolyBounds | null {"
+    },
+    {
+      "item": "multiToPath",
+      "reviewed": true,
+      "intent": "将 MultiPolygon 经坐标变换 map 后序列化为 M/L/Z 闭合 SVG 路径字符串（保留两位小数）。",
+      "source_span": [
+        634,
+        646
+      ],
+      "tree_path": "fn.multiToPath",
+      "source_hash": "sha256:67bf377e5283cfb41c7882f9af42a3871b713abd025e54a63a55766d7797e261",
+      "source_anchor": "export function multiToPath(mp: MultiPoly, map: (p: Pt) => Pt = (p) => p): string {"
+    },
+    {
+      "item": "fmt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        648,
+        650
+      ],
+      "tree_path": "fn.fmt",
+      "source_hash": "sha256:50479ed039f8834f5f7fd60df7e6029d2e8cd7e5bbb0a11dda40ebca91335c58",
+      "source_anchor": "function fmt(p: Pt): string {"
+    },
+    {
+      "item": "round2",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        652,
+        654
+      ],
+      "tree_path": "fn.round2",
+      "source_hash": "sha256:4009c19a686b9421d0efebce5a45f39a54f16f171f5203d1e1f7d9c17585fee4",
+      "source_anchor": "function round2(v: number): number {"
+    },
+    {
+      "item": "ClippingModule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        667,
+        672
+      ],
+      "tree_path": "interface.ClippingModule",
+      "source_hash": "sha256:6be51c613f2df0fc7ceb9c530d8644181befdb25ba7dab4429e49806ab130a66",
+      "source_anchor": "interface ClippingModule {"
+    },
+    {
+      "item": "booleanOp",
+      "reviewed": true,
+      "intent": "通过兼容 CJS/ESM 的 polygon-clipping 默认导出执行并/差/交/异或布尔运算。",
+      "source_span": [
+        677,
+        693
+      ],
+      "tree_path": "fn.booleanOp",
+      "source_hash": "sha256:c70afae01b1a0ca22a3a63833b11a0966b4d2852521c3e1c5c22f6c4bd1a94c3",
+      "source_anchor": "export function booleanOp(op: BoolOp, polys: MultiPoly[]): MultiPoly {"
+    },
+    {
+      "item": "DividedRegion",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        696,
+        699
+      ],
+      "tree_path": "interface.DividedRegion",
+      "source_hash": "sha256:8312ab0800ebb5b016dc2ec2fc840a67510fb7f8f8efbe5de79db3b1f1e23d77",
+      "source_anchor": "export interface DividedRegion {"
+    },
+    {
+      "item": "dividePolygons",
+      "reviewed": true,
+      "intent": "按 z 序增量将输入多边形切分为互不重叠的面片，并记录每个面片被覆盖的最上层输入下标 top 作为外观来源。",
+      "source_span": [
+        721,
+        744
+      ],
+      "tree_path": "fn.dividePolygons",
+      "source_hash": "sha256:9fc9d9337e9a8052b309659c4536add26d409c8a8e42092932f276ab091f80bf",
+      "source_anchor": "export function dividePolygons(polys: readonly MultiPoly[]): DividedRegion[] {"
+    },
+    {
+      "item": "shapeToMultiPolygon",
+      "reviewed": true,
+      "intent": "将图形元素经 shapeGeometry（继承其 evenOdd 洞规则）转化为文档坐标多边形，并按元素 css.ts 同序烘焙旋转与 flipX/flipY 镜像变换。",
+      "source_span": [
+        758,
+        809
+      ],
+      "tree_path": "fn.shapeToMultiPolygon",
+      "source_hash": "sha256:748050e87d9728bd3fb76b5d6524fbfb0c56101d4664227e36a5016f9ae203a6",
+      "source_anchor": "export function shapeToMultiPolygon(el: ShapeElement): MultiPoly {"
+    },
+    {
+      "item": "multiToShape",
+      "reviewed": true,
+      "intent": "计算 MultiPolygon 外接框并将其坐标归一化回 0..100 authored 路径字符串，空或零面积返回 null。",
+      "source_span": [
+        812,
+        820
+      ],
+      "tree_path": "fn.multiToShape",
+      "source_hash": "sha256:b2e1d4abe8c1b55b1df1e06cb2b98b2a37172f90cb962ccb924ee43968f1b308",
+      "source_anchor": "export function multiToShape(mp: MultiPoly): { path: string; frame: MultiPolyBounds } | null {"
+    },
+    {
+      "item": "signedArea",
+      "reviewed": true,
+      "intent": "计算多边形环的有向面积（逆时针为正）。",
+      "source_span": [
+        825,
+        833
+      ],
+      "tree_path": "fn.signedArea",
+      "source_hash": "sha256:d5087c7cec2391a3c5adc11b64cb48b1ff8db64308075ca6a375e25ecdbac246",
+      "source_anchor": "export function signedArea(ring: Ring): number {"
+    },
+    {
+      "item": "totalArea",
+      "reviewed": true,
+      "intent": "累加 MultiPolygon 所有环的有向面积（自动扣除洞面积）并取绝对值。",
+      "source_span": [
+        836,
+        840
+      ],
+      "tree_path": "fn.totalArea",
+      "source_hash": "sha256:6380f6f4d9b1fae0d9daf811eb2b4dc7e64aeae199401ef332305e0f803a6d12",
+      "source_anchor": "export function totalArea(mp: MultiPoly): number {"
+    }
+  ]
+}

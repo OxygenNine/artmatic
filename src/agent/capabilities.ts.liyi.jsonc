@@ -1,0 +1,210 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "capabilities.ts",
+  "specs": [
+    {
+      "item": "serializeParam",
+      "reviewed": true,
+      "intent": "将内部 ParamDef 转为 JSON 可序列化的 ParamSchema，剥离 visibleWhen 谓词函数并解析本地化标签、选项、位掩码分组及 asset 接收类型。",
+      "source_span": [
+        112,
+        160
+      ],
+      "tree_path": "fn.serializeParam",
+      "source_hash": "sha256:1b79039ae71f561b41332bb7b7a77bc7c8ba2bb2bbc4f00e68858acd5f19287c",
+      "source_anchor": "export function serializeParam(p: ParamDef): ParamSchema {"
+    },
+    {
+      "item": "serializeParams",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        162,
+        164
+      ],
+      "tree_path": "fn.serializeParams",
+      "source_hash": "sha256:46ab8816380534b89caca88fab3d83650cd61e43086a574af75e7fd1b58a2a5b",
+      "source_anchor": "export function serializeParams(params: readonly ParamDef[] | undefined): ParamSchema[] {"
+    },
+    {
+      "item": "generatorCapability",
+      "reviewed": true,
+      "intent": "按 ids/params 档位序列化单个算法生成器的 id、类型、归属插件及可选展示名、描述、分组与参数表。",
+      "source_span": [
+        180,
+        193
+      ],
+      "tree_path": "fn.generatorCapability",
+      "source_hash": "sha256:e7ce02b0647a0b1bf2bbeb977493bad433e4f1c54dba52ea5d548a3cb21df27a",
+      "source_anchor": "function generatorCapability(id: string, detail: CapabilityDetail): GeneratorCapability {"
+    },
+    {
+      "item": "effectCapability",
+      "reviewed": true,
+      "intent": "按 ids/params 档位序列化单个特效的 id、意图分类、Agent 详细版说明、参数表及反馈/prePass/有状态/蒙版结构标记。",
+      "source_span": [
+        195,
+        220
+      ],
+      "tree_path": "fn.effectCapability",
+      "source_hash": "sha256:dfb0abf6239a20a5a41951253c23b459df12893a3b8463cf8d9d2a001adad9bc",
+      "source_anchor": "function effectCapability(id: string, detail: CapabilityDetail): EffectCapability {"
+    },
+    {
+      "item": "transitionCapability",
+      "reviewed": true,
+      "intent": "按 ids/params 档位序列化单个转场的 id、目录名与描述、意图、作者、许可及参数表。",
+      "source_span": [
+        222,
+        244
+      ],
+      "tree_path": "fn.transitionCapability",
+      "source_hash": "sha256:61d4b670853dd6574b760d436ec9adb23c16a6232300988d673e8fcb78fa0a30",
+      "source_anchor": "function transitionCapability(id: string, detail: CapabilityDetail): TransitionCapability {"
+    },
+    {
+      "item": "exprFunctions",
+      "reviewed": true,
+      "intent": "从 EXPR_FUNCS 单一真源派生调制器表达式可用函数名与参数个数列表。",
+      "source_span": [
+        255,
+        257
+      ],
+      "tree_path": "fn.exprFunctions",
+      "source_hash": "sha256:c8392c2c1e392caab6b3289c59323b991f0a143f1da301282b698f908c3e7434",
+      "source_anchor": "export function exprFunctions(): ExprFnView[] {"
+    },
+    {
+      "item": "fluidStateKeys",
+      "reviewed": true,
+      "intent": "从流体参数表排除 FLUID_VOLATILE_KEYS 派生会触发模拟重放的状态参数键名列表。",
+      "source_span": [
+        265,
+        268
+      ],
+      "tree_path": "fn.fluidStateKeys",
+      "source_hash": "sha256:1a294af3d3292b43e4c64aac5604b863db3c51d1bc590bba49be8a56c8a7d4f1",
+      "source_anchor": "function fluidStateKeys(): string[] {"
+    },
+    {
+      "item": "intentSummary",
+      "reviewed": true,
+      "intent": "将分类定义表与实计数合并并过滤掉数量为 0 的分类摘要条目。",
+      "source_span": [
+        278,
+        285
+      ],
+      "tree_path": "fn.intentSummary",
+      "source_hash": "sha256:9e1d668f9e79a042abddabd52a204608a78dff003c98d3dcc3ae443de6f69b90",
+      "source_anchor": "function intentSummary<T extends string>("
+    },
+    {
+      "item": "catalogIntents",
+      "reviewed": true,
+      "intent": "统计非归档内置与已加载插件的特效意图、转场意图及生成器分组分布，供感知拼图工具选组。",
+      "source_span": [
+        288,
+        315
+      ],
+      "tree_path": "fn.catalogIntents",
+      "source_hash": "sha256:3cf78bba222b3937d68dd533b7779077c9daa0e412969f1a784962a4b93b915c",
+      "source_anchor": "function catalogIntents(): Capabilities['intents'] {"
+    },
+    {
+      "item": "getPaletteCapabilities",
+      "reviewed": true,
+      "intent": "合并内置与工程自定义色板及语义角色映射表，附带各方案的 Agent 描述与角色色值。",
+      "source_span": [
+        323,
+        340
+      ],
+      "tree_path": "fn.getPaletteCapabilities",
+      "source_hash": "sha256:bbfd24aa35c790402952ce6bcfd5eda9f854cab7a75b2f9f5d0941557a614916",
+      "source_anchor": "export function getPaletteCapabilities("
+    },
+    {
+      "item": "getCapabilities",
+      "reviewed": true,
+      "intent": "构造全量或按 ids 过滤的引擎能力清单（全量按注册表 revision 与 detail 缓存），全量默认隐藏归档项而按 ids 过滤可查出；同时输出别名表、3D 草稿目录与跨子系统 features 语义契约。",
+      "source_span": [
+        342,
+        705
+      ],
+      "tree_path": "fn.getCapabilities",
+      "source_hash": "sha256:4856ef652fcaa48056275dff270bf8918e4f56bfa1f7e1cc7f7739b8509ffd0e",
+      "source_anchor": "export function getCapabilities(opt?: { detail?: CapabilityDetail; ids?: string[] }): Capabilities {"
+    },
+    {
+      "item": "getTypographyCapabilities",
+      "reviewed": true,
+      "intent": "构造完整排版能力清单，包含图形支持矩阵、像素/弧度/倍速等易错单位说明、22 个 SVG 生成器、配色方案、三档字体目录、图像处理/图标/动画/脚本 API 与手绘风格契约。",
+      "source_span": [
+        715,
+        1166
+      ],
+      "tree_path": "fn.getTypographyCapabilities",
+      "source_hash": "sha256:b0bee08d33bddafda22854f085601b9c1058e8c9a655210ff540e8158210b9ad",
+      "source_anchor": "export function getTypographyCapabilities("
+    },
+    {
+      "item": "TYPOGRAPHY_CAPABILITY_SECTIONS",
+      "reviewed": true,
+      "intent": "定义 get_typography_capabilities 支持分段读取的顶层段键顺序白名单。",
+      "source_span": [
+        1169,
+        1195
+      ],
+      "source_hash": "sha256:eefd298171e3a875579ff06dc89d71165c1732a5ff3dc4a30b56c811d76fae47",
+      "source_anchor": "export const TYPOGRAPHY_CAPABILITY_SECTIONS = ["
+    },
+    {
+      "item": "TypographyCapabilitySection",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1197,
+        1197
+      ],
+      "tree_path": "type.TypographyCapabilitySection",
+      "source_hash": "sha256:1c03fbc28daf700fdc877147f8c61416a29fe8c35e974832e3ebda6b925d737b",
+      "source_anchor": "export type TypographyCapabilitySection = (typeof TYPOGRAPHY_CAPABILITY_SECTIONS)[number];"
+    },
+    {
+      "item": "cleanKeys",
+      "reviewed": true,
+      "intent": "清洗并去重字符串段名/id 过滤列表。",
+      "source_span": [
+        1199,
+        1211
+      ],
+      "tree_path": "fn.cleanKeys",
+      "source_hash": "sha256:36688e29c24cc8570d3ab3ebef11ab8016e0740d2a18f7cc6a35606c04c16442",
+      "source_anchor": "function cleanKeys(raw: readonly string[] | undefined): string[] {"
+    },
+    {
+      "item": "selectTypographyCapabilities",
+      "reviewed": true,
+      "intent": "按 sections 与 generatorIds 裁剪排版能力清单：校验未知段名报错，未指定筛选时仅返回含各段字符数的索引以免触发 20k 工具文本硬截断。",
+      "source_span": [
+        1224,
+        1269
+      ],
+      "tree_path": "fn.selectTypographyCapabilities",
+      "source_hash": "sha256:091a004913dfdb56cb9e15a5c4f25eb63a2d31fe03ddb19c471b10611289a360",
+      "source_anchor": "export function selectTypographyCapabilities("
+    },
+    {
+      "item": "svgGenDefaults",
+      "reviewed": true,
+      "intent": "根据生成器 id 查找 SVG_GENERATORS 规格并返回其参数默认值映射。",
+      "source_span": [
+        1272,
+        1275
+      ],
+      "tree_path": "fn.svgGenDefaults",
+      "source_hash": "sha256:7daa64bd30147f5cb6765ecddcf44242d83c33b4731d1b001ec7a017611c739b",
+      "source_anchor": "export function svgGenDefaults(id: string): Record<string, number | string> {"
+    }
+  ]
+}

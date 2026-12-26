@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pixel-shifter.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ed68adcf02fed12eca9353d3585e9c4df2b212b7c89c10a5562963d720f99b72",
+      "source_anchor": "export const id = 'pixel-shifter';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:42c337a575a9ff891377ce2ba2d15079d6e938204b97225da69525173ec2cd59",
+      "source_anchor": "export const nameKey = 'fx.pixelShifter';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明行列偏移特效参数：hFrequency / vFrequency（-16..16，默认 1 / 0）控制水平与垂直错位频率；hPhase / vPhase（0..1，默认 0）设置基础相位偏移；hRandom / vRandom（0..1，默认 0）控制随时间爬行的随机偏移幅度；sinusoidal（checkbox，默认 1）切换余弦波与线性错位；mirror（checkbox，默认 1）切换越界时镜像折返或环绕取模。",
+      "source_span": [
+        5,
+        14
+      ],
+      "source_hash": "sha256:8d8d13765077472f945d7e69164fce7c69957729200cf2671af943129be1a781",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

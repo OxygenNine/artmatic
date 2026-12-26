@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "routing.ts",
+  "specs": [
+    {
+      "item": "ruleFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        16,
+        18
+      ],
+      "tree_path": "fn.ruleFor",
+      "source_hash": "sha256:a562fc6e2b5762944e1cf6a65e57f15e5067d352337637f717d4252ec27d0c8e",
+      "source_anchor": "export function ruleFor(def: ProviderDef, model: string): ModelRule | null {"
+    },
+    {
+      "item": "protocolFor",
+      "reviewed": true,
+      "intent": "解析指定模型使用的协议 id，模型规则覆写优先于提供商默认协议。",
+      "source_span": [
+        21,
+        23
+      ],
+      "tree_path": "fn.protocolFor",
+      "source_hash": "sha256:92aeb8e3484f06dec9980f3ed227110329e8105625c140f7e095d299250a7db0",
+      "source_anchor": "export function protocolFor(def: ProviderDef, model: string): ProtocolId {"
+    },
+    {
+      "item": "thinkingPolicyFor",
+      "reviewed": true,
+      "intent": "解析指定模型使用的思考策略，模型规则覆写优先于提供商默认策略。",
+      "source_span": [
+        26,
+        28
+      ],
+      "tree_path": "fn.thinkingPolicyFor",
+      "source_hash": "sha256:0fa47f8b87413092857ab449b5225f2cb4b606a7282a14e336acebce11f41700",
+      "source_anchor": "export function thinkingPolicyFor(def: ProviderDef, model: string): ThinkingPolicy {"
+    }
+  ]
+}

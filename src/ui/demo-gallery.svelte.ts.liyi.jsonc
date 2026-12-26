@@ -1,0 +1,366 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "demo-gallery.svelte.ts",
+  "specs": [
+    {
+      "item": "GalleryView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        59,
+        59
+      ],
+      "tree_path": "type.GalleryView",
+      "source_hash": "sha256:e604b4ad7fe7ede4ebabcca1b71d26a0d0e0ec0b7a2f808b7a2c9ea4e080d576",
+      "source_anchor": "export type GalleryView = 'thumbs' | 'list';"
+    },
+    {
+      "item": "loadGalleryView",
+      "reviewed": true,
+      "intent": "从 localStorage 读取范例库视图偏好（list 或默认 thumbs），存储受限时安全回退 thumbs。",
+      "source_span": [
+        63,
+        71
+      ],
+      "tree_path": "fn.loadGalleryView",
+      "source_hash": "sha256:ed40b51de20b2a5b988249b787a4a9285c11c13877de1a0c0bc24a86a6a2008c",
+      "source_anchor": "function loadGalleryView(): GalleryView {"
+    },
+    {
+      "item": "GalleryState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        73,
+        84
+      ],
+      "tree_path": "interface.GalleryState",
+      "source_hash": "sha256:3423992c5bf92211bfe7733b651e36cdbe063096591443406fd67af186dc0bcf",
+      "source_anchor": "export interface GalleryState {"
+    },
+    {
+      "item": "gallery",
+      "reviewed": true,
+      "intent": "Demo 画廊的响应式全局状态单例，保存内置卡片、自定义卡片、隐藏列表、目录授权锁及视图偏好。",
+      "source_span": [
+        86,
+        97
+      ],
+      "source_hash": "sha256:dd8d6a45fafb819b74daf86403c0f5371d8e28ca68c463d7ac7041fb792a71ad",
+      "source_anchor": "export const gallery = $state<GalleryState>({"
+    },
+    {
+      "item": "setGalleryView",
+      "reviewed": true,
+      "intent": "切换画廊展示形态（thumbs / list）并将偏好静默持久化到 localStorage。",
+      "source_span": [
+        99,
+        107
+      ],
+      "tree_path": "fn.setGalleryView",
+      "source_hash": "sha256:0978bd8db1ea9701134257407aae05c7dbee7104426fc6bd442170b361d0e68f",
+      "source_anchor": "export function setGalleryView(view: GalleryView): void {"
+    },
+    {
+      "item": "builtinCard",
+      "reviewed": true,
+      "intent": "将 DemoMetaView 索引元数据转换为 kind='builtin' 的 GalleryCard。",
+      "source_span": [
+        109,
+        120
+      ],
+      "tree_path": "fn.builtinCard",
+      "source_hash": "sha256:6f56f6c5c22bd7fdaacff313d7f4c9c4a78833751aaeee19f67c778981dffe17",
+      "source_anchor": "function builtinCard(v: DemoMetaView): GalleryCard {"
+    },
+    {
+      "item": "resolveDemoRoot",
+      "reviewed": true,
+      "intent": "解析已保存的自定义演示根目录句柄（兼容桌面 pathHandleMarker 与浏览器 FSA 句柄）；仅当 request=true 时才请求读权限，避免后台加载触发权限弹窗。",
+      "source_span": [
+        123,
+        147
+      ],
+      "tree_path": "fn.resolveDemoRoot",
+      "source_hash": "sha256:2f26bdab41072b966d5ed2e54fe8822a989cf4a386c91eda4822f0f33e3f53b0",
+      "source_anchor": "async function resolveDemoRoot(request = false): Promise<FsDirHandle | null> {"
+    },
+    {
+      "item": "pickDemoRoot",
+      "reviewed": true,
+      "intent": "在用户手势下选择自定义演示根目录（桌面走 platform.fs，浏览器走 pickDirectory），并将句柄持久化到 IndexedDB。",
+      "source_span": [
+        150,
+        163
+      ],
+      "tree_path": "fn.pickDemoRoot",
+      "source_hash": "sha256:d3a7abfba9fac3f0446ecf922c717bcaefb0103fe543830e2b87fbe3961a3b16",
+      "source_anchor": "export async function pickDemoRoot(): Promise<FsDirHandle | null> {"
+    },
+    {
+      "item": "listCustomDemos",
+      "reviewed": true,
+      "intent": "扫描演示根目录下的非隐藏子目录，过滤含 project.json 的工程并解析 demo.json，跳过损坏目录并按创建时间降序/标题升序排列。",
+      "source_span": [
+        165,
+        187
+      ],
+      "tree_path": "fn.listCustomDemos",
+      "source_hash": "sha256:98116e8f4309ea7829a903d0b41ff1fb1e5271cb7eb88a8e5cafc3332f37892e",
+      "source_anchor": "async function listCustomDemos(root: FsDirHandle): Promise<GalleryCard[]> {"
+    },
+    {
+      "item": "refreshGallery",
+      "reviewed": true,
+      "intent": "刷新内置范例索引、隐藏列表与自定义演示列表；根目录未授权时标记 rootLocked 并保留目录名，全程不向外抛错。",
+      "source_span": [
+        190,
+        215
+      ],
+      "tree_path": "fn.refreshGallery",
+      "source_hash": "sha256:d58aff99bb43751db5d45660967b18a4b62fdb59eac9bb0f1a8bbe0e56cb99c8",
+      "source_anchor": "export async function refreshGallery(opts: { requestRoot?: boolean } = {}): Promise<void> {"
+    },
+    {
+      "item": "ensureDemoRootForCreate",
+      "reviewed": true,
+      "intent": "创建自定义演示时确保取得可写的演示根目录：优先请求已有句柄权限，不可用再调起目录选择器。",
+      "source_span": [
+        221,
+        225
+      ],
+      "tree_path": "fn.ensureDemoRootForCreate",
+      "source_hash": "sha256:b58b778af80cc456df3bb32b24c44e2237aa43724fa4d2c702c0a5dc6f1d5c4b",
+      "source_anchor": "export async function ensureDemoRootForCreate(): Promise<FsDirHandle | null> {"
+    },
+    {
+      "item": "pickDemoRootFromUser",
+      "reviewed": true,
+      "intent": "用户主动更换自定义演示根目录后立即扫描并更新 gallery 状态，取消则保持原状。",
+      "source_span": [
+        228,
+        238
+      ],
+      "tree_path": "fn.pickDemoRootFromUser",
+      "source_hash": "sha256:ee5e0c3de7377c7f3e2de0c9f3bf481b2af2b81779d1df42ef634c4348c0e360",
+      "source_anchor": "export async function pickDemoRootFromUser(): Promise<void> {"
+    },
+    {
+      "item": "grantDemoRootFromUser",
+      "reviewed": true,
+      "intent": "当已存演示根目录权限降级时重新向用户申请授权，失败则退回目录选择器。",
+      "source_span": [
+        241,
+        258
+      ],
+      "tree_path": "fn.grantDemoRootFromUser",
+      "source_hash": "sha256:72e964f207c1dfd23178515289a04da10f25558de17ed456f03987acef022316",
+      "source_anchor": "export async function grantDemoRootFromUser(): Promise<void> {"
+    },
+    {
+      "item": "visibleBuiltins",
+      "reviewed": true,
+      "intent": "过滤掉 gallery.hidden 中的内置范例卡片。",
+      "source_span": [
+        260,
+        263
+      ],
+      "tree_path": "fn.visibleBuiltins",
+      "source_hash": "sha256:e236b685e0364b2f2e8c25ad96e2495543a9c7517076998dc1483b1947eae15b",
+      "source_anchor": "export function visibleBuiltins(): GalleryCard[] {"
+    },
+    {
+      "item": "filterCards",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        265,
+        267
+      ],
+      "tree_path": "fn.filterCards",
+      "source_hash": "sha256:99f60fdc1f06b50f2ffc67cb9598f9844dd81dd533d6a310eb894fd5c6a9f852",
+      "source_anchor": "export function filterCards(cards: readonly GalleryCard[], filter: GalleryFilter): GalleryCard[] {"
+    },
+    {
+      "item": "restoreHiddenBuiltins",
+      "reviewed": true,
+      "intent": "清空持久化与内存中的隐藏内置范例 ID 列表。",
+      "source_span": [
+        269,
+        272
+      ],
+      "tree_path": "fn.restoreHiddenBuiltins",
+      "source_hash": "sha256:6f6607322cd68ce581e34d040e43d5cac1f4eb5b822ba95551ee8b94ebc1c492",
+      "source_anchor": "export async function restoreHiddenBuiltins(): Promise<void> {"
+    },
+    {
+      "item": "hydrateSharedAudio",
+      "reviewed": true,
+      "intent": "加载并解码内置演示共享音频缓冲，注册进音频播放器并计算波形写入 appState.waveforms。",
+      "source_span": [
+        274,
+        281
+      ],
+      "tree_path": "fn.hydrateSharedAudio",
+      "source_hash": "sha256:9c87e5656128f6603e041f6c96fc62eaec6f8098dffd4a6ef0369d5cbf175d21",
+      "source_anchor": "async function hydrateSharedAudio(assetIds: readonly string[]): Promise<void> {"
+    },
+    {
+      "item": "openBuiltinDemo",
+      "reviewed": true,
+      "intent": "锁定 projectBusy 后加载内置演示工程与共享素材，以 dir=null、demo.kind='builtin'（不落盘）新建并切换到对应工程选项卡。",
+      "source_span": [
+        284,
+        311
+      ],
+      "tree_path": "fn.openBuiltinDemo",
+      "source_hash": "sha256:a9267ea30358590d2386d3b4b511fa5f1dd8c47a916c74cf5bae8592d71054c6",
+      "source_anchor": "export async function openBuiltinDemo(id: string): Promise<boolean> {"
+    },
+    {
+      "item": "openCustomDemo",
+      "reviewed": true,
+      "intent": "校验演示根目录权限后按标准可保存工程打开自定义演示子目录（附加 demo.kind='custom' 标记且不记入最近工程列表）。",
+      "source_span": [
+        314,
+        337
+      ],
+      "tree_path": "fn.openCustomDemo",
+      "source_hash": "sha256:15c5a097e2a181a9a012dcc383464b54ea483a5a708301203534a30f54fa0301",
+      "source_anchor": "export async function openCustomDemo(card: GalleryCard): Promise<boolean> {"
+    },
+    {
+      "item": "openGalleryCard",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        339,
+        341
+      ],
+      "tree_path": "fn.openGalleryCard",
+      "source_hash": "sha256:a32fc8d452b629724fea871c2938851a52c4f76439c03a9f2ef5ef2c5d2dbd90",
+      "source_anchor": "export async function openGalleryCard(card: GalleryCard): Promise<boolean> {"
+    },
+    {
+      "item": "CreateDemoInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        343,
+        348
+      ],
+      "tree_path": "interface.CreateDemoInput",
+      "source_hash": "sha256:f8294a41f096f99f53738475ed47f25ceaed3668546da07eb578d56ad4cb319b",
+      "source_anchor": "export interface CreateDemoInput {"
+    },
+    {
+      "item": "CreateDemoOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        350,
+        352
+      ],
+      "tree_path": "type.CreateDemoOutcome",
+      "source_hash": "sha256:42df4fec4424047a20c3efe2aed5ef86a03f41804e8be6803517e2a229738e1a",
+      "source_anchor": "export type CreateDemoOutcome ="
+    },
+    {
+      "item": "createCustomDemo",
+      "reviewed": true,
+      "intent": "校验标题与可选文件夹名不冲突后，在演示根目录下新建含空白工程、共享媒体池与 demo.json 的可编辑自定义演示目录并刷新画廊列表。",
+      "source_span": [
+        360,
+        418
+      ],
+      "tree_path": "fn.createCustomDemo",
+      "source_hash": "sha256:d85a31c062e44516a112abe609b60207bbc3152164811ea8c87eb66f1d369b68",
+      "source_anchor": "export async function createCustomDemo(input: CreateDemoInput): Promise<CreateDemoOutcome> {"
+    },
+    {
+      "item": "UpdateCustomDemoInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        420,
+        422
+      ],
+      "tree_path": "interface.UpdateCustomDemoInput",
+      "source_hash": "sha256:8292c5945b49aed4b0275cd2902ca39213693b2446a34a6f37b55bd1b1a388b4",
+      "source_anchor": "export interface UpdateCustomDemoInput {"
+    },
+    {
+      "item": "UpdateCustomDemoOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        424,
+        426
+      ],
+      "tree_path": "type.UpdateCustomDemoOutcome",
+      "source_hash": "sha256:680966ccf9baf45510c63850ff0d3b7e87dab5d359d06e5e16344cd31b584979",
+      "source_anchor": "export type UpdateCustomDemoOutcome ="
+    },
+    {
+      "item": "updateCustomDemo",
+      "reviewed": true,
+      "intent": "读取并补全自定义演示目录的 demo.json 元数据后写回更新后的 description，原子落盘并刷新画廊列表。",
+      "source_span": [
+        429,
+        468
+      ],
+      "tree_path": "fn.updateCustomDemo",
+      "source_hash": "sha256:43cb4a49eea3323d6675cc19559f61e887415bd0b91c2206a39f47cf2e226b3e",
+      "source_anchor": "export async function updateCustomDemo("
+    },
+    {
+      "item": "demoGalleryDebug",
+      "reviewed": true,
+      "intent": "供 E2E 与诊断探针使用的画廊调试接口集合（挂载/清理 OPFS 演示库、重置偏好、读取状态及直接增删改开演示）。",
+      "source_span": [
+        471,
+        512
+      ],
+      "tree_path": "method.useOpfsRoot",
+      "source_hash": "sha256:4a69a2f6767657b83c6184f275156dbdf640f504064cc62fe2458ddf9b68cc4b",
+      "source_anchor": "export const demoGalleryDebug = {"
+    },
+    {
+      "item": "useOpfsRoot",
+      "reviewed": true,
+      "intent": "在 OPFS 下创建测试演示根目录、写入句柄键并刷新画廊。",
+      "source_span": [
+        472,
+        479
+      ],
+      "tree_path": "method.useOpfsRoot",
+      "source_hash": "sha256:ed6bc9f4f8a74efe11cc78a97f371aaa656b13549d170cf840ee8c3599864df5",
+      "source_anchor": "  async useOpfsRoot(name = 'e2e-demo-library'): Promise<string> {"
+    },
+    {
+      "item": "wipeRoot",
+      "reviewed": true,
+      "intent": "递归删除 OPFS 测试演示目录并清除演示根目录句柄记录。",
+      "source_span": [
+        480,
+        484
+      ],
+      "tree_path": "method.wipeRoot",
+      "source_hash": "sha256:09c327ae5f64e83aa90f678a09f24388d53e3bfcf3f5e47bb8f0045ce68340d1",
+      "source_anchor": "  async wipeRoot(name = 'e2e-demo-library'): Promise<void> {"
+    },
+    {
+      "item": "resetPrefs",
+      "reviewed": true,
+      "intent": "重置隐藏内置范例 ID 列表并移除演示根目录句柄。",
+      "source_span": [
+        485,
+        488
+      ],
+      "tree_path": "method.resetPrefs",
+      "source_hash": "sha256:0c7daf97c9f9f484d4355f76941e03ef9d209772206b08ea1b32577a7770e6d2",
+      "source_anchor": "  async resetPrefs(): Promise<void> {"
+    }
+  ]
+}

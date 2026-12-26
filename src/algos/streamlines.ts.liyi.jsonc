@@ -1,0 +1,75 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "streamlines.ts",
+  "specs": [
+    {
+      "item": "MAX_LINES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        76
+      ],
+      "source_hash": "sha256:9aa3370a18b9036fa9f2a9afe1a9ce4f54c1323d1d35d1b60e3735503ee00f95",
+      "source_anchor": "const MAX_LINES = 512;"
+    },
+    {
+      "item": "SEGS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        84
+      ],
+      "source_hash": "sha256:b56f9c47ccf8879acf37c267c688e93442eae0515084b06868869ea3066d5407",
+      "source_anchor": "const SEGS = 28;"
+    },
+    {
+      "item": "STREAM_FRAG",
+      "reviewed": true,
+      "intent": "闭式无状态流线着色器（需拼在 HASH_FAST_GLSL 后）：最多迭代 SL_MAX 条三次贝塞尔曲线，按权重抽选发射/接受点（无接受点时沿发散射程延展）并经凸包包围圆剔除；以固定步长 SL_SEGS 沿可见弧长区间 [tailArc, headArc] 求脊线最近距离与平滑切向法线侧别，叠加上下限收口防止自交的正弦横向摆动 wob，按墨滴自身弧长计算头尾线宽、两端世界距离渐变与虚线花纹，最后指数软饱和并输出直通透明或纯色底。",
+      "source_span": [
+        86,
+        392
+      ],
+      "source_hash": "sha256:f965db73361ea0cd2ca6f02c141e06040a7a0749c7758c44733cdeef4eafbaec",
+      "source_anchor": "const STREAM_FRAG = `"
+    },
+    {
+      "item": "PointLabels",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        406,
+        406
+      ],
+      "tree_path": "type.PointLabels",
+      "source_hash": "sha256:9610476388c9c244a24c80c9717d32823649aff4353a03ed12e39164ba045458",
+      "source_anchor": "type PointLabels = readonly [MessageKey, MessageKey, MessageKey];"
+    },
+    {
+      "item": "pointParams",
+      "reviewed": true,
+      "intent": "为第 n 个发射点或接受点生成坐标 (x, y) 与权重 w 三个范围参数并绑定可见性条件。",
+      "source_span": [
+        409,
+        449
+      ],
+      "tree_path": "fn.pointParams",
+      "source_hash": "sha256:a62e32b7bffbb4993fa3991e9cd0e88db123bb366ed404186cc9176614de07f6",
+      "source_anchor": "function pointParams("
+    },
+    {
+      "item": "streamlinesDef",
+      "reviewed": true,
+      "intent": "注册流线 realtime 生成器（id: streamlines）：配置 1..4 组互不重合的加权发射点与可选接受点、发射角/扩散角/偏移/随机抖动、线数 density(4..512)、初速/加速度/寿命/有限线段长度/等待间隔/长度抖动、头尾线宽、虚线、渐变、摆动幅度/频率及背景配色参数；setUniforms 安全收口非有限值并将角度转弧度、点位打包 vec3 派发。",
+      "source_span": [
+        465,
+        593
+      ],
+      "source_hash": "sha256:8fa8506973db3f964770ff7db84b62af196a6b56216d64d7562ae826b4d9b797",
+      "source_anchor": "export const streamlinesDef: GeneratorDef = {"
+    }
+  ]
+}

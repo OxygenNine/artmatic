@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "radial-blur.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "径向模糊着色器：以画面中心 0.5 为原点，沿径向矢量 c = vUv - 0.5 向内进行 12 次等距步进采样（最大偏移 c * u_strength * 0.25，权重 1 - 0.5*t 随距离递减），加权均值输出形成外围发散径向模糊；通过 floats 绑定 u_strength。",
+      "source_span": [
+        7,
+        23
+      ],
+      "source_hash": "sha256:74010414a3859f00f61cc909835099ccdc653d36ee1d8a89dadaed292752f01a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

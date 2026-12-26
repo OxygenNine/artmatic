@@ -1,0 +1,582 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/kit.ts",
+  "specs": [
+    {
+      "item": "VERT_QUAD",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        16,
+        22
+      ],
+      "source_hash": "sha256:0d2689557d1800ccf22db028703336c3ef3971476b28b9c60fb875513ea582e8",
+      "source_anchor": "export const VERT_QUAD = `#version 300 es"
+    },
+    {
+      "item": "parallelExt",
+      "reviewed": true,
+      "intent": "每个 WebGL2 上下文按 WeakMap 缓存一次 KHR_parallel_shader_compile 扩展查询。",
+      "source_span": [
+        42,
+        48
+      ],
+      "tree_path": "fn.parallelExt",
+      "source_hash": "sha256:eae03346d501b225a85822ee0b0ec2f182c5cc9b2f9f53a9fbbe295cc802eb57",
+      "source_anchor": "function parallelExt(gl: WebGL2RenderingContext): ParallelCompileExt | null {"
+    },
+    {
+      "item": "Program",
+      "reviewed": true,
+      "intent": "封装 WebGL2 着色器程序编译、同步或 KHR 并行异步链接、uniform/采样器绑定与释放；未就绪前严禁 use()。",
+      "source_span": [
+        50,
+        222
+      ],
+      "tree_path": "class.Program",
+      "source_hash": "sha256:01fff10eb8a979da0e2779b5026975a12932af1717ff3be852c3f45e9a06043a",
+      "source_anchor": "export class Program {"
+    },
+    {
+      "item": "Program.constructor",
+      "reviewed": true,
+      "intent": "编译链接着色器程序；async=true 且支持并行扩展时仅触发 linkProgram 后轮询 COMPLETION_STATUS_KHR，不得提前同步读 LINK_STATUS。",
+      "source_span": [
+        67,
+        92
+      ],
+      "tree_path": "class.Program::method.constructor",
+      "source_hash": "sha256:8c853be8070ce41cc63475643bf5968eade3921216c01c942f5131ab58ca0d5a",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "Program.isReady",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        95,
+        97
+      ],
+      "tree_path": "class.Program::method.isReady",
+      "source_hash": "sha256:9fcb1737e11b9a5a377fabf60ee085fc7337ed8c9e68518a976f783ecccd2c5d",
+      "source_anchor": "  get isReady(): boolean {"
+    },
+    {
+      "item": "Program.failed",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        105,
+        107
+      ],
+      "tree_path": "class.Program::method.failed",
+      "source_hash": "sha256:bd17952634229f57ac648904b1467310dab17af2dd791d0db5346ea9262d7991",
+      "source_anchor": "  get failed(): boolean {"
+    },
+    {
+      "item": "Program.linkError",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        110,
+        112
+      ],
+      "tree_path": "class.Program::method.linkError",
+      "source_hash": "sha256:8aba39aa7a7351d77dc24679016d0cf172876e3c19497ffb0635a20eac64446d",
+      "source_anchor": "  get linkError(): string {"
+    },
+    {
+      "item": "Program.poll",
+      "reviewed": true,
+      "intent": "非阻塞推进一次异步链接状态（若已 dispose 则标记失败并收尾以防止等待方死等）。",
+      "source_span": [
+        119,
+        138
+      ],
+      "tree_path": "class.Program::method.poll",
+      "source_hash": "sha256:a7e23d5b9c53dcaa08e72ca634aa2f083d357c696a10643b288cf1d12d826941",
+      "source_anchor": "  poll(): boolean {"
+    },
+    {
+      "item": "Program.finish",
+      "reviewed": true,
+      "intent": "链接完成后读取 LINK_STATUS（失败记错一次不抛）并缓存全部激活 uniform 位置（去 [0] 后缀）。",
+      "source_span": [
+        141,
+        156
+      ],
+      "tree_path": "class.Program::method.finish",
+      "source_hash": "sha256:43be499ae1f0d46495c07c803f4825dd5a03a12ff76b72be4647c4a2689b5417",
+      "source_anchor": "  private finish(): void {"
+    },
+    {
+      "item": "Program.use",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        158,
+        162
+      ],
+      "tree_path": "class.Program::method.use",
+      "source_hash": "sha256:a205e7af7dd4a1fbf76cd5baa832ae2a2e0214df06da029ed3b7ce47c4ad7ee3",
+      "source_anchor": "  use(): this {"
+    },
+    {
+      "item": "Program.u",
+      "reviewed": true,
+      "intent": "按值类型与长度自动分派 float/bool/vec2/3/4/mat3/mat4 uniform 写入，未声明 uniform 静默跳过。",
+      "source_span": [
+        165,
+        180
+      ],
+      "tree_path": "class.Program::method.u",
+      "source_hash": "sha256:16bb3ab0d36bdffb91e12f75bd026dc74e28b183f801d5fe9ba4d71b9487dd6a",
+      "source_anchor": "  u(name: string, v: UniformValue): this {"
+    },
+    {
+      "item": "Program.u1i",
+      "reviewed": true,
+      "intent": "写入整数型（int / sampler）uniform。",
+      "source_span": [
+        182,
+        186
+      ],
+      "tree_path": "class.Program::method.u1i",
+      "source_hash": "sha256:ad7c996c4c1f85bdd973da6d41b2176ce2d5e27ddeb68f702d083434abe88476",
+      "source_anchor": "  u1i(name: string, v: number): this {"
+    },
+    {
+      "item": "Program.tex3d",
+      "reviewed": true,
+      "intent": "将 3D 纹理绑定到 TEXTURE_3D 目标并分配下一个纹理单元。",
+      "source_span": [
+        195,
+        204
+      ],
+      "tree_path": "class.Program::method.tex3d",
+      "source_hash": "sha256:9f8fa99fcffc29a9210686a0505e62d80fbeaa046558c5264421a9c683d48f23",
+      "source_anchor": "  tex3d(name: string, texture: WebGLTexture): this {"
+    },
+    {
+      "item": "Program.tex",
+      "reviewed": true,
+      "intent": "将 2D 纹理绑定到 TEXTURE_2D 目标并分配下一个纹理单元。",
+      "source_span": [
+        207,
+        216
+      ],
+      "tree_path": "class.Program::method.tex",
+      "source_hash": "sha256:d3aa8dab1437fe1f16713468ab1629ff721232d98d5eb75ba4da5bef6f15a184",
+      "source_anchor": "  tex(name: string, texture: WebGLTexture): this {"
+    },
+    {
+      "item": "Program.dispose",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        218,
+        221
+      ],
+      "tree_path": "class.Program::method.dispose",
+      "source_hash": "sha256:58e2a09c1ec9e1ce367cda7cd82769d0c3838e37d82c882baf63616ae24eddcd",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "compile",
+      "reviewed": true,
+      "intent": "编译单个 GLSL 着色器，失败时带行号输出源码日志并抛错。",
+      "source_span": [
+        224,
+        238
+      ],
+      "tree_path": "fn.compile",
+      "source_hash": "sha256:aebf6640d020be34b8e318a341792ef8f68bcdd7bf7ac647f77c281ced52f63d",
+      "source_anchor": "function compile(gl: WebGL2RenderingContext, type: number, src: string, label: string): WebGLShader {"
+    },
+    {
+      "item": "Target",
+      "reviewed": true,
+      "intent": "WebGL2 离屏 FBO 与纹理封装：支持 R8（red）、RGBA8、RGBA16F（float）与 RGBA32F（float32 强制 NEAREST），提供统一字节口径 bytesPerPixel 与状态快照读写。",
+      "source_span": [
+        242,
+        365
+      ],
+      "tree_path": "class.Target",
+      "source_hash": "sha256:0d46a1218a97b8f5774ea370470c8c27a9fc382cce49d25ae95ab67807f863bd",
+      "source_anchor": "export class Target {"
+    },
+    {
+      "item": "Target.constructor",
+      "reviewed": true,
+      "intent": "按能力检查（red 与 float 互斥，浮点受 hasColorBufferFloat 约束）分配渲染纹理并挂载 FBO。",
+      "source_span": [
+        253,
+        271
+      ],
+      "tree_path": "class.Target::method.constructor",
+      "source_hash": "sha256:6a3dbb56059b1cce71b1dc2fb5cc467b4202a7cb30c2e2df5b0431a3af94edf9",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "Target.alloc",
+      "reviewed": true,
+      "intent": "按格式（R8 / RGBA32F NEAREST / RGBA16F / RGBA8）分配纹理存储与 CLAMP_TO_EDGE 参数。",
+      "source_span": [
+        273,
+        295
+      ],
+      "tree_path": "class.Target::method.alloc",
+      "source_hash": "sha256:8b2aad2818edee9fb2890cbca8feed006c99acc0994c9f3d0667db34fa659fec",
+      "source_anchor": "  private alloc(): void {"
+    },
+    {
+      "item": "Target.resize",
+      "reviewed": true,
+      "intent": "尺寸变化时重建底层纹理并重新挂载 FBO，保持过滤与格式标志不变。",
+      "source_span": [
+        298,
+        309
+      ],
+      "tree_path": "class.Target::method.resize",
+      "source_hash": "sha256:c1e0a0c59eb645ba16f5d98c2c50ffbf88c9c9f851c5e09d8a7aceb64d2b6a03",
+      "source_anchor": "  resize(w: number, h: number): void {"
+    },
+    {
+      "item": "Target.bind",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        311,
+        316
+      ],
+      "tree_path": "class.Target::method.bind",
+      "source_hash": "sha256:f1c94d87c17130fdaf151825737c1c59ce62b4bea9d76353339df107bdcaae62",
+      "source_anchor": "  bind(): this {"
+    },
+    {
+      "item": "Target.bytesPerPixel",
+      "reviewed": true,
+      "intent": "唯一像素字节口径：R8=1、RGBA8=4、RGBA16F=8、RGBA32F=16。",
+      "source_span": [
+        325,
+        329
+      ],
+      "tree_path": "class.Target::method.bytesPerPixel",
+      "source_hash": "sha256:81aeddd63126d65c4ae702aa9e8519dae8021a3b6234b0a95d4f842e9ec22708",
+      "source_anchor": "  get bytesPerPixel(): number {"
+    },
+    {
+      "item": "Target.readType",
+      "reviewed": true,
+      "intent": "返回与当前纹理内部格式匹配的 readPixels/上传像素类型及 TypedArray 构造器。",
+      "source_span": [
+        336,
+        340
+      ],
+      "tree_path": "class.Target::method.readType",
+      "source_hash": "sha256:530a6a2d6b864df3b781bd61ecdb0c271c725152906984683242c9c8ef0dd2fe",
+      "source_anchor": "  get readType(): { type: number; ctor: Float32ArrayConstructor | Uint16ArrayConstructor | Uint8ArrayConstructor } {"
+    },
+    {
+      "item": "Target.bindTexture",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        343,
+        345
+      ],
+      "tree_path": "class.Target::method.bindTexture",
+      "source_hash": "sha256:85cc7684c8fec96e0653c8256cb4cdbcf48f53dce0e13995a3cdbcea6e1df011",
+      "source_anchor": "  bindTexture(): void {"
+    },
+    {
+      "item": "Target.readState",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        348,
+        350
+      ],
+      "tree_path": "class.Target::method.readState",
+      "source_hash": "sha256:a26783eb8146724182201086b61eb7e4995dc9b48a0461cff58a2eef32cddf43",
+      "source_anchor": "  readState(out: ArrayBufferView): void {"
+    },
+    {
+      "item": "Target.uploadState",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        353,
+        359
+      ],
+      "tree_path": "class.Target::method.uploadState",
+      "source_hash": "sha256:3515384e71f877817c15f4e1f8388e53f5aa56efa97e6b4b9e48d33463538405",
+      "source_anchor": "  uploadState(data: ArrayBufferView): void {"
+    },
+    {
+      "item": "Target.dispose",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        361,
+        364
+      ],
+      "tree_path": "class.Target::method.dispose",
+      "source_hash": "sha256:bf58278961b2682f5be2a9669356377077e7658fc0f65a0a38c8ce7e47b99cbc",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "hasColorBufferFloat",
+      "reviewed": true,
+      "intent": "每上下文缓存一次 EXT_color_buffer_float 扩展可用性，供分配前精度裁决使用。",
+      "source_span": [
+        378,
+        384
+      ],
+      "tree_path": "fn.hasColorBufferFloat",
+      "source_hash": "sha256:8bcf49a164aeaee731abac18af1960990f53c4b5715bce435987e2483a3acab4",
+      "source_anchor": "export function hasColorBufferFloat(gl: WebGL2RenderingContext): boolean {"
+    },
+    {
+      "item": "Kit",
+      "reviewed": true,
+      "intent": "WebGL2 渲染基础设施：必须启用 preserveDrawingBuffer 与 UNPACK_ALIGNMENT=1，管理全屏/点精灵 VAO、按名缓存 Program 及异步编译调度。",
+      "source_span": [
+        388,
+        614
+      ],
+      "tree_path": "class.Kit",
+      "source_hash": "sha256:bdfebac7ef22d7824e5f0a0b6b77fcc81c92744dc9693e777733cf7f481655a2",
+      "source_anchor": "export class Kit {"
+    },
+    {
+      "item": "Kit.constructor",
+      "reviewed": true,
+      "intent": "创建保留绘图缓冲且禁用深度/混合的 WebGL2 上下文（设 UNPACK_ALIGNMENT=1）并初始化全屏三角形与点精灵 VAO。",
+      "source_span": [
+        396,
+        425
+      ],
+      "tree_path": "class.Kit::method.constructor",
+      "source_hash": "sha256:2dbce3271bef33036e0afbeb1f4ba760e6f8a826e01cdeca2eea69413c801bd5",
+      "source_anchor": "  constructor(canvas: HTMLCanvasElement) {"
+    },
+    {
+      "item": "Kit.w",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        427,
+        429
+      ],
+      "tree_path": "class.Kit::method.w",
+      "source_hash": "sha256:bf4f5ea913ad710d20dbc7ee135781b04b196cd8585c2bcb6d7ffec2c61a2c38",
+      "source_anchor": "  get w(): number {"
+    },
+    {
+      "item": "Kit.h",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        431,
+        433
+      ],
+      "tree_path": "class.Kit::method.h",
+      "source_hash": "sha256:258dc2e9db09b17fbe33a65e07f79ab90bbfea5df0eb741835387c0a782263a6",
+      "source_anchor": "  get h(): number {"
+    },
+    {
+      "item": "Kit.size",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        435,
+        439
+      ],
+      "tree_path": "class.Kit::method.size",
+      "source_hash": "sha256:52ac567708da90e98b235187915035590ba97cd67187c0fff31275c451a47ea0",
+      "source_anchor": "  size(w: number, h: number): void {"
+    },
+    {
+      "item": "Kit.quad",
+      "reviewed": true,
+      "intent": "按名称缓存并编译 quad 着色器程序，未就绪的异步程序加入 compiling 队列。",
+      "source_span": [
+        449,
+        456
+      ],
+      "tree_path": "class.Kit::method.quad",
+      "source_hash": "sha256:712ef3fdc86e57e30fa6286a40862dc5d5855da09e0c4b0eef89684b75b34ade",
+      "source_anchor": "  quad(fs: string, name: string, vs: string = VERT_QUAD, opts: { async?: boolean } = {}): Program {"
+    },
+    {
+      "item": "Kit.pendingCompiles",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        462,
+        464
+      ],
+      "tree_path": "class.Kit::method.pendingCompiles",
+      "source_hash": "sha256:fea7eeb2aa12fb9fcd2cb75c3b1dc3ea686d6f20b8b8f87864fa6d5befd248cb",
+      "source_anchor": "  get pendingCompiles(): number {"
+    },
+    {
+      "item": "Kit.pollPrograms",
+      "reviewed": true,
+      "intent": "轮询所有在飞异步程序，移除已完成项并返回剩余未就绪数量。",
+      "source_span": [
+        472,
+        476
+      ],
+      "tree_path": "class.Kit::method.pollPrograms",
+      "source_hash": "sha256:dcae36662d0c16e8543518a17723781314c4a18364dd2f302200d014ef80ad65",
+      "source_anchor": "  pollPrograms(): number {"
+    },
+    {
+      "item": "Kit.whenProgramsReady",
+      "reviewed": true,
+      "intent": "以 setTimeout(0) 异步等待所有在飞程序就绪（不在后台被压帧的 rAF 上等），供导出与预编译使用。",
+      "source_span": [
+        484,
+        486
+      ],
+      "tree_path": "class.Kit::method.whenProgramsReady",
+      "source_hash": "sha256:6fd2e5a0e711d974f5afcfd917a606846cab0928e2b0d8e1c4df785f1c1b2901",
+      "source_anchor": "  async whenProgramsReady(): Promise<void> {"
+    },
+    {
+      "item": "Kit.whenReady",
+      "reviewed": true,
+      "intent": "仅等待指定一批程序完成链接（带 60s 超时）并返回是否全部无错。",
+      "source_span": [
+        498,
+        504
+      ],
+      "tree_path": "class.Kit::method.whenReady",
+      "source_hash": "sha256:d4f2be11f4f9d39034026ec50fa046a67a20a8baab501bde5e64a5fee15f10b9",
+      "source_anchor": "  async whenReady(programs: Program[]): Promise<boolean> {"
+    },
+    {
+      "item": "Kit.waitProgramsSync",
+      "reviewed": true,
+      "intent": "同步忙等所有在飞程序完成（带预算超时），仅限试炼场与缩略图脚本使用，严禁产品路径调用。",
+      "source_span": [
+        515,
+        521
+      ],
+      "tree_path": "class.Kit::method.waitProgramsSync",
+      "source_hash": "sha256:39ed298959b895d7969e38050c4d737cc5024267f474d375fee91100a11977f1",
+      "source_anchor": "  waitProgramsSync(budgetMs = 60_000): void {"
+    },
+    {
+      "item": "Kit.dropProgram",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        530,
+        536
+      ],
+      "tree_path": "class.Kit::method.dropProgram",
+      "source_hash": "sha256:330fb6b015ab423cb2236cdc6c00bed83d1c4021bd1054536425dda35d0551e2",
+      "source_anchor": "  dropProgram(name: string): boolean {"
+    },
+    {
+      "item": "Kit.dropProgramsByPrefix",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        539,
+        549
+      ],
+      "tree_path": "class.Kit::method.dropProgramsByPrefix",
+      "source_hash": "sha256:6bcc3eff63e08a9875818156c90afaa473527d091450d25b7d498b11f93e7eac",
+      "source_anchor": "  dropProgramsByPrefix(prefix: string): number {"
+    },
+    {
+      "item": "Kit.target",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        551,
+        557
+      ],
+      "tree_path": "class.Kit::method.target",
+      "source_hash": "sha256:f81dbd139543ef7468786c15a7304c523fa70c7dc3803668b0433b25ef4c8700",
+      "source_anchor": "  target("
+    },
+    {
+      "item": "Kit.floatTargets",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        560,
+        562
+      ],
+      "tree_path": "class.Kit::method.floatTargets",
+      "source_hash": "sha256:b868656ceeb1ac742373b07e519d7675a460572543fe411c69ce13db187e98e4",
+      "source_anchor": "  get floatTargets(): boolean {"
+    },
+    {
+      "item": "Kit.drawQuad",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        564,
+        568
+      ],
+      "tree_path": "class.Kit::method.drawQuad",
+      "source_hash": "sha256:54eca4642dd6b1bb22cc1f23150037ca35dfc824726c36a149e024cb7518ef10",
+      "source_anchor": "  drawQuad(): void {"
+    },
+    {
+      "item": "Kit.drawPoints",
+      "reviewed": true,
+      "intent": "使用空 pointsVao 单次 draw call 绘制 count 个 GL_POINTS，绘制后必须还原 quadVao。",
+      "source_span": [
+        575,
+        580
+      ],
+      "tree_path": "class.Kit::method.drawPoints",
+      "source_hash": "sha256:c92380b9a86a3631a961bfabb3566dce0334959fb6cc2ab3e2503275ec5c9a7e",
+      "source_anchor": "  drawPoints(count: number): void {"
+    },
+    {
+      "item": "Kit.pass",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        583,
+        592
+      ],
+      "tree_path": "class.Kit::method.pass",
+      "source_hash": "sha256:3491d192b759d1cd0b8133a17496cb4063e598758b4d95a4a350bea74ad8112f",
+      "source_anchor": "  pass(program: Program, target: Target | null): void {"
+    },
+    {
+      "item": "Kit.passPoints",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        598,
+        607
+      ],
+      "tree_path": "class.Kit::method.passPoints",
+      "source_hash": "sha256:0bb1b28280ca6d721370a781b2ff7ff8759a15c89f2f9da36fa46bd0c9d2a6f2",
+      "source_anchor": "  passPoints(program: Program, target: Target | null, count: number): void {"
+    },
+    {
+      "item": "Kit.clear",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        609,
+        613
+      ],
+      "tree_path": "class.Kit::method.clear",
+      "source_hash": "sha256:b6083584ed40993378d3e6793590c0607f9fa12091c1a089d4e80207e93668d4",
+      "source_anchor": "  clear(r = 0, g = 0, b = 0, a = 0): void {"
+    }
+  ]
+}

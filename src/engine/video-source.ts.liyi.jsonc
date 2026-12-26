@@ -1,0 +1,209 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/video-source.ts",
+  "specs": [
+    {
+      "item": "STREAM_KEEP_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        63,
+        63
+      ],
+      "source_hash": "sha256:bda2de6e31c3121e5a330aef3ac41f09ef904aa260e8bbe2f57c8cb7d6bbcbba",
+      "source_anchor": "const STREAM_KEEP_SEC = 0.5;"
+    },
+    {
+      "item": "UploadFn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        66,
+        66
+      ],
+      "tree_path": "type.UploadFn",
+      "source_hash": "sha256:9f21c833322167ee57f7a1eec13f325768ba4917e16a88d8c77cae6cd9b941b8",
+      "source_anchor": "export type UploadFn = (source: TexImageSource, w: number, h: number) => SourceTexture;"
+    },
+    {
+      "item": "FrameCache",
+      "reviewed": true,
+      "intent": "按时间戳顺序与区间包含关系缓存单个视频素材已上传纹理，全局预算裁决交由外部 rebalance 执行。",
+      "source_span": [
+        77,
+        164
+      ],
+      "tree_path": "class.FrameCache",
+      "source_hash": "sha256:28d56a4fe07520d32eb8de3ce64a7827f437c279f4d7bb2dcc3170da74dafddd",
+      "source_anchor": "class FrameCache {"
+    },
+    {
+      "item": "FrameCache.get",
+      "reviewed": true,
+      "intent": "按上传宽度 w 与半开时间区间 [ts, ts+dur) 精确查找缓存帧（支持 VFR）。",
+      "source_span": [
+        95,
+        101
+      ],
+      "tree_path": "class.FrameCache::method.get",
+      "source_hash": "sha256:148d0ed227ffe1f3ffe423cedf4eace951b4e086e747813b6e1d674ef9fe8011",
+      "source_anchor": "  get(ts: number, w: number): CachedFrame | null {"
+    },
+    {
+      "item": "FrameCache.nearest",
+      "reviewed": true,
+      "intent": "查找同宽度下时间戳最接近的已解码帧，用于预览未就绪时临时顶替。",
+      "source_span": [
+        104,
+        116
+      ],
+      "tree_path": "class.FrameCache::method.nearest",
+      "source_hash": "sha256:3c28efcab59e59f187444a56e093627e111dc8d7b096a4bf9614d3d2102b39bd",
+      "source_anchor": "  nearest(ts: number, w: number): CachedFrame | null {"
+    },
+    {
+      "item": "FrameCache.put",
+      "reviewed": true,
+      "intent": "存入新帧纹理（同时间戳同宽度替换并删旧纹理）并累计字节计数。",
+      "source_span": [
+        122,
+        134
+      ],
+      "tree_path": "class.FrameCache::method.put",
+      "source_hash": "sha256:e546a2d133f758b2ac810de91a3c35b4e33a6cebd6d6584beef54c33cd78e8ea",
+      "source_anchor": "  put(frame: CachedFrame): void {"
+    },
+    {
+      "item": "FrameCache.dropOldest",
+      "reviewed": true,
+      "intent": "删除最旧一帧并释放 GL 纹理；仅剩 1 帧时禁止删除并返回 0。",
+      "source_span": [
+        142,
+        149
+      ],
+      "tree_path": "class.FrameCache::method.dropOldest",
+      "source_hash": "sha256:9a06c5c334256b4cec42234b7dce52951d86248f5aa9a35c0a7ce157af75cf46",
+      "source_anchor": "  dropOldest(): number {"
+    },
+    {
+      "item": "VideoSourceStats",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        198,
+        217
+      ],
+      "tree_path": "interface.VideoSourceStats",
+      "source_hash": "sha256:9dc532798cfbe9c61c3efcef82efbc8a83e60d65ea9a9cbfba19349dd9f55547",
+      "source_anchor": "export interface VideoSourceStats {"
+    },
+    {
+      "item": "VideoSourceManager",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        219,
+        236
+      ],
+      "tree_path": "interface.VideoSourceManager",
+      "source_hash": "sha256:2a562a7560b90fdbc5be8715557b273779e5003c54fb55030df6307ab4863ed5",
+      "source_anchor": "export interface VideoSourceManager {"
+    },
+    {
+      "item": "mediaTimeOf",
+      "reviewed": true,
+      "intent": "委托 core/speed.ts 计算含速度曲线与 BeatGrid 的素材内时间；非视频返回 0。",
+      "source_span": [
+        245,
+        248
+      ],
+      "tree_path": "fn.mediaTimeOf",
+      "source_hash": "sha256:eb61d6adb5cd511e2f488a0fd004c89296801a435b934fc9ab3d3a7d6204efc8",
+      "source_anchor": "export function mediaTimeOf(clip: SourceClip, t: number, grid?: BeatGrid): number {"
+    },
+    {
+      "item": "VideoProbe",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        250,
+        256
+      ],
+      "tree_path": "interface.VideoProbe",
+      "source_hash": "sha256:1466ec0fbb6b7628b2ca5f69d715d291892a1171838fd7925642fc89aea9b7fb",
+      "source_anchor": "export interface VideoProbe {"
+    },
+    {
+      "item": "videoSourceOf",
+      "reviewed": true,
+      "intent": "将 Blob / Uint8Array / 按范围读路径适配为对应的 mediabunny Source，不得将按路径读取的视频整份读入内存。",
+      "source_span": [
+        265,
+        274
+      ],
+      "tree_path": "fn.videoSourceOf",
+      "source_hash": "sha256:f211bef4f697f75dc3ebcdc72381907f42e168ea5aca761f09628edb2b7ce2c0",
+      "source_anchor": "export function videoSourceOf(media: VideoMedia): Source {"
+    },
+    {
+      "item": "probeVideo",
+      "reviewed": true,
+      "intent": "使用一次性 Input 探测视频时长、显示尺寸及是否含音轨，用毕释放且失败安全返回 null。",
+      "source_span": [
+        283,
+        304
+      ],
+      "tree_path": "fn.probeVideo",
+      "source_hash": "sha256:056dbf60a30ac0a836a5f58707e9ab1416f6d5cc7af246a7df8d679e6caecd8c",
+      "source_anchor": "export async function probeVideo(media: VideoMedia): Promise<VideoProbe | null> {"
+    },
+    {
+      "item": "THUMB_WIDTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        307,
+        307
+      ],
+      "source_hash": "sha256:4b770a9ab058661cf97509cdd8710a013ca7a6d0311751d32a1ff2d2c9aa0a0f",
+      "source_anchor": "const THUMB_WIDTH = 160;"
+    },
+    {
+      "item": "videoThumbnail",
+      "reviewed": true,
+      "intent": "使用一次性 Input 与 getSample 提取单帧 JPEG 缩略图，用毕必须 close sample 与 dispose input。",
+      "source_span": [
+        323,
+        360
+      ],
+      "tree_path": "fn.videoThumbnail",
+      "source_hash": "sha256:8d6f4f47fa0bc90628d7a6f20c1e847f3e095e7bb88bc165e9c61397ccf711f6",
+      "source_anchor": "export async function videoThumbnail("
+    },
+    {
+      "item": "VideoSourceOpts",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        362,
+        381
+      ],
+      "tree_path": "interface.VideoSourceOpts",
+      "source_hash": "sha256:172e746124e1ea9fdbf5b1745a150c5b9fae5a9471f342f8c2011c4b468aa1b0",
+      "source_anchor": "export interface VideoSourceOpts {"
+    },
+    {
+      "item": "createVideoSourceManager",
+      "reviewed": true,
+      "intent": "创建基于 mediabunny 常驻流迭代器与全局显存预算的视频帧管理器：预览走「1 个在跑 + 最新 1 个待办」非阻塞调度并用最近帧顶替，导出经 prepare/prepareProject 精确等待帧，解码后立即 close sample 防止解码器池耗尽。",
+      "source_span": [
+        383,
+        786
+      ],
+      "tree_path": "fn.createVideoSourceManager",
+      "source_hash": "sha256:41acd8739c95ebaed468783b1a48787d9622750fc529af4d7cc9d5cb24c20d99",
+      "source_anchor": "export function createVideoSourceManager("
+    }
+  ]
+}

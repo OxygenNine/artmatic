@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "emphasis.ts",
+  "specs": [
+    {
+      "item": "defs",
+      "reviewed": true,
+      "intent": "强调组动画预设定义表，配置各强调预设的 id、文案键、默认时长、缓动曲线及默认参数。",
+      "source_span": [
+        18,
+        48
+      ],
+      "source_hash": "sha256:b255753b96e6df8f5594727f9dac09275a9db43e03cb8d24050cca93580c1683",
+      "source_anchor": "const defs: PresetModule['defs'] = ["
+    },
+    {
+      "item": "keyframes",
+      "reviewed": true,
+      "intent": "强调组预设 id 到 keyframes 样式体生成函数的映射表，首末帧保持原始稳态且色彩类效果通过 filter 调制而不写死颜色。",
+      "source_span": [
+        50,
+        184
+      ],
+      "source_hash": "sha256:5b5ff724dd621ddaa8473940e24c0f5187ea69ed378d0f17ec1de948a7084af6",
+      "source_anchor": "const keyframes: PresetModule['keyframes'] = {"
+    },
+    {
+      "item": "EMPHASIS_PRESETS",
+      "reviewed": true,
+      "intent": "导出的强调组动画预设模块，打包 defs 定义表与 keyframes 生成表。",
+      "source_span": [
+        186,
+        186
+      ],
+      "source_hash": "sha256:823ca68f33c5d8d02bb9677b596232b6b6f0429e063300a3fd9bc69c0b248de2",
+      "source_anchor": "export const EMPHASIS_PRESETS: PresetModule = { defs, keyframes };"
+    }
+  ]
+}

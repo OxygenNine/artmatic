@@ -1,0 +1,518 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/schema.ts",
+  "specs": [
+    {
+      "item": "SCHEMA_VERSION",
+      "reviewed": true,
+      "intent": "全仓库唯一工程架构版本号真源，与 MIGRATIONS 键集合连续性保持严格一致。",
+      "source_span": [
+        49,
+        49
+      ],
+      "source_hash": "sha256:68ba40fa80c8d609612e1e3c380ad8e7051180f1edaca6424293bffe72ef042e",
+      "source_anchor": "export const SCHEMA_VERSION = 25;"
+    },
+    {
+      "item": "OverlapBehavior",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        51,
+        51
+      ],
+      "tree_path": "type.OverlapBehavior",
+      "source_hash": "sha256:1487b0540d5a5d001c1fa67959edfd1d4ee1f0ab9eab10e863574b677593765b",
+      "source_anchor": "export type OverlapBehavior = 'push' | 'reject' | 'trim';"
+    },
+    {
+      "item": "Section",
+      "reviewed": true,
+      "intent": "工程时间轴段落标记（仅存 start 起点，不存 end；source='auto' 标记自动分析段落以防重分析误删手标）。",
+      "source_span": [
+        60,
+        76
+      ],
+      "tree_path": "interface.Section",
+      "source_hash": "sha256:c0e1f3bfdeaf5f8aa40160afb38829d8803e0b39e0bbba5be48e59818d66b27d",
+      "source_anchor": "export interface Section {"
+    },
+    {
+      "item": "Project",
+      "reviewed": true,
+      "intent": "Artmatic 工程顶层数据模型，含全局随机种子、分辨率、fps、节拍网格、轨道、素材台账及必填数组字段（sections/beatMarks/issues）。",
+      "source_span": [
+        78,
+        136
+      ],
+      "tree_path": "interface.Project",
+      "source_hash": "sha256:227a2b58d134a4ea3848f5de2ad860c810f9f8c37a6f38f6c0b6bcbf850756bd",
+      "source_anchor": "export interface Project {"
+    },
+    {
+      "item": "AssetTrimRange",
+      "reviewed": true,
+      "intent": "素材预剪辑范围（以秒落库，不以帧号落库以免工程帧率变更时发生静默偏移）。",
+      "source_span": [
+        149,
+        154
+      ],
+      "tree_path": "interface.AssetTrimRange",
+      "source_hash": "sha256:70da48aa8be676e360b2a9b9c665e1026b2594d08bbc5427d2a3f670a1740d28",
+      "source_anchor": "export interface AssetTrimRange {"
+    },
+    {
+      "item": "AssetKind",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        161,
+        161
+      ],
+      "tree_path": "type.AssetKind",
+      "source_hash": "sha256:24b53fda5729b10bbf2c978c06733d58d411491607baaf46172728d84641bea3",
+      "source_anchor": "export type AssetKind = 'audio' | 'image' | 'video' | 'lut';"
+    },
+    {
+      "item": "MediaKind",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        164,
+        164
+      ],
+      "tree_path": "type.MediaKind",
+      "source_hash": "sha256:859f0af587d1f6ccaab23aab7e780c1c0af80ae7d9322eb72ad5d1407185a6d0",
+      "source_anchor": "export type MediaKind = 'audio' | 'image' | 'video';"
+    },
+    {
+      "item": "Asset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        166,
+        192
+      ],
+      "tree_path": "interface.Asset",
+      "source_hash": "sha256:f556eee92e529717d85d97308280299da62d5b8a7af5d883858bb08b055eadac",
+      "source_anchor": "export interface Asset {"
+    },
+    {
+      "item": "Track",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        196,
+        196
+      ],
+      "tree_path": "type.Track",
+      "source_hash": "sha256:78f6036042c9289a1a5afdc662c99a145c2f64f73ad1645665d8a8865b0267fa",
+      "source_anchor": "export type Track = VisualTrack | SoundTrack;"
+    },
+    {
+      "item": "VisualTrack",
+      "reviewed": true,
+      "intent": "视觉轨道（同轨片段不重叠且按 start 排序；muted 仅控制内嵌音轨静音而不隐藏画面）。",
+      "source_span": [
+        204,
+        216
+      ],
+      "tree_path": "interface.VisualTrack",
+      "source_hash": "sha256:4c34d74817f10dfee3cf20cd9e23abd356fdcce7a2453ae4a26c67a260e2d1e7",
+      "source_anchor": "export interface VisualTrack extends TrackBase {"
+    },
+    {
+      "item": "SoundTrack",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        218,
+        222
+      ],
+      "tree_path": "interface.SoundTrack",
+      "source_hash": "sha256:b141ad01c8b5b9d9270aca1d17942360f537156894222406fdaa83a35504d929",
+      "source_anchor": "export interface SoundTrack extends TrackBase {"
+    },
+    {
+      "item": "AnyClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        226,
+        226
+      ],
+      "tree_path": "type.AnyClip",
+      "source_hash": "sha256:5ab3f9614f17977a3f4ac9b8c52a62dfe239be32d40bc52af267bbd6c135ac9f",
+      "source_anchor": "export type AnyClip = SourceClip | EffectClip | AudioClip;"
+    },
+    {
+      "item": "ClipBase",
+      "reviewed": true,
+      "intent": "所有时间轴片段公共基接口，含关键帧、调制槽（共用键空间）、片段级开关 hidden 与复制同步基准 keySyncAt。",
+      "source_span": [
+        228,
+        276
+      ],
+      "tree_path": "interface.ClipBase",
+      "source_hash": "sha256:19710fb8a9636ef00d3877a0914b9edc358c244fd065fc0200340cfe4e20d7c4",
+      "source_anchor": "export interface ClipBase {"
+    },
+    {
+      "item": "BlendMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        278,
+        280
+      ],
+      "tree_path": "type.BlendMode",
+      "source_hash": "sha256:0a2677845946b197e30d80c7ff700a878e80391553ae4d4d12a6310358f76eb8",
+      "source_anchor": "export type BlendMode ="
+    },
+    {
+      "item": "BLEND_MODES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        283,
+        292
+      ],
+      "source_hash": "sha256:101f0b8092349c52cbe0d0c2f04fc8d49907bfacb99f3e47da0b2bad642b94a7",
+      "source_anchor": "export const BLEND_MODES: { id: BlendMode; labelKey: MessageKey }[] = ["
+    },
+    {
+      "item": "AlgoSource",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        294,
+        294
+      ],
+      "tree_path": "type.AlgoSource",
+      "source_hash": "sha256:488ff89bdb7fbaa82937ba7342ada297dcd3890b87468c0cd865d81b9f0660f9",
+      "source_anchor": "export type AlgoSource = { type: 'algo'; generator: string; params: Record<string, number | string> };"
+    },
+    {
+      "item": "SubtitleSource",
+      "reviewed": true,
+      "intent": "定时文本加字符样式的轻量字幕源（刻意不存储 TypographyDocument），渲染时再按需合成为单元素文档。",
+      "source_span": [
+        310,
+        314
+      ],
+      "tree_path": "type.SubtitleSource",
+      "source_hash": "sha256:7366a7ecca3363fa9b818dbaf787fcfb9e66c17f249a80bf2995541778acf607",
+      "source_anchor": "export type SubtitleSource = {"
+    },
+    {
+      "item": "TransitionRef",
+      "reviewed": true,
+      "intent": "片段出入场转场引用（不存邻居 id，由几何邻接自动解析）。",
+      "source_span": [
+        329,
+        340
+      ],
+      "tree_path": "interface.TransitionRef",
+      "source_hash": "sha256:c2c5fadf09975b4a81def74376994862d99ef2ba1109a825bc668fd0a3e97043",
+      "source_anchor": "export interface TransitionRef {"
+    },
+    {
+      "item": "VideoAudioSettings",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        357,
+        362
+      ],
+      "tree_path": "interface.VideoAudioSettings",
+      "source_hash": "sha256:a19ca4e59e1192ffda8b0483470e26c37a990337d61e5347accf4b98885a730b",
+      "source_anchor": "export interface VideoAudioSettings {"
+    },
+    {
+      "item": "ThreeSource",
+      "reviewed": true,
+      "intent": "three.js 程序源（内联 code 与插件 ref 二选一，params 由代码自声明，不承诺跨 seek 确定性）。",
+      "source_span": [
+        382,
+        412
+      ],
+      "tree_path": "type.ThreeSource",
+      "source_hash": "sha256:f0f39a4617a5ea7b944cfa6732a066c8d3e046488843c9d607afa3eaaaa7785c",
+      "source_anchor": "export type ThreeSource = {"
+    },
+    {
+      "item": "LayoutSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        424,
+        427
+      ],
+      "tree_path": "type.LayoutSource",
+      "source_hash": "sha256:7b6f6c573db8a003861858352868872020b566fad437070e54be3a49fa6e1d88",
+      "source_anchor": "export type LayoutSource = {"
+    },
+    {
+      "item": "SourceClip",
+      "reviewed": true,
+      "intent": "有画面来源的视觉片段（含 placement 级的抠图 key、四角 quad、裁剪 crop 及双侧转场）。",
+      "source_span": [
+        430,
+        475
+      ],
+      "tree_path": "interface.SourceClip",
+      "source_hash": "sha256:63eeebcc9f8737b76318bc8e50b767ea5cee6de5aa68a8e885170905b8dc9b54",
+      "source_anchor": "export interface SourceClip extends ClipBase {"
+    },
+    {
+      "item": "EffectInstance",
+      "reviewed": true,
+      "intent": "单个特效实例配置，支持挂载实例级外部输入绑定（如 mask）。",
+      "source_span": [
+        478,
+        494
+      ],
+      "tree_path": "interface.EffectInstance",
+      "source_hash": "sha256:04bdb1190b0fe6645509d4de67e2017f7b6c590c8c999dc22aae37c6e5f38615",
+      "source_anchor": "export interface EffectInstance {"
+    },
+    {
+      "item": "EffectClip",
+      "reviewed": true,
+      "intent": "无画面来源的特效片段，支持全下层/affectDepth 作用域 adjustment layer 或互斥的 boundClipId 绑定层模式。",
+      "source_span": [
+        500,
+        532
+      ],
+      "tree_path": "interface.EffectClip",
+      "source_hash": "sha256:49f5afe3b5d24d90936432daaae12e727257083ab963cbe36858cfcf395edfac",
+      "source_anchor": "export interface EffectClip extends ClipBase {"
+    },
+    {
+      "item": "AudioClip",
+      "reviewed": true,
+      "intent": "独立音频片段，支持复合淡变、静态 dB 增益及与源视频片段的血缘/锁定链接。",
+      "source_span": [
+        535,
+        561
+      ],
+      "tree_path": "interface.AudioClip",
+      "source_hash": "sha256:ae8490c10046dd8593091946a38799824ec14fdb851b180258a8864d736b1333",
+      "source_anchor": "export interface AudioClip extends ClipBase {"
+    },
+    {
+      "item": "newId",
+      "reviewed": true,
+      "intent": "生成唯一片段/实体 ID（优先 crypto.randomUUID，非安全上下文提供兜底格式）。",
+      "source_span": [
+        565,
+        570
+      ],
+      "tree_path": "fn.newId",
+      "source_hash": "sha256:f0a58f4e393d60fdc55c1ac6fd5a7fbae9fce2e5c5c6ffc051d81c1608ebc550",
+      "source_anchor": "export function newId(): string {"
+    },
+    {
+      "item": "defaultTransform",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        572,
+        574
+      ],
+      "tree_path": "fn.defaultTransform",
+      "source_hash": "sha256:13b874c1f83a481bf8e226d5a91625bb40bf9fce1822ec982daf772a48658315",
+      "source_anchor": "export function defaultTransform(): SourceClip['transform'] {"
+    },
+    {
+      "item": "defaultProject",
+      "reviewed": true,
+      "intent": "构造带默认分辨率、fps、确定性种子与空必填集合的工程基础对象。",
+      "source_span": [
+        576,
+        592
+      ],
+      "tree_path": "fn.defaultProject",
+      "source_hash": "sha256:cae45637fc53e11aed09e9badef172559a1f3db1b96dedeb83a1d6ea2b8cfd7d",
+      "source_anchor": "export function defaultProject(name = tr('proj.unnamed')): Project {"
+    },
+    {
+      "item": "GRID_SIM_GENERATORS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        603,
+        612
+      ],
+      "source_hash": "sha256:524a9cbbcf6c05154d0c4a7425414933e7c0a451f93c497b0eb7eb3ebdf46cf6",
+      "source_anchor": "const GRID_SIM_GENERATORS = new Set(["
+    },
+    {
+      "item": "SchemaError",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        614,
+        614
+      ],
+      "tree_path": "class.SchemaError",
+      "source_hash": "sha256:54e14c325929bd9487a4fefa84e4e4dd017653f3e1c59974d4d29089bec07223",
+      "source_anchor": "class SchemaError extends Error {}"
+    },
+    {
+      "item": "MIGRATIONS",
+      "reviewed": true,
+      "intent": "从 v1 连续到 SCHEMA_VERSION - 1 的逐版本迁移函数表；每条只做数据整形不抛错，且必须严格将 schemaVersion 推进为 v + 1。",
+      "source_span": [
+        625,
+        1011
+      ],
+      "source_hash": "sha256:dd8b18e053f67885908cb7b8a732720a0cefc4a61ab202a6a710e23f90aa664f",
+      "source_anchor": "const MIGRATIONS: Record<number, (p: Record<string, unknown>) => Record<string, unknown>> = {"
+    },
+    {
+      "item": "migrateProject",
+      "reviewed": true,
+      "intent": "检查工程版本号（拒绝缺失或高于 SCHEMA_VERSION 的工程），顺序执行迁移链并防呆死循环检测，最后经 validateProject 校验清洗返回。",
+      "source_span": [
+        1013,
+        1037
+      ],
+      "tree_path": "fn.migrateProject",
+      "source_hash": "sha256:5619d8bd7dcb2dda427b3705dfb1885dd071ffb9f30fdbb7b0407a823427194c",
+      "source_anchor": "export function migrateProject(raw: Record<string, unknown>): Project {"
+    },
+    {
+      "item": "migrationVersions",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1045,
+        1049
+      ],
+      "tree_path": "fn.migrationVersions",
+      "source_hash": "sha256:0cadf8bac18ccb4db661f0af028b7e46b59f2d7d173f270c79d0e574365433ed",
+      "source_anchor": "export function migrationVersions(): number[] {"
+    },
+    {
+      "item": "validateProject",
+      "reviewed": true,
+      "intent": "校验工程顶层硬约束（fps/分辨率/时长/拍网格/轨道结构合法性，违规抛出 SchemaError）并容错清洗所有可选/派生字段与悬空引用，确保损坏的非关键数据可回落打开。",
+      "source_span": [
+        1051,
+        1227
+      ],
+      "tree_path": "fn.validateProject",
+      "source_hash": "sha256:834b5d99002fe0df324d9f396ca7b6d014113e837f4ca70cdc32417a7e2b5b33",
+      "source_anchor": "export function validateProject(raw: unknown): Project {"
+    },
+    {
+      "item": "sanitizeAssetRanges",
+      "reviewed": true,
+      "intent": "容错清洗单条素材的预剪辑范围与 activeRangeId，按时长夹取区间并丢弃非法条目。",
+      "source_span": [
+        1230,
+        1267
+      ],
+      "tree_path": "fn.sanitizeAssetRanges",
+      "source_hash": "sha256:e8bb6fd30be40df22c6fd9087a87e13a6c01dc690addd7376c0bc09b44307584",
+      "source_anchor": "function sanitizeAssetRanges(a: Asset): void {"
+    },
+    {
+      "item": "validateClip",
+      "reviewed": true,
+      "intent": "校验轨道与片段类型匹配及几何/曲线合法性，强制互斥清理 affectDepth/boundClipId、three ref/code、非视频音轨字段及各源类型清洗。",
+      "source_span": [
+        1269,
+        1514
+      ],
+      "tree_path": "fn.validateClip",
+      "source_hash": "sha256:91d366f42b002a57731fd50381c1c923eba272759fdff8aa60f599de50a64058",
+      "source_anchor": "function validateClip(c: AnyClip, trackKind: Track['kind'], projectSeed: number): void {"
+    },
+    {
+      "item": "HEX_COLOR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1517,
+        1517
+      ],
+      "source_hash": "sha256:952a3531ae090fd1583bb6d388b4f76f952d37cc88554a0f413008492463a548",
+      "source_anchor": "const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;"
+    },
+    {
+      "item": "isUnitNumber",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1520,
+        1522
+      ],
+      "tree_path": "fn.isUnitNumber",
+      "source_hash": "sha256:a9869e10a1778c3b42784e98484ca530807570aec753ad599e8a0187f15969fc",
+      "source_anchor": "function isUnitNumber(v: unknown): v is number {"
+    },
+    {
+      "item": "isValidKeySettings",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1525,
+        1535
+      ],
+      "tree_path": "fn.isValidKeySettings",
+      "source_hash": "sha256:9f05431a5dc19667852369ad76746cf43fa9f59f6d39c70c6d0f4668d1b04fbb",
+      "source_anchor": "function isValidKeySettings(k: unknown): k is KeySettings {"
+    },
+    {
+      "item": "isCorner",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1538,
+        1545
+      ],
+      "tree_path": "fn.isCorner",
+      "source_hash": "sha256:2eb2cccd70e9b5aa8f7ef23bf9bad6304a5f30161ba682c2ae978f43995967fe",
+      "source_anchor": "function isCorner(v: unknown): v is [number, number] {"
+    },
+    {
+      "item": "isValidQuad",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1547,
+        1551
+      ],
+      "tree_path": "fn.isValidQuad",
+      "source_hash": "sha256:1d145a20e74e377471d1067c1849f4632fb907aa40bd2779dda1ecc67d9d7944",
+      "source_anchor": "function isValidQuad(q: unknown): q is QuadCorners {"
+    },
+    {
+      "item": "cloneProject",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1554,
+        1556
+      ],
+      "tree_path": "fn.cloneProject",
+      "source_hash": "sha256:904e49f7cac46dccf1df0f223a0155da8592cc8e063fd6658d7fadb486ac2269",
+      "source_anchor": "export function cloneProject(p: Project): Project {"
+    },
+    {
+      "item": "textClipCountUsingTheme",
+      "reviewed": true,
+      "intent": "统计工程内引用指定配色方案 ID 的所有片段数量（含文本 doc.theme 与非文本 clip.palette），作为编辑方案写时复制的唯一判据。",
+      "source_span": [
+        1569,
+        1586
+      ],
+      "tree_path": "fn.textClipCountUsingTheme",
+      "source_hash": "sha256:68278d71975bd8e9347723bca1e558a31fe17cd79ad1375f3bb1bad56d8ac5fd",
+      "source_anchor": "export function textClipCountUsingTheme("
+    }
+  ]
+}

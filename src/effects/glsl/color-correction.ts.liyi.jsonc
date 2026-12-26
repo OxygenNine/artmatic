@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "color-correction.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "基础调色单 pass 着色器（依赖 HUE_ROTATE_GLSL）：对原图 RGB 依次施加指数亮度 c.rgb*pow(2, u_brightness*2)、围绕 0.5 的非对称对比度（负值 1+u_contrast、正值 1+u_contrast²*10）、度数色相旋转 hueRotate(rgb, u_hue) 及围绕 Rec.601 亮度的饱和度插值 1+u_saturation，最后限幅 [0,1] 并保留 c.a。",
+      "source_span": [
+        10,
+        28
+      ],
+      "source_hash": "sha256:49d51bf5b45df92c8aef63853fb2846561db1899f934d3f647e8087ec96b0798",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

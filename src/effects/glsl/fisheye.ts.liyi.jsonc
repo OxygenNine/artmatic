@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "fisheye.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "满幅鱼眼重投影着色器（linearFilter: true）：将 vUv 映射至 [-1,1] 满幅空间计算半径 r，把 u_strength 映射到最大半视角 80°（MAX_HALF_FOV），正向按 tan(min(r * th, MAX_ANGLE)) / tan(th) 桶形压缩，u_reverse == 1 时按逆函数 atan(r * tan(th)) / th 凹陷拉伸；经 u_crop 缩放后，对超出 [-1,1] 的四角使用基于 fwidth(src) 的 smoothstep 柔边裁为透明。",
+      "source_span": [
+        46,
+        82
+      ],
+      "source_hash": "sha256:6330a0e50a9644f047a172adceeb6c8539492cc4c6ed1a213c5380d4aacc8a37",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,304 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "archive.ts",
+  "specs": [
+    {
+      "item": "ZIP_STORE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        32
+      ],
+      "source_hash": "sha256:674f3efa662e370740f3342df191a0b21bc7214bf90db5f22fc10fcc48dfe90c",
+      "source_anchor": "export const ZIP_STORE = 0;"
+    },
+    {
+      "item": "ARCHIVE_EXT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:e3ee146b5ec8db2d4632271b6a4f3d8f7c55248a91bcdab0ccc362aada87aacd",
+      "source_anchor": "export const ARCHIVE_EXT = '.artmatic';"
+    },
+    {
+      "item": "ZIP64_LIMIT",
+      "reviewed": true,
+      "intent": "触发 ZIP64 扩展格式的尺寸或偏移阈值（默认 0xffffffff，测试可注入小值以覆盖 ZIP64 分支）。",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:2825b431a3fccc37bc8226d14e74da451133189b9d373fbd9fb3c1da5b728621",
+      "source_anchor": "export const ZIP64_LIMIT = 0xffffffff;"
+    },
+    {
+      "item": "crc32",
+      "reviewed": true,
+      "intent": "基于 0xedb88320 查找表对 Uint8Array 分块序列计算（或续算）无符号 32 位 CRC-32 校验值。",
+      "source_span": [
+        51,
+        57
+      ],
+      "tree_path": "fn.crc32",
+      "source_hash": "sha256:8b8afb244b9c505032b54d63ecf0a75c655582685ecf87220843e1f0a2c321e2",
+      "source_anchor": "export function crc32(chunks: Iterable<Uint8Array>, seed = 0): number {"
+    },
+    {
+      "item": "u16",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        62,
+        64
+      ],
+      "tree_path": "fn.u16",
+      "source_hash": "sha256:c078914d315b695de6b85fb7a99861464830387c013b032a74339dd2892e7fc5",
+      "source_anchor": "function u16(v: number): Uint8Array {"
+    },
+    {
+      "item": "u32",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        65,
+        67
+      ],
+      "tree_path": "fn.u32",
+      "source_hash": "sha256:298d0a490927ca58d797d350ca94d5c7f089c64fa69676eba21c707ee6f6e582",
+      "source_anchor": "function u32(v: number): Uint8Array {"
+    },
+    {
+      "item": "u64",
+      "reviewed": true,
+      "intent": "将数值按小端序编码为 8 字节 Uint8Array（通过除 256 避免位运算 32 位截断）。",
+      "source_span": [
+        68,
+        76
+      ],
+      "tree_path": "fn.u64",
+      "source_hash": "sha256:6e05c6da5e1618c051763ec73e9ad919b4499866d6cceffa01f2f76626f34766",
+      "source_anchor": "function u64(v: number): Uint8Array {"
+    },
+    {
+      "item": "concat",
+      "reviewed": true,
+      "intent": "将多段 Uint8Array 顺序拷贝合并为单一缓冲区。",
+      "source_span": [
+        77,
+        87
+      ],
+      "tree_path": "fn.concat",
+      "source_hash": "sha256:73fc7c2c19a0af5307b4669721742d5da22916bf4cec31da4f86ec8eb0131646",
+      "source_anchor": "function concat(parts: Uint8Array[]): Uint8Array {"
+    },
+    {
+      "item": "readU16",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        88,
+        90
+      ],
+      "tree_path": "fn.readU16",
+      "source_hash": "sha256:3ec8e8bf19ab1cec0e27353685aa092c8e3870e75059bd1f05f6a543f8843514",
+      "source_anchor": "function readU16(b: Uint8Array, o: number): number {"
+    },
+    {
+      "item": "readU32",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        91,
+        93
+      ],
+      "tree_path": "fn.readU32",
+      "source_hash": "sha256:06cd88a13d80300c7152d0ec702edc44ec02bc843618ec1a7fe507c38ba00db8",
+      "source_anchor": "function readU32(b: Uint8Array, o: number): number {"
+    },
+    {
+      "item": "readU64",
+      "reviewed": true,
+      "intent": "从字节缓冲区指定偏移按小端序读取 64 位无符号数值。",
+      "source_span": [
+        94,
+        98
+      ],
+      "tree_path": "fn.readU64",
+      "source_hash": "sha256:3207b60a4e18816bd447ee9bac9af51b8cadd22b546f311a0f362bebbfaed15f",
+      "source_anchor": "function readU64(b: Uint8Array, o: number): number {"
+    },
+    {
+      "item": "safeArchivePath",
+      "reviewed": true,
+      "intent": "校验归档路径为长度不超过 512 的相对 POSIX 路径，拒绝反斜杠、空字节、绝对路径、盘符及空/'.'/'..' 段，不合规范返回 null。",
+      "source_span": [
+        105,
+        112
+      ],
+      "tree_path": "fn.safeArchivePath",
+      "source_hash": "sha256:a9a9eab74885e02758d46a92c599b56e818818faf024d21a0010ec2982a1ac29",
+      "source_anchor": "export function safeArchivePath(name: string): string | null {"
+    },
+    {
+      "item": "ZipEntryInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        116,
+        123
+      ],
+      "tree_path": "interface.ZipEntryInput",
+      "source_hash": "sha256:9973f61a4a5d9b2c7a580cb38f94c035d0b29a11818b67da120bdb659478b915",
+      "source_anchor": "export interface ZipEntryInput {"
+    },
+    {
+      "item": "WrittenEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        125,
+        131
+      ],
+      "tree_path": "interface.WrittenEntry",
+      "source_hash": "sha256:5888fe7faee6e599f3cf9faf5137a09427313a4c7888c761ab048f3d0726e231",
+      "source_anchor": "interface WrittenEntry {"
+    },
+    {
+      "item": "ZipChunkSink",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        133,
+        133
+      ],
+      "tree_path": "type.ZipChunkSink",
+      "source_hash": "sha256:e81bc12d8ea4c10fb332223c31dd42662f7aa3a40bbfe19e34e3735da0ee1bab",
+      "source_anchor": "export type ZipChunkSink = (chunk: Uint8Array) => Promise<void> | void;"
+    },
+    {
+      "item": "ZipWriter",
+      "reviewed": true,
+      "intent": "流式 store-only ZIP/ZIP64 写入器：通过 data descriptor 边写数据边算 CRC 避免重复读盘，并在关闭时输出中央目录及按需输出 ZIP64 EOCD 结构。",
+      "source_span": [
+        138,
+        270
+      ],
+      "tree_path": "class.ZipWriter",
+      "source_hash": "sha256:264ba921f07d8e941d3bca68e4a2308dfd152100961c850d74e1ccbe0783477f",
+      "source_anchor": "export class ZipWriter {"
+    },
+    {
+      "item": "ZipWriter::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        142,
+        145
+      ],
+      "tree_path": "class.ZipWriter::method.constructor",
+      "source_hash": "sha256:97e11a1f91953b5b9d10aa15d38792d06462a789d4634c5d7ce748f3f81fa596",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "ZipWriter::put",
+      "reviewed": true,
+      "intent": "将非空分块写入 sink 并推进总写入偏移量。",
+      "source_span": [
+        147,
+        150
+      ],
+      "tree_path": "class.ZipWriter::method.put",
+      "source_hash": "sha256:79f5e0e332169e5f0462a49c6f64e59b89cb935975bf8a183704d7110b8e3534",
+      "source_anchor": "  private async put(chunk: Uint8Array): Promise<void> {"
+    },
+    {
+      "item": "ZipWriter::add",
+      "reviewed": true,
+      "intent": "写入带 bit 3 data descriptor 与 UTF-8 标志的本地头（按 limit 判断 ZIP64），流式输出并增量算 CRC，校验总字节数一致后写 descriptor 并记录条目。",
+      "source_span": [
+        152,
+        192
+      ],
+      "tree_path": "class.ZipWriter::method.add",
+      "source_hash": "sha256:40cea83c7a022ebe4192a73d45e2ee4b5b1358e660105625b5b1be39ebfb1163",
+      "source_anchor": "  async add(input: ZipEntryInput): Promise<void> {"
+    },
+    {
+      "item": "ZipWriter::close",
+      "reviewed": true,
+      "intent": "写出全部条目的中央目录头，并在条目大体积、数量超 0xffff 或偏移/目录体积超 limit 时追加 ZIP64 EOCD 与 Locator，最后写入标准 EOCD。",
+      "source_span": [
+        194,
+        269
+      ],
+      "tree_path": "class.ZipWriter::method.close",
+      "source_hash": "sha256:39b7dfda2e000474d0ddf6154209ab65c211116bfd543609a7007af2160c63a8",
+      "source_anchor": "  async close(): Promise<void> {"
+    },
+    {
+      "item": "ZipEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        274,
+        282
+      ],
+      "tree_path": "interface.ZipEntry",
+      "source_hash": "sha256:39e2a82ad576956df670b4432c9eed87ddc7ab8045fd5abcdc084bd0ad894362",
+      "source_anchor": "export interface ZipEntry {"
+    },
+    {
+      "item": "readSlice",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        284,
+        286
+      ],
+      "tree_path": "fn.readSlice",
+      "source_hash": "sha256:9baedfe636b694726ba6a0761e627ad437c4bfa7554f7585ba493ec07bd43fb4",
+      "source_anchor": "async function readSlice(blob: Blob, start: number, end: number): Promise<Uint8Array> {"
+    },
+    {
+      "item": "listZip",
+      "reviewed": true,
+      "intent": "从 Blob 末尾扫描 EOCD 及可选 ZIP64 EOCD 解析中央目录条目，拒绝加密条目、非法路径与重复条目后返回条目列表。",
+      "source_span": [
+        289,
+        367
+      ],
+      "tree_path": "fn.listZip",
+      "source_hash": "sha256:18f30cbd4b84c91089782627a449982aa92055abd4ee74b34c3b09e64ecc6b9f",
+      "source_anchor": "export async function listZip(blob: Blob): Promise<ZipEntry[]> {"
+    },
+    {
+      "item": "readZipEntry",
+      "reviewed": true,
+      "intent": "校验条目压缩方式为 ZIP_STORE 且本地头有效，计算数据区精确区间后以流式切片按块产出条目内容（越界截断则抛错）。",
+      "source_span": [
+        370,
+        391
+      ],
+      "tree_path": "fn.readZipEntry",
+      "source_hash": "sha256:785c7cd5b762cb1624b198b3a9a29751dd674c8d89bd8b9af7b6a0d1045ed171",
+      "source_anchor": "export async function* readZipEntry(blob: Blob, entry: ZipEntry): AsyncGenerator<Uint8Array> {"
+    },
+    {
+      "item": "blobChunks",
+      "reviewed": true,
+      "intent": "将 Blob.stream() 包装为逐块产出非空 Uint8Array 的异步生成器并在结束时释放 reader 锁。",
+      "source_span": [
+        394,
+        405
+      ],
+      "tree_path": "fn.blobChunks",
+      "source_hash": "sha256:bb3a84df5d28b65ecb0bc639eb28daf5be28185070094bc3969090e1236e106f",
+      "source_anchor": "export async function* blobChunks(blob: Blob): AsyncGenerator<Uint8Array> {"
+    }
+  ]
+}

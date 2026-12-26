@@ -1,0 +1,78 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "provider-logos.ts",
+  "specs": [
+    {
+      "item": "LogoMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        21
+      ],
+      "tree_path": "type.LogoMode",
+      "source_hash": "sha256:aad9b6c05e052549b556327214151bcd9f5c279ff67f23efa8cbf2f969a3e4d7",
+      "source_anchor": "export type LogoMode = 'mask' | 'img';"
+    },
+    {
+      "item": "ProviderLogo",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        23,
+        26
+      ],
+      "tree_path": "interface.ProviderLogo",
+      "source_hash": "sha256:808c98b47dfb9bd83872a21724b22dfc783ca3a72d59cecb12e5750e29b67e40",
+      "source_anchor": "export interface ProviderLogo {"
+    },
+    {
+      "item": "idOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        42,
+        44
+      ],
+      "tree_path": "fn.idOf",
+      "source_hash": "sha256:6e5c56983111d905f77cd0f4dc6a5546bfa5a83ebc79c38829e0d8e368667ba2",
+      "source_anchor": "function idOf(path: string): string {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "遍历 import.meta.glob 加载的提供商 SVG 资源，提取文件名作为 id 并按 MONO_LOGOS 集合决定采用 mask 还是 img 渲染模式。",
+      "source_span": [
+        46,
+        53
+      ],
+      "tree_path": "fn.build",
+      "source_hash": "sha256:f8219ef35f08cbf61e00ad0172a5c14196a57cbc8f5a6b867489bfb8275e4796",
+      "source_anchor": "function build(): Record<string, ProviderLogo> {"
+    },
+    {
+      "item": "PROVIDER_LOGOS",
+      "reviewed": true,
+      "intent": "由全部内嵌提供商 SVG 资源构建的 id 到 ProviderLogo 映射表。",
+      "source_span": [
+        55,
+        55
+      ],
+      "source_hash": "sha256:030bf86e2870a21e03e860a056550f4643cc4b5683cf71ca546490db39a43be0",
+      "source_anchor": "export const PROVIDER_LOGOS: Record<string, ProviderLogo> = build();"
+    },
+    {
+      "item": "providerLogo",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        57,
+        59
+      ],
+      "tree_path": "fn.providerLogo",
+      "source_hash": "sha256:848981efaa23d4bb4fdd18ada0094edb52d2f88317e28959a9a62a07e461a679",
+      "source_anchor": "export function providerLogo(id: string): ProviderLogo | null {"
+    }
+  ]
+}

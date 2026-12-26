@@ -1,0 +1,2497 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "app-state.svelte.ts",
+  "specs": [
+    {
+      "item": "UiPrefs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        135,
+        244
+      ],
+      "tree_path": "interface.UiPrefs",
+      "source_hash": "sha256:4d05c4b0d0b5e342732ee340cacf6829a5e98a4ee12460c562142fa905f82e5c",
+      "source_anchor": "interface UiPrefs {"
+    },
+    {
+      "item": "TYPO_PANEL_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        247,
+        247
+      ],
+      "source_hash": "sha256:a15ae649bb5dffd57b6b0dc6a768077b4f628cda34e0f97137aff8c28b173569",
+      "source_anchor": "export const TYPO_PANEL_W = { min: 140, max: 420, default: 208 } as const;"
+    },
+    {
+      "item": "clampTypoPanelWidth",
+      "reviewed": true,
+      "intent": "将排版右侧面板宽度取整并夹取到 [140, 420]，非有限数回退默认值 208。",
+      "source_span": [
+        249,
+        252
+      ],
+      "tree_path": "fn.clampTypoPanelWidth",
+      "source_hash": "sha256:3544a61920ebe3fcf6efdb9e63f12eebd5eb9905f51fcd174f0428e063de9bb4",
+      "source_anchor": "export function clampTypoPanelWidth(w: number): number {"
+    },
+    {
+      "item": "TYPO_KF_H",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        260,
+        260
+      ],
+      "source_hash": "sha256:eecc82b2d5fc7b454e04e40d024925d6c7d8d7d5bb8de1dcf241f708ca3a30d2",
+      "source_anchor": "export const TYPO_KF_H = { min: 96, max: 360, default: 168 } as const;"
+    },
+    {
+      "item": "clampTypoKfHeight",
+      "reviewed": true,
+      "intent": "将排版关键帧面板高度取整并夹取到 [96, 360]，非有限数回退默认值 168。",
+      "source_span": [
+        262,
+        265
+      ],
+      "tree_path": "fn.clampTypoKfHeight",
+      "source_hash": "sha256:4a00b5c2077a858c46f5170ba2748b4feadd3517a014e512d6a6d033ec66a549",
+      "source_anchor": "export function clampTypoKfHeight(h: number): number {"
+    },
+    {
+      "item": "TRACKS_H",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        268,
+        268
+      ],
+      "source_hash": "sha256:84781eca7a98187f598dfe565be4dec000f36751001bce3568ddcb18e38c3fd2",
+      "source_anchor": "export const TRACKS_H = { min: 120, max: 560, default: 320 } as const;"
+    },
+    {
+      "item": "clampTimelineHeight",
+      "reviewed": true,
+      "intent": "将时间轴轨道区高度取整并夹取到 [120, 560]，非有限数回退默认值 320。",
+      "source_span": [
+        270,
+        273
+      ],
+      "tree_path": "fn.clampTimelineHeight",
+      "source_hash": "sha256:ebfe19ed9409dd1e336220d4e2d28d99a542d12ed560eca13096e6a2853d2605",
+      "source_anchor": "export function clampTimelineHeight(h: number): number {"
+    },
+    {
+      "item": "PREVIEW_FPS_DIVS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        276,
+        276
+      ],
+      "source_hash": "sha256:9d5282d418f52bb152b34003cbcf64ce5a4ef90798165220e459192877e3bab1",
+      "source_anchor": "export const PREVIEW_FPS_DIVS = [1, 2, 3] as const;"
+    },
+    {
+      "item": "PREVIEW_SCALES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        278,
+        278
+      ],
+      "source_hash": "sha256:51a8268db0a6388869e8a65718ceb780b3def40ee3234db602fa9ff9959e8ffe",
+      "source_anchor": "export const PREVIEW_SCALES = [1, 0.75, 0.5, 0.25] as const;"
+    },
+    {
+      "item": "normalizeScheme",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        286,
+        288
+      ],
+      "tree_path": "fn.normalizeScheme",
+      "source_hash": "sha256:9a90ec9bde02a5caa94588c76ea8afbdcff9f7ad84becf6092a8bd13a9ad7036",
+      "source_anchor": "function normalizeScheme(v: unknown): ShortcutScheme {"
+    },
+    {
+      "item": "normalizeSnap",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        298,
+        300
+      ],
+      "tree_path": "fn.normalizeSnap",
+      "source_hash": "sha256:5326d3bb85e7ab41e94eebcd7cbec65c8ee06a5cdd45e17652b21e757a56316a",
+      "source_anchor": "function normalizeSnap(v: unknown): SnapMode {"
+    },
+    {
+      "item": "normalizeTimelineMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        302,
+        304
+      ],
+      "tree_path": "fn.normalizeTimelineMode",
+      "source_hash": "sha256:3d249dc632c2c023bd415ebcd5bf78f9f1f7d29fbc616c0956fc2c00917bb2c3",
+      "source_anchor": "function normalizeTimelineMode(v: unknown): TimelineMode {"
+    },
+    {
+      "item": "normalizeDiv",
+      "reviewed": true,
+      "intent": "校验预览帧率分母是否属于合法档位，非法值回退为 1。",
+      "source_span": [
+        306,
+        309
+      ],
+      "tree_path": "fn.normalizeDiv",
+      "source_hash": "sha256:5cd79829b086f96b1730176864a0bbf7dc4c6219004d45961b6ac21900c7796c",
+      "source_anchor": "function normalizeDiv(v: unknown): number {"
+    },
+    {
+      "item": "normalizeScale",
+      "reviewed": true,
+      "intent": "校验预览缩放倍率是否属于合法档位，非法值回退为 1。",
+      "source_span": [
+        311,
+        314
+      ],
+      "tree_path": "fn.normalizeScale",
+      "source_hash": "sha256:5af33c20a09c2828e867521d7eaaa828eca9712560d46cbc04c9a0a297ef3912",
+      "source_anchor": "function normalizeScale(v: unknown): number {"
+    },
+    {
+      "item": "loadUiPrefs",
+      "reviewed": true,
+      "intent": "从 localStorage 读取并逐项归一化全局界面偏好（包含吸附档位与时间轴形态的兼容校验及异常回退默认）。",
+      "source_span": [
+        316,
+        415
+      ],
+      "tree_path": "fn.loadUiPrefs",
+      "source_hash": "sha256:722ab4e6636159f30007b1099c13f578c020b2ea8fcb4998893ed7c7688a2034",
+      "source_anchor": "function loadUiPrefs(): UiPrefs {"
+    },
+    {
+      "item": "clampDrawerWidth",
+      "reviewed": true,
+      "intent": "将右侧检查器抽屉宽度取整夹取到 DENSITY 定义的上下限，非有限数回退默认宽度。",
+      "source_span": [
+        417,
+        420
+      ],
+      "tree_path": "fn.clampDrawerWidth",
+      "source_hash": "sha256:f8c50db82b9060b1e1a2360530f2a22193660ca60b58a69bd591dcf4744b1da0",
+      "source_anchor": "function clampDrawerWidth(w: number): number {"
+    },
+    {
+      "item": "clampPoolWidth",
+      "reviewed": true,
+      "intent": "将左侧媒体池抽屉宽度取整夹取到 DENSITY 定义的上下限，非有限数回退默认宽度。",
+      "source_span": [
+        422,
+        425
+      ],
+      "tree_path": "fn.clampPoolWidth",
+      "source_hash": "sha256:a9f1f640ce2b7eeb00a8d5c5586419dec4dd98c1e7131830c9d1995d1a5e0c09",
+      "source_anchor": "function clampPoolWidth(w: number): number {"
+    },
+    {
+      "item": "saveUiPrefs",
+      "reviewed": true,
+      "intent": "将全局界面偏好序列化写入 localStorage，配额或隐私模式异常静默忽略。",
+      "source_span": [
+        427,
+        433
+      ],
+      "tree_path": "fn.saveUiPrefs",
+      "source_hash": "sha256:a8eb96d601c868c3e148c2d9183087cb583bf1c5880a034eb676103d640c5442",
+      "source_anchor": "function saveUiPrefs(p: UiPrefs): void {"
+    },
+    {
+      "item": "ProjectView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        452,
+        457
+      ],
+      "tree_path": "type.ProjectView",
+      "source_hash": "sha256:69db2bbf9b9bef06ff3dfa3b6e71bb251a27e24766cf9d785a9c7d483310e03a",
+      "source_anchor": "export type ProjectView ="
+    },
+    {
+      "item": "OpenStep",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        466,
+        466
+      ],
+      "tree_path": "type.OpenStep",
+      "source_hash": "sha256:ccd6d80bb67a994492ba2c746f3e70818fde3765515d7ee5a3aefbb7e46c9fd0",
+      "source_anchor": "export type OpenStep = 'read' | 'plugins' | 'assets' | 'finalize';"
+    },
+    {
+      "item": "OpenProgress",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        468,
+        475
+      ],
+      "tree_path": "interface.OpenProgress",
+      "source_hash": "sha256:df64d039c5c008c7af0f00d098f97cdb716853722e444384c030b6c23627eb5f",
+      "source_anchor": "export interface OpenProgress {"
+    },
+    {
+      "item": "SnapshotResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        486,
+        494
+      ],
+      "tree_path": "interface.SnapshotResult",
+      "source_hash": "sha256:9804afcb11503306a03279ddcf84cacd7336278cdcdebc0ab5fff8e045cff1d4",
+      "source_anchor": "export interface SnapshotResult {"
+    },
+    {
+      "item": "BigAssetAsk",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        503,
+        508
+      ],
+      "tree_path": "interface.BigAssetAsk",
+      "source_hash": "sha256:fb18842dd075b87b865fafb321e78dd73d31b333274fbbe12ed18d188ffa1f8f",
+      "source_anchor": "export interface BigAssetAsk {"
+    },
+    {
+      "item": "OpenProject",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        510,
+        591
+      ],
+      "tree_path": "interface.OpenProject",
+      "source_hash": "sha256:bf5a7282ebcd2a0e108cd14e00cab2d051b6bc7568d7f266ff9cd42d8024b50d",
+      "source_anchor": "export interface OpenProject {"
+    },
+    {
+      "item": "createPlaceholder",
+      "reviewed": true,
+      "intent": "构造无工程时供活性工程 getter 回落的丢弃用空白工程（savedDocVersion=0 匹配初始版本，防止关闭页面误报脏确认）。",
+      "source_span": [
+        608,
+        628
+      ],
+      "tree_path": "fn.createPlaceholder",
+      "source_hash": "sha256:369f38c780b9a4d213ffb7eb635a9ae41c09e658a375e66c498ae3117e0e6a72",
+      "source_anchor": "function createPlaceholder(): OpenProject {"
+    },
+    {
+      "item": "AppState",
+      "reviewed": true,
+      "intent": "全局 UI 与多工程选项卡状态中枢（Svelte 5 runes），统筹多工程生命周期、面板布局偏好、渲染与缓存调度、抠图/双帧预览、剪贴板及 Agent 历史与备忘持久化。",
+      "source_span": [
+        630,
+        3877
+      ],
+      "tree_path": "class.AppState",
+      "source_hash": "sha256:2c010b8989ad5046ccb96b67600fc121fd393e2dc766fa2aed6552ec5b11014b",
+      "source_anchor": "class AppState {"
+    },
+    {
+      "item": "AppState::encodeClipCache",
+      "reviewed": true,
+      "intent": "对非音频片段按起止帧范围触发预览缓存手工烘焙，完成后递增 cacheStripVersion 刷新时间轴缓存条。",
+      "source_span": [
+        861,
+        869
+      ],
+      "tree_path": "class.AppState::method.encodeClipCache",
+      "source_hash": "sha256:301db383e70e0ef0b06979e15b596cda4ef1b563f38f0ee38922f33844527746",
+      "source_anchor": "  async encodeClipCache(clipId: string): Promise<void> {"
+    },
+    {
+      "item": "AppState::cacheStrip",
+      "reviewed": true,
+      "intent": "汇总预览缓存已覆盖区间与当前编码进度，按工程计划区间切分为 timebar 渲染用的 CachePiece 列表。",
+      "source_span": [
+        881,
+        891
+      ],
+      "tree_path": "class.AppState::method.cacheStrip",
+      "source_hash": "sha256:bc92d379b1b9cdf9dddc4c4b1aef0e61c78a6432fa485ff5b9a4419c977ac0db",
+      "source_anchor": "  cacheStrip(): CachePiece[] {"
+    },
+    {
+      "item": "AppState::noteCacheProgress",
+      "reviewed": true,
+      "intent": "以 150ms 节流将后台烘焙进度推进到 cacheStripVersion，status 为 null（结束/空闲）时立即刷新。",
+      "source_span": [
+        894,
+        899
+      ],
+      "tree_path": "class.AppState::method.noteCacheProgress",
+      "source_hash": "sha256:c0164dbf7c15c010801866274e8c58090f2eda3e666df6330a319b59aba748d1",
+      "source_anchor": "  private noteCacheProgress(status: { encoding: number; total: number } | null): void {"
+    },
+    {
+      "item": "AppState::setPreviewCache",
+      "reviewed": true,
+      "intent": "切换预览缓存开关：同步启停 PreviewCacheController、递增缓存条版本并持久化界面偏好。",
+      "source_span": [
+        902,
+        908
+      ],
+      "tree_path": "class.AppState::method.setPreviewCache",
+      "source_hash": "sha256:bb054b1405d7c0f4ec41345a119c14f8828b87b0bf6de00ed0ae6c1a84091f0a",
+      "source_anchor": "  setPreviewCache(on: boolean): void {"
+    },
+    {
+      "item": "AppState::clearPreviewCache",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        911,
+        913
+      ],
+      "tree_path": "class.AppState::method.clearPreviewCache",
+      "source_hash": "sha256:2f454b5b61257d5e630388ba2b9b5c73e7ae4888c9b4c68eabe1139006196b76",
+      "source_anchor": "  async clearPreviewCache(): Promise<void> {"
+    },
+    {
+      "item": "AppState::markPoolPinyinReady",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        992,
+        994
+      ],
+      "tree_path": "class.AppState::method.markPoolPinyinReady",
+      "source_hash": "sha256:15c3ee486dcd262faa9ca3b67b95c35556e304c387104765bf5527e5ed8c9e82",
+      "source_anchor": "  markPoolPinyinReady(): void {"
+    },
+    {
+      "item": "AppState::pluginPanels",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1032,
+        1034
+      ],
+      "tree_path": "class.AppState::method.pluginPanels",
+      "source_hash": "sha256:4ab0642b7a9519244c2a8665719fdcaf312f1124697f3fead2a237f3ef1795c5",
+      "source_anchor": "  get pluginPanels(): SessionPanels {"
+    },
+    {
+      "item": "AppState::touchPluginPanels",
+      "reviewed": true,
+      "intent": "插件面板状态修改后递增 pluginPanelRevision 驱动重算并触发当前工程会话落盘。",
+      "source_span": [
+        1037,
+        1040
+      ],
+      "tree_path": "class.AppState::method.touchPluginPanels",
+      "source_hash": "sha256:efb978b390994826583e65788cfb6219ed6a92ee4c813008c94a5f83aaaa83ab",
+      "source_anchor": "  touchPluginPanels(): void {"
+    },
+    {
+      "item": "AppState::refreshFontFamilies",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1058,
+        1060
+      ],
+      "tree_path": "class.AppState::method.refreshFontFamilies",
+      "source_hash": "sha256:bf871d2e9a37db5a38d1a1de79efaf152739258202a92a0f6c85955969df2faa",
+      "source_anchor": "  refreshFontFamilies(): void {"
+    },
+    {
+      "item": "AppState::supportsLocalFonts",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1063,
+        1065
+      ],
+      "tree_path": "class.AppState::method.supportsLocalFonts",
+      "source_hash": "sha256:38e6189d28a13bf9bcdf747ebb71d509b6678d445439a0941e15a595f5520b87",
+      "source_anchor": "  get supportsLocalFonts(): boolean {"
+    },
+    {
+      "item": "AppState::loadLocalFonts",
+      "reviewed": true,
+      "intent": "请求并枚举本机系统字体族及其字重/斜体画像（不可嵌入导出），按 ok/denied/unsupported/failed 分支闪现结果。",
+      "source_span": [
+        1074,
+        1094
+      ],
+      "tree_path": "class.AppState::method.loadLocalFonts",
+      "source_hash": "sha256:80d471b8ffe7e37105132703f176762b07a6f6fabd254fea4decedb4ea3449c0",
+      "source_anchor": "  async loadLocalFonts(): Promise<void> {"
+    },
+    {
+      "item": "AppState::setTypoGrid",
+      "reviewed": true,
+      "intent": "局部补丁更新并归一化排版网格偏好，同时持久化界面偏好。",
+      "source_span": [
+        1097,
+        1100
+      ],
+      "tree_path": "class.AppState::method.setTypoGrid",
+      "source_hash": "sha256:899649e407f8345f0e10962828c09245587ee660e7dc60f67a7911d478859f1c",
+      "source_anchor": "  setTypoGrid(patch: Partial<TypoGridPrefs>): void {"
+    },
+    {
+      "item": "AppState::setTypoPanelWidth",
+      "reviewed": true,
+      "intent": "夹取并更新排版右侧面板宽度，变化时持久化界面偏好。",
+      "source_span": [
+        1102,
+        1107
+      ],
+      "tree_path": "class.AppState::method.setTypoPanelWidth",
+      "source_hash": "sha256:008c82d350c34460c9919d3062ccf548cfccc0a238e277d782c8444279bd5b8f",
+      "source_anchor": "  setTypoPanelWidth(w: number): void {"
+    },
+    {
+      "item": "AppState::setTypoKfHeight",
+      "reviewed": true,
+      "intent": "夹取并更新排版关键帧面板高度，变化时持久化界面偏好。",
+      "source_span": [
+        1109,
+        1114
+      ],
+      "tree_path": "class.AppState::method.setTypoKfHeight",
+      "source_hash": "sha256:a86413206a5816abdcf94826f11d2e5f46cf3c843f4c3dce5fb62ba4fbd5084b",
+      "source_anchor": "  setTypoKfHeight(h: number): void {"
+    },
+    {
+      "item": "AppState::setTypoKfOpen",
+      "reviewed": true,
+      "intent": "更新排版关键帧面板展开状态并持久化界面偏好。",
+      "source_span": [
+        1116,
+        1120
+      ],
+      "tree_path": "class.AppState::method.setTypoKfOpen",
+      "source_hash": "sha256:403547651ac971d1d35f309712dbfa7c3203dae7c51c0eab1a4da4cbf9b0a94c",
+      "source_anchor": "  setTypoKfOpen(open: boolean): void {"
+    },
+    {
+      "item": "AppState::setRunTypoScripts",
+      "reviewed": true,
+      "intent": "切换是否执行排版脚本并持久化偏好；仅调用 store.invalidate() 触发重绘而不使工程变脏。",
+      "source_span": [
+        1132,
+        1137
+      ],
+      "tree_path": "class.AppState::method.setRunTypoScripts",
+      "source_hash": "sha256:9f3db911d322a9f377f88cbe17aeff1795b0d1e10f07a052b2e6b0e0cb7705df",
+      "source_anchor": "  setRunTypoScripts(on: boolean): void {"
+    },
+    {
+      "item": "AppState::hasProject",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1155,
+        1157
+      ],
+      "tree_path": "class.AppState::method.hasProject",
+      "source_hash": "sha256:ed05b966725263db0b26d1ac725e0319da69082e2b1d137b2ab6d6fb21f1d48b",
+      "source_anchor": "  get hasProject(): boolean {"
+    },
+    {
+      "item": "AppState::activeProject",
+      "reviewed": true,
+      "intent": "按 activeProjectId 查找当前前台工程，缺失时依次回落到首份工程或丢弃用 placeholder。",
+      "source_span": [
+        1159,
+        1165
+      ],
+      "tree_path": "class.AppState::method.activeProject",
+      "source_hash": "sha256:46d4fd115920076ad49dc0fdd88d1d2b1e0613d21f9fff6f260ed6ed6c7cc644",
+      "source_anchor": "  get activeProject(): OpenProject {"
+    },
+    {
+      "item": "AppState::store",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1172,
+        1174
+      ],
+      "tree_path": "class.AppState::method.store",
+      "source_hash": "sha256:9037a193d8990573ae80803eaed9dddc3d0a399003cd016890bac90355fe4d84",
+      "source_anchor": "  get store(): ProjectStore {"
+    },
+    {
+      "item": "AppState::assets",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1182,
+        1184
+      ],
+      "tree_path": "class.AppState::method.assets",
+      "source_hash": "sha256:22287d13db6d0b7d4e07f7a14b2c2f95359bfe850ba1d4d83bf28de6c471329e",
+      "source_anchor": "  get assets(): AssetStore {"
+    },
+    {
+      "item": "AppState::playT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1188,
+        1190
+      ],
+      "tree_path": "class.AppState::method.playT",
+      "source_hash": "sha256:d9dd8d34b766184826cc954321edcb8d1c4452657ee74da42016b4964d0ecf52",
+      "source_anchor": "  get playT(): number {"
+    },
+    {
+      "item": "AppState::playT",
+      "reviewed": true,
+      "intent": "写入当前工程播放头秒数并触发会话持久化（不触碰 store.touch）。",
+      "source_span": [
+        1188,
+        1190
+      ],
+      "tree_path": "class.AppState::method.playT",
+      "source_hash": "sha256:d9dd8d34b766184826cc954321edcb8d1c4452657ee74da42016b4964d0ecf52",
+      "source_anchor": "  get playT(): number {"
+    },
+    {
+      "item": "AppState::writeSelection",
+      "reviewed": true,
+      "intent": "唯一选中集写入口：拷贝新数组写入 activeProject.selectedClipIds 并通知会话持久化。",
+      "source_span": [
+        1205,
+        1210
+      ],
+      "tree_path": "class.AppState::method.writeSelection",
+      "source_hash": "sha256:50588e4bf21a65c969df8d3bcecaa280875b20315dba0b327a94bea6472daeb1",
+      "source_anchor": "  private writeSelection(v: readonly string[]): void {"
+    },
+    {
+      "item": "AppState::selectedClipIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1212,
+        1214
+      ],
+      "tree_path": "class.AppState::method.selectedClipIds",
+      "source_hash": "sha256:add5101ccacea9cc2a6a0a8c462c469c09437a68a5f58b56b4f4fc0a65af0fba",
+      "source_anchor": "  get selectedClipIds(): string[] {"
+    },
+    {
+      "item": "AppState::selectedClipIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1212,
+        1214
+      ],
+      "tree_path": "class.AppState::method.selectedClipIds",
+      "source_hash": "sha256:add5101ccacea9cc2a6a0a8c462c469c09437a68a5f58b56b4f4fc0a65af0fba",
+      "source_anchor": "  get selectedClipIds(): string[] {"
+    },
+    {
+      "item": "AppState::selectedClipId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1226,
+        1228
+      ],
+      "tree_path": "class.AppState::method.selectedClipId",
+      "source_hash": "sha256:16d1e99dd953380d71ab4a9e04127e394fbd0308f219f993dc2cdede58994df6",
+      "source_anchor": "  get selectedClipId(): string | null {"
+    },
+    {
+      "item": "AppState::selectedClipId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1226,
+        1228
+      ],
+      "tree_path": "class.AppState::method.selectedClipId",
+      "source_hash": "sha256:16d1e99dd953380d71ab4a9e04127e394fbd0308f219f993dc2cdede58994df6",
+      "source_anchor": "  get selectedClipId(): string | null {"
+    },
+    {
+      "item": "AppState::isClipSelected",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1233,
+        1235
+      ],
+      "tree_path": "class.AppState::method.isClipSelected",
+      "source_hash": "sha256:22414aba563c006e98a439acd7b0e484d12b8badaaaa58d7cb24def19123a421",
+      "source_anchor": "  isClipSelected(id: string): boolean {"
+    },
+    {
+      "item": "AppState::selectClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1238,
+        1240
+      ],
+      "tree_path": "class.AppState::method.selectClip",
+      "source_hash": "sha256:874f79904dced9a11966bdab49b47289c7fc3c403bffd2a10bf21a358e8abd5b",
+      "source_anchor": "  selectClip(id: string): void {"
+    },
+    {
+      "item": "AppState::toggleClipSelection",
+      "reviewed": true,
+      "intent": "在选中集中增删指定片段 ID（允许减至空集）并写入会话状态。",
+      "source_span": [
+        1243,
+        1246
+      ],
+      "tree_path": "class.AppState::method.toggleClipSelection",
+      "source_hash": "sha256:e6db7571c471a8ccb0397fe534345aa4de20d48c2d6f4c4609cd85b3530ca156",
+      "source_anchor": "  toggleClipSelection(id: string): void {"
+    },
+    {
+      "item": "AppState::setClipSelection",
+      "reviewed": true,
+      "intent": "按元素顺序比对去重后整批替换当前工程的选中片段列表，避免框选移动时无谓重渲。",
+      "source_span": [
+        1254,
+        1258
+      ],
+      "tree_path": "class.AppState::method.setClipSelection",
+      "source_hash": "sha256:6f4c9804d12ca89cead32fd44d1ec0b4238259444a7b55b946d815e2c03e083f",
+      "source_anchor": "  setClipSelection(ids: readonly string[]): void {"
+    },
+    {
+      "item": "AppState::removeSelectedClips",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1267,
+        1269
+      ],
+      "tree_path": "class.AppState::method.removeSelectedClips",
+      "source_hash": "sha256:7d8b1467904c5d4a53edf87243cb083e23d324478a08a0c4357e9c809ca7064b",
+      "source_anchor": "  removeSelectedClips(): void {"
+    },
+    {
+      "item": "AppState::toggleSelectedClipsHidden",
+      "reviewed": true,
+      "intent": "切换选中片段隐藏状态（只要组内存在可见片段则整组隐藏，全隐藏时恢复），走单笔撤销。",
+      "source_span": [
+        1278,
+        1283
+      ],
+      "tree_path": "class.AppState::method.toggleSelectedClipsHidden",
+      "source_hash": "sha256:b7146d76166a81809ae88dc7c6b635c637cd5d1b758218cb99b7d0e71d7c1a52",
+      "source_anchor": "  toggleSelectedClipsHidden(): void {"
+    },
+    {
+      "item": "AppState::removeClips",
+      "reviewed": true,
+      "intent": "按当前 rippleEdit 开关以单笔撤销删除指定片段，并从选中集中剔除已删 ID。",
+      "source_span": [
+        1290,
+        1295
+      ],
+      "tree_path": "class.AppState::method.removeClips",
+      "source_hash": "sha256:7ba0bdae5d0b77e2cbc9e913fddb7cf8426c2f035f3db90b1e278ec830eb3a77",
+      "source_anchor": "  removeClips(clipIds: readonly string[]): void {"
+    },
+    {
+      "item": "AppState::renameAsset",
+      "reviewed": true,
+      "intent": "同步更新 Project.assets 与当前 AssetStore 中素材的展示名称（不改磁盘文件名或路径）。",
+      "source_span": [
+        1303,
+        1309
+      ],
+      "tree_path": "class.AppState::method.renameAsset",
+      "source_hash": "sha256:2666367dc0a0e4b252ed9e008aa5e05a8ceef7a901be06e59ee5276cb46bb5f1",
+      "source_anchor": "  renameAsset(id: string, name: string): void {"
+    },
+    {
+      "item": "AppState::copySelectedClips",
+      "reviewed": true,
+      "intent": "序列化选中片段写入内存剪贴板备份并异步尝试写入系统剪贴板，按写入结果闪现提示。",
+      "source_span": [
+        1323,
+        1335
+      ],
+      "tree_path": "class.AppState::method.copySelectedClips",
+      "source_hash": "sha256:dd22f82ac22d87572ebc907b6e30500a993990781688a56caf5d0168421c1aea",
+      "source_anchor": "  copySelectedClips(): void {"
+    },
+    {
+      "item": "AppState::cutSelectedClips",
+      "reviewed": true,
+      "intent": "序列化选中片段至内存剪贴板、执行一笔删除并异步写入系统剪贴板后闪现提示。",
+      "source_span": [
+        1338,
+        1351
+      ],
+      "tree_path": "class.AppState::method.cutSelectedClips",
+      "source_hash": "sha256:148f9e584058c93161fc690288a2fab2f49de21824760ef6d37c79f44ff0a29f",
+      "source_anchor": "  cutSelectedClips(): void {"
+    },
+    {
+      "item": "AppState::clipClipboardFallbackActive",
+      "reviewed": true,
+      "intent": "判断是否应启用内存片段剪贴板兜底（内存有备份且上次写入系统剪贴板失败）。",
+      "source_span": [
+        1360,
+        1362
+      ],
+      "tree_path": "class.AppState::method.clipClipboardFallbackActive",
+      "source_hash": "sha256:30f704814f0191b668e1146422e42a723913aaf5ebf7c44e2f76073919238063",
+      "source_anchor": "  clipClipboardFallbackActive(): boolean {"
+    },
+    {
+      "item": "AppState::selectedClipEntries",
+      "reviewed": true,
+      "intent": "按当前选中片段 ID 收集其所属轨道 ID 与片段对象的元组列表。",
+      "source_span": [
+        1365,
+        1375
+      ],
+      "tree_path": "class.AppState::method.selectedClipEntries",
+      "source_hash": "sha256:066b63600539226f030da37bb6c797b0e4d6cfda8b824cb8937fcbc42eb23a10",
+      "source_anchor": "  private selectedClipEntries(): ClipboardEntry[] {"
+    },
+    {
+      "item": "AppState::pasteClipsFromClipboard",
+      "reviewed": true,
+      "intent": "基于播放头吸附锚点与 planPaste 轨道分配规则，为剪贴板片段生成新 ID、重置 keySyncAt 为 originStart 并批量提交粘贴与选中。",
+      "source_span": [
+        1388,
+        1430
+      ],
+      "tree_path": "class.AppState::method.pasteClipsFromClipboard",
+      "source_hash": "sha256:cb5dcc35ea1b4aa9ef1a146a00cf069118621f927b39f6bf19b29a65c312f66f",
+      "source_anchor": "  pasteClipsFromClipboard(payload?: ClipboardPayload | null): void {"
+    },
+    {
+      "item": "AppState::projectDir",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1434,
+        1436
+      ],
+      "tree_path": "class.AppState::method.projectDir",
+      "source_hash": "sha256:09ebd0e7995f7252d948fa1e0bb25e3a59f6b30603cb140639bc424a54919d67",
+      "source_anchor": "  get projectDir(): FsDirHandle | null {"
+    },
+    {
+      "item": "AppState::projectDir",
+      "reviewed": true,
+      "intent": "更新当前工程目录句柄并异步重置预览缓存控制器（作废旧目录索引与解码器）。",
+      "source_span": [
+        1434,
+        1436
+      ],
+      "tree_path": "class.AppState::method.projectDir",
+      "source_hash": "sha256:09ebd0e7995f7252d948fa1e0bb25e3a59f6b30603cb140639bc424a54919d67",
+      "source_anchor": "  get projectDir(): FsDirHandle | null {"
+    },
+    {
+      "item": "AppState::projectKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1443,
+        1445
+      ],
+      "tree_path": "class.AppState::method.projectKey",
+      "source_hash": "sha256:71e7a1d812791135891f64376ec02f369e7b3eceaaa4f78033b0aac7dcb20c35",
+      "source_anchor": "  get projectKey(): string | null {"
+    },
+    {
+      "item": "AppState::projectKey",
+      "reviewed": true,
+      "intent": "更新当前工程句柄键并立即调用 syncOpenTabs() 同步可恢复标签页列表。",
+      "source_span": [
+        1443,
+        1445
+      ],
+      "tree_path": "class.AppState::method.projectKey",
+      "source_hash": "sha256:71e7a1d812791135891f64376ec02f369e7b3eceaaa4f78033b0aac7dcb20c35",
+      "source_anchor": "  get projectKey(): string | null {"
+    },
+    {
+      "item": "AppState::projectName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1458,
+        1460
+      ],
+      "tree_path": "class.AppState::method.projectName",
+      "source_hash": "sha256:f4a90e90d17f7d2511e8f51c79215ea04184ddec065542df2c901182c9c5dc28",
+      "source_anchor": "  get projectName(): string {"
+    },
+    {
+      "item": "AppState::savedDocVersion",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1463,
+        1465
+      ],
+      "tree_path": "class.AppState::method.savedDocVersion",
+      "source_hash": "sha256:506950953c293c5b994eb4cb92cdc7a8db03845d369d2a3042bf3e1b7c7e190c",
+      "source_anchor": "  get savedDocVersion(): number {"
+    },
+    {
+      "item": "AppState::savedDocVersion",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1463,
+        1465
+      ],
+      "tree_path": "class.AppState::method.savedDocVersion",
+      "source_hash": "sha256:506950953c293c5b994eb4cb92cdc7a8db03845d369d2a3042bf3e1b7c7e190c",
+      "source_anchor": "  get savedDocVersion(): number {"
+    },
+    {
+      "item": "AppState::savedAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1470,
+        1472
+      ],
+      "tree_path": "class.AppState::method.savedAt",
+      "source_hash": "sha256:f5967b101e883206eeb5705c0cf2fd03070b318f796743643435883dd2250198",
+      "source_anchor": "  get savedAt(): number {"
+    },
+    {
+      "item": "AppState::savedAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1470,
+        1472
+      ],
+      "tree_path": "class.AppState::method.savedAt",
+      "source_hash": "sha256:f5967b101e883206eeb5705c0cf2fd03070b318f796743643435883dd2250198",
+      "source_anchor": "  get savedAt(): number {"
+    },
+    {
+      "item": "AppState::projectIssues",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1477,
+        1479
+      ],
+      "tree_path": "class.AppState::method.projectIssues",
+      "source_hash": "sha256:2130d3d8608e6251203806cf7b79bd531c5f1520a45325a03ea721bcb62cd309",
+      "source_anchor": "  get projectIssues(): AssetIssue[] {"
+    },
+    {
+      "item": "AppState::projectIssues",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1477,
+        1479
+      ],
+      "tree_path": "class.AppState::method.projectIssues",
+      "source_hash": "sha256:2130d3d8608e6251203806cf7b79bd531c5f1520a45325a03ea721bcb62cd309",
+      "source_anchor": "  get projectIssues(): AssetIssue[] {"
+    },
+    {
+      "item": "AppState::projectDirty",
+      "reviewed": true,
+      "intent": "基于内容版本号比较（savedDocVersion !== docVersion）判断当前工程是否有未保存改动。",
+      "source_span": [
+        1495,
+        1497
+      ],
+      "tree_path": "class.AppState::method.projectDirty",
+      "source_hash": "sha256:9f91cb2f64110cf46e1c9d5c66048538a69e84846792942bdd5656a59cd756e6",
+      "source_anchor": "  get projectDirty(): boolean {"
+    },
+    {
+      "item": "AppState::adoptProject",
+      "reviewed": true,
+      "intent": "将已装配的工程对齐并深拷贝会话状态（经 applySession 与 restoreView 清洗无效引用）后加入选项卡列表，按需立即激活并同步开着页签记录。",
+      "source_span": [
+        1508,
+        1550
+      ],
+      "tree_path": "class.AppState::method.adoptProject",
+      "source_hash": "sha256:324eb9f695326636ab76bf3eed3775a824b8ec28925729692617f2b1824abe45",
+      "source_anchor": "  adoptProject(init: {"
+    },
+    {
+      "item": "AppState::restoreView",
+      "reviewed": true,
+      "intent": "校验会话保存的 ProjectView 对应片段是否仍存在且 clipEditorOf 一致，失效时安全退回 timeline 视图。",
+      "source_span": [
+        1559,
+        1569
+      ],
+      "tree_path": "class.AppState::method.restoreView",
+      "source_hash": "sha256:68459f5c8fe0412d94eb8276edc3363718dadb152427ba5aaa541579283e9b0c",
+      "source_anchor": "  private restoreView(store: ProjectStore, view: SessionView): ProjectView {"
+    },
+    {
+      "item": "AppState::syncOpenTabs",
+      "reviewed": true,
+      "intent": "过滤带持久句柄键的打开工程，将其键与展示名写入 localStorage 以便离开后恢复提示。",
+      "source_span": [
+        1577,
+        1586
+      ],
+      "tree_path": "class.AppState::method.syncOpenTabs",
+      "source_hash": "sha256:88b55b6b6bd426f11d1d01e141b06a5573dfc15cfd52945823e7869b3b95db5e",
+      "source_anchor": "  private syncOpenTabs(): void {"
+    },
+    {
+      "item": "AppState::refreshOpenTabs",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1594,
+        1596
+      ],
+      "tree_path": "class.AppState::method.refreshOpenTabs",
+      "source_hash": "sha256:ccc201ba94c128352cf558de3bdec63a4d33cb9b3b2dcc0cf2e1cc3bd4144238",
+      "source_anchor": "  refreshOpenTabs(): void {"
+    },
+    {
+      "item": "AppState::moveProject",
+      "reviewed": true,
+      "intent": "在边界校验通过后原地调整 projects 选项卡排列顺序，不改变 activeProjectId。",
+      "source_span": [
+        1604,
+        1609
+      ],
+      "tree_path": "class.AppState::method.moveProject",
+      "source_hash": "sha256:51aa9b0894e2b9cdecb2973134c580426924d0ba448bf7eabedf9e09babb5fda",
+      "source_anchor": "  moveProject(from: number, to: number): void {"
+    },
+    {
+      "item": "AppState::activateProject",
+      "reviewed": true,
+      "intent": "按严格顺序切换前台工程：先暂停并写回旧播放头、取消悬空手势、复位调色旁路并冲刷旧工程自动保存，再切 activeProjectId、换订 store、刷新计划/面板/预览并停音频。",
+      "source_span": [
+        1618,
+        1647
+      ],
+      "tree_path": "class.AppState::method.activateProject",
+      "source_hash": "sha256:2d5cffe6cc5fa585debea0d8510ec6232084624cb953433ed477e937501b862c",
+      "source_anchor": "  activateProject(id: string): void {"
+    },
+    {
+      "item": "AppState::closeProject",
+      "reviewed": true,
+      "intent": "关闭工程：非 force 且脏时返回 dirty；确认后暂停与清草稿、移除并触发 onProjectRemoved、释放插件引用计数与工程资产资源；空列表时重置版本计数或切回画廊页。",
+      "source_span": [
+        1660,
+        1715
+      ],
+      "tree_path": "class.AppState::method.closeProject",
+      "source_hash": "sha256:fa9cdc327a600536eea31d1cf658d567e416cc88e290cde225e5fc86975a3e52",
+      "source_anchor": "  closeProject(id: string, opts: { force?: boolean } = {}): 'ok' | 'dirty' | 'missing' {"
+    },
+    {
+      "item": "AppState::releaseProjectAssets",
+      "reviewed": true,
+      "intent": "释放工程占用的全部进程级资源：片段级的算法/回放/烘焙模拟状态、three/layout3d 场景及特效追踪实例，以及并集资产 ID 对应的所有媒体资源。",
+      "source_span": [
+        1736,
+        1778
+      ],
+      "tree_path": "class.AppState::method.releaseProjectAssets",
+      "source_hash": "sha256:082e08ad1f56a6b890df7165b471c6766f49ab58c8f929f21489a348b71ec884",
+      "source_anchor": "  private releaseProjectAssets(p: OpenProject): void {"
+    },
+    {
+      "item": "AppState::releaseAsset",
+      "reviewed": true,
+      "intent": "统一回收单条素材占用的视频解码器/纹理、图片源/objectURL、音频分析/缓冲/音轨缓存与波形记录。",
+      "source_span": [
+        1788,
+        1799
+      ],
+      "tree_path": "class.AppState::method.releaseAsset",
+      "source_hash": "sha256:877f5e6de206b94a20c9c9322ce3e73af1914784fb007f2ae7d5d48c7cea8f38",
+      "source_anchor": "  private releaseAsset(id: string): void {"
+    },
+    {
+      "item": "AppState::removeAsset",
+      "reviewed": true,
+      "intent": "从媒体池移除素材：一笔删除 Project.assets 与引用参数、将资产仓转为 retained 保留区（保留磁盘字节可恢复）、释放运行期资源并通知自动保存。",
+      "source_span": [
+        1817,
+        1838
+      ],
+      "tree_path": "class.AppState::method.removeAsset",
+      "source_hash": "sha256:daf14b472f6104f959fa849c327c49194f652dc06e02269016978f6fe589a0fc",
+      "source_anchor": "  removeAsset(assetId: string): void {"
+    },
+    {
+      "item": "AppState::anyDirty",
+      "reviewed": true,
+      "intent": "检查所有打开的工程中是否存在任一未保存改动，用于页面卸载前 beforeunload 拦截。",
+      "source_span": [
+        1847,
+        1849
+      ],
+      "tree_path": "class.AppState::method.anyDirty",
+      "source_hash": "sha256:4c88eae4abc14f11b003256ab9e243fcc9a07d129d68445b7af00271cfd1f436",
+      "source_anchor": "  get anyDirty(): boolean {"
+    },
+    {
+      "item": "AppState::subscribeActive",
+      "reviewed": true,
+      "intent": "退订旧工程并订阅当前激活工程 store，将 version 与 docVersion 镜像到响应式字段并转发 onStoreChange。",
+      "source_span": [
+        1857,
+        1867
+      ],
+      "tree_path": "class.AppState::method.subscribeActive",
+      "source_hash": "sha256:3f88ef7452072f3590545d6c55156cc410bb26ffc6c2bfdb578bce476d1e0543",
+      "source_anchor": "  private subscribeActive(): void {"
+    },
+    {
+      "item": "AppState::editorOpen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1873,
+        1875
+      ],
+      "tree_path": "class.AppState::method.editorOpen",
+      "source_hash": "sha256:a60881271ecaf6f9d90c90539369adfcd8d7c2ae828dafd7b3e3ed879ce4aeda",
+      "source_anchor": "  get editorOpen(): boolean {"
+    },
+    {
+      "item": "AppState::gradeOpen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1878,
+        1880
+      ],
+      "tree_path": "class.AppState::method.gradeOpen",
+      "source_hash": "sha256:c7d60c35d85eb43c571725ebe661f16dc2f7fd87813a5b676b72aa13bb6a046d",
+      "source_anchor": "  get gradeOpen(): boolean {"
+    },
+    {
+      "item": "AppState::layoutOpen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1883,
+        1885
+      ],
+      "tree_path": "class.AppState::method.layoutOpen",
+      "source_hash": "sha256:def616afdaba39dc1e8efe3807d3c36a2bed386a8538410cbc7e9cfb87a8d44a",
+      "source_anchor": "  get layoutOpen(): boolean {"
+    },
+    {
+      "item": "AppState::layoutClipId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1888,
+        1891
+      ],
+      "tree_path": "class.AppState::method.layoutClipId",
+      "source_hash": "sha256:0237a738b622f765514a403885eb1fb76948428c9d90cc55eafa8ea9d259a80f",
+      "source_anchor": "  get layoutClipId(): string | null {"
+    },
+    {
+      "item": "AppState::gradeClipId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1894,
+        1897
+      ],
+      "tree_path": "class.AppState::method.gradeClipId",
+      "source_hash": "sha256:06afdd1f5de24c99053fb18d563a825f2377a155ebd75f0804b44cef936f7b25",
+      "source_anchor": "  get gradeClipId(): string | null {"
+    },
+    {
+      "item": "AppState::particlesOpen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1900,
+        1902
+      ],
+      "tree_path": "class.AppState::method.particlesOpen",
+      "source_hash": "sha256:bc715c7594874a36f033f98182dcedbce4802bbd3814dccfa25ac01f0c468ea5",
+      "source_anchor": "  get particlesOpen(): boolean {"
+    },
+    {
+      "item": "AppState::particlesClipId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1905,
+        1908
+      ],
+      "tree_path": "class.AppState::method.particlesClipId",
+      "source_hash": "sha256:3665815a2ea21f8b85f8a2488c21b458393750299ae202d35b7b8d78150e0497",
+      "source_anchor": "  get particlesClipId(): string | null {"
+    },
+    {
+      "item": "AppState::activeIsBuiltinDemo",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1911,
+        1913
+      ],
+      "tree_path": "class.AppState::method.activeIsBuiltinDemo",
+      "source_hash": "sha256:e769a56ef807d50cfe3fb72890bf9d20c21e59f566dcf2efef370baee24ce059",
+      "source_anchor": "  get activeIsBuiltinDemo(): boolean {"
+    },
+    {
+      "item": "AppState::openGallery",
+      "reviewed": true,
+      "intent": "打开并激活全局范例画廊页（必要时先暂停播放并取消悬空手势）。",
+      "source_span": [
+        1916,
+        1925
+      ],
+      "tree_path": "class.AppState::method.openGallery",
+      "source_hash": "sha256:67f4e5e980ccc10ed118b948d8f8315ff5a7e2b9627a29de66d00f880a2d81fb",
+      "source_anchor": "  openGallery(): void {"
+    },
+    {
+      "item": "AppState::closeGallery",
+      "reviewed": true,
+      "intent": "取消激活范例画廊页（保留顶栏页签）并在存在工程时刷新预览。",
+      "source_span": [
+        1928,
+        1932
+      ],
+      "tree_path": "class.AppState::method.closeGallery",
+      "source_hash": "sha256:dcec53b63f86277f46f18fcc7038f2177bc9441dd08a792076d24a01fe749b4b",
+      "source_anchor": "  closeGallery(): void {"
+    },
+    {
+      "item": "AppState::closeGalleryTab",
+      "reviewed": true,
+      "intent": "关闭范例画廊顶栏页签并在此前激活且存在工程时刷新预览。",
+      "source_span": [
+        1935,
+        1941
+      ],
+      "tree_path": "class.AppState::method.closeGalleryTab",
+      "source_hash": "sha256:3fac49dfa901810f5781361c47bc63e8f9ce5c743a12857adaa48db40e047899",
+      "source_anchor": "  closeGalleryTab(): void {"
+    },
+    {
+      "item": "AppState::toggleGallery",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1943,
+        1946
+      ],
+      "tree_path": "class.AppState::method.toggleGallery",
+      "source_hash": "sha256:608251d1c17f7dd6029cbdfc095c4e851ee36d85ec0981973746ab6a9dd6aa03",
+      "source_anchor": "  toggleGallery(): void {"
+    },
+    {
+      "item": "AppState::fullscreenEditorOpen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1949,
+        1951
+      ],
+      "tree_path": "class.AppState::method.fullscreenEditorOpen",
+      "source_hash": "sha256:34d838f0bec5db011f70c1541d88c1c5770b052df951e2d4b78d8788cd96c34a",
+      "source_anchor": "  get fullscreenEditorOpen(): boolean {"
+    },
+    {
+      "item": "AppState::activeTypoClipId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1953,
+        1956
+      ],
+      "tree_path": "class.AppState::method.activeTypoClipId",
+      "source_hash": "sha256:4992c806700474143ab1848a2aa53b6496c60e6d4ac1ce3ec43410c2d8aeabec",
+      "source_anchor": "  get activeTypoClipId(): string | null {"
+    },
+    {
+      "item": "AppState::setProjectView",
+      "reviewed": true,
+      "intent": "唯一工程视图写入口：更新指定工程的 view 并触发 onSessionChange 落盘。",
+      "source_span": [
+        1965,
+        1973
+      ],
+      "tree_path": "class.AppState::method.setProjectView",
+      "source_hash": "sha256:79619c4707464b3e06c80254b00d00b9cfda338a6515be39a50c8779af0393fc",
+      "source_anchor": "  setProjectView(view: ProjectView, projectId: string = this.activeProjectId): void {"
+    },
+    {
+      "item": "AppState::openTypographyTab",
+      "reviewed": true,
+      "intent": "将工程视图切到指定排版片段编辑页、暂停播放并调用 renderer.onSeek() 对齐状态。",
+      "source_span": [
+        1982,
+        1986
+      ],
+      "tree_path": "class.AppState::method.openTypographyTab",
+      "source_hash": "sha256:2d0d65e4ab5bd343659973040acfd15297bcfcf00273ddfcdf5a27435e099ac8",
+      "source_anchor": "  openTypographyTab(clipId: string): void {"
+    },
+    {
+      "item": "AppState::closeTypographyView",
+      "reviewed": true,
+      "intent": "退出排版编辑页：若为当前工程则先取消悬空手势，切换视图回 timeline 并同步刷新预览。",
+      "source_span": [
+        1989,
+        1998
+      ],
+      "tree_path": "class.AppState::method.closeTypographyView",
+      "source_hash": "sha256:1fac9c8fc486ad718d2c94574dc5a5361aba3bdb65579e4df8e4b4938d03e49d",
+      "source_anchor": "  closeTypographyView(projectId: string = this.activeProjectId): void {"
+    },
+    {
+      "item": "AppState::beginClipRename",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2010,
+        2013
+      ],
+      "tree_path": "class.AppState::method.beginClipRename",
+      "source_hash": "sha256:a633f3bfc0538f7202393f6d8beb0506fccb7856e28bd512c493231f03cae189",
+      "source_anchor": "  beginClipRename(clipId: string): void {"
+    },
+    {
+      "item": "AppState::endClipRename",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2016,
+        2018
+      ],
+      "tree_path": "class.AppState::method.endClipRename",
+      "source_hash": "sha256:58be2091383ee37d83cf09d96c956882f5b47788aa5adf8ad19fbb7db6ad7a35",
+      "source_anchor": "  endClipRename(): void {"
+    },
+    {
+      "item": "AppState::openClipEditor",
+      "reviewed": true,
+      "intent": "依据 clipEditorOf 唯一判据分派双击片段动作至排版/调色/粒子/3D草稿专页，无专页片段则仅打开检查器抽屉。",
+      "source_span": [
+        2028,
+        2049
+      ],
+      "tree_path": "class.AppState::method.openClipEditor",
+      "source_hash": "sha256:1a36d5294f4dee1fa92f8d10a897cf26179f321669a8a3b34db543444815cc2e",
+      "source_anchor": "  openClipEditor(clip: AnyClip): void {"
+    },
+    {
+      "item": "AppState::openGradeEditor",
+      "reviewed": true,
+      "intent": "校验效果链存在 grade-* 后选中片段并切入调色页，收起互斥左列抽屉、暂停播放、复位旁路并调用 renderer.onSeek()。",
+      "source_span": [
+        2057,
+        2078
+      ],
+      "tree_path": "class.AppState::method.openGradeEditor",
+      "source_hash": "sha256:435ce86f42555e0a084ea7c3e4b0448647c70bb8f2a04c708b0ecebd398545a6",
+      "source_anchor": "  openGradeEditor(clipId: string): void {"
+    },
+    {
+      "item": "AppState::openParticleEditor",
+      "reviewed": true,
+      "intent": "校验算法片段具有全屏编辑器后切入粒子页，收起互斥左列抽屉、暂停播放并调用 renderer.onSeek() 对齐模拟状态。",
+      "source_span": [
+        2088,
+        2100
+      ],
+      "tree_path": "class.AppState::method.openParticleEditor",
+      "source_hash": "sha256:bdd445081855b1b3eec5b130885a6f7153dcaa85bdf599f411333b56e402e237",
+      "source_anchor": "  openParticleEditor(clipId: string): void {"
+    },
+    {
+      "item": "AppState::openLayoutEditor",
+      "reviewed": true,
+      "intent": "校验片段为 layout 源后切入 3D 草稿页，收起互斥左列抽屉、暂停播放并调用 renderer.onSeek()。",
+      "source_span": [
+        2109,
+        2120
+      ],
+      "tree_path": "class.AppState::method.openLayoutEditor",
+      "source_hash": "sha256:38c1e63113e6b0e70a078a22579e5b1f48f2ec9c37fe0489a8180967bfc59010",
+      "source_anchor": "  openLayoutEditor(clipId: string): void {"
+    },
+    {
+      "item": "AppState::closeLayoutView",
+      "reviewed": true,
+      "intent": "退出 3D 草稿页回时间轴，前台工程时取消悬空手势并刷新预览。",
+      "source_span": [
+        2122,
+        2131
+      ],
+      "tree_path": "class.AppState::method.closeLayoutView",
+      "source_hash": "sha256:e0885a0b4cae349b9243f34740b54220197ac0a49b78fbd5750ce5bf454f3b77",
+      "source_anchor": "  closeLayoutView(projectId: string = this.activeProjectId): void {"
+    },
+    {
+      "item": "AppState::closeParticleEditor",
+      "reviewed": true,
+      "intent": "退出粒子编辑页回时间轴，前台工程时取消悬空手势并刷新预览。",
+      "source_span": [
+        2133,
+        2142
+      ],
+      "tree_path": "class.AppState::method.closeParticleEditor",
+      "source_hash": "sha256:adcc3ffa87eab5574e0d4ffd36ee4bef63ccefff4eb686454f696e61ec723b88",
+      "source_anchor": "  closeParticleEditor(projectId: string = this.activeProjectId): void {"
+    },
+    {
+      "item": "AppState::closeGradeEditor",
+      "reviewed": true,
+      "intent": "退出调色页回时间轴，前台工程时取消悬空手势、强制复位调色旁路、清空实例选择并刷新预览。",
+      "source_span": [
+        2144,
+        2157
+      ],
+      "tree_path": "class.AppState::method.closeGradeEditor",
+      "source_hash": "sha256:82192d15c6de7b363a8e5100bf05bf40e672b8dbb4f0900d92de392845f85572",
+      "source_anchor": "  closeGradeEditor(projectId: string = this.activeProjectId): void {"
+    },
+    {
+      "item": "AppState::setGradeBypass",
+      "reviewed": true,
+      "intent": "切换调色前后对照旁路（仅作用于渲染层不写入工程撤销栈），并在开启或处于调色链时立即刷新预览。",
+      "source_span": [
+        2163,
+        2167
+      ],
+      "tree_path": "class.AppState::method.setGradeBypass",
+      "source_hash": "sha256:8dbc79b73c9123071dca80e2a78371a53b43ca2a01573b842c86eed17fa900be",
+      "source_anchor": "  setGradeBypass(on: boolean): void {"
+    },
+    {
+      "item": "AppState::refreshPreview",
+      "reviewed": true,
+      "intent": "切回时间轴或参数变更后调用 onSeek()、syncSize() 与 renderFrame() 重新同步显示画布与当前帧画面。",
+      "source_span": [
+        2176,
+        2180
+      ],
+      "tree_path": "class.AppState::method.refreshPreview",
+      "source_hash": "sha256:e2e6e9c4f2ce37047a334da00f600257e8be16f7ed013d7fcf330da8110c49ca",
+      "source_anchor": "  refreshPreview(): void {"
+    },
+    {
+      "item": "AppState::beginEditKey",
+      "reviewed": true,
+      "intent": "幂等记录当前正在检查器编辑关键帧的片段与曲线键，触发自动双帧并排预览判据。",
+      "source_span": [
+        2185,
+        2189
+      ],
+      "tree_path": "class.AppState::method.beginEditKey",
+      "source_hash": "sha256:19049ea35dab3e7902aa0a5ae9910531867bb66c949cadd44cf62436ac04ee49",
+      "source_anchor": "  beginEditKey(clipId: string, curveKey: string): void {"
+    },
+    {
+      "item": "AppState::endEditKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2192,
+        2194
+      ],
+      "tree_path": "class.AppState::method.endEditKey",
+      "source_hash": "sha256:1c338c18b9272a68bffeec20172db3494414f9a0156b59c95a18bdf7fc6d0517",
+      "source_anchor": "  endEditKey(): void {"
+    },
+    {
+      "item": "AppState::setSplitDrag",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2197,
+        2199
+      ],
+      "tree_path": "class.AppState::method.setSplitDrag",
+      "source_hash": "sha256:f15a2807ea6aa0199a1b3fa1b18e8c4b869b4dac3f40cae967ad90f67dd2768e",
+      "source_anchor": "  setSplitDrag(active: boolean): void {"
+    },
+    {
+      "item": "AppState::attachSplit",
+      "reviewed": true,
+      "intent": "绑定预览跨剪切点双帧对比用的左右展示画布与宿主测量容器。",
+      "source_span": [
+        2202,
+        2206
+      ],
+      "tree_path": "class.AppState::method.attachSplit",
+      "source_hash": "sha256:c33ce31abfbbc3ebd5659a64c4e63549146be4341a155627eb0b498bf261d32f",
+      "source_anchor": "  attachSplit(left: HTMLCanvasElement, right: HTMLCanvasElement, measureHost: Element): void {"
+    },
+    {
+      "item": "AppState::cutAt",
+      "reviewed": true,
+      "intent": "在半帧时间容差内检索当前时刻 t 所属启用视觉轨上非隐藏片段的上游出点集合与下游覆盖集合。",
+      "source_span": [
+        2218,
+        2236
+      ],
+      "tree_path": "class.AppState::method.cutAt",
+      "source_hash": "sha256:2a1f0defada3431962e2ba185a69ac56e22b71d4bc083e5a2e6eb45407104c53",
+      "source_anchor": "  cutAt(t: number): { upstreamIds: string[]; downstreamIds: string[] } | null {"
+    },
+    {
+      "item": "AppState::splitSpec",
+      "reviewed": true,
+      "intent": "判定是否满足跨剪切点双帧并排预览条件（非播放/导出/截图、处于剪切点且正在横向拖动或编辑关联片段关键帧），返回左右采样时刻。",
+      "source_span": [
+        2254,
+        2272
+      ],
+      "tree_path": "class.AppState::method.splitSpec",
+      "source_hash": "sha256:da49ebb4ad5113eacafb4c9d9bb41c6b43ef340eb3bfa5efb589c34db074d906",
+      "source_anchor": "  private splitSpec(): { leftT: number; rightT: number } | null {"
+    },
+    {
+      "item": "AppState::renderSplit",
+      "reviewed": true,
+      "intent": "在单个同步周期内分别渲染剪切点前后两帧并读回像素按等比自适应布局绘入左右画布，最后重渲 playT 恢复主预览画布。",
+      "source_span": [
+        2282,
+        2316
+      ],
+      "tree_path": "class.AppState::method.renderSplit",
+      "source_hash": "sha256:b68722eee2aa332f78e497be344b36426c249c209beaa8fc432291e1830d723e",
+      "source_anchor": "  private renderSplit(spec: { leftT: number; rightT: number }): void {"
+    },
+    {
+      "item": "AppState::paintSplitPanel",
+      "reviewed": true,
+      "intent": "将 WebGL 自下而上读取的像素经离屏 canvas 翻行后，以纯黑底缩放绘制到并排面板画布。",
+      "source_span": [
+        2319,
+        2356
+      ],
+      "tree_path": "class.AppState::method.paintSplitPanel",
+      "source_hash": "sha256:b9c8c60088c516ccfc02e1fdf6545d873e9e90aa04c6e35a24cd014d7669801e",
+      "source_anchor": "  private paintSplitPanel("
+    },
+    {
+      "item": "AppState::setSplitVisible",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2358,
+        2360
+      ],
+      "tree_path": "class.AppState::method.setSplitVisible",
+      "source_hash": "sha256:7c1ed5864c5e15ba5b0cd240c103291ad3e3b080465cf8d779ba806f247ab6de",
+      "source_anchor": "  private setSplitVisible(v: boolean): void {"
+    },
+    {
+      "item": "AppState::beginKeyPick",
+      "reviewed": true,
+      "intent": "进入抠图吸管取色模式并闪现操作提示。",
+      "source_span": [
+        2365,
+        2368
+      ],
+      "tree_path": "class.AppState::method.beginKeyPick",
+      "source_hash": "sha256:372b9cd2bdd047c1f30dacc8880caa454ab01077be9fee32b776f83bf20de2fe",
+      "source_anchor": "  beginKeyPick(clipId: string): void {"
+    },
+    {
+      "item": "AppState::cancelKeyPick",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2371,
+        2373
+      ],
+      "tree_path": "class.AppState::method.cancelKeyPick",
+      "source_hash": "sha256:69acf45a6fa504aba58ec653c60afd2e23e14d4f4faaf62f5df5a7c3125bc5b6",
+      "source_anchor": "  cancelKeyPick(): void {"
+    },
+    {
+      "item": "AppState::pickKeyColorAt",
+      "reviewed": true,
+      "intent": "将屏幕坐标映射为画布 UV，在单同步任务内仅渲染目标片段所在视觉轨、readPixels 取色（翻转 Y 行）并立即还原全合成帧，随后一笔更新色键颜色并退出取色模式。",
+      "source_span": [
+        2393,
+        2469
+      ],
+      "tree_path": "class.AppState::method.pickKeyColorAt",
+      "source_hash": "sha256:e61f825e790d377ca12853eabfe72a4250358fa58979c2b72c06aeab926c30e0",
+      "source_anchor": "  pickKeyColorAt(clientX: number, clientY: number): void {"
+    },
+    {
+      "item": "AppState::snapshotFrame",
+      "reviewed": true,
+      "intent": "防连点锁保护下，对齐当前帧栅格并通过 withExportFrame 在工程分辨率下导出 PNG Blob 与重放元信息，finally 中强制 refreshPreview 还原画布。",
+      "source_span": [
+        2492,
+        2518
+      ],
+      "tree_path": "class.AppState::method.snapshotFrame",
+      "source_hash": "sha256:005842bf89bd01fd082b135b249d4fb8e86d70e96471c50abdf6ea6808cda7e3",
+      "source_anchor": "  async snapshotFrame(): Promise<SnapshotResult | null> {"
+    },
+    {
+      "item": "AppState::registerGestureCancel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2521,
+        2523
+      ],
+      "tree_path": "class.AppState::method.registerGestureCancel",
+      "source_hash": "sha256:d7122ae0e323497e60140c3282497b192e059dd3136d6e5ff64861a5a64fbb01",
+      "source_anchor": "  registerGestureCancel(fn: (() => void) | null): void {"
+    },
+    {
+      "item": "AppState::cancelGesture",
+      "reviewed": true,
+      "intent": "执行并清空挂起的编辑手势取消钩子，确保事务提交（如 Agent 写入）前不存在悬空 beginTx。",
+      "source_span": [
+        2534,
+        2537
+      ],
+      "tree_path": "class.AppState::method.cancelGesture",
+      "source_hash": "sha256:3bf3841aadc7ee9b13a430f0f9f62273c45467e997829e2884b41c11fdabff26",
+      "source_anchor": "  cancelGesture(): void {"
+    },
+    {
+      "item": "AppState::constructor",
+      "reviewed": true,
+      "intent": "初始化 AppState：加载并归一化 localStorage 界面偏好，恢复面板开关/尺寸、预览配置、按形态分存的吸附档位及排版/节拍器状态。",
+      "source_span": [
+        2541,
+        2579
+      ],
+      "tree_path": "class.AppState::method.constructor",
+      "source_hash": "sha256:efc09f4c2e601ec4ccf314f91f3fc19493844c2033353bf364f5b94571ec5539",
+      "source_anchor": "  constructor() {"
+    },
+    {
+      "item": "AppState::effectivePreviewScale",
+      "reviewed": true,
+      "intent": "计算当前实际预览缩放倍率：开启暂停回全质且非播放中返回 1，否则返回 previewScale。",
+      "source_span": [
+        2588,
+        2591
+      ],
+      "tree_path": "class.AppState::method.effectivePreviewScale",
+      "source_hash": "sha256:45dd61e89b33e545c5655bbf32267e7cd9de8c667f6e2bbac0af4d02e81b3fa2",
+      "source_anchor": "  get effectivePreviewScale(): number {"
+    },
+    {
+      "item": "AppState::setPreviewFpsDiv",
+      "reviewed": true,
+      "intent": "归一化并更新预览帧率分母，变化时持久化偏好。",
+      "source_span": [
+        2593,
+        2598
+      ],
+      "tree_path": "class.AppState::method.setPreviewFpsDiv",
+      "source_hash": "sha256:21257b5291ca243032c4950920c51fbc2f06868ceb6eab22ca0cd30f4b2dfd29",
+      "source_anchor": "  setPreviewFpsDiv(v: number): void {"
+    },
+    {
+      "item": "AppState::setPreviewScale",
+      "reviewed": true,
+      "intent": "归一化并更新预览分辨率缩放档位，变化时持久化偏好。",
+      "source_span": [
+        2600,
+        2605
+      ],
+      "tree_path": "class.AppState::method.setPreviewScale",
+      "source_hash": "sha256:b9e321b2f7365d2f85e9a7701a53ce33c0fd51251abb58d4b4d38707b54dbb00",
+      "source_anchor": "  setPreviewScale(v: number): void {"
+    },
+    {
+      "item": "AppState::setPreviewRestoreOnPause",
+      "reviewed": true,
+      "intent": "更新暂停回全质开关并持久化偏好。",
+      "source_span": [
+        2607,
+        2611
+      ],
+      "tree_path": "class.AppState::method.setPreviewRestoreOnPause",
+      "source_hash": "sha256:f8837ed7782342a3a9f0095a81b19037aa7eb9ef3bacc78a72fb7a05f8c4de3a",
+      "source_anchor": "  setPreviewRestoreOnPause(v: boolean): void {"
+    },
+    {
+      "item": "AppState::setPreviewBarCollapsed",
+      "reviewed": true,
+      "intent": "更新预览工具条折叠态并持久化偏好。",
+      "source_span": [
+        2613,
+        2617
+      ],
+      "tree_path": "class.AppState::method.setPreviewBarCollapsed",
+      "source_hash": "sha256:b821067d6f0409cc6ba6956d8a287e4738441445d1bffe4f8bb60b66117e0dca",
+      "source_anchor": "  setPreviewBarCollapsed(v: boolean): void {"
+    },
+    {
+      "item": "AppState::setShotNotes",
+      "reviewed": true,
+      "intent": "更新分镜说明浮层显示开关并持久化偏好。",
+      "source_span": [
+        2619,
+        2623
+      ],
+      "tree_path": "class.AppState::method.setShotNotes",
+      "source_hash": "sha256:e6b6f1dfdd055bbad00952d89936e91f7908080fd54e0d192588c5d47ef9b9e1",
+      "source_anchor": "  setShotNotes(v: boolean): void {"
+    },
+    {
+      "item": "AppState::setScaleLinked",
+      "reviewed": true,
+      "intent": "更新检查器缩放 X/Y 联动开关并持久化偏好。",
+      "source_span": [
+        2626,
+        2630
+      ],
+      "tree_path": "class.AppState::method.setScaleLinked",
+      "source_hash": "sha256:f365a72614da9e635a26bcaa3e954e9224be934554e42166ec342157cb91eef1",
+      "source_anchor": "  setScaleLinked(v: boolean): void {"
+    },
+    {
+      "item": "AppState::setSnap",
+      "reviewed": true,
+      "intent": "校验吸附档位属于当前时间轴形态（不符则回落形态默认），同步记录到 snapByMode 与 snap 并持久化偏好。",
+      "source_span": [
+        2636,
+        2644
+      ],
+      "tree_path": "class.AppState::method.setSnap",
+      "source_hash": "sha256:c0bb28dd2c8d6937fbd94fd0b80aa3845864e781d1bf887b81c31a0a92489345",
+      "source_anchor": "  setSnap(v: SnapMode): void {"
+    },
+    {
+      "item": "AppState::setTimelineMode",
+      "reviewed": true,
+      "intent": "切换时间轴形态（beat/standard），从 snapByMode 恢复该形态上次使用的吸附档位并持久化偏好。",
+      "source_span": [
+        2653,
+        2659
+      ],
+      "tree_path": "class.AppState::method.setTimelineMode",
+      "source_hash": "sha256:3a779e1b7536bc62b0f57d170fd813d543979956087f37cb9ed25349ce284c07",
+      "source_anchor": "  setTimelineMode(v: TimelineMode): void {"
+    },
+    {
+      "item": "AppState::setShortcutScheme",
+      "reviewed": true,
+      "intent": "归一化并更新快捷键方案，变化时持久化偏好。",
+      "source_span": [
+        2661,
+        2666
+      ],
+      "tree_path": "class.AppState::method.setShortcutScheme",
+      "source_hash": "sha256:cfd87facc2ae95c589a215ac91ea25e2a1ea6c504d114bcc1a650d68819a1493",
+      "source_anchor": "  setShortcutScheme(v: ShortcutScheme): void {"
+    },
+    {
+      "item": "AppState::setMascotEnabled",
+      "reviewed": true,
+      "intent": "更新看板娘显示开关并持久化偏好。",
+      "source_span": [
+        2669,
+        2673
+      ],
+      "tree_path": "class.AppState::method.setMascotEnabled",
+      "source_hash": "sha256:f70bc6833ed6f08be602454a35e223657317dfeaa5753f4593310c8741944798",
+      "source_anchor": "  setMascotEnabled(v: boolean): void {"
+    },
+    {
+      "item": "AppState::setDrawerOpen",
+      "reviewed": true,
+      "intent": "更新检查器抽屉可见性并持久化偏好。",
+      "source_span": [
+        2675,
+        2679
+      ],
+      "tree_path": "class.AppState::method.setDrawerOpen",
+      "source_hash": "sha256:24585a31c9639be542212f71a6ceb104869983761f7c1a9c2c5486964c81c05e",
+      "source_anchor": "  setDrawerOpen(open: boolean): void {"
+    },
+    {
+      "item": "AppState::toggleDrawer",
+      "reviewed": true,
+      "intent": "三态切换右侧检查器：关→开且展开；开但折叠→展开；开且展开→关。",
+      "source_span": [
+        2687,
+        2699
+      ],
+      "tree_path": "class.AppState::method.toggleDrawer",
+      "source_hash": "sha256:3270695457e6eb74fc2a822651fbba1f6e969d651a9821580b4a27be49ecdef8",
+      "source_anchor": "  toggleDrawer(): void {"
+    },
+    {
+      "item": "AppState::setDrawerWidth",
+      "reviewed": true,
+      "intent": "夹取并更新检查器宽度，变化时持久化偏好。",
+      "source_span": [
+        2701,
+        2706
+      ],
+      "tree_path": "class.AppState::method.setDrawerWidth",
+      "source_hash": "sha256:7f3380d1dfac6d17c82ef8732f0b28494d5093124097a43e6b2fb7459e9acbea",
+      "source_anchor": "  setDrawerWidth(w: number): void {"
+    },
+    {
+      "item": "AppState::setDrawerCollapsed",
+      "reviewed": true,
+      "intent": "更新检查器分节折叠态（保留右列及插件分节）并持久化偏好。",
+      "source_span": [
+        2708,
+        2712
+      ],
+      "tree_path": "class.AppState::method.setDrawerCollapsed",
+      "source_hash": "sha256:c4663ba64be1caabe7b5e6c13aaff429f59000f8403f1defc1423c2cbb8efbe6",
+      "source_anchor": "  setDrawerCollapsed(v: boolean): void {"
+    },
+    {
+      "item": "AppState::toggleDrawerCollapsed",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2714,
+        2716
+      ],
+      "tree_path": "class.AppState::method.toggleDrawerCollapsed",
+      "source_hash": "sha256:c9e7134dd5a9e5674f030ca26b330681f446742f2b78b500f788aaf9d51a16df",
+      "source_anchor": "  toggleDrawerCollapsed(): void {"
+    },
+    {
+      "item": "AppState::setMediaPoolOpen",
+      "reviewed": true,
+      "intent": "开关媒体池抽屉：打开时先退出调色/画廊页并互斥收起左列其余三个抽屉，持久化偏好。",
+      "source_span": [
+        2718,
+        2735
+      ],
+      "tree_path": "class.AppState::method.setMediaPoolOpen",
+      "source_hash": "sha256:002b0b991f1c073026eeda2e3c2e7a99ffc7eabc2662d174939c8d3df7d56c12",
+      "source_anchor": "  setMediaPoolOpen(open: boolean): void {"
+    },
+    {
+      "item": "AppState::toggleMediaPool",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2737,
+        2739
+      ],
+      "tree_path": "class.AppState::method.toggleMediaPool",
+      "source_hash": "sha256:f66d371b19648e7679110a04ed0ad505c8352bdb689a68d754615b69b4fe55e4",
+      "source_anchor": "  toggleMediaPool(): void {"
+    },
+    {
+      "item": "AppState::setModulatorOpen",
+      "reviewed": true,
+      "intent": "开关调制器抽屉：打开时先退出调色/画廊页并互斥收起左列其余三个抽屉，持久化偏好。",
+      "source_span": [
+        2741,
+        2753
+      ],
+      "tree_path": "class.AppState::method.setModulatorOpen",
+      "source_hash": "sha256:d4ebbb5951c90837bfcf043eb131e7d7943e1ef8c302b1b7ef90045d3ed662a3",
+      "source_anchor": "  setModulatorOpen(open: boolean): void {"
+    },
+    {
+      "item": "AppState::toggleModulatorPanel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2755,
+        2757
+      ],
+      "tree_path": "class.AppState::method.toggleModulatorPanel",
+      "source_hash": "sha256:d09a34b3955f1a735465d9e51fc268a9eae635e520b7e61cf578d118345e54f2",
+      "source_anchor": "  toggleModulatorPanel(): void {"
+    },
+    {
+      "item": "AppState::setIssuesOpen",
+      "reviewed": true,
+      "intent": "开关问题批注抽屉：打开时先退出调色/画廊页并互斥收起左列其余三个抽屉，持久化偏好。",
+      "source_span": [
+        2765,
+        2776
+      ],
+      "tree_path": "class.AppState::method.setIssuesOpen",
+      "source_hash": "sha256:03b50d7f5125b765eba4eaadbcf6ec31227a7252faa9f1011190889000dc39ac",
+      "source_anchor": "  setIssuesOpen(open: boolean): void {"
+    },
+    {
+      "item": "AppState::toggleIssuesPanel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2778,
+        2780
+      ],
+      "tree_path": "class.AppState::method.toggleIssuesPanel",
+      "source_hash": "sha256:60c4660b1b14971c52cadf7fc02b11b496eaa0f7f662ffdb89889cedf169b293",
+      "source_anchor": "  toggleIssuesPanel(): void {"
+    },
+    {
+      "item": "AppState::selectIssue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2783,
+        2785
+      ],
+      "tree_path": "class.AppState::method.selectIssue",
+      "source_hash": "sha256:9bf3973900a6de1c164e968c0a52bf1876122287ef053a90ff870a9e1764e9f9",
+      "source_anchor": "  selectIssue(id: string | null): void {"
+    },
+    {
+      "item": "AppState::openModulatorEditor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2787,
+        2789
+      ],
+      "tree_path": "class.AppState::method.openModulatorEditor",
+      "source_hash": "sha256:5410c53f1195c12e3ea40ee954a8c9a216a746f2bfadf12fd47eaba8f9a3ab94",
+      "source_anchor": "  openModulatorEditor(id: string): void {"
+    },
+    {
+      "item": "AppState::closeModulatorEditor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2791,
+        2793
+      ],
+      "tree_path": "class.AppState::method.closeModulatorEditor",
+      "source_hash": "sha256:3e6dd218d162c33963cbadab3cf35766d7633ade04b783977965e3477982883e",
+      "source_anchor": "  closeModulatorEditor(): void {"
+    },
+    {
+      "item": "AppState::setAgentOpen",
+      "reviewed": true,
+      "intent": "开关 Agent 抽屉：打开时先退出调色/画廊页并互斥收起左列其余三个抽屉，持久化偏好。",
+      "source_span": [
+        2795,
+        2806
+      ],
+      "tree_path": "class.AppState::method.setAgentOpen",
+      "source_hash": "sha256:2dbece16ddb01c172a7f964c831985f93f0e6214c4c100e1c80e29a6d03323ac",
+      "source_anchor": "  setAgentOpen(open: boolean): void {"
+    },
+    {
+      "item": "AppState::toggleAgent",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2808,
+        2810
+      ],
+      "tree_path": "class.AppState::method.toggleAgent",
+      "source_hash": "sha256:32f29c21439d903726e0de3564393167cf064bdece91e43bc9c3b7bda16f3565",
+      "source_anchor": "  toggleAgent(): void {"
+    },
+    {
+      "item": "AppState::setMediaPoolWidth",
+      "reviewed": true,
+      "intent": "夹取并更新左列抽屉共享宽度，变化时持久化偏好。",
+      "source_span": [
+        2812,
+        2817
+      ],
+      "tree_path": "class.AppState::method.setMediaPoolWidth",
+      "source_hash": "sha256:6ae974fe37999a06731a2cb11942a40f625600090f32948467c1c120589a8f14",
+      "source_anchor": "  setMediaPoolWidth(w: number): void {"
+    },
+    {
+      "item": "AppState::setTimelineHeight",
+      "reviewed": true,
+      "intent": "夹取并更新轨道区高度，变化时持久化偏好。",
+      "source_span": [
+        2823,
+        2828
+      ],
+      "tree_path": "class.AppState::method.setTimelineHeight",
+      "source_hash": "sha256:2181d9efa9047a82435afb6bbe5437cb602a60f5a185b53006f76263e5ba43ea",
+      "source_anchor": "  setTimelineHeight(h: number): void {"
+    },
+    {
+      "item": "AppState::setRippleEdit",
+      "reviewed": true,
+      "intent": "更新波纹删除开关并持久化偏好。",
+      "source_span": [
+        2831,
+        2835
+      ],
+      "tree_path": "class.AppState::method.setRippleEdit",
+      "source_hash": "sha256:f50b3dbea8887ea0076f156c4667b6fbb6a7e4ad95872203eab7469b1b64eb0d",
+      "source_anchor": "  setRippleEdit(on: boolean): void {"
+    },
+    {
+      "item": "AppState::setMetronome",
+      "reviewed": true,
+      "intent": "更新节拍器开关，同步通知 Metronome 实例启停并持久化偏好。",
+      "source_span": [
+        2844,
+        2849
+      ],
+      "tree_path": "class.AppState::method.setMetronome",
+      "source_hash": "sha256:f3cd2dff4438df636afe71ed1901b865dced0ef5a70d249ba6b188ecb9982adb",
+      "source_anchor": "  setMetronome(on: boolean): void {"
+    },
+    {
+      "item": "AppState::setPoolView",
+      "reviewed": true,
+      "intent": "切换媒体池展示形态（thumbs/compact）并持久化偏好。",
+      "source_span": [
+        2852,
+        2856
+      ],
+      "tree_path": "class.AppState::method.setPoolView",
+      "source_hash": "sha256:6b1baa14c32fa63972c2e5059c70e3252a0755926fcd8d41f824cdcf7b7acb39",
+      "source_anchor": "  setPoolView(view: PoolView): void {"
+    },
+    {
+      "item": "AppState::setPoolSort",
+      "reviewed": true,
+      "intent": "更新媒体池排序档位并持久化偏好。",
+      "source_span": [
+        2858,
+        2862
+      ],
+      "tree_path": "class.AppState::method.setPoolSort",
+      "source_hash": "sha256:d07709672fd313dc31fb7b6e2939ae2e20d5b6ea35d0acb150be96657ae003d3",
+      "source_anchor": "  setPoolSort(sort: PoolSort): void {"
+    },
+    {
+      "item": "AppState::setPreviewUpscale",
+      "reviewed": true,
+      "intent": "在全屏等场景切换允许预览缓冲放大（setAllowUpscale）并重同步画布尺寸，绝不误用 setExportSize。",
+      "source_span": [
+        2873,
+        2877
+      ],
+      "tree_path": "class.AppState::method.setPreviewUpscale",
+      "source_hash": "sha256:f7bd868930274819b42da6c05dd281f60f662eb935a5ff5663dbf92bcdccd202",
+      "source_anchor": "  setPreviewUpscale(on: boolean): void {"
+    },
+    {
+      "item": "AppState::persistUi",
+      "reviewed": true,
+      "intent": "收集当前所有需要跨会话保存的全局 UI 偏好字段调用 saveUiPrefs 写入 localStorage。",
+      "source_span": [
+        2879,
+        2910
+      ],
+      "tree_path": "class.AppState::method.persistUi",
+      "source_hash": "sha256:581b36440bb2a39cd6a49e8224ffa38fb7ac8412ac903960b19cfd32a17c29a9",
+      "source_anchor": "  private persistUi(): void {"
+    },
+    {
+      "item": "AppState::init",
+      "reviewed": true,
+      "intent": "挂载前初始化：先备份上次打开页签记录以免无 store 启动时的 adopt 覆盖，按需采纳初始 store 后恢复该记录（保留忽略标记）并订阅插件变更。",
+      "source_span": [
+        2995,
+        3004
+      ],
+      "tree_path": "class.AppState::method.init",
+      "source_hash": "sha256:34c687a03de71e101094a0e95b6b221d6d01d148537eda8bde7e4e9b48b68652",
+      "source_anchor": "  init(store?: ProjectStore): void {"
+    },
+    {
+      "item": "AppState::subscribePlugins",
+      "reviewed": true,
+      "intent": "进程级一次订阅 PluginHost 变更，同步递增 pluginRevision 并刷新预览。",
+      "source_span": [
+        3013,
+        3018
+      ],
+      "tree_path": "class.AppState::method.subscribePlugins",
+      "source_hash": "sha256:9b6f0f8b0fb27f505b8d472688195ef7efa3e69d71ba1921b317ac38a2eb8e5c",
+      "source_anchor": "  private subscribePlugins(): void {"
+    },
+    {
+      "item": "AppState::mountPlugins",
+      "reviewed": true,
+      "intent": "存在工程目录时将该目录下的插件按 projectId 引用计数挂载到 PluginHost。",
+      "source_span": [
+        3027,
+        3030
+      ],
+      "tree_path": "class.AppState::method.mountPlugins",
+      "source_hash": "sha256:3c7998dd3c10884b019a5b1fd192217df8004ccbfeddd1b32b22e4323b4fc3c6",
+      "source_anchor": "  async mountPlugins(projectId: string, dir: FsDirHandle | null): Promise<void> {"
+    },
+    {
+      "item": "AppState::enqueueHistory",
+      "reviewed": true,
+      "intent": "将 Agent 会话写盘任务串行链接到 historyQueue，捕获写盘错误记录 console.error 而不中断主流程。",
+      "source_span": [
+        3043,
+        3048
+      ],
+      "tree_path": "class.AppState::method.enqueueHistory",
+      "source_hash": "sha256:7688246351cf1bc36a034edf4092a5b072edb3ff33b0dac791132d9bb6e42b02",
+      "source_anchor": "  private enqueueHistory(job: () => Promise<void>): void {"
+    },
+    {
+      "item": "AppState::projectById",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3051,
+        3053
+      ],
+      "tree_path": "class.AppState::method.projectById",
+      "source_hash": "sha256:aedc77d9a70e2fe41b48bf5bb1bde28b6b4d672629242a6cb9bc884f8e1a73bd",
+      "source_anchor": "  private projectById(projectId: string): OpenProject | null {"
+    },
+    {
+      "item": "AppState::refreshAgentPlan",
+      "reviewed": true,
+      "intent": "重新读取当前工程的 plan 备忘刷新 agentPlan 状态，失败静默当无计划处理。",
+      "source_span": [
+        3076,
+        3078
+      ],
+      "tree_path": "class.AppState::method.refreshAgentPlan",
+      "source_hash": "sha256:feac3b23b2c7a55eb1fb2d5c61a8ffa424b75d9da32afd2dc57c56135915d9fe",
+      "source_anchor": "  async refreshAgentPlan(): Promise<void> {"
+    },
+    {
+      "item": "AppState::readAgentMemo",
+      "reviewed": true,
+      "intent": "读取当前工程的 Agent 备忘或计划：有工程目录时优先从磁盘读最新真源，否则读内存副本。",
+      "source_span": [
+        3080,
+        3087
+      ],
+      "tree_path": "class.AppState::method.readAgentMemo",
+      "source_hash": "sha256:359234b2a5efd084a8e77abdce22841f798fe47520bab7be694cc33b96f6df84",
+      "source_anchor": "  async readAgentMemo(kind: AgentMemoKind): Promise<AgentMemo | null> {"
+    },
+    {
+      "item": "AppState::writeAgentMemo",
+      "reviewed": true,
+      "intent": "校验长度上限后更新内存副本与磁盘（若有目录）上的 Agent 备忘，若为 plan 则立即同步 agentPlan。",
+      "source_span": [
+        3089,
+        3101
+      ],
+      "tree_path": "class.AppState::method.writeAgentMemo",
+      "source_hash": "sha256:96db2e5ada167ef3b29db92014d2180f7122dea8d68e81443e926f79c4f821b4",
+      "source_anchor": "  async writeAgentMemo(kind: AgentMemoKind, text: string): Promise<WriteMemoResult> {"
+    },
+    {
+      "item": "AppState::persistAgentImage",
+      "reviewed": true,
+      "intent": "有工程目录时将 Agent 渲染图片字节写入磁盘目录，无目录或写失败返回 false。",
+      "source_span": [
+        3107,
+        3116
+      ],
+      "tree_path": "class.AppState::method.persistAgentImage",
+      "source_hash": "sha256:c33ce2752633e8f020b6bcbc7a05849a5ac33e65a73a9a6bd8612dbc7995cced",
+      "source_anchor": "  async persistAgentImage(id: string, bytes: Uint8Array): Promise<boolean> {"
+    },
+    {
+      "item": "AppState::loadAgentImage",
+      "reviewed": true,
+      "intent": "有工程目录时从磁盘读取 Agent 历史图片字节并封装为 PNG 数据对象，缺失或无目录返回 null。",
+      "source_span": [
+        3118,
+        3123
+      ],
+      "tree_path": "class.AppState::method.loadAgentImage",
+      "source_hash": "sha256:a32c8837c0bd37b807d0a46cdba25778689c87753d777439206531144f2cffe9",
+      "source_anchor": "  async loadAgentImage(id: string): Promise<{ bytes: Uint8Array; mimeType: string } | null> {"
+    },
+    {
+      "item": "AppState::loadAgentHistory",
+      "reviewed": true,
+      "intent": "打开工程后从磁盘加载 Agent 会话历史并记录 agentHistoryDir 已对齐（单文件损坏仅警告）。",
+      "source_span": [
+        3131,
+        3142
+      ],
+      "tree_path": "class.AppState::method.loadAgentHistory",
+      "source_hash": "sha256:aeec996c52f0f1019cc65c2ca51034c8f65bf1812638904bf0cdec9c6ac7ce5e",
+      "source_anchor": "  async loadAgentHistory(projectId: string, dir: FsDirHandle | null): Promise<void> {"
+    },
+    {
+      "item": "AppState::saveAgentSession",
+      "reviewed": true,
+      "intent": "立即更新工程内存中的会话列表（upsertAgentSession），有工程目录时排队写入磁盘并清理被淘汰的旧会话文件。",
+      "source_span": [
+        3150,
+        3162
+      ],
+      "tree_path": "class.AppState::method.saveAgentSession",
+      "source_hash": "sha256:bf39d10fda1c6b5587f7e6113d9cc2a5d1a6a3ec21623d8739f9a07e2bd6bef3",
+      "source_anchor": "  saveAgentSession(projectId: string, record: AgentSessionRecord): void {"
+    },
+    {
+      "item": "AppState::deleteAgentSession",
+      "reviewed": true,
+      "intent": "从指定工程内存列表中删除会话记录，若有工程目录则排队删除对应磁盘文件。",
+      "source_span": [
+        3164,
+        3171
+      ],
+      "tree_path": "class.AppState::method.deleteAgentSession",
+      "source_hash": "sha256:c1c93ce6416167eb32005d7d963ff2f0753346654c5f9f84a3f369515430ef03",
+      "source_anchor": "  deleteAgentSession(projectId: string, sessionId: string): void {"
+    },
+    {
+      "item": "AppState::clearAgentSessions",
+      "reviewed": true,
+      "intent": "清空指定工程内存中的全部 Agent 会话记录，若有目录则排队清空磁盘历史目录。",
+      "source_span": [
+        3173,
+        3182
+      ],
+      "tree_path": "class.AppState::method.clearAgentSessions",
+      "source_hash": "sha256:2ee32ec888a21d6524eee27a2eed142c9d8dfd1cfb1b06498c63698f1b73fad5",
+      "source_anchor": "  clearAgentSessions(projectId: string): void {"
+    },
+    {
+      "item": "AppState::flushAgentHistory",
+      "reviewed": true,
+      "intent": "首次保存或目录变更（agentHistoryDir !== dir）时将内存中全量 Agent 会话历史排队补写到新目录。",
+      "source_span": [
+        3190,
+        3200
+      ],
+      "tree_path": "class.AppState::method.flushAgentHistory",
+      "source_hash": "sha256:e14bc65ef779dda443e7dc491684ec418b7f25cad20582cb54341bf08f22b819",
+      "source_anchor": "  flushAgentHistory(projectId: string, dir: FsDirHandle): void {"
+    },
+    {
+      "item": "AppState::attachPreview",
+      "reviewed": true,
+      "intent": "Preview 组件挂载时按 canvas 身份比对按需释放重建或初始化渲染服务，绑定显示容器、同步尺寸并渲染当前帧。",
+      "source_span": [
+        3215,
+        3222
+      ],
+      "tree_path": "class.AppState::method.attachPreview",
+      "source_hash": "sha256:782bb1493abdcadefb54d7dcf2e12c61e0a0de1ec0b058ca7ba6cdf980dc7b28",
+      "source_anchor": "  attachPreview(canvas: HTMLCanvasElement, host: Element): void {"
+    },
+    {
+      "item": "AppState::createHostServices",
+      "reviewed": true,
+      "intent": "幂等创建与 WebGL 上下文无关的宿主服务（音频播放器、共享时钟节拍器、ProjectAudio 分析来源、字体注册表与文本后端），在 GL 重建时保持存活。",
+      "source_span": [
+        3238,
+        3268
+      ],
+      "tree_path": "class.AppState::method.createHostServices",
+      "source_hash": "sha256:55a187c762f939cc4011b6b398e81482bdae621ff2002aaeb9691a5da9c5f15a",
+      "source_anchor": "  private createHostServices(): void {"
+    },
+    {
+      "item": "AppState::createRenderServices",
+      "reviewed": true,
+      "intent": "基于给定 canvas 装配 GL 侧渲染核心（createRenderCore、LUT 加载器、插件 Kit 校验、排版光栅化运行时、预览缓存控制器、预热钩子与 WebGL 上下文丢失/恢复监听）。",
+      "source_span": [
+        3271,
+        3415
+      ],
+      "tree_path": "class.AppState::method.createRenderServices",
+      "source_hash": "sha256:dbc2e159f235a778aacbe1caf670593010bd6f6bb4c3abd59c705b7c8c5f7b90",
+      "source_anchor": "  private createRenderServices(canvas: HTMLCanvasElement): void {"
+    },
+    {
+      "item": "AppState::resetRenderServices",
+      "reviewed": true,
+      "intent": "重置 GL 侧服务状态：解绑插件 Kit、销毁 three/layout3d/capture 纹理资源，并按 loseContext 标志决定是否显式释放旧 WebGL 上下文。",
+      "source_span": [
+        3424,
+        3441
+      ],
+      "tree_path": "class.AppState::method.resetRenderServices",
+      "source_hash": "sha256:230c59a6e0a10975894ccfdef62178188cb02adac0f7ab9a3cda5179339dbffa",
+      "source_anchor": "  private resetRenderServices(loseContext = true): void {"
+    },
+    {
+      "item": "AppState::project",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3446,
+        3448
+      ],
+      "tree_path": "class.AppState::method.project",
+      "source_hash": "sha256:dd8790503fed5aea2691eb6198cbd7e3e898ec7335c218f0b329925113fa225d",
+      "source_anchor": "  get project() {"
+    },
+    {
+      "item": "AppState::isAssetOffline",
+      "reviewed": true,
+      "intent": "脱机媒体唯一判据：同时检查资产仓可用性（含 linked 不可用）与运行期图片/视频解码登记状态。",
+      "source_span": [
+        3461,
+        3474
+      ],
+      "tree_path": "class.AppState::method.isAssetOffline",
+      "source_hash": "sha256:b6e9e818e0cdfef465e814cfeafe508dbdbe1ffbb714900a725934deed829d5b",
+      "source_anchor": "  isAssetOffline(assetId: string): boolean {"
+    },
+    {
+      "item": "AppState::noteVideoFailure",
+      "reviewed": true,
+      "intent": "按 assetId 去重后在底栏闪现一次视频解码失败提示。",
+      "source_span": [
+        3486,
+        3491
+      ],
+      "tree_path": "class.AppState::method.noteVideoFailure",
+      "source_hash": "sha256:a33cb1a704ab8fa45419b3788c7c3bf711c382c840eeb43e3e1c4f0a442eb626",
+      "source_anchor": "  private noteVideoFailure(assetId: string, reason: string): void {"
+    },
+    {
+      "item": "AppState::flash",
+      "reviewed": true,
+      "intent": "在底栏显示带级别的一次性提示文本并在 2.6 秒后自动清除（重置已有定时器）。",
+      "source_span": [
+        3494,
+        3502
+      ],
+      "tree_path": "class.AppState::method.flash",
+      "source_hash": "sha256:c2f112ff280bb64de9c4cd740c81f97933c8d1c9d4228627946d0a09a70b532b",
+      "source_anchor": "  flash(text: string, level: 'info' | 'success' | 'error' = 'info'): void {"
+    },
+    {
+      "item": "AppState::estimateBeatGrid",
+      "reviewed": true,
+      "intent": "选取起始最早的已解码音频片段运行离线节拍估计，合法结果经片段偏移换算后写入拍网格，失败或静音时不写库并提示。",
+      "source_span": [
+        3518,
+        3564
+      ],
+      "tree_path": "class.AppState::method.estimateBeatGrid",
+      "source_hash": "sha256:d2a4260cfd79ff48e3666b6b8a4b8b93f75781b9adcd5320c09879f9374a3b5a",
+      "source_anchor": "  async estimateBeatGrid(opts: { announce?: boolean } = {}): Promise<boolean> {"
+    },
+    {
+      "item": "AppState::autoEstimateIfDefault",
+      "reviewed": true,
+      "intent": "仅当当前拍网格仍为默认 120 BPM / 0 offset 时自动触发一次节拍估计，避免覆盖用户手动对拍结果。",
+      "source_span": [
+        3572,
+        3576
+      ],
+      "tree_path": "class.AppState::method.autoEstimateIfDefault",
+      "source_hash": "sha256:1f146e4e5e17ddb56e91d6fb926adf5b8a2d5fdfb43f6aee7dbe5ac4715e3b77",
+      "source_anchor": "  async autoEstimateIfDefault(): Promise<void> {"
+    },
+    {
+      "item": "AppState::beginScrub",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3591,
+        3593
+      ],
+      "tree_path": "class.AppState::method.beginScrub",
+      "source_hash": "sha256:128e3bf858d5f23880f2ed42a3115ea0b2fb014147997e771a3cc7e8a252a9d3",
+      "source_anchor": "  beginScrub(): void {"
+    },
+    {
+      "item": "AppState::endScrub",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3595,
+        3597
+      ],
+      "tree_path": "class.AppState::method.endScrub",
+      "source_hash": "sha256:d44992b08eccd8793f45c74f5d4538c58efaa728a2dd36636711f67e355beb18",
+      "source_anchor": "  endScrub(): void {"
+    },
+    {
+      "item": "AppState::syncSimBudget",
+      "reviewed": true,
+      "intent": "在 tick 早退前读取模拟滞后帧数 simLag，按导出/播放(0)、拖动(SCRUB_STEP_BUDGET_MS)或停手追赶(SCRUB_CATCHUP_BUDGET_MS)三档设置主线程模拟步进预算。",
+      "source_span": [
+        3609,
+        3625
+      ],
+      "tree_path": "class.AppState::method.syncSimBudget",
+      "source_hash": "sha256:8a51df1989cedf77c89eb088f629e6e1d79afd8b7ea33987c31becd29f50d86f",
+      "source_anchor": "  private syncSimBudget(): void {"
+    },
+    {
+      "item": "AppState::snapAtPlayhead",
+      "reviewed": true,
+      "intent": "结合当前工程拍网格、段落、fps、手打拍点与轨道片段边界计算播放头吸附后的时间，供插入与粘贴共用。",
+      "source_span": [
+        3634,
+        3640
+      ],
+      "tree_path": "class.AppState::method.snapAtPlayhead",
+      "source_hash": "sha256:6b4064bb4d7b18b103498e8d75b64d96c3b7f39efe230ce9523f301356935abe",
+      "source_anchor": "  snapAtPlayhead(): number {"
+    },
+    {
+      "item": "AppState::seek",
+      "reviewed": true,
+      "intent": "钳制目标时刻并按需吸附后更新 playT，调用 renderer.onSeek() 对齐状态、推迟 250ms 拖动缓存窗口，若在播放则重排音频。",
+      "source_span": [
+        3642,
+        3661
+      ],
+      "tree_path": "class.AppState::method.seek",
+      "source_hash": "sha256:e1250bb322e86b9ed9950c045eb97a45bd2c99a6dcf88b1748dba7bd7066083c",
+      "source_anchor": "  seek(t: number, opts: { snap?: boolean } = {}): void {"
+    },
+    {
+      "item": "AppState::playAudio",
+      "reviewed": true,
+      "intent": "预解码工程内视频音轨并注册后检查仍在播放状态再启动 AudioPlayer 与节拍器。",
+      "source_span": [
+        3669,
+        3677
+      ],
+      "tree_path": "class.AppState::method.playAudio",
+      "source_hash": "sha256:7b8996cc93e81f5ebc373ba8e86b61423e22cb9a53ee1556ed166299f990ab4a",
+      "source_anchor": "  private async playAudio(fromT: number): Promise<void> {"
+    },
+    {
+      "item": "AppState::play",
+      "reviewed": true,
+      "intent": "置播放态为 true 并从当前 playT 启动音频与节拍器播放。",
+      "source_span": [
+        3679,
+        3682
+      ],
+      "tree_path": "class.AppState::method.play",
+      "source_hash": "sha256:f80cd627802a1b418f73a9942a2692ce6ea5f46f07d08078c79f66b789aa075a",
+      "source_anchor": "  async play(): Promise<void> {"
+    },
+    {
+      "item": "AppState::pause",
+      "reviewed": true,
+      "intent": "暂停节拍器与播放器，把音频钟实际停下的时间回写到 playT，并通知预览缓存重新排期闲时烘焙。",
+      "source_span": [
+        3684,
+        3696
+      ],
+      "tree_path": "class.AppState::method.pause",
+      "source_hash": "sha256:5b5c913c225e4c292e76ea6060611d73525d5c5fea2fd02653a7f452a59e3eb5",
+      "source_anchor": "  pause(): void {"
+    },
+    {
+      "item": "AppState::stop",
+      "reviewed": true,
+      "intent": "停止播放与节拍器并将播放头归零。",
+      "source_span": [
+        3698,
+        3703
+      ],
+      "tree_path": "class.AppState::method.stop",
+      "source_hash": "sha256:14e93979ed58d076c543613b1f8c935e7f83758af5ad8db357148e04ee105647",
+      "source_anchor": "  stop(): void {"
+    },
+    {
+      "item": "AppState::togglePlay",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3705,
+        3708
+      ],
+      "tree_path": "class.AppState::method.togglePlay",
+      "source_hash": "sha256:689466f30e8a32cc54889bd4a897eaa7d4aa6408b57ef0d2e5f8d032738dc250",
+      "source_anchor": "  togglePlay(): void {"
+    },
+    {
+      "item": "AppState::tick",
+      "reviewed": true,
+      "intent": "rAF 主渲染循环：先 syncSimBudget；在导出/空工程/排版页分别早退（排版页仍推进音频钟）；播放中放弃烘焙并按 previewFpsDiv 节流与帧栅格吸附；按「双帧对比 → 缓存绘制/拖动解码 → 精确 renderFrame」互斥分支出图，最后预热段解码器、推进闲时烘焙 pump 并统计帧率。",
+      "source_span": [
+        3711,
+        3839
+      ],
+      "tree_path": "class.AppState::method.tick",
+      "source_hash": "sha256:44125331df4a2cdc436c222f8bd5fbe0a9eceb38c5c8af1ff21525b2b35f2e1e",
+      "source_anchor": "  tick(): void {"
+    },
+    {
+      "item": "AppState::advancePlayhead",
+      "reviewed": true,
+      "intent": "从音频播放器读取连续时钟推进 playT，到达工程结尾时自动暂停并对齐至 duration。",
+      "source_span": [
+        3850,
+        3859
+      ],
+      "tree_path": "class.AppState::method.advancePlayhead",
+      "source_hash": "sha256:f05c88245a16a5749811bbcd2302199a29814b0c11a913d8bcb8850d1099b5fc",
+      "source_anchor": "  private advancePlayhead(): void {"
+    },
+    {
+      "item": "AppState::countFrame",
+      "reviewed": true,
+      "intent": "每 500ms 统计一次 rAF tick 帧率用于 UI 展示（不参与渲染求值）。",
+      "source_span": [
+        3862,
+        3876
+      ],
+      "tree_path": "class.AppState::method.countFrame",
+      "source_hash": "sha256:1dfbbd7e4379a9d4ddbbaabb5d984772805a7ea81731abfd435c303239d6b12c",
+      "source_anchor": "  private countFrame(): void {"
+    },
+    {
+      "item": "appState",
+      "reviewed": true,
+      "intent": "导出的 AppState 全局响应式单例，作为全应用 UI 视图与控制层访问工程、服务及界面偏好的统一入口。",
+      "source_span": [
+        3879,
+        3879
+      ],
+      "source_hash": "sha256:bde5fa127a3af491686a5c90ba200ec0b07471805668c027bf7c7825b30ecb3b",
+      "source_anchor": "export const appState = new AppState();"
+    }
+  ]
+}

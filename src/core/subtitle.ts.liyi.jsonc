@@ -1,0 +1,502 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/subtitle.ts",
+  "specs": [
+    {
+      "item": "SUBTITLE_REF_HEIGHT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        18,
+        18
+      ],
+      "source_hash": "sha256:f568186fe665db37a8564337e2a0a064c59a315229c9d163df8cffc2895f0823",
+      "source_anchor": "export const SUBTITLE_REF_HEIGHT = 1080;"
+    },
+    {
+      "item": "MAX_SUBTITLE_TEXT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:a0802f9e5b355d0480367a42c37730546bed08e0f0d5443fe4ed860bb1ae95ad",
+      "source_anchor": "export const MAX_SUBTITLE_TEXT = 2000;"
+    },
+    {
+      "item": "MAX_SUBTITLE_CUES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:315eb229f27be70a0f4739c78ded47ca37761588ca4eb2045aaeb32a63dc7c29",
+      "source_anchor": "export const MAX_SUBTITLE_CUES = 2000;"
+    },
+    {
+      "item": "SubtitleAlign",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "tree_path": "type.SubtitleAlign",
+      "source_hash": "sha256:8fe7ee7f46c141a3b70917f7332d4e4074ea1d50d4592a874f8c2c0187cee0cf",
+      "source_anchor": "export type SubtitleAlign = 'left' | 'center' | 'right';"
+    },
+    {
+      "item": "SubtitleVertical",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "tree_path": "type.SubtitleVertical",
+      "source_hash": "sha256:5d56e405156bbb24c9b0bfc9c758d2fd1f3aaefcb4c7fdccdf63c2d0263e95ba",
+      "source_anchor": "export type SubtitleVertical = 'top' | 'middle' | 'bottom';"
+    },
+    {
+      "item": "SubtitleStyle",
+      "reviewed": true,
+      "intent": "字幕样式模型：所有 px 尺寸以 SUBTITLE_REF_HEIGHT (1080) 为参考画布基准，含纵向位置、书写方向、可调阴影与贴字背景框。",
+      "source_span": [
+        31,
+        76
+      ],
+      "tree_path": "interface.SubtitleStyle",
+      "source_hash": "sha256:ddc4bb74b09756f32529f33637ab78b986d4d64e47ca5efa664c3b6b8c6d0d7c",
+      "source_anchor": "export interface SubtitleStyle {"
+    },
+    {
+      "item": "DEFAULT_SUBTITLE_SIZE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        82,
+        82
+      ],
+      "source_hash": "sha256:6d7162e899d6d0b9d7eae34c84b97d1f2c83b4bc7d86166e860f84c96fc4ec24",
+      "source_anchor": "const DEFAULT_SUBTITLE_SIZE = 64;"
+    },
+    {
+      "item": "legacyShadowY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        87
+      ],
+      "tree_path": "fn.legacyShadowY",
+      "source_hash": "sha256:bb75270f3a466adda742971f8e9eafbe153ae6bf046249e0b0fb862aecb20e0f",
+      "source_anchor": "function legacyShadowY(size: number): number {"
+    },
+    {
+      "item": "legacyShadowBlur",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        88,
+        90
+      ],
+      "tree_path": "fn.legacyShadowBlur",
+      "source_hash": "sha256:e16da46ceb058bcbeaed918ab4351c7f92c7a4ab055670cd64e2d05d501f53fe",
+      "source_anchor": "function legacyShadowBlur(size: number): number {"
+    },
+    {
+      "item": "defaultSubtitleStyle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        92,
+        117
+      ],
+      "tree_path": "fn.defaultSubtitleStyle",
+      "source_hash": "sha256:e4f37b8f8b133240c91293f1dd1c132a7a7baa4be04fe48a6e99e33c07e45f35",
+      "source_anchor": "export function defaultSubtitleStyle(): SubtitleStyle {"
+    },
+    {
+      "item": "SUBTITLE_STYLE_KEYS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        122,
+        122
+      ],
+      "source_hash": "sha256:57835c8e7920436551c9dd6c360fa2c2abf29aea1fc9a3ab82b4599b28ea80dd",
+      "source_anchor": "export const SUBTITLE_STYLE_KEYS = Object.keys(defaultSubtitleStyle()) as (keyof SubtitleStyle)[];"
+    },
+    {
+      "item": "HEX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        124,
+        124
+      ],
+      "source_hash": "sha256:49ef965f0e3497dac51407a49c40d545699423d7c3113951e791dfd5ca35a4d8",
+      "source_anchor": "const HEX = /^#[0-9a-fA-F]{6}$/;"
+    },
+    {
+      "item": "isSubtitleColor",
+      "reviewed": true,
+      "intent": "校验字幕颜色字符串为 #rrggbb 或合法色板引用（@ 语法）。",
+      "source_span": [
+        127,
+        129
+      ],
+      "tree_path": "fn.isSubtitleColor",
+      "source_hash": "sha256:d24dfb928e9297d9330443e0f90a9900f7f293fc9eaf2defb05b5138a9bd88b5",
+      "source_anchor": "function isSubtitleColor(v: unknown): v is string {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        131,
+        135
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:b41e69338b4effb6c409268a63406e6e0071310ed1fc504e76f2ecc4a059da3f",
+      "source_anchor": "function num(v: unknown, lo: number, hi: number, fallback: number): number {"
+    },
+    {
+      "item": "color",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        137,
+        139
+      ],
+      "tree_path": "fn.color",
+      "source_hash": "sha256:c1c83f607ad82b3cedb557fff9d35279958cdb4e9ea2dc5f3251062eae349bfe",
+      "source_anchor": "function color(v: unknown, fallback: string): string {"
+    },
+    {
+      "item": "flag",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        142,
+        145
+      ],
+      "tree_path": "fn.flag",
+      "source_hash": "sha256:c99268260f4820d02c35b9da46bb1209c93d06dbe54397a7c725ca395c090608",
+      "source_anchor": "function flag(v: unknown, fallback: boolean): boolean {"
+    },
+    {
+      "item": "sanitizeSubtitleStyle",
+      "reviewed": true,
+      "intent": "永不抛错地清洗字幕样式：钳制字号/字重整百/边距/透明度，并仅在缺失新阴影字段时按字号折回旧版阴影比例以兼容老工程。",
+      "source_span": [
+        151,
+        188
+      ],
+      "tree_path": "fn.sanitizeSubtitleStyle",
+      "source_hash": "sha256:ba24c501e023c06c07a8931b46fffb161bb817c0a0055fb765092d377aedeb87",
+      "source_anchor": "export function sanitizeSubtitleStyle(raw: unknown): SubtitleStyle {"
+    },
+    {
+      "item": "sanitizeSubtitleText",
+      "reviewed": true,
+      "intent": "规范化换行为 LF 并截断至 MAX_SUBTITLE_TEXT，非字符串归空串。",
+      "source_span": [
+        191,
+        194
+      ],
+      "tree_path": "fn.sanitizeSubtitleText",
+      "source_hash": "sha256:f5126d87604260fe3bc4ce1218587c537a1c3f07d217c80c38b477e2b7202a96",
+      "source_anchor": "export function sanitizeSubtitleText(raw: unknown): string {"
+    },
+    {
+      "item": "subtitleLabel",
+      "reviewed": true,
+      "intent": "提取字幕文本首个非空行前 40 字符作为时间轴默认显示标签。",
+      "source_span": [
+        203,
+        206
+      ],
+      "tree_path": "fn.subtitleLabel",
+      "source_hash": "sha256:41dd0823cf0637876f120a8437e11fde434c74927f808baea7875c1456c70805",
+      "source_anchor": "export function subtitleLabel(text: string): string {"
+    },
+    {
+      "item": "SubtitleParamKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        210,
+        210
+      ],
+      "tree_path": "type.SubtitleParamKey",
+      "source_hash": "sha256:f3c248dd7542aa618535ffae6f8dbbb940667c97ef1490325253bf5461c68814",
+      "source_anchor": "export type SubtitleParamKey = 'text' | keyof SubtitleStyle;"
+    },
+    {
+      "item": "SubtitleParamType",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        212,
+        212
+      ],
+      "tree_path": "type.SubtitleParamType",
+      "source_hash": "sha256:4901c4237a72f82ecca37c0f5f5ea2fde3d61631ffc0575363d46c8d355b4130",
+      "source_anchor": "export type SubtitleParamType = 'text' | 'font' | 'select' | 'range' | 'color' | 'checkbox';"
+    },
+    {
+      "item": "SubtitleParamDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        214,
+        230
+      ],
+      "tree_path": "interface.SubtitleParamDef",
+      "source_hash": "sha256:3873649db46ec445649edcb5602b602ab61c6323d145587b8713182cf150083e",
+      "source_anchor": "export interface SubtitleParamDef {"
+    },
+    {
+      "item": "SUBTITLE_PARAMS",
+      "reviewed": true,
+      "intent": "字幕检查器常量参数表（保持稳定顺序与类型以支持多选批量编辑，text 项标 batch=false）。",
+      "source_span": [
+        238,
+        304
+      ],
+      "source_hash": "sha256:51cf21c651c3d7ebdfdec740d7ac3c7a171e325581dece414a32eb3baa482321",
+      "source_anchor": "export const SUBTITLE_PARAMS: readonly SubtitleParamDef[] = ["
+    },
+    {
+      "item": "subtitleParamDef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        307,
+        309
+      ],
+      "tree_path": "fn.subtitleParamDef",
+      "source_hash": "sha256:97aae3e678a346ed05195ee1548de321680a3f480482efe4bdf6673d529f17a2",
+      "source_anchor": "export function subtitleParamDef(key: SubtitleParamKey): SubtitleParamDef | undefined {"
+    },
+    {
+      "item": "readSubtitleParam",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        312,
+        316
+      ],
+      "tree_path": "fn.readSubtitleParam",
+      "source_hash": "sha256:824fbd5156e6289294d5c6dbc9ebd5ad3c1ed98670deec095edcab95db97ff65",
+      "source_anchor": "export function readSubtitleParam(text: string, style: SubtitleStyle, key: SubtitleParamKey): number | string {"
+    },
+    {
+      "item": "applySubtitleParam",
+      "reviewed": true,
+      "intent": "按 SUBTITLE_PARAMS 同套钳制规则就地写入单个样式参数，保证编辑态与打开工程清洗规则完全一致。",
+      "source_span": [
+        325,
+        368
+      ],
+      "tree_path": "fn.applySubtitleParam",
+      "source_hash": "sha256:6e35c3745a0c49c12c0fbc34cebf0933aafa187f158051571d1ac6e2d2aa2a54",
+      "source_anchor": "export function applySubtitleParam(style: SubtitleStyle, key: Exclude<SubtitleParamKey, 'text'>, value: number | string): void {"
+    },
+    {
+      "item": "SubtitleFormat",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        372,
+        372
+      ],
+      "tree_path": "type.SubtitleFormat",
+      "source_hash": "sha256:1c873566f6e37782354ae646b02641987187ad2379fae6b76f07a56ff77ce49c",
+      "source_anchor": "export type SubtitleFormat = 'srt' | 'vtt' | 'lrc';"
+    },
+    {
+      "item": "SubtitleCue",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        374,
+        380
+      ],
+      "tree_path": "interface.SubtitleCue",
+      "source_hash": "sha256:7d3ef4726bf732f61a1230a5e1d5297ace38b1ac06c54ab09dc836fe40cd9591",
+      "source_anchor": "export interface SubtitleCue {"
+    },
+    {
+      "item": "SubtitleParseResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        382,
+        391
+      ],
+      "tree_path": "interface.SubtitleParseResult",
+      "source_hash": "sha256:185c1ef1d3f796eedd6e4bd9a30f5f6b7a561d8f722e97c193677c85f05019e1",
+      "source_anchor": "export interface SubtitleParseResult {"
+    },
+    {
+      "item": "SubtitleTrackPlan",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        394,
+        398
+      ],
+      "tree_path": "interface.SubtitleTrackPlan",
+      "source_hash": "sha256:a14409b82822c4e83f9cf77075a4721c8244c1219b64d177756c7fb4f9b37195",
+      "source_anchor": "export interface SubtitleTrackPlan {"
+    },
+    {
+      "item": "SUBTITLE_LANE_VERTICALS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        400,
+        400
+      ],
+      "source_hash": "sha256:7f686be1286f8ba1aa3ca6bbbb7b28c6fd68d171ce4e6cfff515c91d92e86632",
+      "source_anchor": "const SUBTITLE_LANE_VERTICALS: readonly SubtitleVertical[] = ['bottom', 'top', 'middle'];"
+    },
+    {
+      "item": "planSubtitleTracks",
+      "reviewed": true,
+      "intent": "将可能时间重叠的字幕条目按起始时间贪心分配到互不重叠的多条轨道（轨道数等于最大并发数），并为各轨轮换赋予不同默认纵向位置避免重叠遮挡。",
+      "source_span": [
+        410,
+        428
+      ],
+      "tree_path": "fn.planSubtitleTracks",
+      "source_hash": "sha256:d2f6461a35623415fcc12930aa790eb345f619ef2b783ba436b3e41387607e0f",
+      "source_anchor": "export function planSubtitleTracks(cues: readonly SubtitleCue[]): SubtitleTrackPlan[] {"
+    },
+    {
+      "item": "subtitleFormatOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        431,
+        437
+      ],
+      "tree_path": "fn.subtitleFormatOf",
+      "source_hash": "sha256:5f1ba52117befdf1276c2b41f03fc851f0673b2433c716a5198c9130e6107913",
+      "source_anchor": "export function subtitleFormatOf(name: string): SubtitleFormat | null {"
+    },
+    {
+      "item": "parseSubtitleTime",
+      "reviewed": true,
+      "intent": "解析 SRT/VTT/LRC 时间戳为秒，分/秒超 60 或格式无效返回 null。",
+      "source_span": [
+        445,
+        456
+      ],
+      "tree_path": "fn.parseSubtitleTime",
+      "source_hash": "sha256:78bf036f6e3648330f5268e05a5b6b112ee07b42b1c7913a17b8b110c0ca4af3",
+      "source_anchor": "export function parseSubtitleTime(raw: string): number | null {"
+    },
+    {
+      "item": "cleanCueText",
+      "reviewed": true,
+      "intent": "剥离 HTML 标签、解码常见实体、将 \\N 转为换行并修剪行尾空白。",
+      "source_span": [
+        459,
+        470
+      ],
+      "tree_path": "fn.cleanCueText",
+      "source_hash": "sha256:27498a38e35ffa82074195646b57349e2fb6f3521ab6afdbdac75a1f817bf1ee",
+      "source_anchor": "function cleanCueText(raw: string): string {"
+    },
+    {
+      "item": "parseTimedBlocks",
+      "reviewed": true,
+      "intent": "解析 SRT/VTT 时间块，忽略头与注释块，丢弃时间无效或空文本块（计入 dropped）并保留重叠条目。",
+      "source_span": [
+        473,
+        498
+      ],
+      "tree_path": "fn.parseTimedBlocks",
+      "source_hash": "sha256:2ab67e9b6f3012dfe1c96bcbbed991fadc92244010009fe77b937f2a7cdf9041",
+      "source_anchor": "function parseTimedBlocks(body: string, format: 'srt' | 'vtt'): SubtitleParseResult {"
+    },
+    {
+      "item": "LRC_TAIL_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        509,
+        509
+      ],
+      "source_hash": "sha256:1af560147580a2c32148d167fc394c69c3b616286586ae7de918dba5600dd5b3",
+      "source_anchor": "const LRC_TAIL_SEC = 6;"
+    },
+    {
+      "item": "lrcStampTime",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        512,
+        518
+      ],
+      "tree_path": "fn.lrcStampTime",
+      "source_hash": "sha256:a949d22e26ba6af003ffed4c0f8eda7bb26ce860a6743dda75eccff8a56ee992",
+      "source_anchor": "function lrcStampTime(minRaw: string, secRaw: string, fracRaw?: string): number | null {"
+    },
+    {
+      "item": "parseLrc",
+      "reviewed": true,
+      "intent": "解析 LRC 歌词（支持单行多时间戳与 [offset:±ms] 整体偏移），同时刻双语行共享下一不同时刻作为结束时间，最后一句补 LRC_TAIL_SEC。",
+      "source_span": [
+        520,
+        565
+      ],
+      "tree_path": "fn.parseLrc",
+      "source_hash": "sha256:6214e5954f93657c3b23d3d3c9709633a8c2890fbc737532d2da528610aba66e",
+      "source_anchor": "function parseLrc(body: string): SubtitleParseResult {"
+    },
+    {
+      "item": "finishCues",
+      "reviewed": true,
+      "intent": "对解析条目排序、去重、过滤时长不足 0.02s 的无效块并截断至 MAX_SUBTITLE_CUES，完整保留合法重叠条目。",
+      "source_span": [
+        568,
+        594
+      ],
+      "tree_path": "fn.finishCues",
+      "source_hash": "sha256:66684acb2f2063cbfe06f89ff80ef77990ca8046e9500a2f5af85d9f76c7b8d4",
+      "source_anchor": "function finishCues(format: SubtitleFormat, input: SubtitleCue[], dropped: number): SubtitleParseResult {"
+    },
+    {
+      "item": "decodeSubtitleBytes",
+      "reviewed": true,
+      "intent": "按 BOM（UTF-8 / UTF-16 LE/BE）解码字幕字节，无 BOM 时优先 UTF-8，若含 U+FFFD 替换符则回退严格 GB18030 解码。",
+      "source_span": [
+        604,
+        623
+      ],
+      "tree_path": "fn.decodeSubtitleBytes",
+      "source_hash": "sha256:77b4ecc7b1cad179ca318db38eef07b20f060463afda48c5a751e98bf407b1cb",
+      "source_anchor": "export function decodeSubtitleBytes(raw: ArrayBuffer | Uint8Array): string {"
+    },
+    {
+      "item": "parseSubtitle",
+      "reviewed": true,
+      "intent": "按扩展名分派解析 SRT/VTT/LRC 字幕文本；扩展名不认识返回 null，认识但无有效条目仍返回含 cues:[] 的结果。",
+      "source_span": [
+        629,
+        635
+      ],
+      "tree_path": "fn.parseSubtitle",
+      "source_hash": "sha256:6d1edaa4fd3e570e94d2602b319fa3530f973212dfa0ef3f5fa12a1686451f80",
+      "source_anchor": "export function parseSubtitle(name: string, raw: string): SubtitleParseResult | null {"
+    }
+  ]
+}

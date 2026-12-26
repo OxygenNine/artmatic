@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pixel-sort.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "像素排序（近似拉丝）着色器定义（compose 绑定 threshold/ceiling/range/reverse 浮点及 selectInt('direction', { horizontal: 0, vertical: 1 })）：计算当前像素亮度 luma 并归一化到 [min(threshold, ceiling), max(threshold, ceiling)] 区间（跨度 <= 0.001 时归零），乘以 u_range 与由 u_reverse > 0.5 决定的正负符号，按 u_direction 沿水平或垂直像素步长偏移 vUv 后单次重采样输出。",
+      "source_span": [
+        10,
+        35
+      ],
+      "source_hash": "sha256:a48479bb53fac207f6b9b6cd2bac5131d183597df35414c28415ec3881590646",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

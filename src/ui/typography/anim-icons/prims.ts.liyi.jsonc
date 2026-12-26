@@ -1,0 +1,90 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "prims.ts",
+  "specs": [
+    {
+      "item": "AnimIconPrim",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        17,
+        36
+      ],
+      "tree_path": "type.AnimIconPrim",
+      "source_hash": "sha256:bd395722a691d0423b8b9645b77ee25ea152ba17f8d3427c0a5f30a7c6ddd382",
+      "source_anchor": "export type AnimIconPrim ="
+    },
+    {
+      "item": "sq",
+      "reviewed": true,
+      "intent": "构造 32×32 viewBox 内的圆角方形图元（宽高可不等，按短边 18% 算圆角且下限 1.2，支持透明度与虚线态）。",
+      "source_span": [
+        41,
+        43
+      ],
+      "tree_path": "fn.sq",
+      "source_hash": "sha256:b60e99ad62111f7cef0760e96aed6fab0e704c305c500126108e2308c2e7f9e3",
+      "source_anchor": "export function sq(x: number, y: number, w: number, o = 1, dashed = false, h = w): AnimIconPrim {"
+    },
+    {
+      "item": "path",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        48
+      ],
+      "tree_path": "fn.path",
+      "source_hash": "sha256:db0961acf5ff1687e5fd32ab1a74800351ce1dd6379a815c6cb2f9bfb2fa4d4e",
+      "source_anchor": "export function path(d: string, o = 0.9, sw = 1.9): AnimIconPrim {"
+    },
+    {
+      "item": "arrow",
+      "reviewed": true,
+      "intent": "根据起止点坐标计算偏转两翼并生成带箭头的直线描边 path 图元。",
+      "source_span": [
+        51,
+        60
+      ],
+      "tree_path": "fn.arrow",
+      "source_hash": "sha256:7f8a772832f9de17df311c8602787b9de208c2d6b36bf2a66a21f78d4fd6f320",
+      "source_anchor": "export function arrow(x1: number, y1: number, x2: number, y2: number, o = 0.9): AnimIconPrim {"
+    },
+    {
+      "item": "arcArrow",
+      "reviewed": true,
+      "intent": "根据圆心、半径与起止角度（度，顺时针）生成带末端切向箭头的圆弧 SVG path 图元。",
+      "source_span": [
+        63,
+        81
+      ],
+      "tree_path": "fn.arcArrow",
+      "source_hash": "sha256:2b59fa291e3fe30620cd7dccaafcc2031385e1154eebf7b24d48de876200afd6",
+      "source_anchor": "export function arcArrow(cx: number, cy: number, r: number, fromDeg: number, toDeg: number, o = 0.9): AnimIconPrim {"
+    },
+    {
+      "item": "ring",
+      "reviewed": true,
+      "intent": "生成以 (16, 16) 为圆心、指定半径的双半圆闭合环状描边 path 图元。",
+      "source_span": [
+        84,
+        87
+      ],
+      "tree_path": "fn.ring",
+      "source_hash": "sha256:3ae5969e417abb3fc7a239131f4d681be6427404f50e4893e93e8c55b07447f5",
+      "source_anchor": "export function ring(r: number, o: number): AnimIconPrim {"
+    },
+    {
+      "item": "center",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        93,
+        93
+      ],
+      "source_hash": "sha256:6b3d35eea7b5b6b89b7a6724136061073634abb82bf4176ddf3552f4b56fe83b",
+      "source_anchor": "export const center = (o = 1, dashed = false): AnimIconPrim => sq(7.5, 7.5, 17, o, dashed);"
+    }
+  ]
+}

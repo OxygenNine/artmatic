@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "issues.ts",
+  "specs": [
+    {
+      "item": "issues",
+      "reviewed": true,
+      "intent": "画面批注（问题标记）功能中文文案表（iss.*），涵盖批注面板、空态指引、画布右键添加标记、注释/颜色/起止时长编辑、帧跳转、删除与清空确认框及撤销标签。",
+      "source_span": [
+        9,
+        40
+      ],
+      "source_hash": "sha256:1178a4bac5b90ba6e02622363b1bc6689af85503ee9979b83ca7bcddf9c02f1a",
+      "source_anchor": "export const issues = {"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "make-icon.mjs",
+  "specs": [
+    {
+      "item": "buildIco",
+      "reviewed": true,
+      "intent": "将多尺寸 PNG 缓冲打包为 Vista+ 兼容的 ICO 二进制文件（6 字节头 + 每项 16 字节目录项 + 原始 PNG 负载，256 像素宽高编码为 0）。",
+      "source_span": [
+        41,
+        63
+      ],
+      "tree_path": "fn.buildIco",
+      "source_hash": "sha256:6dba446ac47dd7d87ee3fac1d6a8f2320a902da0c8d7e434dc637666282bb5d4",
+      "source_anchor": "function buildIco(entries) {"
+    },
+    {
+      "item": "page",
+      "reviewed": true,
+      "intent": "生成包含深色圆角底块（#111114）与按比例居中品牌 SVG 标记的临时 HTML 页面用于光栅化。",
+      "source_span": [
+        66,
+        82
+      ],
+      "tree_path": "fn.page",
+      "source_hash": "sha256:ec662543655cdd4119ca7cab7004c1aa0f6eabd51d38a8af4e43d602403d0150",
+      "source_anchor": "function page(size, svg) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "读取品牌浅色 SVG 并用 Playwright（优先 msedge 通道）按 SIZES 逐档无背景截图为 PNG，最终打包写入 desktop/icon.ico。",
+      "source_span": [
+        84,
+        112
+      ],
+      "tree_path": "fn.main",
+      "source_hash": "sha256:e3841155c27c31a8418bc0661a8e157225888af9d8d936b50418dd3af3b0e08c",
+      "source_anchor": "async function main() {"
+    }
+  ]
+}

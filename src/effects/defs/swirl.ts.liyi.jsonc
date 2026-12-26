@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "swirl.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:8203767d663732884963226dfc427712ba952c4681205411a38468a0e5ecc2c4",
+      "source_anchor": "export const id = 'swirl';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:82a2f44108638917a1f92d48e14cb80e5a01c15238aa5a32a922f7de4d1dc2c3",
+      "source_anchor": "export const nameKey = 'fx.swirl';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义漩涡特效参数：基础扭转角度 angle（0..720°，默认 180）、影响半径 radius（0.1..1.5，默认 0.75）与呼吸摆动速度 speed（0..5，默认 0.5）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:018d2f73088520c5947b158cb7e7f4544c9434779ae47ad33608cdb7bd09fc05",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/export-frame.ts",
+  "specs": [
+    {
+      "item": "ExportFrameInfo",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        47,
+        52
+      ],
+      "tree_path": "interface.ExportFrameInfo",
+      "source_hash": "sha256:e30e5a3d043046a9e0a20bb7f55fe9fd8d00a40bc201126e0d1517712b652e9d",
+      "source_anchor": "export interface ExportFrameInfo {"
+    },
+    {
+      "item": "ExportFrameOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        64
+      ],
+      "tree_path": "interface.ExportFrameOptions",
+      "source_hash": "sha256:20f589f1a4d7c0aaadf2cd4bce4caac2ed57bf1948d783f8960a710550b459e5",
+      "source_anchor": "export interface ExportFrameOptions {"
+    },
+    {
+      "item": "REPLAY_YIELD",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        67
+      ],
+      "source_hash": "sha256:77d77b12457ea8a80698fd9fbe87fc504c4c44782ab05d05ee195660fc643159",
+      "source_anchor": "const REPLAY_YIELD = 8;"
+    },
+    {
+      "item": "pinnedTail",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        70,
+        70
+      ],
+      "source_hash": "sha256:b8827f16a8234aa2c641d78430a13c588e931af66b6a328148cb552a18dc134f",
+      "source_anchor": "let pinnedTail: Promise<void> = Promise.resolve();"
+    },
+    {
+      "item": "withExportFrame",
+      "reviewed": true,
+      "intent": "通过全局 Promise 链 pinnedTail 串行化所有钉死工程分辨率与导出模式的取材请求，防止截图与体积采样并发篡改画布尺寸。",
+      "source_span": [
+        78,
+        93
+      ],
+      "tree_path": "fn.withExportFrame",
+      "source_hash": "sha256:3f9f79be39dbec920689e61e167ab71b4a9dce72a474b68aaf189f9fc22f8026",
+      "source_anchor": "export function withExportFrame<T>("
+    },
+    {
+      "item": "withExportFrameNow",
+      "reviewed": true,
+      "intent": "按固定纪律在工程分辨率窗口内执行取材：先后调用 setExportSize、onSeek、enterExportMode 与 prewarmFonts，若 stackNeedsReplay 为真且不超过 snapshotReplayMaxFrames 则从第 0 帧按帧栅格顺序重放并定期让渡主线程，否则执行双渲染预热跨越启动稳态窗口，最后交由 fn 取走画布并在 finally 中成对还原尺寸、onSeek 与退出导出模式。",
+      "source_span": [
+        95,
+        149
+      ],
+      "tree_path": "fn.withExportFrameNow",
+      "source_hash": "sha256:eb6da59d7cdd181b476c029dcc5bd53a333d0d4dab931e6b321f0a03c6ce67e5",
+      "source_anchor": "async function withExportFrameNow<T>("
+    }
+  ]
+}

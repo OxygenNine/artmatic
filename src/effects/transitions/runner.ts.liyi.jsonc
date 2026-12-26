@@ -1,0 +1,42 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "runner.ts",
+  "specs": [
+    {
+      "item": "BUILTIN_DISSOLVE_ID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:66c86824df0c6e169f160bd1eb628bedd3776ad27b5585664d849975a4281edd",
+      "source_anchor": "export const BUILTIN_DISSOLVE_ID = 'builtin-dissolve';"
+    },
+    {
+      "item": "transitionCompileFailures",
+      "reviewed": true,
+      "intent": "返回只读的转场缺失/编译失败台账 Map（正常状态为空）。",
+      "source_span": [
+        40,
+        42
+      ],
+      "tree_path": "fn.transitionCompileFailures",
+      "source_hash": "sha256:747e9a159b7b41ba95781bc319b40592fe029fda708fda8a8db9649bc5eb597a",
+      "source_anchor": "export function transitionCompileFailures(): ReadonlyMap<string, string> {"
+    },
+    {
+      "item": "createTransitionRunner",
+      "reviewed": true,
+      "intent": "创建转场执行器：预编译内置溶解兜底 program（tr-builtin-dissolve），按 tr-${id} 惰性编译并缓存目录转场；遇未知 id 或编译失败时将错误记入 failures 台账并粘性降级为内置溶解，不阻断单帧渲染；绑定 from/to/progress/ratio 后调用 fillTransitionValues 与 writeTransitionUniforms 写入参数并执行 pass。",
+      "source_span": [
+        44,
+        95
+      ],
+      "tree_path": "fn.createTransitionRunner",
+      "source_hash": "sha256:ec2b126c93c8eb181dd743d815b385530966fe6f63a9aab68fdacebe7e41eda3",
+      "source_anchor": "export function createTransitionRunner(kit: Kit): TransitionRunner {"
+    }
+  ]
+}

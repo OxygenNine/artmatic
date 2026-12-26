@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "thermal.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:0e373c5131303042c3e080313413f834114c2bc28bebbf8dd5cc61cd4b822223",
+      "source_anchor": "export const id = 'thermal';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:93609005798938bc3825a139f9a3d2a66674466ca1baf17909928ec64b62e480",
+      "source_anchor": "export const nameKey = 'fx.thermal';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义热成像特效参数：伪彩色混合强度 intensity（0..1，默认 1）与色带预设 palette（thermal / infrared / night-vision）。",
+      "source_span": [
+        5,
+        18
+      ],
+      "source_hash": "sha256:8bcc8a1c88eb6adfa3a06a368e8fa3cad6d44685cb0c31c121dcacdedda77c4a",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

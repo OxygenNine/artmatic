@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-curves.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "色调曲线线性岛着色器：通过 curveTable 钩子读取 values 中的 curve#master/r/g/b 曲线串绑定 1024x4 纹理 u_curve；片元先 toLinear 后按纹素中心映射依次采样 R/G/B 通道曲线行（1/2/3）与主曲线行（0），最后 toSrgb 输出并保留 texel.a；setUniforms 为空函数。",
+      "source_span": [
+        24,
+        57
+      ],
+      "source_hash": "sha256:8f1d9af0fc294d6f17ba16d7628ffa528b4af61c549c57406370ff87a7c6db63",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

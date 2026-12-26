@@ -1,0 +1,54 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "live-trim.svelte.ts",
+  "specs": [
+    {
+      "item": "TrimEdge",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        13,
+        13
+      ],
+      "tree_path": "type.TrimEdge",
+      "source_hash": "sha256:9f59157e02da7fb2a92a2e61c6b9b97dbf55f2214a7fdac707808e4319f4b92e",
+      "source_anchor": "export type TrimEdge = 'start' | 'end';"
+    },
+    {
+      "item": "liveTrim",
+      "reviewed": true,
+      "intent": "响应式的片段首尾裁剪手势瞬态容器（不入撤销栈），供拖动期间让片段显示名称随原始左锚点被裁剪。",
+      "source_span": [
+        15,
+        18
+      ],
+      "source_hash": "sha256:cd5b51357e7d8f598607b5b163574f6d619598ea8ed4669118b619149a26a488",
+      "source_anchor": "export const liveTrim = $state<{"
+    },
+    {
+      "item": "beginTrim",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        20,
+        22
+      ],
+      "tree_path": "fn.beginTrim",
+      "source_hash": "sha256:cc18a705d9b5afb72171b7a8c02808455e5cecb0f2e892002ca2d399e4c2462f",
+      "source_anchor": "export function beginTrim(clipId: string, edge: TrimEdge, anchorStart: number): void {"
+    },
+    {
+      "item": "endTrim",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        26
+      ],
+      "tree_path": "fn.endTrim",
+      "source_hash": "sha256:631806b569da6a76eec01680173612efc18b3b8561a7b18e844f94a980580d27",
+      "source_anchor": "export function endTrim(): void {"
+    }
+  ]
+}

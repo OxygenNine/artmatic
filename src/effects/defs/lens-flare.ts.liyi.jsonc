@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "lens-flare.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:34d16ed44013882d24de14ef72ed0c4c336d6f798025f97b0f8056760b30ca71",
+      "source_anchor": "export const id = 'lens-flare';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:b4ff00bebd951465dd8215eb141508327514ccbbe0b826b5ae8e4e33c9649860",
+      "source_anchor": "export const nameKey = 'fx.lensFlare';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义镜头光晕参数表：光源定位模式 mode（auto 自动检测 / manual 手动 1–3 点）、9 种预设光学风格 style（soft/streak/star/ring/ghost/hex/spectral/veil/bokeh）、通用光学参数（intensity、size、仅 auto 可见的 threshold、ghosts、spread、rainbow、spin、tint）及 manual 模式条件可见的光源数 points（1..3）与顶起坐标 x1/y1..x3/y3。",
+      "source_span": [
+        22,
+        120
+      ],
+      "source_hash": "sha256:1ad9033d4b1d4a840fa44dcf7afed254ddeb9a160aef41c166d093c87c252ca5",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

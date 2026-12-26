@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "smear.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:25d37e2bd80c8893bdea441c1fd9cba5ac90ecfcb5638572bbf730c53a186564",
+      "source_anchor": "export const id = 'smear';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:269830c65111b97c5fa29505e479693baa4d7afbc8059d395c507e33e293c558",
+      "source_anchor": "export const nameKey = 'fx.smear';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义涂抹特效参数：步进位移总强度 amount（0..1，默认 0.5）、向量场旋转角度 angle（0..360°）与路径拖尾权重比例 trail（0..1，默认 0.45）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:c2d1d462b3775113c2e38c7a5ec5876f06647adb591aa7be0b9bb58ba6153fe4",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

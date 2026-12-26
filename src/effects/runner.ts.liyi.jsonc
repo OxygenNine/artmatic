@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "runner.ts",
+  "specs": [
+    {
+      "item": "forceLinear",
+      "reviewed": true,
+      "intent": "若纹理当前过滤非 LINEAR，则临时将其 MIN/MAG_FILTER 设为 LINEAR 并返回还原原过滤参数的回调；调用方在 draw 后必须调用还原以免污染源纹理。",
+      "source_span": [
+        44,
+        56
+      ],
+      "tree_path": "fn.forceLinear",
+      "source_hash": "sha256:07ded331fa7d27fd4646f82928e9bda203d22ea7ea5da53644bcc126819126f2",
+      "source_anchor": "function forceLinear(gl: WebGL2RenderingContext, tex: WebGLTexture): () => void {"
+    },
+    {
+      "item": "createEffectRunner",
+      "reviewed": true,
+      "intent": "创建特效链执行器：按注册表版本失效并缓存 fx-* Program；对 range 参数走 resolveParam 求值并透传未声明的保留键（如曲线/LUT）；在 prog.use() 前先行求解外部蒙版与追踪器探针；依次执行 prePasses（含私有 feedback、半分辨率草稿与 delayedInput 读入）、主 pass（含 feedback ping-pong 或直出、可选 maskMix 合成）及链尾延迟输入写回，未知特效原样透传。",
+      "source_span": [
+        58,
+        324
+      ],
+      "tree_path": "fn.createEffectRunner",
+      "source_hash": "sha256:3c4c4b0d0b6787d127afcae1d6904755d293636af19e6e8b642b5ec3f3163005",
+      "source_anchor": "export function createEffectRunner(kit: Kit, projectSeed: () => number): EffectRunner {"
+    }
+  ]
+}

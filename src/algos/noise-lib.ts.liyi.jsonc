@@ -1,0 +1,73 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "noise-lib.ts",
+  "specs": [
+    {
+      "item": "NOISE_FAMILIES",
+      "reviewed": true,
+      "intent": "噪声族名称到整型枚举的映射表（value=0, gradient=1, voronoi=2），供参数面板与 selectInt 派发对齐 shader 内 u_family 分支。",
+      "source_span": [
+        60,
+        60
+      ],
+      "source_hash": "sha256:0b1cf1a8b8bebb6c67209fae7e9a20c0603446149a584c2be73459053b6f802c",
+      "source_anchor": "export const NOISE_FAMILIES: Record<string, number> = { value: 0, gradient: 1, voronoi: 2 };"
+    },
+    {
+      "item": "NOISE_SPACES",
+      "reviewed": true,
+      "intent": "噪声空间维度映射表（2d=0, 3d=1），用于派发 u_space 区分平面平移与纵深穿行。",
+      "source_span": [
+        63,
+        63
+      ],
+      "source_hash": "sha256:fb3845e6156d193bbfc9de9428d87740a0e1931b7405277dbe2a084fd4d01d00",
+      "source_anchor": "export const NOISE_SPACES: Record<string, number> = { '2d': 0, '3d': 1 };"
+    },
+    {
+      "item": "NOISE_VORONOI",
+      "reviewed": true,
+      "intent": "Voronoi 形态映射表（cells=0 取最近特征点距离 F1，edges=1 取 F2-F1 边界距离）。",
+      "source_span": [
+        66,
+        66
+      ],
+      "source_hash": "sha256:df5db946386b232c207e0158af32ca04fe4301ce5bce1cada049937c2e175f9c",
+      "source_anchor": "export const NOISE_VORONOI: Record<string, number> = { cells: 0, edges: 1 };"
+    },
+    {
+      "item": "NZ_MAX_OCTAVES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        69,
+        69
+      ],
+      "source_hash": "sha256:0866cf22009d176c203d9a9fce5b91ad576b59d3ce23590e4021e90b7245046c",
+      "source_anchor": "export const NZ_MAX_OCTAVES = 6;"
+    },
+    {
+      "item": "NOISE_BODY_GLSL",
+      "reviewed": true,
+      "intent": "不含 hash 的 2D/3D 噪声函数库 GLSL 片段：实现 nzValue2/3（值噪声）、nzGrad2/3（0.9 缩放居中保持连续不截平的梯度噪声）、nzVoronoi2/3（3x3/3x3x3 邻域 F1 与 F2-F1）、统一 0..1 读数的 nzSample2/3、按幅度和归一化的 nzFbm2/3、面向位移的居中拉伸 nzCentered((v-0.5)*3.2) 与低频域扭曲 nzWarp2/3。",
+      "source_span": [
+        76,
+        280
+      ],
+      "source_hash": "sha256:97fc70aae842358eae38aa6c71772831977e04bc8d8585c87c168579bc0ccb13",
+      "source_anchor": "export const NOISE_BODY_GLSL = `"
+    },
+    {
+      "item": "NOISE_GLSL",
+      "reviewed": true,
+      "intent": "自包含的完整噪声库常量，将无 sin 的 HASH_FAST_GLSL 与 NOISE_BODY_GLSL 拼接（供未预先引入 hash 库的片段使用，避免重复定义）。",
+      "source_span": [
+        286,
+        286
+      ],
+      "source_hash": "sha256:d93aadf1916f179c5b5b70b801f560ed7b8bc4d618f76f4a71cb543454a95c2e",
+      "source_anchor": "export const NOISE_GLSL = HASH_FAST_GLSL + NOISE_BODY_GLSL;"
+    }
+  ]
+}

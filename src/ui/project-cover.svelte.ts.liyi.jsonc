@@ -1,0 +1,113 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "project-cover.svelte.ts",
+  "specs": [
+    {
+      "item": "AUTOSAVE_GAP_MS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:593e2a9b7863daaba93272cf24d92b3bc705db237e4f0b61dbc83c9ab927a7f3",
+      "source_anchor": "export const AUTOSAVE_GAP_MS = 2500;"
+    },
+    {
+      "item": "covers",
+      "reviewed": true,
+      "intent": "工程键到封面缩略图 objectURL 的响应式映射，供首页最近工程列表订阅渲染。",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:958fb148c8d5029b3abe87c1395e09cf18e58ca01576208106438caca74586e2",
+      "source_anchor": "export const covers = $state<Record<string, string>>({});"
+    },
+    {
+      "item": "coverOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        47,
+        50
+      ],
+      "tree_path": "fn.coverOf",
+      "source_hash": "sha256:8f45b37e098f0adb4630f5a61ca3e3ea61d6edfc2f7c35320c54602eeb3f774d",
+      "source_anchor": "export function coverOf(key: string | null | undefined): string | null {"
+    },
+    {
+      "item": "loadCovers",
+      "reviewed": true,
+      "intent": "幂等并发从 IndexedDB 读取尚未缓存的工程封面 Blob 并注册为 objectURL（已有条目跳过以防图像闪烁）。",
+      "source_span": [
+        58,
+        67
+      ],
+      "tree_path": "fn.loadCovers",
+      "source_hash": "sha256:93843da72c3ef75add3ea7f64544ee9a4bcee8c714d184c32100d2067f481360",
+      "source_anchor": "export async function loadCovers(keys: readonly string[]): Promise<void> {"
+    },
+    {
+      "item": "refreshProjectCover",
+      "reviewed": true,
+      "intent": "仅当目标工程为当前前台工程且满足节流间隔时，从预览画布抓取缩放 WebP 封面写入 IndexedDB 与响应式缓存；若 opts.writeFile 为真且工程未在异步期间被关闭，则原子写入目录 thumbs/cover.webp。",
+      "source_span": [
+        80,
+        109
+      ],
+      "tree_path": "fn.refreshProjectCover",
+      "source_hash": "sha256:8b46ce25da1dcf065405d3430a6d12f1834219f481274b27f1438411a17678c9",
+      "source_anchor": "export async function refreshProjectCover("
+    },
+    {
+      "item": "adoptCoverFromDir",
+      "reviewed": true,
+      "intent": "工程打开时若缓存尚无封面，尝试从工程目录读取既有 cover.webp（切片为独立 ArrayBuffer）并补写进 IndexedDB 与内存缓存，缺失时静默跳过。",
+      "source_span": [
+        117,
+        135
+      ],
+      "tree_path": "fn.adoptCoverFromDir",
+      "source_hash": "sha256:48ae0155b19c2d742b6935a115b87991abc95f4f0c3f98d89839172ae2aedb97",
+      "source_anchor": "export async function adoptCoverFromDir(dir: FsDirHandle, key: string): Promise<void> {"
+    },
+    {
+      "item": "setCover",
+      "reviewed": true,
+      "intent": "为指定工程键创建新的 objectURL 写入 covers，并 revoke 先前旧 URL 以防止内存泄漏。",
+      "source_span": [
+        139,
+        145
+      ],
+      "tree_path": "fn.setCover",
+      "source_hash": "sha256:dd361d0813b37756f13f938f3e8ffdf0e4f08abec17c63b1d5bc5073dc11b90d",
+      "source_anchor": "function setCover(key: string, blob: Blob): void {"
+    },
+    {
+      "item": "capture",
+      "reviewed": true,
+      "intent": "将非退化（宽高均 >= 8）预览画布按长边上限 640px 保持宽高比绘制到离屏 2D 画布，编码为 0.86 质量 WebP Blob。",
+      "source_span": [
+        153,
+        171
+      ],
+      "tree_path": "fn.capture",
+      "source_hash": "sha256:0b3ba8e4298a0c902a39fc0c3fc756116bdc6d6e89b13151a53aebcbbce77929",
+      "source_anchor": "async function capture(source: HTMLCanvasElement): Promise<Blob | null> {"
+    },
+    {
+      "item": "writeCoverFile",
+      "reviewed": true,
+      "intent": "确保工程 thumbs 目录存在并将封面 WebP 字节原子写入磁盘，失败静默忽略。",
+      "source_span": [
+        173,
+        184
+      ],
+      "tree_path": "fn.writeCoverFile",
+      "source_hash": "sha256:1237df7401d873fa6e594260c2df12eb29d850280d5612585f8674fe2c1ba84e",
+      "source_anchor": "async function writeCoverFile(dir: FsDirHandle, blob: Blob): Promise<void> {"
+    }
+  ]
+}

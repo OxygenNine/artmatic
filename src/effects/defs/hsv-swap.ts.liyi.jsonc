@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hsv-swap.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:99142890007c75cf2828c1fd3fe9f7f6c3902ff3a5f04249db1e2d97968eeee8",
+      "source_anchor": "export const id = 'hsv-swap';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:5da943d56aeb36ac72ee7336f1b98c0d8659399bf65da3b0ac187d0dab2de85c",
+      "source_anchor": "export const nameKey = 'fx.hsvSwap';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义通道换色参数表：转换方向 mode（rgb-as-hsv 将 RGB 当作 HSV 转回 RGB / hsv-as-rgb 将 RGB 转成 HSV 输出，默认 rgb-as-hsv）及混合量 amount（0..1，默认 1）。",
+      "source_span": [
+        5,
+        17
+      ],
+      "source_hash": "sha256:5d6b2fec50781c452f02a2bc26b6bb869ff95f68d4902fea34415d6b44e9f202",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

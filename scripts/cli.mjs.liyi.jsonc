@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "cli.mjs",
+  "specs": [
+    {
+      "item": "buildCli",
+      "reviewed": true,
+      "intent": "使用 Vite + svelte 插件以 SSR 模式将 cli/main.ts 打包到 node_modules/.cache/artmatic-cli/cli.mjs，返回其 file URL。",
+      "source_span": [
+        40,
+        61
+      ],
+      "tree_path": "fn.buildCli",
+      "source_hash": "sha256:8705a35d27b5477cfc6e3a529893be201ab9375d32791cc01c5c940cc6ab20b2",
+      "source_anchor": "async function buildCli() {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "CLI 路由入口：render 子命令直接透传参数并运行 mcp/render-driver.mjs（跳过 Vite 构建），其余命令按需 SSR 构建并调用 runCli。",
+      "source_span": [
+        63,
+        74
+      ],
+      "source_hash": "sha256:0c31701550bfc982567852618bfbc7840c73401791587d1aa7648bdbac92f0d3",
+      "source_anchor": "const argv = process.argv.slice(2);"
+    }
+  ]
+}

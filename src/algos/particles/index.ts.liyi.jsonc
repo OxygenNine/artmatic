@@ -1,0 +1,90 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "ParticleSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        64,
+        85
+      ],
+      "tree_path": "interface.ParticleSpec",
+      "source_hash": "sha256:48ff5c68b82de83bd83452d63f1c7efbfd65ed214ee2d73c2b821eaa65fae582",
+      "source_anchor": "export interface ParticleSpec {"
+    },
+    {
+      "item": "createParticleGenerator",
+      "reviewed": true,
+      "intent": "粒子内核唯一对外工厂：合并参数覆写/删除与预设/出厂默认值，组装带 fullscreenEditor、auxTextures、预编译 programs 清单与 ParticleEngine 构造的 gpu-sim GeneratorDef。",
+      "source_span": [
+        88,
+        126
+      ],
+      "tree_path": "fn.createParticleGenerator",
+      "source_hash": "sha256:b5e60a5d9d65201db0a8029f1903e42ffb677b5dcf9f49237fd496922a3bf70c",
+      "source_anchor": "export function createParticleGenerator(spec: ParticleSpec): GeneratorDef {"
+    },
+    {
+      "item": "defaultOf",
+      "reviewed": true,
+      "intent": "从 ParamDef 数组提取各参数键的默认值字典。",
+      "source_span": [
+        128,
+        132
+      ],
+      "tree_path": "fn.defaultOf",
+      "source_hash": "sha256:35a5b1ed2111d572762a3c31333b6c8b83f7e182449462b3473adaecf9ddc2db",
+      "source_anchor": "function defaultOf(params: ParamDef[]): Record<string, number | string> {"
+    },
+    {
+      "item": "withDefault",
+      "reviewed": true,
+      "intent": "按参数类型（数值类只收 number、字串类只收 string）安全覆写 ParamDef 的 defaultValue，防止类型错配导致静默失效。",
+      "source_span": [
+        140,
+        146
+      ],
+      "tree_path": "fn.withDefault",
+      "source_hash": "sha256:6f24c75895d6ff7ee5abb87f5d82721c634b3e84f5dc54cb477b0f34e6623d7a",
+      "source_anchor": "function withDefault(p: ParamDef, v: number | string | undefined): ParamDef {"
+    },
+    {
+      "item": "mergeParams",
+      "reviewed": true,
+      "intent": "将 spec.params 覆写或追加到基础粒子参数表并按 spec.omit 过滤不需要的键。",
+      "source_span": [
+        152,
+        164
+      ],
+      "tree_path": "fn.mergeParams",
+      "source_hash": "sha256:8185c4163066c0b16e8de287d631c1446ada458cdf86a878300fd2e486d36566",
+      "source_anchor": "function mergeParams(spec: ParticleSpec): ParamDef[] {"
+    },
+    {
+      "item": "specConflicts",
+      "reviewed": true,
+      "intent": "检测 spec.params 中是否存在与基础参数表同名但参数类型不一致的冲突键。",
+      "source_span": [
+        167,
+        173
+      ],
+      "tree_path": "fn.specConflicts",
+      "source_hash": "sha256:49f7a56811595f6f5535c13ffc86a929166e0b31e6a59383068d590415d63fe6",
+      "source_anchor": "export function specConflicts(spec: ParticleSpec): string[] {"
+    },
+    {
+      "item": "particles-reexports",
+      "reviewed": true,
+      "intent": "统一复导出粒子分组/枚举/预设常量、归一化/预设辅助、参数表、aux 常量与 ParticleEngine 核心类及相关类型。",
+      "source_span": [
+        175,
+        211
+      ],
+      "source_hash": "sha256:0e348dc345677cef4fd72330425282f86f3221f066a9a2b6f8a8e36dd9f225c0",
+      "source_anchor": "export {"
+    }
+  ]
+}

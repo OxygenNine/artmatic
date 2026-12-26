@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "circle-warp.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "开启 linearFilter 的圆形弦长重映射单 pass 着色器：先以 u_width 横向缩放并按 u_resolution 短边将坐标归一化到居中方形空间，再围绕中心旋转 u_rotation*2π；若距中心 distance>=u_radius 则输出全透明黑色 vec4(0)，圆内按横坐标对应弦长 chord=2*sqrt(max(r²-dx²,1e-6)) 重新映射纵坐标并采样 u_texture。",
+      "source_span": [
+        15,
+        42
+      ],
+      "source_hash": "sha256:12772afe1908359c5b53d9a446dc2359f9a431ece814b2ae9cd3e9258b027906",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

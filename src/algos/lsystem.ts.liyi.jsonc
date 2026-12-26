@@ -1,0 +1,90 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "lsystem.ts",
+  "specs": [
+    {
+      "item": "LSystemPreset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        47
+      ],
+      "tree_path": "interface.LSystemPreset",
+      "source_hash": "sha256:52cffc7d78f83a4a9d023d772aaa21ef2f80e741405eca332255a33d48264d8b",
+      "source_anchor": "export interface LSystemPreset {"
+    },
+    {
+      "item": "LS_PRESETS",
+      "reviewed": true,
+      "intent": "内置 12 套经典 L-system 分形与植物预设表（含各自公理、重写规则、默认转角、迭代数及前向绘图字符集 draw）。",
+      "source_span": [
+        49,
+        85
+      ],
+      "source_hash": "sha256:ad952ebb7f770df35c537a8d49b0c51778de38aa81c7d43f7108ae65a6096689",
+      "source_anchor": "export const LS_PRESETS: Record<string, LSystemPreset> = {"
+    },
+    {
+      "item": "LSystemOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        92,
+        111
+      ],
+      "tree_path": "interface.LSystemOptions",
+      "source_hash": "sha256:d5b1a14c5a663c8077cd6186ed4604b32b036c44b7c51812530088969a5e36eb",
+      "source_anchor": "export interface LSystemOptions {"
+    },
+    {
+      "item": "lsystemRun",
+      "reviewed": true,
+      "intent": "执行 L-system 字符串展开（受 MAX_EXPAND/MAX_STACK 保护并支持随机跳写）与两趟海龟绘图（先统计包围盒，再等比适配画幅光栅化），将离根弧长或分叉深度编码为 1..255（背景 0）。",
+      "source_span": [
+        113,
+        241
+      ],
+      "tree_path": "fn.lsystemRun",
+      "source_hash": "sha256:202379bad7dc097a63eeae9d896b3f98cbb45a646620666dc878390b23616f99",
+      "source_anchor": "export function lsystemRun(o: LSystemOptions): { data: Uint8Array; w: number; h: number } {"
+    },
+    {
+      "item": "lsystem",
+      "reviewed": true,
+      "intent": "兼容旧测试签名的预设直跑包装函数。",
+      "source_span": [
+        244,
+        250
+      ],
+      "tree_path": "fn.lsystem",
+      "source_hash": "sha256:963780a253de92932844ac3af9a61a43330069ac53e9878bd0f51ee9f9e8a501",
+      "source_anchor": "export function lsystem("
+    },
+    {
+      "item": "lsystemDef",
+      "reviewed": true,
+      "intent": "L-system（lsystem）bake 生成器定义：采用 value 揭示（frontMax=255），支持 12 预设、角度/迭代覆写、线宽、随机性/抖动/向性、揭示顺序与透明底配色。",
+      "source_span": [
+        267,
+        333
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:a79a3de2455fa28214c30b58152e10aa9057ce8b43a2190a814561fc4fc496ea",
+      "source_anchor": "export const lsystemDef: GeneratorDef = {"
+    },
+    {
+      "item": "bake",
+      "reviewed": true,
+      "intent": "烘焙入口：查表取预设并转发覆盖参数与随机种子给 lsystemRun，返回 frontMax=255 的 BakeResult。",
+      "source_span": [
+        313,
+        332
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:47ffc9983b05f9a53d88aa67539b46fb80042437522c9bde90054be94f80e32a",
+      "source_anchor": "  bake(params, seed) {"
+    }
+  ]
+}

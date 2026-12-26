@@ -1,0 +1,78 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "iso.ts",
+  "specs": [
+    {
+      "item": "shrink",
+      "reviewed": true,
+      "intent": "将多边形顶点向其质心按 gap 比例收缩，用于在单色填充的等距立方体各面之间产生可见接缝。",
+      "source_span": [
+        21,
+        32
+      ],
+      "tree_path": "fn.shrink",
+      "source_hash": "sha256:74d874a3c33c372db16a4cb3cb8dca3fa87ba9b42eee5abed74d7e0aaca87d8a",
+      "source_anchor": "function shrink(pts: { x: number; y: number }[], gap: number): { x: number; y: number }[] {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "isoGrid 生成器 build 方法：按 30° 等距投影在 cols×rows 格网生成经 shrink 留缝的顶面菱形及可选左右侧面组成立方体地形阵列，并按画盒尺寸等比适配居中。",
+      "source_span": [
+        50,
+        104
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:b36626ffa707505efa4dfda5a36e717e8faed2b53f110b5987d8937045b90003",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "motif 生成器 build 方法：按 cube/prism/stair/diamond 积木形态平铺 cols×rows 图案，整体施加 slant 斜切与 angle 旋转后再按包围盒缩放居中至 96×96 安全区。",
+      "source_span": [
+        135,
+        243
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:a5fe0ff0f356e3214bbec197c4843ea1bf334fa7f36119e2a4a82e4ee9e0efb3",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "perspective 生成器 build 方法：从外框朝消失点 (vpX, vpY) 按 depth 幂次收拢 layers 层带隙矩形环（内外框分离为独立子路径），返回 evenOdd: true 透视隧道。",
+      "source_span": [
+        263,
+        298
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:0d58a6e0f2aaadaae8bad9b23607dc6568d37d6f8324219ce3f345416cf712c6",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "globe 生成器 build 方法：对球面经线、纬线采样做含 tilt 倾角的正交投影（可选外接剪影圆），输出 strokeOnly: true 经纬球路径。",
+      "source_span": [
+        314,
+        354
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:2a2e92f93d91feba1bd6e2efa16c750c083f1002df6811b69b1b284a41702010",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "ISO_GENERATORS",
+      "reviewed": true,
+      "intent": "伪 3D 族生成器导出列表（isoGrid、motif、perspective、globe）。",
+      "source_span": [
+        357,
+        357
+      ],
+      "source_hash": "sha256:66db0911ac5700cc089e7739918a8ff4901d1781fc8e6912177ed5f2fe6dedb3",
+      "source_anchor": "export const ISO_GENERATORS: SvgGenSpec[] = [isoGrid, motif, perspective, globe];"
+    }
+  ]
+}

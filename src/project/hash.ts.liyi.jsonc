@@ -1,0 +1,78 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hash.ts",
+  "specs": [
+    {
+      "item": "MAX_HASH_BYTES",
+      "reviewed": true,
+      "intent": "允许计算全量 SHA-256 的字节上限（256 MiB），超出时跳过整块摘要以避免内存峰值过大。",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:1975f533607b4bae67f9842628daf0966b86db91553d90540d82309f0032ade2",
+      "source_anchor": "export const MAX_HASH_BYTES = 256 * 1024 * 1024;"
+    },
+    {
+      "item": "toHex",
+      "reviewed": true,
+      "intent": "将 ArrayBuffer 的每个字节按高低半字节查表编码为小写十六进制字符串。",
+      "source_span": [
+        25,
+        33
+      ],
+      "tree_path": "fn.toHex",
+      "source_hash": "sha256:fee0d066039a4cda54d448fa19d408bc5f2feb284f3d72ce35c34714eedef87b",
+      "source_anchor": "function toHex(buf: ArrayBuffer): string {"
+    },
+    {
+      "item": "hashSupported",
+      "reviewed": true,
+      "intent": "检查当前运行时是否存在可用的 crypto.subtle.digest 函数。",
+      "source_span": [
+        36,
+        38
+      ],
+      "tree_path": "fn.hashSupported",
+      "source_hash": "sha256:9aa404a097499dbd821f9e3dd1873e0e94d2eeaadaac89a28c09883edfb4712a",
+      "source_anchor": "export function hashSupported(): boolean {"
+    },
+    {
+      "item": "sha256Hex",
+      "reviewed": true,
+      "intent": "调用 crypto.subtle.digest 计算 SHA-256 并返回小写十六进制串；非安全上下文不可用时直接抛错。",
+      "source_span": [
+        52,
+        61
+      ],
+      "tree_path": "fn.sha256Hex",
+      "source_hash": "sha256:4964c9f70cfb3a86ab3a534c2e7ca9859cf41cd47d61644beb1b708a04cf657b",
+      "source_anchor": "export async function sha256Hex(data: ArrayBuffer | Uint8Array): Promise<string> {"
+    },
+    {
+      "item": "hashIfReasonable",
+      "reviewed": true,
+      "intent": "在数据体积未超过 MAX_HASH_BYTES 且环境支持 crypto.subtle 时计算 SHA-256，否则降级返回 null。",
+      "source_span": [
+        67,
+        72
+      ],
+      "tree_path": "fn.hashIfReasonable",
+      "source_hash": "sha256:5065ae1629758b85bce09d251bf98a2825d1abe820ecdda50400d2573aaf9668",
+      "source_anchor": "export async function hashIfReasonable(data: ArrayBuffer | Uint8Array): Promise<string | null> {"
+    },
+    {
+      "item": "shortHash",
+      "reviewed": true,
+      "intent": "截取哈希前 8 个字符用于界面与日志展示，空值返回 '—'。",
+      "source_span": [
+        75,
+        77
+      ],
+      "tree_path": "fn.shortHash",
+      "source_hash": "sha256:b93914262c9b301ace29b54a3ac74644e5208f59fa44b89c3218a42ee7ba7ef6",
+      "source_anchor": "export function shortHash(hash: string | null | undefined): string {"
+    }
+  ]
+}

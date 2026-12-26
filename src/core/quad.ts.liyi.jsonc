@@ -1,0 +1,173 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/quad.ts",
+  "specs": [
+    {
+      "item": "DET_EPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        55,
+        55
+      ],
+      "source_hash": "sha256:ac5524793b44f33c68a8d3ecb90245ab4c7083ad17bb0c08cda00bfd6802b837",
+      "source_anchor": "const DET_EPS = 1e-12;"
+    },
+    {
+      "item": "W_EPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        67
+      ],
+      "source_hash": "sha256:21afa0410d0194c3a6a1b75337dddcc63587d53bda80f58c81eb561d39868651",
+      "source_anchor": "const W_EPS = 1e-6;"
+    },
+    {
+      "item": "homographyFromUnitSquare",
+      "reviewed": true,
+      "intent": "求解左上原点层空间下单位正方形到 QuadCorners 的行主序 3×3 单应矩阵；对平行四边形走仿射特例避免 0/0，行列式近零或 NaN 返回 null。",
+      "source_span": [
+        83,
+        139
+      ],
+      "tree_path": "fn.homographyFromUnitSquare",
+      "source_hash": "sha256:f45040cdad50c4bd96997f684a878ca363877f14c495139a029b54f6dbf19eb8",
+      "source_anchor": "export function homographyFromUnitSquare(q: QuadCorners): number[] | null {"
+    },
+    {
+      "item": "invertMat3",
+      "reviewed": true,
+      "intent": "计算行主序 3×3 矩阵的逆矩阵；长度不为 9、行列式小于 DET_EPS 或任一输出分量非有限时返回 null。",
+      "source_span": [
+        147,
+        175
+      ],
+      "tree_path": "fn.invertMat3",
+      "source_hash": "sha256:04aa7666ebf8055796b11c4a1e73f2d50ad3ad2aa245e24b1f547667cc259f50",
+      "source_anchor": "export function invertMat3(m: readonly number[]): number[] | null {"
+    },
+    {
+      "item": "quadInverseMatrix",
+      "reviewed": true,
+      "intent": "求解层空间 uv 到源 uv 采样的行主序逆单应矩阵 H⁻¹；退化或不可逆返回 null 以供渲染按不调整处理。",
+      "source_span": [
+        184,
+        187
+      ],
+      "tree_path": "fn.quadInverseMatrix",
+      "source_hash": "sha256:6aec20d456d5d11caf1e316a3ad5b79a5d167e9e44fb013c61f6fc50e5624dd8",
+      "source_anchor": "export function quadInverseMatrix(q: QuadCorners): number[] | null {"
+    },
+    {
+      "item": "quadSourceUv",
+      "reviewed": true,
+      "intent": "CPU 参考实现：将层空间点 (u, v) 经逆单应映射到源图 uv；退化或落于消失线另一侧（w <= W_EPS）返回 null。",
+      "source_span": [
+        201,
+        205
+      ],
+      "tree_path": "fn.quadSourceUv",
+      "source_hash": "sha256:3c53c05b218b0baf7397d24d362d9204ce71ade80c38a4cd9e2477e4fe1121d1",
+      "source_anchor": "export function quadSourceUv(q: QuadCorners, u: number, v: number): [number, number] | null {"
+    },
+    {
+      "item": "isIdentityQuad",
+      "reviewed": true,
+      "intent": "按包含边界的绝对分量容差（默认 1e-6）判定四角是否等于单位方恒等位置，作为 UI 手柄与渲染分支的唯一一致判据。",
+      "source_span": [
+        215,
+        219
+      ],
+      "tree_path": "fn.isIdentityQuad",
+      "source_hash": "sha256:db996b3997ea94e5a30e74968040f53dd3c4eafd973986aba2ed3b83680ec837",
+      "source_anchor": "export function isIdentityQuad(q: QuadCorners, eps = 1e-6): boolean {"
+    },
+    {
+      "item": "PlacementAffine",
+      "reviewed": true,
+      "intent": "描述 placement pass 仿射参数的结构（cx/cy 沿用 GL 帧 uv 语义，其余像素与弧度）。",
+      "source_span": [
+        229,
+        237
+      ],
+      "tree_path": "interface.PlacementAffine",
+      "source_hash": "sha256:4571cc8307981d4e992ed129560528ca88650af74e4e233260916646a41a6134",
+      "source_anchor": "export interface PlacementAffine {"
+    },
+    {
+      "item": "layerUvToFrameUvGl",
+      "reviewed": true,
+      "intent": "GL 空间（v 向上）内部桥接：层 uv 转帧 uv。",
+      "source_span": [
+        245,
+        254
+      ],
+      "tree_path": "fn.layerUvToFrameUvGl",
+      "source_hash": "sha256:f0d54a9151f0f83fedfe1e9e4785afe9786699536731978d342f802d6ad597df",
+      "source_anchor": "function layerUvToFrameUvGl(a: PlacementAffine, u: number, v: number): [number, number] {"
+    },
+    {
+      "item": "frameUvToLayerUvGl",
+      "reviewed": true,
+      "intent": "GL 空间（v 向上）内部桥接：与 placement.frag.ts::layerUv 逐字一致的帧 uv 转层 uv。",
+      "source_span": [
+        260,
+        268
+      ],
+      "tree_path": "fn.frameUvToLayerUvGl",
+      "source_hash": "sha256:f6187f822d17c80f5ed335f4c805e96b8a7be8ed441079ddec61c034e93dc44f",
+      "source_anchor": "function frameUvToLayerUvGl(a: PlacementAffine, x: number, y: number): [number, number] {"
+    },
+    {
+      "item": "layerUvToFrameUv",
+      "reviewed": true,
+      "intent": "将左上原点的层空间 uv 转换为左上原点的帧 uv，在边界处翻转 v 以严格互逆于 placement.frag.ts::layerUv。",
+      "source_span": [
+        293,
+        298
+      ],
+      "tree_path": "fn.layerUvToFrameUv",
+      "source_hash": "sha256:1ca04aeea7d7fa30da62c9909e094b1f9e17d28fc371f56ec6d6ca23f2410160",
+      "source_anchor": "export function layerUvToFrameUv(a: PlacementAffine, u: number, v: number): [number, number] {"
+    },
+    {
+      "item": "frameUvToLayerUv",
+      "reviewed": true,
+      "intent": "将左上原点的帧 uv 转换为左上原点的层空间 uv，与 layerUvToFrameUv 严格互逆。",
+      "source_span": [
+        305,
+        308
+      ],
+      "tree_path": "fn.frameUvToLayerUv",
+      "source_hash": "sha256:237b9d68c117c815d32aecf9c58bd8ecd2a15f1e7efa9d3fca239b3978c755c4",
+      "source_anchor": "export function frameUvToLayerUv(a: PlacementAffine, x: number, y: number): [number, number] {"
+    },
+    {
+      "item": "det3",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        313,
+        319
+      ],
+      "tree_path": "fn.det3",
+      "source_hash": "sha256:760890cf1fd775ce7d86c0be7a9790bf66d505086ae761ca120c0fd19ede08ba",
+      "source_anchor": "function det3(m: readonly number[]): number {"
+    },
+    {
+      "item": "applyHomography",
+      "reviewed": true,
+      "intent": "对二维点应用行主序 3×3 单应变换，齐次分母 w <= W_EPS 时返回 null。",
+      "source_span": [
+        322,
+        326
+      ],
+      "tree_path": "fn.applyHomography",
+      "source_hash": "sha256:6e796a814293657c262d17dad97d19d19d133ae7725a2e2c51ee1da94347dedb",
+      "source_anchor": "function applyHomography(m: readonly number[], u: number, v: number): [number, number] | null {"
+    }
+  ]
+}

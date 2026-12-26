@@ -1,0 +1,113 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tooltip.svelte.ts",
+  "specs": [
+    {
+      "item": "TIP_DELAY_MS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        18,
+        18
+      ],
+      "source_hash": "sha256:83f55ed6bd5b94b2a203a6926c18011359dc37627624a47d9aafbdd59509c76a",
+      "source_anchor": "export const TIP_DELAY_MS = 350;"
+    },
+    {
+      "item": "TipPlacement",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        21
+      ],
+      "tree_path": "type.TipPlacement",
+      "source_hash": "sha256:643f7fad8648cd2f7388ad1c00111c5c7f915d2f06939663aca493ddd65a170e",
+      "source_anchor": "export type TipPlacement = 'top' | 'bottom';"
+    },
+    {
+      "item": "TipBubble",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        23,
+        29
+      ],
+      "tree_path": "interface.TipBubble",
+      "source_hash": "sha256:789efb486f19c5302a61de0f2df58c9a10fda9b8ba4f85515b1e40e15f292301",
+      "source_anchor": "export interface TipBubble {"
+    },
+    {
+      "item": "TooltipState",
+      "reviewed": true,
+      "intent": "管理全局唯一悬浮气泡的延迟显示、按触发者身份去抖、点击收起与微任务异步清理状态。",
+      "source_span": [
+        31,
+        105
+      ],
+      "tree_path": "class.TooltipState",
+      "source_hash": "sha256:071697b204b3e9c7e3c21f836f50fc9c268afd1bd314d3d716bb9fdbbfa9fb81",
+      "source_anchor": "class TooltipState {"
+    },
+    {
+      "item": "TooltipState::hint",
+      "reviewed": true,
+      "intent": "登记当前提示持有者并在 TIP_DELAY_MS 延迟后校验持有者与 pending 对象身份未变，读取锚点矩形发布气泡。",
+      "source_span": [
+        43,
+        63
+      ],
+      "tree_path": "class.TooltipState::method.hint",
+      "source_hash": "sha256:4513ae870099edbabc65d7d2a950ff53af4bf42f4358e2e35dd6c814d11fe8cb",
+      "source_anchor": "  hint(text: string, shortcut: string | null, el: Element, placement: TipPlacement = 'bottom'): void {"
+    },
+    {
+      "item": "TooltipState::hideBubble",
+      "reviewed": true,
+      "intent": "立即取消定时器并收起当前气泡，防止点击打开下拉菜单时气泡残留遮挡。",
+      "source_span": [
+        71,
+        75
+      ],
+      "tree_path": "class.TooltipState::method.hideBubble",
+      "source_hash": "sha256:e2cf09745647e4df088bfb36accfb23f1014564e13d542728532dcded25e9d3e",
+      "source_anchor": "  hideBubble(): void {"
+    },
+    {
+      "item": "TooltipState::clear",
+      "reviewed": true,
+      "intent": "仅当调用方为当前持有者（或未指定）时取消定时器，并通过带代际号 seq 的微任务异步清空状态，避免组件卸载期同步写 $state 触发 Svelte state_unsafe_mutation。",
+      "source_span": [
+        86,
+        97
+      ],
+      "tree_path": "class.TooltipState::method.clear",
+      "source_hash": "sha256:b94e962ae24423426072a1aee53c9ac13f7e9af7cef2acb926e5bd9dbfd64bac",
+      "source_anchor": "  clear(el?: Element): void {"
+    },
+    {
+      "item": "TooltipState::cancelTimer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        99,
+        104
+      ],
+      "tree_path": "class.TooltipState::method.cancelTimer",
+      "source_hash": "sha256:63614f1729eef4a02778fbfc75497d250ad7035a537633588ab73cd06e57dfd8",
+      "source_anchor": "  private cancelTimer(): void {"
+    },
+    {
+      "item": "tooltip",
+      "reviewed": true,
+      "intent": "导出的 TooltipState 全局响应式单例。",
+      "source_span": [
+        107,
+        107
+      ],
+      "source_hash": "sha256:7624a4c481276cd4887d7080cd5d41310d27d4f20b9f1f687a7850a968a757f6",
+      "source_anchor": "export const tooltip = new TooltipState();"
+    }
+  ]
+}

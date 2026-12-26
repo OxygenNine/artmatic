@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "three-generator.ts",
+  "specs": [
+    {
+      "item": "threeParamDefs",
+      "reviewed": true,
+      "intent": "读取 three 程序源码中的 params() 描述表并原样映射为注册表 ParamDef[]（range/select/checkbox/color/asset，其中 asset 仅接受 image），同时透传 rebuild、visibleWhen 与 random 配置。",
+      "source_span": [
+        37,
+        110
+      ],
+      "tree_path": "fn.threeParamDefs",
+      "source_hash": "sha256:ae186f11b9d8c6ea19bfb4fb4a571e7679c4ad4ee6d583cee1111d474753dd2b",
+      "source_anchor": "export function threeParamDefs(code: string): ParamDef[] {"
+    },
+    {
+      "item": "defineThreeGenerator",
+      "reviewed": true,
+      "intent": "由源码组装 kind===\"three\" 的内置 GeneratorDef，参数表完全由 threeParamDefs(code) 单一真源派生以避免双表漂移。",
+      "source_span": [
+        119,
+        131
+      ],
+      "tree_path": "fn.defineThreeGenerator",
+      "source_hash": "sha256:46de0c6b5f7e08c2c7e862912774f7af7b32b3e854c68014aaf53a52fbe73612",
+      "source_anchor": "export function defineThreeGenerator(spec: {"
+    }
+  ]
+}

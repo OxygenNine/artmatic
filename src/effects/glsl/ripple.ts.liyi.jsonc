@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ripple.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "涟漪着色器：在宽高比校正的中心坐标系计算径向距离 d，以衰减正弦波 sin(d * u_frequency * 6.2831 - u_time * u_speed * 4.0) / (1 + 3*d) 沿单位径向偏移 u_amount 像素采样；通过 floats 绑定全部参数。",
+      "source_span": [
+        8,
+        26
+      ],
+      "source_hash": "sha256:9a85981fbae5b0e58b11f9af483c7bdb3a6157128a75251f942e5e29370de60b",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

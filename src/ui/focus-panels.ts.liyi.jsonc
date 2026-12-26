@@ -1,0 +1,138 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "focus-panels.ts",
+  "specs": [
+    {
+      "item": "FocusPanelId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        28,
+        28
+      ],
+      "tree_path": "type.FocusPanelId",
+      "source_hash": "sha256:76ec6ee6e5da813df65f49864695d22745dd1800b0ae7819743fde2e182ea129",
+      "source_anchor": "export type FocusPanelId = 'timeline' | 'pool' | 'modulator' | 'agent' | 'issues' | 'inspector';"
+    },
+    {
+      "item": "PanelDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        37
+      ],
+      "tree_path": "interface.PanelDef",
+      "source_hash": "sha256:f3778a25808f1f79a63d93f99c119c88914cdebeed4fd74b6ce4a716dbdb8ec7",
+      "source_anchor": "interface PanelDef {"
+    },
+    {
+      "item": "FOCUS_PANELS",
+      "reviewed": true,
+      "intent": "按界面视觉顺序注册 6 个焦点面板（timeline/pool/modulator/agent/issues/inspector）的 Shift+数字编号、文案键与幂等打开回调，同时定义 Ctrl+Shift+. 轮询顺序。",
+      "source_span": [
+        43,
+        92
+      ],
+      "source_hash": "sha256:816b90b0c43c8c4d8f9124486c7f97a7e3ef443d8074fc3244e9cf28d75c2da0",
+      "source_anchor": "export const FOCUS_PANELS: readonly PanelDef[] = ["
+    },
+    {
+      "item": "backToTimeline",
+      "reviewed": true,
+      "intent": "若当前处于排版、调色或粒子子编辑页，先退回时间轴主视图以便面板容器挂载。",
+      "source_span": [
+        95,
+        99
+      ],
+      "tree_path": "fn.backToTimeline",
+      "source_hash": "sha256:32da50cc532b6f9512ff77928796bd23f475d4bf590cd117ef4dda576d7a4b0d",
+      "source_anchor": "function backToTimeline(): void {"
+    },
+    {
+      "item": "panelEl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        105,
+        107
+      ],
+      "tree_path": "fn.panelEl",
+      "source_hash": "sha256:941e08001bb31e444fc77d89c5cdb0b6ba559f8d41f4ffd4f351ec4eca698f97",
+      "source_anchor": "function panelEl(id: FocusPanelId): HTMLElement | null {"
+    },
+    {
+      "item": "focusFirstIn",
+      "reviewed": true,
+      "intent": "将焦点移入面板内首个可见可聚焦元素；若面板内无可聚焦控件，则按需补充 tabindex=\"-1\" 并聚焦面板容器本身。",
+      "source_span": [
+        109,
+        122
+      ],
+      "tree_path": "fn.focusFirstIn",
+      "source_hash": "sha256:3396d9044c12423b756f23310ff533c2d17f34703ba2534ead95af9992e4caa2",
+      "source_anchor": "function focusFirstIn(panel: HTMLElement): void {"
+    },
+    {
+      "item": "focusPanel",
+      "reviewed": true,
+      "intent": "幂等打开指定面板并等待 tick() DOM 刷新后激活面板模式、聚焦面板首个元素；面板在刷新后仍不存在则返回 false。",
+      "source_span": [
+        128,
+        139
+      ],
+      "tree_path": "fn.focusPanel",
+      "source_hash": "sha256:93d3daada0afcc217fd0274bf9415b0e7e3d37c8af7207738b22cb087de566a2",
+      "source_anchor": "export async function focusPanel(id: FocusPanelId): Promise<boolean> {"
+    },
+    {
+      "item": "cyclePanel",
+      "reviewed": true,
+      "intent": "筛选当前已在 DOM 在场的面板（不自动打开关闭中的面板），按 FOCUS_PANELS 顺序切换焦点至下一在场面板。",
+      "source_span": [
+        142,
+        148
+      ],
+      "tree_path": "fn.cyclePanel",
+      "source_hash": "sha256:705e0feba5bc76f849c08515e0f6ba7c5a0eb35042bbbab3b6485d1d3d752b37",
+      "source_anchor": "export async function cyclePanel(): Promise<boolean> {"
+    },
+    {
+      "item": "tabWithinPanel",
+      "reviewed": true,
+      "intent": "在处于面板模式且焦点仍留在对应面板容器内时接管 Tab / Shift+Tab 实现面板内首尾回绕；焦点已移出面板则自动退出面板模式。",
+      "source_span": [
+        154,
+        176
+      ],
+      "tree_path": "fn.tabWithinPanel",
+      "source_hash": "sha256:aa82d6a955d7915c2de0b77d76be3f0fa00ef67f725fb87e6eb02a85bc8ade54",
+      "source_anchor": "export function tabWithinPanel(e: KeyboardEvent): boolean {"
+    },
+    {
+      "item": "releaseFocusOnEscape",
+      "reviewed": true,
+      "intent": "在全局 isExempt 之前拦截未被控件消费的 Esc：退出面板模式并使当前聚焦控件失焦（让位于 menu/listbox/dialog 浮层本身的 Esc 语义），返回是否消费事件。",
+      "source_span": [
+        188,
+        214
+      ],
+      "tree_path": "fn.releaseFocusOnEscape",
+      "source_hash": "sha256:18c835dd84c2f0671ecb25df142bcfe01cd6d156cc4b5c3a9e0e33a3c64d95db",
+      "source_anchor": "export function releaseFocusOnEscape(e: KeyboardEvent): boolean {"
+    },
+    {
+      "item": "focusedPanelId",
+      "reviewed": true,
+      "intent": "查询当前 document.activeElement 所属的 data-focus-panel 标识（供测试与调试，不参与高亮逻辑）。",
+      "source_span": [
+        220,
+        225
+      ],
+      "tree_path": "fn.focusedPanelId",
+      "source_hash": "sha256:50dad600600ce92f7c49dcc71b98e0e4bad1b81305e1df5d76065c6f42edca03",
+      "source_anchor": "export function focusedPanelId(): FocusPanelId | null {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "thermal.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "热成像伪彩色着色器：计算 Rec.601 亮度，依 u_palette 分别送入 7 段 thermalRamp、5 段 infraredRamp 或 5 段 nightVisionRamp 的 smoothstep 链插值出伪彩色，再按 u_intensity 与原图混合并保留源 alpha。",
+      "source_span": [
+        8,
+        65
+      ],
+      "source_hash": "sha256:f38cc8f5dc07cea7cc3e0fd04a087fc6b8547f89f3724b66862fab9b8be630dd",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

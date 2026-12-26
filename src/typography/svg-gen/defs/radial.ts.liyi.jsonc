@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "radial.ts",
+  "specs": [
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "rings 生成器 build 方法：生成 count 圈同心弧带或圆环（单圈带宽钳在 0.9× 环间距内防 evenodd 抵消，外径钳至 49.5，支持 taperWidth 逐圈缩放），返回 evenOdd: true 路径。",
+      "source_span": [
+        52,
+        83
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:86fa6edad7b7ac29b68624043572d0ecdeca300f38a63a6a82e8eb698dc9b827",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "rays 生成器 build 方法：角度按等分步进、长度独立随机采样生成 count 条闭合三角形或梯形射线多边形。",
+      "source_span": [
+        99,
+        130
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:ff907f98f6aa499cb69a3c69da39abe35e9fa2a835cdbae3a4176e2ba3eb2b0e",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "dial 生成器 build 方法：生成可选同心环带与按 centered/flipMajor 锚定延伸的闭合窄矩形刻度表盘，夹紧在 [0.5, 49.5] 并以 nonzero 规则使刻度与环带取并集。",
+      "source_span": [
+        154,
+        227
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:fc4e3d41454789f14eb3d1648f3820b9557e45e0fc85f3f5e451516c702260f1",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "spiral 生成器 build 方法：线性推进角度与半径采样阿基米德螺线内外边界点列，以 connect:true 与 close 拼成单一闭合填充螺旋带。",
+      "source_span": [
+        242,
+        268
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:4a173e5e322d862135edbc9c8b25ca8c1795f38d9c87c32656c056db5065c754",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "RADIAL_GENERATORS",
+      "reviewed": true,
+      "intent": "径向族生成器导出列表（rings、rays、dial、spiral）。",
+      "source_span": [
+        271,
+        271
+      ],
+      "source_hash": "sha256:2a69480360084ac7df3d5ba57e0da535683a0ab28d09139a98d42f5b12ef8e6b",
+      "source_anchor": "export const RADIAL_GENERATORS: SvgGenSpec[] = [rings, rays, dial, spiral];"
+    }
+  ]
+}

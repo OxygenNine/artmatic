@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "feedback.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:8f3287691d84e1e35ea3498a73af0c98352f4cffd1e407c783c0fc76ea3ed63c",
+      "source_anchor": "export const id = 'feedback';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:7795f84aa305084bef758b37b97207e7d0dc9360b4fc4bc532e4e5ec1caf4d35",
+      "source_anchor": "export const nameKey = 'fx.feedbackLoop';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义反馈循环参数表：衰减率 decay（0.02..1，下限非 0 以防无限锁帧，默认 0.45）、缩放速度 scale（-1..1，默认 0.12）、旋转速度 rotate（-90..90 度/秒，默认 0）、噪声扭曲强度 warp（0..1，默认 0）、逐帧色相偏移 hue（-180..180 度/秒，默认 0）及混合模式 blend（max/screen/add，默认 max）。",
+      "source_span": [
+        5,
+        23
+      ],
+      "source_hash": "sha256:2bc146ddf72a28b463e5ebd12491be2649602ae985651e8b114bc5255423a5a4",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

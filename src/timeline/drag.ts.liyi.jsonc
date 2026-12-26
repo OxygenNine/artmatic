@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "drag.ts",
+  "specs": [
+    {
+      "item": "DragMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        46
+      ],
+      "tree_path": "type.DragMode",
+      "source_hash": "sha256:88c4da100fe9a1fa45b6310573a584c3871fb7bdac296de1e5e3f30baf73ff70",
+      "source_anchor": "export type DragMode = 'move' | 'resize-l' | 'resize-r' | 'fade-in' | 'fade-out';"
+    },
+    {
+      "item": "DragPeer",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        58
+      ],
+      "tree_path": "interface.DragPeer",
+      "source_hash": "sha256:684269276205231d75b834257dcd89c5dd83cf055fcc2d4d8d2e9de359badec4",
+      "source_anchor": "export interface DragPeer {"
+    },
+    {
+      "item": "DragOptions",
+      "reviewed": true,
+      "intent": "片段拖拽/缩放/淡变手势配置，支持仅在 move 时生效的同组同伴 peers、坐标到轨道映射及单击回退回调。",
+      "source_span": [
+        60,
+        89
+      ],
+      "tree_path": "interface.DragOptions",
+      "source_hash": "sha256:e291f2fbe0b1b700b8b36fd87b5bc0a3c384240977ac7b6f1009464d27077cda",
+      "source_anchor": "export interface DragOptions {"
+    },
+    {
+      "item": "trackIdAtPoint",
+      "reviewed": true,
+      "intent": "通过 document.elementFromPoint 与 [data-track-id] 属性查询屏幕坐标下的目标轨道 id。",
+      "source_span": [
+        100,
+        103
+      ],
+      "tree_path": "fn.trackIdAtPoint",
+      "source_hash": "sha256:c35dd61615e64ccd25617888fd7a054fadadd20194a6ace7569e939e5130ee8b",
+      "source_anchor": "function trackIdAtPoint(clientX: number, clientY: number): string | null {"
+    },
+    {
+      "item": "startClipDrag",
+      "reviewed": true,
+      "intent": "在 window 上挂载事件启动两段式片段手势事务（pointermove 自由预览与跨轨组平移/淡变/缩放，pointerup 按策略结算并合并为一笔撤销，Esc 或 reject 非法落点整体回滚）。",
+      "source_span": [
+        105,
+        379
+      ],
+      "tree_path": "fn.startClipDrag",
+      "source_hash": "sha256:049d9f6047481f77b0b1f3b6b8bab35fa6eb786a7232ebf49e156eda6d90ff08",
+      "source_anchor": "export function startClipDrag(e: PointerEvent, store: ProjectStore, opts: DragOptions): void {"
+    },
+    {
+      "item": "SectionDragOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        383,
+        389
+      ],
+      "tree_path": "interface.SectionDragOptions",
+      "source_hash": "sha256:cf4da245ec4768e251342c9473faf6960523860c2483b2c558811e7a40eb185c",
+      "source_anchor": "export interface SectionDragOptions {"
+    },
+    {
+      "item": "startSectionDrag",
+      "reviewed": true,
+      "intent": "启动段落标记水平拖动手势（无重叠策略校验，排除自身参与吸附，未移动按单击定位播放头，移动则在 pointerup 落成一笔撤销）。",
+      "source_span": [
+        402,
+        487
+      ],
+      "tree_path": "fn.startSectionDrag",
+      "source_hash": "sha256:67169abbfd6136f779301dd23791125367b396dd71dae3cf0d675cb11f1cf259",
+      "source_anchor": "export function startSectionDrag("
+    }
+  ]
+}

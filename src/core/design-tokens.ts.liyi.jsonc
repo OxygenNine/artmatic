@@ -1,0 +1,158 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/design-tokens.ts",
+  "specs": [
+    {
+      "item": "DesignDensity",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        12,
+        12
+      ],
+      "tree_path": "type.DesignDensity",
+      "source_hash": "sha256:1a39c0e44882867025a327113b17867946f7569d8d257ab3888b6ddf2f877d8f",
+      "source_anchor": "export type DesignDensity = 'compact' | 'normal' | 'airy';"
+    },
+    {
+      "item": "DesignTokens",
+      "reviewed": true,
+      "intent": "工程级设计规格（以 1080 高参考画布为基准的字号阶梯、边距间距、动效缓动与密度）。",
+      "source_span": [
+        14,
+        30
+      ],
+      "tree_path": "interface.DesignTokens",
+      "source_hash": "sha256:e9a12179bfe627d73a7d72c16381963a2e1c892909b37eff886c6f1703a34465",
+      "source_anchor": "export interface DesignTokens {"
+    },
+    {
+      "item": "DESIGN_TOKEN_DEFAULTS",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        37
+      ],
+      "source_hash": "sha256:eb4a93eafb8de8ff293f6916b6df20e6953dec120a605b8131beaac1a4ba8e24",
+      "source_anchor": "export const DESIGN_TOKEN_DEFAULTS: DesignTokens = {"
+    },
+    {
+      "item": "DESIGN_DENSITIES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:871478963073ca421e0c10de30cd8e9185bea345d4412389f71e4ec5fcddf2af",
+      "source_anchor": "export const DESIGN_DENSITIES: readonly DesignDensity[] = ['compact', 'normal', 'airy'];"
+    },
+    {
+      "item": "DESIGN_EASING_PRESETS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        41
+      ],
+      "source_hash": "sha256:19d6cc108c115bfe2c77431fedbcbc83cd260f5f8b90103877a575a15a19ea62",
+      "source_anchor": "export const DESIGN_EASING_PRESETS = ['ease-out', 'ease-in-out', 'ease-in', 'linear'] as const;"
+    },
+    {
+      "item": "isEasingString",
+      "reviewed": true,
+      "intent": "校验缓动字符串是否为受支持的预设关键字或合法 cubic-bezier(...) 表达式，并限制长度在 2..96 以防滥贴大段 CSS。",
+      "source_span": [
+        44,
+        50
+      ],
+      "tree_path": "fn.isEasingString",
+      "source_hash": "sha256:fbef94382d34c276e154b1a94056e071ac18c797f4c3165dea6f9e7055015b52",
+      "source_anchor": "export function isEasingString(v: string): boolean {"
+    },
+    {
+      "item": "clampNum",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        52,
+        56
+      ],
+      "source_hash": "sha256:194ce8a3827ae6a2ada5445564a8b2925142bd236b254613da0b020f8e76142f",
+      "source_anchor": "const clampNum = (v: unknown, min: number, max: number, fallback: number): number => {"
+    },
+    {
+      "item": "sanitizeDesignTokens",
+      "reviewed": true,
+      "intent": "宽容清洗工程中的 DesignTokens：对缺失或越界/非法字段按各自安全上下界钳制或回落默认值，永不抛错。",
+      "source_span": [
+        59,
+        83
+      ],
+      "tree_path": "fn.sanitizeDesignTokens",
+      "source_hash": "sha256:c05042a6677b72f7e19551f50cfa1b30581078ab741f7dc8555a7e175ac7d37e",
+      "source_anchor": "export function sanitizeDesignTokens(raw: unknown): DesignTokens {"
+    },
+    {
+      "item": "DesignTokensPatch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        85,
+        90
+      ],
+      "tree_path": "interface.DesignTokensPatch",
+      "source_hash": "sha256:af3a2775ce5d7eeafc01b1fd9a7ca4c9b79091656a6fde360805244d09f8498a",
+      "source_anchor": "export interface DesignTokensPatch {"
+    },
+    {
+      "item": "PATCH_KEYS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        92,
+        97
+      ],
+      "source_hash": "sha256:d7f0cf97e4cf65d4f91f743088e18f28778adace1947f9219b515ca8e82278e5",
+      "source_anchor": "const PATCH_KEYS: Record<keyof DesignTokensPatch, readonly string[]> = {"
+    },
+    {
+      "item": "mergeDesignTokens",
+      "reviewed": true,
+      "intent": "写入路径用的严格补丁合并：遇到未知键、非有限数、越界数值或非法缓动/密度时拒绝并返回 null，不静默修复。",
+      "source_span": [
+        103,
+        156
+      ],
+      "tree_path": "fn.mergeDesignTokens",
+      "source_hash": "sha256:73742fbde424933184f46f0b49d1454d3a0be83ff3a849d25c02f64c9dd67409",
+      "source_anchor": "export function mergeDesignTokens(base: DesignTokens, patch: unknown): DesignTokens | null {"
+    },
+    {
+      "item": "projectDesignTokens",
+      "reviewed": true,
+      "intent": "返回当前工程经清洗后生效的 DesignTokens。",
+      "source_span": [
+        159,
+        161
+      ],
+      "tree_path": "fn.projectDesignTokens",
+      "source_hash": "sha256:15293526a99f064186d08af1765988078d166930a8c1d44b3aea15662bb1f6f9",
+      "source_anchor": "export function projectDesignTokens(project: { designTokens?: DesignTokens }): DesignTokens {"
+    },
+    {
+      "item": "designTokensEqual",
+      "reviewed": true,
+      "intent": "逐字段比对两份 DesignTokens 是否完全相等。",
+      "source_span": [
+        163,
+        175
+      ],
+      "tree_path": "fn.designTokensEqual",
+      "source_hash": "sha256:13998667c6d6e9881bb69e4f4993b315cfb3a18678669f86dd91448146791984",
+      "source_anchor": "export function designTokensEqual(a: DesignTokens, b: DesignTokens): boolean {"
+    }
+  ]
+}

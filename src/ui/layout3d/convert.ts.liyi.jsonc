@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "convert.ts",
+  "specs": [
+    {
+      "item": "LayoutConvertResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        17
+      ],
+      "tree_path": "type.LayoutConvertResult",
+      "source_hash": "sha256:5d86268e0bd72e6da2d743ef47fdba64c904e24170a1f8b956e0ee1557844bdf",
+      "source_anchor": "export type LayoutConvertResult ="
+    },
+    {
+      "item": "convertLayoutDocToThree",
+      "reviewed": true,
+      "intent": "将指定 3D 草稿片段转换为带 origin='layout' 标记的 three.js 片段（先经 layoutToThreeCode 生成并经 compileThreeCode 校验），保留原草稿并在同轨紧邻其后追加新片段及选中。",
+      "source_span": [
+        25,
+        57
+      ],
+      "tree_path": "fn.convertLayoutDocToThree",
+      "source_hash": "sha256:da5e3359bdd36c6ff9acbcef1253001dc400121e959b31c0046426215c630683",
+      "source_anchor": "export function convertLayoutDocToThree(clipId: string, doc: Layout3DDoc): LayoutConvertResult {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "layout.ts",
+  "specs": [
+    {
+      "item": "layout",
+      "reviewed": true,
+      "intent": "3D 草稿模块（layout3d）中文文案表（l3d.*），涵盖场景节点类型、30 种参数化形状与参数选项、几何分类分组、4 种布尔运算与 4 种生成器、元素/检查器面板、工具栏与顶点/棱/面编辑模式、右键菜单、材质/灯光/摄像机/可编辑网格属性、欧拉角控制球，以及草图保存导入与转 three.js 片段提示和对话框。",
+      "source_span": [
+        6,
+        287
+      ],
+      "source_hash": "sha256:9667fb87452bc24f8f17de735992714690bd8d9ebd0f1593bd9b9f3708f1b856",
+      "source_anchor": "export const layout = {"
+    }
+  ]
+}

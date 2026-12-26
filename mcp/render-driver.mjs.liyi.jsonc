@@ -1,0 +1,77 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "render-driver.mjs",
+  "specs": [
+    {
+      "item": "parse",
+      "reviewed": true,
+      "intent": "解析 CLI 渲染命令的位置参数与 --key=val / --key val / 布尔标志。",
+      "source_span": [
+        27,
+        42
+      ],
+      "tree_path": "fn.parse",
+      "source_hash": "sha256:87de2d78250e9f4347575f8252cf5415cf56159a2e198b3e9469a2d114c7b5f3",
+      "source_anchor": "function parse(argv) {"
+    },
+    {
+      "item": "die",
+      "reviewed": true,
+      "intent": "向 stderr 打印错误消息并以退出码 1 结束进程。",
+      "source_span": [
+        44,
+        47
+      ],
+      "tree_path": "fn.die",
+      "source_hash": "sha256:aa2778e35b720427bf858125a835670a9f253a4ef4be57bef0d685b1b29f89c7",
+      "source_anchor": "function die(msg) {"
+    },
+    {
+      "item": "cliArgs",
+      "reviewed": true,
+      "intent": "从 argv 提取工程目录、输出格式（mp4/png/gif）与产物路径 --out。",
+      "source_span": [
+        49,
+        56
+      ],
+      "source_hash": "sha256:db3fe225d2f0735a26ca18b353adff8730197e696933a4497a9a8d96f09e8140",
+      "source_anchor": "const args = parse(process.argv.slice(2));"
+    },
+    {
+      "item": "frameRange",
+      "reviewed": true,
+      "intent": "解析形如 from:to 的整数帧号区间（左闭右开）并校验格式。",
+      "source_span": [
+        59,
+        64
+      ],
+      "tree_path": "fn.frameRange",
+      "source_hash": "sha256:7d08f2e72b27bfa3213f1c182638d0a028e1d0e69e4764a35c2c2bd5bd49f2b3",
+      "source_anchor": "function frameRange(raw) {"
+    },
+    {
+      "item": "size",
+      "reviewed": true,
+      "intent": "解析形如 WxH 或 W×H 的导出像素尺寸，格式错误时退出。",
+      "source_span": [
+        66,
+        71
+      ],
+      "tree_path": "fn.size",
+      "source_hash": "sha256:bf7090326ab33491c0188e5d13c3edafd6ac542c211b50811e292a8be576bd8e",
+      "source_anchor": "function size(raw) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "读取工程 project.json 后通过 Bridge 连接浏览器页面控制平面，调用 loadScene 装载并校验工程，异步发起导出并轮询打印整 10% 进度，最终将 base64 导出产物写入 --out 并关闭桥接。",
+      "source_span": [
+        73,
+        126
+      ],
+      "source_hash": "sha256:e52620dc0a0d5bf0e03a42542a8434c70ffef761a3caa61a7c7b359f65523b17",
+      "source_anchor": "const projectFile = isAbsolute(dir) ? join(dir, 'project.json') : join(resolve(dir), 'project.json');"
+    }
+  ]
+}

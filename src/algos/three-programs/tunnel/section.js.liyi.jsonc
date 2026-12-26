@@ -1,0 +1,122 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "section.js",
+  "specs": [
+    {
+      "item": "SECTIONS",
+      "reviewed": true,
+      "intent": "7 种隧道横截面形状（round/polygon/star/gear/wave/cross/petal）的三阶极坐标谐波系数表。",
+      "source_span": [
+        13,
+        21
+      ],
+      "source_hash": "sha256:8807ca1be1891ae564f30731ee6259dc112a86a36ee4809ef06944a56a962b93",
+      "source_anchor": "var SECTIONS = {"
+    },
+    {
+      "item": "sectionCoeffs",
+      "reviewed": true,
+      "intent": "按截面 id 从 SECTIONS 查表返回三阶谐波系数元组 [a1,k1,a2,k2,a3,k3,φ]，未知 id 回退圆形。",
+      "source_span": [
+        23,
+        25
+      ],
+      "tree_path": "fn.sectionCoeffs",
+      "source_hash": "sha256:0906a2d79107555e2558763152a7ca4f4be24bbb1791af9357d8e6f1f3a7024f",
+      "source_anchor": "function sectionCoeffs(id) {"
+    },
+    {
+      "item": "PATH_K1",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        34
+      ],
+      "source_hash": "sha256:dc0f0e13cab3a8aa1b9b21943358aacba3da98af25cee1519e57ccf0896ce089",
+      "source_anchor": "var PATH_K1 = 3;"
+    },
+    {
+      "item": "PATH_K2",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:060b1e3ac88f2da9473c4201a5498be1c377127d2a38147d1abc2bd91f0bbe6f",
+      "source_anchor": "var PATH_K2 = 5;"
+    },
+    {
+      "item": "PATH_PH1",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:d1556f9255d3fa55aa6939ff2fcd17591ffd7198a0236b15eb7b9fca1249bb40",
+      "source_anchor": "var PATH_PH1 = 0.0;"
+    },
+    {
+      "item": "PATH_PH2",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:4edcb42611a6ab21fe8df98600b0ee5a4847908b10a963ec56d63d2ef0cb0aad",
+      "source_anchor": "var PATH_PH2 = 1.7;"
+    },
+    {
+      "item": "pathCoeffs",
+      "reviewed": true,
+      "intent": "返回全局共享的隧道中心线双正弦整数频点与相位参数（k1=3, k2=5, ph1=0, ph2=1.7），保证 JS 相机与 GLSL 顶点着色器使用同一组常数。",
+      "source_span": [
+        39,
+        41
+      ],
+      "tree_path": "fn.pathCoeffs",
+      "source_hash": "sha256:5ca47eade61caaeee3455cab5821c8e31c05d670c8a1215ff376c6e6e8488a23",
+      "source_anchor": "function pathCoeffs() {"
+    },
+    {
+      "item": "pathAmp",
+      "reviewed": true,
+      "intent": "按单元长度与隧道半径计算并钳制不超过 0.9*radius 的中心线摆幅，防止高曲率下管道自交。",
+      "source_span": [
+        47,
+        49
+      ],
+      "tree_path": "fn.pathAmp",
+      "source_hash": "sha256:1fb15eb8468e7dd263062b596b29c03234a025430d1ce3773230d59a213bb3aa",
+      "source_anchor": "function pathAmp(bend, cell, radius) {"
+    },
+    {
+      "item": "quantizeTwist",
+      "reviewed": true,
+      "intent": "将每米扭转角量化为整周期 L=48*cell 内 2π 的整数倍，确保周期回绕瞬间不发生镜头跳变。",
+      "source_span": [
+        53,
+        57
+      ],
+      "tree_path": "fn.quantizeTwist",
+      "source_hash": "sha256:4c1a1a3460aa9ffb4c1c97b3a65bfc640436f84f35f13697fc02282aa3384afc",
+      "source_anchor": "function quantizeTwist(twist, cell) {"
+    },
+    {
+      "item": "pathAtJS",
+      "reviewed": true,
+      "intent": "在 JS 侧按中心线谐波系数求取规范坐标 zc 处的二维路径偏移，供放置相机使用。",
+      "source_span": [
+        61,
+        67
+      ],
+      "tree_path": "fn.pathAtJS",
+      "source_hash": "sha256:bf222b6848e0ab9df914e4dc78769cda6c9b2bfdc64118a6d86fba7b6eafa75e",
+      "source_anchor": "function pathAtJS(pc, amp, zc) {"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "palette-catalog.ts",
+  "specs": [
+    {
+      "item": "PALETTE_DESCRIPTIONS",
+      "reviewed": true,
+      "intent": "23 套内置配色方案的英文语义描述目录，供 Agent 按气质与题材挑选色板。",
+      "source_span": [
+        15,
+        39
+      ],
+      "source_hash": "sha256:907b4c66a7287647d8d059d8a07856ecbea02519f64583e3a573697e99819693",
+      "source_anchor": "export const PALETTE_DESCRIPTIONS: Record<string, string> = {"
+    },
+    {
+      "item": "paletteDescription",
+      "reviewed": true,
+      "intent": "返回配色方案的描述文本：优先取自定义 theme.description，其次按 id 查 PALETTE_DESCRIPTIONS，均无则返回空串。",
+      "source_span": [
+        42,
+        45
+      ],
+      "tree_path": "fn.paletteDescription",
+      "source_hash": "sha256:b2b4e02f61a2ca2f6daa8bd97d41fd90d7bd886573c8e8bbc7b4620bc2852d0e",
+      "source_anchor": "export function paletteDescription(theme: TypographyTheme | null | undefined): string {"
+    }
+  ]
+}

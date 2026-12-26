@@ -1,0 +1,135 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "generators.ts",
+  "specs": [
+    {
+      "item": "GenType",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        18,
+        18
+      ],
+      "tree_path": "type.GenType",
+      "source_hash": "sha256:779e74fe6558bce538dce49d335ba219e214c2ff87821e9c42b8d2dc76a19bb2",
+      "source_anchor": "export type GenType = 'array' | 'twist' | 'bevel' | 'wireframe';"
+    },
+    {
+      "item": "GenDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        24
+      ],
+      "tree_path": "interface.GenDef",
+      "source_hash": "sha256:45ea86aacb19f65cebe4ca6fc7065a3214caeeda1c381b513d57564bf64c5bb7",
+      "source_anchor": "export interface GenDef {"
+    },
+    {
+      "item": "GEN_MAX_PER_SHAPE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:4c1539cc0e3c80669908d222b749298b9d80b890dcd9e0fed4518b85f7c2dd7c",
+      "source_anchor": "export const GEN_MAX_PER_SHAPE = 8;"
+    },
+    {
+      "item": "GEN_MAX_INSTANCES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:07d4c3b97d31b0cbc1b301e3e1f24957ab4fdf663afc7fb42a170dafcd1d54ca",
+      "source_anchor": "export const GEN_MAX_INSTANCES = 48;"
+    },
+    {
+      "item": "GEN_MAX_TRIS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:49d2e952ead0cfd84044f6bebdde7e463066520720c7e4e03ce2ddb892f87925",
+      "source_anchor": "export const GEN_MAX_TRIS = 240_000;"
+    },
+    {
+      "item": "GENERATORS",
+      "reviewed": true,
+      "intent": "声明 array、twist、bevel、wireframe 四种生成器的参数规格与默认值的目录真源。",
+      "source_span": [
+        50,
+        101
+      ],
+      "source_hash": "sha256:85d750920f74a49faa59cb900ce1e4fa5b4883fbabe19d8afc0fe0aa1f9c65e7",
+      "source_anchor": "export const GENERATORS: readonly GenDef[] = ["
+    },
+    {
+      "item": "genDef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        105,
+        107
+      ],
+      "tree_path": "fn.genDef",
+      "source_hash": "sha256:e24afd86bafd6b1ddb60cdfe89a3464e35175d3cfc5deea7ad52f68dd46a9cc0",
+      "source_anchor": "export function genDef(type: string): GenDef | undefined {"
+    },
+    {
+      "item": "isGenType",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        109,
+        111
+      ],
+      "tree_path": "fn.isGenType",
+      "source_hash": "sha256:74a65797921defe9afff3acc16e2cdcbc23ec1198c5b1766e67b3d9000bf929a",
+      "source_anchor": "export function isGenType(type: string): type is GenType {"
+    },
+    {
+      "item": "defaultGenParams",
+      "reviewed": true,
+      "intent": "按生成器目录生成对应类型的全部默认参数键值对。",
+      "source_span": [
+        113,
+        117
+      ],
+      "tree_path": "fn.defaultGenParams",
+      "source_hash": "sha256:a84f578f2ed802a67fae24a460e63f1bcbb67bcdfbf4d5aa8892c2d85b134521",
+      "source_anchor": "export function defaultGenParams(type: GenType): Record<string, number | string> {"
+    },
+    {
+      "item": "mergeGenParams",
+      "reviewed": true,
+      "intent": "按生成器目录过滤未知键、校验枚举选项并夹紧数值区间，缺失或非法项回退默认值。",
+      "source_span": [
+        120,
+        136
+      ],
+      "tree_path": "fn.mergeGenParams",
+      "source_hash": "sha256:f0ddff5269a8ebeaed415b90eb2d31769f28d19586bafc682c96621d508157f0",
+      "source_anchor": "export function mergeGenParams("
+    },
+    {
+      "item": "genSignature",
+      "reviewed": true,
+      "intent": "按生成器目录参数顺序拼接缓存签名字符串。",
+      "source_span": [
+        139,
+        143
+      ],
+      "tree_path": "fn.genSignature",
+      "source_hash": "sha256:4c29c2ef377765ae04a76c1027d0fd4a6c72bfdab6071556a474475c1fee8670",
+      "source_anchor": "export function genSignature(type: string, params: Record<string, number | string>): string {"
+    }
+  ]
+}

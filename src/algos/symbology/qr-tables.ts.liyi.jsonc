@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "qr-tables.ts",
+  "specs": [
+    {
+      "item": "QR_PATTERN_POSITIONS",
+      "reviewed": true,
+      "intent": "ISO/IEC 18004 QR Code 版本 1..40 对齐图形中心坐标标准查表（提取自 qrcode-generator）。",
+      "source_span": [
+        19,
+        60
+      ],
+      "source_hash": "sha256:35dfcbbf0a011bbb994999ccd95777446030b0319318010cced93967991c8290",
+      "source_anchor": "export const QR_PATTERN_POSITIONS: readonly (readonly number[])[] = ["
+    },
+    {
+      "item": "QR_RS_BLOCKS",
+      "reviewed": true,
+      "intent": "QR Code 版本 1..40 × 四纠错级（按 L/M/Q/H 顺序）的 Reed-Solomon 分块结构表（[块数, 总码字, 数据码字] 扁平三元组，提取自 qrcode-generator）。",
+      "source_span": [
+        68,
+        229
+      ],
+      "source_hash": "sha256:7848c398d68cb2bcada66fc74f1c7e95cd2d155eacf24725babd7e188a3b91eb",
+      "source_anchor": "export const QR_RS_BLOCKS: readonly (readonly number[])[] = ["
+    }
+  ]
+}

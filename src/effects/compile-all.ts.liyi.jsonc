@@ -1,0 +1,199 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "compile-all.ts",
+  "specs": [
+    {
+      "item": "CompileResult",
+      "reviewed": true,
+      "intent": "单个着色器编译检查结果，含 id、是否通过 ok、可选错误信息 error 及被链接器优化剔除的 uniform 名称列表 dropped。",
+      "source_span": [
+        50,
+        59
+      ],
+      "tree_path": "interface.CompileResult",
+      "source_hash": "sha256:953df7234eb377723b9f2c57074cd737716a8aeef9808372474ef81d284f795d",
+      "source_anchor": "export interface CompileResult {"
+    },
+    {
+      "item": "message",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        61,
+        63
+      ],
+      "tree_path": "fn.message",
+      "source_hash": "sha256:5b6c5456429a42da22b910ea46f48bb0738a9b560a8c6e7531e04e43699408f5",
+      "source_anchor": "function message(e: unknown): string {"
+    },
+    {
+      "item": "ProgramSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        71,
+        75
+      ],
+      "tree_path": "interface.ProgramSpec",
+      "source_hash": "sha256:24fb6535c558341e059b28044c8a4121c4c64a54969aa9e71dcba63edd2bde4d",
+      "source_anchor": "interface ProgramSpec {"
+    },
+    {
+      "item": "effectSpecs",
+      "reviewed": true,
+      "intent": "收集指定特效的主 pass 与全部 prePasses 的编译描述（拼接 EFFECT_HEAD 并使用与 runner 同源的 effectProgramName），未注册返回 null。",
+      "source_span": [
+        78,
+        89
+      ],
+      "tree_path": "fn.effectSpecs",
+      "source_hash": "sha256:e047cc0315610698b1375b9c0149e8f2e8a11119b6b87ae0b30a37ddf58da396",
+      "source_anchor": "function effectSpecs(id: string): ProgramSpec[] | null {"
+    },
+    {
+      "item": "algoSpecs",
+      "reviewed": true,
+      "intent": "按算法生成器 kind 生成待编译 program 清单：bake/recall 为空，gpu-sim 取 def.programs()，realtime 按出厂默认参数 build 并记录 realtimeSrc 供死参数检测，sim 若含 tintFragment 则编译自定义着色。",
+      "source_span": [
+        95,
+        134
+      ],
+      "tree_path": "fn.algoSpecs",
+      "source_hash": "sha256:41f761f7b6a036dc23f49cc0a1229d156b6f02784ca5137837dab3df2eb9bc19",
+      "source_anchor": "function algoSpecs(id: string): { specs: ProgramSpec[]; realtimeSrc: string | null } | null {"
+    },
+    {
+      "item": "droppedUniforms",
+      "reviewed": true,
+      "intent": "比对源码声明的 uniform 与链接后 prog.uniforms 的活跃键集，返回被编译器优化丢掉的参数名列表。",
+      "source_span": [
+        137,
+        140
+      ],
+      "tree_path": "fn.droppedUniforms",
+      "source_hash": "sha256:ce67c36d30db4ea7dbe8137c14bfd09d138ded4e7b7d004c880379f81a92953a",
+      "source_anchor": "function droppedUniforms(src: string, prog: Program): string[] {"
+    },
+    {
+      "item": "failure",
+      "reviewed": true,
+      "intent": "将失败的 Program 实例（或缺失实例）收拢为 ok: false 的 CompileResult，优先读取 prog.linkError。",
+      "source_span": [
+        143,
+        146
+      ],
+      "tree_path": "fn.failure",
+      "source_hash": "sha256:d2fdecd7aaf63d6d0a809baa85f3c062882d95ecaa9f462872ef8b749cd37160",
+      "source_anchor": "function failure(id: string, prog: Program | undefined): CompileResult {"
+    },
+    {
+      "item": "compileEffect",
+      "reviewed": true,
+      "intent": "同步编译单个特效的主 pass 与全部 pre-pass，并检查命中的缓存 program 是否处于异步失败状态（p.failed）。",
+      "source_span": [
+        156,
+        173
+      ],
+      "tree_path": "fn.compileEffect",
+      "source_hash": "sha256:75f9826d28722ca948b2b5b87b9a11a51d17095c2504c69a2bbea257e59d57d4",
+      "source_anchor": "export function compileEffect(kit: Kit, id: string): CompileResult {"
+    },
+    {
+      "item": "compileEffectAsync",
+      "reviewed": true,
+      "intent": "以 async: true 编译特效的全部 pass，捕获编译期同步异常并 await kit.whenReady 后汇总链接失败状态。",
+      "source_span": [
+        186,
+        203
+      ],
+      "tree_path": "fn.compileEffectAsync",
+      "source_hash": "sha256:cf0da263d8cf39f9a69a31acd43725eb846649a696ec2d736d5bf3416474e1a5",
+      "source_anchor": "export async function compileEffectAsync(kit: Kit, id: string): Promise<CompileResult> {"
+    },
+    {
+      "item": "compileAllEffects",
+      "reviewed": true,
+      "intent": "遍历 listEffects() 并同步编译全部已注册特效（含插件）。",
+      "source_span": [
+        206,
+        208
+      ],
+      "tree_path": "fn.compileAllEffects",
+      "source_hash": "sha256:5b7720ec8dd51c73086c4cd328aecde7182253f3dd2e9c14dafe49132a4c5f9b",
+      "source_anchor": "export function compileAllEffects(kit: Kit): CompileResult[] {"
+    },
+    {
+      "item": "compileAlgoShader",
+      "reviewed": true,
+      "intent": "同步编译单个算法生成器的着色器，检查缓存失败状态并对 realtime 生成器附加 droppedUniforms 检测。",
+      "source_span": [
+        216,
+        238
+      ],
+      "tree_path": "fn.compileAlgoShader",
+      "source_hash": "sha256:5c0268ded284ed0cf52f715356ec6ffa6ee16ea23079f37e6ffb5442d5266fbb",
+      "source_anchor": "export function compileAlgoShader(kit: Kit, id: string): CompileResult {"
+    },
+    {
+      "item": "compileAlgoShaderAsync",
+      "reviewed": true,
+      "intent": "异步编译单个算法生成器的着色器，规格为空时直接成功，其余路径捕获同步编译异常并等待链接完成后返回结果与 dropped 列表。",
+      "source_span": [
+        241,
+        257
+      ],
+      "tree_path": "fn.compileAlgoShaderAsync",
+      "source_hash": "sha256:ed589b56c9eed8628971f8acd6c17178b5b21343ebf7449a890af48b146aace7",
+      "source_anchor": "export async function compileAlgoShaderAsync(kit: Kit, id: string): Promise<CompileResult> {"
+    },
+    {
+      "item": "compileAllAlgoShaders",
+      "reviewed": true,
+      "intent": "筛选 realtime、sim 与 gpu-sim 类已注册生成器并批量执行 compileAlgoShader。",
+      "source_span": [
+        260,
+        264
+      ],
+      "tree_path": "fn.compileAllAlgoShaders",
+      "source_hash": "sha256:f94b0d08826c6f237457715d426b9397b21eab528dba899a82cbfcc7bf4f035f",
+      "source_anchor": "export function compileAllAlgoShaders(kit: Kit): CompileResult[] {"
+    },
+    {
+      "item": "CompileAllOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        266,
+        270
+      ],
+      "tree_path": "interface.CompileAllOutcome",
+      "source_hash": "sha256:1bee589d417fc0e4563e19fb6d8a9fa015a30d9fea03b3de6ae9970f3a45abdd",
+      "source_anchor": "export interface CompileAllOutcome {"
+    },
+    {
+      "item": "compileAllTransitions",
+      "reviewed": true,
+      "intent": "遍历 listTransitions()，以与转场运行期同名的 tr-${id} 同步编译所有已准入转场着色器并收集结果。",
+      "source_span": [
+        276,
+        285
+      ],
+      "tree_path": "fn.compileAllTransitions",
+      "source_hash": "sha256:0b01eb372b24a7d7a07a99e406623b8d58774d6d68b5fdff5627277c033407b9",
+      "source_anchor": "export function compileAllTransitions(kit: Kit): CompileResult[] {"
+    },
+    {
+      "item": "compileAll",
+      "reviewed": true,
+      "intent": "依次全量编译所有特效、算法着色器、转场及方框追踪探针 program（compileTrackerPrograms），统计总成功数并返回 CompileAllOutcome。",
+      "source_span": [
+        287,
+        304
+      ],
+      "tree_path": "fn.compileAll",
+      "source_hash": "sha256:be14ea50cef4000d4aa923eae837752632071be93507eb20572ad22be8f5fc01",
+      "source_anchor": "export function compileAll(kit: Kit): CompileAllOutcome {"
+    }
+  ]
+}

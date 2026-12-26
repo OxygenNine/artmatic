@@ -1,0 +1,133 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "wireworld.ts",
+  "specs": [
+    {
+      "item": "WW_EMPTY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:de9d4f060241f93f22dda55a692e49d8a4a142ee62e917b66f4a5dee009d08f7",
+      "source_anchor": "export const WW_EMPTY = 0;"
+    },
+    {
+      "item": "WW_CONDUCTOR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:b91bce94458f6651d0535533e6168c25bdc99af6dce9bb4a6abb532dfb674ea6",
+      "source_anchor": "export const WW_CONDUCTOR = 1;"
+    },
+    {
+      "item": "WW_HEAD",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        41
+      ],
+      "source_hash": "sha256:07b629cd9625d4fe2c9e8b0edf1fa8012ba463eaf8cdca5100ec0e2ab0470fdd",
+      "source_anchor": "export const WW_HEAD = 2;"
+    },
+    {
+      "item": "WW_TAIL",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        42,
+        42
+      ],
+      "source_hash": "sha256:2bb90fb0dcf2d89f62f07d37d2dbcc8219bddae14a973995bab4b3ac810622ed",
+      "source_anchor": "export const WW_TAIL = 3;"
+    },
+    {
+      "item": "WW_BYTE",
+      "reviewed": true,
+      "intent": "Wireworld 四态（空=0, 导体=64, 电子头=255, 电子尾=128）到 R8 纹理字节的亮度映射表。",
+      "source_span": [
+        45,
+        45
+      ],
+      "source_hash": "sha256:bbbdbd8fb415b50f41399a062fa9be29b18d19c1c8f873a0b79f7fde6563b01b",
+      "source_anchor": "const WW_BYTE = [0, 64, 255, 128];"
+    },
+    {
+      "item": "wireworldStep",
+      "reviewed": true,
+      "intent": "执行一步环面边界四态 Wireworld 元胞自动机演化：电子头→电子尾→导体，导体在 8 邻域恰好有 1 或 2 个电子头时转为电子头，空保持空。",
+      "source_span": [
+        53,
+        85
+      ],
+      "tree_path": "fn.wireworldStep",
+      "source_hash": "sha256:31798d1e7eba13feb1cfa30305ebcf8d5058656e9b8a2a1326bb4234556f7d4a",
+      "source_anchor": "export function wireworldStep(cur: Uint8Array, w: number, h: number): Uint8Array {"
+    },
+    {
+      "item": "seedRing",
+      "reviewed": true,
+      "intent": "在网格中央按短边 0.28 倍半径生成闭合环形导线，并在首两个导体格写入相邻的电子头与电子尾以维持循环脉冲。",
+      "source_span": [
+        93,
+        114
+      ],
+      "tree_path": "fn.seedRing",
+      "source_hash": "sha256:d9fe292dc5280c4c28c5bd53edcb8df7e95ee216f375b4f9fd769d07b2028843",
+      "source_anchor": "export function seedRing(g: Uint8Array, w: number, h: number): void {"
+    },
+    {
+      "item": "createWireworld",
+      "reviewed": true,
+      "intent": "构造 Wireworld SimHandle：支持默认环形电路或居中手绘图案导入（图案无效时回退环形），每 16 步存入 Uint8Array 快照（上限 64 张），current() 经 WW_BYTE 查表输出四档灰度。",
+      "source_span": [
+        116,
+        162
+      ],
+      "tree_path": "fn.createWireworld",
+      "source_hash": "sha256:411cb5224f7a8fa1793c7e1f336a69bdd6360e671fa48f1ba249dbd0971b46a8",
+      "source_anchor": "export function createWireworld(params: Record<string, number | string>): SimHandle {"
+    },
+    {
+      "item": "createWireworld::seek",
+      "reviewed": true,
+      "intent": "通过快照环回退或逐步演进至指定步号。",
+      "source_span": [
+        148,
+        156
+      ],
+      "tree_path": "fn.createWireworld::method.seek",
+      "source_hash": "sha256:190007e1bc3b977e202f617548c4453ef26170b8de1fd48eee131b962e95843b",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createWireworld::current",
+      "reviewed": true,
+      "intent": "查 WW_BYTE 将四态网格映射为 0/64/128/255 R8 字节流。",
+      "source_span": [
+        157,
+        160
+      ],
+      "tree_path": "fn.createWireworld::method.current",
+      "source_hash": "sha256:c11c48d65a8dc137d4ce61e30acc949c86ee25a3b09ceb4f5ba2b94c9feec9f3",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "wireworldDef",
+      "reviewed": true,
+      "intent": "注册四态电路元胞自动机 sim 生成器（id: wireworld）：将 rate/配色/bgMode 设为 volatile；提供矩形尺寸 width/height（默认 200x200）、ring/pattern 种子模式与步频配色参数。",
+      "source_span": [
+        164,
+        203
+      ],
+      "source_hash": "sha256:8c7c9517b92327df7ab897b3801fea5ddf8d628b7ea5ee3a844b52321434252d",
+      "source_anchor": "export const wireworldDef: GeneratorDef = {"
+    }
+  ]
+}

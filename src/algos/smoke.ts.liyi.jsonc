@@ -1,0 +1,62 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "smoke.ts",
+  "specs": [
+    {
+      "item": "SMOKE_FRAG",
+      "reviewed": true,
+      "intent": "体积烟雾着色器主体：支持喷口上升锥(plumeEnv 含摆动与耗散衰减)与四边涌入(edgeEnv)两种解析包络；用每像素一次的 3D fbm 域扭曲、沿风向拉伸与步中绕轴旋流计算高度归一化包络，以包络移动 nzFbm3 阈值（按实测分位数 0.42..0.92 区间并叠加 z 向正弦碎化阈值）切出烟团，沿光方向走 3 步估算自阴影并按 Beer-Lambert 前向累积，最终反除出直通 alpha 或混合纯色背景。",
+      "source_span": [
+        55,
+        246
+      ],
+      "source_hash": "sha256:a1a51e5295ea1ad1c1e8da6e91b6a213a0f0ff7c13e50e4cc6175d9beb24c35a",
+      "source_anchor": "const SMOKE_FRAG = `"
+    },
+    {
+      "item": "MODES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        250,
+        250
+      ],
+      "source_hash": "sha256:c328b9e6b246cfde97071ade05acdfd176f29b24080cb21cab5e4b0c58ac4803",
+      "source_anchor": "const MODES: Record<string, number> = { plume: 0, edge: 1 };"
+    },
+    {
+      "item": "EDGES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        251,
+        251
+      ],
+      "source_hash": "sha256:0e1010a55baa76bbd5e7f21d34a9aa61ed4e42a125d34714b19c08adc46d8509",
+      "source_anchor": "const EDGES: Record<string, number> = { bottom: 0, top: 1, left: 2, right: 3 };"
+    },
+    {
+      "item": "OCTAVES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        252,
+        252
+      ],
+      "source_hash": "sha256:a25a1a96b93f88b781401578ce22a18b966e320ce7ffdee64189c8811669defb",
+      "source_anchor": "const OCTAVES: Record<string, number> = { '2': 2, '3': 3, '4': 4 };"
+    },
+    {
+      "item": "smokeDef",
+      "reviewed": true,
+      "intent": "注册体积烟雾 realtime 生成器（id: smoke，fragment 拼接 NOISE_GLSL+SMOKE_FRAG）：暴露喷口/边缘模式与对应几何参数、浓度/频率/阶数/湍流/旋流/消散/对比、风速风向、采样步数(8..96 默认40)、光方位角/强度/自阴影与暗亮双色，出厂 bgMode 默认 transparent；setUniforms 安全钳制 NaN 并派发 selectInt 与浮点/整型/颜色 uniform。",
+      "source_span": [
+        257,
+        442
+      ],
+      "source_hash": "sha256:9dbf6b9505aeab5bdd1c74ae363f35222664f4dc3070425590ccf641ee2d43bb",
+      "source_anchor": "export const smokeDef: GeneratorDef = {"
+    }
+  ]
+}

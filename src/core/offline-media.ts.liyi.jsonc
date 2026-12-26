@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/offline-media.ts",
+  "specs": [
+    {
+      "item": "OFFLINE_BG",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        20,
+        20
+      ],
+      "source_hash": "sha256:3b681d7533ded05e01e7887b07d1bd81992243c25dc8889abfefefc4ab15c6e2",
+      "source_anchor": "export const OFFLINE_BG = '#3b1216';"
+    },
+    {
+      "item": "OFFLINE_INK",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        23
+      ],
+      "source_hash": "sha256:1a939ace1c6a045f9638923ae15460394922b52274977af3b3e27609146bbafa",
+      "source_anchor": "export const OFFLINE_INK = '#e8b4b8';"
+    },
+    {
+      "item": "OFFLINE_ICON_PATHS",
+      "reviewed": true,
+      "intent": "脱机媒体占位符统一的 SVG 图标路径（Lucide file-x-corner），供 Canvas2D 与 DOM 渲染出口共享以保持视觉一致。",
+      "source_span": [
+        26,
+        31
+      ],
+      "source_hash": "sha256:645406ace5cf960df95596077149f71c8b8d0935bc5d2fb422221f17fc9640da",
+      "source_anchor": "export const OFFLINE_ICON_PATHS: readonly string[] = ["
+    }
+  ]
+}

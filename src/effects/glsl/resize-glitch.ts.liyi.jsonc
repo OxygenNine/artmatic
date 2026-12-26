@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "resize-glitch.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "缩放故障着色器：用 clockPhase 量化整数刻 tick，基于 HASH_PLAIN_GLSL 按 tick 稳定判定触发概率 u_chance 并随机或手动确定缩放中心 c 与缩放倍率 scale（受 randomWidth/randomHeight/randomCenter 控制）；对 (vUv - c) / max(scale, 0.01) + c 采样，越界 [0, 1] 输出透明黑。",
+      "source_span": [
+        11,
+        57
+      ],
+      "source_hash": "sha256:f9f277d83ddbed135ff1a96dcd95767aea55ef2e7525e0358a8c709ef87b7da6",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

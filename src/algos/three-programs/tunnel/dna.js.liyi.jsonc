@@ -1,0 +1,87 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "dna.js",
+  "specs": [
+    {
+      "item": "hash32",
+      "reviewed": true,
+      "intent": "确定性 32 位三元整数混合哈希函数，用于将隧道种子与单元槽位索引映射为伪随机整数。",
+      "source_span": [
+        19,
+        27
+      ],
+      "tree_path": "fn.hash32",
+      "source_hash": "sha256:6849221e3233d58ce5935a6b777691b95c589e2d5fe0f672c2bd6ed39f5b36c2",
+      "source_anchor": "function hash32(a, b, c) {"
+    },
+    {
+      "item": "rnd01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        31
+      ],
+      "tree_path": "fn.rnd01",
+      "source_hash": "sha256:dbe9374e1df2024370f5d90ef55880b85c14681bc94498bc85571b8cf86a649f",
+      "source_anchor": "function rnd01(a, b, c) {"
+    },
+    {
+      "item": "DIM_KEYS",
+      "reviewed": true,
+      "intent": "隧道六个正交维度键名顺序表（material/detail/section/frame/exterior/env）。",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:79411edd333f09c50221bcf1f820bb9bfd95cca0a1f570afc84a56033f95cfd7",
+      "source_anchor": "var DIM_KEYS = ['material', 'detail', 'section', 'frame', 'exterior', 'env'];"
+    },
+    {
+      "item": "DIM_VALUES",
+      "reviewed": true,
+      "intent": "六个正交维度的可选取值数组字典，数组顺序直接对应着色器与表查找编号（持久化协议不可随意改序）。",
+      "source_span": [
+        37,
+        44
+      ],
+      "source_hash": "sha256:aed54bef4677f8e88ec95a4e0a58f9089ad42325470aed08d24bd9860ab7b043",
+      "source_anchor": "var DIM_VALUES = {"
+    },
+    {
+      "item": "DEFAULT_DIMS",
+      "reviewed": true,
+      "intent": "各维度为 auto 且无预设时的固定出厂默认搭配表。",
+      "source_span": [
+        48,
+        55
+      ],
+      "source_hash": "sha256:7a1284372acf82519fa6e603f54bb226a6593250de736050b41ccff88e30dac2",
+      "source_anchor": "var DEFAULT_DIMS = {"
+    },
+    {
+      "item": "PRESETS",
+      "reviewed": true,
+      "intent": "8 组策展隧道预设表，一次性绑定六个维度的风格搭配。",
+      "source_span": [
+        59,
+        68
+      ],
+      "source_hash": "sha256:f9d35bcd81a689dcebbb7dcd138a384de2f1493654854d426c0c403cb9c7ef20",
+      "source_anchor": "var PRESETS = ["
+    },
+    {
+      "item": "resolveDna",
+      "reviewed": true,
+      "intent": "按「显式维度参数 > 显式预设 > DEFAULT_DIMS 默认搭配」三级优先级解析隧道六个正交维度（不含 seed），并仅由 seed 派生供装饰构件使用的 dna 哈希值。",
+      "source_span": [
+        71,
+        95
+      ],
+      "tree_path": "fn.resolveDna",
+      "source_hash": "sha256:62a2f7d0e8a28ab9298885c9baa8b939e2aa4482e1956ea04b9b53d203ba3804",
+      "source_anchor": "function resolveDna(params) {"
+    }
+  ]
+}

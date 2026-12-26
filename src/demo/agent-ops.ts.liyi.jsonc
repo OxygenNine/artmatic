@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "agent-ops.ts",
+  "specs": [
+    {
+      "item": "DEMO_PAGE_SIZE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        12,
+        12
+      ],
+      "source_hash": "sha256:ea71b9869c43374e8c5798048517aae52a1ec64ff172b5d350c91bdc2ffaa61d",
+      "source_anchor": "export const DEMO_PAGE_SIZE = 20;"
+    },
+    {
+      "item": "lower",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        14,
+        16
+      ],
+      "tree_path": "fn.lower",
+      "source_hash": "sha256:4f83541f1e873686af4e59fe50985072c0dffa84746f41a3a77ed2a5b91237f4",
+      "source_anchor": "function lower(v: unknown): string {"
+    },
+    {
+      "item": "listOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        18,
+        20
+      ],
+      "tree_path": "fn.listOf",
+      "source_hash": "sha256:e989959d1920abfd033e48a1d9953ed51c60d525a337444cc4888898fcb797e7",
+      "source_anchor": "function listOf(v: unknown): string[] {"
+    },
+    {
+      "item": "haystack",
+      "reviewed": true,
+      "intent": "将范例元数据的标题、id、标签集合与描述整理为小写检索文本字段。",
+      "source_span": [
+        23,
+        30
+      ],
+      "tree_path": "fn.haystack",
+      "source_hash": "sha256:ea917ee5362b8f19a3b295020cfb168fc4bfff45a60b85881ff0b242bd502f8f",
+      "source_anchor": "function haystack(meta: DemoMetaView): { title: string; id: string; tags: string; desc: string } {"
+    },
+    {
+      "item": "searchDemos",
+      "reviewed": true,
+      "intent": "按 when/mood/tags（AND 精确匹配）与空格分词的 q（全词命中、按标题>id>标签>描述加权计分）筛选并稳定排序范例，随后按 DEMO_PAGE_SIZE 分页返回。",
+      "source_span": [
+        32,
+        83
+      ],
+      "tree_path": "fn.searchDemos",
+      "source_hash": "sha256:8c370547dd1f713273e9fddb833ff28e013099660f6777ef1b83e4102c757457",
+      "source_anchor": "export function searchDemos("
+    }
+  ]
+}

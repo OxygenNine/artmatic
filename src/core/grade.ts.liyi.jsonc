@@ -1,0 +1,220 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/grade.ts",
+  "specs": [
+    {
+      "item": "GRADE_DEF_PREFIX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:cdadbfa47db520b5f591ad8b54c4e2aeead0230158352b6ffd5d918d03c3232f",
+      "source_anchor": "export const GRADE_DEF_PREFIX = 'grade-';"
+    },
+    {
+      "item": "isGradeDef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        30
+      ],
+      "tree_path": "fn.isGradeDef",
+      "source_hash": "sha256:259f7eddf4763f39e9849d7d7e31a555f327a564b0a13c0d918acca547a1ba9e",
+      "source_anchor": "export function isGradeDef(defId: string): boolean {"
+    },
+    {
+      "item": "GradeChainItem",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        39
+      ],
+      "tree_path": "interface.GradeChainItem",
+      "source_hash": "sha256:a20600dc2dbb31e3e4404003025e8eaae9f4c747d22db2a771c232c1100acec9",
+      "source_anchor": "export interface GradeChainItem {"
+    },
+    {
+      "item": "GradeChain",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        43
+      ],
+      "tree_path": "interface.GradeChain",
+      "source_hash": "sha256:19e90d37e09f218e181a8dd35e46144d40c3ec30673d6e35540b9b82f5af6f49",
+      "source_anchor": "export interface GradeChain {"
+    },
+    {
+      "item": "GradeScanSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        48
+      ],
+      "tree_path": "interface.GradeScanSource",
+      "source_hash": "sha256:c4f8c5a72e01a99310f197ce21d9e8804002210ba6ec5f2284278b14526a2b30",
+      "source_anchor": "export interface GradeScanSource {"
+    },
+    {
+      "item": "GradeScanEffect",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        50,
+        52
+      ],
+      "tree_path": "interface.GradeScanEffect",
+      "source_hash": "sha256:29f8d7e4f7a65b0da15dc1130ed31d019a37e39f676edc89e0b40cc00a47bee6",
+      "source_anchor": "export interface GradeScanEffect extends GradeChain {"
+    },
+    {
+      "item": "GradeScanOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        63
+      ],
+      "tree_path": "interface.GradeScanOp",
+      "source_hash": "sha256:1f340c2d7e99ee383fe6291663ff18a9d9a91e07ed1db92377a976bfae743fe6",
+      "source_anchor": "export interface GradeScanOp {"
+    },
+    {
+      "item": "GradePlan",
+      "reviewed": true,
+      "intent": "描述当前帧实际 op 链对 RGBA16F 中间缓冲的需求（主链/作用域、绑定链及最大作用域嵌套深度）。",
+      "source_span": [
+        65,
+        74
+      ],
+      "tree_path": "interface.GradePlan",
+      "source_hash": "sha256:4c30b9bef644c62ecacde1941ebfad89013f65d11dddb0338557e25d302e000b",
+      "source_anchor": "export interface GradePlan {"
+    },
+    {
+      "item": "EMPTY_PLAN",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        76
+      ],
+      "source_hash": "sha256:d5f10baf16c90deba839551187fbd72165e786b05f6872b895729e1be8495b1a",
+      "source_anchor": "const EMPTY_PLAN: GradePlan = { requested: false, chain: false, bound: false, depth: 0 };"
+    },
+    {
+      "item": "chainHasGrade",
+      "reviewed": true,
+      "intent": "判断特效链中是否存在未禁用（enabled !== false）的 grade-* 调色模块。",
+      "source_span": [
+        78,
+        82
+      ],
+      "tree_path": "fn.chainHasGrade",
+      "source_hash": "sha256:35675c6b7a71f9a003e8b0ba2e1b97a0f465ed0094315d0759188e6268d370ac",
+      "source_anchor": "function chainHasGrade(items: readonly GradeChainItem[] | undefined): boolean {"
+    },
+    {
+      "item": "scanOps",
+      "reviewed": true,
+      "intent": "递归扫描渲染 op 列表（含嵌套作用域及转场两侧绑定链），累计调色需求与最大作用域深度。",
+      "source_span": [
+        85,
+        112
+      ],
+      "tree_path": "fn.scanOps",
+      "source_hash": "sha256:874af5505e681823d6dc2da87d42455b0f739a0584b671eaa9aa1eed0bc1c06a",
+      "source_anchor": "function scanOps(ops: readonly GradeScanOp[], level: number, out: { plan: GradePlan }): void {"
+    },
+    {
+      "item": "gradePlan",
+      "reviewed": true,
+      "intent": "根据当前帧实际 op 列表生成 16F 调色需求计划（仅依据本帧有效链路，而非工程静态存在性）。",
+      "source_span": [
+        119,
+        123
+      ],
+      "tree_path": "fn.gradePlan",
+      "source_hash": "sha256:853d8f0eec5cf0beb146f1349e23f89f8ea742142d9b3bd8702dc8a496470cad",
+      "source_anchor": "export function gradePlan(ops: readonly GradeScanOp[]): GradePlan {"
+    },
+    {
+      "item": "HALF_FLOAT_BPP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        128,
+        128
+      ],
+      "source_hash": "sha256:aa16dddbeff8fe4367412965da2da79e7e60671fe673abc104413fa82f8532a9",
+      "source_anchor": "export const HALF_FLOAT_BPP = 8;"
+    },
+    {
+      "item": "gradeTargetCount",
+      "reviewed": true,
+      "intent": "计算当前 GradePlan 需要提升为 RGBA16F 的中间目标个数（主链 2 + 2*depth，绑定链 3）。",
+      "source_span": [
+        137,
+        143
+      ],
+      "tree_path": "fn.gradeTargetCount",
+      "source_hash": "sha256:9876d33c69091202f52f5a47e22391146979cefec375aa0cb5ffe06dd5dbcbe0",
+      "source_anchor": "export function gradeTargetCount(plan: GradePlan): number {"
+    },
+    {
+      "item": "gradeTargetBytes",
+      "reviewed": true,
+      "intent": "计算当前 GradePlan 在指定宽高下所需的 16F 中间缓冲总字节数。",
+      "source_span": [
+        145,
+        147
+      ],
+      "tree_path": "fn.gradeTargetBytes",
+      "source_hash": "sha256:02a875d481ef098a1d0535b09c5f9f42898109ae5a53b7bb90c9622b94632b48",
+      "source_anchor": "export function gradeTargetBytes(plan: GradePlan, w: number, h: number): number {"
+    },
+    {
+      "item": "GradeReason",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        149,
+        149
+      ],
+      "tree_path": "type.GradeReason",
+      "source_hash": "sha256:14716d1f8924e0c7ce39adaf5afadd5b93bb9be7a72d4c536fb5f83cd5e0f0f2",
+      "source_anchor": "export type GradeReason = 'idle' | 'ok' | 'no-float' | 'over-budget';"
+    },
+    {
+      "item": "GradePrecision",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        151,
+        155
+      ],
+      "tree_path": "interface.GradePrecision",
+      "source_hash": "sha256:b467b1d01a744850215c58b5623dcce9cb2f7572d041935416298d6dfa1b996a",
+      "source_anchor": "export interface GradePrecision {"
+    },
+    {
+      "item": "gradePrecision",
+      "reviewed": true,
+      "intent": "裁决本帧是否启用 RGBA16F 并给出显式原因（idle / no-float / over-budget / ok）；预算不足时必须全有或全无地整帧退回 8 位。",
+      "source_span": [
+        164,
+        175
+      ],
+      "tree_path": "fn.gradePrecision",
+      "source_hash": "sha256:c02343dd6bfe661f5d989577bc9237b5dd5b0d1b54d9b956b28d4f1444165570",
+      "source_anchor": "export function gradePrecision("
+    }
+  ]
+}

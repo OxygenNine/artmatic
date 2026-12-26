@@ -1,0 +1,237 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scene3d.ts",
+  "specs": [
+    {
+      "item": "SCENE_SLOTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        71,
+        71
+      ],
+      "source_hash": "sha256:58d2631a48c3361c0c283c23b7ceea475508c65e291e86b78c933426133038c9",
+      "source_anchor": "export const SCENE_SLOTS = 4;"
+    },
+    {
+      "item": "SCENE_SKIES",
+      "reviewed": true,
+      "intent": "天空模式字符串到整型 u_sky（none=0, gradient=1, stars=2）的映射表。",
+      "source_span": [
+        74,
+        74
+      ],
+      "source_hash": "sha256:9a5018e4963a1a0fe8e1df3a34b54fee3663269d0eff52e3e304c7869b8109bd",
+      "source_anchor": "export const SCENE_SKIES: Record<string, number> = { none: 0, gradient: 1, stars: 2 };"
+    },
+    {
+      "item": "SCENE_OUTPUTS",
+      "reviewed": true,
+      "intent": "场景输出模式到 u_outDepth（color=0 正常着色，depth=1 输出归一化深度作蒙版）的映射表。",
+      "source_span": [
+        77,
+        77
+      ],
+      "source_hash": "sha256:e09c8ee83ee55e52940158b8510a40ba019a6295fbfb2cc44b0677a81433cf04",
+      "source_anchor": "export const SCENE_OUTPUTS: Record<string, number> = { color: 0, depth: 1 };"
+    },
+    {
+      "item": "slotParams",
+      "reviewed": true,
+      "intent": "为第 n 个几何槽（1..4）生成带 s{n}. 前缀的参数列表：含几何体选择、与前槽组合方式(union/subtract/intersect)、平移/缩放/Y 轴旋转、材质槽、局部周期折叠开关，以及从对应几何体 def 借用并适配可见性的几何参数。",
+      "source_span": [
+        109,
+        236
+      ],
+      "tree_path": "fn.slotParams",
+      "source_hash": "sha256:5b21102c4f0cd11006253055f512e4461a4703868436f4b5b4500d901fe9886c",
+      "source_anchor": "function slotParams(n: number): ParamDef[] {"
+    },
+    {
+      "item": "sceneLightParams",
+      "reviewed": true,
+      "intent": "复用 sdfLightParams({ao:0.55, fog:0.22}) 并剔除 palette 选项、解除 colorB 隐藏条件，以匹配场景的三材质着色模型。",
+      "source_span": [
+        239,
+        244
+      ],
+      "tree_path": "fn.sceneLightParams",
+      "source_hash": "sha256:faa95e93c4e08afb980cfa1865691c9e6e8afd65ff0a808c9f7dff6fc770cbdf",
+      "source_anchor": "function sceneLightParams(): ParamDef[] {"
+    },
+    {
+      "item": "PARAMS",
+      "reviewed": true,
+      "intent": "汇集质量、运镜(dist/push/rate)、光照、三槽色、阴影高光、天空、深度输出、背景开关、4 组槽参数及 auto 分辨率的完整参数表。",
+      "source_span": [
+        246,
+        304
+      ],
+      "source_hash": "sha256:a512594ec6b4f916166b68ca6357d138f0360a962dfce29468f0e6c1e8c05bf4",
+      "source_anchor": "const PARAMS: ParamDef[] = ["
+    },
+    {
+      "item": "Slot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        308,
+        313
+      ],
+      "tree_path": "interface.Slot",
+      "source_hash": "sha256:0cb35f92d61140ecb8c47ef3681d13c0b48bfb6ee56b8186acc8de9ba3afa7b2",
+      "source_anchor": "interface Slot {"
+    },
+    {
+      "item": "activeSlots",
+      "reviewed": true,
+      "intent": "扫描 s1.def..s4.def 筛选出所有非空且合法的 SdfGeom 槽列表。",
+      "source_span": [
+        316,
+        324
+      ],
+      "tree_path": "fn.activeSlots",
+      "source_hash": "sha256:97ceaff240dfa6ba428e0884516ae50b0d780219c89c0798277017a4d5f2ef5f",
+      "source_anchor": "export function activeSlots(values: Record<string, number | string>): Slot[] {"
+    },
+    {
+      "item": "SCENE_UNIFORMS",
+      "reviewed": true,
+      "intent": "场景级 GLSL uniform 声明块（主光、曝光、雾、AO、三材质色、背景、深度开关、天空、运镜）。",
+      "source_span": [
+        327,
+        344
+      ],
+      "source_hash": "sha256:869c4b7bae9be262442344a746ea825f2ebc26204fa6a81b23ff7e549101f1dd",
+      "source_anchor": "const SCENE_UNIFORMS = `"
+    },
+    {
+      "item": "sceneBody",
+      "reviewed": true,
+      "intent": "按活跃槽列表拼装 GLSL 距离场：调用 namespaceGeom 为各槽几何函数与 uniform 加前缀，生成带局部变换与可选周期折叠的 sdSlotN，并以 sceneCombine(并/减/交) 串联为返回 vec3(距离, 材质, 0) 的 sdScene。",
+      "source_span": [
+        353,
+        410
+      ],
+      "tree_path": "fn.sceneBody",
+      "source_hash": "sha256:c727853f6f8037be9f04f3d592bcdd26ad6e93f78d66f1619dbf34a95a1d1162",
+      "source_anchor": "function sceneBody(slots: Slot[]): string {"
+    },
+    {
+      "item": "SCENE_MAT_GLSL",
+      "reviewed": true,
+      "intent": "根据材质号（0/1/2）选择对应槽颜色（u_color/u_colorB/u_colorC）的 GLSL 辅助函数。",
+      "source_span": [
+        421,
+        426
+      ],
+      "source_hash": "sha256:19603e0ece0f46f77b23c456db7b30f0e264ba17a4fa4ea50a9cbc266f3f3657",
+      "source_anchor": "const SCENE_MAT_GLSL = `"
+    },
+    {
+      "item": "SKY_GLSL",
+      "reviewed": true,
+      "intent": "未命中时的天空与背景 GLSL 片段：深度模式下强制返回 alpha=1 的全黑以防蒙版混入残留，天空模式绘制仰角渐变、太阳光斑与无 sin 哈希双层星空。",
+      "source_span": [
+        429,
+        469
+      ],
+      "source_hash": "sha256:267fa6c2187f6336152c039f1cf18bba3637727ae67a5299b57bdd751aea88a3",
+      "source_anchor": "const SKY_GLSL = `"
+    },
+    {
+      "item": "SCENE_MAIN",
+      "reviewed": true,
+      "intent": "场景单次超采样主入口 sdfSample()：轨道相机步进 sdScene，未命中走背景，深度模式输出 1-hit/maxDist（alpha=1），否则计算四面体法线并用 sceneMat 着色。",
+      "source_span": [
+        471,
+        492
+      ],
+      "source_hash": "sha256:ee704287851ae4a3cccd252a5b9a8ebec94208413f287bc930e7612a6970396d",
+      "source_anchor": "const SCENE_MAIN = `"
+    },
+    {
+      "item": "BuiltScene",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        494,
+        497
+      ],
+      "tree_path": "interface.BuiltScene",
+      "source_hash": "sha256:9310dd68511da591f29bd1976de529c443d4492cdfbe7485446406f7c2ef5755",
+      "source_anchor": "interface BuiltScene {"
+    },
+    {
+      "item": "buildKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        506,
+        508
+      ],
+      "tree_path": "fn.buildKey",
+      "source_hash": "sha256:e0bf78f0a04abf202d381745cbeedaba4dfc780e416aeaafe025d0a2cc3f9bb2",
+      "source_anchor": "function buildKey(slots: Slot[]): string {"
+    },
+    {
+      "item": "buildScene",
+      "reviewed": true,
+      "intent": "根据当前槽几何序列生成并缓存（最多 16 份）完整多物体场景 fragment shader；全空槽时生成恒远占位 sdScene 以避免链接报错。",
+      "source_span": [
+        516,
+        546
+      ],
+      "tree_path": "fn.buildScene",
+      "source_hash": "sha256:9c59f39d56ab535e39a50be1f1711383f043918d1abd48f9f76984a8d9684a64",
+      "source_anchor": "export function buildScene(values: Record<string, number | string>): BuiltScene {"
+    },
+    {
+      "item": "hash",
+      "reviewed": true,
+      "intent": "计算槽组合键的 DJB2 36 进制短哈希，用于生成唯一的 Kit.quad program 缓存名。",
+      "source_span": [
+        549,
+        553
+      ],
+      "tree_path": "fn.hash",
+      "source_hash": "sha256:6be94a8ed833b7a01cc97e0978ada35acf5ebe4f685922d2c4d0a29affb10c45",
+      "source_anchor": "function hash(s: string): string {"
+    },
+    {
+      "item": "sceneUniforms",
+      "reviewed": true,
+      "intent": "构建多物体场景的 uniform 派发器：先派发基础质量/光照/着色模型与三色/天空/深度/运镜参数，再遍历活跃槽经 prefixedLocs 与 slotValues 透传各槽变换、材质、组合操作与几何体私有参数。",
+      "source_span": [
+        564,
+        619
+      ],
+      "tree_path": "fn.sceneUniforms",
+      "source_hash": "sha256:bdcd4fb321678133bc06ec50c52466946ea81512e69e18557e29e416555956f0",
+      "source_anchor": "function sceneUniforms(): AlgoSetUniforms {"
+    },
+    {
+      "item": "scene3dDef",
+      "reviewed": true,
+      "intent": "注册多物体 3D 场景 realtime 生成器（id: scene-3d），出厂 fragment 使用默认槽配置，运行期通过 build 按槽结构动态拼装 shader 并缓存编译。",
+      "source_span": [
+        626,
+        636
+      ],
+      "source_hash": "sha256:0224b41ad4487dabc7ef3e79ce59264d734290dfb416dc363411387cad9548ab",
+      "source_anchor": "export const scene3dDef: GeneratorDef = {"
+    },
+    {
+      "item": "sceneDefaults",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        639,
+        639
+      ],
+      "source_hash": "sha256:c35d1165dd33d5485bcacf22a6d70b4db1bb1a1e198137341682730c8da045fa",
+      "source_anchor": "export const sceneDefaults = DEFAULTS;"
+    }
+  ]
+}

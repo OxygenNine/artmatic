@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ribbon.ts",
+  "specs": [
+    {
+      "item": "ribbon",
+      "reviewed": true,
+      "intent": "排版编辑器 Ribbon 工具栏中文文案表（rib.* 与 gen.pickerTitle），涵盖选项卡与分组标题、视图网格/画幅线框、图形参数/顶点编辑/布尔运算、填充类型与文字路径、组合外框格式、字体/段落/对齐/层级/编辑/格式动画刷、手绘笔刷、动画预设与自定义 CSS 入口、图片样式/抠图/裁剪/17 种滤镜浮层、取色卡与配色方案槽位/变体/内置方案名及插入生成器。",
+      "source_span": [
+        13,
+        422
+      ],
+      "source_hash": "sha256:12a64d14f94d6877d1399ffd6a90ab45022042c4eb3dbd9a8156c10c3480a1e2",
+      "source_anchor": "export const ribbon = {"
+    }
+  ]
+}

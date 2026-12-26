@@ -1,0 +1,126 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "drafts.ts",
+  "specs": [
+    {
+      "item": "DRAFTS_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:08fd8b801bf95ee8c6e947200caa46e3ab7554826d616403976743dc98e25f37",
+      "source_anchor": "export const DRAFTS_DIR = 'drafts';"
+    },
+    {
+      "item": "DraftMeta",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        35
+      ],
+      "tree_path": "interface.DraftMeta",
+      "source_hash": "sha256:cefecbd72c58a0abb576991d35bcc9686dd2067ebd60c7d9399902db6d942ce6",
+      "source_anchor": "export interface DraftMeta {"
+    },
+    {
+      "item": "DraftRecord",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        39
+      ],
+      "tree_path": "interface.DraftRecord",
+      "source_hash": "sha256:363743f0ef7c5467e47975ea09656cf63eb5dcae69df88cdeea93116dd8e4f9a",
+      "source_anchor": "export interface DraftRecord extends DraftMeta {"
+    },
+    {
+      "item": "draftPathSegments",
+      "reviewed": true,
+      "intent": "生成草稿文件的路径段数组 ['drafts', '<safeId>.json']，非法或空 key 回退 'draft'。",
+      "source_span": [
+        42,
+        44
+      ],
+      "tree_path": "fn.draftPathSegments",
+      "source_hash": "sha256:dd50c7930a8aa84b8e594133a7ecfd9edd1e1610dc5f47de6885127824cbc2b4",
+      "source_anchor": "export function draftPathSegments(key: string): string[] {"
+    },
+    {
+      "item": "stamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        48
+      ],
+      "tree_path": "fn.stamp",
+      "source_hash": "sha256:700fcd2d2248e1453a0f7ac56a78987d7a12411db81e0fe1f27d4958de06cd7a",
+      "source_anchor": "function stamp(): number {"
+    },
+    {
+      "item": "writeDraftFile",
+      "reviewed": true,
+      "intent": "确保 drafts 目录存在后，将含 format/key/name/savedAt/project 的草稿 JSON 以 verify:true 原子写盘，失败直接抛错。",
+      "source_span": [
+        51,
+        62
+      ],
+      "tree_path": "fn.writeDraftFile",
+      "source_hash": "sha256:bbedd0b6396604718a82883abc0303c991e5888da7afadbc170ea32258e7a6df",
+      "source_anchor": "export async function writeDraftFile("
+    },
+    {
+      "item": "readDraftFile",
+      "reviewed": true,
+      "intent": "按 key 读取并解析单份草稿文件，目录缺失或读写解析失败均返回 null。",
+      "source_span": [
+        68,
+        79
+      ],
+      "tree_path": "fn.readDraftFile",
+      "source_hash": "sha256:4c8f00d26f93a69b2a40ea6512cbc9aa02fa0142b014fe02b916ecd0d20ea4cf",
+      "source_anchor": "export async function readDraftFile(root: FsDirHandle, key: string): Promise<DraftRecord | null> {"
+    },
+    {
+      "item": "listDraftFiles",
+      "reviewed": true,
+      "intent": "列出 drafts/ 中所有可解析的 .json 草稿并按 savedAt 降序排列，目录缺失返回空数组且跳过单个损坏文件。",
+      "source_span": [
+        82,
+        106
+      ],
+      "tree_path": "fn.listDraftFiles",
+      "source_hash": "sha256:9e4b434074af575a3659554f9bde8deb24de9dc8b660c3848cf67f36db157afd",
+      "source_anchor": "export async function listDraftFiles(root: FsDirHandle): Promise<DraftRecord[]> {"
+    },
+    {
+      "item": "removeDraftFile",
+      "reviewed": true,
+      "intent": "删除指定 key 对应的草稿文件，目录不存在或删除失败时静默忽略。",
+      "source_span": [
+        108,
+        117
+      ],
+      "tree_path": "fn.removeDraftFile",
+      "source_hash": "sha256:9549eb285a277a6dd77b36b50a4c0e6dd11cb1c2a95dd0a2d18e77c0598236c0",
+      "source_anchor": "export async function removeDraftFile(root: FsDirHandle, key: string): Promise<void> {"
+    },
+    {
+      "item": "parseDraft",
+      "reviewed": true,
+      "intent": "通过 parseProject 解析草稿内容，同时兼容信封格式与含 schemaVersion 的裸工程对象，缺失元数据按 fallbackKey 与 0 补齐，非法返回 null。",
+      "source_span": [
+        119,
+        145
+      ],
+      "tree_path": "fn.parseDraft",
+      "source_hash": "sha256:c5ca3bc757e714019a1374580b0b67dfa9f1179f60692c7d2e3c020daf93bfd8",
+      "source_anchor": "function parseDraft(text: string, fallbackKey: string): DraftRecord | null {"
+    }
+  ]
+}

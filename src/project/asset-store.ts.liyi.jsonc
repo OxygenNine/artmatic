@@ -1,0 +1,751 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "asset-store.ts",
+  "specs": [
+    {
+      "item": "AssetPathReader",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        72,
+        72
+      ],
+      "tree_path": "type.AssetPathReader",
+      "source_hash": "sha256:0132ff86ab38177507bbee5c362886c214c01778b208ebe167800bf30033e851",
+      "source_anchor": "export type AssetPathReader = (path: string, start: number, end: number) => Promise<Uint8Array>;"
+    },
+    {
+      "item": "setAssetPathReader",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        78
+      ],
+      "tree_path": "fn.setAssetPathReader",
+      "source_hash": "sha256:ab0ea2554ec770bf456a8ffb789916db162aaa09fa11c113d59defdf59a1c19a",
+      "source_anchor": "export function setAssetPathReader(reader: AssetPathReader | null): void {"
+    },
+    {
+      "item": "PathVideoMedia",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        81,
+        86
+      ],
+      "tree_path": "interface.PathVideoMedia",
+      "source_hash": "sha256:265db92470afd12c1760e984ca8e028d0fdc8e08217f9588a451df9041128610",
+      "source_anchor": "export interface PathVideoMedia {"
+    },
+    {
+      "item": "AssetInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        88,
+        95
+      ],
+      "tree_path": "interface.AssetInput",
+      "source_hash": "sha256:5c98b33db16967ee6fd5944c07024154ec7962f2f5dd817136949694d6c42a68",
+      "source_anchor": "export interface AssetInput {"
+    },
+    {
+      "item": "AssetSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        98,
+        104
+      ],
+      "tree_path": "type.AssetSource",
+      "source_hash": "sha256:34f920bf2ca44e1edd17b69c7c14b00d34adb6a73de7527f2b50ee0d1b509f02",
+      "source_anchor": "export type AssetSource ="
+    },
+    {
+      "item": "Item",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        106,
+        127
+      ],
+      "tree_path": "interface.Item",
+      "source_hash": "sha256:755260e24b66e1ccd5ac60be030b84eb8ff67c58b6ad1c876eb4f47fc570d98c",
+      "source_anchor": "interface Item {"
+    },
+    {
+      "item": "RetainedItem",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        130,
+        138
+      ],
+      "tree_path": "interface.RetainedItem",
+      "source_hash": "sha256:e3050d223177c23545185e8751f17904fe15b19ea1bdb4832809d1b4e20c8ec3",
+      "source_anchor": "interface RetainedItem {"
+    },
+    {
+      "item": "LoadReport",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        141,
+        144
+      ],
+      "tree_path": "interface.LoadReport",
+      "source_hash": "sha256:7da2f2b4a6b63c9c81af97a0f3852b3eb411772e0257c85f1ae43770056c6b4e",
+      "source_anchor": "export interface LoadReport {"
+    },
+    {
+      "item": "AssetStore",
+      "reviewed": true,
+      "intent": "单工程运行期素材仓：按 bytes/file/handle/path/none 分层保存素材来源，管理活动区、未引用保留区、已落盘集合与 stale 标记，并提供按需流式读写、视频句柄化打开及台账构建与加载。",
+      "source_span": [
+        146,
+        845
+      ],
+      "tree_path": "class.AssetStore",
+      "source_hash": "sha256:2865dc71f4f3067a993ee4c7d82ed51bb6ec21e3e4cd6abb3f9c740126c04f59",
+      "source_anchor": "export class AssetStore {"
+    },
+    {
+      "item": "AssetStore::put",
+      "reviewed": true,
+      "intent": "登记或更新内存字节来源（默认 mode 为 bundled），继承既有时间戳与台账上下文并从保留区删除。",
+      "source_span": [
+        167,
+        179
+      ],
+      "tree_path": "class.AssetStore::method.put",
+      "source_hash": "sha256:a6fcf893844487a725a1ce00e1605cbd9b5e671e95124a523848c2d197032be9",
+      "source_anchor": "  put(id: string, bytes: Uint8Array, input: AssetInput, content?: AssetContent | null): void {"
+    },
+    {
+      "item": "AssetStore::putFile",
+      "reviewed": true,
+      "intent": "登记本地 File 句柄来源（零读取，默认 bundled），记录 file.lastModified 并从保留区删除。",
+      "source_span": [
+        186,
+        198
+      ],
+      "tree_path": "class.AssetStore::method.putFile",
+      "source_hash": "sha256:a8c5fb3b38d5922d9ce2a1843549f0894c90ea4157b4c25fee6a534b799512be",
+      "source_anchor": "  putFile(id: string, file: File, input: AssetInput, content?: AssetContent | null): void {"
+    },
+    {
+      "item": "AssetStore::putPath",
+      "reviewed": true,
+      "intent": "登记本机绝对路径来源（零读取，默认 linked），将 local 设为该路径并从保留区删除。",
+      "source_span": [
+        206,
+        218
+      ],
+      "tree_path": "class.AssetStore::method.putPath",
+      "source_hash": "sha256:5504a30e3b83cba8617784483e1025029bff0493d633c83deb5d3ec540b35965",
+      "source_anchor": "  putPath(id: string, path: string, size: number, input: AssetInput, content?: AssetContent | null): void {"
+    },
+    {
+      "item": "AssetStore::putLinkedHandle",
+      "reviewed": true,
+      "intent": "登记浏览器 linked 文件句柄来源，强制设 mode 为 'linked' 且记录 local 为 'fsa:<id>'。",
+      "source_span": [
+        226,
+        244
+      ],
+      "tree_path": "class.AssetStore::method.putLinkedHandle",
+      "source_hash": "sha256:7fc241eede133b5ebb6a2da8b375b48bf50d3d05da974687000a0d39b58d2e2d",
+      "source_anchor": "  putLinkedHandle("
+    },
+    {
+      "item": "AssetStore::putLinkedBytesAt",
+      "reviewed": true,
+      "intent": "登记桌面端 linked 内存字节素材（供图片/音频解码），设 mode 为 'linked' 并记录本机绝对路径。",
+      "source_span": [
+        247,
+        265
+      ],
+      "tree_path": "class.AssetStore::method.putLinkedBytesAt",
+      "source_hash": "sha256:c58dfbfe68aeb2dab356ee420d00f300a1da45bd327876c14bd76eb69880fad1",
+      "source_anchor": "  putLinkedBytesAt("
+    },
+    {
+      "item": "AssetStore::putLinkedBytes",
+      "reviewed": true,
+      "intent": "登记浏览器端 linked 内存字节素材，设 mode 为 'linked' 并将 local 记为 'fsa:<id>'。",
+      "source_span": [
+        268,
+        280
+      ],
+      "tree_path": "class.AssetStore::method.putLinkedBytes",
+      "source_hash": "sha256:7eef6b3a278fa175af2a259037c93c5f6bc2c9c26c51a905752149c9794fb179",
+      "source_anchor": "  putLinkedBytes(id: string, bytes: Uint8Array, input: AssetInput, content?: AssetContent | null): void {"
+    },
+    {
+      "item": "AssetStore::attachLocalHandle",
+      "reviewed": true,
+      "intent": "为已存在的 video 条目重新挂载本地文件句柄，非视频条目保持原来源不变。",
+      "source_span": [
+        283,
+        287
+      ],
+      "tree_path": "class.AssetStore::method.attachLocalHandle",
+      "source_hash": "sha256:a6284403806ba4e5463d365c5b522b949836a09ffdabdfa2c4f894f39949eeca",
+      "source_anchor": "  attachLocalHandle(id: string, handle: FsFileHandle, size: number): void {"
+    },
+    {
+      "item": "AssetStore::attachLocalPath",
+      "reviewed": true,
+      "intent": "为已有条目接回或更新本机绝对路径来源及 local 字段，不读取文件内容。",
+      "source_span": [
+        290,
+        295
+      ],
+      "tree_path": "class.AssetStore::method.attachLocalPath",
+      "source_hash": "sha256:a4f8295c46f00deac8de377cd667069a736c2ecb0452654c6d69180bcae2ada5",
+      "source_anchor": "  attachLocalPath(id: string, path: string, size: number): void {"
+    },
+    {
+      "item": "AssetStore::isUnavailable",
+      "reviewed": true,
+      "intent": "判断条目是否为 linked 模式且当前来源缺失（source.kind==='none'）。",
+      "source_span": [
+        298,
+        301
+      ],
+      "tree_path": "class.AssetStore::method.isUnavailable",
+      "source_hash": "sha256:e415e2009889c4745bba3d9681356d553374304d122b5e761bbb224b3c2a51cc",
+      "source_anchor": "  isUnavailable(id: string): boolean {"
+    },
+    {
+      "item": "AssetStore::localOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        303,
+        305
+      ],
+      "tree_path": "class.AssetStore::method.localOf",
+      "source_hash": "sha256:99f08a445c244d0106cd4ace9db5bc6060b752d6f8cd48fe39c0de76b31c02ba",
+      "source_anchor": "  localOf(id: string): string | null {"
+    },
+    {
+      "item": "AssetStore::modeOf",
+      "reviewed": true,
+      "intent": "获取活动或保留区条目的模式，缺失 input.mode 时根据是否存在 local 推断为 'linked' 或 'bundled'。",
+      "source_span": [
+        307,
+        310
+      ],
+      "tree_path": "class.AssetStore::method.modeOf",
+      "source_hash": "sha256:d277e999db741c3c2dbe4d9d6d0f8ad1abef1dd640faec351bfe966b2475a6b4",
+      "source_anchor": "  modeOf(id: string): AssetMode | null {"
+    },
+    {
+      "item": "AssetStore::markBundled",
+      "reviewed": true,
+      "intent": "将活动条目的模式切换为 'bundled' 以便后续保存写入工程副本，条目不存在返回 false。",
+      "source_span": [
+        313,
+        318
+      ],
+      "tree_path": "class.AssetStore::method.markBundled",
+      "source_hash": "sha256:dc37db61402d9189661e4048b23c7be8218df50e5c4b522a34d678fb82548e41",
+      "source_anchor": "  markBundled(id: string): boolean {"
+    },
+    {
+      "item": "AssetStore::putHandle",
+      "reviewed": true,
+      "intent": "登记来自工程目录的 FsFileHandle（视频零读取打开），保留既有 entry 与 content 避免丢失历史指纹。",
+      "source_span": [
+        321,
+        340
+      ],
+      "tree_path": "class.AssetStore::method.putHandle",
+      "source_hash": "sha256:5076832cb96f89f0558d09b7f4d007aca75c4911bb8b6fe771767123523e54a3",
+      "source_anchor": "  putHandle("
+    },
+    {
+      "item": "AssetStore::putGenerated",
+      "reviewed": true,
+      "intent": "登记无需落盘的程序生成素材（mode='generated'、source='none'、content=null）。",
+      "source_span": [
+        347,
+        359
+      ],
+      "tree_path": "class.AssetStore::method.putGenerated",
+      "source_hash": "sha256:73e7e8c2173786205755632e3e8fdab9c742e8cedd68de5708ce350cf87b2c09",
+      "source_anchor": "  putGenerated(id: string, input: AssetInput): void {"
+    },
+    {
+      "item": "AssetStore::has",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        363,
+        365
+      ],
+      "tree_path": "class.AssetStore::method.has",
+      "source_hash": "sha256:109259972cef1e4e418a76ca7b1801606e4bb6f304572ced147cd48a8699e569",
+      "source_anchor": "  has(id: string): boolean {"
+    },
+    {
+      "item": "AssetStore::input",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        367,
+        369
+      ],
+      "tree_path": "class.AssetStore::method.input",
+      "source_hash": "sha256:1b34617da31d0a7b19bd81d19501664eed26fa42adfc58bf4f90d81bcb08d392",
+      "source_anchor": "  input(id: string): AssetInput | null {"
+    },
+    {
+      "item": "AssetStore::setInputName",
+      "reviewed": true,
+      "intent": "同步更新活动或保留区条目的展示名 name（空串或无条目返回 false），保持 originName 不变。",
+      "source_span": [
+        378,
+        383
+      ],
+      "tree_path": "class.AssetStore::method.setInputName",
+      "source_hash": "sha256:4e84490b002eb7dda3c81dff283140b22ac8f29972ec1a5b683680659be3f611",
+      "source_anchor": "  setInputName(id: string, name: string): boolean {"
+    },
+    {
+      "item": "AssetStore::originName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        386,
+        388
+      ],
+      "tree_path": "class.AssetStore::method.originName",
+      "source_hash": "sha256:2351f95ae73e2d730d15fc6d88aca79c412c89225435f6f0473aa1caad4810d0",
+      "source_anchor": "  originName(id: string): string | null {"
+    },
+    {
+      "item": "AssetStore::addedAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        391,
+        394
+      ],
+      "tree_path": "class.AssetStore::method.addedAt",
+      "source_hash": "sha256:d76043b2b492a9ea41f2857755923b0bcf65b263d8f4317631af8473ad67448e",
+      "source_anchor": "  addedAt(id: string): number | null {"
+    },
+    {
+      "item": "AssetStore::modifiedAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        397,
+        399
+      ],
+      "tree_path": "class.AssetStore::method.modifiedAt",
+      "source_hash": "sha256:291e2fb56eaf9e9926760e76ca37b6e86f672defc3b3023c6595b704cac6063f",
+      "source_anchor": "  modifiedAt(id: string): number | null {"
+    },
+    {
+      "item": "AssetStore::size",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        402,
+        404
+      ],
+      "tree_path": "class.AssetStore::method.size",
+      "source_hash": "sha256:47afa6849793447100f55fc30d93e1d28652910fa49ecf37c54e1c98d786aba9",
+      "source_anchor": "  size(id: string): number | null {"
+    },
+    {
+      "item": "AssetStore::bytesOf",
+      "reviewed": true,
+      "intent": "仅当来源已在内存（kind==='bytes'）时同步返回其 Uint8Array，绝不读盘，否则返回 null。",
+      "source_span": [
+        412,
+        415
+      ],
+      "tree_path": "class.AssetStore::method.bytesOf",
+      "source_hash": "sha256:3e8d5b875bcbb42825427cd8ad4ca82f74fad61a1b20d3c58b83000084cec987",
+      "source_anchor": "  bytesOf(id: string): Uint8Array | null {"
+    },
+    {
+      "item": "AssetStore::contentOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        418,
+        420
+      ],
+      "tree_path": "class.AssetStore::method.contentOf",
+      "source_hash": "sha256:6da95f56c7ee0dace50a626185cddc2ac36d5f86e9ac0a9cf63506fe9b94bd69",
+      "source_anchor": "  contentOf(id: string): AssetContent | null {"
+    },
+    {
+      "item": "AssetStore::findByFp",
+      "reviewed": true,
+      "intent": "仅接受强指纹（fp1:）在活动区与保留区依次查找同内容素材 id，用于去重与复活已保留素材。",
+      "source_span": [
+        429,
+        434
+      ],
+      "tree_path": "class.AssetStore::method.findByFp",
+      "source_hash": "sha256:bbfe5aa8b35c89dabccf2f6d431e2405ecdd3a23eb4d06518a3418636505a4f2",
+      "source_anchor": "  findByFp(fp: string | null | undefined): string | null {"
+    },
+    {
+      "item": "AssetStore::isRetained",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        436,
+        438
+      ],
+      "tree_path": "class.AssetStore::method.isRetained",
+      "source_hash": "sha256:e3b6dc9ec6bd28ce1f495db476f226200b97c9eb9635f97edbbf9800e7903c28",
+      "source_anchor": "  isRetained(id: string): boolean {"
+    },
+    {
+      "item": "AssetStore::activate",
+      "reviewed": true,
+      "intent": "将保留区中的未使用素材直接移回活动区，不重新读盘也不修改来源。",
+      "source_span": [
+        441,
+        455
+      ],
+      "tree_path": "class.AssetStore::method.activate",
+      "source_hash": "sha256:48cc9db45091bd5c046ca498324707ec55db43fa73c82c8adf6017576032de7a",
+      "source_anchor": "  activate(id: string): boolean {"
+    },
+    {
+      "item": "AssetStore::markPersisted",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        463,
+        465
+      ],
+      "tree_path": "class.AssetStore::method.markPersisted",
+      "source_hash": "sha256:fd40a73a451b05103a1d6d28a7e66d92b697f7a73d20a2fed8e6d4ffcb0a9538",
+      "source_anchor": "  markPersisted(ids: readonly string[]): void {"
+    },
+    {
+      "item": "AssetStore::isPersisted",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        467,
+        469
+      ],
+      "tree_path": "class.AssetStore::method.isPersisted",
+      "source_hash": "sha256:8c60c1e2f9e86354005951e39195629611feb2eb26c7d82a55a07ffd7db4973a",
+      "source_anchor": "  isPersisted(id: string): boolean {"
+    },
+    {
+      "item": "AssetStore::markStale",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        472,
+        474
+      ],
+      "tree_path": "class.AssetStore::method.markStale",
+      "source_hash": "sha256:5632639fac00b539b5ef6d8e26eadc84b33ac8bc65ec0ac5f400e6c28b309926",
+      "source_anchor": "  markStale(id: string): void {"
+    },
+    {
+      "item": "AssetStore::clearStale",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        476,
+        478
+      ],
+      "tree_path": "class.AssetStore::method.clearStale",
+      "source_hash": "sha256:d32448a4cd5a9523c082aa2269ef71bb2c1ae77d61a502c94bcfc77f031cea95",
+      "source_anchor": "  clearStale(id: string): void {"
+    },
+    {
+      "item": "AssetStore::isStale",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        480,
+        482
+      ],
+      "tree_path": "class.AssetStore::method.isStale",
+      "source_hash": "sha256:5b8b3147f77d51381d25d64ac20ad9364fdf5c6b47b2d3bbb0c2241a8174125b",
+      "source_anchor": "  isStale(id: string): boolean {"
+    },
+    {
+      "item": "AssetStore::remove",
+      "reviewed": true,
+      "intent": "从 items、retained 与 persisted 集合中删除指定 id 的一切状态。",
+      "source_span": [
+        484,
+        488
+      ],
+      "tree_path": "class.AssetStore::method.remove",
+      "source_hash": "sha256:5f26e230864d3179eedcf4c309276977f1f0df4369ec3fbd2dc78351d509f0ef",
+      "source_anchor": "  remove(id: string): void {"
+    },
+    {
+      "item": "AssetStore::clear",
+      "reviewed": true,
+      "intent": "清空 items、retained 与 persisted 集合（不重置 stale 标记）。",
+      "source_span": [
+        490,
+        494
+      ],
+      "tree_path": "class.AssetStore::method.clear",
+      "source_hash": "sha256:a5ebdf2ee6644b65aa4a6fb20ab066273f9d4cf8d455c98fabf82b54c06017da",
+      "source_anchor": "  clear(): void {"
+    },
+    {
+      "item": "AssetStore::ids",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        496,
+        498
+      ],
+      "tree_path": "class.AssetStore::method.ids",
+      "source_hash": "sha256:6b15fe64707e113f08707d50d51ddacac436804cc38314b53f914fbd7c6dc04d",
+      "source_anchor": "  ids(): string[] {"
+    },
+    {
+      "item": "AssetStore::totalBytes",
+      "reviewed": true,
+      "intent": "累加当前活动区所有素材已知的来源字节大小（忽略保留区与未知体积项）。",
+      "source_span": [
+        501,
+        505
+      ],
+      "tree_path": "class.AssetStore::method.totalBytes",
+      "source_hash": "sha256:2962206ba9fc545b12ea34b03884b83094b1b12fc1538682295d9e5e4fcd9ebe",
+      "source_anchor": "  totalBytes(): number {"
+    },
+    {
+      "item": "AssetStore::open",
+      "reviewed": true,
+      "intent": "获取供保存使用的分块异步流；来源缺失、none 或 path 来源尚未注入 pathReader 时返回 null（防止写出 0 字节文件）。",
+      "source_span": [
+        514,
+        520
+      ],
+      "tree_path": "class.AssetStore::method.open",
+      "source_hash": "sha256:93a704655314998dd09d5eacbd7c9f9b771d3e0667a05d48e2ac3d5f9f36daca",
+      "source_anchor": "  open(id: string): AsyncIterable<Uint8Array> | null {"
+    },
+    {
+      "item": "AssetStore::readAll",
+      "reviewed": true,
+      "intent": "一次性读取活动素材的全部字节（供小体量图片/音频解码）；path 来源缺少 pathReader 或条目不存在返回 null。",
+      "source_span": [
+        523,
+        532
+      ],
+      "tree_path": "class.AssetStore::method.readAll",
+      "source_hash": "sha256:f797c0e389f955a9d53d4c2d636e50ba65fed08d5796f7a53ee0fc64a7e1fb35",
+      "source_anchor": "  async readAll(id: string): Promise<Uint8Array | null> {"
+    },
+    {
+      "item": "AssetStore::openVideo",
+      "reviewed": true,
+      "intent": "返回视频解码器可用的零拷贝或按范围读取载体：path 来源或带 file.path 的句柄优先返回 PathVideoMedia，原生 File/句柄优先返回 Blob，否则退回字节数组。",
+      "source_span": [
+        539,
+        566
+      ],
+      "tree_path": "class.AssetStore::method.openVideo",
+      "source_hash": "sha256:c867b1e2a025f5926ec6fdf51e25cd1d88c193dde10401f3afba7beac521b74d",
+      "source_anchor": "  async openVideo(id: string): Promise<Blob | Uint8Array | PathVideoMedia | null> {"
+    },
+    {
+      "item": "AssetStore::retire",
+      "reviewed": true,
+      "intent": "解除活动素材关联：若从未落盘（persisted 不含）则直接彻底删除并返回 false，否则保留来源与指纹移入 retained 保留区并返回 true。",
+      "source_span": [
+        576,
+        599
+      ],
+      "tree_path": "class.AssetStore::method.retire",
+      "source_hash": "sha256:cc3816fb93475ebd93ace724b2942757c6d262328bec9938f88377bc668d40a6",
+      "source_anchor": "  retire(id: string): boolean {"
+    },
+    {
+      "item": "AssetStore::restore",
+      "reviewed": true,
+      "intent": "将保留区素材恢复至活动区：非视频的 handle 来源尝试读回为内存 bytes 以支持同步 bytesOf()，读取失败则保留句柄降级恢复。",
+      "source_span": [
+        608,
+        629
+      ],
+      "tree_path": "class.AssetStore::method.restore",
+      "source_hash": "sha256:23395fd9402e517289ddc76da5282950e4c9b05d67344f14264ba98448bbabc5",
+      "source_anchor": "  async restore(id: string): Promise<boolean> {"
+    },
+    {
+      "item": "AssetStore::retainedIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        631,
+        633
+      ],
+      "tree_path": "class.AssetStore::method.retainedIds",
+      "source_hash": "sha256:45143f857e59dfd18b1a02def06c8f1bfda486263c97c245b5442471bca7ae15",
+      "source_anchor": "  retainedIds(): string[] {"
+    },
+    {
+      "item": "AssetStore::retainedInput",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        635,
+        637
+      ],
+      "tree_path": "class.AssetStore::method.retainedInput",
+      "source_hash": "sha256:db60a8821a9a0c90120d72198d6a4f5c39c60cf7a2d2ccb568f0b20ac47ecf57",
+      "source_anchor": "  retainedInput(id: string): AssetInput | null {"
+    },
+    {
+      "item": "AssetStore::retainedSize",
+      "reviewed": true,
+      "intent": "获取保留区条目的字节大小，优先取来源尺寸，缺失时回退台账历史记录的 content.size。",
+      "source_span": [
+        639,
+        644
+      ],
+      "tree_path": "class.AssetStore::method.retainedSize",
+      "source_hash": "sha256:8da6fd53e3638903288f5bbef51237c3252612ef581f004526e7173b2d813b18",
+      "source_anchor": "  retainedSize(id: string): number | null {"
+    },
+    {
+      "item": "AssetStore::buildLedger",
+      "reviewed": true,
+      "intent": "遍历活动区与保留区条目生成完整台账：仅对尚无 content 的条目补算采样指纹，并调用 entryFor 组装位置与保留状态。",
+      "source_span": [
+        655,
+        667
+      ],
+      "tree_path": "class.AssetStore::method.buildLedger",
+      "source_hash": "sha256:4b2353cbb0ccb0ad6b77711a138e3db8f8b33d40ffbdd9a2896fbf5db1f4b41d",
+      "source_anchor": "  async buildLedger(): Promise<AssetLedger> {"
+    },
+    {
+      "item": "AssetStore::contentFor",
+      "reviewed": true,
+      "intent": "按来源类型分派采样指纹计算（path 来源需存在 pathReader），none 或未注入读取器返回 null。",
+      "source_span": [
+        670,
+        679
+      ],
+      "tree_path": "class.AssetStore::method.contentFor",
+      "source_hash": "sha256:0b79aa7423443df35cde31c3410732724c0b5b0ae2a2a7da5113081afb83a4cf",
+      "source_anchor": "  private async contentFor(source: AssetSource): Promise<AssetContent | null> {"
+    },
+    {
+      "item": "AssetStore::entryFor",
+      "reviewed": true,
+      "intent": "构造台账条目：汇总 local 路径，并在非 generated 且（mode==='bundled' 或已有 prevProject）时附带 project 位置，避免为 linked-only 虚构工程副本。",
+      "source_span": [
+        681,
+        722
+      ],
+      "tree_path": "class.AssetStore::method.entryFor",
+      "source_hash": "sha256:df38e7f53fd1870b39c2de3c24fbda88f777b7540f1152c9b1659e5d97c1dd4c",
+      "source_anchor": "  private entryFor(id: string, item: Item | RetainedItem, retained: boolean): AssetEntry {"
+    },
+    {
+      "item": "AssetStore::loadFrom",
+      "reviewed": true,
+      "intent": "按台账与工程恢复运行期素材仓：generated 直接登记；retained 仅开句柄；无工程副本但有 local 时挂为 none 待平台接回（全无位置记入 missing）；视频保持句柄零读取，图片/音频读回内存字节并按需补算采样指纹。",
+      "source_span": [
+        733,
+        833
+      ],
+      "tree_path": "class.AssetStore::method.loadFrom",
+      "source_hash": "sha256:7e7c6b845f012242db09fe2f241479189da9dd82b8d1555c9631a9c575a5efa0",
+      "source_anchor": "  async loadFrom(dir: FsDirHandle, ledger: AssetLedger, project?: Project): Promise<LoadReport> {"
+    },
+    {
+      "item": "AssetStore::missingFromMemory",
+      "reviewed": true,
+      "intent": "找出台账中处于活动状态且非 generated、但在仓内缺失或来源为 none 的素材 id 列表。",
+      "source_span": [
+        836,
+        844
+      ],
+      "tree_path": "class.AssetStore::method.missingFromMemory",
+      "source_hash": "sha256:edb096a12d7ca29da5e82d387721216ad5f52f06a2c41b39adf4115666af7688",
+      "source_anchor": "  missingFromMemory(ledger: AssetLedger): string[] {"
+    },
+    {
+      "item": "sizeOf",
+      "reviewed": true,
+      "intent": "提取 AssetSource 的字节大小，其中 handle/path 尺寸为 0 或 none 时返回 null。",
+      "source_span": [
+        849,
+        856
+      ],
+      "tree_path": "fn.sizeOf",
+      "source_hash": "sha256:ee780f7c40ff13b2af99a4b090a4f9c9fe80e7aff79b096877aa1fb8be4b2fa9",
+      "source_anchor": "function sizeOf(src: AssetSource | null): number | null {"
+    },
+    {
+      "item": "readAllOfPath",
+      "reviewed": true,
+      "intent": "按 4 MiB 分块调用 AssetPathReader 顺序读取路径全部字节并写入目标缓冲区，实际读取不足 size 时返回裁剪子视图。",
+      "source_span": [
+        900,
+        912
+      ],
+      "tree_path": "fn.readAllOfPath",
+      "source_hash": "sha256:4e592179d33a97e75bcc228521b11db5217373601c1d72ce283a3df977c40689",
+      "source_anchor": "async function readAllOfPath("
+    },
+    {
+      "item": "readAllOf",
+      "reviewed": true,
+      "intent": "一次性读取 bytes/file/handle 来源的全部字节；path 与 none 来源返回 null。",
+      "source_span": [
+        928,
+        937
+      ],
+      "tree_path": "fn.readAllOf",
+      "source_hash": "sha256:64429504117117126ba272e5171a6a96b35e986dec17a4775682ecf93a3ce33c",
+      "source_anchor": "async function readAllOf(src: AssetSource): Promise<Uint8Array | null> {"
+    },
+    {
+      "item": "isLazySource",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        940,
+        942
+      ],
+      "tree_path": "fn.isLazySource",
+      "source_hash": "sha256:5dab12355734cb1db7d1b459fa360fc8cfab5e4dc79996fc916d6a85b242a22d",
+      "source_anchor": "export function isLazySource(src: AssetSource): boolean {"
+    },
+    {
+      "item": "createAssetStore",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        953,
+        955
+      ],
+      "tree_path": "fn.createAssetStore",
+      "source_hash": "sha256:3a87f22fc7797cb73fe9a8806e733b9267c30c72585b024c125fc467f47b552e",
+      "source_anchor": "export function createAssetStore(): AssetStore {"
+    }
+  ]
+}

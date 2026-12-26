@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/format.ts",
+  "specs": [
+    {
+      "item": "formatBytes",
+      "reviewed": true,
+      "intent": "将字节数格式化为 UI 展示文本：非有限值或小于 1024 归为非负整数 B，KB 取整，MB 保留 1 位小数，GB 保留 2 位小数。",
+      "source_span": [
+        17,
+        22
+      ],
+      "tree_path": "fn.formatBytes",
+      "source_hash": "sha256:7c67e7797b1be066f397375b1faabf7ebcc93616affc650ce2b71c4fb493a2dc",
+      "source_anchor": "export function formatBytes(bytes: number): string {"
+    }
+  ]
+}

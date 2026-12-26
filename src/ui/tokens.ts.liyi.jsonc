@@ -1,0 +1,587 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tokens.ts",
+  "specs": [
+    {
+      "item": "ThemeMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        42
+      ],
+      "tree_path": "type.ThemeMode",
+      "source_hash": "sha256:7a0e9974debe30b063ea13a22aac237a7fbbbfc00166fe6b0faf440d862b9e67",
+      "source_anchor": "export type ThemeMode = 'light' | 'dark' | 'gray' | 'contrast';"
+    },
+    {
+      "item": "THEME_MODES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        45,
+        45
+      ],
+      "source_hash": "sha256:cce66cf4d2a802d660d7680b393467e010afddb4a3e5ba8bde7b3ce4ab80b8d2",
+      "source_anchor": "export const THEME_MODES = ['light', 'dark', 'gray', 'contrast'] as const;"
+    },
+    {
+      "item": "ThemeFamily",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        55,
+        55
+      ],
+      "tree_path": "type.ThemeFamily",
+      "source_hash": "sha256:d813a9527bf406e3c7ba4208693fa5e3dd3c728d47f29326ae8d9ca5bc4cb1b7",
+      "source_anchor": "export type ThemeFamily = 'light' | 'dark';"
+    },
+    {
+      "item": "themeFamily",
+      "reviewed": true,
+      "intent": "将四套外观模式归类为 light 或 dark 基础族（gray 与 contrast 均属暗底族）。",
+      "source_span": [
+        57,
+        59
+      ],
+      "tree_path": "fn.themeFamily",
+      "source_hash": "sha256:8076d874bfc3c7864a0912802ca8d0b8fbdd9b51f3ca63b546d201519afb0a57",
+      "source_anchor": "export function themeFamily(mode: ThemeMode): ThemeFamily {"
+    },
+    {
+      "item": "BrandId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        62
+      ],
+      "tree_path": "type.BrandId",
+      "source_hash": "sha256:eb6854d08bf548d18ec09cfc21403126fa2430e6b9f05cf7da7f5e36dddc66aa",
+      "source_anchor": "export type BrandId = 'violet' | 'cyan' | 'lime' | 'amber';"
+    },
+    {
+      "item": "AccentSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        65,
+        65
+      ],
+      "tree_path": "type.AccentSource",
+      "source_hash": "sha256:9dd2be2f625ea8f12042c15e79f4cfc9aeae24ddd0b12dfb1d8b45b219ac289f",
+      "source_anchor": "export type AccentSource = { kind: 'preset'; id: BrandId } | { kind: 'custom'; hex: string };"
+    },
+    {
+      "item": "ThemeSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        67,
+        70
+      ],
+      "tree_path": "interface.ThemeSpec",
+      "source_hash": "sha256:d80c61cb1345937660b65177b1d52b986ec604aff7cc25c171fd1f3e20d226fc",
+      "source_anchor": "export interface ThemeSpec {"
+    },
+    {
+      "item": "AccentRamp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        73,
+        79
+      ],
+      "tree_path": "interface.AccentRamp",
+      "source_hash": "sha256:12f6a4d710d9598508e5a8f2b103dfcdf8fda58c35cab0823b31312fcc2da902",
+      "source_anchor": "export interface AccentRamp {"
+    },
+    {
+      "item": "SemanticKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        82,
+        117
+      ],
+      "tree_path": "type.SemanticKey",
+      "source_hash": "sha256:0aa5e2a072e8a401890fa99d06b5d25428e8c613f86bc417e67c1e8cdbf01750",
+      "source_anchor": "export type SemanticKey ="
+    },
+    {
+      "item": "ContentKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        120,
+        150
+      ],
+      "tree_path": "type.ContentKey",
+      "source_hash": "sha256:3d32c0fdf8970cb160466cd50abbdf240e1b89f5a5572920d364dd8a0db7e629",
+      "source_anchor": "export type ContentKey ="
+    },
+    {
+      "item": "DENSITY",
+      "reviewed": true,
+      "intent": "界面布局密度常量唯一真源（轨道行高、标尺高、控件/栏尺寸、抽屉与 Ribbon 尺寸），供 CSS 变量与 Canvas2D 数学共同引用。",
+      "source_span": [
+        158,
+        192
+      ],
+      "source_hash": "sha256:a096c20aa841968e6d5c62cf3890e14724d638ff9fe5848d47525f47edd44c65",
+      "source_anchor": "export const DENSITY = {"
+    },
+    {
+      "item": "PRIMITIVES",
+      "reviewed": true,
+      "intent": "原始中性冷灰阶与功能原色（红/绿/琥珀）字面量调色表。",
+      "source_span": [
+        216,
+        223
+      ],
+      "source_hash": "sha256:b01970e7556e79e08d24a1fae65b09fbe12fce06bdb65ad3ee2890d0a8a3f454",
+      "source_anchor": "export const PRIMITIVES: Record<string, string> = {"
+    },
+    {
+      "item": "ACCENT_PRESETS",
+      "reviewed": true,
+      "intent": "预置四套品牌色相的国际化标签键与基准锚点 hex 映射。",
+      "source_span": [
+        229,
+        234
+      ],
+      "source_hash": "sha256:0dc95edd402f36da8314e38c6e884d4e6e3381f456704e8a90393fac86e2926f",
+      "source_anchor": "export const ACCENT_PRESETS: Record<BrandId, { labelKey: MessageKey; hex: string }> = {"
+    },
+    {
+      "item": "BRAND_IDS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        236,
+        236
+      ],
+      "source_hash": "sha256:24e888914d7992c18dffa3a4d7df8c20bb7f01b7437011d061b72c369c0be7c9",
+      "source_anchor": "export const BRAND_IDS = Object.keys(ACCENT_PRESETS) as BrandId[];"
+    },
+    {
+      "item": "SEMANTIC",
+      "reviewed": true,
+      "intent": "四套外观模式（light/dark/gray/contrast）的完整语义层 token 映射表（accent 槽位在解析时再按色阶覆盖）。",
+      "source_span": [
+        244,
+        383
+      ],
+      "source_hash": "sha256:bf1f441a3b426f67f5bb9a3f7982d085ec243f159fcaa3126a4be461d79eb21a",
+      "source_anchor": "export const SEMANTIC: Record<ThemeMode, Record<SemanticKey, string>> = {"
+    },
+    {
+      "item": "CONTENT",
+      "reviewed": true,
+      "intent": "四套模式下时间轴片段类别色定义表（仅随 mode 调整对比度，永不随品牌色变化；音频底色保持半透明以透出底层波形）。",
+      "source_span": [
+        391,
+        530
+      ],
+      "source_hash": "sha256:1998e5a19106196024d9496e63b18a2d82767773c3fa8a3b147e1605d06e687b",
+      "source_anchor": "export const CONTENT: Record<ThemeMode, Record<ContentKey, string>> = {"
+    },
+    {
+      "item": "PAPER",
+      "reviewed": true,
+      "intent": "四套模式下弹层纸面上下文（[data-paper]）的语义色表，其中 gray 模式从深灰面板反相为 #BDBDBD 浅灰纸面配深色文字。",
+      "source_span": [
+        545,
+        578
+      ],
+      "source_hash": "sha256:0e09b83a24888ab70cb0f57ff3264b9b86cab9e425c2262769b3c5836550222f",
+      "source_anchor": "export const PAPER: Record<ThemeMode, Record<SemanticKey, string>> = {"
+    },
+    {
+      "item": "FONT_UI",
+      "reviewed": true,
+      "intent": "全局 UI 比例字体栈常量（使用别名 Artmatic UI 避免与本机字体冲突导致排版捕获内联 13MB 字体）。",
+      "source_span": [
+        599,
+        599
+      ],
+      "source_hash": "sha256:6ff3d75e6ecf0284d747fba981adc302418675b419d095895291d58c2bb7137b",
+      "source_anchor": "export const FONT_UI = \"'Artmatic UI', system-ui, sans-serif\";"
+    },
+    {
+      "item": "FONT_MONO",
+      "reviewed": true,
+      "intent": "全局等宽字体栈常量（使用别名 Artmatic Mono 回落 Artmatic UI，供时间码/id/标尺刻度使用）。",
+      "source_span": [
+        607,
+        607
+      ],
+      "source_hash": "sha256:b930c4a6787dbde41f004d5ad8e5cfa4ee8fa3b67e8705bbd57e19d339200a80",
+      "source_anchor": "export const FONT_MONO = \"'Artmatic Mono', 'Artmatic UI', system-ui, sans-serif\";"
+    },
+    {
+      "item": "STATIC",
+      "reviewed": true,
+      "intent": "与主题模式和品牌无关的静态 token 表（圆角、浮层阴影、基础字号、间距、布局常量字符串与 z-index 层级刻度）。",
+      "source_span": [
+        617,
+        677
+      ],
+      "source_hash": "sha256:52d64da83144912d4cd3d8c245b2894495a9659804a390fa13e59adff7b7670f",
+      "source_anchor": "export const STATIC: Record<string, string> = {"
+    },
+    {
+      "item": "MOTION",
+      "reviewed": true,
+      "intent": "界面微动效的基准时长、位移与缓动曲线常量（全部严格小于 200ms）。",
+      "source_span": [
+        690,
+        696
+      ],
+      "source_hash": "sha256:0dbc8f824c5b1ce4b3401a8413d8ca717c06ae05525dc78ac10e9252a8757689",
+      "source_anchor": "export const MOTION = {"
+    },
+    {
+      "item": "MOTION_SPEEDS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        698,
+        698
+      ],
+      "source_hash": "sha256:2352cd777e1b1a90b6fa4793697085ccbe95731384e8f06c9b9e5ea412ea244b",
+      "source_anchor": "export const MOTION_SPEEDS = ['slow', 'normal', 'fast'] as const;"
+    },
+    {
+      "item": "MotionSpeed",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        699,
+        699
+      ],
+      "tree_path": "type.MotionSpeed",
+      "source_hash": "sha256:06cbba495b91b10926d416c98f2538cafb437b76281b82c63a17b204f50428fe",
+      "source_anchor": "export type MotionSpeed = (typeof MOTION_SPEEDS)[number];"
+    },
+    {
+      "item": "MOTION_SPEED_FACTOR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        702,
+        706
+      ],
+      "source_hash": "sha256:31c41283f2acaac6fdec69307e40f76bdb93c44d3d6fd521c049d0245500d4ea",
+      "source_anchor": "export const MOTION_SPEED_FACTOR: Record<MotionSpeed, number> = {"
+    },
+    {
+      "item": "resolveMotionTokens",
+      "reviewed": true,
+      "intent": "根据微动效开关与速度档位生成 --motion-* CSS 变量（关闭时保留键名并输出 0ms/0px）。",
+      "source_span": [
+        714,
+        724
+      ],
+      "tree_path": "fn.resolveMotionTokens",
+      "source_hash": "sha256:45a44876b32f44a20ace383d7e27ac2f420dc3d45e43e8e3dafa7b7ff3afff21",
+      "source_anchor": "export function resolveMotionTokens(enabled: boolean, speed: MotionSpeed): Record<string, string> {"
+    },
+    {
+      "item": "COMPONENT",
+      "reviewed": true,
+      "intent": "组件级 token 到 SemanticKey 的强类型绑定表（最终输出为 var(--semantic) 引用以支持 data-paper 局部覆盖）。",
+      "source_span": [
+        737,
+        831
+      ],
+      "source_hash": "sha256:1dc52bceaebccea0c54e455677c10287092b5e76a8a667d09b49082768a368a2",
+      "source_anchor": "export const COMPONENT: Record<string, Record<string, SemanticKey>> = {"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        835,
+        837
+      ],
+      "tree_path": "fn.clamp01",
+      "source_hash": "sha256:aa46e7ee0d74bc602c774450544526e6b64d88c02407833e3753a28e105732fe",
+      "source_anchor": "function clamp01(v: number): number {"
+    },
+    {
+      "item": "parseHex",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        840,
+        840
+      ],
+      "source_hash": "sha256:985cd691ac056fba2173dc7f6b3c780bed10b112d5c2d06406da9abaee94ce35",
+      "source_anchor": "export const parseHex = hexToRgb;"
+    },
+    {
+      "item": "rgbToHsl",
+      "reviewed": true,
+      "intent": "将 0..255 RGB 颜色转换为 HSL（h 为 0..360 角度，s/l 为 0..1）。",
+      "source_span": [
+        842,
+        857
+      ],
+      "tree_path": "fn.rgbToHsl",
+      "source_hash": "sha256:4727bcaa442e22c75799cc161b97da547a60f3599d30ac1f947c6f0e82277de2",
+      "source_anchor": "export function rgbToHsl(r: number, g: number, b: number): { h: number; s: number; l: number } {"
+    },
+    {
+      "item": "hslToRgb",
+      "reviewed": true,
+      "intent": "将 HSL 颜色（自动对色相取模并夹取 s/l 至 [0,1]）转换为 0..255 RGB。",
+      "source_span": [
+        859,
+        879
+      ],
+      "tree_path": "fn.hslToRgb",
+      "source_hash": "sha256:257e3954ed0af6338c632492c106d7de191d13f191dd651919398388c68a60de",
+      "source_anchor": "export function hslToRgb(h: number, s: number, l: number): { r: number; g: number; b: number } {"
+    },
+    {
+      "item": "relativeLuminance",
+      "reviewed": true,
+      "intent": "按 WCAG 2.x 线性化公式计算 RGB 颜色的相对亮度。",
+      "source_span": [
+        882,
+        888
+      ],
+      "tree_path": "fn.relativeLuminance",
+      "source_hash": "sha256:37498a29781148597c66ec006022ecb3f42b25f3ced20c4327d9f5e487dda972",
+      "source_anchor": "export function relativeLuminance(c: { r: number; g: number; b: number }): number {"
+    },
+    {
+      "item": "contrastRatio",
+      "reviewed": true,
+      "intent": "计算两个 hex 颜色之间的 WCAG 对比度（1..21），任一颜色解析失败返回 1。",
+      "source_span": [
+        891,
+        900
+      ],
+      "tree_path": "fn.contrastRatio",
+      "source_hash": "sha256:327d2449ca9660fc16f02fb65c0fd472e2bfeba9280c3a7f4f2d9f2d3ab41278",
+      "source_anchor": "export function contrastRatio(a: string, b: string): number {"
+    },
+    {
+      "item": "ACCENT_MIN_CONTRAST",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        906,
+        906
+      ],
+      "source_hash": "sha256:8c69b6addce70cd28d232c380b3f038cace0e172b9c06490688b6736ad1a7b68",
+      "source_anchor": "export const ACCENT_MIN_CONTRAST = 4.5;"
+    },
+    {
+      "item": "AccentPolicy",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        915,
+        920
+      ],
+      "tree_path": "interface.AccentPolicy",
+      "source_hash": "sha256:99cbc6a14e81426008f90ee725703604f60ebdc3b1eb751bad8aa108f3406858",
+      "source_anchor": "export interface AccentPolicy {"
+    },
+    {
+      "item": "ACCENT_POLICY",
+      "reviewed": true,
+      "intent": "四套模式对强调色饱和度的上下限策略表（gray 模式上限压至 0.55 以保持中灰护眼）。",
+      "source_span": [
+        922,
+        927
+      ],
+      "source_hash": "sha256:2bd7a257a050b829e446d8321b3f210f91a24d2d46de8393c70cf9808b0b4284",
+      "source_anchor": "export const ACCENT_POLICY: Record<ThemeMode, AccentPolicy> = {"
+    },
+    {
+      "item": "familyOfBg",
+      "reviewed": true,
+      "intent": "基于相对亮度 > 0.25 判定任意背景色属于亮底或暗底，决定强调色明度钳制方向。",
+      "source_span": [
+        931,
+        934
+      ],
+      "tree_path": "fn.familyOfBg",
+      "source_hash": "sha256:48665de6f864247d15bef75be8dfb373b17e4490d3692b266a3bc7353f294cba",
+      "source_anchor": "function familyOfBg(bg: string): ThemeFamily {"
+    },
+    {
+      "item": "rampFromHsl",
+      "reviewed": true,
+      "intent": "由色相/饱和度/明度与明暗族生成五阶 AccentRamp，并根据白/近黑文字对比度自动选择 accentOn 前景色。",
+      "source_span": [
+        936,
+        954
+      ],
+      "tree_path": "fn.rampFromHsl",
+      "source_hash": "sha256:5cc9bf68b9714095ee6f770bd9778f7908903866a75cd3cc49fe3c68b92f5247",
+      "source_anchor": "function rampFromHsl(h: number, s: number, l: number, family: ThemeFamily): AccentRamp {"
+    },
+    {
+      "item": "accentRampOn",
+      "reviewed": true,
+      "intent": "按背景色明暗与饱和度政策钳制输入 hex（坏值回退默认紫），经二分搜索与微调保证 accent 相对背景及 accentOn 相对 accent 均满足 >= 4.5 对比度。",
+      "source_span": [
+        963,
+        1017
+      ],
+      "tree_path": "fn.accentRampOn",
+      "source_hash": "sha256:343522cb146c5507fe256a3278de30dd3727f9b75371e403f8f91df9c92ce70c",
+      "source_anchor": "export function accentRampOn(hex: string, bg: string, policy: AccentPolicy): AccentRamp {"
+    },
+    {
+      "item": "accentRampFromHex",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1019,
+        1021
+      ],
+      "tree_path": "fn.accentRampFromHex",
+      "source_hash": "sha256:e2854df02f3005fff2171ff91a0623e89a331f3b2aa7f6968649cc2614a5bbf9",
+      "source_anchor": "export function accentRampFromHex(hex: string, mode: ThemeMode): AccentRamp {"
+    },
+    {
+      "item": "accentRampOf",
+      "reviewed": true,
+      "intent": "从 AccentSource（预设 ID 或自定义 hex）与模式解析主界面使用的强调色阶。",
+      "source_span": [
+        1023,
+        1026
+      ],
+      "tree_path": "fn.accentRampOf",
+      "source_hash": "sha256:5749cbec974743eb3f0f5dc049547b92345799cc8a7222af66b10680f20fc05f",
+      "source_anchor": "export function accentRampOf(src: AccentSource, mode: ThemeMode): AccentRamp {"
+    },
+    {
+      "item": "paperRampOf",
+      "reviewed": true,
+      "intent": "计算纸面上下文使用的强调色阶：gray 模式按浅灰纸面底色重新钳制，其余三套复用外部色阶。",
+      "source_span": [
+        1035,
+        1039
+      ],
+      "tree_path": "fn.paperRampOf",
+      "source_hash": "sha256:d1bbe3c770968eb3896697c9818ab9b572fbbf72a8f152429601a69da5c783aa",
+      "source_anchor": "export function paperRampOf(src: AccentSource, mode: ThemeMode): AccentRamp {"
+    },
+    {
+      "item": "ACCENT_TOKEN_KEYS",
+      "reviewed": true,
+      "intent": "切换品牌色时唯一允许发生变化的强调色与焦点环 token 键名白名单。",
+      "source_span": [
+        1045,
+        1052
+      ],
+      "source_hash": "sha256:25cf9063cfaa3db33ddcbd1a6606bb57837eef0e51a43f96aad56184e8729ddb",
+      "source_anchor": "export const ACCENT_TOKEN_KEYS = ["
+    },
+    {
+      "item": "flatten",
+      "reviewed": true,
+      "intent": "将多组 token 记录拍平为带 -- 前缀的 CSS 自定义属性字典。",
+      "source_span": [
+        1054,
+        1062
+      ],
+      "tree_path": "fn.flatten",
+      "source_hash": "sha256:ee1ec7fe6f904aafc9235291eee257f7fd4118cf4d8c42e010891ffab0fabd9e",
+      "source_anchor": "function flatten("
+    },
+    {
+      "item": "resolveTokens",
+      "reviewed": true,
+      "intent": "根据 ThemeSpec 解析并合并静态、语义、内容、组件（保留 var(--semantic) 引用）与纸面五层全部 CSS 自定义属性。",
+      "source_span": [
+        1065,
+        1093
+      ],
+      "tree_path": "fn.resolveTokens",
+      "source_hash": "sha256:97fb144f1b546a42774a0290e19c02fa1bbde72d0c060d99c0a07f1a50fe7823",
+      "source_anchor": "export function resolveTokens(spec: ThemeSpec): Record<string, string> {"
+    },
+    {
+      "item": "applyRamp",
+      "reviewed": true,
+      "intent": "将算出的 AccentRamp 写入语义表的 accent* 及 border-focus 槽位。",
+      "source_span": [
+        1095,
+        1103
+      ],
+      "tree_path": "fn.applyRamp",
+      "source_hash": "sha256:a2da335f76023a38005c8a6eb5a53aad67723e42948a54e179b58f8833eb275f",
+      "source_anchor": "function applyRamp(semantic: Record<string, string>, ramp: AccentRamp): Record<string, string> {"
+    },
+    {
+      "item": "PAPER_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1112,
+        1112
+      ],
+      "source_hash": "sha256:0b6e7775ab9b18d89f1526f34fc077254d86b399494107e4fdd1fca32340bbb3",
+      "source_anchor": "export const PAPER_ATTR = 'data-paper';"
+    },
+    {
+      "item": "paperScopeRule",
+      "reviewed": true,
+      "intent": "从 SEMANTIC 与 COMPONENT 表动态生成 [data-paper] CSS 规则文本，使弹层容器内的语义、组件与 color-scheme 整体重指向 --paper-*。",
+      "source_span": [
+        1114,
+        1122
+      ],
+      "tree_path": "fn.paperScopeRule",
+      "source_hash": "sha256:5af60ad56b1a789699e16d0b5d98c2beda859c74d5f985fef70683f5be9d1030",
+      "source_anchor": "export function paperScopeRule(): string {"
+    },
+    {
+      "item": "CanvasPalette",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1130,
+        1144
+      ],
+      "tree_path": "interface.CanvasPalette",
+      "source_hash": "sha256:31a415dace9d08cf6caed7c9088b288349f3531174d48014a88a40229b6463b6",
+      "source_anchor": "export interface CanvasPalette {"
+    },
+    {
+      "item": "withAlpha",
+      "reviewed": true,
+      "intent": "将不透明 hex 色值与 alpha 组合为 Canvas2D 可用的 rgba() 字符串，非法 hex 原样返回。",
+      "source_span": [
+        1147,
+        1151
+      ],
+      "tree_path": "fn.withAlpha",
+      "source_hash": "sha256:00a3033d671eceb8a4b18b1d9215895b3dc0e94897afaf4e1cb6184ca5c68577",
+      "source_anchor": "export function withAlpha(hex: string, alpha: number): string {"
+    },
+    {
+      "item": "canvasPalette",
+      "reviewed": true,
+      "intent": "基于当前 ThemeSpec 与各模式亮暗调谐参数生成时间轴 Canvas2D 专用的唯一颜色盘。",
+      "source_span": [
+        1222,
+        1246
+      ],
+      "tree_path": "fn.canvasPalette",
+      "source_hash": "sha256:d6f4c518fc5e0cc3ea739d7bfc2558a9dc43fb20d01d87ddc7a74f4dbe46abd1",
+      "source_anchor": "export function canvasPalette(spec: ThemeSpec): CanvasPalette {"
+    }
+  ]
+}

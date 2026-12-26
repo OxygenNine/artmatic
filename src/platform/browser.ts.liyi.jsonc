@@ -1,0 +1,283 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "browser.ts",
+  "specs": [
+    {
+      "item": "WritableFileLike",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        29
+      ],
+      "tree_path": "interface.WritableFileLike",
+      "source_hash": "sha256:3dea200774362ee6cb377a2fb08fe5932cf8fe3b7e0d6a088c34aed914d7afff",
+      "source_anchor": "interface WritableFileLike {"
+    },
+    {
+      "item": "SaveHandleLike",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        33
+      ],
+      "tree_path": "interface.SaveHandleLike",
+      "source_hash": "sha256:a1e041c864781ec35271380be7bfe07c7805c52f603091227d69736a5a14b479",
+      "source_anchor": "interface SaveHandleLike {"
+    },
+    {
+      "item": "SavePicker",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        34,
+        34
+      ],
+      "tree_path": "type.SavePicker",
+      "source_hash": "sha256:688379f6e88c785de3c6f3bcfa47fa9134c3e70fa9dfa4ece2a372c9e09a394a",
+      "source_anchor": "type SavePicker = (opts: unknown) => Promise<SaveHandleLike>;"
+    },
+    {
+      "item": "savePicker",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        39
+      ],
+      "tree_path": "fn.savePicker",
+      "source_hash": "sha256:a0519d527a72a089d58423af173283a3bb5bcb439716c6d4f1e3418bb23d2aa6",
+      "source_anchor": "function savePicker(): SavePicker | null {"
+    },
+    {
+      "item": "ClipboardItemCtor",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        48,
+        50
+      ],
+      "tree_path": "interface.ClipboardItemCtor",
+      "source_hash": "sha256:f397716079b6f854022dc6502b18ad375efcf8c81a19ce143dd230c466c6398f",
+      "source_anchor": "interface ClipboardItemCtor {"
+    },
+    {
+      "item": "ClipboardLike",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        52,
+        54
+      ],
+      "tree_path": "interface.ClipboardLike",
+      "source_hash": "sha256:9532d33b0cce2914b0589affc17072f720e2ee9f66969d584503d98214b29d3b",
+      "source_anchor": "interface ClipboardLike {"
+    },
+    {
+      "item": "clipboardItemCtor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        59
+      ],
+      "tree_path": "fn.clipboardItemCtor",
+      "source_hash": "sha256:950f82e270a979d1f80feb4948cd2ad8813d3a56cf0e3ac0c99b7a1093a1c7b9",
+      "source_anchor": "function clipboardItemCtor(): ClipboardItemCtor | null {"
+    },
+    {
+      "item": "pickFileHandle",
+      "reviewed": true,
+      "intent": "通过隐藏 input 元素弹出单文件选择器并返回保留的 File 句柄，利用 window focus 事件兜底检测取消选择。",
+      "source_span": [
+        62,
+        72
+      ],
+      "tree_path": "fn.pickFileHandle",
+      "source_hash": "sha256:9262aa85dcf1a7ed7d4ca0d7037cc1d1f8a3e65db57328d9e31160a9e4db8b07",
+      "source_anchor": "function pickFileHandle(accept: string): Promise<File | null> {"
+    },
+    {
+      "item": "pick",
+      "reviewed": true,
+      "intent": "通过隐藏 input 元素选择单个文件并完整读取为 { name, data }，取消选择时返回 null。",
+      "source_span": [
+        74,
+        88
+      ],
+      "tree_path": "fn.pick",
+      "source_hash": "sha256:483d213f55d35023ef9e785d950fa7eaa4340f9e31966fc1caea7804a4bdc570",
+      "source_anchor": "function pick(accept: string): Promise<PickedFile | null> {"
+    },
+    {
+      "item": "pickMany",
+      "reviewed": true,
+      "intent": "通过支持 multiple 的隐藏 input 元素一次选择多个文件并依次读取各自字节数据。",
+      "source_span": [
+        91,
+        107
+      ],
+      "tree_path": "fn.pickMany",
+      "source_hash": "sha256:5c20c6bb8017b271fc8960dd358b77a1841414f1de02d0e1d32fb884325eb306",
+      "source_anchor": "function pickMany(accept: string): Promise<PickedFile[] | null> {"
+    },
+    {
+      "item": "OpenFileHandleLike",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        111,
+        114
+      ],
+      "tree_path": "interface.OpenFileHandleLike",
+      "source_hash": "sha256:d0882b95be16b89a8e027b203fe79537863d0b3afe8e19eef4098ab87d87f085",
+      "source_anchor": "interface OpenFileHandleLike {"
+    },
+    {
+      "item": "OpenFilePicker",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        115,
+        115
+      ],
+      "tree_path": "type.OpenFilePicker",
+      "source_hash": "sha256:075ceba0d1ef443d65cebe6d0953784dd3aa6eab7df75a0068119d036d0bf869",
+      "source_anchor": "type OpenFilePicker = (opts: unknown) => Promise<OpenFileHandleLike[]>;"
+    },
+    {
+      "item": "openFilePicker",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        117,
+        120
+      ],
+      "tree_path": "fn.openFilePicker",
+      "source_hash": "sha256:0587dcb7bd7d73442a3add3a16418b635fcb13df7c5b34552877349ac650c1d6",
+      "source_anchor": "function openFilePicker(): OpenFilePicker | null {"
+    },
+    {
+      "item": "pickLinked",
+      "reviewed": true,
+      "intent": "调用 showOpenFilePicker 选择指定类型的引用式素材文件，返回携带持久化 FileSystemFileHandle 的 PickedLinked；不支持或取消时返回 null。",
+      "source_span": [
+        128,
+        149
+      ],
+      "tree_path": "fn.pickLinked",
+      "source_hash": "sha256:4cff4c369c840ce5b4d02baf954ec9e572238b69f635a506baba875e19d57b0c",
+      "source_anchor": "async function pickLinked(kind: 'audio' | 'image' | 'video'): Promise<PickedLinked | null> {"
+    },
+    {
+      "item": "browserPlatform",
+      "reviewed": true,
+      "intent": "基于标准 Web API（input 选择器、ObjectURL 下载、FSA 流式读写、Clipboard API 与 /__capacity.json 探测）的 Platform 浏览器默认实现；在 webdriver 自动化下禁用 supportsLinked。",
+      "source_span": [
+        151,
+        333
+      ],
+      "tree_path": "method.saveStream",
+      "source_hash": "sha256:92048217879f7901d2671db5656e0b4821cdde196b9192ce6a4728169575ebd2",
+      "source_anchor": "export const browserPlatform: Platform = {"
+    },
+    {
+      "item": "pickVideoFile",
+      "reviewed": true,
+      "intent": "选择视频文件并仅封装文件句柄与字节大小返回 PickedVideo，不预读视频内容。",
+      "source_span": [
+        165,
+        168
+      ],
+      "tree_path": "method.pickVideoFile",
+      "source_hash": "sha256:447eb8d283a9357db3fa059d0bbfd9034743389edeb6c352531697bd930fbba6",
+      "source_anchor": "  async pickVideoFile(): Promise<PickedVideo | null> {"
+    },
+    {
+      "item": "download",
+      "reviewed": true,
+      "intent": "为 Blob 创建临时 ObjectURL 并通过隐藏 anchor 元素触发浏览器下载，10 秒后释放 URL。",
+      "source_span": [
+        184,
+        191
+      ],
+      "tree_path": "method.download",
+      "source_hash": "sha256:6ee743d78de304a8646b0ffad4b05218c6bb0618dd91e448e305a325e43fa09c",
+      "source_anchor": "  async download(blob: Blob, filename: string): Promise<void> {"
+    },
+    {
+      "item": "writeImageToClipboard",
+      "reviewed": true,
+      "intent": "在用户手势上下文中向系统剪贴板写入 image/png 数据，并将异常区分为 unsupported、denied 与 failed。",
+      "source_span": [
+        205,
+        215
+      ],
+      "tree_path": "method.writeImageToClipboard",
+      "source_hash": "sha256:2a0be7a9f758fd57e6358b6543663a5366901b7d7be638f7eaac3c55367569ec",
+      "source_anchor": "  async writeImageToClipboard(blob: Blob): Promise<ClipboardWriteResult> {"
+    },
+    {
+      "item": "writeTextToClipboard",
+      "reviewed": true,
+      "intent": "向系统剪贴板写入纯文本，并按环境能力或权限状态返回 ok、unsupported、denied 或 failed。",
+      "source_span": [
+        224,
+        233
+      ],
+      "tree_path": "method.writeTextToClipboard",
+      "source_hash": "sha256:a8a0e922db95b465ea46489d736b86704b81a9c9da6bd9f7f9c1178465471fe8",
+      "source_anchor": "  async writeTextToClipboard(text: string): Promise<ClipboardWriteResult> {"
+    },
+    {
+      "item": "saveProject",
+      "reviewed": true,
+      "intent": "优先调用 showSaveFilePicker 将工程 JSON 写入用户选定文件，不支持该 API 时回退为浏览器下载。",
+      "source_span": [
+        235,
+        253
+      ],
+      "tree_path": "method.saveProject",
+      "source_hash": "sha256:d30647881ff782b8f34e49462a6b3dae0102c3509b052c1f447939680bdcca99",
+      "source_anchor": "  async saveProject(json: string, suggestedName: string): Promise<void> {"
+    },
+    {
+      "item": "openProject",
+      "reviewed": true,
+      "intent": "通过文件选择器读取 .json 工程文件并按 UTF-8 解码返回文件名与文本。",
+      "source_span": [
+        255,
+        259
+      ],
+      "tree_path": "method.openProject",
+      "source_hash": "sha256:6e546aa57591c481227c80f0504e6f459e1ff35fd029159925412003ac115cf9",
+      "source_anchor": "  async openProject(): Promise<{ name: string; json: string } | null> {"
+    },
+    {
+      "item": "probeCapacity",
+      "reviewed": true,
+      "intent": "以 2 秒超时向服务端 /__capacity.json 请求宿主硬件容量信息，非 2xx、网络错误或非 JSON 响应时静默返回 null。",
+      "source_span": [
+        269,
+        287
+      ],
+      "tree_path": "method.probeCapacity",
+      "source_hash": "sha256:6ffffac942507a984a674ec6919666211d2f705813598fe0824fb7ac543b5ad6",
+      "source_anchor": "  async probeCapacity(): Promise<{"
+    },
+    {
+      "item": "saveStream",
+      "reviewed": true,
+      "intent": "弹出 FSA 保存对话框并将返回的 FileSystemWritableFileStream 包装为带幂等 close/abort 守卫的 SaveStream；不支持或取消时返回 null。",
+      "source_span": [
+        299,
+        332
+      ],
+      "tree_path": "method.saveStream",
+      "source_hash": "sha256:96e80c07b6562b940e9e2ee792621fca92f99315cd601c6c7ec4721379e06737",
+      "source_anchor": "  async saveStream(opts): Promise<SaveStream | null> {"
+    }
+  ]
+}

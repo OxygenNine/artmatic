@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "flip.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "整帧镜像翻转着色器：根据 u_axis（0 水平翻转 uv.x = 1 - uv.x，否则垂直翻转 uv.y = 1 - uv.y）直接采样 u_texture 输出，无分界与混合。",
+      "source_span": [
+        10,
+        21
+      ],
+      "source_hash": "sha256:eb378dda50fa599009e75313fbd755d53bcb0acd17874271109fe70bf4f8200d",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

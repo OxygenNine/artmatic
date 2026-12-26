@@ -1,0 +1,559 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "viewport.ts",
+  "specs": [
+    {
+      "item": "ViewportHooks",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        60,
+        92
+      ],
+      "tree_path": "interface.ViewportHooks",
+      "source_hash": "sha256:0e8d505d6bb08c0fc4571295758bd08e7cfdde3bddda088a0992a20c295dce31",
+      "source_anchor": "export interface ViewportHooks {"
+    },
+    {
+      "item": "LayoutViewport",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        94,
+        107
+      ],
+      "tree_path": "interface.LayoutViewport",
+      "source_hash": "sha256:01703b579233efd6575c6bbbf46f3214ef703118f00912cb680408d8fd9898b3",
+      "source_anchor": "export interface LayoutViewport {"
+    },
+    {
+      "item": "createViewport",
+      "reviewed": true,
+      "intent": "创建并挂载基于 Three.js 的 3D 草稿交互视口：管理透视/正交双相机、按签名隔离的增量构建与光照同步、TransformControls 对象/网格顶点拖拽、射线拾取与框选，以及资源销毁。",
+      "source_span": [
+        113,
+        1376
+      ],
+      "tree_path": "fn.createViewport",
+      "source_hash": "sha256:c4e96289c67b64ff9aba396f2d2176114b9ff6f168d5e18de9eb1c71b186fab0",
+      "source_anchor": "export function createViewport(canvas: HTMLCanvasElement, hooks: ViewportHooks): LayoutViewport {"
+    },
+    {
+      "item": "createViewport::DragNode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        171,
+        176
+      ],
+      "tree_path": "fn.createViewport::interface.DragNode",
+      "source_hash": "sha256:5b9f14af52d2e3501346c3467f133c2707b8c502b4bf51b4b518d66710649c15",
+      "source_anchor": "  interface DragNode {"
+    },
+    {
+      "item": "createViewport::quatOf",
+      "reviewed": true,
+      "intent": "将 XYZ 顺序的角度制欧拉角三元组转换为 Three.js 四元数。",
+      "source_span": [
+        212,
+        221
+      ],
+      "tree_path": "fn.createViewport::fn.quatOf",
+      "source_hash": "sha256:45a9d0a80fe8ca08a2016b5cc6c3e1fa8ab47b86a865277770e6f7a44c3e402e",
+      "source_anchor": "  function quatOf(rot: readonly [number, number, number]): THREE.Quaternion {"
+    },
+    {
+      "item": "createViewport::eulerOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        223,
+        226
+      ],
+      "tree_path": "fn.createViewport::fn.eulerOf",
+      "source_hash": "sha256:ec2a811e16f74930370fb82da09a34d9879505605d09414a953adec4ebf284b3",
+      "source_anchor": "  function eulerOf(q: THREE.Quaternion): [number, number, number] {"
+    },
+    {
+      "item": "createViewport::localMinOf",
+      "reviewed": true,
+      "intent": "将对象世界包围盒的八个角点通过逆世界矩阵变换回对象局部空间，求各轴最小值供 Alt 单边缩放固定锚面使用。",
+      "source_span": [
+        234,
+        250
+      ],
+      "tree_path": "fn.createViewport::fn.localMinOf",
+      "source_hash": "sha256:025ba6e89208e54d09b2c3a2b4f7179160037bcf48c9315afc3443977c78a2aa",
+      "source_anchor": "  function localMinOf(obj: THREE.Object3D | undefined): THREE.Vector3 | null {"
+    },
+    {
+      "item": "createViewport::readTransform",
+      "reviewed": true,
+      "intent": "从 Three.js Object3D 读取位置、角度制欧拉旋转与缩放三元组生成 LayoutTransform。",
+      "source_span": [
+        388,
+        398
+      ],
+      "tree_path": "fn.createViewport::fn.readTransform",
+      "source_hash": "sha256:998296cdf68677e1c23d9485c226ce7eacf415df3535a1a10bc7d7ab9062a2d0",
+      "source_anchor": "  function readTransform(obj: THREE.Object3D): LayoutTransform {"
+    },
+    {
+      "item": "createViewport::applyTransformToObject",
+      "reviewed": true,
+      "intent": "将 LayoutTransform（位置、角度制旋转、缩放）就地写回 Three.js Object3D。",
+      "source_span": [
+        400,
+        409
+      ],
+      "tree_path": "fn.createViewport::fn.applyTransformToObject",
+      "source_hash": "sha256:ae1edcffd89f006b2e7bb59173ef20ce440ceaddeef7a006faacd1917d1a24c6",
+      "source_anchor": "  function applyTransformToObject(obj: THREE.Object3D | undefined, t: LayoutTransform): void {"
+    },
+    {
+      "item": "createViewport::clearOutlines",
+      "reviewed": true,
+      "intent": "从辅助组移除并释放所有选中包围盒 BoxHelper 的几何与材质。",
+      "source_span": [
+        414,
+        421
+      ],
+      "tree_path": "fn.createViewport::fn.clearOutlines",
+      "source_hash": "sha256:1527d87e14deb37f92240a21dddb58ac6b3e07080e8027a4a1fa9384268bd658",
+      "source_anchor": "  function clearOutlines(): void {"
+    },
+    {
+      "item": "createViewport::refreshSelection",
+      "reviewed": true,
+      "intent": "按当前选区重建黄色 BoxHelper 轮廓、刷新网格编辑叠加层并在非顶点拖拽时重新挂载 gizmo。",
+      "source_span": [
+        423,
+        439
+      ],
+      "tree_path": "fn.createViewport::fn.refreshSelection",
+      "source_hash": "sha256:c8136a78df721423d0cf5626f89ceef88bc6daa29f956a641b2f60a7868ccdd9",
+      "source_anchor": "  function refreshSelection(): void {"
+    },
+    {
+      "item": "createViewport::attachGizmo",
+      "reviewed": true,
+      "intent": "根据编辑模式（网格顶点重心代理、原点代理或首个选中对象）与当前工具挂载并激活或停用 TransformControls。",
+      "source_span": [
+        441,
+        483
+      ],
+      "tree_path": "fn.createViewport::fn.attachGizmo",
+      "source_hash": "sha256:d53590c3f692710888986df1b0161913adc254d97a8c872c2d5e2079d4a4b594",
+      "source_anchor": "  function attachGizmo(): void {"
+    },
+    {
+      "item": "createViewport::meshObject",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        487,
+        489
+      ],
+      "tree_path": "fn.createViewport::fn.meshObject",
+      "source_hash": "sha256:4e9377355e215d74761b53eefcd6d047ac2af4510efed86cf59659983a9470bb",
+      "source_anchor": "  function meshObject(node: LayoutMesh): THREE.Mesh | null {"
+    },
+    {
+      "item": "createViewport::meshCentroidWorld",
+      "reviewed": true,
+      "intent": "将网格选定顶点列表经对象世界矩阵变换后求算术重心世界坐标。",
+      "source_span": [
+        491,
+        502
+      ],
+      "tree_path": "fn.createViewport::fn.meshCentroidWorld",
+      "source_hash": "sha256:c64d61c293ea03a7771d76c9c8897d2c1288a5eadfdc48bfe85cc0b53dc61078",
+      "source_anchor": "  function meshCentroidWorld(node: LayoutMesh, verts: readonly number[]): THREE.Vector3 | null {"
+    },
+    {
+      "item": "createViewport::beginMeshDrag",
+      "reviewed": true,
+      "intent": "在网格编辑态下快照选中顶点的起始世界坐标、重心、逆世界矩阵及驱动代理初始变换，启动顶点拖拽。",
+      "source_span": [
+        504,
+        538
+      ],
+      "tree_path": "fn.createViewport::fn.beginMeshDrag",
+      "source_hash": "sha256:8323e2beb826e86f5f489186c9732c7a94708577829426436789e2ee3544a0ff",
+      "source_anchor": "  function beginMeshDrag(): boolean {"
+    },
+    {
+      "item": "createViewport::applyMeshDrag",
+      "reviewed": true,
+      "intent": "根据 gizmo 驱动代理的增量变换（仅 move 认位置、scale 绕重心缩放、rotate 绕重心旋转）从起始世界坐标重算局部顶点坐标并触发实时回调。",
+      "source_span": [
+        540,
+        561
+      ],
+      "tree_path": "fn.createViewport::fn.applyMeshDrag",
+      "source_hash": "sha256:d4c604b690c382011a020ba6553d6ff92845d48d856de260cbc6eb83194433e2",
+      "source_anchor": "  function applyMeshDrag(driver: THREE.Object3D): void {"
+    },
+    {
+      "item": "createViewport::disposeEditOverlay",
+      "reviewed": true,
+      "intent": "摘除网格编辑叠加层并释放其几何与材质资源，清空半边拓扑缓存。",
+      "source_span": [
+        563,
+        576
+      ],
+      "tree_path": "fn.createViewport::fn.disposeEditOverlay",
+      "source_hash": "sha256:b85d1b46b6e94f5b928db4dfc688f3b8566d7dc80a596595877488932528f029",
+      "source_anchor": "  function disposeEditOverlay(): void {"
+    },
+    {
+      "item": "createViewport::refreshEditOverlay",
+      "reviewed": true,
+      "intent": "为当前网格节点构建半边拓扑并在其局部空间挂载点/线/选区面高亮叠加层（沿顶点/面法线外推亚像素偏移以防 z-fighting）。",
+      "source_span": [
+        582,
+        711
+      ],
+      "tree_path": "fn.createViewport::fn.refreshEditOverlay",
+      "source_hash": "sha256:23d9031f1112859bbc0d56c905e6952a354f101a4dcfbc1313c4522880d73ec1",
+      "source_anchor": "  function refreshEditOverlay(): void {"
+    },
+    {
+      "item": "createViewport::edgeEnds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        713,
+        716
+      ],
+      "tree_path": "fn.createViewport::fn.edgeEnds",
+      "source_hash": "sha256:36f14c30bc7604456e19a5ae483bddffb787c96aa50e835f6d6abb3b797ca3b7",
+      "source_anchor": "  function edgeEnds(mesh: HalfEdgeMesh, edgeId: number): [THREE.Vector3, THREE.Vector3] {"
+    },
+    {
+      "item": "createViewport::edgeVertexIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        718,
+        721
+      ],
+      "tree_path": "fn.createViewport::fn.edgeVertexIds",
+      "source_hash": "sha256:d9220ff6c2a24191eaa62293e2ae1c03bd1fb0da0b41c51994a8cf32c7c05cdc",
+      "source_anchor": "  function edgeVertexIds(mesh: HalfEdgeMesh, edgeId: number): [number, number] {"
+    },
+    {
+      "item": "createViewport::distanceToSegment",
+      "reviewed": true,
+      "intent": "计算二维平面点 (px, py) 到线段 (ax, ay)-(bx, by) 的最短欧氏距离。",
+      "source_span": [
+        723,
+        729
+      ],
+      "tree_path": "fn.createViewport::fn.distanceToSegment",
+      "source_hash": "sha256:b40a73110e0a9880dd00a321d734813df755b9305c93a2551c53925898cbb123",
+      "source_anchor": "  function distanceToSegment(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {"
+    },
+    {
+      "item": "createViewport::pickMeshAt",
+      "reviewed": true,
+      "intent": "在网格编辑模式下按指针位置拾取特征：face 走射线命中 + faceAt 面判定，vertex 走屏幕距离 12px 内最近点，edge 走屏幕距离 9px 内最近棱。",
+      "source_span": [
+        737,
+        807
+      ],
+      "tree_path": "fn.createViewport::fn.pickMeshAt",
+      "source_hash": "sha256:199670c1bb0c6b57a91039a5b0b4b190112ff4f85ef5b9b071310e7c211c705b",
+      "source_anchor": "  function pickMeshAt(ev: PointerEvent): {"
+    },
+    {
+      "item": "createViewport::faceAt",
+      "reviewed": true,
+      "intent": "将世界射线命中点转回网格局部空间，在按网格尺度缩放的平面距离容差内结合二维投影 pointInPolygon 找出命中的多边形面索引。",
+      "source_span": [
+        810,
+        848
+      ],
+      "tree_path": "fn.createViewport::fn.faceAt",
+      "source_hash": "sha256:82ae5332035393e18f0b26d02b620693e6a6ddd8e8e922b181ea4de85b131b63",
+      "source_anchor": "  function faceAt(node: LayoutMesh, obj: THREE.Mesh, point: THREE.Vector3): number {"
+    },
+    {
+      "item": "createViewport::pointInPolygon",
+      "reviewed": true,
+      "intent": "使用射线奇偶法判断二维点是否落在多边形内部。",
+      "source_span": [
+        850,
+        858
+      ],
+      "tree_path": "fn.createViewport::fn.pointInPolygon",
+      "source_hash": "sha256:b07f3da2a54a9642be2bdeba48a0188d38e91620675e46e94b2ab8b276fb6a69",
+      "source_anchor": "  function pointInPolygon(p: THREE.Vector2, poly: readonly THREE.Vector2[]): boolean {"
+    },
+    {
+      "item": "createViewport::rebuild",
+      "reviewed": true,
+      "intent": "销毁旧场景树并调用 buildLayoutScene 全量重建 Three.js 对象树，更新内容与光照签名及选中高亮。",
+      "source_span": [
+        862,
+        876
+      ],
+      "tree_path": "fn.createViewport::fn.rebuild",
+      "source_hash": "sha256:13c1262f9cabddf1600572cd181ce74b7c4b85d7b3eaa10ac1a3883bcf21c2cf",
+      "source_anchor": "  function rebuild(): void {"
+    },
+    {
+      "item": "createViewport::contentSignature",
+      "reviewed": true,
+      "intent": "屏蔽相机、场景光照与元素光源参数生成内容与样式签名，确保拖动灯光或镜头不触发几何重建。",
+      "source_span": [
+        893,
+        897
+      ],
+      "tree_path": "fn.createViewport::fn.contentSignature",
+      "source_hash": "sha256:316a262de94f26dabc5ee1e56d946112c02810bfb3848e1238c6016c486865b4",
+      "source_anchor": "  function contentSignature(doc: Layout3DDoc): string {"
+    },
+    {
+      "item": "createViewport::lightingSignature",
+      "reviewed": true,
+      "intent": "拼接太阳光、环境光与元素光源签名，用于判断是否仅需增量刷新灯光。",
+      "source_span": [
+        899,
+        902
+      ],
+      "tree_path": "fn.createViewport::fn.lightingSignature",
+      "source_hash": "sha256:85742f6c8e2f57b33b4a18c64e9063537060169bd1321b8b3cbcc723acad2f22",
+      "source_anchor": "  function lightingSignature(doc: Layout3DDoc): string {"
+    },
+    {
+      "item": "createViewport::syncLighting",
+      "reviewed": true,
+      "intent": "仅在光照签名变化时移除非元素场景灯并重新应用场景光与就地更新元素光源，避免重建几何。",
+      "source_span": [
+        910,
+        921
+      ],
+      "tree_path": "fn.createViewport::fn.syncLighting",
+      "source_hash": "sha256:e1b8d9593aa85f460a66c5d9e98ba8043986484aa6445e4638e4052b95108955",
+      "source_anchor": "  function syncLighting(doc: Layout3DDoc): void {"
+    },
+    {
+      "item": "createViewport::syncSky",
+      "reviewed": true,
+      "intent": "根据 scene.transparent 与 scene.sky 同步 Three.js 场景背景色或置空透明。",
+      "source_span": [
+        924,
+        926
+      ],
+      "tree_path": "fn.createViewport::fn.syncSky",
+      "source_hash": "sha256:7aee6794b1fd91e2ccd6db9711f4e8013f869e6a6e8a61fef6a0357e039208ba",
+      "source_anchor": "  function syncSky(doc: Layout3DDoc): void {"
+    },
+    {
+      "item": "createViewport::syncCamera",
+      "reviewed": true,
+      "intent": "将 LayoutCameraSettings 同步到透视与正交两台相机矩阵，按 c.ortho 切换激活相机并更新 gizmo.camera。",
+      "source_span": [
+        928,
+        960
+      ],
+      "tree_path": "fn.createViewport::fn.syncCamera",
+      "source_hash": "sha256:25101d141a38b9f453e5b83a6f9faf1fc257151cf47f5b821f2d547ec1cb43a7",
+      "source_anchor": "  function syncCamera(doc: Layout3DDoc): void {"
+    },
+    {
+      "item": "createViewport::hostRect",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        978,
+        980
+      ],
+      "tree_path": "fn.createViewport::fn.hostRect",
+      "source_hash": "sha256:3d6c1432ba0673a1abf32be63596e565c2192564fff9bfa5c202f15734cbc8a9",
+      "source_anchor": "  function hostRect(): DOMRect {"
+    },
+    {
+      "item": "createViewport::pick",
+      "reviewed": true,
+      "intent": "沿指针射线查找可见节点并沿着祖先路径自顶向下下钻：父组未选中时先选最外层组，已选中则逐层选入子元素。",
+      "source_span": [
+        983,
+        1008
+      ],
+      "tree_path": "fn.createViewport::fn.pick",
+      "source_hash": "sha256:538e59a98fce8daafb73e18b2ef4db981a78118214643a5ce623928ab94f937b",
+      "source_anchor": "  function pick(ev: PointerEvent): string | null {"
+    },
+    {
+      "item": "createViewport::selectAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1010,
+        1014
+      ],
+      "tree_path": "fn.createViewport::fn.selectAt",
+      "source_hash": "sha256:b0ef6b26157d5d2bb9506f45f9eaf12acf824fde76dee89ce956f7ae21778c13",
+      "source_anchor": "  function selectAt(ev: PointerEvent): void {"
+    },
+    {
+      "item": "createViewport::boxSelect",
+      "reviewed": true,
+      "intent": "将文档顶层可见节点的包围盒八角投影到屏幕空间，筛选与框选矩形相交的节点触发选择回调。",
+      "source_span": [
+        1016,
+        1046
+      ],
+      "tree_path": "fn.createViewport::fn.boxSelect",
+      "source_hash": "sha256:6863a4f4d8567e1cce137957524a612e36b8f782e2c54e03f67034cc4dcdd836",
+      "source_anchor": "  function boxSelect(rect: { x: number; y: number; w: number; h: number }, additive: boolean): void {"
+    },
+    {
+      "item": "createViewport::orbit",
+      "reviewed": true,
+      "intent": "围绕当前相机 target 在球坐标系下旋转相机位置并钳制极角防止翻转，实时通知 onCamera。",
+      "source_span": [
+        1048,
+        1066
+      ],
+      "tree_path": "fn.createViewport::fn.orbit",
+      "source_hash": "sha256:7b77564280ca5d17c5c0e6f4b358b2c61463a45199f9cc0aa3ca90362ae1f076",
+      "source_anchor": "  function orbit(dx: number, dy: number): void {"
+    },
+    {
+      "item": "createViewport::unitsPerPixel",
+      "reviewed": true,
+      "intent": "按正交可见高度或透视 fov 与视距换算当前视口每屏幕像素对应的世界单位长度。",
+      "source_span": [
+        1069,
+        1074
+      ],
+      "tree_path": "fn.createViewport::fn.unitsPerPixel",
+      "source_hash": "sha256:ff830b5f8b9e86361295479a0eb08d9a2204ebfb97039295eda75558fa7f328b",
+      "source_anchor": "  function unitsPerPixel(doc: Layout3DDoc): number {"
+    },
+    {
+      "item": "createViewport::pan",
+      "reviewed": true,
+      "intent": "按相机右轴与上轴结合 unitsPerPixel 将屏幕位移换算为世界平移，同步推进 pos 与 target。",
+      "source_span": [
+        1076,
+        1091
+      ],
+      "tree_path": "fn.createViewport::fn.pan",
+      "source_hash": "sha256:12e97c85191bb8ee474af9e89c3ee4b7d84d4909dad30635b9f6ed3517c51b0f",
+      "source_anchor": "  function pan(dx: number, dy: number): void {"
+    },
+    {
+      "item": "createViewport::zoom",
+      "reviewed": true,
+      "intent": "滚轮缩放相机：正交模式调整 orthoHeight（钳制 [0.05, 2000]），透视模式指数缩放 pos 到 target 的距离（下限 0.05）。",
+      "source_span": [
+        1093,
+        1108
+      ],
+      "tree_path": "fn.createViewport::fn.zoom",
+      "source_hash": "sha256:5a30ebff98ac3be96d04aa82f90f81324fe9342cd9f841dc911a398d5dcc1b3a",
+      "source_anchor": "  function zoom(delta: number): void {"
+    },
+    {
+      "item": "createViewport::schedule",
+      "reviewed": true,
+      "intent": "按需合并调度单帧 requestAnimationFrame 渲染并更新 BoxHelper 边框。",
+      "source_span": [
+        1248,
+        1255
+      ],
+      "tree_path": "fn.createViewport::fn.schedule",
+      "source_hash": "sha256:7b739a182497a60495ee62ef5532bb9803fbf1d2774cc0f0e63544b31c2320c3",
+      "source_anchor": "  function schedule(): void {"
+    },
+    {
+      "item": "createViewport::resize",
+      "reviewed": true,
+      "intent": "按画布 clientWidth/clientHeight 更新渲染器尺寸、重新同步相机投影并调度重绘。",
+      "source_span": [
+        1257,
+        1264
+      ],
+      "tree_path": "fn.createViewport::fn.resize",
+      "source_hash": "sha256:1baff4d60d665f95ca8aac3a0f7a2ce410377c68dcaffd93ef107a1656fdd2aa",
+      "source_anchor": "  function resize(): void {"
+    },
+    {
+      "item": "createViewport::sync",
+      "reviewed": true,
+      "intent": "响应文档/样式/网格选区变化：内容签名变动时重建场景（对象拖拽中推迟到松手），否则仅增量同步灯光、天空、相机与网格叠加层。",
+      "source_span": [
+        1283,
+        1306
+      ],
+      "tree_path": "fn.createViewport::method.sync",
+      "source_hash": "sha256:0efede68cc7413f625b3d663f7c962527c4246c8c2d3a359a99ec6e2fe6877a2",
+      "source_anchor": "    sync() {"
+    },
+    {
+      "item": "createViewport::frame",
+      "reviewed": true,
+      "intent": "计算目标节点（或全场景）包围盒，沿当前视线方向计算适配距离并作为单笔手势更新相机聚焦范围。",
+      "source_span": [
+        1307,
+        1326
+      ],
+      "tree_path": "fn.createViewport::method.frame",
+      "source_hash": "sha256:924a22d6dfb5a4eb598f0f8aa82140bdf90b12f3407c538cb1db063f26d9f058",
+      "source_anchor": "    frame(ids) {"
+    },
+    {
+      "item": "createViewport::groundAt",
+      "reviewed": true,
+      "intent": "将屏幕坐标沿当前相机射线与 y=0 地平面求交，返回世界坐标 [x, 0, z] 或不相交时返回 null。",
+      "source_span": [
+        1328,
+        1338
+      ],
+      "tree_path": "fn.createViewport::method.groundAt",
+      "source_hash": "sha256:bd5593819558fb4aa6fcb8414b261b5daca3b37f88c14b18da14f86db639d2de",
+      "source_anchor": "    groundAt(clientX, clientY) {"
+    },
+    {
+      "item": "createViewport::groundAtCenter",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1339,
+        1342
+      ],
+      "tree_path": "fn.createViewport::method.groundAtCenter",
+      "source_hash": "sha256:a486676f84d98a3787df3c9ca5afc8804f5cd4c113befcee8f278afe55f26822",
+      "source_anchor": "    groundAtCenter() {"
+    },
+    {
+      "item": "createViewport::stats",
+      "reviewed": true,
+      "intent": "返回当前构建场景的网格数、三角面数、布尔成功状态与被上限截断的生成器数量。",
+      "source_span": [
+        1343,
+        1350
+      ],
+      "tree_path": "fn.createViewport::method.stats",
+      "source_hash": "sha256:9f760b6c7ba5ef951fbef44fa784703d2d7e1881a6ce1e6560dc98e93fc6393e",
+      "source_anchor": "    stats() {"
+    },
+    {
+      "item": "createViewport::dispose",
+      "reviewed": true,
+      "intent": "断开 ResizeObserver、清理事件监听与定时器、释放高亮框、编辑叠加层、TransformControls、场景几何缓存与 WebGLRenderer。",
+      "source_span": [
+        1351,
+        1374
+      ],
+      "tree_path": "fn.createViewport::method.dispose",
+      "source_hash": "sha256:f7a74201fe5acac8db67f4f53f8b62d4f1d2f58d945f6abfa55bd6dd22c136c0",
+      "source_anchor": "    dispose() {"
+    }
+  ]
+}

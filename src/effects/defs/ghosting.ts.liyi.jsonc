@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ghosting.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:b26df4d140cdad8d5a36ad219d60e29cd5c9a5aeb15c8269d4d6ee74af9cb0bc",
+      "source_anchor": "export const id = 'ghosting';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:42be5a86085683fef7d56972ab0d5d2b61e3bd4e4c0d8849a43eb0a89525e3cc",
+      "source_anchor": "export const nameKey = 'fx.ghosting';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义镜头鬼影参数表：暗部裁剪偏置 bias（-1..0，默认 -0.5）、亮度缩放 scale（0..2，默认 0.5）、鬼影数量 ghosts（1..5，默认 5）、扩散步长 dispersal（0..0.5，默认 0.0125）、方向中心 dirX/dirY（0..1，默认 0.5）、镜片着色 lensColor（颜色，默认 #e6ccb3）及叠加模式 additive（checkbox，1 加性/0 相乘，默认 1）。",
+      "source_span": [
+        5,
+        14
+      ],
+      "source_hash": "sha256:a8bbac23a8405e49772689682f42bb03fe4798572a8e510bec282e12bc812d47",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

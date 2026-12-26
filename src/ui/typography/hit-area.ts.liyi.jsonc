@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hit-area.ts",
+  "specs": [
+    {
+      "item": "attrValue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        51
+      ],
+      "tree_path": "fn.attrValue",
+      "source_hash": "sha256:80d22f3d626e9ded4582ba5f11de6fba33cdface3400fd136bb2bd8fa25389a2",
+      "source_anchor": "function attrValue(id: string): string {"
+    },
+    {
+      "item": "shapePath",
+      "reviewed": true,
+      "intent": "按元素 id 属性查找舞台 DOM 内图形元素 <svg> 下直接子 <g> 中的首个 <path> 节点，避开 <defs>/<clipPath> 内的辅助路径。",
+      "source_span": [
+        60,
+        70
+      ],
+      "tree_path": "fn.shapePath",
+      "source_hash": "sha256:7779a023410f0422e4ca724687fa84c326dad5f17053f1ac6fc59527f79142a3",
+      "source_anchor": "function shapePath(root: HTMLElement, id: string): SVGGeometryElement | null {"
+    },
+    {
+      "item": "isOpaqueAt",
+      "reviewed": true,
+      "intent": "判定文档坐标 p 是否落在图形元素可点击区域：经 docToLocal（可选视差 screenFrame）与 path.getCTM() 逆矩阵映射后检查 isPointInFill；纯描边或图片填充或缺少 DOM 时退回整框命中，有填充图形未中时撒 3px/6px 两圈八方向屏幕探针提供边缘容差（不用 isPointInStroke）。",
+      "source_span": [
+        76,
+        121
+      ],
+      "tree_path": "fn.isOpaqueAt",
+      "source_hash": "sha256:e5a3d80a2f5759791f7146cf2e865c0d35c88178652bd0d158690430041ba7d4",
+      "source_anchor": "export function isOpaqueAt("
+    }
+  ]
+}

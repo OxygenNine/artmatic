@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "motion-mask.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "运动遮罩着色器定义（6 环 prePasses + 主 pass，floats 绑定 7 个参数）：prePass 0（feedback: true）按 u_persistence 指数平滑维护背景估计；prePass 1 计算链输入 u_original 与背景估计的 RGB 绝对差之和；prePass 2 与 3 在半分辨率草稿缓冲上用各自 textureSize 分别做水平/垂直最小滤波腐蚀（半径 u_erode，上限 6）；prePass 4 与 5 做水平/垂直盒式均值模糊（半径 floor(u_blur)，上限 6）；主 pass 将 u_original * u_still 作为静止底色，遮罩 <= u_threshold 直接输出底色，否则在底色与前景（u_showMask > 0.5 时纯白，否则原图）间按硬切或遮罩值混合。",
+      "source_span": [
+        22,
+        120
+      ],
+      "source_hash": "sha256:f0655cd1809ed82ad09c6218a6c5ac423561fb7c1405b9c36201ef8eeb29c50f",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

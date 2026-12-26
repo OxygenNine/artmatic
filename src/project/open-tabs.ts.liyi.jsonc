@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "open-tabs.ts",
+  "specs": [
+    {
+      "item": "OpenTabRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        20
+      ],
+      "tree_path": "interface.OpenTabRef",
+      "source_hash": "sha256:0b59f61371095aad8ff3f8193469be63a0f5800c66f8c148087dcb338de19341",
+      "source_anchor": "export interface OpenTabRef {"
+    },
+    {
+      "item": "store",
+      "reviewed": true,
+      "intent": "安全访问全局 localStorage，环境缺失或访问抛错时返回 null。",
+      "source_span": [
+        25,
+        31
+      ],
+      "tree_path": "fn.store",
+      "source_hash": "sha256:26d52ec93469542211463b76256d8d47c2f4d44ad529a042c8c18c5483e706f8",
+      "source_anchor": "function store(): Storage | null {"
+    },
+    {
+      "item": "loadOpenTabs",
+      "reviewed": true,
+      "intent": "从 localStorage 读取并校验上次打开的工程键名列表，过滤无效项并将缺失 name 回退为 key；异常降级返回空数组。",
+      "source_span": [
+        33,
+        50
+      ],
+      "tree_path": "fn.loadOpenTabs",
+      "source_hash": "sha256:b22909dc395d2cbb769d5d4a9127ea78ba03b05259df5b4682b64003fdedb5eb",
+      "source_anchor": "export function loadOpenTabs(): OpenTabRef[] {"
+    },
+    {
+      "item": "saveOpenTabs",
+      "reviewed": true,
+      "intent": "持久化打开工程列表（空列表则移除键），非空且未设 keepDismiss 时清除恢复提示的忽略标记；异常静默忽略。",
+      "source_span": [
+        59,
+        72
+      ],
+      "tree_path": "fn.saveOpenTabs",
+      "source_hash": "sha256:1ba6dc90ce30594e5cdddbcb2117b6f710c733f7a6385eec41a40fd118c4485f",
+      "source_anchor": "export function saveOpenTabs(tabs: readonly OpenTabRef[], opts: { keepDismiss?: boolean } = {}): void {"
+    },
+    {
+      "item": "isRestoreDismissed",
+      "reviewed": true,
+      "intent": "判断 localStorage 中的恢复提示忽略标记是否为 '1'。",
+      "source_span": [
+        74,
+        77
+      ],
+      "tree_path": "fn.isRestoreDismissed",
+      "source_hash": "sha256:e69b93c9fd5d8a1c6e8f2a8b7d9296ccf4ae09b05eb8509b3df8a9cec27a274d",
+      "source_anchor": "export function isRestoreDismissed(): boolean {"
+    },
+    {
+      "item": "dismissRestore",
+      "reviewed": true,
+      "intent": "在 localStorage 写入恢复提示忽略标记 '1'，写入失败静默忽略。",
+      "source_span": [
+        80,
+        87
+      ],
+      "tree_path": "fn.dismissRestore",
+      "source_hash": "sha256:52356d9234d7c96b062c7289b542a4d89f63322ba602bef65a0af088e012b8bc",
+      "source_anchor": "export function dismissRestore(): void {"
+    }
+  ]
+}

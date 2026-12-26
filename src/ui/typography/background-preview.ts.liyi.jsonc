@@ -1,0 +1,134 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "background-preview.ts",
+  "specs": [
+    {
+      "item": "BG_FRAME_WIDTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        16,
+        16
+      ],
+      "source_hash": "sha256:5d603443c892085f7bb920a2884525f0aa070d48bdb7758d86ac9ebacbff3658",
+      "source_anchor": "export const BG_FRAME_WIDTH = 480;"
+    },
+    {
+      "item": "BG_PLAY_HZ",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        19,
+        19
+      ],
+      "source_hash": "sha256:4038b477cf3c9aa96ead2131523e5ab677d3a851ef9a351d8aeea3ef4124e1d9",
+      "source_anchor": "export const BG_PLAY_HZ = 12;"
+    },
+    {
+      "item": "BG_DEFAULT_OPACITY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:6b797a30d9b3be7c675498114e49cacf579b22659ed826e3b9a48fadfb20082c",
+      "source_anchor": "export const BG_DEFAULT_OPACITY = 0.3;"
+    },
+    {
+      "item": "BG_MIN_OPACITY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:b5ae3c176cfa62b526d5fa94223d8d40d623a94907ee2c647e673064f2b1b4e4",
+      "source_anchor": "export const BG_MIN_OPACITY = 0;"
+    },
+    {
+      "item": "BG_MAX_OPACITY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:24fd171c9ef8db1cb070be01e423d13bb8dcb0cac5890a161233bb18e6ede49d",
+      "source_anchor": "export const BG_MAX_OPACITY = 1;"
+    },
+    {
+      "item": "clampBgOpacity",
+      "reviewed": true,
+      "intent": "将背景预览不透明度钳制到 [0, 1]，非有限输入回落为 BG_DEFAULT_OPACITY（0.3）。",
+      "source_span": [
+        34,
+        37
+      ],
+      "tree_path": "fn.clampBgOpacity",
+      "source_hash": "sha256:f31dea7dd38aa5ee0cd1085936d29bca08614c1eea2e7b18477c72a2e7d7df92",
+      "source_anchor": "export function clampBgOpacity(v: number): number {"
+    },
+    {
+      "item": "bgFrameSize",
+      "reviewed": true,
+      "intent": "按固定参考宽度（默认 480px）与工程分辨率宽高比计算底图取帧尺寸，保证 4K 工程下取帧开销恒定。",
+      "source_span": [
+        45,
+        52
+      ],
+      "tree_path": "fn.bgFrameSize",
+      "source_hash": "sha256:d0f95aed7e2a87d878e434bc08f69cebffd564341954fb26ae0c85ff4e072433",
+      "source_anchor": "export function bgFrameSize("
+    },
+    {
+      "item": "backgroundProject",
+      "reviewed": true,
+      "intent": "浅克隆含目标排版片段的轨道列表并用 hideClip 隐去正在编辑的片段（保留片段槽位防转场下标偏移），未命中时原样返回原工程对象。",
+      "source_span": [
+        72,
+        84
+      ],
+      "tree_path": "fn.backgroundProject",
+      "source_hash": "sha256:3acea40b908ef21838d4ef3b4a2b65a8e29983211d7f7f76e63f274ce54f0401",
+      "source_anchor": "export function backgroundProject(project: Project, clipId: string): Project {"
+    },
+    {
+      "item": "hideClip",
+      "reviewed": true,
+      "intent": "生成 opacity 置零且移除 curves.opacity 覆盖的源片段副本，确保底图渲染中该片段完全不可见。",
+      "source_span": [
+        87,
+        91
+      ],
+      "tree_path": "fn.hideClip",
+      "source_hash": "sha256:bf6b245f4a89f7ff0ddb01396e9d3c689bbd1ff6817084d28ec840a51bc26e5b",
+      "source_anchor": "function hideClip(clip: SourceClip): SourceClip {"
+    },
+    {
+      "item": "PreviewTick",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        94,
+        101
+      ],
+      "tree_path": "interface.PreviewTick",
+      "source_hash": "sha256:66881aba1892c6e933e629da2fbdccd3ce6acc2a3b0a2c5a5cc234f148b844d0",
+      "source_anchor": "export interface PreviewTick {"
+    },
+    {
+      "item": "advancePreviewTime",
+      "reviewed": true,
+      "intent": "按钳制在 [0, 0.25s] 的步长推进预览绝对时刻，到达或越过 clip.end 时钳至 clip.end 并返回 ended=true、playing=false。",
+      "source_span": [
+        111,
+        120
+      ],
+      "tree_path": "fn.advancePreviewTime",
+      "source_hash": "sha256:65c857b544fc381979cf72c856ef007f6555dbce5bc86ef0eec2e1274c6b3495",
+      "source_anchor": "export function advancePreviewTime("
+    }
+  ]
+}

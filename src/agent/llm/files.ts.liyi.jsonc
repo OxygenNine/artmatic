@@ -1,0 +1,138 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "files.ts",
+  "specs": [
+    {
+      "item": "FILE_TTL_SECONDS",
+      "reviewed": true,
+      "intent": "上传图片的默认有效期（2592000 秒 = 30 天）。",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:28a9a683076fa1f7631087fdce8635065cab526e8f6b4d260b6097d4cd8e8b09",
+      "source_anchor": "export const FILE_TTL_SECONDS = 2_592_000;"
+    },
+    {
+      "item": "ImageInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        44
+      ],
+      "tree_path": "interface.ImageInput",
+      "source_hash": "sha256:0c4be57e504647c3b925bbfba5c5c57c89c9cfdf9975109efb32885b31fe7567",
+      "source_anchor": "export interface ImageInput {"
+    },
+    {
+      "item": "UploadedImage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        51
+      ],
+      "tree_path": "interface.UploadedImage",
+      "source_hash": "sha256:7e6716f72e27f6f1f3bf806efe96ace9669fb96686a96211b93e63484fa0b033",
+      "source_anchor": "export interface UploadedImage {"
+    },
+    {
+      "item": "base64Bytes",
+      "reviewed": true,
+      "intent": "剥离可选 data URL 前缀后将 base64 解码为基于独立 ArrayBuffer 的 Uint8Array，避免大数据调用栈溢出与 SharedArrayBuffer 类型问题。",
+      "source_span": [
+        54,
+        62
+      ],
+      "tree_path": "fn.base64Bytes",
+      "source_hash": "sha256:df7964a2bf1500efe7700ac6c213f93748a51b2848abbdf83bc1b4c6b7bc6398",
+      "source_anchor": "export function base64Bytes(base64: string): Uint8Array<ArrayBuffer> {"
+    },
+    {
+      "item": "imageKey",
+      "reviewed": true,
+      "intent": "用 mimeType、base64 长度及等距采样 + 尾 8 字符的 32 位 FNV-1a 哈希生成快速去重键。",
+      "source_span": [
+        65,
+        84
+      ],
+      "tree_path": "fn.imageKey",
+      "source_hash": "sha256:44a3f0d62a95ca5cd25fd3a840d4be997bff98b1ec4f2d172384727428561cba",
+      "source_anchor": "export function imageKey(image: ImageInput): string {"
+    },
+    {
+      "item": "extOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        87,
+        98
+      ],
+      "tree_path": "fn.extOf",
+      "source_hash": "sha256:c8f297b6d5e54b0017bd80ec0016ed83df87e9ea1f6f0735fb62a5dca5e56e8a",
+      "source_anchor": "function extOf(mimeType: string): string {"
+    },
+    {
+      "item": "uploadForm",
+      "reviewed": true,
+      "intent": "构造 multipart FormData 上传表单，写入文件 Blob、purpose='user_data' 及正数 ttl 下的 expires_after 字段。",
+      "source_span": [
+        101,
+        111
+      ],
+      "tree_path": "fn.uploadForm",
+      "source_hash": "sha256:7cb2e1e0f137c4d6bec051d73e2decd0cba7c2b978dfeb496b742d420e66e495",
+      "source_anchor": "export function uploadForm(image: ImageInput, filename: string, ttl = FILE_TTL_SECONDS): FormData {"
+    },
+    {
+      "item": "parseUpload",
+      "reviewed": true,
+      "intent": "校验并解析文件上传响应 JSON，缺有效 id 抛 bad-response，将秒级 expires_at 转为毫秒时间戳。",
+      "source_span": [
+        114,
+        125
+      ],
+      "tree_path": "fn.parseUpload",
+      "source_hash": "sha256:b914e6c5330c38cc4a93ea3430067ec39abdb8978d96a6f8e9c6147b9bd4317f",
+      "source_anchor": "export function parseUpload(json: unknown, fallbackBytes = 0): UploadedImage {"
+    },
+    {
+      "item": "resetFileCache",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        132,
+        134
+      ],
+      "tree_path": "fn.resetFileCache",
+      "source_hash": "sha256:6604345b4cc3547c5104a082964a1aa99795cf0043d357de306cbdf86286dd7c",
+      "source_anchor": "export function resetFileCache(): void {"
+    },
+    {
+      "item": "uploadImage",
+      "reviewed": true,
+      "intent": "通过提供商 Files API 上传图片并按 imageKey 缓存复用未过期结果；无接口或超字节上限抛 unsupported，响应非法抛 bad-response。",
+      "source_span": [
+        142,
+        180
+      ],
+      "tree_path": "fn.uploadImage",
+      "source_hash": "sha256:9b085323fea4949e524cde603bd8d858cf5d133ccdf318e8213f8266fcf9075a",
+      "source_anchor": "export async function uploadImage("
+    },
+    {
+      "item": "fileStillValid",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        183,
+        185
+      ],
+      "tree_path": "fn.fileStillValid",
+      "source_hash": "sha256:b2b8b7ce0dd71a02f98d0e01663f4bcd7a0bb4a17990cbc5779d558322c15cef",
+      "source_anchor": "export function fileStillValid(expiresAt: number | null | undefined, now = Date.now()): boolean {"
+    }
+  ]
+}

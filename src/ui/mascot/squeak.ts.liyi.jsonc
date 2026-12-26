@@ -1,0 +1,115 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "squeak.ts",
+  "specs": [
+    {
+      "item": "PokeStats",
+      "reviewed": true,
+      "intent": "暴露给 E2E 与调试的吉祥物捏响统计与最后合成计划/AudioContext 状态快照结构。",
+      "source_span": [
+        35,
+        50
+      ],
+      "tree_path": "interface.PokeStats",
+      "source_hash": "sha256:dcd0a1bb6ded53b0c56062af376c1327481645a87b9ca84f6c68e4353e7f7aa5",
+      "source_anchor": "export interface PokeStats {"
+    },
+    {
+      "item": "audio",
+      "reviewed": true,
+      "intent": "惰性创建并在用户手势中恢复全局 AudioContext，挂载总线 DynamicsCompressor 防止连点峰值破音。",
+      "source_span": [
+        71,
+        93
+      ],
+      "tree_path": "fn.audio",
+      "source_hash": "sha256:7637bc438acd843400c779762c924b0f628e8b17ec3e32a254af56380713f129",
+      "source_anchor": "function audio(): AudioContext | null {"
+    },
+    {
+      "item": "noiseBuffer",
+      "reviewed": true,
+      "intent": "按 AudioContext 采样率缓存并生成 0.5 秒确定性白噪 AudioBuffer。",
+      "source_span": [
+        96,
+        105
+      ],
+      "tree_path": "fn.noiseBuffer",
+      "source_hash": "sha256:8e5f2f284dcb058fdfadedef355cff4704092694a4063245954808e57a4266d7",
+      "source_anchor": "function noiseBuffer(c: AudioContext): AudioBuffer {"
+    },
+    {
+      "item": "driveCurve",
+      "reviewed": true,
+      "intent": "生成长度 1024 的 tanh 饱和失真映射曲线用于 WaveShaperNode。",
+      "source_span": [
+        114,
+        124
+      ],
+      "tree_path": "fn.driveCurve",
+      "source_hash": "sha256:16fad6bf6b5799eb0729d20b5084eab6a7bbd194484725e13a63324a59f43ec6",
+      "source_anchor": "function driveCurve(amount: number): Float32Array<ArrayBuffer> {"
+    },
+    {
+      "item": "stopAll",
+      "reviewed": true,
+      "intent": "批量为音频源节点安排停止时间并吞掉已停止或未启动节点的异常。",
+      "source_span": [
+        127,
+        135
+      ],
+      "tree_path": "fn.stopAll",
+      "source_hash": "sha256:342d328b386fabcef342bd1c157bb98008e9c3d7555edec8d939d2260d5e73c4",
+      "source_anchor": "function stopAll(t: number, nodes: AudioScheduledSourceNode[]): void {"
+    },
+    {
+      "item": "playTonal",
+      "reviewed": true,
+      "intent": "按 SqueakPlan 构建乐音合成链路：双跟踪振荡器、LFO 颤音、共用鼻音带通滤波器、短摩擦噪声与可选 tanh 失真及包络。",
+      "source_span": [
+        138,
+        240
+      ],
+      "tree_path": "fn.playTonal",
+      "source_hash": "sha256:52c05bdbd383b9daca5ede9de23ff4bee86609aed9f6749f25478a443c3f29d8",
+      "source_anchor": "function playTonal(c: AudioContext, out: AudioNode, plan: SqueakPlan, t0: number): void {"
+    },
+    {
+      "item": "playNoise",
+      "reviewed": true,
+      "intent": "按 SqueakPlan 构建纯白噪爆音链路：高通切低频、扫频巴特沃斯低通与方波 LFO 振幅抖动（无主振荡器）。",
+      "source_span": [
+        256,
+        300
+      ],
+      "tree_path": "fn.playNoise",
+      "source_hash": "sha256:8a7c6676aa850e8d05110069d373993d35193897f839705f129733b00b11f447",
+      "source_anchor": "function playNoise(c: AudioContext, out: AudioNode, plan: SqueakPlan, t0: number): void {"
+    },
+    {
+      "item": "poke",
+      "reviewed": true,
+      "intent": "记录点击墙钟时间窗口、更新 stress 与统计计数、计算确定性 squeakPlan 并触发 Web Audio 乐音或白噪播放。",
+      "source_span": [
+        308,
+        327
+      ],
+      "tree_path": "fn.poke",
+      "source_hash": "sha256:10c927cb51829f181c46f31d2a9f862a82af88b4d82df9a2cade66b3b36ec31f",
+      "source_anchor": "export function poke(nowMs: number = performance.now()): SqueakPlan {"
+    },
+    {
+      "item": "mascotStats",
+      "reviewed": true,
+      "intent": "返回当前捏响次数、噪音爆次数、最新急性度、上次计划及 AudioContext 状态只读快照。",
+      "source_span": [
+        330,
+        338
+      ],
+      "tree_path": "fn.mascotStats",
+      "source_hash": "sha256:4fb87596084d2ca36f78d72c152826f16300fcad394c036eb20454e3266fc7ba",
+      "source_anchor": "export function mascotStats(): PokeStats {"
+    }
+  ]
+}

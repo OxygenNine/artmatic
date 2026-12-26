@@ -1,0 +1,65 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "code128.ts",
+  "specs": [
+    {
+      "item": "BARS",
+      "reviewed": true,
+      "intent": "Code 128 全部 107 个符号（0..106）的条空二进制宽度编码表（MSB 在前，106 为 13 位 STOP）。",
+      "source_span": [
+        16,
+        33
+      ],
+      "source_hash": "sha256:c6ee71ca215f07dc0f8d6ec8b82349207bd96eed7590dde95c6fc6beb2bc6072",
+      "source_anchor": "const BARS: readonly number[] = ["
+    },
+    {
+      "item": "code128SymbolPattern",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        42
+      ],
+      "tree_path": "fn.code128SymbolPattern",
+      "source_hash": "sha256:db2c93ce8a0cddf9ef0abc7c7c055667d5dec59dcfc2ef4f8c866985e585f820",
+      "source_anchor": "export function code128SymbolPattern(value: number): string {"
+    },
+    {
+      "item": "Code128Result",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        44,
+        51
+      ],
+      "tree_path": "interface.Code128Result",
+      "source_hash": "sha256:0d7a00050dd9691825e41eb8589d771c54a062c2a8e7a406e5d6324792fbfd11",
+      "source_anchor": "export interface Code128Result {"
+    },
+    {
+      "item": "CODE128_MAX_CHARS",
+      "reviewed": true,
+      "intent": "Code 128 编码最大输入字符数上限（48），防止过长一维码模块宽度低于单像素。",
+      "source_span": [
+        54,
+        54
+      ],
+      "source_hash": "sha256:c69298968f9438c75bc6a94a42a7ba12f8854608fd577e6e37b29423f168bfbf",
+      "source_anchor": "export const CODE128_MAX_CHARS = 48;"
+    },
+    {
+      "item": "encodeCode128",
+      "reviewed": true,
+      "intent": "按 Code 128 subset B 完整标准编码文本（截断至 CODE128_MAX_CHARS=48 字符，空串退化为空格，非 ASCII 32..127 字符替换为 \"?\"），计算 mod 103 校验位并拼接 StartB、数据符号、校验位与 STOP 的 11/13 位条空模块序列。",
+      "source_span": [
+        56,
+        82
+      ],
+      "tree_path": "fn.encodeCode128",
+      "source_hash": "sha256:5fc84b36300338ce1c35301b977cc9605280b7fb9709bd1d401475d5f49e3c48",
+      "source_anchor": "export function encodeCode128(content: string): Code128Result {"
+    }
+  ]
+}

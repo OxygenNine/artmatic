@@ -1,0 +1,264 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/preview-cache.ts",
+  "specs": [
+    {
+      "item": "PREVIEW_CACHE_VER",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:6f0e5e122f3b4e2b4beb42a21f0a3fa54f43ebb98ffc5bdc30b4e4aa9a3f7a76",
+      "source_anchor": "export const PREVIEW_CACHE_VER = 1;"
+    },
+    {
+      "item": "PREVIEW_SLICE_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:a8a5c7986ac533f86ee7238d76e7cf4ab68df26074b3d98b1f37359333b8f786",
+      "source_anchor": "export const PREVIEW_SLICE_SEC = 10;"
+    },
+    {
+      "item": "PREVIEW_BAKE_MAX_FPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        32
+      ],
+      "source_hash": "sha256:a7619846cb5538eb286b95f6e4f3c4653ffce913afc725aec2f7ff227797fd40",
+      "source_anchor": "export const PREVIEW_BAKE_MAX_FPS = 24;"
+    },
+    {
+      "item": "PREVIEW_BAKE_IDLE_FACTOR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:59ba17e4ad573fbc8e0abfa599845be95d1128711127a23b99b8fd6471f96681",
+      "source_anchor": "export const PREVIEW_BAKE_IDLE_FACTOR = 3;"
+    },
+    {
+      "item": "SIG_PAD_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        49
+      ],
+      "source_hash": "sha256:b35b1f1f2d5827c923519662258e4c3ba0e9bd8d0c6e947bb182f2df946d12bd",
+      "source_anchor": "const SIG_PAD_SEC = 3;"
+    },
+    {
+      "item": "rangeSignature",
+      "reviewed": true,
+      "intent": "计算缓存帧区间的确定性内容签名：仅包含影响该区段像素的状态（全局 seed/fps/resolution/beatGrid/主题/资产修订、全部轨道序与启用态、以及前后扩展 SIG_PAD_SEC 窗口内的片段），排除名称/批注/视图等非像素字段。",
+      "source_span": [
+        66,
+        112
+      ],
+      "tree_path": "fn.rangeSignature",
+      "source_hash": "sha256:b5cf9aa11c418efff46765f0557e33f854b02247361342ad043c17ff65453499",
+      "source_anchor": "export function rangeSignature(input: {"
+    },
+    {
+      "item": "previewBitrate",
+      "reviewed": true,
+      "intent": "根据输出宽高计算预览缓存 MP4 的编码码率（bps），钳制在 [1.5 Mbps, 4 Mbps]。",
+      "source_span": [
+        115,
+        120
+      ],
+      "tree_path": "fn.previewBitrate",
+      "source_hash": "sha256:605ec318b4c144503ad7d4c57c3d927cd1b6ab90209bf754b54693165d21c51b",
+      "source_anchor": "export function previewBitrate(w: number, h: number): number {"
+    },
+    {
+      "item": "sliceIndexAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        123,
+        126
+      ],
+      "tree_path": "fn.sliceIndexAt",
+      "source_hash": "sha256:e7f06045f3dac344c108d6a1b9cf1dfedcd088028621559968ae158041139b96",
+      "source_anchor": "export function sliceIndexAt(t: number, sliceSec = PREVIEW_SLICE_SEC): number {"
+    },
+    {
+      "item": "sliceFrameRange",
+      "reviewed": true,
+      "intent": "计算第 index 个切片在总帧数钳制下的左闭右开帧号区间 [from, to)。",
+      "source_span": [
+        129,
+        139
+      ],
+      "tree_path": "fn.sliceFrameRange",
+      "source_hash": "sha256:dd1c4d952b6844f831a078a4c30f52588d98fd8681dcd6689d271f783ffa5cd7",
+      "source_anchor": "export function sliceFrameRange("
+    },
+    {
+      "item": "isLastSlice",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        142,
+        144
+      ],
+      "tree_path": "fn.isLastSlice",
+      "source_hash": "sha256:4206b796c179c4cb1cf60ae52f79ced90b8e5d5dcef7e4b874271010c3dbae24",
+      "source_anchor": "export function isLastSlice(index: number, fps: number, totalFrames: number, sliceSec = PREVIEW_SLICE_SEC): boolean {"
+    },
+    {
+      "item": "previewVideoName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        151,
+        153
+      ],
+      "tree_path": "fn.previewVideoName",
+      "source_hash": "sha256:f8e100f73074d0eb07ebde6967f2609c53a43c23a4e669a43f4ca71fb022761e",
+      "source_anchor": "export function previewVideoName(sig: string, from: number): string {"
+    },
+    {
+      "item": "previewMetaName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        156,
+        158
+      ],
+      "tree_path": "fn.previewMetaName",
+      "source_hash": "sha256:09c3094dc63b59e63810136a4f08cdd4774d3c3517246b19c1fb0c75a237281c",
+      "source_anchor": "export function previewMetaName(sig: string, from: number): string {"
+    },
+    {
+      "item": "PreviewCacheEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        161,
+        178
+      ],
+      "tree_path": "interface.PreviewCacheEntry",
+      "source_hash": "sha256:8e3c71e38fa26e8e2179141cfb19ef62df49be50841503800e1802759814e75f",
+      "source_anchor": "export interface PreviewCacheEntry {"
+    },
+    {
+      "item": "usableEntry",
+      "reviewed": true,
+      "intent": "校验缓存条目是否同时匹配当前缓存版本、内容签名、帧率、输出尺寸、精确帧区间且字节数为正。",
+      "source_span": [
+        181,
+        196
+      ],
+      "tree_path": "fn.usableEntry",
+      "source_hash": "sha256:d30cda9f8e8a8b5e876a865f35cb361faf8c7c28f71bdc02a927cf412ba84b99",
+      "source_anchor": "export function usableEntry("
+    },
+    {
+      "item": "coversRange",
+      "reviewed": true,
+      "intent": "判定若干已就绪条目能否无缝拼接并完整覆盖 [from, to) 帧区间。",
+      "source_span": [
+        205,
+        219
+      ],
+      "tree_path": "fn.coversRange",
+      "source_hash": "sha256:511218d2aaa5dd8d7e20f6fd93c26d413d041d5e7c8b133add7c28a9356d064a",
+      "source_anchor": "export function coversRange("
+    },
+    {
+      "item": "CachePieceState",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        222,
+        222
+      ],
+      "tree_path": "type.CachePieceState",
+      "source_hash": "sha256:82a0d6088769a510c18069ac7218fbccd4c2d3bfa64cf94ae2827b20dd1a6f9d",
+      "source_anchor": "export type CachePieceState = 'ready' | 'encoding' | 'missing';"
+    },
+    {
+      "item": "CachePiece",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        225,
+        229
+      ],
+      "tree_path": "interface.CachePiece",
+      "source_hash": "sha256:4df68ea238cd7814662eec1a31c942491fa5df59fc02a6903e079730bbcd4ca3",
+      "source_anchor": "export interface CachePiece {"
+    },
+    {
+      "item": "cachePieces",
+      "reviewed": true,
+      "intent": "将目标帧区间切分为不重叠且合并相邻同状态的 ready / encoding / missing 片段序列，encoding 状态优先于 ready。",
+      "source_span": [
+        240,
+        275
+      ],
+      "tree_path": "fn.cachePieces",
+      "source_hash": "sha256:61bd52cff2a2992ea869638b1a09f25d4674d06cc809bc9a3c45e40bf96ebdf4",
+      "source_anchor": "export function cachePieces("
+    },
+    {
+      "item": "pickEvictions",
+      "reviewed": true,
+      "intent": "规划缓存 GC 淘汰文件：优先删除完全不在 planned 区间内的条目，若仍超预算 80% 则按时间戳 at 从旧到新淘汰直至回落到目标线以内。",
+      "source_span": [
+        289,
+        321
+      ],
+      "tree_path": "fn.pickEvictions",
+      "source_hash": "sha256:d17cf1423bde98fffe20f851bb734261361fac1ff42186e7a29198189b614607",
+      "source_anchor": "export function pickEvictions("
+    },
+    {
+      "item": "PREVIEW_MAX_RANGE_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        324,
+        324
+      ],
+      "source_hash": "sha256:95542b10fd26d7d7662ffbf0b753a366b36ed9d859fde64ee2b5a7a37a594f94",
+      "source_anchor": "export const PREVIEW_MAX_RANGE_SEC = 20;"
+    },
+    {
+      "item": "MERGE_GAP_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        327,
+        327
+      ],
+      "source_hash": "sha256:f8d7d2fd22ddaf7cd407decbe12f6606b6fe239434cad5a1049c2d03189a9911",
+      "source_anchor": "const MERGE_GAP_SEC = 0.5;"
+    },
+    {
+      "item": "cacheRanges",
+      "reviewed": true,
+      "intent": "按启用视觉轨上 source 片段的起止点生成预览缓存计划区间，合并间隔不超过 MERGE_GAP_SEC 的邻近段，并将超长段按 PREVIEW_MAX_RANGE_SEC 切分。",
+      "source_span": [
+        339,
+        368
+      ],
+      "tree_path": "fn.cacheRanges",
+      "source_hash": "sha256:1dce7ca62381574296ed44ec8b3460f94a4001467dbd933562d719b730c9173e",
+      "source_anchor": "export function cacheRanges("
+    }
+  ]
+}

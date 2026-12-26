@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "fft.ts",
+  "specs": [
+    {
+      "item": "Fft",
+      "reviewed": true,
+      "intent": "迭代式复数就地 radix-2 Cooley-Tukey FFT，预计算位反转表与旋转因子表，并复用内部工作数组以零分配计算实数帧单边幅度谱。",
+      "source_span": [
+        16,
+        99
+      ],
+      "tree_path": "class.Fft",
+      "source_hash": "sha256:037664dfd78f1e63943c7b5b00ac221ff97b6f97ff46757448c722d65a269218",
+      "source_anchor": "export class Fft {"
+    },
+    {
+      "item": "Fft::constructor",
+      "reviewed": true,
+      "intent": "校验 n >= 2 且为 2 的幂（否则抛错），预生成位反转下标表 rev、半长三角旋转因子表与复用的 re/im 缓冲。",
+      "source_span": [
+        23,
+        43
+      ],
+      "tree_path": "class.Fft::method.constructor",
+      "source_hash": "sha256:3606d782e848253156fc45db13b968e22ffdc945fe5c64d54361f4e63f8c8120",
+      "source_anchor": "  constructor(readonly n: number) {"
+    },
+    {
+      "item": "Fft::transform",
+      "reviewed": true,
+      "intent": "就地执行复数 FFT：先按位反转表置换元素，再按倍增蝶形级数使用预存 cos/sin 表完成 DFT 计算。",
+      "source_span": [
+        46,
+        81
+      ],
+      "tree_path": "class.Fft::method.transform",
+      "source_hash": "sha256:cc0bdf41ca17f7db0b96ec85b73447eef6099e9d0dc976453fb2b6dcc599a383",
+      "source_anchor": "  transform(re: Float32Array, im: Float32Array): void {"
+    },
+    {
+      "item": "Fft::magnitude",
+      "reviewed": true,
+      "intent": "截取长度为 n 的实数帧拷入复用 re 并清零 im，执行 transform 后将 0..n/2 的单边幅度写入 out。",
+      "source_span": [
+        87,
+        98
+      ],
+      "tree_path": "class.Fft::method.magnitude",
+      "source_hash": "sha256:11c846354546556f38cacbe62ada6c5b2af363a6cdce5330648a4b74c6f38bfc",
+      "source_anchor": "  magnitude(frame: Float32Array, out: Float32Array): void {"
+    },
+    {
+      "item": "hannWindow",
+      "reviewed": true,
+      "intent": "生成长度为 n 的对称 Hann 窗系数数组（周期分母为 n - 1）。",
+      "source_span": [
+        102,
+        106
+      ],
+      "tree_path": "fn.hannWindow",
+      "source_hash": "sha256:b6e07f1f0d31b640b7fb28a419cdf552c23c3f1bc0ac66e234f13c2d47a2e073",
+      "source_anchor": "export function hannWindow(n: number): Float32Array {"
+    }
+  ]
+}

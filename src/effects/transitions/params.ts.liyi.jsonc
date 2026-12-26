@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "params.ts",
+  "specs": [
+    {
+      "item": "DerivedParams",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        41
+      ],
+      "tree_path": "interface.DerivedParams",
+      "source_hash": "sha256:5be48820b0bf88741a32967ba745a57b2c0ea75f3e5b4e7002c95a930ae3d04a",
+      "source_anchor": "export interface DerivedParams {"
+    },
+    {
+      "item": "scalarRange",
+      "reviewed": true,
+      "intent": "根据 GLSL 类型与默认值启发式推导滑杆区间：0 或非有限取 [0, 1]，否则取 [min(0, 4d), max(1, 4|d|)]；int/ivec2 取整并设 step 为 1，浮点分 200 步。",
+      "source_span": [
+        44,
+        64
+      ],
+      "tree_path": "fn.scalarRange",
+      "source_hash": "sha256:c9c4550191b3e1302be96de4f5c3afb1e415dfbf208cff747a81610e9b22b36b",
+      "source_anchor": "export function scalarRange("
+    },
+    {
+      "item": "componentOf",
+      "reviewed": true,
+      "intent": "从标量、布尔或数组形式的默认参数中安全提取第 index 维数值，非有限或缺失回退 0。",
+      "source_span": [
+        66,
+        73
+      ],
+      "tree_path": "fn.componentOf",
+      "source_hash": "sha256:eae2cb7fc2613c90ecd12321dadb0ecf08d24e8517428c64a45e5f1f56632c83",
+      "source_anchor": "function componentOf(raw: unknown, index: number): number {"
+    },
+    {
+      "item": "deriveTransitionParams",
+      "reviewed": true,
+      "intent": "将上游 paramsTypes 与 defaultParams 展开为扁平化 TransitionParamDef（bool 转 checkbox，向量拆为 name#i 标量）与写回分组 uniforms，未识别类型记入 unsupported。",
+      "source_span": [
+        76,
+        124
+      ],
+      "tree_path": "fn.deriveTransitionParams",
+      "source_hash": "sha256:5735c52810a39ed57f6eb5d40e6f94d4e02f973e4167e40ab55351e7703dbbef",
+      "source_anchor": "export function deriveTransitionParams("
+    },
+    {
+      "item": "defaultTransitionValues",
+      "reviewed": true,
+      "intent": "提取转场参数表的 key → defaultValue 默认值映射。",
+      "source_span": [
+        127,
+        131
+      ],
+      "tree_path": "fn.defaultTransitionValues",
+      "source_hash": "sha256:7bb2f0a44699b0fc04715f34378ef4d83dcd8df7a05e830a79457b7c0730c513",
+      "source_anchor": "export function defaultTransitionValues(params: TransitionParamDef[]): Record<string, number> {"
+    },
+    {
+      "item": "fillTransitionValues",
+      "reviewed": true,
+      "intent": "使用参数默认值补齐工程存储参数表中缺失或非有限的键值，防止旧工程加载新参数时落入退化 0 值。",
+      "source_span": [
+        140,
+        150
+      ],
+      "tree_path": "fn.fillTransitionValues",
+      "source_hash": "sha256:f989c399e5ee42c611386deb5c450a9e2b0f4d3267025f69e2cd7981cb40e633",
+      "source_anchor": "export function fillTransitionValues("
+    },
+    {
+      "item": "writeTransitionUniforms",
+      "reviewed": true,
+      "intent": "按 TransitionUniform 分组从扁平化 values 读取标量或 name#i 分量，并依 glslType 调用对应 gl.uniform* 写入着色器（未激活 uniform 的 null location 静默跳过）。",
+      "source_span": [
+        158,
+        195
+      ],
+      "tree_path": "fn.writeTransitionUniforms",
+      "source_hash": "sha256:de64a5580556e305b65f08600595f617be7dad11f31afea37e7f1d5dcea97f56",
+      "source_anchor": "export function writeTransitionUniforms("
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "spectrum-frames.ts",
+  "specs": [
+    {
+      "item": "RawSpectrumAt",
+      "reviewed": true,
+      "intent": "原始频谱查表回调签名：把指定时刻 t 的 bin 值写入长度等于 bins 的复用缓冲 out。",
+      "source_span": [
+        18,
+        18
+      ],
+      "tree_path": "type.RawSpectrumAt",
+      "source_hash": "sha256:9ab6795b6161451329f43e0c9ef16eca1ea0ead92b18f4e57dda0dbd1f04f646",
+      "source_anchor": "export type RawSpectrumAt = (t: number, out: Uint8Array) => void;"
+    },
+    {
+      "item": "SpectrumFrames",
+      "reviewed": true,
+      "intent": "衔接原始频谱源与渲染层 SpectrumSource 的中间适配器：同帧共享一次 SpectrumRange 归一化，再按实例独立执行包络平滑并输出复用字节缓冲。",
+      "source_span": [
+        30,
+        76
+      ],
+      "tree_path": "class.SpectrumFrames",
+      "source_hash": "sha256:350be519c9508d8d3318aa9e427750c013426e29c7fa4ea161174b1a9b510ac1",
+      "source_anchor": "export class SpectrumFrames {"
+    },
+    {
+      "item": "SpectrumFrames::constructor",
+      "reviewed": true,
+      "intent": "保存 bin 宽度与 rawAt 取数回调，并预分配复用的 raw 与 dest Uint8Array 缓冲。",
+      "source_span": [
+        38,
+        44
+      ],
+      "tree_path": "class.SpectrumFrames::method.constructor",
+      "source_hash": "sha256:8d89143593c54b2acfba25ff00c08036199090bd83b89fab7d57a649db124905",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "SpectrumFrames::frameFor",
+      "reviewed": true,
+      "intent": "当时间跳变绝对值超过 0.25 s 时重置 SpectrumRange；仅在 t 变化时调用 rawAt 与 normalize，随后按 instanceId 与 smoothing 平滑写入复用 dest 并返回（无有效归一化帧时返回 null）。",
+      "source_span": [
+        52,
+        63
+      ],
+      "tree_path": "class.SpectrumFrames::method.frameFor",
+      "source_hash": "sha256:d11c31d5379504bd2535c9a3a61f09913010d1b298035d4619223d8dd8aa6e82",
+      "source_anchor": "  frameFor(instanceId: string, t: number, dt: number, smoothing: number): Uint8Array | null {"
+    },
+    {
+      "item": "SpectrumFrames::reset",
+      "reviewed": true,
+      "intent": "重置内部 SpectrumRange 状态、清空 lastT 与缓存的 normalized 缓冲，供不连续跳转或重新导出使用。",
+      "source_span": [
+        66,
+        70
+      ],
+      "tree_path": "class.SpectrumFrames::method.reset",
+      "source_hash": "sha256:a455ca4d4cdd7871f67112a450d814ceb54b185d684420fa2f7eb36412ed3beb",
+      "source_anchor": "  reset(): void {"
+    },
+    {
+      "item": "SpectrumFrames::drop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        73,
+        75
+      ],
+      "tree_path": "class.SpectrumFrames::method.drop",
+      "source_hash": "sha256:135b69b935b23244acaac62d5baa0103640dff72eb291bdf64ccc2dc14da8a75",
+      "source_anchor": "  drop(instanceId: string): void {"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "reexport:types",
+      "reviewed": true,
+      "intent": "从 ./types 重导出 SVG 生成器公开类型（ShapeGenState、SvgGenGroup、SvgGenParams、SvgGenResult、SvgGenSpec）。",
+      "source_span": [
+        9,
+        15
+      ],
+      "source_hash": "sha256:f59a96a58cb8a9b0376b1674fa26c63f2ad078a408e4c56d4c272b1b819d5636",
+      "source_anchor": "export type {"
+    },
+    {
+      "item": "reexport:type-constants",
+      "reviewed": true,
+      "intent": "从 ./types 重导出 0..100 画盒边长常量 GEN_BOX 与路径命令数上限 GEN_MAX_COMMANDS。",
+      "source_span": [
+        16,
+        16
+      ],
+      "source_hash": "sha256:bba2ffbfadc0819d1a36c684f2fb85e37afcdb3387a38fd6639d457f180b09b2",
+      "source_anchor": "export { GEN_BOX, GEN_MAX_COMMANDS } from './types';"
+    },
+    {
+      "item": "reexport:registry",
+      "reviewed": true,
+      "intent": "从 ./registry 重导出生成器分组与注册总表（GEN_GROUPS、SVG_GENERATORS）及查询、参数合并、种子推进与构建函数。",
+      "source_span": [
+        18,
+        28
+      ],
+      "source_hash": "sha256:585bdfa770060fd7bcc6b3075f80fce0f3a4f5790d4744c4de0eb9e458d9110b",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "reexport:prims",
+      "reviewed": true,
+      "intent": "从 ./prims 重导出图元序列化及几何辅助函数（serializePrims、polygonPoints、rectPoints、clipLineToBox、n、KAPPA）与类型（Prim、Pt、SerializedPath），供单测直接校验序列化口径。",
+      "source_span": [
+        30,
+        31
+      ],
+      "source_hash": "sha256:5e018b53dd9e5366b57ca8b68f3d4a81be0464ab86ed85ace3139c16a6039e89",
+      "source_anchor": "export { serializePrims, polygonPoints, rectPoints, clipLineToBox, n, KAPPA } from './prims';"
+    }
+  ]
+}

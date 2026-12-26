@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "wobble.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "域扭曲游移着色器：保留自带 127.1/311.7 正弦哈希与 3 阶 fbm，以 vUv * u_frequency 为空间坐标并按两条不同时间轨迹推进采样，将 X/Y 各自 fbm - 0.5 乘以 2 * u_amount 像素尺寸偏移采样源纹理。",
+      "source_span": [
+        12,
+        51
+      ],
+      "source_hash": "sha256:e2faab839ff87904adfdeb24b443c30f2f60c2439ce15723a589d8acf67275c7",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

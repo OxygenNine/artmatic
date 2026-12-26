@@ -1,0 +1,54 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "recent-fonts.ts",
+  "specs": [
+    {
+      "item": "RECENT_FONT_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        17,
+        17
+      ],
+      "source_hash": "sha256:ac081324d19f5097e657bd8d12e315d61fa2836cb9a95b56edc34452abf5271e",
+      "source_anchor": "export const RECENT_FONT_LIMIT = 8;"
+    },
+    {
+      "item": "loadRecentFonts",
+      "reviewed": true,
+      "intent": "从 localStorage 安全读取最近使用的字体族名数组（过滤非空串并截断至 RECENT_FONT_LIMIT），环境受限或解析失败时静默返回空数组。",
+      "source_span": [
+        19,
+        32
+      ],
+      "tree_path": "fn.loadRecentFonts",
+      "source_hash": "sha256:84323c5672e3feba0b56da496ae0b6bb6dcb9a8b0c2e1defa9dcf11d7b0f7fc6",
+      "source_anchor": "export function loadRecentFonts(): string[] {"
+    },
+    {
+      "item": "rememberFont",
+      "reviewed": true,
+      "intent": "将修剪后的字体族名去重并置顶至最近字体列表，截断至上限后静默写入 localStorage。",
+      "source_span": [
+        35,
+        44
+      ],
+      "tree_path": "fn.rememberFont",
+      "source_hash": "sha256:599eff0c942c632850a18dfd3f14852915b7b11929b3a26d6a96581699fcc15b",
+      "source_anchor": "export function rememberFont(family: string): void {"
+    },
+    {
+      "item": "orderByRecent",
+      "reviewed": true,
+      "intent": "将候选族名集合中出现在 recent 的字体按最近顺序提前置顶，丢弃已不存在的旧族名，其余保持原顺序。",
+      "source_span": [
+        50,
+        56
+      ],
+      "tree_path": "fn.orderByRecent",
+      "source_hash": "sha256:4553af4252f658d6eca8938861586ff563fe6ed9253a6970ff5e1e68cb40abde",
+      "source_anchor": "export function orderByRecent(families: readonly string[], recent: readonly string[]): string[] {"
+    }
+  ]
+}

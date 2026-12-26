@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "particles.ts",
+  "specs": [
+    {
+      "item": "particlesDef",
+      "reviewed": true,
+      "intent": "通过 particles/index.ts 的 createParticleGenerator 工厂定义内置粒子生成器（id: particles, nameKey: algo.particles）。",
+      "source_span": [
+        14,
+        17
+      ],
+      "source_hash": "sha256:2b2bbd62b331dc3b2171cd9ef55e3ea4206cc9ce3820a03fd0489a112a7945bb",
+      "source_anchor": "export const particlesDef: GeneratorDef = createParticleGenerator({"
+    }
+  ]
+}

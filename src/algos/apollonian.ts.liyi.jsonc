@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "apollonian.ts",
+  "specs": [
+    {
+      "item": "CAM",
+      "reviewed": true,
+      "intent": "阿波罗尼奥斯球堆叠的相机 GLSL 块：u_camera == 1 时走限 XZ 平面（axes=2）、从 cell 角点 (1,1,1) 出发的 sdfFlyCam 穿梭镜头并调用 sdfCameraClear 推出实体，否则走 sdfOrbitCam 环绕推进轨道。",
+      "source_span": [
+        28,
+        64
+      ],
+      "source_hash": "sha256:cfd4c4c3b514c6e8e86a2410d4a4784d655b69eefefe780aa7c77bdf53817e86",
+      "source_anchor": "import type { GeneratorDef } from './types';"
+    },
+    {
+      "item": "APOLLONIAN_FRAG",
+      "reviewed": true,
+      "intent": "基于 APOLLONIAN_GEOM 与 apollCam 经 sdfFrag 拼装而成的完整实时着色器源码。",
+      "source_span": [
+        66,
+        66
+      ],
+      "source_hash": "sha256:8d629b5ceed6cf5b5b88935d2424e57a75a70d70b40b12f21d141bf53a29ba62",
+      "source_anchor": "export const APOLLONIAN_FRAG = sdfFrag(APOLLONIAN_GEOM, { src: CAM, call: 'apollCam(eye, rd);' });"
+    },
+    {
+      "item": "apollonianDef",
+      "reviewed": true,
+      "intent": "阿波罗尼奥斯球堆叠（apollonian）realtime 生成器定义：声明迭代次数 iter、缩放 scale、相机参数（仅非穿梭可见 dist/push/rate）及通用 SDF 光影与透明底参数，并组合派发 SDF 与运镜 uniform。",
+      "source_span": [
+        68,
+        127
+      ],
+      "source_hash": "sha256:b474ddffa6e34360188d22c8ac36b698c7d8e99a06a04be75fba99898a0428b6",
+      "source_anchor": "export const apollonianDef: GeneratorDef = {"
+    }
+  ]
+}

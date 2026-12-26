@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "gradient.ts",
+  "specs": [
+    {
+      "item": "FRAG",
+      "reviewed": true,
+      "intent": "渐变片元着色器：支持线性（投影）、径向与旋转锥形三种模式，按 u_softness 做中心对称 smoothstep 并支持 u_bands>=2 时的色阶量化，最后在 colorA 与 colorB 间插值。",
+      "source_span": [
+        18,
+        57
+      ],
+      "source_hash": "sha256:994b3f7bba288ade5773693ad1ed03800fbd953ed5e4a6a30cfe5b60b9316cf8",
+      "source_anchor": "const FRAG = `"
+    },
+    {
+      "item": "gradientDef",
+      "reviewed": true,
+      "intent": "渐变（gradient）realtime 生成器定义：声明模式、角度、柔和度、色带级数、锥形旋转速度、双色与 intRes，并按 selectInt/floats/colors 派发 uniform。",
+      "source_span": [
+        61,
+        91
+      ],
+      "source_hash": "sha256:45e8f970150b8eb9446777c4debe8aaeda65902d1c6a4c8c6544b0c43d492aeb",
+      "source_anchor": "export const gradientDef: GeneratorDef = {"
+    }
+  ]
+}

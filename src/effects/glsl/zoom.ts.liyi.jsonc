@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "zoom.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "中心缩放着色器：按 scale = pow(2.0, u_amount) 以中心 0.5 逆缩放 UV，再通过 MATH_GLSL 的 bounce 对越界坐标做镜像折返，使缩小时边缘以镜像延展而不留黑边。",
+      "source_span": [
+        9,
+        20
+      ],
+      "source_hash": "sha256:a3cd7ced163df03fa84da181d4342252a1294470059091fce31512beed9ab784",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/asset-params.ts",
+  "specs": [
+    {
+      "item": "ASSET_PARAM_KEYS",
+      "reviewed": true,
+      "intent": "全项目内置 def 的 asset 型参数键真源清单，供工程打开校验与素材删除引用清理共同读取。",
+      "source_span": [
+        22,
+        22
+      ],
+      "source_hash": "sha256:7c3d661cde413d8104759bd68b41e16e392f9ea06cbfb352632f53425f9e8aef",
+      "source_anchor": "export const ASSET_PARAM_KEYS = ['spriteAsset', 'emitAsset', 'maskAsset', 'logoAsset'] as const;"
+    },
+    {
+      "item": "AssetParamKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        23
+      ],
+      "tree_path": "type.AssetParamKey",
+      "source_hash": "sha256:bed279e51c3b8f5fdbbbc8b3236ddcc37ac9cd7492146d8547257b2e752abdb5",
+      "source_anchor": "export type AssetParamKey = (typeof ASSET_PARAM_KEYS)[number];"
+    },
+    {
+      "item": "setAssetParamKeySource",
+      "reviewed": true,
+      "intent": "注入运行期额外 asset 参数键（如插件生成器声明的键）供给函数；必须在每次查询时动态求值，不得快照缓存。",
+      "source_span": [
+        38,
+        40
+      ],
+      "tree_path": "fn.setAssetParamKeySource",
+      "source_hash": "sha256:c397e7b975bc3f10529231a7716676c7dc3d9a6e11967c3caca0825ce02cc2fb",
+      "source_anchor": "export function setAssetParamKeySource(fn: (() => Iterable<string>) | null): void {"
+    },
+    {
+      "item": "assetParamKeys",
+      "reviewed": true,
+      "intent": "返回当前参与引用修复的去重全量键列表（内置清单与运行期注入键之和）。",
+      "source_span": [
+        43,
+        47
+      ],
+      "tree_path": "fn.assetParamKeys",
+      "source_hash": "sha256:56c7a8a53f3c3c7921159f2c30af022ff51b898d303ad3860d43cae13504171f",
+      "source_anchor": "export function assetParamKeys(): string[] {"
+    },
+    {
+      "item": "paramTables",
+      "reviewed": true,
+      "intent": "遍历工程内所有可携带 asset 参数的表（algo 源的 source.params 与所有特效实例的 chain[].values）。",
+      "source_span": [
+        73,
+        80
+      ],
+      "source_hash": "sha256:cb6c2bd8aa04d468b3d9a657877359aa53a9b4c2f578015daa17b4b0d5c3849a",
+      "source_anchor": "function* paramTables(p: AssetRefProject): Generator<Record<string, number | string>> {"
+    },
+    {
+      "item": "isResolvedImageAsset",
+      "reviewed": true,
+      "intent": "判定给定值是否为非空字符串且在素材台账中存在对应的 image 类型素材。",
+      "source_span": [
+        83,
+        89
+      ],
+      "tree_path": "fn.isResolvedImageAsset",
+      "source_hash": "sha256:d5bd637d849b7d622bf62dc27028ea96c4fdc332dd685e6c962558463d259369",
+      "source_anchor": "export function isResolvedImageAsset("
+    },
+    {
+      "item": "sanitizeAssetParams",
+      "reviewed": true,
+      "intent": "工程打开兜底清洗：将所有非字符串或悬空指向非图片/已删素材的 asset 参数置为空串（不得删键，以免运行期回落默认值），返回修复计数。",
+      "source_span": [
+        98,
+        115
+      ],
+      "tree_path": "fn.sanitizeAssetParams",
+      "source_hash": "sha256:3b88d5d70837d7a7b989f864e9a7eec69d2c2eb02b18e1fc3c0171e7cfd8cddd",
+      "source_anchor": "export function sanitizeAssetParams(p: AssetRefProject): number {"
+    },
+    {
+      "item": "clearAssetRefsInProject",
+      "reviewed": true,
+      "intent": "删除指定素材时把工程中所有指向该 assetId 的 asset 参数置为空串，返回修改计数。",
+      "source_span": [
+        121,
+        133
+      ],
+      "tree_path": "fn.clearAssetRefsInProject",
+      "source_hash": "sha256:752484583fc08b288cf541b439ed3bf5334742bccb79773e1cb2fbb78d2521ad",
+      "source_anchor": "export function clearAssetRefsInProject(p: AssetRefProject, assetId: string): number {"
+    },
+    {
+      "item": "validAssetParamValue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        136,
+        138
+      ],
+      "tree_path": "fn.validAssetParamValue",
+      "source_hash": "sha256:3d582e35a57bcd32a19adc4a6a5166cada87f85588af719a982c8803ca3d86c5",
+      "source_anchor": "export function validAssetParamValue(v: unknown): boolean {"
+    }
+  ]
+}

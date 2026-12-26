@@ -1,0 +1,211 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/stack.ts",
+  "specs": [
+    {
+      "item": "ResolvedSource",
+      "reviewed": true,
+      "intent": "t 时刻求值后的 SourceClip 渲染快照，含透明度/变换、可选抠图/逆单应/裁剪及互斥绑定链；缺失可选项时不得挂对应键以保历史路径逐位等价。",
+      "source_span": [
+        73,
+        112
+      ],
+      "tree_path": "interface.ResolvedSource",
+      "source_hash": "sha256:3283411d58cd695d635488b8e814864b73a2331a9162a44b7e098dbd2ae991a2",
+      "source_anchor": "export interface ResolvedSource {"
+    },
+    {
+      "item": "TransitionOp",
+      "reviewed": true,
+      "intent": "单次转场渲染操作（from/to 任一侧可为 null 代表全透明单侧转场并置 single，blend 取入画侧或非空侧）。",
+      "source_span": [
+        125,
+        140
+      ],
+      "tree_path": "interface.TransitionOp",
+      "source_hash": "sha256:6cc7587f57c56a82e8648c022f329b19d7b7d1907e2cd278472f4322192d2aa2",
+      "source_anchor": "export interface TransitionOp {"
+    },
+    {
+      "item": "transitionSources",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        143,
+        148
+      ],
+      "tree_path": "fn.transitionSources",
+      "source_hash": "sha256:a5355a8e37968ada4b655f3dc6864690b32386773aa41733e4f31dc36b9d0b95",
+      "source_anchor": "export function transitionSources(op: TransitionOp): ResolvedSource[] {"
+    },
+    {
+      "item": "EffectOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        151,
+        157
+      ],
+      "tree_path": "interface.EffectOp",
+      "source_hash": "sha256:beb38d19e8fc55f30ba53bf0e3e479f25c49f856f73bdf572c4dc9b14a2d7d3b",
+      "source_anchor": "export interface EffectOp {"
+    },
+    {
+      "item": "RenderOp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        159,
+        162
+      ],
+      "tree_path": "type.RenderOp",
+      "source_hash": "sha256:bde52b80173eb7c5c69f95b21db85ce75540da485f9b8153b6f021a12f2cdf82",
+      "source_anchor": "export type RenderOp ="
+    },
+    {
+      "item": "BuildStackOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        177,
+        184
+      ],
+      "tree_path": "interface.BuildStackOptions",
+      "source_hash": "sha256:fa3bf3a6a166da85dbe5b15ffb3e9cf0641bdfaac903084581bbede258386d17",
+      "source_anchor": "export interface BuildStackOptions {"
+    },
+    {
+      "item": "walkOps",
+      "reviewed": true,
+      "intent": "深度优先遍历渲染 op 树（深入 EffectOp.scope 作用域内部），供预解码等旁路消费方使用。",
+      "source_span": [
+        193,
+        198
+      ],
+      "tree_path": "fn.walkOps",
+      "source_hash": "sha256:60bdb0e95c7a7e0f3a00e3902cdb3a796c8a392c592f7f84754c8f498d19df6e",
+      "source_anchor": "export function walkOps(ops: readonly RenderOp[], fn: (op: RenderOp) => void): void {"
+    },
+    {
+      "item": "resolveBase",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        207,
+        218
+      ],
+      "tree_path": "fn.resolveBase",
+      "source_hash": "sha256:42901b4b1f3eebf309ff3c1d47731fb4d69aadaf204dc4470277a3d837c8f8c0",
+      "source_anchor": "export function resolveBase("
+    },
+    {
+      "item": "paramWithCurve",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        221,
+        229
+      ],
+      "tree_path": "fn.paramWithCurve",
+      "source_hash": "sha256:2a2fd719d7a6313012a0ae5444d4926e124dc92d0db6286dcd6f3f6bf05de760",
+      "source_anchor": "export function paramWithCurve("
+    },
+    {
+      "item": "resolveSource",
+      "reviewed": true,
+      "intent": "求值 SourceClip 在时刻 t 的不透明度（含 fadeSec）、变换及可选 key/quadInverse/crop/bound；identity 四角与全零裁剪必须省略字段。",
+      "source_span": [
+        241,
+        268
+      ],
+      "tree_path": "fn.resolveSource",
+      "source_hash": "sha256:d28ffcf58e41d0dcad9870b5ff076e6ed5cc187a92a6de8e0b74bdfea66d0f2c",
+      "source_anchor": "export function resolveSource("
+    },
+    {
+      "item": "boundChainMap",
+      "reviewed": true,
+      "intent": "收集当前时刻生效且含启用实例的绑定特效链（跳过隐藏片段，按 z 升序排列并解析色板颜色引用），供主链与蒙版求值共用。",
+      "source_span": [
+        280,
+        311
+      ],
+      "tree_path": "fn.boundChainMap",
+      "source_hash": "sha256:776a3974b13c9ff9668e3eddfdfbb099d3324b30f7590e635e4699159d840ff2",
+      "source_anchor": "export function boundChainMap(project: Project, t: number): Map<string, EffectClip[]> {"
+    },
+    {
+      "item": "buildStack",
+      "reviewed": true,
+      "intent": "将工程在 t 时刻排成 z 升序渲染操作树：视觉轨下标取反定 z（音频不占号），过滤 hidden 片段后在 span 过滤前判定单/双侧转场，绑定链不另推 EffectOp 且不受 onlyTrackId 过滤，最后按影响深度将连续作用域折进 EffectOp.scope。",
+      "source_span": [
+        313,
+        481
+      ],
+      "tree_path": "fn.buildStack",
+      "source_hash": "sha256:abf3b0a3ddf7c825a771faa1cd3ab6932bb43122bed78bc59945b7bc74a6e747",
+      "source_anchor": "export function buildStack(project: Project, t: number, opts?: BuildStackOptions): RenderOp[] {"
+    },
+    {
+      "item": "visualTracks",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        492,
+        494
+      ],
+      "tree_path": "fn.visualTracks",
+      "source_hash": "sha256:4ffd17c590250993d4eac283fd42bf81621f30d9dbe4e60baaa7421522cb1606",
+      "source_anchor": "export function visualTracks(project: Project): VisualTrack[] {"
+    },
+    {
+      "item": "affectedVisualIndices",
+      "reviewed": true,
+      "intent": "计算位于 vis 下方受影响深度覆盖的最近 N 条启用视觉轨下标（禁用轨不占深度，vis < 0 返回空），供渲染与检查器提示共用。",
+      "source_span": [
+        505,
+        518
+      ],
+      "tree_path": "fn.affectedVisualIndices",
+      "source_hash": "sha256:f82a0fd50f0dd75993dd27760f5ed751d7418b0cb825affcb27d617110920e77",
+      "source_anchor": "export function affectedVisualIndices("
+    },
+    {
+      "item": "firstIndexAtOrBelowZ",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        525,
+        529
+      ],
+      "tree_path": "fn.firstIndexAtOrBelowZ",
+      "source_hash": "sha256:69cbe657f9291f47f8091929cf73f4e06a5ea6e8956021871261fcf1415e32c4",
+      "source_anchor": "function firstIndexAtOrBelowZ(flat: readonly FlatOp[], zMin: number): number {"
+    },
+    {
+      "item": "scopeStarts",
+      "reviewed": true,
+      "intent": "自下而上计算每个 affectDepth 特效 op 的连续作用域起点下标，通过不动点迭代吸收与自身相交的更低内层作用域。",
+      "source_span": [
+        537,
+        566
+      ],
+      "tree_path": "fn.scopeStarts",
+      "source_hash": "sha256:ee9e88c5b660fdb1deb8ac210b3c8f333160d57f684dc4dc4d1409263b939841",
+      "source_anchor": "function scopeStarts("
+    },
+    {
+      "item": "groupOps",
+      "reviewed": true,
+      "intent": "利用栈将层叠作用域区间单趟折叠为嵌套 RenderOp 树（支持空作用域）；区间与特效 op 不匹配时抛出异常。",
+      "source_span": [
+        574,
+        609
+      ],
+      "tree_path": "fn.groupOps",
+      "source_hash": "sha256:c2ee73184859f2cac68a001ee39007c0369798c82830b9a6e974fad69490406c",
+      "source_anchor": "function groupOps(flat: readonly FlatOp[], starts: Map<number, number>): RenderOp[] {"
+    }
+  ]
+}

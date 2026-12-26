@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tool-labels.ts",
+  "specs": [
+    {
+      "item": "camel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        17,
+        19
+      ],
+      "tree_path": "fn.camel",
+      "source_hash": "sha256:848d3cf97b1fb5791edaeb1a2f4d4bf812d7ef40e43c142bd617f74791271a92",
+      "source_anchor": "function camel(name: string): string {"
+    },
+    {
+      "item": "toolLabel",
+      "reviewed": true,
+      "intent": "将 snake_case 工具 id 转为 agent.toolName.<camelCase> 文案键并用 tr() 解析，缺键时回落显示原始英文 id。",
+      "source_span": [
+        21,
+        26
+      ],
+      "tree_path": "fn.toolLabel",
+      "source_hash": "sha256:5299332657c8abc9a1c87898abe03f2767b3ce8e941dd25870d56c8d7cd1ff2c",
+      "source_anchor": "export function toolLabel(name: string): string {"
+    }
+  ]
+}

@@ -1,0 +1,583 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "typography.ts",
+  "specs": [
+    {
+      "item": "requireDoc",
+      "reviewed": true,
+      "intent": "按 clipId 查找并校验目标为文本排版片段，不存在抛 not-found、非文本片段抛 unsupported。",
+      "source_span": [
+        128,
+        136
+      ],
+      "tree_path": "fn.requireDoc",
+      "source_hash": "sha256:2b4b00ed368ccb41b3935b0a5bf8392378d1f6f184d31e29c0587c89eb85654c",
+      "source_anchor": "export function requireDoc(store: ProjectStore, clipId: string): TypographyDocument {"
+    },
+    {
+      "item": "getDoc",
+      "reviewed": true,
+      "intent": "读取指定文本片段的 ids 精简视图或 full 完整排版文档视图。",
+      "source_span": [
+        138,
+        145
+      ],
+      "tree_path": "fn.getDoc",
+      "source_hash": "sha256:b937903db607b152c72c9dc342ad0bf27bc9041ddd8ba017714c3c440c408360",
+      "source_anchor": "export function getDoc("
+    },
+    {
+      "item": "isRecordLike",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        150,
+        152
+      ],
+      "tree_path": "fn.isRecordLike",
+      "source_hash": "sha256:b130b57dd218342d99469e062261ae9994b4bd60d5143aca2310b49ebb18eae5",
+      "source_anchor": "function isRecordLike(v: unknown): v is Record<string, unknown> {"
+    },
+    {
+      "item": "withDoc",
+      "reviewed": true,
+      "intent": "在 store.commit 事务中重取当前工程的最新文本文档执行修改并调用 normalizeAfterWrite，保证每笔写操作生成单条撤销记录。",
+      "source_span": [
+        158,
+        165
+      ],
+      "tree_path": "fn.withDoc",
+      "source_hash": "sha256:83b6b210e3565a3e50e93fa7ef1b0b4a3ef288e784e5c48a6cc64ce1f52b3875",
+      "source_anchor": "function withDoc(store: ProjectStore, clipId: string, label: string, fn: (doc: TypographyDocument) => void): boolean {"
+    },
+    {
+      "item": "requireElement",
+      "reviewed": true,
+      "intent": "校验指定文本片段内存在给定 elementId，找不到时抛 ControlFailure('not-found')。",
+      "source_span": [
+        167,
+        174
+      ],
+      "tree_path": "fn.requireElement",
+      "source_hash": "sha256:a9a4dbc32ae4248442f97bd730e34d419d96fe7a930e3025837ca1eea0484725",
+      "source_anchor": "function requireElement(store: ProjectStore, clipId: string, elementId: string): TypographyElement {"
+    },
+    {
+      "item": "viewOf",
+      "reviewed": true,
+      "intent": "写入提交后从最新文档重读单个元素的 full 视图作为回执，缺失时抛 internal。",
+      "source_span": [
+        177,
+        183
+      ],
+      "tree_path": "fn.viewOf",
+      "source_hash": "sha256:033688e90572cf4d4d5e699040b200ed107c426e16d7f1c8bf5ee911aa685272",
+      "source_anchor": "function viewOf(store: ProjectStore, clipId: string, elementId: string): TypographyElementView {"
+    },
+    {
+      "item": "validateNewInput",
+      "reviewed": true,
+      "intent": "前置校验新增 text/shape/image 元素的类型字段、资源存在性、runs/imageFill/key/quad/adjust/recolor/border/filter、transform3d 与动画入参，非法时在修改前抛错。",
+      "source_span": [
+        186,
+        259
+      ],
+      "tree_path": "fn.validateNewInput",
+      "source_hash": "sha256:3f4f6853c2be673b49d4910ac2d3b12c2e402d5529d6ab255f4e7e1826be7374",
+      "source_anchor": "function validateNewInput(store: ProjectStore, input: TypographyElementInput): void {"
+    },
+    {
+      "item": "validateAnimationInput",
+      "reviewed": true,
+      "intent": "前置校验元素动画的 target 枚举与 parseAnimationInput 结果，自定义 CSS 失败时透出具体错误原因键。",
+      "source_span": [
+        271,
+        299
+      ],
+      "tree_path": "fn.validateAnimationInput",
+      "source_hash": "sha256:e0bea7e1a5be56ae04e524eb2f980fc975b6b9ab7680dee4fb91f055c95a77d2",
+      "source_anchor": "function validateAnimationInput(animation: unknown, animations: unknown): void {"
+    },
+    {
+      "item": "validatePatch",
+      "reviewed": true,
+      "intent": "前置校验 typo_update_element 补丁的跨类型字段归属（autoHeight/runs 仅文本、key/quad/adjust/recolor/border/filter 仅图片、path/pathUnit/clipFrame 仅 svg）及数值形状。",
+      "source_span": [
+        309,
+        387
+      ],
+      "tree_path": "fn.validatePatch",
+      "source_hash": "sha256:e1460316a73d9638c54bf934c4aa4a58cc6f6168026c4edeba87dc18eec2dbc3",
+      "source_anchor": "function validatePatch(el: TypographyElement, patch: Record<string, unknown>, elementId: string): void {"
+    },
+    {
+      "item": "appendInput",
+      "reviewed": true,
+      "intent": "在已提交上下文内根据 element.kind 调用对应元素工厂追加节点（图片按素材原始尺寸定默认框）。",
+      "source_span": [
+        390,
+        396
+      ],
+      "tree_path": "fn.appendInput",
+      "source_hash": "sha256:0b4734a5c47ce110c34fe60bbbb32e5de16a8001fa8d49cc1a3b1adc2f7db980",
+      "source_anchor": "function appendInput(store: ProjectStore, doc: TypographyDocument, input: TypographyElementInput): string {"
+    },
+    {
+      "item": "addElement",
+      "reviewed": true,
+      "intent": "校验并新增单个排版元素，单次 commit 落库后回显新元素完整视图。",
+      "source_span": [
+        399,
+        414
+      ],
+      "tree_path": "fn.addElement",
+      "source_hash": "sha256:4d9828c5c9a6ba1fcaf1f56508bfa8df7f6521f5143bc07343e2c48c2e3fb9c9",
+      "source_anchor": "export function addElement("
+    },
+    {
+      "item": "addElements",
+      "reviewed": true,
+      "intent": "校验全部入参（1..MAX_BATCH 条）无误后在单次 commit 中按数组顺序批量新增元素，避免多笔撤销快照与半途失败。",
+      "source_span": [
+        423,
+        446
+      ],
+      "tree_path": "fn.addElements",
+      "source_hash": "sha256:78e67c4f4c28e66c1fee1d3210d64297d2facece44f3886f93e4c18395114707",
+      "source_anchor": "export function addElements("
+    },
+    {
+      "item": "addGenerated",
+      "reviewed": true,
+      "intent": "在文本片段中插入指定 genId 的程序化 SVG 图形，未知生成器映射为 not-found 并返回元素视图。",
+      "source_span": [
+        449,
+        475
+      ],
+      "tree_path": "fn.addGenerated",
+      "source_hash": "sha256:c1432c7224648699061c3f8f38c0099a3b061a1717a5c14081b6d30d908aac37",
+      "source_anchor": "export function addGenerated("
+    },
+    {
+      "item": "searchIconNames",
+      "reviewed": true,
+      "intent": "懒加载 icon-library 并调用 UI 同源 searchIcons 按关键词检索 Lucide 图标名，按 limit（上限 MAX_ICON_RESULTS）截取返回。",
+      "source_span": [
+        489,
+        497
+      ],
+      "tree_path": "fn.searchIconNames",
+      "source_hash": "sha256:7a6487bc0c9b03b69ca81052b4272b231f31cfde728904b96cf9c502dd4496ab",
+      "source_anchor": "export async function searchIconNames("
+    },
+    {
+      "item": "addIcons",
+      "reviewed": true,
+      "intent": "先异步加载并校验全部请求图标路径（任一未知即在写库前报错并列出 unknownIcons），随后在单次 commit 中插入为默认无填充描边 SVG 图形。",
+      "source_span": [
+        506,
+        546
+      ],
+      "tree_path": "fn.addIcons",
+      "source_hash": "sha256:68e830204c4d6f425aa06063703da3a49ea6680a6068550dc5787f2717490808",
+      "source_anchor": "export async function addIcons("
+    },
+    {
+      "item": "updateElement",
+      "reviewed": true,
+      "intent": "前置校验元素存在性与补丁合法性后提交更新，并返回改后的完整元素视图。",
+      "source_span": [
+        548,
+        560
+      ],
+      "tree_path": "fn.updateElement",
+      "source_hash": "sha256:cc168890a8d013258889dbb190b0d93fb200d12adff5f9a66344d006a9b9152c",
+      "source_anchor": "export function updateElement("
+    },
+    {
+      "item": "updateElements",
+      "reviewed": true,
+      "intent": "先逐条校验全部目标元素与补丁（1..MAX_BATCH 条），全部合法后在单次 commit 中批量更新并回显。",
+      "source_span": [
+        563,
+        591
+      ],
+      "tree_path": "fn.updateElements",
+      "source_hash": "sha256:8a7946a9d6372bd3c99aa5ae6ceaffe3b5835e875aedf84832fa30a5cb36d9d4",
+      "source_anchor": "export function updateElements("
+    },
+    {
+      "item": "setElementAnimation",
+      "reviewed": true,
+      "intent": "前置校验动画入参后替换、追加或清空目标元素的动画列表，并返回完整元素视图。",
+      "source_span": [
+        599,
+        614
+      ],
+      "tree_path": "fn.setElementAnimation",
+      "source_hash": "sha256:9c7fbbd990999acda61aa21f89c2e9feebe334ccf7fd5c07e07b67f16ec5cfac",
+      "source_anchor": "export function setElementAnimation("
+    },
+    {
+      "item": "copyElementStyle",
+      "reviewed": true,
+      "intent": "前置校验源元素与去重后的非空目标集合，通过格式刷/动画刷纯函数在单次 commit 中将外观或动画复制到目标元素。",
+      "source_span": [
+        627,
+        661
+      ],
+      "tree_path": "fn.copyElementStyle",
+      "source_hash": "sha256:bf306c80f4fc89ba632da3db13f49ed0b047163250caa81112e5746ed8142e62",
+      "source_anchor": "export function copyElementStyle("
+    },
+    {
+      "item": "setScripts",
+      "reviewed": true,
+      "intent": "前置执行 sanitizeScripts 结构校验与 checkScriptSyntax 同步语法编译检查（任一错误即拒绝），整表替换或删除 doc.scripts。",
+      "source_span": [
+        671,
+        703
+      ],
+      "tree_path": "fn.setScripts",
+      "source_hash": "sha256:b7f8fe91b3a6214a19146655eea2dafc5f80eaaf36cfa6f7aab0c0cc3ef7b022",
+      "source_anchor": "export function setScripts("
+    },
+    {
+      "item": "setText",
+      "reviewed": true,
+      "intent": "校验字符串文本与元素存在性后更新纯文本内容（丢弃旧行内格式），返回元素视图。",
+      "source_span": [
+        705,
+        719
+      ],
+      "tree_path": "fn.setText",
+      "source_hash": "sha256:a945942b7f259f64aab552e5a97796de215cb2346e1ab9749d0fbf9146159302",
+      "source_anchor": "export function setText("
+    },
+    {
+      "item": "removeElement",
+      "reviewed": true,
+      "intent": "校验元素存在后将其从排版文档中移除（单笔撤销）。",
+      "source_span": [
+        721,
+        726
+      ],
+      "tree_path": "fn.removeElement",
+      "source_hash": "sha256:7bfcd51bfcb1913d8ea6568c5861d59bcd3b2e745e12cdadcabf109e922a80b6",
+      "source_anchor": "export function removeElement(store: ProjectStore, clipId: string, elementId: string): boolean {"
+    },
+    {
+      "item": "reorderElement",
+      "reviewed": true,
+      "intent": "调整元素在 elements 数组中的 z 序（相对前后移动或移动到指定 index）并返回写后数组下标。",
+      "source_span": [
+        728,
+        745
+      ],
+      "tree_path": "fn.reorderElement",
+      "source_hash": "sha256:0619065bfac98ec3dc9b330088f46cabffaa5e9113bd5266b050c8ec04a001c0",
+      "source_anchor": "export function reorderElement("
+    },
+    {
+      "item": "groupElements",
+      "reviewed": true,
+      "intent": "将指定元素集合成组以创建共享背景外壳，返回新 groupId。",
+      "source_span": [
+        747,
+        759
+      ],
+      "tree_path": "fn.groupElements",
+      "source_hash": "sha256:d1215fe65f1fccbcf25d59f51d6ea451efdb04838ccfb9402c3b3cfff977aac2",
+      "source_anchor": "export function groupElements("
+    },
+    {
+      "item": "ungroupElements",
+      "reviewed": true,
+      "intent": "解散指定元素所属的排版分组（单笔撤销）。",
+      "source_span": [
+        761,
+        766
+      ],
+      "tree_path": "fn.ungroupElements",
+      "source_hash": "sha256:18089ead9db99c71d0a17911f123f20ae1e4d6f23666216a294d302d67c86733",
+      "source_anchor": "export function ungroupElements(store: ProjectStore, clipId: string, elementIds: string[]): boolean {"
+    },
+    {
+      "item": "updateGroupBox",
+      "reviewed": true,
+      "intent": "前置校验 groupId 与底板补丁（名称、Paint、Stroke、非负圆角/内边距）后更新组框样式并返回存储后的组视图。",
+      "source_span": [
+        774,
+        812
+      ],
+      "tree_path": "fn.updateGroupBox",
+      "source_hash": "sha256:1656e3a31ccd9230df08cff9735632cf1306aad9c1801e9c1d8110000964a0c4",
+      "source_anchor": "export function updateGroupBox("
+    },
+    {
+      "item": "setCanvasSize",
+      "reviewed": true,
+      "intent": "校验正整数尺寸（>=2）后修改文档画幅，由 scaleContent 控制是否等比缩放全部元素内容。",
+      "source_span": [
+        815,
+        832
+      ],
+      "tree_path": "fn.setCanvasSize",
+      "source_hash": "sha256:edfb42206541fd59f8746b89b4b70758e1da92ce8d3d248cae5df398d1dd4731",
+      "source_anchor": "export function setCanvasSize("
+    },
+    {
+      "item": "setCamera",
+      "reviewed": true,
+      "intent": "按出现键合并文档 2.5D 镜头基准姿态（传 null 或合并后恒等则删除 doc.camera 字段）。",
+      "source_span": [
+        841,
+        863
+      ],
+      "tree_path": "fn.setCamera",
+      "source_hash": "sha256:79146e7b082830b155089d086c6079c362009fdc87b878cac040b70c3cfb6109",
+      "source_anchor": "export function setCamera("
+    },
+    {
+      "item": "coerceCameraKeyList",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        866,
+        868
+      ],
+      "tree_path": "fn.coerceCameraKeyList",
+      "source_hash": "sha256:bba041f4ca2830192ac47cc19518e5eaa58a9f01abc03771cf1cf084247bb0b9",
+      "source_anchor": "export function coerceCameraKeyList(raw: unknown[]): TrackKey[] | null {"
+    },
+    {
+      "item": "setCameraAnimation",
+      "reviewed": true,
+      "intent": "整条覆盖写入或删除（null/空数组）指定镜头通道的关键帧轨道。",
+      "source_span": [
+        878,
+        893
+      ],
+      "tree_path": "fn.setCameraAnimation",
+      "source_hash": "sha256:bf13665d3cf3fc5451b3686e0be09e25806f4e4bd0bce4ebd9342de102a705e3",
+      "source_anchor": "export function setCameraAnimation("
+    },
+    {
+      "item": "requireImages",
+      "reviewed": true,
+      "intent": "校验并去重元素 id 列表，确保全部存在、为 image 类型且未锁定。",
+      "source_span": [
+        898,
+        921
+      ],
+      "tree_path": "fn.requireImages",
+      "source_hash": "sha256:bdc78a1cff9e7bd418384da09759a00916ef50b4dd6da825c162851b75a2a3b9",
+      "source_anchor": "function requireImages(store: ProjectStore, clipId: string, ids: readonly string[]): string[] {"
+    },
+    {
+      "item": "requireShapes",
+      "reviewed": true,
+      "intent": "校验元素数量下限并确保全部存在、为 shape 类型且未锁定。",
+      "source_span": [
+        924,
+        951
+      ],
+      "tree_path": "fn.requireShapes",
+      "source_hash": "sha256:2f65209d2c5345060ace7ce5744fa4381317256ebce4ca542b95b7fd5240be42",
+      "source_anchor": "function requireShapes("
+    },
+    {
+      "item": "booleanShapes",
+      "reviewed": true,
+      "intent": "校验图形操作数后执行布尔运算（差集以最底层为被减数），结果为空时抛 unsupported 而不改文档。",
+      "source_span": [
+        960,
+        975
+      ],
+      "tree_path": "fn.booleanShapes",
+      "source_hash": "sha256:a7009a495421cfbf9188235c79f053318a5211516dcb7b9cbc44f447c9369ce8",
+      "source_anchor": "export function booleanShapes("
+    },
+    {
+      "item": "divideShapes",
+      "reviewed": true,
+      "intent": "将重叠图形拆分为互不重叠的切片元素（沿用顶层操作数外观），结果为空时抛 unsupported。",
+      "source_span": [
+        978,
+        992
+      ],
+      "tree_path": "fn.divideShapes",
+      "source_hash": "sha256:af3870ca950ba82a6bc39da303e630e5445c7b7da6e1fd3227d0c6864bd4a3d3",
+      "source_anchor": "export function divideShapes("
+    },
+    {
+      "item": "handDrawnShapes",
+      "reviewed": true,
+      "intent": "校验图形后夹取幅度/波长/种子参数，通过 applyHandDrawn 将轮廓就地烘焙为手绘扰动 SVG 路径。",
+      "source_span": [
+        1001,
+        1017
+      ],
+      "tree_path": "fn.handDrawnShapes",
+      "source_hash": "sha256:37189f7cafef78f55c4e426c355e1d36e2e78a4a372d943623fee543eb8739ad",
+      "source_anchor": "export function handDrawnShapes("
+    },
+    {
+      "item": "TypographyImageOpRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1019,
+        1024
+      ],
+      "tree_path": "type.TypographyImageOpRequest",
+      "source_hash": "sha256:501c8f483c4b72cc2a8ff982b929f7a052f7aabc97f8eed9e740d7800a3d7f24",
+      "source_anchor": "export type TypographyImageOpRequest ="
+    },
+    {
+      "item": "imageOp",
+      "reviewed": true,
+      "intent": "前置校验图片几何操作参数及素材原始尺寸可用性（crop-aspect/crop-box 缺尺寸抛 unsupported），在单次 commit 中调用对应几何纯函数并回传实际改动 id。",
+      "source_span": [
+        1044,
+        1139
+      ],
+      "tree_path": "fn.imageOp",
+      "source_hash": "sha256:f989ccbbd42137054f6257bb2f6d6978481e3583d0f0ee097f173690bb0e5197",
+      "source_anchor": "export function imageOp("
+    },
+    {
+      "item": "convertToPath",
+      "reviewed": true,
+      "intent": "将参数图形/生成器图形就地转为路径，并经注入的异步 outline 回调计算文本字形轮廓；等待期间若文档被改动则整批抛 conflict 放弃写入。",
+      "source_span": [
+        1161,
+        1227
+      ],
+      "tree_path": "fn.convertToPath",
+      "source_hash": "sha256:11d8f8cd8b945333c75f31ec1be2ad8e61d0149ddcd7ab243e1c090e016ac89d",
+      "source_anchor": "export async function convertToPath("
+    },
+    {
+      "item": "layout",
+      "reviewed": true,
+      "intent": "校验布局操作与目标元素（distribute >=3、grid cols >=1）后执行对齐/分布/网格/行列排布，并回显各元素新 frame。",
+      "source_span": [
+        1230,
+        1269
+      ],
+      "tree_path": "fn.layout",
+      "source_hash": "sha256:e8439a380ca617a222deaf757629f85a6aad0a9caa8573071bde0c11686c01ad",
+      "source_anchor": "export function layout("
+    },
+    {
+      "item": "measure",
+      "reviewed": true,
+      "intent": "校验可选 elementIds 存在性后调用 measureDocument 执行纯读几何体检。",
+      "source_span": [
+        1272,
+        1282
+      ],
+      "tree_path": "fn.measure",
+      "source_hash": "sha256:0b0aa70a9537803568cde98136700fe90594bde1eb60db0265d3329a4f716dfa",
+      "source_anchor": "export function measure(store: ProjectStore, clipId: string, elementIds?: string[]): TypographyMeasure {"
+    },
+    {
+      "item": "setBackground",
+      "reviewed": true,
+      "intent": "设置排版文档背景 Paint（单笔撤销）。",
+      "source_span": [
+        1284,
+        1289
+      ],
+      "tree_path": "fn.setBackground",
+      "source_hash": "sha256:502414921951ea4acb5a531a480b6b537a8f3f70adf33a3bfa62675396228df0",
+      "source_anchor": "export function setBackground(store: ProjectStore, clipId: string, paint: unknown): boolean {"
+    },
+    {
+      "item": "TypographyThemeScope",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1302,
+        1302
+      ],
+      "tree_path": "type.TypographyThemeScope",
+      "source_hash": "sha256:a3851f4bbdea57e8cd014033c410ab12b2debfe936bcbfdfb68cc40ad69161d6",
+      "source_anchor": "export type TypographyThemeScope = 'clip' | 'default' | 'project';"
+    },
+    {
+      "item": "themeScopeOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1305,
+        1307
+      ],
+      "tree_path": "fn.themeScopeOf",
+      "source_hash": "sha256:dee91c6dead8005c2b4435ab37dfa11f9d42ee8e6f286c40879edf8d55b97dd8",
+      "source_anchor": "export function themeScopeOf(v: unknown): TypographyThemeScope {"
+    },
+    {
+      "item": "setTheme",
+      "reviewed": true,
+      "intent": "校验方案 id 存在性后按 clip（仅本片段）/ default（仅工程默认）/ project（默认及全部文本文档）三档作用域切换配色方案。",
+      "source_span": [
+        1310,
+        1351
+      ],
+      "tree_path": "fn.setTheme",
+      "source_hash": "sha256:7426103b17e3629714d4833176f2829197a770427c6d5ef01c31f93d3370bb10",
+      "source_anchor": "export function setTheme("
+    },
+    {
+      "item": "ThemeSaveInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1353,
+        1368
+      ],
+      "tree_path": "interface.ThemeSaveInput",
+      "source_hash": "sha256:34905a1a7ef4386eb68eaff39bf4e64be926beca380670164a73ff3ee9fe8090",
+      "source_anchor": "export interface ThemeSaveInput {"
+    },
+    {
+      "item": "saveTheme",
+      "reviewed": true,
+      "intent": "基于基准方案与局部色槽补丁新建或更新自定义配色方案并立即应用；当 scope 为 clip 且已有方案被其他文本片段共用时自动写时复制生成新副本。",
+      "source_span": [
+        1381,
+        1449
+      ],
+      "tree_path": "fn.saveTheme",
+      "source_hash": "sha256:418d7e2f976288af46f0ee908236b8bdfb2b80d82aa28accba66bd9d6923e3ff",
+      "source_anchor": "export function saveTheme("
+    },
+    {
+      "item": "removeTheme",
+      "reviewed": true,
+      "intent": "删除工程自定义配色方案（拒绝删除内置方案），并清除 Project.typographyTheme 与各文档/片段中对其的悬空引用。",
+      "source_span": [
+        1457,
+        1487
+      ],
+      "tree_path": "fn.removeTheme",
+      "source_hash": "sha256:e00d8c1146d91a58f17068127e36b6a060fadf424e08856b6fdb5b7df00aa221",
+      "source_anchor": "export function removeTheme(store: ProjectStore, themeId: string): { removed: string; clearedDocs: number } {"
+    },
+    {
+      "item": "replaceDoc",
+      "reviewed": true,
+      "intent": "校验画幅边长上限（MAX_DOC_EDGE）后通过 coerceDocument 清洗整份文档并替换写入，返回保留元素数、丢弃数及逐条 droppedKeys 与 droppedAnimations。",
+      "source_span": [
+        1495,
+        1528
+      ],
+      "tree_path": "fn.replaceDoc",
+      "source_hash": "sha256:6f8f379314cf29312ecec0b91ed222cf5fbdc2c6e018a4d3d7b5f85e43ec1127",
+      "source_anchor": "export function replaceDoc("
+    }
+  ]
+}

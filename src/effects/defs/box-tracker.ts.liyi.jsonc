@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "box-tracker.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'box-tracker'，与 glsl/box-tracker.ts 配对注册方框跟踪 HUD 特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:136df508c38f46f0a8b4ca15607fc792575138b53b148bacface9703ff0383d0",
+      "source_anchor": "export const id = 'box-tracker';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.boxTracker'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:2416558ef95d074b864c5860f68c63a90256dc221f6b79706550425fdd1b4a10",
+      "source_anchor": "export const nameKey = 'fx.boxTracker';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义 YOLO 风格方框跟踪特效参数表：追踪组含 blobCount（1..12 默认 6）、refresh（1..6 默认 2）、sensitivity（0..1 默认 0.55）、detectMode（contrast/motion/luma/saturation，默认 contrast）、minSize/maxSize（默认 0.05/0.75）、smoothness（0.6）、jitter（0.35）与 hold（0..30 默认 6）；方框外观组含 frameStyle（solid/dashed/brackets/double/texture，默认 brackets）、frameWidth（1..6 默认 1.5）、frameColor（#7fe8ff）、frameAlpha（0.9）及 cornerLen（4..40 默认 18，仅 brackets/texture 可见）；框内装饰组含 scanShow/scanAxis/scanSpeed、reticleShow/reticleSize 与 barsShow（按开关控制可见）；标签组含 labelShow/labelMode（full/label/conf/id）/labelPos/labelVocab/labelCustom/labelSize/labelColor/labelBg/labelBgAlpha/labelFont（词库与自定义文本仅 labelMode!=='conf' 可见）；连线组含 linkShow/linkStyle（straight/elbow45/curve）/linkDensity/linkWidth/linkColor/linkDash/linkRate/linkFlow/linkFlowSpeed；框内效果组含 interior（none/invert/mono/threshold/posterize/hue/pixelate/rgbsplit/scanline/edges，默认 none）、interiorStrength（0..1 默认 1，仅 interior!=='none' 可见）与 interiorScale（2..64 默认 12，仅 pixelate 可见）；动画组含 animShow（默认 1）与 animDur（0.05..0.8 默认 0.22）。",
+      "source_span": [
+        5,
+        410
+      ],
+      "source_hash": "sha256:a6fbf56e11f27454639ff0b287401b9a77a907b5658be5d8ca55d5851d01bf6c",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

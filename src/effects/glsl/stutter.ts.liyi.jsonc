@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "stutter.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "跨帧抽帧与动态模糊着色器（启用 feedback 与 hdrFeedback）：由 u_time 与 u_rate 闭式求当前冻结窗口起点 t0 及窗内帧序号 n；计算纯冻结权重 snap（n <= 0.5 为 1 否则 0）与箱式平均递推权重 box = 1/(n+1)，按 u_shutter 在两者间插值并混合 u_feedback 与当前帧。",
+      "source_span": [
+        31,
+        55
+      ],
+      "source_hash": "sha256:fe45f7c5c127a899d29f1e426595044f6aa4b8a2ea8f597a239221c3fea0b759",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

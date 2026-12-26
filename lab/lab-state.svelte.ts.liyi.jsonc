@@ -1,0 +1,541 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "lab-state.svelte.ts",
+  "specs": [
+    {
+      "item": "LabItem",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        48,
+        55
+      ],
+      "tree_path": "interface.LabItem",
+      "source_hash": "sha256:8baf5afff93a36f6b985269babae943d0df48621e44bbd521505bde280d505c8",
+      "source_anchor": "export interface LabItem {"
+    },
+    {
+      "item": "NO_EFFECT_ID",
+      "reviewed": true,
+      "intent": "表示「无特效」行的哨兵 ID，使分组展示、键盘导航与选中高亮共用统一数据结构。",
+      "source_span": [
+        84,
+        84
+      ],
+      "source_hash": "sha256:adff1bd878f4c548b9b6a94c3e952ea575b1ec0d246bb0bf3fd534d8c7d0340f",
+      "source_anchor": "export const NO_EFFECT_ID = 'lab:none';"
+    },
+    {
+      "item": "LabGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        95,
+        99
+      ],
+      "tree_path": "interface.LabGroup",
+      "source_hash": "sha256:c28da977212e77cc71bffab9efe54f024397530ddf5eb4e844af4069424f2925",
+      "source_anchor": "export interface LabGroup {"
+    },
+    {
+      "item": "LAB_GROUPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        101,
+        104
+      ],
+      "source_hash": "sha256:35cb53a101b73c42f88ac0ace8143ec2ed189f8ef441b997e1885372aedb6490",
+      "source_anchor": "export const LAB_GROUPS: LabGroup[] = ["
+    },
+    {
+      "item": "LAB_SOURCE_ITEMS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        106,
+        106
+      ],
+      "source_hash": "sha256:cce91bedd8df6b63b37dedb13d03bbde0478328af9a743f56d0501aa0728bf99",
+      "source_anchor": "export const LAB_SOURCE_ITEMS = SOURCE_ITEMS;"
+    },
+    {
+      "item": "LAB_EFFECT_ITEMS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        107,
+        107
+      ],
+      "source_hash": "sha256:58761c069dd2e3864e317363c9305b72ec07cd5ac8f369c082d22325258fadcb",
+      "source_anchor": "export const LAB_EFFECT_ITEMS = EFFECT_ITEMS;"
+    },
+    {
+      "item": "itemFor",
+      "reviewed": true,
+      "intent": "按作用域（源或特效）与 ID 从静态列表中查找对应 LabItem 元数据。",
+      "source_span": [
+        115,
+        119
+      ],
+      "tree_path": "fn.itemFor",
+      "source_hash": "sha256:f95ccf7d03291ffbce4635555b14f59ddc48a746890796f4a0b01f879e75fe86",
+      "source_anchor": "export function itemFor(scope: 'source' | 'effect', id: string | null): LabItem | undefined {"
+    },
+    {
+      "item": "paramsFor",
+      "reviewed": true,
+      "intent": "获取指定源或特效 ID 声明的参数定义列表。",
+      "source_span": [
+        121,
+        123
+      ],
+      "tree_path": "fn.paramsFor",
+      "source_hash": "sha256:c197e6e5100de0a4bc860eb688df8c69472062facd1a54a7b452b02a157bcf51",
+      "source_anchor": "export function paramsFor(scope: 'source' | 'effect', id: string | null): ParamDef[] {"
+    },
+    {
+      "item": "LAB_SCALES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        126,
+        126
+      ],
+      "source_hash": "sha256:7784c6da61b63ccecf71e1229f72e8939be6365aeff4073d15d2314bffb98de8",
+      "source_anchor": "export const LAB_SCALES = [1, 0.5, 0.25] as const;"
+    },
+    {
+      "item": "LabScale",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        127,
+        127
+      ],
+      "tree_path": "type.LabScale",
+      "source_hash": "sha256:c15cad2fd3902da643f2ea1ffa1c092a0e25b6c484228ccd7b7100ef16b5642d",
+      "source_anchor": "export type LabScale = (typeof LAB_SCALES)[number];"
+    },
+    {
+      "item": "defaultsFor",
+      "reviewed": true,
+      "intent": "读取指定源或特效的默认参数字典，无 ID 或选中 NO_EFFECT_ID 时返回空对象。",
+      "source_span": [
+        129,
+        132
+      ],
+      "tree_path": "fn.defaultsFor",
+      "source_hash": "sha256:4192daab5e137328e1d92c643369f53bebbf713eae7bf2af257e950e1cac5c3f",
+      "source_anchor": "function defaultsFor(scope: 'source' | 'effect', id: string | null): Record<string, number | string> {"
+    },
+    {
+      "item": "LabState",
+      "reviewed": true,
+      "intent": "试炼场全局响应式状态与渲染调度器：管理源/特效选择、参数编辑、播放与帧率节流、分辨率档位锁定、着色器全量编译、截图导出及 E2E 探针接口。",
+      "source_span": [
+        147,
+        665
+      ],
+      "tree_path": "class.LabState",
+      "source_hash": "sha256:c6f97d3e228948595c81ff3c8f27264328cc2b28c45117be4a10919b5f269f5c",
+      "source_anchor": "class LabState {"
+    },
+    {
+      "item": "LabState::ready",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        212,
+        214
+      ],
+      "tree_path": "class.LabState::method.ready",
+      "source_hash": "sha256:5cf569a135e103e54eeae128ee45e10265087c878c0307604e8d7c458207e0f1",
+      "source_anchor": "  get ready(): boolean {"
+    },
+    {
+      "item": "LabState::visibleGroups",
+      "reviewed": true,
+      "intent": "依据当前搜索词不区分大小写匹配译名或 ID 过滤源与特效分组，并剔除空分组。",
+      "source_span": [
+        217,
+        228
+      ],
+      "tree_path": "class.LabState::method.visibleGroups",
+      "source_hash": "sha256:8a4f5daf1fbf5af5c74f9b788c06cd8007028956718e89086aaf8d3ac86300f2",
+      "source_anchor": "  visibleGroups(): LabGroup[] {"
+    },
+    {
+      "item": "LabState::flatItems",
+      "reviewed": true,
+      "intent": "将可见分组展平为带 scope 标记的有序条目数组供键盘上下导航。",
+      "source_span": [
+        231,
+        235
+      ],
+      "tree_path": "class.LabState::method.flatItems",
+      "source_hash": "sha256:b426b46ad9bcf3780aaf08b67cf3af582ee980f7f7278add2272814846940556",
+      "source_anchor": "  private flatItems(): { scope: 'source' | 'effect'; id: string }[] {"
+    },
+    {
+      "item": "LabState::moveSelection",
+      "reviewed": true,
+      "intent": "在可见展平列表中按偏移 delta 移动当前聚焦条目并切换对应源或特效。",
+      "source_span": [
+        238,
+        249
+      ],
+      "tree_path": "class.LabState::method.moveSelection",
+      "source_hash": "sha256:96e22c18533dd15964c1a27b18490729f9317bc513a6139faace8d65f792c3ba",
+      "source_anchor": "  moveSelection(delta: number): void {"
+    },
+    {
+      "item": "LabState::resolution",
+      "reviewed": true,
+      "intent": "将基准分辨率按当前 scale 缩放并取整，宽高下限夹取为 2。",
+      "source_span": [
+        251,
+        256
+      ],
+      "tree_path": "class.LabState::method.resolution",
+      "source_hash": "sha256:75d803d95a4ddab7fe49898ad03be58d0528866aecf0d66fc722090681dce5ae",
+      "source_anchor": "  resolution(): { w: number; h: number } {"
+    },
+    {
+      "item": "LabState::attach",
+      "reviewed": true,
+      "intent": "绑定画布并创建 RenderCore 与 PatternRenderer，注入合成频谱/波形/音频特征源，包装源解析器以拦截 lab: 测试图，随后应用尺寸、渲染首帧并启动 rAF 循环。",
+      "source_span": [
+        260,
+        298
+      ],
+      "tree_path": "class.LabState::method.attach",
+      "source_hash": "sha256:f82c2f01337131be060297ea0817e447ab747b9aecd45516f119c9354916b389",
+      "source_anchor": "  attach(canvas: HTMLCanvasElement): void {"
+    },
+    {
+      "item": "LabState::applySize",
+      "reviewed": true,
+      "intent": "通过 renderer.setExportSize 将当前分辨率档位直接锁定到后备缓冲并标记工程缓存失效。",
+      "source_span": [
+        301,
+        313
+      ],
+      "tree_path": "class.LabState::method.applySize",
+      "source_hash": "sha256:84cbce21ec886f36021ed4abd4b2e5a5cb6098a9b82fed0356c0507da187444b",
+      "source_anchor": "  private applySize(): void {"
+    },
+    {
+      "item": "LabState::project",
+      "reviewed": true,
+      "intent": "缓存并按需重建当前选择、分辨率与旁路状态对应的最小试炼场 Project。",
+      "source_span": [
+        372,
+        383
+      ],
+      "tree_path": "class.LabState::method.project",
+      "source_hash": "sha256:6396d850c4602eb2d727588642103a3fa204fe7552cc6665403fd3e22c2a5994",
+      "source_anchor": "  private project(): Project {"
+    },
+    {
+      "item": "LabState::renderNow",
+      "reviewed": true,
+      "intent": "在播放头 t 处调用 renderer.renderFrame 渲染一帧，并同步 srcMissing 状态到 srcPending。",
+      "source_span": [
+        385,
+        390
+      ],
+      "tree_path": "class.LabState::method.renderNow",
+      "source_hash": "sha256:df48019e5a750a5d4d868a7d1cd98c20c248853c8a804f67604cdf86cb84ff3d",
+      "source_anchor": "  private renderNow(): void {"
+    },
+    {
+      "item": "LabState::selectSource",
+      "reviewed": true,
+      "intent": "切换当前源并重置其默认参数；若选中 recall 类型且播放头早于 LAB_RECALL_START + 1，则将其推进至 LAB_RECALL_START + 2。",
+      "source_span": [
+        394,
+        406
+      ],
+      "tree_path": "class.LabState::method.selectSource",
+      "source_hash": "sha256:8fe5f72f32a98e5f7c7a24d35e3c963cf4a492b7cb288cc5a45786e0c500cea2",
+      "source_anchor": "  selectSource(id: string): void {"
+    },
+    {
+      "item": "LabState::selectEffect",
+      "reviewed": true,
+      "intent": "切换当前特效（NO_EFFECT_ID 映射为 null）并加载默认参数后触发选择变更清理。",
+      "source_span": [
+        408,
+        412
+      ],
+      "tree_path": "class.LabState::method.selectEffect",
+      "source_hash": "sha256:39975d361874dc791d30efc7e4729b51f1f32e999a92d99421e5db05a854957b",
+      "source_anchor": "  selectEffect(id: string | null): void {"
+    },
+    {
+      "item": "LabState::effectRowId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        415,
+        417
+      ],
+      "tree_path": "class.LabState::method.effectRowId",
+      "source_hash": "sha256:0dafcb0e4bab9df801dfd31bd925bbfa851388a288e160883cb498022fbb309c",
+      "source_anchor": "  effectRowId(): string {"
+    },
+    {
+      "item": "LabState::afterSelectionChange",
+      "reviewed": true,
+      "intent": "在保留播放头 t 的前提下通知渲染器重置跨帧反馈历史并标记工程缓存脏标志。",
+      "source_span": [
+        419,
+        432
+      ],
+      "tree_path": "class.LabState::method.afterSelectionChange",
+      "source_hash": "sha256:1eb26783eb0d097c158892496329622607fd991d2f879b0557991bbfb8c4557f",
+      "source_anchor": "  private afterSelectionChange(): void {"
+    },
+    {
+      "item": "LabState::setParam",
+      "reviewed": true,
+      "intent": "更新指定作用域参数值并标记工程缓存脏标志（不清除反馈历史以保留实时调参拖尾）。",
+      "source_span": [
+        434,
+        439
+      ],
+      "tree_path": "class.LabState::method.setParam",
+      "source_hash": "sha256:7b8134fca57bd89a7308720e6e458dbdf267ccdc939b13a746df6ee29d352259",
+      "source_anchor": "  setParam(scope: 'source' | 'effect', key: string, value: number | string): void {"
+    },
+    {
+      "item": "LabState::setT",
+      "reviewed": true,
+      "intent": "将播放头夹取到 [0, LAB_DURATION]、通知 renderer.onSeek 并设置拖动步进预算以防迭代模拟卡死。",
+      "source_span": [
+        441,
+        455
+      ],
+      "tree_path": "class.LabState::method.setT",
+      "source_hash": "sha256:2925e1ef0650a886c87bff94726517eccff094fb5bd4a798f40c194410a9d222",
+      "source_anchor": "  setT(t: number): void {"
+    },
+    {
+      "item": "LabState::stepFrames",
+      "reviewed": true,
+      "intent": "按 LAB_FPS 步进指定帧数并委托 setT 更新播放头。",
+      "source_span": [
+        457,
+        459
+      ],
+      "tree_path": "class.LabState::method.stepFrames",
+      "source_hash": "sha256:ac4e442ddd23797a313baee6cf6c31327d3c4faaea274db93ac6875f77e04789",
+      "source_anchor": "  stepFrames(n: number): void {"
+    },
+    {
+      "item": "LabState::togglePlay",
+      "reviewed": true,
+      "intent": "切换播放状态并在暂停时清零 lastNow 墙钟基准。",
+      "source_span": [
+        461,
+        464
+      ],
+      "tree_path": "class.LabState::method.togglePlay",
+      "source_hash": "sha256:6adc55ed003620ac103140135640395e492dbaca758bd656c4bc63f79d78b7c6",
+      "source_anchor": "  togglePlay(): void {"
+    },
+    {
+      "item": "LabState::setScale",
+      "reviewed": true,
+      "intent": "切换分辨率档位，重新锁定后备缓冲大小、重置渲染器状态并立即重渲当前帧。",
+      "source_span": [
+        466,
+        471
+      ],
+      "tree_path": "class.LabState::method.setScale",
+      "source_hash": "sha256:5e2352183a0b7eb5eadc902643954f0b7cc4dfa8415d3b5490fc7bd03765755d",
+      "source_anchor": "  setScale(s: LabScale): void {"
+    },
+    {
+      "item": "LabState::setBypass",
+      "reviewed": true,
+      "intent": "切换特效旁路状态并在变化时标记工程缓存失效。",
+      "source_span": [
+        473,
+        477
+      ],
+      "tree_path": "class.LabState::method.setBypass",
+      "source_hash": "sha256:a21b5917ef0520e5d1dba0945908fb1c8e9d9acc7083c044dc974126b43f8a84",
+      "source_anchor": "  setBypass(on: boolean): void {"
+    },
+    {
+      "item": "LabState::setAudioFeatures",
+      "reviewed": true,
+      "intent": "装载或摘除合成音频特征源并立即重渲，用于 E2E 验证音频特征对画面的驱动效果。",
+      "source_span": [
+        485,
+        489
+      ],
+      "tree_path": "class.LabState::method.setAudioFeatures",
+      "source_hash": "sha256:06310bbdffd16066ca5ddbf3fb1c9fa4bbeaeaa90099a74b60f3f6877af68389",
+      "source_anchor": "  setAudioFeatures(on: boolean): void {"
+    },
+    {
+      "item": "LabState::resetParams",
+      "reviewed": true,
+      "intent": "将当前源或特效参数恢复为默认值并标记工程缓存失效。",
+      "source_span": [
+        493,
+        499
+      ],
+      "tree_path": "class.LabState::method.resetParams",
+      "source_hash": "sha256:acdfcaab18628b9e064d15139f4d3db935f6d1edec1b1d1d32c238cb673bd8d7",
+      "source_anchor": "  resetParams(scope: 'source' | 'effect'): void {"
+    },
+    {
+      "item": "LabState::randomizeParams",
+      "reviewed": true,
+      "intent": "以 LAB_SEED 与递增序号 rndSeq 构造 mulberry32 确定性生成器，按参数类型随机填充数值/选项/复选/位掩码（pattern 与 text 保持默认值）。",
+      "source_span": [
+        506,
+        525
+      ],
+      "tree_path": "class.LabState::method.randomizeParams",
+      "source_hash": "sha256:826d82b76dc67d05aedc8001f6fc3e573b7e6de7fe20368da7608647787a159e",
+      "source_anchor": "  randomizeParams(scope: 'source' | 'effect'): void {"
+    },
+    {
+      "item": "LabState::runCompile",
+      "reviewed": true,
+      "intent": "触发全量特效编译并将结果列表保存至 compileResults。",
+      "source_span": [
+        529,
+        534
+      ],
+      "tree_path": "class.LabState::method.runCompile",
+      "source_hash": "sha256:d3b2a61d50dbe45511e819ec6f9aa5d476b13d8bc3d2fec1448e1e92e285d4d6",
+      "source_anchor": "  runCompile(): CompileResult[] {"
+    },
+    {
+      "item": "LabState::failedIds",
+      "reviewed": true,
+      "intent": "收集最近一次全量编译中失败的特效 ID 集合。",
+      "source_span": [
+        536,
+        540
+      ],
+      "tree_path": "class.LabState::method.failedIds",
+      "source_hash": "sha256:b8f8c55fae14ebc4d947be655636bdefb838910dd1ad71c5dd5e602ee91165f1",
+      "source_anchor": "  failedIds(): Set<string> {"
+    },
+    {
+      "item": "LabState::compiledOkCount",
+      "reviewed": true,
+      "intent": "统计最近一次全量编译成功的特效数量。",
+      "source_span": [
+        542,
+        544
+      ],
+      "tree_path": "class.LabState::method.compiledOkCount",
+      "source_hash": "sha256:d8c7607d752e23c65a9d58b541fb6afd4a6536037097217849a9a1c00b5facd9",
+      "source_anchor": "  compiledOkCount(): number {"
+    },
+    {
+      "item": "LabState::exportShot",
+      "reviewed": true,
+      "intent": "临时暂停播放后同步渲染当前帧并导出为 PNG 下载，随后恢复先前播放状态并更新提示信息。",
+      "source_span": [
+        569,
+        584
+      ],
+      "tree_path": "class.LabState::method.exportShot",
+      "source_hash": "sha256:3aa4426181e941d787daf2a1b724bb40e4bce245a971d5aba98716a72bf85cfb",
+      "source_anchor": "  async exportShot(): Promise<void> {"
+    },
+    {
+      "item": "LabState::exportShots",
+      "reviewed": true,
+      "intent": "防重入地暂停播放并批量渲染全部特效 WebP 缩略图打包下载，实时更新进度与结果文案后恢复播放状态。",
+      "source_span": [
+        593,
+        615
+      ],
+      "tree_path": "class.LabState::method.exportShots",
+      "source_hash": "sha256:2d891fc9a93bdf4a181e857b89a139ba0a732b6816b5ec89c298c92c0e1917e3",
+      "source_anchor": "  async exportShots(): Promise<void> {"
+    },
+    {
+      "item": "LabState::renderAt",
+      "reviewed": true,
+      "intent": "将播放头定位到 t 并重渲一帧（默认先清反馈），若触发了懒编译着色器则同步等待链接完成并补渲一次，供 E2E 同步读帧。",
+      "source_span": [
+        624,
+        638
+      ],
+      "tree_path": "class.LabState::method.renderAt",
+      "source_hash": "sha256:2d2b8ec60bcdaa59f731b63454ec88e7a5241cda31db33cffb8f48c4d1a4f0c6",
+      "source_anchor": "  renderAt(t: number, clearFeedback = true): void {"
+    },
+    {
+      "item": "LabState::readPixels",
+      "reviewed": true,
+      "intent": "从核心渲染器回读当前帧 RGBA 像素数组与尺寸。",
+      "source_span": [
+        640,
+        644
+      ],
+      "tree_path": "class.LabState::method.readPixels",
+      "source_hash": "sha256:5d7f50a258393edae8c2dc73fef544f9171cb50910e6c4b320667af9b8463639",
+      "source_anchor": "  readPixels(): { data: number[]; w: number; h: number } {"
+    },
+    {
+      "item": "LabState::renderSize",
+      "reviewed": true,
+      "intent": "返回 WebGL 后备缓冲区的实际像素宽高。",
+      "source_span": [
+        647,
+        649
+      ],
+      "tree_path": "class.LabState::method.renderSize",
+      "source_hash": "sha256:9cce0ce440dd6a6134d6d04a6871b6be495b59ea502bcffd7f04435e112263c8",
+      "source_anchor": "  renderSize(): { w: number; h: number } {"
+    },
+    {
+      "item": "LabState::trackerStats",
+      "reviewed": true,
+      "intent": "读取当前斑点追踪器的统计读数，未挂载核心时返回 null。",
+      "source_span": [
+        655,
+        657
+      ],
+      "tree_path": "class.LabState::method.trackerStats",
+      "source_hash": "sha256:5f7da422cd3828937ba82f208a0eed9512bb7fc34525fca8c9ba85c4c8986c3b",
+      "source_anchor": "  trackerStats(): ReturnType<RenderCore['tracker']['stats']> | null {"
+    },
+    {
+      "item": "LabState::listIds",
+      "reviewed": true,
+      "intent": "返回所有源 ID 与真实特效 ID（剔除 NO_EFFECT_ID）的清单。",
+      "source_span": [
+        659,
+        664
+      ],
+      "tree_path": "class.LabState::method.listIds",
+      "source_hash": "sha256:e96b856690aa4cfba42b7c363345c1fe61a3658ef688270c19ce81ee84b325b2",
+      "source_anchor": "  listIds(): { sources: string[]; effects: string[] } {"
+    },
+    {
+      "item": "labState",
+      "reviewed": true,
+      "intent": "试炼场全局状态单例。",
+      "source_span": [
+        667,
+        667
+      ],
+      "source_hash": "sha256:4da4f73d1e47d10db7dc987149577be7ef6ad926ced33b17db77aff3551158a1",
+      "source_anchor": "export const labState = new LabState();"
+    }
+  ]
+}

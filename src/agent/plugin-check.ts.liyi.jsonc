@@ -1,0 +1,151 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-check.ts",
+  "specs": [
+    {
+      "item": "PluginCheckCode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        27
+      ],
+      "tree_path": "type.PluginCheckCode",
+      "source_hash": "sha256:cdfb8a9d69548ba2bf9da80906855fe64975b9e3b9330bd1f607373c4192dff6",
+      "source_anchor": "export type PluginCheckCode ="
+    },
+    {
+      "item": "PluginCheckIssue",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        37
+      ],
+      "tree_path": "interface.PluginCheckIssue",
+      "source_hash": "sha256:688c85fb254f90eb31516e0167216fa7bf9c1397188e47403b9cc64e444717fd",
+      "source_anchor": "export interface PluginCheckIssue {"
+    },
+    {
+      "item": "PluginCheckResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        46
+      ],
+      "tree_path": "interface.PluginCheckResult",
+      "source_hash": "sha256:631f59e36fa21892195c7535de5c60df9733519e069266c862ab1b5363c05460",
+      "source_anchor": "export interface PluginCheckResult {"
+    },
+    {
+      "item": "AstNode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        48,
+        51
+      ],
+      "tree_path": "interface.AstNode",
+      "source_hash": "sha256:aaaabfc0b1afffd82f45f2548eec549c27f2f04d0fbf2509970865ffd36dea14",
+      "source_anchor": "interface AstNode {"
+    },
+    {
+      "item": "asNode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        57
+      ],
+      "tree_path": "fn.asNode",
+      "source_hash": "sha256:0872e33ae1280eea5b11505b792baaf4da428e720ee90d0cb2122cbb9a5df450",
+      "source_anchor": "function asNode(value: unknown): AstNode | null {"
+    },
+    {
+      "item": "asArray",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        59,
+        61
+      ],
+      "tree_path": "fn.asArray",
+      "source_hash": "sha256:7e3aaf0d59f947e1d73d56a394e65232ca67f8b7ea616fa8cbbccbdf3eecb60e",
+      "source_anchor": "function asArray(value: unknown): unknown[] {"
+    },
+    {
+      "item": "walk",
+      "reviewed": true,
+      "intent": "递归遍历 AST 节点并跳过位置元字段，对每个节点调用访问回调。",
+      "source_span": [
+        64,
+        76
+      ],
+      "tree_path": "fn.walk",
+      "source_hash": "sha256:c14ed5a34cc89c454bff65521375f4f050075c1c9c8248d310ac2c857e2daf89",
+      "source_anchor": "function walk(node: unknown, visit: (n: AstNode) => void): void {"
+    },
+    {
+      "item": "lineOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        78,
+        82
+      ],
+      "tree_path": "fn.lineOf",
+      "source_hash": "sha256:c4cd2f9a712cd24aa4900e7bc98aaf0af0fd5dd2e2ac603dd648020e72236b0e",
+      "source_anchor": "function lineOf(node: AstNode): number {"
+    },
+    {
+      "item": "columnOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        88
+      ],
+      "tree_path": "fn.columnOf",
+      "source_hash": "sha256:0c799f3fb302b1952adc3abe2c709ecbfae1218383b40591de37d643e5b7da81",
+      "source_anchor": "function columnOf(node: AstNode): number {"
+    },
+    {
+      "item": "errorText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        90,
+        92
+      ],
+      "tree_path": "fn.errorText",
+      "source_hash": "sha256:fb5080bc789bb6fda76a8a26527ff5d8186f9a1fab6cf386592ea4c1dacbed3f",
+      "source_anchor": "function errorText(e: unknown): string {"
+    },
+    {
+      "item": "stripPosition",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        95,
+        97
+      ],
+      "tree_path": "fn.stripPosition",
+      "source_hash": "sha256:bc161930e4e141094f716fa8e5263f0765fc8627c934ead3e442e5e2a88fb982",
+      "source_anchor": "function stripPosition(message: string): string {"
+    },
+    {
+      "item": "checkPluginSource",
+      "reviewed": true,
+      "intent": "动态加载 acorn 对插件 ESM 源码做纯静态 AST 检查（绝不执行）：报告 parser/syntax 错、禁用 import/dynamic-import/带 source 的重导出、校验是否导出 plugin 或 default 及字面量 format === 'artmatic-plugin'。",
+      "source_span": [
+        107,
+        262
+      ],
+      "tree_path": "fn.checkPluginSource",
+      "source_hash": "sha256:863796fa9e373d1b2966cf3377f64d6349f4e6f6ec7fa9df55af9fb59a194d9f",
+      "source_anchor": "export async function checkPluginSource(source: string): Promise<PluginCheckResult> {"
+    }
+  ]
+}

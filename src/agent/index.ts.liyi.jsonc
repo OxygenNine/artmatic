@@ -1,0 +1,95 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "createControlPlane",
+      "reviewed": true,
+      "intent": "转导出控制平面工厂函数与接口类型 AgentControlPlane，作为宿主（UI/MCP）连接 Agent 操作面的唯一入口。",
+      "source_span": [
+        13,
+        13
+      ],
+      "source_hash": "sha256:8c51ea7528ba473733273d044e415dda10a845bfcb7ab84e18194538239a8b9b",
+      "source_anchor": "export { createControlPlane, type AgentControlPlane } from './control-plane';"
+    },
+    {
+      "item": "getCapabilities",
+      "reviewed": true,
+      "intent": "转导出系统与排版能力清单查询入口 getCapabilities 与 getTypographyCapabilities。",
+      "source_span": [
+        14,
+        14
+      ],
+      "source_hash": "sha256:4fa03f1e7a05037bcb07248771106c62157d24c411826973eccd4dd99e2733a7",
+      "source_anchor": "export { getCapabilities, getTypographyCapabilities } from './capabilities';"
+    },
+    {
+      "item": "buildSceneSnapshot",
+      "reviewed": true,
+      "intent": "转导出纯函数场景快照与时间/z 序工具（buildSceneSnapshot、buildClipView、snapToFrame、visualZ）。",
+      "source_span": [
+        15,
+        15
+      ],
+      "source_hash": "sha256:d10de8ddca5c4562e3cfe089638c21ae245c87c7fc68ec15e80a42cad0b54677",
+      "source_anchor": "export { buildSceneSnapshot, buildClipView, snapToFrame, visualZ } from './scene';"
+    },
+    {
+      "item": "makeSourceClip",
+      "reviewed": true,
+      "intent": "转导出片段工厂函数（makeEffectClip、makeSourceClip）及其输入类型。",
+      "source_span": [
+        16,
+        16
+      ],
+      "source_hash": "sha256:60cdaded4fae6ca5b0098cd85a590c0ccf10d73181fe1a78bb4923737372a74d",
+      "source_anchor": "export { makeEffectClip, makeSourceClip, type EffectClipInput, type SourceClipInput } from './clip-factory';"
+    },
+    {
+      "item": "frameSignatureOf",
+      "reviewed": true,
+      "intent": "转导出数值帧指纹计算函数 frameSignatureOf 及其输入类型。",
+      "source_span": [
+        17,
+        17
+      ],
+      "source_hash": "sha256:3bcd4f365cd231dd4e7b88c3a83b67fc9e4374da3c1cf0872b3e73a84d51a856",
+      "source_anchor": "export { frameSignatureOf, type SignatureInput } from './frame-signature';"
+    },
+    {
+      "item": "pluginReference",
+      "reviewed": true,
+      "intent": "转导出插件协议参考与主题帮助文本查询接口（pluginReference、helpText、HELP_TOPICS）。",
+      "source_span": [
+        18,
+        18
+      ],
+      "source_hash": "sha256:50a67fc0af12df3c5a3bc5dade1d5abcbbdda05e5cbd74417c810f2efa4c1bc9",
+      "source_anchor": "export { pluginReference, helpText, HELP_TOPICS, type HelpTopic } from './plugin-spec';"
+    },
+    {
+      "item": "CONTROL_API_VERSION",
+      "reviewed": true,
+      "intent": "转导出控制平面协议版本号常量与错误类 ControlFailure。",
+      "source_span": [
+        19,
+        19
+      ],
+      "source_hash": "sha256:62b4d473b32c399792030f98a99d80dd30e2e8bff2faadeacb8cbe67a91f9166",
+      "source_anchor": "export { CONTROL_API_VERSION, ControlFailure } from './types';"
+    },
+    {
+      "item": "types",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        66
+      ],
+      "source_hash": "sha256:16f4261d302c582c7ce99237c7350c0e92041ac81f658ca05afbd0feaab3500f",
+      "source_anchor": "export type {"
+    }
+  ]
+}

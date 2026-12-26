@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "kino-datamosh.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:95748bdfda4863c22e1334bd62b999c1940af43a9ad02a0118d52816a0c729cb",
+      "source_anchor": "export const id = 'kino-datamosh';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:2219fa0b7de19979fd06e0fa2ad9d0e4eb4e5a59c8a7366d63b1a991b9fc18b9",
+      "source_anchor": "export const nameKey = 'fx.kinoDatamosh';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义 Kino 数据融毁参数表：运动累积块阈值 blockSize（0.5..16，默认 4）、刷新质量 quality（0..1，默认 0.5）、DCT 纹理块对比度 contrast（0.1..4，默认 1）、运动矢量放大系数 velocity（0..4，默认 1）及运动随机扩散幅度 diffusion（0..8，默认 1）。",
+      "source_span": [
+        5,
+        11
+      ],
+      "source_hash": "sha256:be23328162e561742df2454d1164157a5df7f5c9d57864fcbc45a93d48441d54",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

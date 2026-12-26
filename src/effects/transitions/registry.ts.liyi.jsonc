@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "registry.ts",
+  "specs": [
+    {
+      "item": "listTransitions",
+      "reviewed": true,
+      "intent": "返回目录中全部可用转场条目（TRANSITIONS）。",
+      "source_span": [
+        14,
+        16
+      ],
+      "tree_path": "fn.listTransitions",
+      "source_hash": "sha256:438e528a55f62277561aeb10dd359be5cc126c2d4a2d522bef9a1e01fdda8b86",
+      "source_anchor": "export function listTransitions(): readonly TransitionEntry[] {"
+    },
+    {
+      "item": "getTransition",
+      "reviewed": true,
+      "intent": "通过 Map 索引按 id 查询转场条目，未命中返回 null。",
+      "source_span": [
+        18,
+        20
+      ],
+      "tree_path": "fn.getTransition",
+      "source_hash": "sha256:a257aca502458bc71ff558f7f944ca8a579021bff47c12f5c536a06f9946413f",
+      "source_anchor": "export function getTransition(id: string): TransitionEntry | null {"
+    },
+    {
+      "item": "transitionCount",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        22,
+        24
+      ],
+      "tree_path": "fn.transitionCount",
+      "source_hash": "sha256:8a8f8c5397b78a08b5eb8525cc34021f05f44ac0321a4a0dbb58d48d073cedbe",
+      "source_anchor": "export function transitionCount(): number {"
+    },
+    {
+      "item": "catalogIssues",
+      "reviewed": true,
+      "intent": "返回目录构建期被剔除转场的记录数组 CATALOG_ISSUES。",
+      "source_span": [
+        27,
+        29
+      ],
+      "tree_path": "fn.catalogIssues",
+      "source_hash": "sha256:db559cb0c4b1573d8d9bba4b66d4361e8b1c15e088b6a7f3b3a0ca71b0fc8155",
+      "source_anchor": "export function catalogIssues(): readonly { id: string; reason: string }[] {"
+    },
+    {
+      "item": "transitionParams",
+      "reviewed": true,
+      "intent": "获取指定转场 id 的扁平化参数定义列表，未知 id 返回空数组。",
+      "source_span": [
+        31,
+        33
+      ],
+      "tree_path": "fn.transitionParams",
+      "source_hash": "sha256:dea1df748d13906e316de58fc7c876db8fe25f9cd13169f028652f6754f6eb6a",
+      "source_anchor": "export function transitionParams(id: string): TransitionParamDef[] {"
+    },
+    {
+      "item": "defaultTransitionValues",
+      "reviewed": true,
+      "intent": "获取指定转场 id 的参数默认值表，未知 id 返回空对象。",
+      "source_span": [
+        36,
+        39
+      ],
+      "tree_path": "fn.defaultTransitionValues",
+      "source_hash": "sha256:8bb0509eb55a9ba8f41dc2a00f5b66f64832e25a191afa4dde8d3107716ed983",
+      "source_anchor": "export function defaultTransitionValues(id: string): Record<string, number> {"
+    }
+  ]
+}

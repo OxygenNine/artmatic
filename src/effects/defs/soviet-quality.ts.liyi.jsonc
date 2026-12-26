@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "soviet-quality.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:1d2309936a008a8dbb6afc51cafd05558be5d4b3b51275c6d1a30a2e9f68b36a",
+      "source_anchor": "export const id = 'soviet-quality';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:896cdc37fb4c5084abe36e750cd72f9aba9fcdbd0c9994664be052613e40566e",
+      "source_anchor": "export const nameKey = 'fx.sovietQuality';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义苏联画质特效参数：垂直扫描行数 lines（40..480，默认 120）、亮度量化阶数 levels（2..32，默认 8）、色度横渗强度 chroma（0..1，默认 0.6）、块噪点强度 noise（0..1，默认 0.3）、黄绿磁带偏色 tint（0..1，默认 0.35）与块级随机抖动开关 dither。",
+      "source_span": [
+        5,
+        12
+      ],
+      "source_hash": "sha256:9f7f8b2397677a215b0742e9e33e8a6b7efdf7ca72bbadf29083cfbd82ed16aa",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

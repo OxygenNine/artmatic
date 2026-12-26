@@ -1,0 +1,561 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/box-tracker.ts",
+  "specs": [
+    {
+      "item": "PROBE_WIDTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        63,
+        63
+      ],
+      "source_hash": "sha256:0320e81574cd5506744d3e32f2e5b851dd16975243f05541f90e2943a34c1eea",
+      "source_anchor": "export const PROBE_WIDTH = 160;"
+    },
+    {
+      "item": "MAX_BOXES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        65,
+        65
+      ],
+      "source_hash": "sha256:4b159c1d308477b344cb90974ad91cae71f97dc9a6fdfc4dfcd55013c0918874",
+      "source_anchor": "export const MAX_BOXES = 12;"
+    },
+    {
+      "item": "PROBE_PROGRAM_NAME",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        67
+      ],
+      "source_hash": "sha256:815f1406be6b7d01aa8f15bc58d2dfbbe165ad98c8dbaeedf52e2ce6016163ee",
+      "source_anchor": "export const PROBE_PROGRAM_NAME = 'fx-box-tracker:probe';"
+    },
+    {
+      "item": "PROBE_FRAG",
+      "reviewed": true,
+      "intent": "固定 160 宽降采样探针着色器，采样时将 vUv.y 翻转为 1 - vUv.y 以使 readPixels 行序对齐 Canvas2D 左上原点，3×3 采样步长必须使用探针 texel（u_step = 1 / probeSize）。",
+      "source_span": [
+        77,
+        96
+      ],
+      "source_hash": "sha256:94943eb9f599d965c66be328e50eb60ef9566471b436ad2d759e82d4aa414e0a",
+      "source_anchor": "const PROBE_FRAG = `#version 300 es"
+    },
+    {
+      "item": "compileTrackerPrograms",
+      "reviewed": true,
+      "intent": "使用共享程序名 PROBE_PROGRAM_NAME 预编译方框跟踪探针着色器，供编译守卫与运行期复用。",
+      "source_span": [
+        99,
+        106
+      ],
+      "tree_path": "fn.compileTrackerPrograms",
+      "source_hash": "sha256:b9fec6047b1f025e236eff969231c6b6454d046c38b6fa0ec77990f9ae051253",
+      "source_anchor": "export function compileTrackerPrograms(kit: Kit): { id: string; ok: boolean; error?: string } {"
+    },
+    {
+      "item": "BoxView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        117,
+        125
+      ],
+      "tree_path": "interface.BoxView",
+      "source_hash": "sha256:80c89eb6f3fc5c183c92fef5ce6a2df48ac4cbb7455f1c8e1559a1f61c1d732b",
+      "source_anchor": "interface BoxView {"
+    },
+    {
+      "item": "Params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        127,
+        169
+      ],
+      "tree_path": "interface.Params",
+      "source_hash": "sha256:7ac1312eb9fa4d995b3bccc9581aefdcb8f532ff8721171eaa6145c91391eae1",
+      "source_anchor": "interface Params {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        171,
+        174
+      ],
+      "source_hash": "sha256:fb66da25b2a7fa3351b2627d5934b3bc2b2e7c95add57cbdaf44932c7b311436",
+      "source_anchor": "const num = (v: Record<string, number | string>, k: string, d: number): number => {"
+    },
+    {
+      "item": "str",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        175,
+        176
+      ],
+      "source_hash": "sha256:a0741a46cdb093d798147efb6ff48d2d31c2196ce3c8b2212781bc7937bf51fd",
+      "source_anchor": "const str = <T extends string>(v: Record<string, number | string>, k: string, d: T): T =>"
+    },
+    {
+      "item": "parseParams",
+      "reviewed": true,
+      "intent": "将 EffectInstance.values 解析并钳制为完整的 Params 配置对象，为缺失或越界字段补齐安全默认值。",
+      "source_span": [
+        178,
+        222
+      ],
+      "tree_path": "fn.parseParams",
+      "source_hash": "sha256:51857cabf3c549238752da704dccceca939ab1ed37b23d15be0ad5308b40ad21",
+      "source_anchor": "function parseParams(v: Record<string, number | string>): Params {"
+    },
+    {
+      "item": "TrackerFrameCtx",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        225,
+        232
+      ],
+      "tree_path": "interface.TrackerFrameCtx",
+      "source_hash": "sha256:7687cabe305e225b17999cc93734a460bc316000b81b7493c4bc1b43b79a0e3c",
+      "source_anchor": "export interface TrackerFrameCtx {"
+    },
+    {
+      "item": "FONT_MONO",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        273,
+        273
+      ],
+      "source_hash": "sha256:12d7143cc6d3dbbb4a881366733280e78baa3af9c0752fedd0763b9dc674b5b1",
+      "source_anchor": "const FONT_MONO = `'Cascadia Code', Consolas, 'Courier New', monospace`;"
+    },
+    {
+      "item": "FONT_SANS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        274,
+        274
+      ],
+      "source_hash": "sha256:a06a186c206ef8ee1d74835850663625141196903eb033a20630beda408e5869",
+      "source_anchor": "const FONT_SANS = `Inter, 'Microsoft YaHei', system-ui, sans-serif`;"
+    },
+    {
+      "item": "VOCAB_KEYS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        283,
+        288
+      ],
+      "source_hash": "sha256:b070cb0bdcab2dc46904a770cbad2a463a41f95fb46bd20e458e6b7e27d4de69",
+      "source_anchor": "const VOCAB_KEYS: Record<string, MessageKey> = {"
+    },
+    {
+      "item": "vocabWords",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        290,
+        296
+      ],
+      "tree_path": "fn.vocabWords",
+      "source_hash": "sha256:d42b3ad6946fbcf9b7ec08d7dcc46cbc3f1daec94db6accc04962688767271c9",
+      "source_anchor": "function vocabWords(id: string): string[] {"
+    },
+    {
+      "item": "rgba",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        298,
+        301
+      ],
+      "tree_path": "fn.rgba",
+      "source_hash": "sha256:3d622f1f9c24b33c3cea5fde638f24436114301a2a158c783668278ee5f65dcb",
+      "source_anchor": "function rgba(hex: string, alpha: number): string {"
+    },
+    {
+      "item": "BoxTracker",
+      "reviewed": true,
+      "intent": "方框跟踪服务层：管理固定 160 宽探针回读、跨帧 TrackState 追踪、Canvas2D HUD 叠层与 u_overlay/u_box* 绑定；Entry.views 是叠层绘制与着色器掩码的唯一共同几何源，且创建或上传纹理前必须切换至保留的 scratchUnit。",
+      "source_span": [
+        303,
+        1085
+      ],
+      "tree_path": "class.BoxTracker",
+      "source_hash": "sha256:33673952bf291883dace063db6ae7480e8b1e1306092059893a8c943968ac33c",
+      "source_anchor": "export class BoxTracker {"
+    },
+    {
+      "item": "BoxTracker.constructor",
+      "reviewed": true,
+      "intent": "保留末尾纹理单元作为 scratchUnit，并创建用于空状态占位的 1×1 透明纹理 emptyTex。",
+      "source_span": [
+        318,
+        334
+      ],
+      "tree_path": "class.BoxTracker::method.constructor",
+      "source_hash": "sha256:b559a8b47686bac3b4281a21c77fea9246eae6a44b328dbde0f8977df275a4cf",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "BoxTracker.prepare",
+      "reviewed": true,
+      "intent": "在主 pass 调用 prog.use() 之前执行：按帧号模 refresh、空状态或检测参数变化触发探针回读与检测/追踪步进，生成带抖动与出场/消失动画的 views，绘制并上传 HUD 叠层纹理，并每 240 帧清理闲置实例。",
+      "source_span": [
+        344,
+        426
+      ],
+      "tree_path": "class.BoxTracker::method.prepare",
+      "source_hash": "sha256:182a549bdd04dc5658bed899bd3e6d5db741cef0cd990b180069b603a56520a1",
+      "source_anchor": "  prepare("
+    },
+    {
+      "item": "BoxTracker.bind",
+      "reviewed": true,
+      "intent": "在主 pass 调用 prog.use() 之后执行：将 Entry.views 写入 u_boxCount、u_boxA（将 cy 翻转为 1 - b.cy 以对齐 GL vUv.y）及 u_boxFade，并向指定单元绑定 u_overlay 或 emptyTex。",
+      "source_span": [
+        433,
+        471
+      ],
+      "tree_path": "class.BoxTracker::method.bind",
+      "source_hash": "sha256:1c352f938f651ea5ba09ada7d61e23ddea0041a772d38203f986a7701ec7720b",
+      "source_anchor": "  bind(prog: Program, inst: EffectInstance): void {"
+    },
+    {
+      "item": "BoxTracker.reset",
+      "reviewed": true,
+      "intent": "在 seek 或跳帧时清空所有实例的追踪状态、上一帧亮度缓存与叠层画布。",
+      "source_span": [
+        476,
+        485
+      ],
+      "tree_path": "class.BoxTracker::method.reset",
+      "source_hash": "sha256:ddeea418cefcb69c1eea6d60db73db2b12f086add69af8990db18ac4f80c89c2",
+      "source_anchor": "  reset(): void {"
+    },
+    {
+      "item": "BoxTracker.drop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        488,
+        494
+      ],
+      "tree_path": "class.BoxTracker::method.drop",
+      "source_hash": "sha256:88fb45e7c8b938cc93b157cda8d245237cff34a756824403dd5bcd4af63cb409",
+      "source_anchor": "  drop(instanceId: string): void {"
+    },
+    {
+      "item": "BoxTracker.clear",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        497,
+        499
+      ],
+      "tree_path": "class.BoxTracker::method.clear",
+      "source_hash": "sha256:f5586660fbd7317ecf81e9a40c789d2087b0c38e456a662510d7378be07a49dd",
+      "source_anchor": "  clear(): void {"
+    },
+    {
+      "item": "BoxTracker.stats",
+      "reviewed": true,
+      "intent": "汇总并返回当前实例数、方框数、探针尺寸与平均亮度、显著性峰值、斑点数及最近一次 DetectDiag 诊断读数。",
+      "source_span": [
+        507,
+        562
+      ],
+      "tree_path": "class.BoxTracker::method.stats",
+      "source_hash": "sha256:c10c98df5f67bd4b77e2014f7e281daf810b65c172fcbfe25bb94e00a07bff3a",
+      "source_anchor": "  stats(): {"
+    },
+    {
+      "item": "BoxTracker.entryFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        566,
+        594
+      ],
+      "tree_path": "class.BoxTracker::method.entryFor",
+      "source_hash": "sha256:a77bedcd7b87c0dc6f69eb6182dbdac9290347690908ddebdda0a8953ef306c8",
+      "source_anchor": "  private entryFor(id: string): Entry {"
+    },
+    {
+      "item": "BoxTracker.prune",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        596,
+        601
+      ],
+      "tree_path": "class.BoxTracker::method.prune",
+      "source_hash": "sha256:a19a31bd4bac99ea3103ec399fdc5755862c66be595d7ff5714292dbec25d2bd",
+      "source_anchor": "  private prune(): void {"
+    },
+    {
+      "item": "BoxTracker.runProbe",
+      "reviewed": true,
+      "intent": "切换至 scratchUnit 确保 160 宽探针 Target 尺寸，运行 PROBE_FRAG 并将结果 readPixels 读回 RGBA8 缓冲。",
+      "source_span": [
+        603,
+        631
+      ],
+      "tree_path": "class.BoxTracker::method.runProbe",
+      "source_hash": "sha256:70ca2b57d84fd7adcfceb5f522be0183ff017adad8a09fc84bfb0361c86e7bb0",
+      "source_anchor": "  private runProbe(e: Entry, srcTex: WebGLTexture, fc: TrackerFrameCtx): void {"
+    },
+    {
+      "item": "BoxTracker.labelsFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        633,
+        641
+      ],
+      "tree_path": "class.BoxTracker::method.labelsFor",
+      "source_hash": "sha256:e1298a7b4a6b783ccab861134abadff55bd5dcf90bfed5c75e5cbff33b351cc9",
+      "source_anchor": "  private labelsFor(p: Params): readonly string[] {"
+    },
+    {
+      "item": "BoxTracker.drawOverlay",
+      "reviewed": true,
+      "intent": "按帧高度相对 1080 的比例缩放线宽与字号，在 Canvas2D 上依据统一的 e.views 依次绘制连线、边框、扫描线、准星、侧边数据条与标签。",
+      "source_span": [
+        643,
+        684
+      ],
+      "tree_path": "class.BoxTracker::method.drawOverlay",
+      "source_hash": "sha256:278cb72225283eec0bd0fa7f3bea22fff13a9450377a60f0af14b3b43768c7d0",
+      "source_anchor": "  private drawOverlay(e: Entry, p: Params, fc: TrackerFrameCtx): void {"
+    },
+    {
+      "item": "BoxTracker.viewsFor",
+      "reviewed": true,
+      "intent": "将追踪状态的平滑几何折算为包含 0.35 起步缓出出场动画与消失缩放的纯绘制视图 BoxView[]，不写回追踪状态。",
+      "source_span": [
+        695,
+        717
+      ],
+      "tree_path": "class.BoxTracker::method.viewsFor",
+      "source_hash": "sha256:cef87e725901db2a3e3f37caeab6884ab5bd328196c8973c5ee727d72231242e",
+      "source_anchor": "  private viewsFor(e: Entry, p: Params, fc: TrackerFrameCtx): BoxView[] {"
+    },
+    {
+      "item": "BoxTracker.drawFrame",
+      "reviewed": true,
+      "intent": "依据 frameStyle 在 Canvas2D 上绘制 solid、dashed、brackets、double 或 texture 五种样式的方框边框。",
+      "source_span": [
+        719,
+        775
+      ],
+      "tree_path": "class.BoxTracker::method.drawFrame",
+      "source_hash": "sha256:9222eaded037929ff7322e4c75d7c910502703c98b8d5a18ea788fadbf24e029",
+      "source_anchor": "  private drawFrame("
+    },
+    {
+      "item": "BoxTracker.drawScan",
+      "reviewed": true,
+      "intent": "在裁剪后的方框区域内绘制随时间与每框独立相位移动的横向或纵向扫描亮线。",
+      "source_span": [
+        778,
+        815
+      ],
+      "tree_path": "class.BoxTracker::method.drawScan",
+      "source_hash": "sha256:5413490e6430bae72092d961a7b4db3a22ca9cbd604ca43861dfd20b47648cb2",
+      "source_anchor": "  private drawScan("
+    },
+    {
+      "item": "BoxTracker.drawReticle",
+      "reviewed": true,
+      "intent": "在方框中心绘制十字准星并在四边中点绘制向内刻度。",
+      "source_span": [
+        818,
+        846
+      ],
+      "tree_path": "class.BoxTracker::method.drawReticle",
+      "source_hash": "sha256:d325d30aba3a031705646ca4e578b3a1d05c1b98e9397b7ff5fcb285fb8cd709",
+      "source_anchor": "  private drawReticle(g: CanvasRenderingContext2D, r: Rect, p: Params, s: number): void {"
+    },
+    {
+      "item": "BoxTracker.drawBars",
+      "reviewed": true,
+      "intent": "按 8Hz 时间桶与确定性种子在方框右缘绘制侧边数据刻度条。",
+      "source_span": [
+        853,
+        880
+      ],
+      "tree_path": "class.BoxTracker::method.drawBars",
+      "source_hash": "sha256:db716349d90b06c8a05ad38dfae2da7cf849f632d69582782d61c56f4f696980",
+      "source_anchor": "  private drawBars("
+    },
+    {
+      "item": "BoxTracker.drawLabel",
+      "reviewed": true,
+      "intent": "随动画框体同步定位标签，并在靠近画布顶部或边缘时自动翻入框内及钳制在视口内。",
+      "source_span": [
+        882,
+        953
+      ],
+      "tree_path": "class.BoxTracker::method.drawLabel",
+      "source_hash": "sha256:4b7b0e648026b947ef252bf025ca13d75c2cbd1831e5db09f9c670675b092c5d",
+      "source_anchor": "  private drawLabel("
+    },
+    {
+      "item": "BoxTracker.drawLinks",
+      "reviewed": true,
+      "intent": "按 1 / linkRate 时间桶与确定性种子抽取不重复的方框配对，逐对调用 drawLink 绘制连线。",
+      "source_span": [
+        955,
+        991
+      ],
+      "tree_path": "class.BoxTracker::method.drawLinks",
+      "source_hash": "sha256:0e5cf592ff0594ca7e08c097f81858f7309ba93950952656eee728d0800de43e",
+      "source_anchor": "  private drawLinks("
+    },
+    {
+      "item": "BoxTracker.drawLink",
+      "reviewed": true,
+      "intent": "基于采样折线绘制两框之间的连线、端点方块以及沿路径弧长匀速流动的光点与尾迹。",
+      "source_span": [
+        993,
+        1055
+      ],
+      "tree_path": "class.BoxTracker::method.drawLink",
+      "source_hash": "sha256:2991679beb862c1286fe4ff14d1e961d5f53b8c7d772e21eb00e90e2b6bfa675",
+      "source_anchor": "  private drawLink("
+    },
+    {
+      "item": "BoxTracker.uploadOverlay",
+      "reviewed": true,
+      "intent": "切换至 scratchUnit 并启用 UNPACK_FLIP_Y_WEBGL=true 创建或更新 HUD 叠层纹理 u_overlay。",
+      "source_span": [
+        1057,
+        1084
+      ],
+      "tree_path": "class.BoxTracker::method.uploadOverlay",
+      "source_hash": "sha256:1f7d9889d8b204cf870b3d8548c94a6f7ec4de543cbf89be26a07b453f4cba77",
+      "source_anchor": "  private uploadOverlay(e: Entry, w: number, h: number): void {"
+    },
+    {
+      "item": "clampUnit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1103,
+        1103
+      ],
+      "source_hash": "sha256:d8471d06f15209898a093e856ddb1f4814216c4c7d9737b5caecc1fe7a022073",
+      "source_anchor": "const clampUnit = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);"
+    },
+    {
+      "item": "frameRect",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1106,
+        1117
+      ],
+      "tree_path": "fn.frameRect",
+      "source_hash": "sha256:118619f9f5046ecf32591d0ab3c76ebb8ebf4accd19005852ab7c989165dc769",
+      "source_anchor": "function frameRect(v: BoxView, w: number, h: number): Rect {"
+    },
+    {
+      "item": "bracketLen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1120,
+        1122
+      ],
+      "tree_path": "fn.bracketLen",
+      "source_hash": "sha256:1c13051e113565c7f044cdb0f88efea9a2e0dc90143c4e36e8b9891404cb5c5b",
+      "source_anchor": "function bracketLen(r: Rect, p: Params, s: number): number {"
+    },
+    {
+      "item": "strokeBrackets",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1125,
+        1142
+      ],
+      "tree_path": "fn.strokeBrackets",
+      "source_hash": "sha256:7ca491b8fd2baa9c1414459d294d35c8dce42e284ff5fb0ee851fd519b1ea18c",
+      "source_anchor": "function strokeBrackets(g: CanvasRenderingContext2D, r: Rect, lw: number, len: number): void {"
+    },
+    {
+      "item": "linkPath",
+      "reviewed": true,
+      "intent": "按连线样式将 straight、elbow45（仅 0° 与 ±45° 转折）或 curve（24 段二次贝塞尔）统一生成采样折线顶点数组。",
+      "source_span": [
+        1150,
+        1181
+      ],
+      "tree_path": "fn.linkPath",
+      "source_hash": "sha256:fda55a551b5cf737ce37349af16e01656109778410a695ceb470c71a564efa61",
+      "source_anchor": "function linkPath(pa: Pt, pb: Pt, style: LinkStyle, rng: () => number): Pt[] {"
+    },
+    {
+      "item": "polylineLength",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1183,
+        1187
+      ],
+      "tree_path": "fn.polylineLength",
+      "source_hash": "sha256:9b5c1b4e318f53f21e67c6d1e269b89819b82d71c0c287b7968718538a9b9f0b",
+      "source_anchor": "function polylineLength(pts: Pt[]): number {"
+    },
+    {
+      "item": "pointAtDistance",
+      "reviewed": true,
+      "intent": "沿折线按累计弧长线性插值计算目标距离处的点坐标，供连线流光位置计算使用。",
+      "source_span": [
+        1190,
+        1204
+      ],
+      "tree_path": "fn.pointAtDistance",
+      "source_hash": "sha256:0f0b05ede006bccec561fb1b647719f421a25df76bc3eed819ccb825d8ec8251",
+      "source_anchor": "function pointAtDistance(pts: Pt[], d: number): Pt {"
+    },
+    {
+      "item": "linkAnchor",
+      "reviewed": true,
+      "intent": "计算两框中心连线与源框外边界的交点，并沿出射方向外推 gap 像素得到连线起止锚点。",
+      "source_span": [
+        1207,
+        1228
+      ],
+      "tree_path": "fn.linkAnchor",
+      "source_hash": "sha256:dfa0a30d995db1adfa36450083746603ced430d86ad34b6e18a2e1e3ec0760b4",
+      "source_anchor": "function linkAnchor("
+    },
+    {
+      "item": "mulberryOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1231,
+        1240
+      ],
+      "tree_path": "fn.mulberryOf",
+      "source_hash": "sha256:9fad2eb9c8b8b23d3e3634fad8d1f5d64821d586fd9db35276fd33fe9832e673",
+      "source_anchor": "function mulberryOf(seed: number): () => number {"
+    }
+  ]
+}

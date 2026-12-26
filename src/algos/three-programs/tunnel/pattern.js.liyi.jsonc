@@ -1,0 +1,114 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pattern.js",
+  "specs": [
+    {
+      "item": "sstep",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        21,
+        25
+      ],
+      "tree_path": "fn.sstep",
+      "source_hash": "sha256:94f352698d77730ca05689ef51833eae555743f97c2e25802189445fd4f89b4a",
+      "source_anchor": "function sstep(a, b, x) {"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        29
+      ],
+      "tree_path": "fn.clamp01",
+      "source_hash": "sha256:154cc5d88b57e43d7d35eb51c7b82f36fbc95894571b67c4a3064b1282661f45",
+      "source_anchor": "function clamp01(v) {"
+    },
+    {
+      "item": "cellHash2",
+      "reviewed": true,
+      "intent": "两轴各自按周期 px/py 回绕的格点确定性哈希，保障非方格图案（如砖墙）跨接缝无缝对齐。",
+      "source_span": [
+        35,
+        39
+      ],
+      "tree_path": "fn.cellHash2",
+      "source_hash": "sha256:a4848c587de5c176988eb531ee7fcab053f43987355bfacfdb8a6f90aba4a0ed",
+      "source_anchor": "function cellHash2(ix, iy, px, py, salt) {"
+    },
+    {
+      "item": "cellHash",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        43
+      ],
+      "tree_path": "fn.cellHash",
+      "source_hash": "sha256:6f48676d75ddccfe9af71054c0288e55c5a97812f7f72c15c300e5010e858c13",
+      "source_anchor": "function cellHash(ix, iy, period, salt) {"
+    },
+    {
+      "item": "tileNoise",
+      "reviewed": true,
+      "intent": "按整数周期 period 双线性插值计算可无缝平铺的 2D value noise。",
+      "source_span": [
+        46,
+        62
+      ],
+      "tree_path": "fn.tileNoise",
+      "source_hash": "sha256:4a1c5351ec83b4a0d5545a336be15db391719f38e1e4c8c3654f194f58f969fc",
+      "source_anchor": "function tileNoise(u, v, period, salt) {"
+    },
+    {
+      "item": "tileFbm",
+      "reviewed": true,
+      "intent": "在倍增整数周期上叠加 oct 阶可平铺 value noise 并归一化返回 [0,1] 分形噪声。",
+      "source_span": [
+        64,
+        76
+      ],
+      "tree_path": "fn.tileFbm",
+      "source_hash": "sha256:96916c73b0724fc2be3e899ccdcde6a0e3c337248efca28b85a0b11cb591f629",
+      "source_anchor": "function tileFbm(u, v, period, oct, salt) {"
+    },
+    {
+      "item": "DETAILS",
+      "reviewed": true,
+      "intent": "7 种可平铺表面细节高度场生成器字典（none/brick/panel/cable/glyph/vein/circuit），保证在 [0,1)^2 域上首尾无缝相接。",
+      "source_span": [
+        79,
+        183
+      ],
+      "source_hash": "sha256:76a9e51a4a4a11dc414c53bbb742dbb4b80b57b735fb5f0a73b18cf119435742",
+      "source_anchor": "var DETAILS = {"
+    },
+    {
+      "item": "detailKinds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        185,
+        187
+      ],
+      "tree_path": "fn.detailKinds",
+      "source_hash": "sha256:74330a1a767569d455b07351ed5e8516ff5c7a6a4fa80444d1a7f36cd42994ad",
+      "source_anchor": "function detailKinds() {"
+    },
+    {
+      "item": "buildDetail",
+      "reviewed": true,
+      "intent": "生成边长 S 的无缝可平铺 RGBA8 细节纹理：先求满所有像素高度并存 R 通道，再通过环面中心差分计算切线空间法线写入 G/B 通道。",
+      "source_span": [
+        195,
+        225
+      ],
+      "tree_path": "fn.buildDetail",
+      "source_hash": "sha256:55dc6570450a46e2a121f8bcc608a31f92a4a6ee91e99dd4b9f26dcc4000f770",
+      "source_anchor": "function buildDetail(kind, S, salt) {"
+    }
+  ]
+}

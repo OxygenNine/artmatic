@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/project-json.ts",
+  "specs": [
+    {
+      "item": "PROJECT_ITERATIONS_INFINITE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        18,
+        18
+      ],
+      "source_hash": "sha256:5e32f721e34569d92a2ee400db385609345ce7b9aeae1c5775e501a15755fd74",
+      "source_anchor": "export const PROJECT_ITERATIONS_INFINITE = 'infinite';"
+    },
+    {
+      "item": "isAnimationTiming",
+      "reviewed": true,
+      "intent": "判定节点是否为动画时序条目（kind 为 'tracks'、'preset' 或 'custom'），以与算法参数里的同名 iterations 字段区分。",
+      "source_span": [
+        24,
+        27
+      ],
+      "tree_path": "fn.isAnimationTiming",
+      "source_hash": "sha256:4dd6f21a404a9d2fde17888251d84b0b9e58cadd6dad259243355e17197964a1",
+      "source_anchor": "function isAnimationTiming(node: unknown): node is Record<string, unknown> {"
+    },
+    {
+      "item": "stringifyProject",
+      "reviewed": true,
+      "intent": "将工程对象序列化为 JSON 文本，仅针对动画时序条目把 Infinity 或遗留 null 编码为 'infinite'，不得误伤其他同名字段。",
+      "source_span": [
+        30,
+        41
+      ],
+      "tree_path": "fn.stringifyProject",
+      "source_hash": "sha256:e82c279c42aa2e26ad848f8d826194cbdcd15fccf9c23fa07a176002f66c604c",
+      "source_anchor": "export function stringifyProject(value: unknown, space?: number): string {"
+    },
+    {
+      "item": "parseProject",
+      "reviewed": true,
+      "intent": "解析工程 JSON 文本并做解析后修复，将动画时序条目中的 'infinite' 与遗留 null 还原为 Infinity。",
+      "source_span": [
+        51,
+        55
+      ],
+      "tree_path": "fn.parseProject",
+      "source_hash": "sha256:c5ffd5fbeec9cd235af948592d35d23f90d780d2091780407eee7ee618dc06da",
+      "source_anchor": "export function parseProject(text: string): unknown {"
+    },
+    {
+      "item": "reviveAnimationIterations",
+      "reviewed": true,
+      "intent": "递归遍历解析后的工程树，基于整对象 kind 上下文安全还原动画时序条目的 iterations 为 Infinity。",
+      "source_span": [
+        57,
+        71
+      ],
+      "tree_path": "fn.reviveAnimationIterations",
+      "source_hash": "sha256:181f79d7af0946e058c5bc2fa0d7adc4b10d9cc9e67662b07f72e056b1516e9b",
+      "source_anchor": "function reviveAnimationIterations(node: unknown): void {"
+    }
+  ]
+}

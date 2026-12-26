@@ -1,0 +1,77 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mode.ts",
+  "specs": [
+    {
+      "item": "AgentMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        13,
+        13
+      ],
+      "tree_path": "type.AgentMode",
+      "source_hash": "sha256:c274e4cfa1c4cba8b7be4f1d3646df7593c6cbcfc374884eb6d361da8239182f",
+      "source_anchor": "export type AgentMode = 'wish' | 'edit';"
+    },
+    {
+      "item": "AGENT_MODES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        15,
+        15
+      ],
+      "source_hash": "sha256:de756910ac57da6ac6800dc472d31eae68626bcf438a0a1d8eceeeb49ba3b7da",
+      "source_anchor": "export const AGENT_MODES: readonly AgentMode[] = ['wish', 'edit'];"
+    },
+    {
+      "item": "isAgentMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        17,
+        19
+      ],
+      "tree_path": "fn.isAgentMode",
+      "source_hash": "sha256:bb68d27a9f449b9262bf930b15f86ca384936102bdf41f2e8b6cfb78160a13d0",
+      "source_anchor": "export function isAgentMode(value: unknown): value is AgentMode {"
+    },
+    {
+      "item": "AGENT_MODE_MARKER",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        22,
+        22
+      ],
+      "source_hash": "sha256:09ae5138171b7680a3c014033f2e2e20a0e4b4c07668b9d139f410cbb2e61ef5",
+      "source_anchor": "export const AGENT_MODE_MARKER = '[agent mode';"
+    },
+    {
+      "item": "modeTag",
+      "reviewed": true,
+      "intent": "生成供历史扫描去重的模式标记行 [agent mode — <mode>]。",
+      "source_span": [
+        24,
+        26
+      ],
+      "tree_path": "fn.modeTag",
+      "source_hash": "sha256:6154f2a6a4dd57c9526e810c5255be25e3055f14f922163eac81111517e2f7e1",
+      "source_anchor": "export function modeTag(mode: AgentMode): string {"
+    },
+    {
+      "item": "modeDirectiveText",
+      "reviewed": true,
+      "intent": "组合模式标记头与 wish/edit 自主度英文指令正文，供会话层贴在 user 消息尾部（不污染系统提示前缀缓存）。",
+      "source_span": [
+        28,
+        30
+      ],
+      "tree_path": "fn.modeDirectiveText",
+      "source_hash": "sha256:004af132a55577fe7835778eedb33ee1bb9423d4b55079575ea2fa9be63ced44",
+      "source_anchor": "export function modeDirectiveText(mode: AgentMode): string {"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ui-screenshot.ts",
+  "specs": [
+    {
+      "item": "UI_SHOT_MAX_SIDE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:48b495ff8e03a964fb23f12f9e6a3fb65612ed023872c0faf4ecc9b4a559d3f2",
+      "source_anchor": "export const UI_SHOT_MAX_SIDE = 1600;"
+    },
+    {
+      "item": "UI_SHOT_SCALE_RANGE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:e60572579033e7f66d4c493f7d9fcd5612611b5c60f1911360e144ce41812b51",
+      "source_anchor": "export const UI_SHOT_SCALE_RANGE: [number, number] = [0.25, 2];"
+    },
+    {
+      "item": "UiScreenshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        35
+      ],
+      "tree_path": "interface.UiScreenshot",
+      "source_hash": "sha256:b5cff53634cbc6a0c2dd6edd057ca441a7e33a428c0854d19e586f53b46fba6c",
+      "source_anchor": "export interface UiScreenshot {"
+    },
+    {
+      "item": "captureUiScreenshot",
+      "reviewed": true,
+      "intent": "校验 #app 可见后，将请求缩放倍率夹在范围并受长边上限 1600px 约束，以 dpr:1 调用 snapdom 截取主界面 PNG 字节并附带尺寸与降级警告返回。",
+      "source_span": [
+        38,
+        69
+      ],
+      "tree_path": "fn.captureUiScreenshot",
+      "source_hash": "sha256:e403c34b008a913506f14f0719d1a20b807bf0b4cd772f799a7773a07b43c549",
+      "source_anchor": "export async function captureUiScreenshot(scale = 1): Promise<UiScreenshot> {"
+    }
+  ]
+}

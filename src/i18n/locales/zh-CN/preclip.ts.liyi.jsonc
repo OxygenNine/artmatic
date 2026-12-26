@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "preclip.ts",
+  "specs": [
+    {
+      "item": "preclip",
+      "reviewed": true,
+      "intent": "视频预剪辑弹窗中文文案表（preclip.*），涵盖窗口与帧率总帧数元数据、解码失败提示、入点/出点范围的新建/更新/重命名/删除与至少 1 帧校验，以及插入时间线与快捷键提示。",
+      "source_span": [
+        11,
+        47
+      ],
+      "source_hash": "sha256:b8660468dfd62713e56aa6e76b629b54ee976b815b5dc425faed165a014995aa",
+      "source_anchor": "export const preclip = {"
+    }
+  ]
+}

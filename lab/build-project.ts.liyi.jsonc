@@ -1,0 +1,143 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "build-project.ts",
+  "specs": [
+    {
+      "item": "LAB_FPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:c9dcbb604bb217877923c15aca29f137f2abc726c02607554ea85c865e557dd7",
+      "source_anchor": "/** 试炼场不参与导出，fps 只用来把 scrubber 的秒数换成帧号（u_seed 派生用）。 */"
+    },
+    {
+      "item": "LAB_DURATION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:44aa2d358897bfd3f777861228badeed0e2b2eeab96f9a4c8f3119623ff89be5",
+      "source_anchor": "export const LAB_DURATION = 30;"
+    },
+    {
+      "item": "LAB_SEED",
+      "reviewed": true,
+      "intent": "试炼场固定随机种子，保证所有种子化渲染与参数随机结果可复现。",
+      "source_span": [
+        38,
+        38
+      ],
+      "source_hash": "sha256:90710952a6a6ac3a844abba80255853ee16d01783d447e8604472a3cf1da2e6b",
+      "source_anchor": "export const LAB_SEED = 0xa27a11c;"
+    },
+    {
+      "item": "LAB_INSTANCE_ID",
+      "reviewed": true,
+      "intent": "试炼场特效实例固定 ID，使 Compositor 按同一 instanceId 复用跨帧反馈缓冲区。",
+      "source_span": [
+        43,
+        43
+      ],
+      "source_hash": "sha256:cc374407f5e987124468f5cb661e68812ac72c958a5ab57357fcde8d90c86008",
+      "source_anchor": "export const LAB_INSTANCE_ID = 'lab-fx';"
+    },
+    {
+      "item": "LAB_BASE_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        46
+      ],
+      "source_hash": "sha256:f5a5179b4505e8ccf35b048d0068c6ce585d087fa01d6a6563da1a3eeee45f47",
+      "source_anchor": "export const LAB_BASE_W = 1280;"
+    },
+    {
+      "item": "LAB_BASE_H",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        47,
+        47
+      ],
+      "source_hash": "sha256:a08fd876aee1c5158f462b57986b7b16d07d2e04906607d855bef9a8dc054653",
+      "source_anchor": "export const LAB_BASE_H = 720;"
+    },
+    {
+      "item": "LAB_BEAT_GRID",
+      "reviewed": true,
+      "intent": "试炼场统一节拍网格（120 BPM、4/4 拍），供合成工程与合成音频/曲线求值共用。",
+      "source_span": [
+        54,
+        54
+      ],
+      "source_hash": "sha256:61b92f5b6757ff56a5bd9a44548e8c35242467b8e277d89714b7753de3693d84",
+      "source_anchor": "export const LAB_BEAT_GRID = { bpm: 120, offset: 0, beatsPerBar: 4 };"
+    },
+    {
+      "item": "LabSelection",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        62
+      ],
+      "tree_path": "interface.LabSelection",
+      "source_hash": "sha256:e4c768f74f2d552d0a44623f281b519afbf6212f9cb2b7bc02e4ec57a85826a8",
+      "source_anchor": "export interface LabSelection {"
+    },
+    {
+      "item": "BuildLabOpts",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        64,
+        67
+      ],
+      "tree_path": "interface.BuildLabOpts",
+      "source_hash": "sha256:2ca60744033211ed9ab3b2959e9611af736478614c02a52a8dc15cb7ce6cec7a",
+      "source_anchor": "export interface BuildLabOpts {"
+    },
+    {
+      "item": "LAB_RECALL_START",
+      "reviewed": true,
+      "intent": "回放型生成器（recall）在试炼场时间轴中的片段起始时间（6 秒），确保前置时间段可容纳垫底源画面。",
+      "source_span": [
+        76,
+        76
+      ],
+      "source_hash": "sha256:35cceabb096a328a400b3297c704df28453621445e62e4c957ffb2d269d064cb",
+      "source_anchor": "export const LAB_RECALL_START = 6;"
+    },
+    {
+      "item": "baseClip",
+      "reviewed": true,
+      "intent": "构造跨满 LAB_DURATION、无淡入淡出且不含关键帧曲线的基础片段字段对象。",
+      "source_span": [
+        78,
+        88
+      ],
+      "tree_path": "fn.baseClip",
+      "source_hash": "sha256:1f283819408190142e9e906691002ab164798424f7aed86ae1b21b11f31d31ad",
+      "source_anchor": "function baseClip(id: string, label: string) {"
+    },
+    {
+      "item": "buildLabProject",
+      "reviewed": true,
+      "intent": "根据当前选中的源、特效、分辨率与旁路开关现造最小 Project：特效轨置前（高 z 覆盖源轨），回放型源将起点后移至 LAB_RECALL_START 并在最底层垫入已注册 bars 生成器轨道。",
+      "source_span": [
+        90,
+        179
+      ],
+      "tree_path": "fn.buildLabProject",
+      "source_hash": "sha256:0445c6176237c4e3c4575030aa29be56369f5463aae62ea30484ac03f0484fc1",
+      "source_anchor": "export function buildLabProject("
+    }
+  ]
+}

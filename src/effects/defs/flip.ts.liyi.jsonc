@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "flip.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:b1fb36bcd2ded966fdc39798db5fa7fde167199eab1b7f433bf1d529f8bfc7b8",
+      "source_anchor": "export const id = 'flip';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:97b0b2e9ef4b3b7872d9859fcc22dd978dbb04d2753ff2e7c195cdc8258ab3d3",
+      "source_anchor": "export const nameKey = 'fx.flip';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义翻转参数表：单一 axis 选择项（horizontal 水平镜像 / vertical 垂直镜像，默认 horizontal）。",
+      "source_span": [
+        5,
+        16
+      ],
+      "source_hash": "sha256:50240bc8efc1a465aa5991b93ecef3d450b58b5cccdf34597b262999d6a11e12",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

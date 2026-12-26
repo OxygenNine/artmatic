@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "markdown.ts",
+  "specs": [
+    {
+      "item": "escapeHtml",
+      "reviewed": true,
+      "intent": "转义 &、<、>、\" 五个 HTML 特殊字符。",
+      "source_span": [
+        23,
+        29
+      ],
+      "tree_path": "fn.escapeHtml",
+      "source_hash": "sha256:c5e6acf943b6d17d3aaf611ba59b4981c019c68057341be0cac725f72f5937e4",
+      "source_anchor": "function escapeHtml(s: string): string {"
+    },
+    {
+      "item": "link",
+      "reviewed": true,
+      "intent": "自定义 marked 链接渲染器：仅放行 http(s)/mailto/# 协议链接并附加安全属性，其余危险协议一律降级为 #。",
+      "source_span": [
+        38,
+        42
+      ],
+      "tree_path": "method.link",
+      "source_hash": "sha256:8c2c2b60e9035072eb9e4ffcbf6b6ceb9f69eb34871cb4e846d95bc57124ade6",
+      "source_anchor": "    link({ href, title, text }: Tokens.Link): string {"
+    },
+    {
+      "item": "image",
+      "reviewed": true,
+      "intent": "自定义 marked 图片渲染器：禁止发出外链图片请求，仅将其渲染为转义后的 alt 文本占位 span。",
+      "source_span": [
+        43,
+        45
+      ],
+      "tree_path": "method.image",
+      "source_hash": "sha256:0b4204742fa97a5a2555a5c215c40c49d8cc95491ccf33028fa09563c4622c84",
+      "source_anchor": "    image({ text }: Tokens.Image): string {"
+    },
+    {
+      "item": "renderMarkdown",
+      "reviewed": true,
+      "intent": "先转义原始文本中的 < 再用 marked 解析 GFM Markdown，并维护上限 40 条的 FIFO 缓存避免流式重复解析。",
+      "source_span": [
+        56,
+        67
+      ],
+      "tree_path": "fn.renderMarkdown",
+      "source_hash": "sha256:619edb7a43ab17603c530bb4c3d246d0c3b20997d8de989acc05c92c3120289e",
+      "source_anchor": "export function renderMarkdown(text: string): string {"
+    }
+  ]
+}

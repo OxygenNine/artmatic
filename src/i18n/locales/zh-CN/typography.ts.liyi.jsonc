@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "typography.ts",
+  "specs": [
+    {
+      "item": "FONT_SAMPLE_CJK",
+      "reviewed": true,
+      "intent": "字体样张图渲染使用的默认中文示例文本常量，存放于语言目录以通过硬编码中文守卫。",
+      "source_span": [
+        12,
+        12
+      ],
+      "source_hash": "sha256:2c18c2349ea730d2353920c8ef980a6f368dc5a88fa8a73c451d0475a0a98c79",
+      "source_anchor": "export const FONT_SAMPLE_CJK = '永字八法 天地玄黄';"
+    },
+    {
+      "item": "typography",
+      "reviewed": true,
+      "intent": "排版编辑器舞台、数据模型与交互反馈中文文案表（typo.* / gen.*），涵盖新建元素默认名、编辑撤销标签（含文字转路径与本机字体权限诊断）、字体导入与烘焙/导出、舞台缩放/画布尺寸/镜头/背景预览、图层与元素属性（填充/描边/抠图/四角/阴影虚化/3D 变换）、关键帧面板与镜头通道、右键菜单与组合、图标选择器、自定义 CSS @keyframes 弹窗与错误、SVG 生成器目录（gen.*）及文档脚本与运行诊断文案。",
+      "source_span": [
+        14,
+        659
+      ],
+      "source_hash": "sha256:7ecb6258f48d5d47158ff496a68a735f8156bf764e7de47aa03a58d1295783fa",
+      "source_anchor": "export const typography = {"
+    }
+  ]
+}

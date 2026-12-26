@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "exit.ts",
+  "specs": [
+    {
+      "item": "defs",
+      "reviewed": true,
+      "intent": "退出组动画预设定义表，配置各离场预设的 id、文案键、默认时长、ease-in 等缓动曲线及默认参数（cut-out 以 0.01s 线性过渡实现硬切）。",
+      "source_span": [
+        17,
+        40
+      ],
+      "source_hash": "sha256:1e25dc8879b9848e10f73f6248061f6dac714b496298f1dba63dd36fad41d3c8",
+      "source_anchor": "const defs: PresetModule['defs'] = ["
+    },
+    {
+      "item": "keyframes",
+      "reviewed": true,
+      "intent": "退出组预设 id 到 keyframes 样式体生成函数的映射表，使元素末帧收敛至不可见状态（opacity:0 或收拢的 clip-path）。",
+      "source_span": [
+        42,
+        92
+      ],
+      "source_hash": "sha256:48b3332db5f3885834eece2df3a2c6be3410fdb8f0c2a6d90d9cabf3c3038a0d",
+      "source_anchor": "const keyframes: PresetModule['keyframes'] = {"
+    },
+    {
+      "item": "EXIT_PRESETS",
+      "reviewed": true,
+      "intent": "导出的退出组动画预设模块，打包 defs 定义表与 keyframes 生成表。",
+      "source_span": [
+        94,
+        94
+      ],
+      "source_hash": "sha256:09fdec809ad077fea70ca53a650e308970032431087ccb6342802aa0d3989536",
+      "source_anchor": "export const EXIT_PRESETS: PresetModule = { defs, keyframes };"
+    }
+  ]
+}

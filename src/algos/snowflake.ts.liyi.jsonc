@@ -1,0 +1,112 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "snowflake.ts",
+  "specs": [
+    {
+      "item": "HEX_NB_EVEN",
+      "reviewed": true,
+      "intent": "odd-q 偏移六角网格偶数列的 6 个对称邻域偏移平铺数组 [dx0,dy0,...]。",
+      "source_span": [
+        106,
+        106
+      ],
+      "source_hash": "sha256:8140621bfc47658767f8221c4832a35cb98beba572b4b039ec82912e888b76f0",
+      "source_anchor": "export const HEX_NB_EVEN = [0, -1, 1, -1, 1, 0, 0, 1, -1, 0, -1, -1];"
+    },
+    {
+      "item": "HEX_NB_ODD",
+      "reviewed": true,
+      "intent": "odd-q 偏移六角网格奇数列的 6 个对称邻域偏移平铺数组 [dx0,dy0,...]。",
+      "source_span": [
+        107,
+        107
+      ],
+      "source_hash": "sha256:35eb5d5a5c2c619b06dd5c61b64f99e69b86416c74d096bf9bf7dbb10fb14e23",
+      "source_anchor": "export const HEX_NB_ODD = [0, -1, 1, 0, 1, 1, 0, 1, -1, 1, -1, 0];"
+    },
+    {
+      "item": "SnowState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        109,
+        115
+      ],
+      "tree_path": "interface.SnowState",
+      "source_hash": "sha256:90611069571a31d15d8920915ffcac45061564e9613e0fdc09b4a14e683bb289",
+      "source_anchor": "export interface SnowState {"
+    },
+    {
+      "item": "SnowRule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        127,
+        130
+      ],
+      "tree_path": "interface.SnowRule",
+      "source_hash": "sha256:96ac03cfef8d9d8618468748005ad240572b5d35127166f42791485d27f25ddc",
+      "source_anchor": "export interface SnowRule {"
+    },
+    {
+      "item": "snowStep",
+      "reviewed": true,
+      "intent": "执行一步 Reiter 雪花两趟元胞更新：第 1 趟从已冻结格向六角邻域广播构建 receptive(near) 掩码；第 2 趟令冰与紧邻格水汽贡献为 0，仅非 receptive 邻居参与均值 meanU，receptive 格按 s+gamma+half*meanU、其余按 s+half*(meanU-s) 演化并在 s>=1 时冻结。",
+      "source_span": [
+        141,
+        207
+      ],
+      "tree_path": "fn.snowStep",
+      "source_hash": "sha256:afa9ae6244777d8e23190f3d1a0da9984e9e8430a9981ff6a53dc237fb656f51",
+      "source_anchor": "export function snowStep(cur: SnowState, next: SnowState, n: number, rule: SnowRule): void {"
+    },
+    {
+      "item": "createSnowflake",
+      "reviewed": true,
+      "intent": "构造正方形六角网格雪花 SimHandle：预设中心单核或手绘图案多核，预计算半径 0.92*(n/2) 外的远场钉扎掩码并在每步交换缓冲后回钉为 beta，每 8 步存快照（上限 48 张），current() 按冰(255)/前沿(120)/过冷水(<=70) 三档输出。",
+      "source_span": [
+        209,
+        324
+      ],
+      "tree_path": "fn.createSnowflake",
+      "source_hash": "sha256:2d659ce7c917acadf8635cf129c5f091dfb2976b300b9c70527af905df14d92f",
+      "source_anchor": "export function createSnowflake(params: Record<string, number | string>): SimHandle {"
+    },
+    {
+      "item": "createSnowflake::seek",
+      "reviewed": true,
+      "intent": "通过快照环回退或推进并执行远场回钉，保证确定性寻帧。",
+      "source_span": [
+        299,
+        309
+      ],
+      "tree_path": "fn.createSnowflake::method.seek",
+      "source_hash": "sha256:d91871d3e7fa23c685132242297ce6c96722518855aefd8784aee0f713fb538c",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createSnowflake::current",
+      "reviewed": true,
+      "intent": "将冰、结晶前沿与过冷水浓度映射为三档对比的 R8 字节输出。",
+      "source_span": [
+        310,
+        322
+      ],
+      "tree_path": "fn.createSnowflake::method.current",
+      "source_hash": "sha256:c4f7d76c684e22d1fd95c1a83eb03a312cd94f6c1516a422d594a6679b70c956",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "snowflakeDef",
+      "reviewed": true,
+      "intent": "注册 Reiter 雪花生长 sim 生成器（id: snowflake）：将 rate/配色/bgMode 设为 volatile；提供方形尺寸 size(128..512 默认320)、湿度 beta、扩散 alpha、环境补偿 gamma、单核/图案种子与步频配色参数。",
+      "source_span": [
+        326,
+        383
+      ],
+      "source_hash": "sha256:2e8f6a8f1eba8527159c63a665ab2f0685d033969e65e02b9f3515bf7c111e82",
+      "source_anchor": "export const snowflakeDef: GeneratorDef = {"
+    }
+  ]
+}

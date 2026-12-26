@@ -1,0 +1,306 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shapes.ts",
+  "specs": [
+    {
+      "item": "ShapeGeometry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        24,
+        36
+      ],
+      "tree_path": "interface.ShapeGeometry",
+      "source_hash": "sha256:a5dbab9f197ce4cc9f1de8b4d8b4b3d4c36d35205db9a9ad06db17a8517cea7b",
+      "source_anchor": "export interface ShapeGeometry {"
+    },
+    {
+      "item": "n",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        42
+      ],
+      "tree_path": "fn.n",
+      "source_hash": "sha256:cdc9d25c48e35c727fba8cd38624d04d46cdedeec816f484e8aa6080628f080b",
+      "source_anchor": "function n(v: number): string {"
+    },
+    {
+      "item": "Pt",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        44,
+        47
+      ],
+      "tree_path": "interface.Pt",
+      "source_hash": "sha256:f52c89baf4ed2ec40db6c208399ddaa1414eb05417aaf63236e158ed26dfeaaa",
+      "source_anchor": "interface Pt {"
+    },
+    {
+      "item": "roundPolygonPath",
+      "reviewed": true,
+      "intent": "通用多边形顶点圆角：对每个顶点按内角切点距离钳位至相邻边半长并依叉积决定弧扫掠方向（顺/逆时针通用），近似共线角跳过圆角。",
+      "source_span": [
+        59,
+        101
+      ],
+      "tree_path": "fn.roundPolygonPath",
+      "source_hash": "sha256:16e6fea8317f651e2464efcab1d5ea9456055f4924bee30adb3277cbef8a6604",
+      "source_anchor": "export function roundPolygonPath(pts: Pt[], radius: number): string {"
+    },
+    {
+      "item": "rectRing",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        104,
+        111
+      ],
+      "tree_path": "fn.rectRing",
+      "source_hash": "sha256:d806de29887f015681039d08167d3b7210ee7390c0f752fece67acd6e501c2fb",
+      "source_anchor": "function rectRing(w: number, h: number): Pt[] {"
+    },
+    {
+      "item": "cornerRectPath",
+      "reviewed": true,
+      "intent": "生成四角独立半径的矩形路径：对四角半径先夹至短边一半再按四边邻角之和等比收缩防相交，全零时复用 rect 折线。",
+      "source_span": [
+        124,
+        151
+      ],
+      "tree_path": "fn.cornerRectPath",
+      "source_hash": "sha256:827cd0ce60037d1fec48d9083c8ddd5ea2aa820fdd57dd9bc8c18fe67b2a830a",
+      "source_anchor": "function cornerRectPath(w: number, h: number, raw: readonly number[]): string {"
+    },
+    {
+      "item": "notchedRectPath",
+      "reviewed": true,
+      "intent": "生成四角内凹圆弧的缺角矩形路径（sweep=0），半径不足阈值退回普通矩形。",
+      "source_span": [
+        159,
+        168
+      ],
+      "tree_path": "fn.notchedRectPath",
+      "source_hash": "sha256:936d01e65299dd1f6febb82280050ab9edd46f9f1c6294227ff00c1debf8c394",
+      "source_anchor": "function notchedRectPath(w: number, h: number, radius: number): string {"
+    },
+    {
+      "item": "arcPath",
+      "reviewed": true,
+      "intent": "生成从左端点顺时针扫过 angleDeg（钳 1..359°）的开放椭圆弧路径。",
+      "source_span": [
+        171,
+        184
+      ],
+      "tree_path": "fn.arcPath",
+      "source_hash": "sha256:aea1cd116a289d98a629f6385ddfd7870567605241158e302119265857a1a9bf",
+      "source_anchor": "function arcPath(w: number, h: number, angleDeg: number): string {"
+    },
+    {
+      "item": "chordPath",
+      "reviewed": true,
+      "intent": "生成以 12 点为中心对称张角 angleDeg（1..359°）的闭合椭圆弦形路径。",
+      "source_span": [
+        192,
+        207
+      ],
+      "tree_path": "fn.chordPath",
+      "source_hash": "sha256:552bb75ae00b885b699040ad04c0d2fb9fba6d165c8143d6909524057a3cd308",
+      "source_anchor": "function chordPath(w: number, h: number, angleDeg: number): string {"
+    },
+    {
+      "item": "crescentPath",
+      "reviewed": true,
+      "intent": "用共上下端点的外/内双半椭圆弧生成指定中线体宽 thickness 的新月形闭合路径。",
+      "source_span": [
+        219,
+        228
+      ],
+      "tree_path": "fn.crescentPath",
+      "source_hash": "sha256:350c44e88007bca3f1d852fd0e2272dd297ee79598faaa683659875c90af96eb",
+      "source_anchor": "function crescentPath(w: number, h: number, thickness: number): string {"
+    },
+    {
+      "item": "ellipse",
+      "reviewed": true,
+      "intent": "生成占满 w×h 盒子的双半弧闭合椭圆路径。",
+      "source_span": [
+        230,
+        234
+      ],
+      "tree_path": "fn.ellipse",
+      "source_hash": "sha256:8b989c256b9cd0b932c309f8aba70a67a2544996bc6350f458f96b5b752cbbe9",
+      "source_anchor": "function ellipse(w: number, h: number): string {"
+    },
+    {
+      "item": "ring",
+      "reviewed": true,
+      "intent": "生成外圈与按短轴比例缩小的内圈（供 evenodd 挖洞）组成的圆环路径。",
+      "source_span": [
+        242,
+        252
+      ],
+      "tree_path": "fn.ring",
+      "source_hash": "sha256:3340e7ddb7a7a1058c484feded72ada5b41d91647d931b523ceb624413ad2b7f",
+      "source_anchor": "function ring(w: number, h: number, thickness: number): string {"
+    },
+    {
+      "item": "frame",
+      "reviewed": true,
+      "intent": "生成带外圆角与等比缩减内圆角的镂空矩形框路径（供 evenodd 挖洞）。",
+      "source_span": [
+        255,
+        266
+      ],
+      "tree_path": "fn.frame",
+      "source_hash": "sha256:73b993262cae06b450ced83f2cd1f99cf08d2bdf796fa2462fe04cfec5c359a7",
+      "source_anchor": "function frame(w: number, h: number, thickness: number, radius: number): string {"
+    },
+    {
+      "item": "pie",
+      "reviewed": true,
+      "intent": "生成从 12 点方向顺时针扫过 angleDeg（>=359.9° 退化为整圆）的闭合扇形路径。",
+      "source_span": [
+        269,
+        281
+      ],
+      "tree_path": "fn.pie",
+      "source_hash": "sha256:553707ad93d1a26162d4543b9f0b7c96540ee91f87f9d0bb35f63613d5775b8a",
+      "source_anchor": "function pie(w: number, h: number, angleDeg: number): string {"
+    },
+    {
+      "item": "polygonPoints",
+      "reviewed": true,
+      "intent": "从 12 点方向起计算边数 >=3 的正多边形在 w×h 盒内的顶点环。",
+      "source_span": [
+        284,
+        294
+      ],
+      "tree_path": "fn.polygonPoints",
+      "source_hash": "sha256:0771b1b95393cdd50c263473475bd3f208a1c2a25273e238b22cbfcc0e6b46c9",
+      "source_anchor": "function polygonPoints(w: number, h: number, sides: number): Pt[] {"
+    },
+    {
+      "item": "starPoints",
+      "reviewed": true,
+      "intent": "按外顶点与谷半径比例 waist（钳 0.05..0.98）交替生成星形顶点环。",
+      "source_span": [
+        297,
+        309
+      ],
+      "tree_path": "fn.starPoints",
+      "source_hash": "sha256:5e3824d78efbae3d3793e340e3b2580c034a68eb5f363800af5181f2ed82fda5",
+      "source_anchor": "function starPoints(w: number, h: number, sides: number, waist: number): Pt[] {"
+    },
+    {
+      "item": "ShapeBox",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        311,
+        337
+      ],
+      "tree_path": "interface.ShapeBox",
+      "source_hash": "sha256:8252a421125e99da1062e3ccefe0f20aac29c4d9e182570a7a630717d8581488",
+      "source_anchor": "export interface ShapeBox {"
+    },
+    {
+      "item": "shapeVertexRing",
+      "reviewed": true,
+      "intent": "提供所有多边形类图形（rect/frame/notched-rect/corner-rect/triangle/trapezoid/parallelogram/arrow/star/polygon）的未倒角局部像素顶点环，非多边形返回空数组。",
+      "source_span": [
+        349,
+        397
+      ],
+      "tree_path": "fn.shapeVertexRing",
+      "source_hash": "sha256:928a20dfda6f036ea2fb68577fc12c0a7cfe12e35b8601b46c977c77ba2dda7d",
+      "source_anchor": "export function shapeVertexRing(shape: ShapeKind, box: ShapeBox): Pt[] {"
+    },
+    {
+      "item": "pathUnitScale",
+      "reviewed": true,
+      "intent": "根据 ShapeElement.pathUnit 返回路径坐标到元素局部像素的缩放比（px 为 1:1，其余按 w/100, h/100）。",
+      "source_span": [
+        405,
+        408
+      ],
+      "tree_path": "fn.pathUnitScale",
+      "source_hash": "sha256:105a9e5f128a11fc40294d61700f5ab2b6e9ba8187e66bdca1ffcb65b37761f9",
+      "source_anchor": "export function pathUnitScale(el: Pick<ShapeElement, 'pathUnit' | 'frame'>): { x: number; y: number } {"
+    },
+    {
+      "item": "shapeGeometry",
+      "reviewed": true,
+      "intent": "图形几何唯一真源：根据 shape 类型与参数 box 计算 1:1 像素 viewBox、路径 d、是否需要从 0..100 缩放（svg 且非 px）及 evenOdd 规则。",
+      "source_span": [
+        410,
+        473
+      ],
+      "tree_path": "fn.shapeGeometry",
+      "source_hash": "sha256:952419e6581e42111a7b8727aa48857e38bdfa3955023142e0be4a98c8eab983",
+      "source_anchor": "export function shapeGeometry(shape: ShapeKind, box: ShapeBox): ShapeGeometry {"
+    },
+    {
+      "item": "ShapePreset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        481,
+        491
+      ],
+      "tree_path": "interface.ShapePreset",
+      "source_hash": "sha256:ea5bceaada3be980c2052c6aad38ff010862f49897e729bf50b10ee4bd69ba7b",
+      "source_anchor": "export interface ShapePreset {"
+    },
+    {
+      "item": "SHAPE_PRESETS",
+      "reviewed": true,
+      "intent": "Ribbon 插入形状面板的 22 个预设图形目录（含默认参数与文案键）。",
+      "source_span": [
+        493,
+        521
+      ],
+      "source_hash": "sha256:1d6af11f3769142bb864fe5ee543b7060a2fabd7cf591037b6d22b6fc497d0f6",
+      "source_anchor": "export const SHAPE_PRESETS: ShapePreset[] = ["
+    },
+    {
+      "item": "shapeDefaultsToStrokeOnly",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        528,
+        530
+      ],
+      "tree_path": "fn.shapeDefaultsToStrokeOnly",
+      "source_hash": "sha256:7268ad064decd4042e45c57af566917dc4cbf7fc80757103e549d7d467ad88df",
+      "source_anchor": "export function shapeDefaultsToStrokeOnly(shape: ShapeKind): boolean {"
+    },
+    {
+      "item": "ShapeParamSupport",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        536,
+        549
+      ],
+      "tree_path": "interface.ShapeParamSupport",
+      "source_hash": "sha256:b255514f85b84b94327bfce9f2006c2b95e3feff895b171fb34ba1d59814c864",
+      "source_anchor": "export interface ShapeParamSupport {"
+    },
+    {
+      "item": "shapeParamSupport",
+      "reviewed": true,
+      "intent": "查询指定 ShapeKind 支持哪些可调参数（radius/sides/waist/inner/angle/corners）以驱动属性面板显隐与控制点生成。",
+      "source_span": [
+        551,
+        570
+      ],
+      "tree_path": "fn.shapeParamSupport",
+      "source_hash": "sha256:6c8daf8f706e63dbcc931dc028aa00eb2006711b15f55ae0ddcc5b33b2fe4e06",
+      "source_anchor": "export function shapeParamSupport(shape: ShapeKind): ShapeParamSupport {"
+    }
+  ]
+}

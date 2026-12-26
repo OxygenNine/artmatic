@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mandelbulb.ts",
+  "specs": [
+    {
+      "item": "CAM",
+      "reviewed": true,
+      "intent": "Mandelbulb 环绕推进相机 GLSL 块 bulbCam：随 u_time * u_rate 与 u_push 旋转俯仰并调用 sdfOrbitCam 生成射线。",
+      "source_span": [
+        21,
+        33
+      ],
+      "source_hash": "sha256:ae3beaebef3fac6d11782da860b4326299378eb9b491dcf87bdd8299c3a9daa0",
+      "source_anchor": "import type { GeneratorDef } from './types';"
+    },
+    {
+      "item": "MANDELBULB_FRAG",
+      "reviewed": true,
+      "intent": "基于 MANDELBULB_GEOM 与 bulbCam 经 sdfFrag 拼装的 Mandelbulb 完整片元着色器。",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:206148a1ce1ea29c82b5c76de91b72bf145e76660ced4cf429aa56c0102d5d66",
+      "source_anchor": "export const MANDELBULB_FRAG = sdfFrag(MANDELBULB_GEOM, { src: CAM, call: 'bulbCam(eye, rd);' });"
+    },
+    {
+      "item": "mandelbulbDef",
+      "reviewed": true,
+      "intent": "三维 Mandelbulb（mandelbulb）realtime 生成器定义：声明幂次 power、迭代 iter、逃逸半径 bail、运镜（dist/push/rate）及通用 SDF 光影与透明底参数。",
+      "source_span": [
+        37,
+        65
+      ],
+      "source_hash": "sha256:1e3974eda11ecde216213d7266679c6c4d8a0f5cd3a4b8841e3d526c0ce9b9b0",
+      "source_anchor": "export const mandelbulbDef: GeneratorDef = {"
+    }
+  ]
+}

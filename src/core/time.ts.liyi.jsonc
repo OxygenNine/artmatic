@@ -1,0 +1,232 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/time.ts",
+  "specs": [
+    {
+      "item": "BeatGrid",
+      "reviewed": true,
+      "intent": "等距拍网格参数：bpm、第 0 拍偏移秒数（可负）与每小节拍数。",
+      "source_span": [
+        16,
+        21
+      ],
+      "tree_path": "interface.BeatGrid",
+      "source_hash": "sha256:0eb8dab3723e243d721e11bf6b7b9f50b45b47139c34ca0908c8533a3b42578f",
+      "source_anchor": "export interface BeatGrid {"
+    },
+    {
+      "item": "beatDur",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        25
+      ],
+      "tree_path": "fn.beatDur",
+      "source_hash": "sha256:768d935a46e6069437ddb46913b4cf3e4268cbea5ba9426bfe4a1de1a41f3b74",
+      "source_anchor": "export function beatDur(g: BeatGrid): number {"
+    },
+    {
+      "item": "barDur",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        29
+      ],
+      "tree_path": "fn.barDur",
+      "source_hash": "sha256:0bc4ee1f864dac852ad03ada5a54b100163878f74c99d8623b498d82e28d7bcc",
+      "source_anchor": "export function barDur(g: BeatGrid): number {"
+    },
+    {
+      "item": "timeAtBeat",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        33
+      ],
+      "tree_path": "fn.timeAtBeat",
+      "source_hash": "sha256:0a237a5638afc599d8da091c93d3a4e89792e5685b08e10033a369623678b86f",
+      "source_anchor": "export function timeAtBeat(b: number, g: BeatGrid): number {"
+    },
+    {
+      "item": "beatAtTime",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        37
+      ],
+      "tree_path": "fn.beatAtTime",
+      "source_hash": "sha256:7feb35a367b2fb3565096803f179e728b66c8bdd4698ed9288a8a5ec786ba476",
+      "source_anchor": "export function beatAtTime(t: number, g: BeatGrid): number {"
+    },
+    {
+      "item": "barBeatAt",
+      "reviewed": true,
+      "intent": "将秒换算为从 1 起算的小节号与拍号（offset 之前的负拍落入第 0 小节或相应负小节），非有限值回退 { bar: 1, beat: 1 }。",
+      "source_span": [
+        47,
+        53
+      ],
+      "tree_path": "fn.barBeatAt",
+      "source_hash": "sha256:02fdcec5b7e13923143b6e33375aa7e4808a60e42a6e40dc725385faa4f389f8",
+      "source_anchor": "export function barBeatAt(t: number, g: BeatGrid): { bar: number; beat: number } {"
+    },
+    {
+      "item": "SNAP_MODES",
+      "reviewed": true,
+      "intent": "全仓库唯一的吸附档位定义表，网格绘制与拖拽吸附共享 stepBeats 保证步长一致；magnet 档不吸网格、frame 档按 1/fps 独立分支。",
+      "source_span": [
+        55,
+        76
+      ],
+      "source_hash": "sha256:6e439614fbd43eca7daa4f301b516d6f6f9d90f9ab40c0f30273bb96235d3864",
+      "source_anchor": "export const SNAP_MODES = {"
+    },
+    {
+      "item": "SnapMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        78,
+        78
+      ],
+      "tree_path": "type.SnapMode",
+      "source_hash": "sha256:4318d76e43d57d9be12ee90238f9edd908945c1ba386e83e5a1c52473bfc584d",
+      "source_anchor": "export type SnapMode = keyof typeof SNAP_MODES;"
+    },
+    {
+      "item": "snapStepBeats",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        81,
+        83
+      ],
+      "tree_path": "fn.snapStepBeats",
+      "source_hash": "sha256:46032177381ac69870d9e0b19e173e03e08a44f8abb33743c6dd22c4f15d467c",
+      "source_anchor": "export function snapStepBeats(mode: SnapMode, beatsPerBar: number): number {"
+    },
+    {
+      "item": "snapBeat",
+      "reviewed": true,
+      "intent": "将拍数四舍五入吸附到指定档位的步长整数倍。",
+      "source_span": [
+        85,
+        88
+      ],
+      "tree_path": "fn.snapBeat",
+      "source_hash": "sha256:3d61e51d39eae3d9a1a48edbd6d0317d7d5019a29aa18c0766e6a943bb9ab742",
+      "source_anchor": "export function snapBeat(b: number, mode: SnapMode, beatsPerBar: number): number {"
+    },
+    {
+      "item": "snapTime",
+      "reviewed": true,
+      "intent": "按吸附档位将时刻对齐：frame 档对齐 1/fps，magnet 档原样返回（仅吸元素点），其余档位经拍网格吸附。",
+      "source_span": [
+        96,
+        104
+      ],
+      "tree_path": "fn.snapTime",
+      "source_hash": "sha256:c1512d6983cfa23aa383b9da392219c009c25dbe11496e3fcef2b515a48feb43",
+      "source_anchor": "export function snapTime(t: number, mode: SnapMode, g: BeatGrid, fps = 30): number {"
+    },
+    {
+      "item": "MAGNET_SNAP_PX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        112,
+        112
+      ],
+      "source_hash": "sha256:3608243ca19f13eb40f580b69ffea57e9c9ff372e93ac413f38a6ce47e61c355",
+      "source_anchor": "export const MAGNET_SNAP_PX = 10;"
+    },
+    {
+      "item": "magnetToleranceSec",
+      "reviewed": true,
+      "intent": "按屏幕像素容差与当前 pxPerSec 换算磁吸时间容差，缺少缩放信息时回退为 1/4 拍。",
+      "source_span": [
+        117,
+        120
+      ],
+      "tree_path": "fn.magnetToleranceSec",
+      "source_hash": "sha256:241a357baa10f3a12e933c0b781999fec9d8f8eac6c8c313d86e92fae35f2921",
+      "source_anchor": "export function magnetToleranceSec(g: BeatGrid, pxPerSec?: number): number {"
+    },
+    {
+      "item": "snapToleranceSec",
+      "reviewed": true,
+      "intent": "计算各吸附档位的吸附容差（秒），frame 档取半帧，magnet 档取磁吸容差，其余取半个步长，与 snapTime 同源。",
+      "source_span": [
+        126,
+        130
+      ],
+      "tree_path": "fn.snapToleranceSec",
+      "source_hash": "sha256:00ad6aa9fc6aaaf158cf62d2f2fff74ded61e24640c57e9ee0e54da368e5e20b",
+      "source_anchor": "export function snapToleranceSec(mode: SnapMode, g: BeatGrid, fps = 30): number {"
+    },
+    {
+      "item": "KEY_SNAP_UNITS",
+      "reviewed": true,
+      "intent": "关键帧面板专用的独立吸附刻度表（拍、整秒、0.1 秒、帧）。",
+      "source_span": [
+        140,
+        145
+      ],
+      "source_hash": "sha256:548b2dc0ded76a5edce8055917997f0ebc9e8109328b448f857f47cb6793db2e",
+      "source_anchor": "export const KEY_SNAP_UNITS = {"
+    },
+    {
+      "item": "KeySnapUnit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        147,
+        147
+      ],
+      "tree_path": "type.KeySnapUnit",
+      "source_hash": "sha256:b984349e48adc973da233ea9b3c8b9f838376ec38617b07ec70fc5f6675d039c",
+      "source_anchor": "export type KeySnapUnit = keyof typeof KEY_SNAP_UNITS;"
+    },
+    {
+      "item": "snapKeyTime",
+      "reviewed": true,
+      "intent": "在绝对秒域内将关键帧时间对齐到选定刻度（整秒、0.1 秒、工程帧或拍）。",
+      "source_span": [
+        154,
+        167
+      ],
+      "tree_path": "fn.snapKeyTime",
+      "source_hash": "sha256:0f3ce0a31d307b332d4fd437d56cc2c4a9f6e19a802d98e7c4dd217bff14ead6",
+      "source_anchor": "export function snapKeyTime(t: number, unit: KeySnapUnit, g: BeatGrid, fps = 30): number {"
+    },
+    {
+      "item": "timeAtFrame",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        170,
+        172
+      ],
+      "tree_path": "fn.timeAtFrame",
+      "source_hash": "sha256:389b68629f5049b7f803e3bd087414a0d732ad0658253ad15f1918be4a658287",
+      "source_anchor": "export function timeAtFrame(frame: number, fps: number): number {"
+    },
+    {
+      "item": "frameAtTime",
+      "reviewed": true,
+      "intent": "按工程 fps 将时间转换为向下取整的帧号，带 1e-6 浮点容差防止整帧边界掉帧。",
+      "source_span": [
+        174,
+        176
+      ],
+      "tree_path": "fn.frameAtTime",
+      "source_hash": "sha256:aeedc1c5c4916e2c257d05d4aaf98acd5888feed739cd9744d34fa0eb55b2eac",
+      "source_anchor": "export function frameAtTime(t: number, fps: number): number {"
+    }
+  ]
+}

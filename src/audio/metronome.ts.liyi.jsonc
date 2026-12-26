@@ -1,0 +1,209 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "metronome.ts",
+  "specs": [
+    {
+      "item": "METRONOME_MARK_MERGE_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:a5f6c2784aa472b2ccbf7d9ea7bb2fb0923bf16808929460842cf489fe1cef5f",
+      "source_anchor": "export const METRONOME_MARK_MERGE_SEC = 0.02;"
+    },
+    {
+      "item": "MetronomeKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        35
+      ],
+      "tree_path": "type.MetronomeKind",
+      "source_hash": "sha256:11a8d12b46c9e60c01adf9621e14658c82ca20fdc73c4ac11e0627afcd090d75",
+      "source_anchor": "export type MetronomeKind = 'beat' | 'mark';"
+    },
+    {
+      "item": "MetronomeClick",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        41
+      ],
+      "tree_path": "interface.MetronomeClick",
+      "source_hash": "sha256:fd6dcf042bac52fbb14f0f27bf83e9ecd6dce7169a7d9c67f695ee84d8d6a602",
+      "source_anchor": "export interface MetronomeClick {"
+    },
+    {
+      "item": "metronomeClicks",
+      "reviewed": true,
+      "intent": "生成工程时间区间 (from, to] 内非负时刻的拍网格点击与二分定位出的手动 marks，按时间升序排列并合并间距小于 20 ms 的碰撞点（mark 优先），最多返回 256 个。",
+      "source_span": [
+        49,
+        103
+      ],
+      "tree_path": "fn.metronomeClicks",
+      "source_hash": "sha256:57937fae45d287ac6c90f8f6e5128427067a4cad2813761c1342f20483a75925",
+      "source_anchor": "export function metronomeClicks("
+    },
+    {
+      "item": "Metronome",
+      "reviewed": true,
+      "intent": "预览节拍器调度器，与 AudioPlayer 共用同一 AudioContext 提前 200 ms 调度点击音，响应外部 play/pause 及网格或节奏点变更重排。",
+      "source_span": [
+        111,
+        287
+      ],
+      "tree_path": "class.Metronome",
+      "source_hash": "sha256:a61af61e1dac6531663a812223af0af37162ae8143c9ebaae9af0619df213104",
+      "source_anchor": "export class Metronome {"
+    },
+    {
+      "item": "Metronome::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        127,
+        130
+      ],
+      "tree_path": "class.Metronome::method.constructor",
+      "source_hash": "sha256:b848a0491ee24153528039aa0a55d5aa94bf480ca4a383ca45efe678addaac6c",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "Metronome::isEnabled",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        132,
+        134
+      ],
+      "tree_path": "class.Metronome::method.isEnabled",
+      "source_hash": "sha256:2132967bb47190281833452b0171ce08ba220422bac26119337969b8ac05252b",
+      "source_anchor": "  get isEnabled(): boolean {"
+    },
+    {
+      "item": "Metronome::setEnabled",
+      "reviewed": true,
+      "intent": "切换节拍器开关；开启且播放器正在播放时立即启动排程，关闭时停止定时器并撤回待播点击。",
+      "source_span": [
+        136,
+        141
+      ],
+      "tree_path": "class.Metronome::method.setEnabled",
+      "source_hash": "sha256:34d9d3814c5f23f3e572e7393bb7f874fc61f7bcfebab00d5ba9dee98f3e7892",
+      "source_anchor": "  setEnabled(on: boolean): void {"
+    },
+    {
+      "item": "Metronome::onPlay",
+      "reviewed": true,
+      "intent": "取消旧的未播点击并重置前沿与签名快照；若节拍器启用则启动 25 ms 调度定时器并立即执行一次 tick。",
+      "source_span": [
+        144,
+        151
+      ],
+      "tree_path": "class.Metronome::method.onPlay",
+      "source_hash": "sha256:290a5ba6c0f1edddd00eafba53a5010aece3defc7f50c5f494ba699aeca1d8f2",
+      "source_anchor": "  onPlay(): void {"
+    },
+    {
+      "item": "Metronome::onPause",
+      "reviewed": true,
+      "intent": "停止定时轮询、取消并断开所有尚未播放完毕的振荡器节点，并重置前沿与签名快照。",
+      "source_span": [
+        154,
+        159
+      ],
+      "tree_path": "class.Metronome::method.onPause",
+      "source_hash": "sha256:88f6eb9c22bc0496633ced71c2f6626076e60a5586300a28d4cc78d316c87e21",
+      "source_anchor": "  onPause(): void {"
+    },
+    {
+      "item": "Metronome::dispose",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        161,
+        164
+      ],
+      "tree_path": "class.Metronome::method.dispose",
+      "source_hash": "sha256:7a7c42ee26547b9431e87a0b71eb40b22f3a10731a03ecc57b56e3910c1eb9ac",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "Metronome::forgetSignature",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        166,
+        170
+      ],
+      "tree_path": "class.Metronome::method.forgetSignature",
+      "source_hash": "sha256:818dafff01bea86376210da2f6a649d329f223d65e0a63c452f68b8c4923dc95",
+      "source_anchor": "  private forgetSignature(): void {"
+    },
+    {
+      "item": "Metronome::startTimer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        172,
+        175
+      ],
+      "tree_path": "class.Metronome::method.startTimer",
+      "source_hash": "sha256:baf477ca6b629f42250b099233e1ace5bb940a3104e851931dd6b9f83db5e196",
+      "source_anchor": "  private startTimer(): void {"
+    },
+    {
+      "item": "Metronome::stopTimer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        177,
+        181
+      ],
+      "tree_path": "class.Metronome::method.stopTimer",
+      "source_hash": "sha256:f5af81ac22f3ab7c6b1b15d4028503973a988124a4c21f4c408555399e2471c9",
+      "source_anchor": "  private stopTimer(): void {"
+    },
+    {
+      "item": "Metronome::tick",
+      "reviewed": true,
+      "intent": "定时检查播放状态；若已停止则调用 onPause；若 bpm/offset/beatMarks 变化或前沿偏离过远则作废旧点击并重设前沿，随后调度 (frontier, nowT + 0.2] 内的点击音（跳过滞后超过 20 ms 的点）。",
+      "source_span": [
+        183,
+        230
+      ],
+      "source_hash": "sha256:d60e3d3e41d502a3a14e34d8ac508b7901043dafb0cd3b2974286e208adbfb7d",
+      "source_anchor": "  private readonly tick = (): void => {"
+    },
+    {
+      "item": "Metronome::click",
+      "reviewed": true,
+      "intent": "在 AudioContext 目标时刻生成振荡器与增益节点（mark 用 1760→2637 Hz 正弦、峰值 0.11、尾音 0.1 s；beat 用 1046.5 Hz 三角波、峰值 0.075、尾音 0.045 s），加入 live 集合并在播放结束后自动断开。",
+      "source_span": [
+        232,
+        269
+      ],
+      "tree_path": "class.Metronome::method.click",
+      "source_hash": "sha256:099ab47904189ce8c34c452fd506e21c673a6f580237eacc05062564b73dc98d",
+      "source_anchor": "  private click(when: number, kind: MetronomeKind): void {"
+    },
+    {
+      "item": "Metronome::cancelScheduled",
+      "reviewed": true,
+      "intent": "停止并断开 live 集合中所有已排程未结束的振荡器与增益节点，然后清空集合。",
+      "source_span": [
+        271,
+        286
+      ],
+      "tree_path": "class.Metronome::method.cancelScheduled",
+      "source_hash": "sha256:3e075716a4eca77b6820b02a68c70c26eb61d87767732d2b5a10022718f4f161",
+      "source_anchor": "  private cancelScheduled(): void {"
+    }
+  ]
+}

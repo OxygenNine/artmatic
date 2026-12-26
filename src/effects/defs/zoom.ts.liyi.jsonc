@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "zoom.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:7e26690a3e49c3f7c486fe31c62f21581f371fc11c8c7e65beefb89224524a77",
+      "source_anchor": "export const id = 'zoom';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:646ac1279507a64fff1f67e37f4647b61f7ba4bf614c956747ecd1c7e50dcf36",
+      "source_anchor": "export const nameKey = 'fx.zoom';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义缩放特效参数：指数缩放量 amount（-1..1，对应 2^amount 倍率，默认 0）。",
+      "source_span": [
+        5,
+        7
+      ],
+      "source_hash": "sha256:be0e014bb54b1a441b4fb36c0abf080adca8112cba259a9a4a14f9917d941806",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

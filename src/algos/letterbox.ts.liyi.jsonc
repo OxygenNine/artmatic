@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "letterbox.ts",
+  "specs": [
+    {
+      "item": "FRAG",
+      "reviewed": true,
+      "intent": "画幅遮罩片元着色器：按上下左右百分比与半像素抗锯齿计算四条独立黑边覆盖度（宽度为 0 严格清零防边缘细线），支持透明底直通 alpha 与纯色底。",
+      "source_span": [
+        28,
+        56
+      ],
+      "source_hash": "sha256:7435939670373b3e655f6036b73201394b7b3ec4fbcfb7ffc1d08b38776cf43a",
+      "source_anchor": "uniform float u_top;      // 上边宽度（%）"
+    },
+    {
+      "item": "letterboxDef",
+      "reviewed": true,
+      "intent": "黑边（letterbox）realtime 生成器定义：提供四边独立百分比、纯色背景色（透明底隐藏）、bgMode 与 intRes 参数。",
+      "source_span": [
+        58,
+        82
+      ],
+      "source_hash": "sha256:4cf1a361d222a03c2fda6bbfe4452c207ba771bd659473093e68271c8de5740d",
+      "source_anchor": "export const letterboxDef: GeneratorDef = {"
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/clipboard.ts",
+  "specs": [
+    {
+      "item": "CLIP_KIND",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:887e2363000dd2013eeb044976077d85a0546609ff84583251b328b902943c43",
+      "source_anchor": "export const CLIP_KIND = 'artmatic/clips' as const;"
+    },
+    {
+      "item": "ClipboardEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        34,
+        45
+      ],
+      "tree_path": "interface.ClipboardEntry",
+      "source_hash": "sha256:10c3ed89cc45bb279a31454d4f28d6e882ce7cae019866013685fb6d0f971458",
+      "source_anchor": "export interface ClipboardEntry {"
+    },
+    {
+      "item": "ClipboardPayload",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        47,
+        53
+      ],
+      "tree_path": "interface.ClipboardPayload",
+      "source_hash": "sha256:87f9ead05abfda6146bd08202430428d64b5ad0104fea622ab0aa9ca016c2319",
+      "source_anchor": "export interface ClipboardPayload {"
+    },
+    {
+      "item": "PasteContext",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        67
+      ],
+      "tree_path": "interface.PasteContext",
+      "source_hash": "sha256:f68c9a9dfaabbe2418d4cd3bf1d4b9afc02c836fb84bd6196c63c219c0490dfa",
+      "source_anchor": "export interface PasteContext {"
+    },
+    {
+      "item": "PastePlanItem",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        70,
+        78
+      ],
+      "tree_path": "interface.PastePlanItem",
+      "source_hash": "sha256:658faf8e55171898e006918dc594e12a3f5ef1c00cd9c6df186f5e2da01538ba",
+      "source_anchor": "export interface PastePlanItem {"
+    },
+    {
+      "item": "clipAssetIds",
+      "reviewed": true,
+      "intent": "提取片段直接引用的素材 ID（audio 片段或 image/video 源片段），其余返回空数组。",
+      "source_span": [
+        81,
+        87
+      ],
+      "tree_path": "fn.clipAssetIds",
+      "source_hash": "sha256:984f846c847aa7eac513008a456719af954d15aef12f5d03dd6367707d931827",
+      "source_anchor": "export function clipAssetIds(clip: AnyClip): string[] {"
+    },
+    {
+      "item": "serializeClips",
+      "reviewed": true,
+      "intent": "将选中片段序列化为剪贴板载荷，把 start 与 end 一同归一化为相对最早片段的偏移以保留时长，并记录原始起点 originStart 供跨位置关键帧同步使用；空数组返回空串。",
+      "source_span": [
+        94,
+        110
+      ],
+      "tree_path": "fn.serializeClips",
+      "source_hash": "sha256:a7f5a1dd3b7fb9e589a983db1963ab6f20e3f7410eb805a9b72aa00d63ef76d8",
+      "source_anchor": "export function serializeClips(entries: readonly ClipboardEntry[], originName?: string): string {"
+    },
+    {
+      "item": "isClipLike",
+      "reviewed": true,
+      "intent": "校验对象是否具备合法片段最小结构（kind/id/start/end）。",
+      "source_span": [
+        112,
+        122
+      ],
+      "tree_path": "fn.isClipLike",
+      "source_hash": "sha256:7b3b51fcb26307839e9a476574f49408303c5f8163f921dfe76d643ef1acf48e",
+      "source_anchor": "function isClipLike(v: unknown): v is AnyClip {"
+    },
+    {
+      "item": "parseClipboard",
+      "reviewed": true,
+      "intent": "永不抛错地解析剪贴板文本；仅严格匹配 kind === 'artmatic/clips' 与 version === 1 且含至少一条合法片段时返回载荷，其余一律返回 null 以便调用方放行普通文本粘贴。",
+      "source_span": [
+        130,
+        159
+      ],
+      "tree_path": "fn.parseClipboard",
+      "source_hash": "sha256:de78404b7e1e77e27e276e21a1eab995c03322c243f767f5a5ab5d8b9becb132",
+      "source_anchor": "export function parseClipboard(text: string): ClipboardPayload | null {"
+    },
+    {
+      "item": "planPaste",
+      "reviewed": true,
+      "intent": "纯函数计算粘贴落点与素材缺失标记：按「原轨 → 当前选中轨 → 同类型第一条轨」降级分配 trackId（无可用轨置 null），对目标工程缺失素材打 assetMissing 标记而不静默丢弃片段。",
+      "source_span": [
+        171,
+        201
+      ],
+      "tree_path": "fn.planPaste",
+      "source_hash": "sha256:ae745dee1b08c1361790041ad8b8c249f6fc669b72b57484aeeebd4f896a2fc7",
+      "source_anchor": "export function planPaste(payload: ClipboardPayload, ctx: PasteContext): PastePlanItem[] {"
+    }
+  ]
+}

@@ -1,0 +1,211 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "app-boot.ts",
+  "specs": [
+    {
+      "item": "useOpfs",
+      "reviewed": true,
+      "intent": "E2E 调试方法：打开或创建 OPFS 子目录并挂载为当前工程持久化目录。",
+      "source_span": [
+        205,
+        210
+      ],
+      "tree_path": "method.useOpfs",
+      "source_hash": "sha256:a6c32dc2d9d5ca777b57a305972aeda4806e62874dfe1cab2249acff3d8a869d",
+      "source_anchor": "  async useOpfs(name = 'e2e-project'): Promise<string> {"
+    },
+    {
+      "item": "useNativeDir",
+      "reviewed": true,
+      "intent": "桌面壳冒烟测试方法：将主进程预先准入的本机目录路径包装为 pathDir 并挂载为当前工程目录。",
+      "source_span": [
+        218,
+        224
+      ],
+      "tree_path": "method.useNativeDir",
+      "source_hash": "sha256:8b98453c4866b68065f1d7bc63d70f0cb92346201525def5dcc372cf5b311c74",
+      "source_anchor": "  async useNativeDir(path: string): Promise<string> {"
+    },
+    {
+      "item": "open",
+      "reviewed": true,
+      "intent": "E2E 调试方法：从 OPFS 子目录打开工程并将原生句柄交由 openProjectDirectory 记录到最近工程。",
+      "source_span": [
+        225,
+        233
+      ],
+      "tree_path": "method.open",
+      "source_hash": "sha256:951e48419b7487d2da071de90dfb23ea92b2ef52c1d5cd58b804527dd73170f8",
+      "source_anchor": "  async open(name = 'e2e-project'): Promise<boolean> {"
+    },
+    {
+      "item": "read",
+      "reviewed": true,
+      "intent": "E2E 调试方法：按 POSIX 相对路径读取 OPFS 工程目录内文件并按 UTF-8 解码。",
+      "source_span": [
+        235,
+        243
+      ],
+      "tree_path": "method.read",
+      "source_hash": "sha256:1cb79dd38e92fb16745629ceeb3294082192f7de65ff2e0416f2293338438249",
+      "source_anchor": "  async read(path: string): Promise<string | null> {"
+    },
+    {
+      "item": "list",
+      "reviewed": true,
+      "intent": "E2E 调试方法：列出 OPFS 工程指定相对子目录下的文件与目录条目。",
+      "source_span": [
+        244,
+        248
+      ],
+      "tree_path": "method.list",
+      "source_hash": "sha256:a7d9c394799606f69498b5011301e25a43d44fa3d3126f8f229a987fe2398106",
+      "source_anchor": "  async list(path = ''): Promise<{ name: string; kind: string }[]> {"
+    },
+    {
+      "item": "wipe",
+      "reviewed": true,
+      "intent": "E2E 调试方法：递归删除指定 OPFS 测试工程目录以隔离用例状态。",
+      "source_span": [
+        250,
+        253
+      ],
+      "tree_path": "method.wipe",
+      "source_hash": "sha256:bfcf352b17da4fb5128db3e0845717c09126b48a8a22421366aa700deb772000",
+      "source_anchor": "  async wipe(name = 'e2e-project'): Promise<void> {"
+    },
+    {
+      "item": "remove",
+      "reviewed": true,
+      "intent": "E2E 调试方法：删除 OPFS 工程目录中指定相对路径的文件。",
+      "source_span": [
+        255,
+        262
+      ],
+      "tree_path": "method.remove",
+      "source_hash": "sha256:1774fa41e10ea163ebcf52610bdfd26c119e0fcee29ddca15146a8a882511a97",
+      "source_anchor": "  async remove(path: string): Promise<void> {"
+    },
+    {
+      "item": "write",
+      "reviewed": true,
+      "intent": "E2E 调试方法：将字节数组原子写入 OPFS 工程指定相对路径以模拟外部修改。",
+      "source_span": [
+        264,
+        271
+      ],
+      "tree_path": "method.write",
+      "source_hash": "sha256:60ccc4646b391bf0587ce633c2c01ffa427ae5e23d07d97819a3f1e8ba9f02e5",
+      "source_anchor": "  async write(path: string, bytes: number[]): Promise<void> {"
+    },
+    {
+      "item": "packToOpfs",
+      "reviewed": true,
+      "intent": "E2E 调试方法：将当前工程及关联素材打包为 .artmatic 并原子写入 OPFS。",
+      "source_span": [
+        317,
+        336
+      ],
+      "tree_path": "method.packToOpfs",
+      "source_hash": "sha256:4943b34db82df5b6de617cf730f73f43cd7fd2d6f07b1e9784c2a0b30bcc66c8",
+      "source_anchor": "  async packToOpfs(name = 'e2e-package.artmatic'): Promise<{ bytes: number; assets: number }> {"
+    },
+    {
+      "item": "importPackFromOpfs",
+      "reviewed": true,
+      "intent": "E2E 调试方法：从 OPFS 读取 .artmatic 工程包并解包至目标 OPFS 目录后打开。",
+      "source_span": [
+        339,
+        349
+      ],
+      "tree_path": "method.importPackFromOpfs",
+      "source_hash": "sha256:62ac100df51c874bc8f9c6f25ef9d2dea2a4034e9a9eaa95d843f3f5aa8e1d1e",
+      "source_anchor": "  async importPackFromOpfs(packName: string, destName: string): Promise<boolean> {"
+    },
+    {
+      "item": "importLinkedFromOpfs",
+      "reviewed": true,
+      "intent": "E2E 调试方法：从 OPFS 目录获取 FileSystemFileHandle 走引用式素材导入链路以模拟本地文件引用。",
+      "source_span": [
+        358,
+        376
+      ],
+      "tree_path": "method.importLinkedFromOpfs",
+      "source_hash": "sha256:0264c375da3ad91f32e6ac563b8e90a303e6cd022cb9033a6d297b3d4c9f240e",
+      "source_anchor": "  async importLinkedFromOpfs("
+    },
+    {
+      "item": "projectList",
+      "reviewed": true,
+      "intent": "将当前打开的多工程标签状态汇总为可供 __artmatic 与控制平面共用的 OpenProjectView 列表。",
+      "source_span": [
+        399,
+        408
+      ],
+      "tree_path": "fn.projectList",
+      "source_hash": "sha256:d3bd5d50d99456c34330636f2118f6849cc81b67c0d2c77d2da44fc4cc8947fd",
+      "source_anchor": "function projectList(): OpenProjectView[] {"
+    },
+    {
+      "item": "renderer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        683,
+        685
+      ],
+      "tree_path": "method.renderer",
+      "source_hash": "sha256:78be5fcb14f15296340c34bc55227544f1bd687414f72d3cb92e09f6f76f7152",
+      "source_anchor": "  get renderer() {"
+    },
+    {
+      "item": "layoutUi",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        695,
+        697
+      ],
+      "tree_path": "method.layoutUi",
+      "source_hash": "sha256:7e5d06f047eab74578dfc645a99cd965849df89e87c26273b5329d2c573ff470",
+      "source_anchor": "  get layoutUi() {"
+    },
+    {
+      "item": "store",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        710,
+        712
+      ],
+      "tree_path": "method.store",
+      "source_hash": "sha256:f5be1ef6d471b62084bf569d6a500634899ed9b4631804434082bccf8b438883",
+      "source_anchor": "  get store() {"
+    },
+    {
+      "item": "assets",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        713,
+        715
+      ],
+      "tree_path": "method.assets",
+      "source_hash": "sha256:bb2bf40a078c9a491d6de1dfa5c94a1dd7c48ab27f6c39e55e69bcc1f5145bce",
+      "source_anchor": "  get assets() {"
+    },
+    {
+      "item": "platform",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        717,
+        719
+      ],
+      "tree_path": "method.platform",
+      "source_hash": "sha256:3da9eb7c12757f9e465b7471c664aeb403902c52b53dfcf16927f088dabb1d0a",
+      "source_anchor": "  get platform() {"
+    }
+  ]
+}

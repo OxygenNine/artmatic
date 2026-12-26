@@ -1,0 +1,210 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "agent-prefs.ts",
+  "specs": [
+    {
+      "item": "PREFS_REV",
+      "reviewed": true,
+      "intent": "localStorage 中 Agent 偏好存储结构版本号（4 表示按 provider 拆分的覆盖表）。",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:929cab6f28c84c95077074f48146eb101f5c42c3d96ee6e70ebeb61147e18126",
+      "source_anchor": "export const PREFS_REV = 4;"
+    },
+    {
+      "item": "ProviderOverride",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        23,
+        28
+      ],
+      "tree_path": "interface.ProviderOverride",
+      "source_hash": "sha256:4e24bd1fa78e5ff304b14d0791ce23fc31594a13039022e1f9245dfbe187e460",
+      "source_anchor": "export interface ProviderOverride {"
+    },
+    {
+      "item": "AgentSendKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        31
+      ],
+      "tree_path": "type.AgentSendKey",
+      "source_hash": "sha256:1df0ff5fa4d1ca727fd69c04fc3a69f75c947a5298ac1de81864f66fe95e0320",
+      "source_anchor": "export type AgentSendKey = 'enter' | 'shift-enter';"
+    },
+    {
+      "item": "AgentPrefs",
+      "reviewed": true,
+      "intent": "Agent 面板用户偏好模型，涵盖当前提供商、按提供商覆盖的模型/端点/密钥、采样参数、截图回传、媒体池确认、子代理与轮末审查开关、仅内存会话标志、自主度模式及发送快捷键。",
+      "source_span": [
+        33,
+        67
+      ],
+      "tree_path": "interface.AgentPrefs",
+      "source_hash": "sha256:835fe393b149998805ebcccecb5ae1a286381afac8c6a5d29d1547b91ce6111e",
+      "source_anchor": "export interface AgentPrefs {"
+    },
+    {
+      "item": "defaultPrefs",
+      "reviewed": true,
+      "intent": "构造默认 AgentPrefs 对象（含默认提供商、温度、200 步上限、wish 模式、enter 发送等初始值）。",
+      "source_span": [
+        69,
+        84
+      ],
+      "tree_path": "fn.defaultPrefs",
+      "source_hash": "sha256:1a9e9b215bd4da2eed8287d1e05d50f71809d596fce41005c44757ad91318bdb",
+      "source_anchor": "export function defaultPrefs(): AgentPrefs {"
+    },
+    {
+      "item": "isRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        88,
+        90
+      ],
+      "tree_path": "fn.isRecord",
+      "source_hash": "sha256:63443d3788846f02e7357814ec8d0ced5ed908b1227c0a3c81346314113b442c",
+      "source_anchor": "function isRecord(v: unknown): v is Record<string, unknown> {"
+    },
+    {
+      "item": "text",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        95,
+        97
+      ],
+      "tree_path": "fn.text",
+      "source_hash": "sha256:62dbbf8bb322c662cc056c0748193ffaae1ac157534ef7bdee01c490ca0609f4",
+      "source_anchor": "function text(v: unknown): string {"
+    },
+    {
+      "item": "inferProviderId",
+      "reviewed": true,
+      "intent": "根据旧版配置中的 baseUrl 归一化并双向前缀匹配提供商注册表，优先选最长匹配项；无法识别时返回 custom 避免密钥误发默认提供商。",
+      "source_span": [
+        107,
+        125
+      ],
+      "tree_path": "fn.inferProviderId",
+      "source_hash": "sha256:7194c296e7233348b23a68f9aa7befc23986bab29c1d222f9da8dff6ebe0b0f8",
+      "source_anchor": "export function inferProviderId(baseUrl: string): string {"
+    },
+    {
+      "item": "providerOfPrefs",
+      "reviewed": true,
+      "intent": "按 prefs.providerId 查找提供商定义，未知 id 时回落到 custom 条目。",
+      "source_span": [
+        127,
+        129
+      ],
+      "tree_path": "fn.providerOfPrefs",
+      "source_hash": "sha256:2340f699309c4c63ff7dc97753d2e2a77968c251539d44a142aba66ba3bb47ef",
+      "source_anchor": "export function providerOfPrefs(prefs: AgentPrefs): ProviderDef {"
+    },
+    {
+      "item": "activeModel",
+      "reviewed": true,
+      "intent": "解析当前激活提供商的有效模型名，优先取用户覆盖项，否则回落到注册表首项或空串。",
+      "source_span": [
+        132,
+        135
+      ],
+      "tree_path": "fn.activeModel",
+      "source_hash": "sha256:6fcd1bb33167e3699fe77cddca2c7807e0676c91a6d71590678865660fc849a9",
+      "source_anchor": "export function activeModel(prefs: AgentPrefs): string {"
+    },
+    {
+      "item": "activeBaseUrl",
+      "reviewed": true,
+      "intent": "解析当前激活提供商的有效 API 端点并去除末尾斜杠，优先取用户覆盖项，否则回落到注册表默认地址。",
+      "source_span": [
+        138,
+        141
+      ],
+      "tree_path": "fn.activeBaseUrl",
+      "source_hash": "sha256:9d0bd35d9197a775fdfee41ec878777d8501ccf3c155deefdc3461aed38c98c4",
+      "source_anchor": "export function activeBaseUrl(prefs: AgentPrefs): string {"
+    },
+    {
+      "item": "activeApiKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        143,
+        145
+      ],
+      "tree_path": "fn.activeApiKey",
+      "source_hash": "sha256:7e557d5a2b4596bbb564ea21394484e7dbdd19f91f5faeb574a70e594fc5e3f1",
+      "source_anchor": "export function activeApiKey(prefs: AgentPrefs): string {"
+    },
+    {
+      "item": "effortOf",
+      "reviewed": true,
+      "intent": "将历史配置中的 effort（含旧版 medium）或布尔型 thinking 标记归一迁移为当前支持的 ReasoningEffort 档位。",
+      "source_span": [
+        149,
+        155
+      ],
+      "tree_path": "fn.effortOf",
+      "source_hash": "sha256:29fbded185aafe50a1f37351e9e4b1f59550ffd27c71b91ba3a7870311de9ace",
+      "source_anchor": "function effortOf(raw: Record<string, unknown>): ReasoningEffort {"
+    },
+    {
+      "item": "sanitizeOverrides",
+      "reviewed": true,
+      "intent": "清洗并过滤未知提供商或非法字段的 overrides 记录，仅保留非空 baseUrl/model/apiKey 并丢弃无效项。",
+      "source_span": [
+        157,
+        173
+      ],
+      "tree_path": "fn.sanitizeOverrides",
+      "source_hash": "sha256:e391952b3ffb11961e91e8bd3ee347f4201279aad286c377da38d4e1c767d500",
+      "source_anchor": "function sanitizeOverrides(raw: unknown): Partial<Record<string, ProviderOverride>> {"
+    },
+    {
+      "item": "migratePrefs",
+      "reviewed": true,
+      "intent": "从任意本地存储原始值迁移并校验为完整 AgentPrefs：钳制温度与步数（旧版本将上限至少抬至 200），保留安全开关默认策略，并将 rev ≤ 3 的扁平配置折叠进对应提供商覆盖项。",
+      "source_span": [
+        179,
+        228
+      ],
+      "tree_path": "fn.migratePrefs",
+      "source_hash": "sha256:792a634d3cb667d8f73ff54309db272c445212b47b85792fce18bdda172d3035",
+      "source_anchor": "export function migratePrefs(raw: unknown): AgentPrefs {"
+    },
+    {
+      "item": "resolveLlmConfig",
+      "reviewed": true,
+      "intent": "将 AgentPrefs 映射为会话层所需的 LlmConfig 对象，解析激活提供商的端点、密钥、模型与采样参数。",
+      "source_span": [
+        233,
+        247
+      ],
+      "tree_path": "fn.resolveLlmConfig",
+      "source_hash": "sha256:ed63ac924a1bc1041e4f25bd9cf1e1c555753add51fe5df7a8a36b039446bca7",
+      "source_anchor": "export function resolveLlmConfig("
+    },
+    {
+      "item": "prefsForStorage",
+      "reviewed": true,
+      "intent": "生成用于写入 localStorage 的偏好副本：当 sessionOnly 开启时剥离所有提供商覆盖项中的 apiKey（空对象一并移除）。",
+      "source_span": [
+        250,
+        258
+      ],
+      "tree_path": "fn.prefsForStorage",
+      "source_hash": "sha256:43ccfb38d09c52c093833da8bcb7250ad3df9adc27e62bc915b21c5ed3ae9df1",
+      "source_anchor": "export function prefsForStorage(prefs: AgentPrefs): AgentPrefs {"
+    }
+  ]
+}

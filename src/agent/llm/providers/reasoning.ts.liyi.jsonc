@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "reasoning.ts",
+  "specs": [
+    {
+      "item": "compatFor",
+      "reviewed": true,
+      "intent": "结合模型规则调用 resolveCompat 解析指定 (def, model, baseUrl) 的有效方言。",
+      "source_span": [
+        22,
+        28
+      ],
+      "tree_path": "fn.compatFor",
+      "source_hash": "sha256:ac2e2a738cabc43c281ee3e5162f032d69753ed32d1cc0862ec56958ea20ab3d",
+      "source_anchor": "function compatFor("
+    },
+    {
+      "item": "alwaysThinking",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        33
+      ],
+      "tree_path": "fn.alwaysThinking",
+      "source_hash": "sha256:e0d55e302318a9b4458c5efae543455a5e4543ef43648e45efff9dcc2ea1547b",
+      "source_anchor": "function alwaysThinking(def: ProviderDef, model: string): boolean {"
+    },
+    {
+      "item": "thinkingParamsFor",
+      "reviewed": true,
+      "intent": "将四档 ReasoningEffort 按 ThinkingPolicy.style 与方言换算为厂商原生请求参数：off 时对 alwaysThinking 模型不发送禁用标记（budget 形态发 enable_thinking:true）；开启时按 style 写入开关、budget（anthropic 缺省 2048）或受 supportsReasoningEffort 约束的强度参数。",
+      "source_span": [
+        48,
+        93
+      ],
+      "tree_path": "fn.thinkingParamsFor",
+      "source_hash": "sha256:3a13aae084e447de496ab3d6b8da032daeaffb3986dfd1e2c20f3ff7d46014d0",
+      "source_anchor": "export function thinkingParamsFor("
+    },
+    {
+      "item": "canDisableThinking",
+      "reviewed": true,
+      "intent": "仅当策略允许关闭且模型规则未标记 alwaysThinking 时返回 true。",
+      "source_span": [
+        96,
+        98
+      ],
+      "tree_path": "fn.canDisableThinking",
+      "source_hash": "sha256:083db15a2402a06b643fd30558c37c067e3163dbeb46a75af09743eb8764b609",
+      "source_anchor": "export function canDisableThinking(def: ProviderDef, model: string): boolean {"
+    },
+    {
+      "item": "thinkingBudgetFor",
+      "reviewed": true,
+      "intent": "查询非 off 档位在 ThinkingPolicy.budgets 中配置的思考 token 预算，off 或未配置时返回 0。",
+      "source_span": [
+        101,
+        104
+      ],
+      "tree_path": "fn.thinkingBudgetFor",
+      "source_hash": "sha256:59d6ca72536ca1f060c6e17ebe62e186d2712ff179989330454dde4bc717daa6",
+      "source_anchor": "export function thinkingBudgetFor(def: ProviderDef, effort: ReasoningEffort, model = ''): number {"
+    },
+    {
+      "item": "temperatureFor",
+      "reviewed": true,
+      "intent": "按模型与方言决定请求 temperature：anthropic 开启思考时返回 undefined；否则按温度模式返回 undefined（omit）、1（one）或传入值（send）。",
+      "source_span": [
+        112,
+        125
+      ],
+      "tree_path": "fn.temperatureFor",
+      "source_hash": "sha256:5174024a74bfdb682e5e4e0ff67039b89f41005f6dca715523d4e84c75513c48",
+      "source_anchor": "export function temperatureFor("
+    },
+    {
+      "item": "maxTokensFieldFor",
+      "reviewed": true,
+      "intent": "返回最大输出 token 字段名，模型规则配置优先于方言解析结果。",
+      "source_span": [
+        128,
+        130
+      ],
+      "tree_path": "fn.maxTokensFieldFor",
+      "source_hash": "sha256:07b69d5cf451b9f86f569c38bd5885117e0758bbdda0e85f56945a3ec02261db",
+      "source_anchor": "export function maxTokensFieldFor(def: ProviderDef, model: string, baseUrl = def.baseUrl): string {"
+    },
+    {
+      "item": "outputTokensFor",
+      "reviewed": true,
+      "intent": "计算有效 max_tokens：无 defaultMaxTokens 时透传 config.maxTokens；有默认值时取 config.maxTokens/默认值与（anthropic 思考预算 + 1024）的较大值。",
+      "source_span": [
+        139,
+        149
+      ],
+      "tree_path": "fn.outputTokensFor",
+      "source_hash": "sha256:23daccbcc482e374450edbc1b0ab5702f607f423741e6ba64f706f1d62d83491",
+      "source_anchor": "export function outputTokensFor("
+    }
+  ]
+}

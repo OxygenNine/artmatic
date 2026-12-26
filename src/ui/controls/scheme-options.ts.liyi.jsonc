@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scheme-options.ts",
+  "specs": [
+    {
+      "item": "SchemeOption",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        12,
+        17
+      ],
+      "tree_path": "interface.SchemeOption",
+      "source_hash": "sha256:62894ad6c5eefd9d6f3f456534044efcad372fe9517475db99433d6337698ea3",
+      "source_anchor": "export interface SchemeOption {"
+    },
+    {
+      "item": "schemeOptions",
+      "reviewed": true,
+      "intent": "将 TypographyTheme 列表映射为包含 id、本地化或自定义名称以及色带数组的 SchemeOption 列表。",
+      "source_span": [
+        22,
+        28
+      ],
+      "tree_path": "fn.schemeOptions",
+      "source_hash": "sha256:a74b3c60bc862d934016e950b43bb52156cc8b07d00ff070dab2ddf6df7d412c",
+      "source_anchor": "export function schemeOptions(themes: readonly TypographyTheme[]): SchemeOption[] {"
+    }
+  ]
+}

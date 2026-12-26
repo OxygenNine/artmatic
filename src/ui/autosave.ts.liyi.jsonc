@@ -1,0 +1,151 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "autosave.ts",
+  "specs": [
+    {
+      "item": "draftsRoot",
+      "reviewed": true,
+      "intent": "懒初始化并缓存 OPFS 根目录句柄，避免重复调用 opfsRoot()。",
+      "source_span": [
+        33,
+        36
+      ],
+      "tree_path": "fn.draftsRoot",
+      "source_hash": "sha256:81bf97a0250c4fc4161b683f909622be2a693ea71f09b15c8eea4faa028a0017",
+      "source_anchor": "function draftsRoot(): Promise<FsDirHandle> {"
+    },
+    {
+      "item": "projectText",
+      "reviewed": true,
+      "intent": "使用与手动保存同源的 stringifyProject(project, 2) 格式化工程文本，用于精确比对内容是否真实变更。",
+      "source_span": [
+        50,
+        53
+      ],
+      "tree_path": "fn.projectText",
+      "source_hash": "sha256:e12c1d80197b8b0b5e8565821592024c6e3368285731d4d6e4d73030c6c0bf04",
+      "source_anchor": "function projectText(project: unknown): string {"
+    },
+    {
+      "item": "autosave",
+      "reviewed": true,
+      "intent": "装配 UI 层的 Autosave 调度器单例：提供工程快照、基于 projectBusy 的写锁让路、内容脏判据，以及正式目录写与 OPFS 草稿写的落盘实现和状态回传。",
+      "source_span": [
+        55,
+        140
+      ],
+      "tree_path": "method.writeFormal",
+      "source_hash": "sha256:a63c2506bb4f301f49b734b2eec1074aac6ef08aca73e6a697acf76b120c4e17",
+      "source_anchor": "export const autosave = new Autosave({"
+    },
+    {
+      "item": "snapshot",
+      "reviewed": true,
+      "intent": "生成当前活跃工程的自动保存快照；无工程或内置演示（builtin）时返回 null，避免为不落盘的演示写入目录或草稿。",
+      "source_span": [
+        56,
+        67
+      ],
+      "tree_path": "method.snapshot",
+      "source_hash": "sha256:f9e248bd0c42b2c7fbc1ac73056aa5fc7096c81f6b0c2f1a06531c9471a69ac7",
+      "source_anchor": "  snapshot(): AutosaveSnapshot | null {"
+    },
+    {
+      "item": "dirty",
+      "reviewed": true,
+      "intent": "基于内容版本判据（appState.projectDirty）决定是否需要自动保存，排除无工程和 builtin 演示。",
+      "source_span": [
+        72,
+        78
+      ],
+      "tree_path": "method.dirty",
+      "source_hash": "sha256:c9f71f324102ff4adaa4ff2b6bc2731a346edf411e88ea806fe34d5bee0b3a10",
+      "source_anchor": "  dirty(): boolean {"
+    },
+    {
+      "item": "writeFormal",
+      "reviewed": true,
+      "intent": "按快照 draftKey 找回原工程（已关闭则直接放弃），比对 lastWritten 文本去重后不轮转 .bak 写入正式目录，标记已持久化素材、节流刷新缓存封面并清理对应 OPFS 草稿。",
+      "source_span": [
+        80,
+        120
+      ],
+      "tree_path": "method.writeFormal",
+      "source_hash": "sha256:5c9a8fb82ec5fcfba57fcd49f92b28512ec1d14331a5cfaa61a5e9b7ae141a7d",
+      "source_anchor": "  async writeFormal(snap: AutosaveSnapshot): Promise<void> {"
+    },
+    {
+      "item": "writeDraft",
+      "reviewed": true,
+      "intent": "校验工程仍处于打开列表后，对比 lastWritten 文本并将草稿写入 OPFS，防止已关闭工程通过延迟草稿复活。",
+      "source_span": [
+        122,
+        129
+      ],
+      "tree_path": "method.writeDraft",
+      "source_hash": "sha256:11ec14e86daa6d420051e8e357a1987fba91b64b7911c658e6b1bd446a236bb5",
+      "source_anchor": "  async writeDraft(snap: AutosaveSnapshot): Promise<void> {"
+    },
+    {
+      "item": "onStatus",
+      "reviewed": true,
+      "intent": "将调度器状态（degraded / error）同步到 appState.autosaveFailure 与 appState.autosaveFatal 供界面展示。",
+      "source_span": [
+        131,
+        139
+      ],
+      "tree_path": "method.onStatus",
+      "source_hash": "sha256:719ee27a086f8809c64ac65e8a80d91590ee8d759809de6d7562595c3e6a319b",
+      "source_anchor": "  onStatus(status, detail): void {"
+    },
+    {
+      "item": "startAutosave",
+      "reviewed": true,
+      "intent": "挂载 appState 的变更、切工程与关工程钩子（变更调度、切换前 flushNow、关闭时 cancel 并清草稿），并立即触发一次调度。",
+      "source_span": [
+        149,
+        159
+      ],
+      "tree_path": "fn.startAutosave",
+      "source_hash": "sha256:fab79a24f726417d7abec81d75bf518b69ca6257a1926029a68dc4e32f227db4",
+      "source_anchor": "export function startAutosave(): void {"
+    },
+    {
+      "item": "listDrafts",
+      "reviewed": true,
+      "intent": "列出 OPFS 中的未保存草稿列表用于启动恢复，不支持 OPFS 或读取失败时返回空数组而不抛错。",
+      "source_span": [
+        164,
+        170
+      ],
+      "tree_path": "fn.listDrafts",
+      "source_hash": "sha256:ffe18372da9b21f839cdb120cef3f02fadca5dd25bc3eef2a04cc38b58f60315",
+      "source_anchor": "export async function listDrafts(): Promise<DraftRecord[]> {"
+    },
+    {
+      "item": "readDraft",
+      "reviewed": true,
+      "intent": "按 draftKey 从 OPFS 读取单份草稿记录，失败返回 null。",
+      "source_span": [
+        172,
+        178
+      ],
+      "tree_path": "fn.readDraft",
+      "source_hash": "sha256:dbbff0fa969a72260c03c91530a06ac170274d75d5fcb85f5fccd4eb5f3dde7d",
+      "source_anchor": "export async function readDraft(key: string): Promise<DraftRecord | null> {"
+    },
+    {
+      "item": "discardDraft",
+      "reviewed": true,
+      "intent": "从 OPFS 删除指定 draftKey 的草稿文件，删除失败静默忽略。",
+      "source_span": [
+        180,
+        186
+      ],
+      "tree_path": "fn.discardDraft",
+      "source_hash": "sha256:a6ef554135f7c29ff9808db3cc6795a193c946e6ff6614a0a94d327ae765b60f",
+      "source_anchor": "export async function discardDraft(key: string): Promise<void> {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "smear.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "颜色向量场涂抹着色器：沿向量场执行 8 步（SMEAR_STEPS）迭代，每步通过 bounce 折返采样当前坐标并将纹理 (rg - 0.5) 经 u_angle 旋转矩阵推进坐标 p，按 mix(t^16, 1.0, u_trail) 加权均值输出形成顺色流动的涂抹效果。",
+      "source_span": [
+        10,
+        40
+      ],
+      "source_hash": "sha256:eb38beb3cd54fa65f081b5c8ca485e19ce2e7954c41de548f5d089528c7cb7e7",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

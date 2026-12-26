@@ -1,0 +1,126 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/curve-texture.ts",
+  "specs": [
+    {
+      "item": "ToneCurveSet",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        37
+      ],
+      "tree_path": "interface.ToneCurveSet",
+      "source_hash": "sha256:aafef41ab8ed80a1021300c7665beb43561fbf5332e200a815077c7a166a4b88",
+      "source_anchor": "export interface ToneCurveSet {"
+    },
+    {
+      "item": "MAX_ENTRIES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        45,
+        45
+      ],
+      "source_hash": "sha256:8bbd348a0a86c55b1348ef555377cdd146dfb2236dff9c3c75e997e801d30786",
+      "source_anchor": "const MAX_ENTRIES = 8;"
+    },
+    {
+      "item": "keyOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        55
+      ],
+      "tree_path": "fn.keyOf",
+      "source_hash": "sha256:ec6407bae2b746964046200f2c04b22e54ab594e974fab235e837942999ec1cc",
+      "source_anchor": "function keyOf(set: ToneCurveSet): string {"
+    },
+    {
+      "item": "CurveTextures",
+      "reviewed": true,
+      "intent": "按参数内容缓存并管理 1024×4 R16F 调色曲线纹理（u_curve），LRU 容量为 MAX_ENTRIES；无曲线时绑恒等表。",
+      "source_span": [
+        57,
+        154
+      ],
+      "tree_path": "class.CurveTextures",
+      "source_hash": "sha256:c50581b62c79b9ded6efd422b0304dda201605708f010035115f943e45227cee",
+      "source_anchor": "export class CurveTextures {"
+    },
+    {
+      "item": "CurveTextures.constructor",
+      "reviewed": true,
+      "intent": "初始化 scratchUnit 并上传 4 行恒等采样表纹理。",
+      "source_span": [
+        64,
+        69
+      ],
+      "tree_path": "class.CurveTextures::method.constructor",
+      "source_hash": "sha256:35912c63cdcdb1c385a695db7762890a3ddef5a709986871780c394d7737432d",
+      "source_anchor": "  constructor(private readonly kit: Kit) {"
+    },
+    {
+      "item": "CurveTextures.bindTo",
+      "reviewed": true,
+      "intent": "为声明 u_curve 的 program 绑定对应采样表纹理（set 为 null 绑恒等表）；必须先刷新 clock 再淘汰，防止刚新建纹理在同帧被误删。",
+      "source_span": [
+        77,
+        101
+      ],
+      "tree_path": "class.CurveTextures::method.bindTo",
+      "source_hash": "sha256:5d30798f1d0aa42a7ee371552f62f6bbf27451f2d617f0c2ef2d2f6d20dd0e47",
+      "source_anchor": "  bindTo(prog: Program, set: ToneCurveSet | null): void {"
+    },
+    {
+      "item": "CurveTextures.clear",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        104,
+        108
+      ],
+      "tree_path": "class.CurveTextures::method.clear",
+      "source_hash": "sha256:e5a5f84f9bd826b1c408492570812a73f615d3dcf40c3cd369570f26539f281b",
+      "source_anchor": "  clear(): void {"
+    },
+    {
+      "item": "CurveTextures.buildTable",
+      "reviewed": true,
+      "intent": "将主/R/G/B 四条色调曲线各自经 sampleToneCurve 采样并拼入 1024×4 Float32Array。",
+      "source_span": [
+        116,
+        124
+      ],
+      "tree_path": "class.CurveTextures::method.buildTable",
+      "source_hash": "sha256:9d8bb41510525bf77283593aae0a155e4b321a37578b502e9ad29ff3050d2be7",
+      "source_anchor": "  private buildTable(set: ToneCurveSet): Float32Array {"
+    },
+    {
+      "item": "CurveTextures.upload",
+      "reviewed": true,
+      "intent": "先切到 scratchUnit 再上传 1024×4 R16F 线性采样纹理，避免覆盖已绑定采样器。",
+      "source_span": [
+        126,
+        140
+      ],
+      "tree_path": "class.CurveTextures::method.upload",
+      "source_hash": "sha256:580cb9cd0a20796ce1040a21c2a074d07597309a5edfa391ea10e29d114b4cd9",
+      "source_anchor": "  private upload(data: Float32Array, keep = false): WebGLTexture {"
+    },
+    {
+      "item": "CurveTextures.evict",
+      "reviewed": true,
+      "intent": "按最久未使用顺序淘汰多余缓存纹理，且绝不淘汰当前时钟刚绑定的纹理。",
+      "source_span": [
+        142,
+        153
+      ],
+      "tree_path": "class.CurveTextures::method.evict",
+      "source_hash": "sha256:7aab5b6ed1eb4f9fa2f669d8ac85618e83e9a82e6f4fdccefea50f1073d82781",
+      "source_anchor": "  private evict(): void {"
+    }
+  ]
+}

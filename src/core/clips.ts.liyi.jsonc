@@ -1,0 +1,353 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/clips.ts",
+  "specs": [
+    {
+      "item": "MIN_CLIP_LENGTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:ee55fd6577719d70e2993833825cc1ac00bb1c122e0d2c4d2c3cd189a689d957",
+      "source_anchor": "export const MIN_CLIP_LENGTH = 0.05;"
+    },
+    {
+      "item": "EPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:9e89b32807632de4786af444434aa20057c7b75f73c7f80a0c92e88951ee80c7",
+      "source_anchor": "const EPS = 1e-9;"
+    },
+    {
+      "item": "Range",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        39
+      ],
+      "tree_path": "interface.Range",
+      "source_hash": "sha256:d533d112c8600a1f9b81c1fda876040bfd9f967aed996710fbef3e16f3cf3461",
+      "source_anchor": "interface Range {"
+    },
+    {
+      "item": "Span",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        45
+      ],
+      "tree_path": "interface.Span",
+      "source_hash": "sha256:e60eff981f18f56d3c773771f3da531bf2ab5f1bff9f399a031b9298ebafabb7",
+      "source_anchor": "export interface Span {"
+    },
+    {
+      "item": "sortSpans",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        47,
+        49
+      ],
+      "tree_path": "fn.sortSpans",
+      "source_hash": "sha256:319537176000c4e047dbc1903ccb823054367b51bf8964835c8b94a80e10e4f4",
+      "source_anchor": "export function sortSpans<C extends Span>(clips: C[]): C[] {"
+    },
+    {
+      "item": "ClipEdgeSource",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        55,
+        57
+      ],
+      "tree_path": "interface.ClipEdgeSource",
+      "source_hash": "sha256:d1b347ef92ffb5d4e369d43b85e7c7d783ed96d28d2a56b5688e4f6897431b53",
+      "source_anchor": "export interface ClipEdgeSource {"
+    },
+    {
+      "item": "clipEdgeTimes",
+      "reviewed": true,
+      "intent": "收集所有轨道上未被 skip 排除的片段起止边界时刻，供磁吸模式作为候选点。",
+      "source_span": [
+        69,
+        81
+      ],
+      "tree_path": "fn.clipEdgeTimes",
+      "source_hash": "sha256:45baa03f295b22d0e8e1b1c99c7aad0c605fe77b6d5fe8bfcc50ddf25f4d1d5c",
+      "source_anchor": "export function clipEdgeTimes("
+    },
+    {
+      "item": "spanAt",
+      "reviewed": true,
+      "intent": "按左闭右开区间 [start, end) 查找命中 time 的片段。",
+      "source_span": [
+        84,
+        87
+      ],
+      "tree_path": "fn.spanAt",
+      "source_hash": "sha256:a8aafa29d48092e306c1636410ac1eb6a4ea89250bb2f90e3281debc8f6d3ed8",
+      "source_anchor": "export function spanAt<C extends Span>(clips: C[], time: number): C | null {"
+    },
+    {
+      "item": "freeRangeAt",
+      "reviewed": true,
+      "intent": "计算 time 所在位置在 [0, duration] 与相邻片段之间夹出的可用空档；time 落在片段内或空档不足 MIN_CLIP_LENGTH 返回 null。",
+      "source_span": [
+        90,
+        103
+      ],
+      "tree_path": "fn.freeRangeAt",
+      "source_hash": "sha256:76abaf8d07a3900d31b9bc47063fdc057bb508b90c0ffce2ccb5214b85bcae1d",
+      "source_anchor": "export function freeRangeAt("
+    },
+    {
+      "item": "overlaps",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        105,
+        107
+      ],
+      "tree_path": "fn.overlaps",
+      "source_hash": "sha256:dc82afc1e4d4a6f6bb273f0b47dac456ba7ecb1f767c73641f9b4b1535fee334",
+      "source_anchor": "function overlaps(a: Span, b: Span): boolean {"
+    },
+    {
+      "item": "placeSpan",
+      "reviewed": true,
+      "intent": "不可变地将候选片段按重叠策略（reject / push / trim）落位进轨道并按起点排序；策略拒绝落点（如 reject 重叠或 push 顶出 duration）时返回 null。",
+      "source_span": [
+        115,
+        130
+      ],
+      "tree_path": "fn.placeSpan",
+      "source_hash": "sha256:d3aa58b027d995659661969c240b65ca3462f78ddfdd656bef5cff0ab6896dd9",
+      "source_anchor": "export function placeSpan<C extends Span>("
+    },
+    {
+      "item": "pushRight",
+      "reviewed": true,
+      "intent": "push 策略向右级联推开被压到的邻居（保持候选锚点与邻居各自长度不变）；顶出 duration 返回 null。",
+      "source_span": [
+        137,
+        152
+      ],
+      "tree_path": "fn.pushRight",
+      "source_hash": "sha256:4ce1f1f75d8afa45d145a600ccf1860ff3a7af4e6d2d06b2744987d575789602",
+      "source_anchor": "function pushRight<C extends Span>(others: C[], clip: C, duration: number): C[] | null {"
+    },
+    {
+      "item": "pushLeft",
+      "reviewed": true,
+      "intent": "push 策略向左级联推开被压到的左侧邻居；顶出 0 点返回 null。",
+      "source_span": [
+        155,
+        172
+      ],
+      "tree_path": "fn.pushLeft",
+      "source_hash": "sha256:74522a797f579a1f0169d9c9565e273b4704527bbe92b7364fb2bb6c9d0f0717",
+      "source_anchor": "function pushLeft<C extends Span>(others: C[], clip: C): C[] | null {"
+    },
+    {
+      "item": "applyMove",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        174,
+        177
+      ],
+      "tree_path": "fn.applyMove",
+      "source_hash": "sha256:3930c598d9ecfe606921491015feba3bd11934f2428291ae4044f81bbfa2c793",
+      "source_anchor": "function applyMove<C extends Span>(c: C, moved: Map<string, Range>): C {"
+    },
+    {
+      "item": "trimAround",
+      "reviewed": true,
+      "intent": "trim 策略裁掉邻居与候选片段重叠的部分；中间被裁裂且两侧均够长时拆分并给右半临时 #r ID，不足 MIN_CLIP_LENGTH 的碎片丢弃。",
+      "source_span": [
+        180,
+        202
+      ],
+      "tree_path": "fn.trimAround",
+      "source_hash": "sha256:2d4ce36a1d0b348bb038341c5b0d152386e5a12172e7c1c769e9bae9ee43063b",
+      "source_anchor": "function trimAround<C extends Span>(others: C[], clip: C): C[] {"
+    },
+    {
+      "item": "moveSpan",
+      "reviewed": true,
+      "intent": "保持长度将指定片段移至 newStart（夹在 [0, duration - len]）并按策略解决重叠；被拒绝时返回原数组引用以表示整次不动。",
+      "source_span": [
+        212,
+        224
+      ],
+      "tree_path": "fn.moveSpan",
+      "source_hash": "sha256:d49c748725e56c30f2476b420bdc9b0f9029e0609f74a978d403c3ac736f745d",
+      "source_anchor": "export function moveSpan<C extends Span>("
+    },
+    {
+      "item": "resizeSpan",
+      "reviewed": true,
+      "intent": "缩放片段指定边界并按策略处理邻居：reject 钳制到邻居边界，trim 裁掉重叠邻居，push 推开邻居并在顶到工程边界时回退钳制。",
+      "source_span": [
+        236,
+        252
+      ],
+      "tree_path": "fn.resizeSpan",
+      "source_hash": "sha256:5f32d21144df04f0cfaa4bec76b8a9980087566c5e043d032e1ee110dfe443c3",
+      "source_anchor": "export function resizeSpan<C extends Span>("
+    },
+    {
+      "item": "clampResize",
+      "reviewed": true,
+      "intent": "将单边缩放钳制在 [0, duration] 且保证片段长度不小于 MIN_CLIP_LENGTH。",
+      "source_span": [
+        255,
+        265
+      ],
+      "tree_path": "fn.clampResize",
+      "source_hash": "sha256:b80a2dbdc302e91623f978383cd04f3bbf50b47078319880fde404ddcf207afd",
+      "source_anchor": "function clampResize<C extends Span>("
+    },
+    {
+      "item": "clampAgainstNeighbors",
+      "reviewed": true,
+      "intent": "基于未拖动的那条锚定边识别同侧邻居并将拖动边钳制至邻居边界。",
+      "source_span": [
+        278,
+        300
+      ],
+      "tree_path": "fn.clampAgainstNeighbors",
+      "source_hash": "sha256:1f2af11e1875c58b39db9b57e64f75ef9eee90047fd519838c057cab5dba8bc4",
+      "source_anchor": "function clampAgainstNeighbors<C extends Span>("
+    },
+    {
+      "item": "placeAccepted",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        307,
+        314
+      ],
+      "tree_path": "fn.placeAccepted",
+      "source_hash": "sha256:0a92dc2cf17d340f9cb3f61e662d0a995a0c869a21d9c4652a3759edc87be977",
+      "source_anchor": "export function placeAccepted<C extends Span>("
+    },
+    {
+      "item": "splitSpan",
+      "reviewed": true,
+      "intent": "在 at 处切分片段（两侧均须至少为 MIN_CLIP_LENGTH），否则返回 null。",
+      "source_span": [
+        319,
+        326
+      ],
+      "tree_path": "fn.splitSpan",
+      "source_hash": "sha256:c7909610f991f49e63dd10e294ad3166be6cc9700a05eaeced660959a71dd8cd",
+      "source_anchor": "export function splitSpan<C extends Span>(clips: C[], id: string, at: number, makeId: () => string): C[] | null {"
+    },
+    {
+      "item": "replaceSpan",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        330,
+        332
+      ],
+      "tree_path": "fn.replaceSpan",
+      "source_hash": "sha256:2d3c2c8a5b086df88ae53a26aeb1e377ee0cb9e9533ee2e32c5b3b425c62592f",
+      "source_anchor": "export function replaceSpan<C extends Span>(clips: C[], clip: C): C[] {"
+    },
+    {
+      "item": "hasOverlap",
+      "reviewed": true,
+      "intent": "检测区间列表中是否存在超出 EPS 容差的重叠。",
+      "source_span": [
+        334,
+        340
+      ],
+      "tree_path": "fn.hasOverlap",
+      "source_hash": "sha256:f5318731cc9221eab0cd52b3b400d981591dba2328f04946239b1ad1f66678c9",
+      "source_anchor": "export function hasOverlap(clips: Span[]): boolean {"
+    },
+    {
+      "item": "fadeWeight",
+      "reviewed": true,
+      "intent": "计算片段在 time 处的 fadeSec 线性淡入淡出权重 [0, 1]，斜坡各自不超过片段长的一半。",
+      "source_span": [
+        346,
+        353
+      ],
+      "tree_path": "fn.fadeWeight",
+      "source_hash": "sha256:51ddaf43c8c952e17aa923e9363de523622e5263670d38bb4a45b6558d9f7876",
+      "source_anchor": "export function fadeWeight(clip: Span, fadeSec: number, time: number): number {"
+    },
+    {
+      "item": "trimInOf",
+      "reviewed": true,
+      "intent": "读取音频或视频片段的源内偏移 srcIn 与有效正速度（非音视频返回 null）。",
+      "source_span": [
+        363,
+        370
+      ],
+      "tree_path": "fn.trimInOf",
+      "source_hash": "sha256:f7a66298ceddc0c912855687f9df32fc20e873168e14cb53d5b58dfd6c284068",
+      "source_anchor": "export function trimInOf(clip: AnyClip): { srcIn: number; speed: number } | null {"
+    },
+    {
+      "item": "withTrimIn",
+      "reviewed": true,
+      "intent": "不可变地返回更新 srcIn 后的片段副本。",
+      "source_span": [
+        373,
+        380
+      ],
+      "tree_path": "fn.withTrimIn",
+      "source_hash": "sha256:dc13d2809dedc0eb850d8fcdc5af40c226ee60caf9b1b00c6a30b575b8cc3373",
+      "source_anchor": "export function withTrimIn<C extends AnyClip>(clip: C, srcIn: number): C {"
+    },
+    {
+      "item": "setTrimIn",
+      "reviewed": true,
+      "intent": "原地更新片段 srcIn，专供实时拖拽事务使用以保持对象引用与撤销快照对比一致。",
+      "source_span": [
+        390,
+        396
+      ],
+      "tree_path": "fn.setTrimIn",
+      "source_hash": "sha256:ee5fe9dffec73fc17743e025c04dbc982db9b31aa95d50b338ae8ecdaa73834f",
+      "source_anchor": "export function setTrimIn(clip: AnyClip, srcIn: number): void {"
+    },
+    {
+      "item": "earliestTrimStart",
+      "reviewed": true,
+      "intent": "估算左边界最早可左扩的时间点（不能透支成负 srcIn，钳制 ≥ 0）。",
+      "source_span": [
+        414,
+        418
+      ],
+      "tree_path": "fn.earliestTrimStart",
+      "source_hash": "sha256:88ccde4eafa92510f6cf7af3d9ba76582e4171fb3c4d0d77f3b3866f88aa08a6",
+      "source_anchor": "export function earliestTrimStart(clip: AnyClip): number {"
+    },
+    {
+      "item": "applyTrimIn",
+      "reviewed": true,
+      "intent": "比较结算前后 lane 更新被裁头部的片段 srcIn：仅当起点改变且终点未变时累加增量（视频经 speedIntegralOf 积分，其余按 Δ×speed），整体平移（start 与 end 同变）严禁改 srcIn。",
+      "source_span": [
+        438,
+        457
+      ],
+      "tree_path": "fn.applyTrimIn",
+      "source_hash": "sha256:5f52ae12c027174ac322052da577882f85fc34826ede9bbecb1490ebea37b687",
+      "source_anchor": "export function applyTrimIn<C extends AnyClip>("
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sharpen.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "反锐化掩模着色器：以 u_radius 缩放像素步长进行 3×3 高斯卷积（中心 4、四邻 2、四角 1，共除以 16）得到模糊色 blur，取细节差 detail = c - blur，仅在 |detail| >= u_threshold 处叠加 detail * u_amount 并钳制至 [0, 1]。",
+      "source_span": [
+        7,
+        34
+      ],
+      "source_hash": "sha256:43209bcfc36a5e494c3a7a55966bd64067965122555f89e80b709590fd634f89",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "chaos-game.ts",
+  "specs": [
+    {
+      "item": "ChaosRestriction",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        46
+      ],
+      "tree_path": "type.ChaosRestriction",
+      "source_hash": "sha256:01de7ef7dcfad96bdd9b1d4fd4d10753de2f9fcd9e461d3ac21d50b42d12fce2",
+      "source_anchor": "export type ChaosRestriction = 'none' | 'noRepeat';"
+    },
+    {
+      "item": "ChaosGameOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        48,
+        60
+      ],
+      "tree_path": "interface.ChaosGameOptions",
+      "source_hash": "sha256:12f5823c5f5f279b02ed0f0ff4a88f0d2e12044ebc247403f868c97e97e1bb8c",
+      "source_anchor": "export interface ChaosGameOptions {"
+    },
+    {
+      "item": "chaosGameRun",
+      "reviewed": true,
+      "intent": "执行正 N 边形混沌游戏迭代（跳过前 20 步瞬态，支持禁止连续重复顶点），并将所有命中像素按到画布中心的归一化半径编码为 1..255（背景恒为 0）以驱动 value 揭示动画。",
+      "source_span": [
+        67,
+        139
+      ],
+      "tree_path": "fn.chaosGameRun",
+      "source_hash": "sha256:eb8d767e6bc1a03d7b5ea33a4de40139d3f1842343c574577561c53f01e72c68",
+      "source_anchor": "export function chaosGameRun(o: ChaosGameOptions): { data: Uint8Array; w: number; h: number } {"
+    },
+    {
+      "item": "chaosGameDef",
+      "reviewed": true,
+      "intent": "混沌游戏（chaos-game）bake 生成器定义：采用 value 揭示（frontMax=255），支持顶点数、跳跃比例、点数、不重复约束、尺寸与透明底配色。",
+      "source_span": [
+        141,
+        185
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:60faf8df6c825999ae178df27cef828e417fbe9014f2c1a6305bb8c05a8871dd",
+      "source_anchor": "export const chaosGameDef: GeneratorDef = {"
+    },
+    {
+      "item": "bake",
+      "reviewed": true,
+      "intent": "烘焙入口：归一化参数与默认约束（noRepeat），调用 chaosGameRun 并返回 frontMax=255 的 BakeResult。",
+      "source_span": [
+        173,
+        184
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:14ea931b94bebc3cde2c5389c262f764f03b74d8db9ae6c42e7379bd7ad074d5",
+      "source_anchor": "  bake(params, seed) {"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "element-export.ts",
+  "specs": [
+    {
+      "item": "ExportFormat",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        46
+      ],
+      "tree_path": "type.ExportFormat",
+      "source_hash": "sha256:ae93e6e80058eb89405ee620539892ae60d4b41a4a1f6341e166d4b2647a4fe9",
+      "source_anchor": "export type ExportFormat = 'png' | 'svg';"
+    },
+    {
+      "item": "ExportBox",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        49,
+        54
+      ],
+      "tree_path": "interface.ExportBox",
+      "source_hash": "sha256:19380e749c2d6f15edfd8dd886c0d5084ae6afd1346dbc9579e4dce034b82ce4",
+      "source_anchor": "export interface ExportBox {"
+    },
+    {
+      "item": "ExportDoc",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        60
+      ],
+      "tree_path": "interface.ExportDoc",
+      "source_hash": "sha256:93798ce9b53b344b19e38f093af7b1f857031d83ab4c2c042816c45ae302e090",
+      "source_anchor": "export interface ExportDoc {"
+    },
+    {
+      "item": "canExportSvg",
+      "reviewed": true,
+      "intent": "判断选择集是否可无损导出 SVG：至少含一个可见元素且全部可见元素均为 shape。",
+      "source_span": [
+        63,
+        66
+      ],
+      "tree_path": "fn.canExportSvg",
+      "source_hash": "sha256:6b145076a667a0a2d4cb0179b9b59e68824f6f52de52dc52dad36465f68d5167",
+      "source_anchor": "export function canExportSvg(elements: readonly TypographyElement[]): boolean {"
+    },
+    {
+      "item": "elementsForExport",
+      "reviewed": true,
+      "intent": "按文档 z 序筛选出选中且可见的元素列表。",
+      "source_span": [
+        74,
+        81
+      ],
+      "tree_path": "fn.elementsForExport",
+      "source_hash": "sha256:f82df73f5825c3e8153d3148640390de19ad8ebddd2b49dd36dd907d7ab725b4",
+      "source_anchor": "export function elementsForExport("
+    },
+    {
+      "item": "spillOf",
+      "reviewed": true,
+      "intent": "计算图形描边半宽、元素阴影偏移加模糊及虚化（2×blur）造成的元素框外扩量，防止导出裁边。",
+      "source_span": [
+        87,
+        95
+      ],
+      "tree_path": "fn.spillOf",
+      "source_hash": "sha256:1ec606d7255e78dabac0b557897bb3ac410df1be3524f963e3414343dfaf79f3",
+      "source_anchor": "function spillOf(el: TypographyElement): number {"
+    },
+    {
+      "item": "exportBoxOf",
+      "reviewed": true,
+      "intent": "按指定视图计算选定可见元素经视差变换、旋转四角及外扩量后的整数包围盒；若某组合全部成员均在选区内则按最大成员景深缩放后的 padding 与描边半宽继续外扩，按 floor/ceil 取整且宽高不小于 1。",
+      "source_span": [
+        103,
+        168
+      ],
+      "tree_path": "fn.exportBoxOf",
+      "source_hash": "sha256:82898fc0b55c83bcbb9f54cda407df17b167664ebf1dcaf3b4f009c68c9d79a2",
+      "source_anchor": "export function exportBoxOf("
+    },
+    {
+      "item": "buildExportDoc",
+      "reviewed": true,
+      "intent": "从原文档摘出选中元素构建透明底独立子文档：将各元素 frame 替换为 view 下的 screenFrame 并平移至 (0,0)，仅在整组均被选中时保留 groupId，同时剥离 doc.camera 与 camera.* 轨道避免下游重复施镜。",
+      "source_span": [
+        179,
+        211
+      ],
+      "tree_path": "fn.buildExportDoc",
+      "source_hash": "sha256:c7979be92888cc2aed3562b79537e056f6e2e57e3170019efa057714b6485517",
+      "source_anchor": "export function buildExportDoc("
+    },
+    {
+      "item": "groupIdOf",
+      "reviewed": true,
+      "intent": "仅当所属组合全部成员均在选区 picked 中时保留 groupId，否则返回 undefined 防止导出单个成员时带出整组底板。",
+      "source_span": [
+        220,
+        231
+      ],
+      "tree_path": "fn.groupIdOf",
+      "source_hash": "sha256:e2e2f625d4cf29a57f0ae97499a97dec95eaf977d3f13180fdfb4f345bcb1120",
+      "source_anchor": "function groupIdOf("
+    },
+    {
+      "item": "SvgExportOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        235,
+        239
+      ],
+      "tree_path": "interface.SvgExportOptions",
+      "source_hash": "sha256:6880e91ef43842fb8953da2602b3b0018fcf8f77c08eb8fc0b39600af40dd0a6",
+      "source_anchor": "export interface SvgExportOptions {"
+    },
+    {
+      "item": "shapesToSvg",
+      "reviewed": true,
+      "intent": "将纯可见图形选区生成带 XML 头的独立 SVG 字符串：按 buildExportDoc 平移坐标系后为每个图形建外层 <g>（位移、绕中心旋转、opacity、CSS filter/blend）与内层 <svg>，将 imageFill 内联为 data URL 并复用 render-dom::syncShape 同步几何与 defs。",
+      "source_span": [
+        248,
+        294
+      ],
+      "tree_path": "fn.shapesToSvg",
+      "source_hash": "sha256:d7abc610d14e9a4449069c5bcc96cdad42f79167124697cb9bbe81f41539b72c",
+      "source_anchor": "export async function shapesToSvg("
+    },
+    {
+      "item": "round",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        296,
+        298
+      ],
+      "tree_path": "fn.round",
+      "source_hash": "sha256:34175378cc4477ec3542329e5f82b064dffacd6b448e470a906c5acff5f883e0",
+      "source_anchor": "function round(v: number): number {"
+    },
+    {
+      "item": "inlineImage",
+      "reviewed": true,
+      "intent": "把图形 imageFill 引用的 blob/远程 URL 读取并转为 data URL 以便脱机打开 SVG；已是 data URL 原样返回，获取失败返回 null。",
+      "source_span": [
+        306,
+        324
+      ],
+      "tree_path": "fn.inlineImage",
+      "source_hash": "sha256:70640f65e62e3406fb5428f17eb916a4efc44c7b229bd065660f935ce85ef5fe",
+      "source_anchor": "async function inlineImage("
+    }
+  ]
+}

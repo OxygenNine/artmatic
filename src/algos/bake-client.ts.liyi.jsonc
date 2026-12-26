@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bake-client.ts",
+  "specs": [
+    {
+      "item": "BakedTexture",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        20
+      ],
+      "tree_path": "interface.BakedTexture",
+      "source_hash": "sha256:423cbd4775d681803680cb187f6bfcf2df229274ffe1d8b85846ecc54e8587b3",
+      "source_anchor": "export interface BakedTexture {"
+    },
+    {
+      "item": "Pending",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        22,
+        25
+      ],
+      "tree_path": "interface.Pending",
+      "source_hash": "sha256:557abd69c8382fe20f6af90431a30fc1b366fb53e941908535e89ef060ee3135",
+      "source_anchor": "interface Pending {"
+    },
+    {
+      "item": "BakeClient",
+      "reviewed": true,
+      "intent": "主线程侧烘焙客户端：管理 bake.worker.ts 生命周期，按缓存哈希复用已上传的 R8 纹理，对未命中的请求异步派发 Worker 并在完成后触发重绘。",
+      "source_span": [
+        27,
+        103
+      ],
+      "tree_path": "class.BakeClient",
+      "source_hash": "sha256:3b7b241756f1462e04644d9b61df07a8b5ffb1a9537d5286e8d22161bd7bd68d",
+      "source_anchor": "export class BakeClient {"
+    },
+    {
+      "item": "BakeClient::constructor",
+      "reviewed": true,
+      "intent": "启动 bake.worker.ts 模块 Worker，注册错误回退（将在飞请求记入 failed 防止每帧重发）与完成回调（上传 R8 纹理入缓存并调用 onReady）。",
+      "source_span": [
+        36,
+        64
+      ],
+      "tree_path": "class.BakeClient::method.constructor",
+      "source_hash": "sha256:aa88728ab4b9c52d6153b4ad674f96f7eb63c2217753c8082096c47dc73128d5",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "BakeClient::request",
+      "reviewed": true,
+      "intent": "按哈希查询烘焙纹理：已释放或曾失败直接返回 null，命中缓存立即返回，未命中且无同哈希在飞请求时向 Worker 投递烘焙任务并返回 null。",
+      "source_span": [
+        67,
+        81
+      ],
+      "tree_path": "class.BakeClient::method.request",
+      "source_hash": "sha256:3f61874d4c2eae8892ce42d2b15c6560bb5d56e6a5322781b3a0b309e6e0672c",
+      "source_anchor": "  request(hash: string, genId: string, params: Record<string, number | string>, seed: number): BakedTexture | null {"
+    },
+    {
+      "item": "BakeClient::uploadR8",
+      "reviewed": true,
+      "intent": "创建 WebGLTexture 并以 R8/NEAREST/CLAMP_TO_EDGE 上传 Uint8Array 烘焙数据，封装尺寸与 frontMax 返回 BakedTexture。",
+      "source_span": [
+        83,
+        93
+      ],
+      "tree_path": "class.BakeClient::method.uploadR8",
+      "source_hash": "sha256:e56a559cfed1a0af6371b6c39edc278a448ef611be6c1a7260e9dce2559493f1",
+      "source_anchor": "  private uploadR8(result: BakeResult): BakedTexture {"
+    },
+    {
+      "item": "BakeClient::dispose",
+      "reviewed": true,
+      "intent": "标记已释放、终止 Worker、删除缓存中全部 WebGL 纹理并清空 pending/cache/failed 集合。",
+      "source_span": [
+        95,
+        102
+      ],
+      "tree_path": "class.BakeClient::method.dispose",
+      "source_hash": "sha256:8a7f0869d2b567acc54341309f4dc0fbb695c81596c6d9dd585337ecbd9488bd",
+      "source_anchor": "  dispose(): void {"
+    }
+  ]
+}

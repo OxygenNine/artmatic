@@ -1,0 +1,247 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "layout3d-ops.ts",
+  "specs": [
+    {
+      "item": "LayoutNodeView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        52,
+        73
+      ],
+      "tree_path": "interface.LayoutNodeView",
+      "source_hash": "sha256:60402d56b2ced36079fd260920464e24360824201055b1394d01d2d3ed5bfd63",
+      "source_anchor": "export interface LayoutNodeView {"
+    },
+    {
+      "item": "LayoutReadView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        75,
+        82
+      ],
+      "tree_path": "interface.LayoutReadView",
+      "source_hash": "sha256:f8e06870528bf5a1218192ea4b34fbe2c624068f4779fd9309656534fa1d3ac1",
+      "source_anchor": "export interface LayoutReadView {"
+    },
+    {
+      "item": "view",
+      "reviewed": true,
+      "intent": "递归将 LayoutNode 转为精简只读视图（最大深度 6）：合并shape/gen 默认参数，mesh 仅在 full 且顶点数 ≤512 时附带坐标，shape.path 仅在 full 时附带正文否则只给字符数。",
+      "source_span": [
+        86,
+        133
+      ],
+      "tree_path": "fn.view",
+      "source_hash": "sha256:cec771a6379b8fe2f89f815124dfde16eed9e3e47a2f3d7b8f62c4b73b77502c",
+      "source_anchor": "function view(node: LayoutNode, depth: number, full: boolean): LayoutNodeView {"
+    },
+    {
+      "item": "layoutReadView",
+      "reviewed": true,
+      "intent": "汇总 3D 草稿的场景、相机、节点/网格/生成器/光源计数及根节点树视图。",
+      "source_span": [
+        135,
+        152
+      ],
+      "tree_path": "fn.layoutReadView",
+      "source_hash": "sha256:cd04dfefb1868861693280d26d0dc27a6b7ae33dd962ceaa1a804050d70b7919",
+      "source_anchor": "export function layoutReadView(clipId: string, doc: Layout3DDoc, full = false): LayoutReadView {"
+    },
+    {
+      "item": "layoutShapeCatalog",
+      "reviewed": true,
+      "intent": "从 SHAPES 注册表派生形状类型及其参数键、类型、取值域与默认值目录。",
+      "source_span": [
+        155,
+        171
+      ],
+      "tree_path": "fn.layoutShapeCatalog",
+      "source_hash": "sha256:8b93055336697aef61a97e03548b5a206b459c0cdfb3cfe8ed4fce1be76a55db",
+      "source_anchor": "export function layoutShapeCatalog(): Record<string, { params: Record<string, { type: string; min?: number; max?: number; options?: string[]; default: number | string }> }> {"
+    },
+    {
+      "item": "layoutGeneratorCatalog",
+      "reviewed": true,
+      "intent": "从 GENERATORS 注册表派生 3D 生成器类型及其参数键、类型、取值域与默认值目录。",
+      "source_span": [
+        174,
+        190
+      ],
+      "tree_path": "fn.layoutGeneratorCatalog",
+      "source_hash": "sha256:52becb2f4aa02745741de157f445723ba0f10849dbb1a0ffe38c14dafaa77fda",
+      "source_anchor": "export function layoutGeneratorCatalog(): Record<string, { params: Record<string, { type: string; min?: number; max?: number; options?: string[]; default: number | string }> }> {"
+    },
+    {
+      "item": "layoutLightCatalog",
+      "reviewed": true,
+      "intent": "构造元素光源类型、参数范围（LIGHT_RANGES）、按光源类型区分的默认值及强度/方向单位说明目录。",
+      "source_span": [
+        198,
+        233
+      ],
+      "tree_path": "fn.layoutLightCatalog",
+      "source_hash": "sha256:74fb7862a0a71b820ccee48e1d98972d951a74d87cfd2f6591c7fefeb04f3efb",
+      "source_anchor": "export function layoutLightCatalog(): {"
+    },
+    {
+      "item": "LayoutAddInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        237,
+        247
+      ],
+      "tree_path": "interface.LayoutAddInput",
+      "source_hash": "sha256:4e1eda5a1bf01895fc4e08139eae5d63811eaa997c6b8748898687bd64606e8e",
+      "source_anchor": "export interface LayoutAddInput {"
+    },
+    {
+      "item": "LayoutAddLightInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        250,
+        257
+      ],
+      "tree_path": "interface.LayoutAddLightInput",
+      "source_hash": "sha256:a266194f705a00470cab7d3eaf15149da56abce25471caaca10c159ab8393099",
+      "source_anchor": "export interface LayoutAddLightInput {"
+    },
+    {
+      "item": "LayoutEditInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        259,
+        284
+      ],
+      "tree_path": "type.LayoutEditInput",
+      "source_hash": "sha256:55df65b4e83928b9a4815c9d78d443a5ee8cdcbaa985b8db335e4b1238a4672d",
+      "source_anchor": "export type LayoutEditInput ="
+    },
+    {
+      "item": "assertHex",
+      "reviewed": true,
+      "intent": "校验 3D 材质或光源颜色必须为 3 位或 6 位 #hex，拒绝 @主题引用以免渲染静默变白。",
+      "source_span": [
+        292,
+        297
+      ],
+      "tree_path": "fn.assertHex",
+      "source_hash": "sha256:4709f9f009a80fe925af79470933cbd0d9a39b36bb373159bb3f4d03893563c4",
+      "source_anchor": "function assertHex(color: string | undefined): void {"
+    },
+    {
+      "item": "applyLightPatch",
+      "reviewed": true,
+      "intent": "校验光源补丁白名单与字段合法性后应用更新，并将数值参数夹取至 LIGHT_RANGES。",
+      "source_span": [
+        316,
+        337
+      ],
+      "tree_path": "fn.applyLightPatch",
+      "source_hash": "sha256:c24f98496a4c792a487943dbc6da08073f9cdc9eb9662af0bb83032ebc43a36c",
+      "source_anchor": "function applyLightPatch(node: { light: LayoutLightSettings; id: string }, patch: Partial<LayoutLightSettings>): void {"
+    },
+    {
+      "item": "LayoutEditResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        339,
+        345
+      ],
+      "tree_path": "interface.LayoutEditResult",
+      "source_hash": "sha256:8192d2779227d2ae18195723e829a8b19546a5f32e244c10720e42969c7541fd",
+      "source_anchor": "export interface LayoutEditResult {"
+    },
+    {
+      "item": "applyLayoutEdit",
+      "reviewed": true,
+      "intent": "直接在 Layout3DDoc 上执行 add/addLight/update/generator/meshMove/meshExtrude/meshDelete/remove/group/ungroup/boolean/camera/scene/replace 操作，校验节点预算、层级容器约束与参数白名单并抛 Error。",
+      "source_span": [
+        353,
+        582
+      ],
+      "tree_path": "fn.applyLayoutEdit",
+      "source_hash": "sha256:518e5f6d70be818785eeaa0c6753ff9ecdda45fb2da552d9833ed283f9896e6d",
+      "source_anchor": "export function applyLayoutEdit(doc: Layout3DDoc, input: LayoutEditInput): LayoutEditResult {"
+    },
+    {
+      "item": "Json",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        586,
+        586
+      ],
+      "tree_path": "type.Json",
+      "source_hash": "sha256:037043a859b742fd4de5e12aafce8047ddf61f7c0eb5870ccfd28de30bf2be5c",
+      "source_anchor": "type Json = Record<string, unknown>;"
+    },
+    {
+      "item": "asRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        588,
+        590
+      ],
+      "tree_path": "fn.asRecord",
+      "source_hash": "sha256:75c6cb8a82afc2715860874cec28f876ac5dae70617b76f2b9f52481b9aa8aa0",
+      "source_anchor": "function asRecord(v: unknown): Json | undefined {"
+    },
+    {
+      "item": "asVec",
+      "reviewed": true,
+      "intent": "校验并转换长度为 3 的有限数值三元组，非法时返回 undefined。",
+      "source_span": [
+        592,
+        596
+      ],
+      "tree_path": "fn.asVec",
+      "source_hash": "sha256:dbf1590297411286742beba4cf304c2e3f9db5a6c12743de0112a656acb22216",
+      "source_anchor": "function asVec(v: unknown): [number, number, number] | undefined {"
+    },
+    {
+      "item": "asStrings",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        598,
+        600
+      ],
+      "tree_path": "fn.asStrings",
+      "source_hash": "sha256:31a23b9dbea62f0f043df850495058a6003b8e7cb6793d670e24cfb206c57875",
+      "source_anchor": "function asStrings(v: unknown): string[] {"
+    },
+    {
+      "item": "asNumbers",
+      "reviewed": true,
+      "intent": "从未知数组过滤出非负整数索引列表。",
+      "source_span": [
+        602,
+        606
+      ],
+      "tree_path": "fn.asNumbers",
+      "source_hash": "sha256:f9c63360bc5afeb33b54e2272491701b6bf4aba9daca0aaa3947238a9efa467c",
+      "source_anchor": "function asNumbers(v: unknown): number[] {"
+    },
+    {
+      "item": "layoutEditFromArgs",
+      "reviewed": true,
+      "intent": "按 op 显式挑取工具入参字段构造强类型 LayoutEditInput，未知 op 或缺关键参数直接抛错以防止静默回退。",
+      "source_span": [
+        615,
+        726
+      ],
+      "tree_path": "fn.layoutEditFromArgs",
+      "source_hash": "sha256:df5dc529ad2de77b3f2d634610425357bce774d35f7b872c7841562c71713b6b",
+      "source_anchor": "export function layoutEditFromArgs(args: Json): LayoutEditInput {"
+    }
+  ]
+}

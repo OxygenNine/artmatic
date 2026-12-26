@@ -1,0 +1,172 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "matrix.ts",
+  "specs": [
+    {
+      "item": "FREE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        12,
+        12
+      ],
+      "source_hash": "sha256:e35df37c5d6d46e641b9640cc3a75568dcca518856898c02fb79bebac12da3ce",
+      "source_anchor": "export const FREE = 0;"
+    },
+    {
+      "item": "DARK",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        13,
+        13
+      ],
+      "source_hash": "sha256:46ee644ad5b4b50529b80f5e667be4fe6486d68bd59cc1a4c51348a0232dbfbb",
+      "source_anchor": "export const DARK = 1;"
+    },
+    {
+      "item": "LIGHT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        14,
+        14
+      ],
+      "source_hash": "sha256:1fa7e1b03532ee56977fecb7ee99907a11f11a239cf44561c905bc73235c0198",
+      "source_anchor": "export const LIGHT = 2;"
+    },
+    {
+      "item": "ModuleMatrix",
+      "reviewed": true,
+      "intent": "二维码/条码公共模块画布类：以三态（FREE/DARK/LIGHT）一维 Uint8Array 记录固定功能图形占位与数据填充结果。",
+      "source_span": [
+        16,
+        59
+      ],
+      "tree_path": "class.ModuleMatrix",
+      "source_hash": "sha256:b9fd92afa2639e294570a2f13eda0c234f14a205e295b211de4c4bb143035f0c",
+      "source_anchor": "export class ModuleMatrix {"
+    },
+    {
+      "item": "ModuleMatrix::constructor",
+      "reviewed": true,
+      "intent": "分配 w*h 大小的模块状态缓冲（初始全为 FREE）。",
+      "source_span": [
+        19,
+        24
+      ],
+      "tree_path": "class.ModuleMatrix::method.constructor",
+      "source_hash": "sha256:e105e9723fccba383de28932e6d3e18c9421a00bb262ca7c75853772d667fb7b",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "ModuleMatrix::idx",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        28
+      ],
+      "tree_path": "class.ModuleMatrix::method.idx",
+      "source_hash": "sha256:509c792339d50d22d92965ef68d68c3b851fd063ea1cf3993a48d6e702b71fcd",
+      "source_anchor": "  idx(x: number, y: number): number {"
+    },
+    {
+      "item": "ModuleMatrix::get",
+      "reviewed": true,
+      "intent": "读取坐标处模块状态，越界坐标按 LIGHT 返回。",
+      "source_span": [
+        31,
+        34
+      ],
+      "tree_path": "class.ModuleMatrix::method.get",
+      "source_hash": "sha256:b853f0ee9eaa61a992349e31bbccfa672bb0a117f622e55a018bb97d2bf3eeb5",
+      "source_anchor": "  get(x: number, y: number): number {"
+    },
+    {
+      "item": "ModuleMatrix::set",
+      "reviewed": true,
+      "intent": "安全写入坐标处模块状态，越界静默忽略。",
+      "source_span": [
+        36,
+        39
+      ],
+      "tree_path": "class.ModuleMatrix::method.set",
+      "source_hash": "sha256:1b1ae8336811d6748f8b01522501598d49e80b90e14cd0d68565cf81228c1c8c",
+      "source_anchor": "  set(x: number, y: number, v: number): void {"
+    },
+    {
+      "item": "ModuleMatrix::dark",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        43
+      ],
+      "tree_path": "class.ModuleMatrix::method.dark",
+      "source_hash": "sha256:909cc098de314b35e572d3ebb8341c66cc2c1f9965a1d2c1b34cd5a0c017c989",
+      "source_anchor": "  dark(x: number, y: number): void {"
+    },
+    {
+      "item": "ModuleMatrix::light",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        45,
+        47
+      ],
+      "tree_path": "class.ModuleMatrix::method.light",
+      "source_hash": "sha256:aebdc4ace8c05f599cac6b99de286df2885789406f096f0600a2080cdabaf5ee",
+      "source_anchor": "  light(x: number, y: number): void {"
+    },
+    {
+      "item": "ModuleMatrix::isFree",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        51
+      ],
+      "tree_path": "class.ModuleMatrix::method.isFree",
+      "source_hash": "sha256:fcc6cd4b1bb2ae8ac7513c0e7b1f201163cdb2ed35476dd4e4bcbcb900291215",
+      "source_anchor": "  isFree(x: number, y: number): boolean {"
+    },
+    {
+      "item": "ModuleMatrix::toBytes",
+      "reviewed": true,
+      "intent": "将矩阵转换为 R8 纹理字节流（DARK 写 255，其余写 0）。",
+      "source_span": [
+        54,
+        58
+      ],
+      "tree_path": "class.ModuleMatrix::method.toBytes",
+      "source_hash": "sha256:99059d7c0b652874cd7b7c027dae0baf202e0892306245403971dcaeca94674e",
+      "source_anchor": "  toBytes(): Uint8Array {"
+    },
+    {
+      "item": "fillBits",
+      "reviewed": true,
+      "intent": "按 order 指定的模块索引路径将字节流按 MSB 顺序循环铺满矩阵数据区。",
+      "source_span": [
+        71,
+        80
+      ],
+      "tree_path": "fn.fillBits",
+      "source_hash": "sha256:ca902b301c8f964aed9b8b4851075db17942d1110e277c4efeb3c53309116d2a",
+      "source_anchor": "export function fillBits(m: ModuleMatrix, order: readonly number[], bytes: Uint8Array): void {"
+    },
+    {
+      "item": "padFor",
+      "reviewed": true,
+      "intent": "基于 FNV-1a 与 SplitMix32 将种子文本确定性扩展为指定长度伪随机字节流，供结构复刻码填充剩余容量。",
+      "source_span": [
+        88,
+        103
+      ],
+      "tree_path": "fn.padFor",
+      "source_hash": "sha256:b68e91cbc52d9401b89931d9a69d85d28c0d227bf5e03ddeca45ac821347af30",
+      "source_anchor": "export function padFor(seedText: string, len: number): Uint8Array {"
+    }
+  ]
+}

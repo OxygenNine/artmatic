@@ -1,0 +1,151 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "font-inventory.ts",
+  "specs": [
+    {
+      "item": "FontTier",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        32
+      ],
+      "tree_path": "type.FontTier",
+      "source_hash": "sha256:c2199d5e1de94a537fe229cbffd53fb1cfbb146872b6120fa23ef82062380033",
+      "source_anchor": "export type FontTier = 'builtin' | 'platform' | 'user';"
+    },
+    {
+      "item": "FontInventoryEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        34,
+        45
+      ],
+      "tree_path": "interface.FontInventoryEntry",
+      "source_hash": "sha256:c0d8f95996a0f4155c0b655a6d52f95e97643bc6a6a176652d3e5c11ccba5128",
+      "source_anchor": "export interface FontInventoryEntry {"
+    },
+    {
+      "item": "FontInventory",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        47,
+        66
+      ],
+      "tree_path": "interface.FontInventory",
+      "source_hash": "sha256:cd1f21352ecddb0f612c65d7abccb8a0078e5a4288093be204a6baf5373a153e",
+      "source_anchor": "export interface FontInventory {"
+    },
+    {
+      "item": "FontInventoryInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        68,
+        74
+      ],
+      "tree_path": "interface.FontInventoryInput",
+      "source_hash": "sha256:1427f39b52e27d342de69fc7a2c1021620581055cf861162b611099830eaff65",
+      "source_anchor": "export interface FontInventoryInput {"
+    },
+    {
+      "item": "fontFamilyKey",
+      "reviewed": true,
+      "intent": "将字体族名去引号、合并空白并转小写，用于跨来源匹配键归一化。",
+      "source_span": [
+        77,
+        83
+      ],
+      "tree_path": "fn.fontFamilyKey",
+      "source_hash": "sha256:28e50661c26eff77a9c6feaebd1d0e6a44d5252a10c5416ce60c6f775db2bc29",
+      "source_anchor": "export function fontFamilyKey(name: string): string {"
+    },
+    {
+      "item": "inferFontTraits",
+      "reviewed": true,
+      "intent": "根据字体族名正则启发式推断角色（mono/display/text）与语言覆盖（cjk+latin 或 latin）。",
+      "source_span": [
+        95,
+        100
+      ],
+      "tree_path": "fn.inferFontTraits",
+      "source_hash": "sha256:f30d38da77400538573f5473efed7b7460eaa85e6e4a3395eaa58a97523628e8",
+      "source_anchor": "export function inferFontTraits(family: string): { role: FontRole; scripts: FontScript[] } {"
+    },
+    {
+      "item": "preinstalledKeySet",
+      "reviewed": true,
+      "intent": "构建指定 OS 已知预装字体（含额外名单与本地化别名）的归一化键集合。",
+      "source_span": [
+        103,
+        105
+      ],
+      "tree_path": "fn.preinstalledKeySet",
+      "source_hash": "sha256:f0287a6d36bf374aeeba0dc9bbe945ea6c8f58bc85f4341056d55cba41021e5c",
+      "source_anchor": "export function preinstalledKeySet(os: FontOs): Set<string> {"
+    },
+    {
+      "item": "LocalFontClassification",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        107,
+        110
+      ],
+      "tree_path": "interface.LocalFontClassification",
+      "source_hash": "sha256:f4bcb67f28b6f280d48966eee414d99e68fbe87d7d9f93b5bbc7777d92bfa89d",
+      "source_anchor": "export interface LocalFontClassification {"
+    },
+    {
+      "item": "classifyLocalFamilies",
+      "reviewed": true,
+      "intent": "按与 OS 预装集合的差集将本机枚举到的族名去重拆分为系统预装与用户自装两类。",
+      "source_span": [
+        113,
+        127
+      ],
+      "tree_path": "fn.classifyLocalFamilies",
+      "source_hash": "sha256:f28146456b4c858ffd6d25b09805a31e3c0d246c19a4109846265ec4d8bc3695",
+      "source_anchor": "export function classifyLocalFamilies(families: readonly string[], os: FontOs): LocalFontClassification {"
+    },
+    {
+      "item": "osLabel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        129,
+        131
+      ],
+      "tree_path": "fn.osLabel",
+      "source_hash": "sha256:1c283b412915262d9e1663e395417b575cc07bbd75581494cdb352610ea87fb4",
+      "source_anchor": "function osLabel(os: FontOs): string {"
+    },
+    {
+      "item": "localEntry",
+      "reviewed": true,
+      "intent": "将用户自装本地字体族名及字重/斜体概况转为带启发式提示的 FontInventoryEntry（portable 为 false）。",
+      "source_span": [
+        133,
+        153
+      ],
+      "tree_path": "fn.localEntry",
+      "source_hash": "sha256:15825d8e5f2f23995102c73aa09d9038c9dcc55755ee589239f98ac42a3feba4",
+      "source_anchor": "function localEntry("
+    },
+    {
+      "item": "buildFontInventory",
+      "reviewed": true,
+      "intent": "组装内置（portable）、当前 OS 可渲染的预装平台档、以及经 Local Font Access 集合差剔除内置与系统预装后的用户自装三档字体清单，并过滤产出当前可用的角色推荐列表与核验说明。",
+      "source_span": [
+        161,
+        257
+      ],
+      "tree_path": "fn.buildFontInventory",
+      "source_hash": "sha256:d47b0700a11583bcbdbcaff60b81aba8963f744eca3c9783bb0047193fadf9b8",
+      "source_anchor": "export function buildFontInventory(input: FontInventoryInput): FontInventory {"
+    }
+  ]
+}

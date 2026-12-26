@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/dims.ts",
+  "specs": [
+    {
+      "item": "evenDims",
+      "reviewed": true,
+      "intent": "将宽高规整为不小于 2 的偶数（向下取偶），非有限输入回退为 2，且操作必须幂等，以满足 H.264 编码器对偶数尺寸的要求。",
+      "source_span": [
+        14,
+        20
+      ],
+      "tree_path": "fn.evenDims",
+      "source_hash": "sha256:355a9ca6050d40c2351fc5247df9e10ad8495fa9ddab7fbf02a16cf91c50adb4",
+      "source_anchor": "export function evenDims(w: number, h: number): { w: number; h: number } {"
+    }
+  ]
+}

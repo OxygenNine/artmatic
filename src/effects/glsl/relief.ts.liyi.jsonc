@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "relief.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "视差浮雕着色器：以 Rec.601 亮度作为高度场，沿 angle 方向以 N=64 步从高度 1.0 向下步进执行视差遮蔽求交；命中 surfH >= rayH 时在上一步交点与当前步之间线性插值定位精确 hitPos 并采样输出；通过 floats 绑定 u_amount 与 u_angle。",
+      "source_span": [
+        12,
+        51
+      ],
+      "source_hash": "sha256:5d000aa6368da3604cf4990ccec11b503ba8e0883ffe07f1f6f5e153739fd900",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

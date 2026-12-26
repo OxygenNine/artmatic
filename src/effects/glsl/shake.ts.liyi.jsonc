@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shake.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "整帧抖动着色器：以 floor(u_time * u_speed) 量化时间刻度，通过一维正弦哈希对 X/Y 生成 [-1, 1] 独立随机位移并乘以 u_amount 像素步长平移整帧采样。",
+      "source_span": [
+        11,
+        26
+      ],
+      "source_hash": "sha256:4f87c192941c0220ed1eb10c965e2a373c044dafc9d9911cb58a2a5e826fe4ee",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

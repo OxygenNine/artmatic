@@ -1,0 +1,318 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/sources.ts",
+  "specs": [
+    {
+      "item": "AlgoResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        35
+      ],
+      "tree_path": "type.AlgoResolver",
+      "source_hash": "sha256:76c434075dc5013ac1f50044dc7a75d526dd8252a2dd6adfae057849d18c684f",
+      "source_anchor": "export type AlgoResolver = (clip: SourceClip, t: number, frame: number) => SourceTexture | null;"
+    },
+    {
+      "item": "VideoResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        41
+      ],
+      "tree_path": "type.VideoResolver",
+      "source_hash": "sha256:096c5f3b974476d6e24e5ad698179fd32b4e7ef4b06fcd0140b75ad82458be47",
+      "source_anchor": "export type VideoResolver = (clip: SourceClip, t: number, frame: number) => SourceTexture | null;"
+    },
+    {
+      "item": "ThreeResolver",
+      "reviewed": true,
+      "intent": "three 源同步解析器接口，每个独立渲染消费方（主预览/闪回/烘焙面）必须持有独立绑定实例以免帧状态串扰。",
+      "source_span": [
+        50,
+        50
+      ],
+      "tree_path": "type.ThreeResolver",
+      "source_hash": "sha256:f7cd479ba82d0f7108a271667c0fda7d90147a8452df7ef98764ecd5fb9ef5b0",
+      "source_anchor": "export type ThreeResolver = (clip: SourceClip, t: number, frame: number) => SourceTexture | null;"
+    },
+    {
+      "item": "LayoutResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        56
+      ],
+      "tree_path": "type.LayoutResolver",
+      "source_hash": "sha256:cef31f157f12522afcf158c91b7b2609c1bda933e46d5df4a5024b8cb7056838",
+      "source_anchor": "export type LayoutResolver = ThreeResolver;"
+    },
+    {
+      "item": "ImageResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        59,
+        59
+      ],
+      "tree_path": "type.ImageResolver",
+      "source_hash": "sha256:28418a88cfd1994749dc2b3ba1c0b9e9ac578735c1bc9c9c884816106b5de0ad",
+      "source_anchor": "export type ImageResolver = (assetId: string) => ImageEntry | null;"
+    },
+    {
+      "item": "AssetPixelsRecord",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        68,
+        74
+      ],
+      "tree_path": "interface.AssetPixelsRecord",
+      "source_hash": "sha256:eb48d642e9f2b5bdab143dda0d3271cf03d52b5d1438fb57e112fdf9c71cee2f",
+      "source_anchor": "export interface AssetPixelsRecord {"
+    },
+    {
+      "item": "TextResolver",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        81,
+        86
+      ],
+      "tree_path": "type.TextResolver",
+      "source_hash": "sha256:8bdbf9f4a47da971196edc43592b383656e9c28efef42d6a7ef3ed6f137bb139",
+      "source_anchor": "export type TextResolver = ("
+    },
+    {
+      "item": "SourceManager",
+      "reviewed": true,
+      "intent": "SourceClip 与蒙版/像素资源的同步解析中心：缓存纯色与图片纹理（以登记项对象身份为版本号自动失效），对异步未就绪源返回 null，仅对经 assetOffline 探针确认缺失的媒体返回脱机占位图纹理。",
+      "source_span": [
+        93,
+        335
+      ],
+      "tree_path": "class.SourceManager",
+      "source_hash": "sha256:10a2250688865bd2f6eb5d09703d3ca1ef1fadb6d48e7f35b6bb1dc259a9daca",
+      "source_anchor": "export class SourceManager {"
+    },
+    {
+      "item": "SourceManager.constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        122,
+        122
+      ],
+      "tree_path": "class.SourceManager::method.constructor",
+      "source_hash": "sha256:70c631a9352fa554eadd3c8c42f6a17bc3c04ea4b62a4d9b6c93c63c020ef532",
+      "source_anchor": "  constructor(private readonly kit: Kit) {}"
+    },
+    {
+      "item": "SourceManager.setAssetOfflineProbe",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        125,
+        127
+      ],
+      "tree_path": "class.SourceManager::method.setAssetOfflineProbe",
+      "source_hash": "sha256:4c5dba75fac18e59b185e3e44dba4a47456b8c04a87fb3fcc4dc3db5c304fc4d",
+      "source_anchor": "  setAssetOfflineProbe(fn: ((assetId: string) => boolean) | null): void {"
+    },
+    {
+      "item": "SourceManager.setOfflineLabel",
+      "reviewed": true,
+      "intent": "更新脱机占位图提示文字；文字变化时销毁旧纹理以便按新语言重绘。",
+      "source_span": [
+        130,
+        137
+      ],
+      "tree_path": "class.SourceManager::method.setOfflineLabel",
+      "source_hash": "sha256:44c1b548c69df7b602a1a84fb5f03e0cd4b8de8a5fdfd6f340a4f7bba97a94ca",
+      "source_anchor": "  setOfflineLabel(label: string): void {"
+    },
+    {
+      "item": "SourceManager.offlineTexture",
+      "reviewed": true,
+      "intent": "懒建并缓存脱机媒体占位图纹理，统一经 uploadImage 上传保证 Y 轴朝向正确。",
+      "source_span": [
+        145,
+        159
+      ],
+      "tree_path": "class.SourceManager::method.offlineTexture",
+      "source_hash": "sha256:8b4ab9749aa375c09b3673445cfe2ac29de8dc936396954447fef583b5800a14",
+      "source_anchor": "  private offlineTexture(): SourceTexture | null {"
+    },
+    {
+      "item": "SourceManager.setAlgoResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        161,
+        163
+      ],
+      "tree_path": "class.SourceManager::method.setAlgoResolver",
+      "source_hash": "sha256:862377a013837e673167793c15a6916dcafb2cf438de83a90fa97ce694a827ff",
+      "source_anchor": "  setAlgoResolver(r: AlgoResolver | null): void {"
+    },
+    {
+      "item": "SourceManager.setTextResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        165,
+        167
+      ],
+      "tree_path": "class.SourceManager::method.setTextResolver",
+      "source_hash": "sha256:bec214f8ee0f568287f4ef7024815bd3d30f2237881ceca4d25e40d9de5502aa",
+      "source_anchor": "  setTextResolver(r: TextResolver | null): void {"
+    },
+    {
+      "item": "SourceManager.setVideoResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        169,
+        171
+      ],
+      "tree_path": "class.SourceManager::method.setVideoResolver",
+      "source_hash": "sha256:76670536a1103d815998b2a96f7eef9a6c87302c08e4d4b25af798f96daca218",
+      "source_anchor": "  setVideoResolver(r: VideoResolver | null): void {"
+    },
+    {
+      "item": "SourceManager.setThreeResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        174,
+        176
+      ],
+      "tree_path": "class.SourceManager::method.setThreeResolver",
+      "source_hash": "sha256:17a43090db187bfdefb23aa338ff862367adf66f058176709d3dbcbce695f3b1",
+      "source_anchor": "  setThreeResolver(r: ThreeResolver | null): void {"
+    },
+    {
+      "item": "SourceManager.setLayoutResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        179,
+        181
+      ],
+      "tree_path": "class.SourceManager::method.setLayoutResolver",
+      "source_hash": "sha256:3964501f060dccd914c2ec379fa64a4c89c4aa8ad975852dd0768b2456ee2162",
+      "source_anchor": "  setLayoutResolver(r: LayoutResolver | null): void {"
+    },
+    {
+      "item": "SourceManager.setImageResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        184,
+        186
+      ],
+      "tree_path": "class.SourceManager::method.setImageResolver",
+      "source_hash": "sha256:e0dcbd080c37ca058357ed72bd590e2347945aa6ef2c33ebc0d15297f894fc87",
+      "source_anchor": "  setImageResolver(r: ImageResolver | null): void {"
+    },
+    {
+      "item": "SourceManager.resolve",
+      "reviewed": true,
+      "intent": "按 SourceClip.source.type 同步分派并解析当前帧纹理；未就绪异步源返回 null，确认脱机的 image/video 返回占位图，text/subtitle 共用带 kit 尺寸的 textResolver。",
+      "source_span": [
+        188,
+        218
+      ],
+      "source_hash": "sha256:e87b03364ab998b7fca56909476391f4051641dab62e633b0580bf376e11c9be",
+      "source_anchor": "  readonly resolve: SourceResolver = (clip, t, frame) => {"
+    },
+    {
+      "item": "SourceManager.solid",
+      "reviewed": true,
+      "intent": "按颜色串缓存并生成 1×1 RGBA8 纯色纹理。",
+      "source_span": [
+        220,
+        237
+      ],
+      "tree_path": "class.SourceManager::method.solid",
+      "source_hash": "sha256:38c0731f5114682f69a46a9ad6bffcb68b5b41f0c73d219899450553aef31101",
+      "source_anchor": "  private solid(color: string): SourceTexture {"
+    },
+    {
+      "item": "SourceManager.imageTexture",
+      "reviewed": true,
+      "intent": "按 assetId 缓存图片纹理并用 ImageEntry 对象身份作版本号；内容替换时自动删旧重传。",
+      "source_span": [
+        245,
+        253
+      ],
+      "tree_path": "class.SourceManager::method.imageTexture",
+      "source_hash": "sha256:1b46076ca55839d5c272131a7f67f00335f42b0c71c9986022b2192c96fd591c",
+      "source_anchor": "  private imageTexture(assetId: string, entry: ImageEntry): SourceTexture {"
+    },
+    {
+      "item": "SourceManager.uploadImage",
+      "reviewed": true,
+      "intent": "唯一图片/视频 canvas 纹理上传入口：仅在此处开启 UNPACK_FLIP_Y_WEBGL 上传并在结束后复原为 false。",
+      "source_span": [
+        272,
+        284
+      ],
+      "tree_path": "class.SourceManager::method.uploadImage",
+      "source_hash": "sha256:2f2c8181fc44a3b7000fe4de1147b02086466525e9cd3ff23712d2f8a8396691",
+      "source_anchor": "  uploadImage(source: TexImageSource, w: number, h: number): SourceTexture {"
+    },
+    {
+      "item": "SourceManager.resolveImageEntry",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        292,
+        294
+      ],
+      "tree_path": "class.SourceManager::method.resolveImageEntry",
+      "source_hash": "sha256:7313f4900df8c46fb4993d24545143424ae78829b8cc421ec6888cb44b77b661",
+      "source_anchor": "  resolveImageEntry(assetId: string): ImageEntry | null {"
+    },
+    {
+      "item": "SourceManager.resolveAssetImage",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        302,
+        305
+      ],
+      "tree_path": "class.SourceManager::method.resolveAssetImage",
+      "source_hash": "sha256:c293760305a51956baf1073c5f128c50352b338ce1e85cd36cff60609cf0ba78",
+      "source_anchor": "  resolveAssetImage(assetId: string): SourceTexture | null {"
+    },
+    {
+      "item": "SourceManager.invalidateImage",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        308,
+        313
+      ],
+      "tree_path": "class.SourceManager::method.invalidateImage",
+      "source_hash": "sha256:4660e8771f8772a2987a4a97c44a73ce9f4a3ef9590ab4207120f2d3a1fd94fd",
+      "source_anchor": "  invalidateImage(assetId: string): void {"
+    },
+    {
+      "item": "SourceManager.resolveAssetPixels",
+      "reviewed": true,
+      "intent": "为 CPU 侧图分析缓存并返回图片 RGBA 像素记录，以登记项对象身份自动失效。",
+      "source_span": [
+        324,
+        334
+      ],
+      "tree_path": "class.SourceManager::method.resolveAssetPixels",
+      "source_hash": "sha256:3b39fe6f57ab8325964bed364ea9e4cab2231165cda04d682be58a02af691f31",
+      "source_anchor": "  resolveAssetPixels(assetId: string): AssetPixelsRecord | null {"
+    }
+  ]
+}

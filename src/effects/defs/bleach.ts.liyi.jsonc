@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bleach.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'bleach'，与 glsl/bleach.ts 配对注册去饱和度特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:3dc8a6046a6bd24157b5fa8ed545eeac47022c215080c31a59ebb8496a8f0cf9",
+      "source_anchor": "export const id = 'bleach';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.bleach'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:46bad898cb1e10d21a7820840bb8c0bac5aad863e7b4032f317dc1652fce2f94",
+      "source_anchor": "export const nameKey = 'fx.bleach';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义去饱和度特效参数表：仅含 amount（range 0..1 步长 0.01 默认 0.5），控制高对比度灰度结果与原图颜色的混合权重。",
+      "source_span": [
+        5,
+        7
+      ],
+      "source_hash": "sha256:fcf921f3de43ffb5dac008c9c9f45c0367b106e308a22c90570465c2575172fa",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "runtime.ts",
+  "specs": [
+    {
+      "item": "ThreeResolver",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        51,
+        51
+      ],
+      "tree_path": "type.ThreeResolver",
+      "source_hash": "sha256:f7cd479ba82d0f7108a271667c0fda7d90147a8452df7ef98764ecd5fb9ef5b0",
+      "source_anchor": "export type ThreeResolver = (clip: SourceClip, t: number, frame: number) => SourceTexture | null;"
+    },
+    {
+      "item": "ThreeProbe",
+      "reviewed": true,
+      "intent": "three 片段试跑诊断结果，区分布置语法检查（syntax）与真实渲染（render），并汇报 drawCalls 与非黑非透明像素占比 filled。",
+      "source_span": [
+        54,
+        63
+      ],
+      "tree_path": "interface.ThreeProbe",
+      "source_hash": "sha256:abbbc7dc3911061ae40157f9159a4f84f6994b3aabdfe48bbf17b3ce1f68d350",
+      "source_anchor": "export interface ThreeProbe {"
+    },
+    {
+      "item": "ThreeRuntime",
+      "reviewed": true,
+      "intent": "three.js 独立上下文运行时接口，支持按消费方隔离绑定纹理解析器、真实尺寸试跑探测、按片段回收与全量销毁。",
+      "source_span": [
+        65,
+        77
+      ],
+      "tree_path": "interface.ThreeRuntime",
+      "source_hash": "sha256:cb7bd060ae14c257d6be988bc26082101c08c0a70a470d8df6ccbb79a12fff0f",
+      "source_anchor": "export interface ThreeRuntime {"
+    },
+    {
+      "item": "Slot",
+      "reviewed": true,
+      "intent": "单个消费方槽位的纹理缓存与上次渲染帧/尺寸/参数签名。",
+      "source_span": [
+        79,
+        92
+      ],
+      "tree_path": "interface.Slot",
+      "source_hash": "sha256:7078f1289493aaf9606aa6340d119a8e07f0d5187844e5969de8ba96eca24ec4",
+      "source_anchor": "interface Slot {"
+    },
+    {
+      "item": "Inst",
+      "reviewed": true,
+      "intent": "单个 three 片段的运行期实例状态，持有当前源码、重建签名、scene/camera/ctrl、各消费方纹理槽及素材纹理缓存。",
+      "source_span": [
+        94,
+        112
+      ],
+      "tree_path": "interface.Inst",
+      "source_hash": "sha256:7e13d7b731998dc2f487fd52d732c658adcd8d0c8603ac944abd8adf380498d2",
+      "source_anchor": "interface Inst {"
+    },
+    {
+      "item": "ThreeModule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        114,
+        114
+      ],
+      "tree_path": "type.ThreeModule",
+      "source_hash": "sha256:b025ab2357c9d10505a1da4eb71be98ccd85d9ca520bef4856ae5d4ae18fc7d0",
+      "source_anchor": "type ThreeModule = typeof import('three');"
+    },
+    {
+      "item": "disposeTree",
+      "reviewed": true,
+      "intent": "安全遍历 scene 对象树并去重销毁所有几何体、材质及其挂载的纹理属性，容忍用户自定义对象抛错。",
+      "source_span": [
+        121,
+        154
+      ],
+      "tree_path": "fn.disposeTree",
+      "source_hash": "sha256:8f8512b1086b019017c4daedaffaa4956b49bd4b24e37a0a7cc451535f2a24d2",
+      "source_anchor": "function disposeTree(root: any): void {"
+    },
+    {
+      "item": "messageOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        156,
+        159
+      ],
+      "tree_path": "fn.messageOf",
+      "source_hash": "sha256:4e9b2d5b4259f7afed821c34d13cf3d976347794e7b747f699297ecc56759176",
+      "source_anchor": "function messageOf(err: unknown): string {"
+    },
+    {
+      "item": "createThreeRuntime",
+      "reviewed": true,
+      "intent": "创建独占独立 WebGLRenderer 上下文（premultipliedAlpha: false）的 three.js 运行时，同步为 main/recall/bake 等消费方渲染并上传独立纹理。",
+      "source_span": [
+        161,
+        652
+      ],
+      "tree_path": "fn.createThreeRuntime",
+      "source_hash": "sha256:738225e6d247ce810631c8e408ce85bc3c8041678a8f1bb2dab7bb2bbaed3625",
+      "source_anchor": "export function createThreeRuntime("
+    },
+    {
+      "item": "createThreeRuntime::ensureModule",
+      "reviewed": true,
+      "intent": "懒加载并缓存 three 模块，加载失败时记录一次错误并后续返回 null。",
+      "source_span": [
+        198,
+        212
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.ensureModule",
+      "source_hash": "sha256:522d96fae2a1dbbed3c6436c931b472b394887fc4c4e7395014724c63b46ab9c",
+      "source_anchor": "  function ensureModule(): Promise<ThreeModule | null> {"
+    },
+    {
+      "item": "createThreeRuntime::ensureRenderer",
+      "reviewed": true,
+      "intent": "按需创建关闭预乘 alpha、像素比为 1 的共用离屏 WebGLRenderer 实例。",
+      "source_span": [
+        214,
+        238
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.ensureRenderer",
+      "source_hash": "sha256:bb07c4affc281e980b06d5c285647445401cdbc1fd09d0ad523f4bad71d74090",
+      "source_anchor": "  function ensureRenderer(m: ThreeModule): any {"
+    },
+    {
+      "item": "createThreeRuntime::dropInst",
+      "reviewed": true,
+      "intent": "依次执行用户 ctrl.dispose、disposeTree 清理场景、删除主上下文消费方纹理及释放 three 侧素材纹理。",
+      "source_span": [
+        240,
+        258
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.dropInst",
+      "source_hash": "sha256:ce5a3eaa880a3fd2c9bfa9705b64d07b28ae560420c0bcdc4939b43cd1bb7630",
+      "source_anchor": "  function dropInst(inst: Inst): void {"
+    },
+    {
+      "item": "createThreeRuntime::assetTexture",
+      "reviewed": true,
+      "intent": "将主链已解码图片素材上传并按 ImageEntry 引用身份缓存为 SRGBColorSpace THREE.Texture，未就绪返回 null。",
+      "source_span": [
+        266,
+        286
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.assetTexture",
+      "source_hash": "sha256:e838db1676e51f9491f0cd7997c66ede4ad936576c2ea41141d67c2a1e644a1b",
+      "source_anchor": "  function assetTexture(inst: Inst, assetId: string): any | null {"
+    },
+    {
+      "item": "createThreeRuntime::paramValuesFor",
+      "reviewed": true,
+      "intent": "基于当前工程解析上下文与 clipStart 求值并夹取 three 片段在绝对时刻 t 的全部参数。",
+      "source_span": [
+        295,
+        303
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.paramValuesFor",
+      "source_hash": "sha256:2b0f6341ff014972ff6ee9f404410b2221795359c1fcb9d13deb240833eb86d0",
+      "source_anchor": "  function paramValuesFor("
+    },
+    {
+      "item": "createThreeRuntime::build",
+      "reviewed": true,
+      "intent": "编译代码、构造 ThreeApiContext 并执行 create(THREE, ctx) 初始化实例场景与控制器，捕获校验与运行期构建错误。",
+      "source_span": [
+        305,
+        381
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.build",
+      "source_hash": "sha256:92f5096eadeed5efbe302a2c4690fea1b4746cdeccbdb8c86f05e368bbca158b",
+      "source_anchor": "  function build(clip: SourceClip, code: string, w: number, h: number): Inst {"
+    },
+    {
+      "item": "createThreeRuntime::instanceFor",
+      "reviewed": true,
+      "intent": "复用代码与 rebuild 签名均未变的已有片段实例，任一变化时销毁旧实例并重新 build。",
+      "source_span": [
+        383,
+        397
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.instanceFor",
+      "source_hash": "sha256:e25d32caa46a2a2ca10b36dd13f7507f6c009f9a7ccb2d118598546f9765d6c2",
+      "source_anchor": "  function instanceFor(clip: SourceClip, code: string, w: number, h: number): Inst {"
+    },
+    {
+      "item": "createThreeRuntime::upload",
+      "reviewed": true,
+      "intent": "按消费方创建或复用主 Kit WebGLTexture，并以与 SourceManager.uploadImage 一致的 Y 轴翻转规则上传 three canvas 内容。",
+      "source_span": [
+        400,
+        434
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.upload",
+      "source_hash": "sha256:883beed43ba15c611db3ea161316d9f4dee1d37abbaa60647dcd9310ecfd31bc",
+      "source_anchor": "  function upload("
+    },
+    {
+      "item": "createThreeRuntime::renderInst",
+      "reviewed": true,
+      "intent": "处理尺寸变化（setSize 与 resize/相机 aspect 更新）、调用 update(localSec, localFrame)，并在保存/还原 renderTarget 与 autoClear 的保护下执行自定义 render 或默认渲染。",
+      "source_span": [
+        436,
+        474
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.renderInst",
+      "source_hash": "sha256:799476dfbdb71146c624e06b08a32e8e45b6ba4d3fece3960f8047d8790af807",
+      "source_anchor": "  function renderInst(inst: Inst, localSec: number, localFrame: number, w: number, h: number): void {"
+    },
+    {
+      "item": "createThreeRuntime::syncParams",
+      "reviewed": true,
+      "intent": "将求值合并后的参数就地写入 ctx.params，保持用户代码保存的对象引用持续有效。",
+      "source_span": [
+        480,
+        484
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.syncParams",
+      "source_hash": "sha256:05c876aa6b97fc6aba3a9f901fed06313f30bda8b06714abac1feab3dc78c97d",
+      "source_anchor": "  function syncParams(inst: Inst, merged: Record<string, number | string>): void {"
+    },
+    {
+      "item": "createThreeRuntime::paramsSignature",
+      "reviewed": true,
+      "intent": "拼接当前全部参数键值生成签名字符串，用于判断静态帧暂停调参时是否需要重渲。",
+      "source_span": [
+        487,
+        491
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.paramsSignature",
+      "source_hash": "sha256:c72a8d731d0ccaa2c99630152601975137784c8bc7f9dfabc5cca937f2008c10",
+      "source_anchor": "  function paramsSignature(merged: Record<string, number | string>): string {"
+    },
+    {
+      "item": "createThreeRuntime::sampleFrame",
+      "reviewed": true,
+      "intent": "在渲染完成后读取 renderer drawCalls 并回读像素统计非纯黑且非全透明像素占比 filled。",
+      "source_span": [
+        501,
+        519
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.sampleFrame",
+      "source_hash": "sha256:0c4a37f287a36684925add854fa621b5371d37187c2327840dab3d7d4f37b34b",
+      "source_anchor": "  function sampleFrame(w: number, h: number): { drawCalls: number; filled: number } {"
+    },
+    {
+      "item": "createThreeRuntime::bind",
+      "reviewed": true,
+      "intent": "返回绑定到指定消费方名称的同步 SourceResolver：懒加载 three 模块（就绪后触发 onReady）、就地同步参数、命中同帧同参同尺寸槽位则复用、否则渲染并上传。",
+      "source_span": [
+        521,
+        577
+      ],
+      "tree_path": "fn.createThreeRuntime::fn.bind",
+      "source_hash": "sha256:6f52f8ea40221c32f0d4282747838de22cd9164ded25a63eaf1b63ce200e0f1e",
+      "source_anchor": "  function bind(consumer: string): ThreeResolver {"
+    },
+    {
+      "item": "createThreeRuntime::probe",
+      "reviewed": true,
+      "intent": "以指定宽高执行语法编译、three 加载、实例构建、一帧渲染及像素采样，返回包含 checked/drawCalls/filled 的完整探测诊断。",
+      "source_span": [
+        581,
+        637
+      ],
+      "tree_path": "fn.createThreeRuntime::method.probe",
+      "source_hash": "sha256:3e2418d6901c1514f534caa5337acd1782eebcff16b89aadd1a63d355491a96d",
+      "source_anchor": "    async probe(clip, w, h) {"
+    },
+    {
+      "item": "createThreeRuntime::forget",
+      "reviewed": true,
+      "intent": "释放并移除指定 clipId 的 three 实例及其所有消费方纹理与素材纹理。",
+      "source_span": [
+        638,
+        643
+      ],
+      "tree_path": "fn.createThreeRuntime::method.forget",
+      "source_hash": "sha256:1b8d4a3e91b242ddcd410f90cf4d0f418bfb9efb558f6fe6ece37c2de1bb8b82",
+      "source_anchor": "    forget(clipId) {"
+    },
+    {
+      "item": "createThreeRuntime::dispose",
+      "reviewed": true,
+      "intent": "清理全部 three 片段实例并销毁共用的 WebGLRenderer 与离屏 canvas。",
+      "source_span": [
+        644,
+        650
+      ],
+      "tree_path": "fn.createThreeRuntime::method.dispose",
+      "source_hash": "sha256:fa063ac0489b03d2a08bc5ba000622f343ae47e290b76944e52f8f03344defd6",
+      "source_anchor": "    dispose() {"
+    }
+  ]
+}

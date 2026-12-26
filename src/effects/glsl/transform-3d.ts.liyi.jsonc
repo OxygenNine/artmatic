@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "transform-3d.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "3D 平面射线反投影着色器（启用 linearFilter）：由欧拉角与 u_time * u_spin * DEG 自转分量构建 Z·Y·X 旋转矩阵 R，以焦距 f = mix(8.0, 0.9, u_perspective) 做射线与平面 center = (0,0,f/zoom) 求交；先于地平线退化返回前求 fwidth(uv)，再依 u_edge 分支执行 clamp、fract 平铺、bounce 镜像或基于 fwidth 的一像素边缘羽化透明遮罩。",
+      "source_span": [
+        15,
+        81
+      ],
+      "source_hash": "sha256:113bd2ae6b5349ebffb1f64957303ace824c099e861965550097284547c2afc1",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

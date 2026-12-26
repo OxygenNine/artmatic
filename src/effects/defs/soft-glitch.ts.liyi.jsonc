@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "soft-glitch.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:1301952c2c498202af9b88adf10f382eed82447f51f8cc0024802d9eda882efc",
+      "source_anchor": "export const id = 'soft-glitch';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:08dce0606b76062477b89dce7e9be7749f656fd19c366c8d3281c956bdd07197",
+      "source_anchor": "export const nameKey = 'fx.softGlitch';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义软故障特效参数：故障强度 amount（0..50，默认 15）与演化时间倍率 speed（0.1..5，默认 2）。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:dc2606eda1740ceeba28db9dc2279ec70ffa27d15221e7e5b12c2665a5b6bb8a",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

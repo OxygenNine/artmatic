@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grid.ts",
+  "specs": [
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "tenprint 生成器 build 方法：在 cols×rows 网格内缩 inset 后，按确定性概率 prob 在每格绘制两条对角线之一并标记 strokeOnly: true。",
+      "source_span": [
+        35,
+        60
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:6aa86fe10f3c091f6bc97e02992fb50a2c2662d9c82e7d5aa7efce2a8f2627d5",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "dotgrid 生成器 build 方法：在网格点绘制圆/方/菱/三角/十字（或随机混合）图元，支持省略率 omit 与按格距比例抖动 jitter 并钳紧在 0..100 盒内。",
+      "source_span": [
+        91,
+        140
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:8598a9f20d9f797ad1ab0832e4530577fa7a4b8b94c6524720095c7cb50d509f",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "pixelgrid 生成器 build 方法：按随机填充概率 fill 或棋盘格 checker 模式在 cols×rows 网格生成带 gap 间隙的闭合矩形像素阵列。",
+      "source_span": [
+        158,
+        181
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:a76d3b07532ae865513c82c4ea466e3deb10014e99135e34ec0d105bf61fde00",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "honeycomb 生成器 build 方法：按画盒长宽较紧一侧推导平顶六边形最大步距半径 rrFit 排布阵列（支持奇数列半格错位 stagger），并仅用 size 缩放六边形以保留间隙。",
+      "source_span": [
+        195,
+        231
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:fd699e5506d752ae1fbcd6785a19323ca953f5631a7c4cc596a2938837c313ee",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "GRID_GENERATORS",
+      "reviewed": true,
+      "intent": "网格族生成器导出列表（tenprint、dotgrid、pixelgrid、honeycomb）。",
+      "source_span": [
+        234,
+        234
+      ],
+      "source_hash": "sha256:485ea4845ee72dbdd53686d10b0b93be3014d866b513e6e176ba9d5d8977d799",
+      "source_anchor": "export const GRID_GENERATORS: SvgGenSpec[] = [tenprint, dotgrid, pixelgrid, honeycomb];"
+    }
+  ]
+}

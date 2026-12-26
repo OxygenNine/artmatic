@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "transform-3d.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:3109cfe98e5359c2c6f9a9403a4ac7c12a84916732f4e24581870c8c08db6df4",
+      "source_anchor": "export const id = 'transform-3d';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:4f24cabb929c77a0fd53696b6b22940ee05fd00c148d06fa4ca7adce00d286d8",
+      "source_anchor": "export const nameKey = 'fx.transform3d';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义 3D 变换特效参数：三轴静态旋转角 rotX/rotY/rotZ（-180..180°）、透视强弱 perspective（0..1，默认 0.5）、缩放倍率 zoom（0.2..3，默认 1）、连续自转角速度 spin（0..180°/s，默认 0）、spin > 0 时可见的旋转轴 axis（x / y / z / tumble）与越界处理 edge（none / clamp / tile / mirror）。",
+      "source_span": [
+        5,
+        38
+      ],
+      "source_hash": "sha256:79a17e01316145af6c488041d4f6ac91101b4f044dd6cf3762d9d634f81a8177",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

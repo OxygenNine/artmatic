@@ -1,0 +1,365 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "freehand.ts",
+  "specs": [
+    {
+      "item": "FreehandBrush",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        23,
+        23
+      ],
+      "tree_path": "type.FreehandBrush",
+      "source_hash": "sha256:afa4473d4f9abdbf09fad7db65045975ebaa5f94d3b618ca9bdf8ad50a9bdade",
+      "source_anchor": "export type FreehandBrush = FreehandMeta['brush'];"
+    },
+    {
+      "item": "DrawTool",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        26
+      ],
+      "tree_path": "type.DrawTool",
+      "source_hash": "sha256:5227187481a22aff7319e189126d43cb4a4bb3e93931aa3c224c52da7aa8fd1e",
+      "source_anchor": "export type DrawTool = FreehandBrush | 'eraser';"
+    },
+    {
+      "item": "FREEHAND_DEFAULT_WIDTH",
+      "reviewed": true,
+      "intent": "三支手绘笔（铅笔 4px、像素笔 10px 格边、荧光笔 20px）的默认笔宽配置。",
+      "source_span": [
+        29,
+        33
+      ],
+      "source_hash": "sha256:a9e7a95d8a075fa64c63878a28324ecaa6234b91e983f56c983fc99ff3f7186f",
+      "source_anchor": "export const FREEHAND_DEFAULT_WIDTH: Record<FreehandBrush, number> = {"
+    },
+    {
+      "item": "FreehandPoint",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        38
+      ],
+      "tree_path": "interface.FreehandPoint",
+      "source_hash": "sha256:9f74cb3ffe8519a1ce8c68a99ed60cc9079a3486a7c5b19f50fba48b6614158a",
+      "source_anchor": "export interface FreehandPoint {"
+    },
+    {
+      "item": "FreehandGeometry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        45
+      ],
+      "tree_path": "interface.FreehandGeometry",
+      "source_hash": "sha256:ad0622955a09b051ad9da7efc4d031158b85575006eb7220a0939b6af566f24b",
+      "source_anchor": "export interface FreehandGeometry {"
+    },
+    {
+      "item": "HIGHLIGHTER_OPACITY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        48,
+        48
+      ],
+      "source_hash": "sha256:cb78646c2a469d041f181f4e6a22a401a514173eda4a9021ed63f4237d678e55",
+      "source_anchor": "export const HIGHLIGHTER_OPACITY = 0.38;"
+    },
+    {
+      "item": "finite",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        55
+      ],
+      "tree_path": "fn.finite",
+      "source_hash": "sha256:fa6a0aec30f70eba5bae622eeab6fae6e7200db94d8a98b3ea1987fc59c99107",
+      "source_anchor": "function finite(p: FreehandPoint): boolean {"
+    },
+    {
+      "item": "dedupePoints",
+      "reviewed": true,
+      "intent": "过滤非有限坐标点并剔除间距小于 minDist 的连续重复采样点。",
+      "source_span": [
+        58,
+        67
+      ],
+      "tree_path": "fn.dedupePoints",
+      "source_hash": "sha256:0388482e769e8de6f1e64f8878ded50f0843e52b094e4632b370ee6c7264582a",
+      "source_anchor": "export function dedupePoints(points: readonly FreehandPoint[], minDist = 1.2): FreehandPoint[] {"
+    },
+    {
+      "item": "stabilizePoints",
+      "reviewed": true,
+      "intent": "对采样点列施加指数滑动平均防抖，factor 钳位在 [0.05, 0.95]。",
+      "source_span": [
+        76,
+        89
+      ],
+      "tree_path": "fn.stabilizePoints",
+      "source_hash": "sha256:1e1e6972567d09fd488a312d013f7b85dad7b2ab5ede79d26831761dcaf94ffe",
+      "source_anchor": "export function stabilizePoints(points: readonly FreehandPoint[], factor = 0.45): FreehandPoint[] {"
+    },
+    {
+      "item": "smoothPolyline",
+      "reviewed": true,
+      "intent": "保留首尾点并对内部点做 [1,2,1]/4 邻域加权平均以消除鼠标横向毛刺。",
+      "source_span": [
+        97,
+        109
+      ],
+      "tree_path": "fn.smoothPolyline",
+      "source_hash": "sha256:fafa1f4a6bb9a68d867deaf2e750de26db941c1b8b113e9ef1d174cd20768aa8",
+      "source_anchor": "export function smoothPolyline(points: readonly FreehandPoint[]): FreehandPoint[] {"
+    },
+    {
+      "item": "capDensity",
+      "reviewed": true,
+      "intent": "当折线点数超过 maxNodes 时按总弧长均分间距重采样以限制锚点规模。",
+      "source_span": [
+        112,
+        117
+      ],
+      "tree_path": "fn.capDensity",
+      "source_hash": "sha256:5351f9a5c6f4e00c1a301eca390ba419c68a5a7e7c0b799cb740e07eef58ff4d",
+      "source_anchor": "function capDensity(points: readonly FreehandPoint[], maxNodes: number): FreehandPoint[] {"
+    },
+    {
+      "item": "distToSegment",
+      "reviewed": true,
+      "intent": "计算点 p 到线段 ab 的最短距离。",
+      "source_span": [
+        120,
+        128
+      ],
+      "tree_path": "fn.distToSegment",
+      "source_hash": "sha256:05bb4acb57db8aafa532ba859feb569644e965846842d7adc1369d15bedd0ef0",
+      "source_anchor": "function distToSegment(p: FreehandPoint, a: FreehandPoint, b: FreehandPoint): number {"
+    },
+    {
+      "item": "simplifyPoints",
+      "reviewed": true,
+      "intent": "使用显式栈迭代实现 Ramer-Douglas-Peucker 折线抽稀（避免长笔画递归爆栈），保留首尾点。",
+      "source_span": [
+        135,
+        162
+      ],
+      "tree_path": "fn.simplifyPoints",
+      "source_hash": "sha256:02ec848a20184c5923983c1f9a2f2ca42c3e4ec796d5ccf3181ff0749cb5cd3a",
+      "source_anchor": "export function simplifyPoints(points: readonly FreehandPoint[], tol: number): FreehandPoint[] {"
+    },
+    {
+      "item": "resamplePolyline",
+      "reviewed": true,
+      "intent": "沿折线按固定弧长 spacing 等距重采样，并保留终点（距末采样点超 0.25 步长时追加）。",
+      "source_span": [
+        165,
+        186
+      ],
+      "tree_path": "fn.resamplePolyline",
+      "source_hash": "sha256:3f552b25ff4932e5aff9e8d6b04f5c1f34950d1e70323005bd73f3d520fd9487",
+      "source_anchor": "export function resamplePolyline(points: readonly FreehandPoint[], spacing: number): FreehandPoint[] {"
+    },
+    {
+      "item": "smoothSubPath",
+      "reviewed": true,
+      "intent": "使用均匀 Catmull-Rom（1/6 切线张力）将采样点序列拟合为三次贝塞尔 SubPath。",
+      "source_span": [
+        194,
+        216
+      ],
+      "tree_path": "fn.smoothSubPath",
+      "source_hash": "sha256:eb591371aeaa7d21aa52f897e9aed06d78c063c02b87c3383bbf7485e48f26e5",
+      "source_anchor": "export function smoothSubPath(points: readonly FreehandPoint[], closed: boolean): SubPath {"
+    },
+    {
+      "item": "dotSubPath",
+      "reviewed": true,
+      "intent": "生成 12 边形闭合小圆点 SubPath，用于极短单击笔迹。",
+      "source_span": [
+        219,
+        230
+      ],
+      "tree_path": "fn.dotSubPath",
+      "source_hash": "sha256:a6f426876940cbc4237ea32a90129eb7698f37b5ac39e3cc4ee489de8e6cd9d8",
+      "source_anchor": "function dotSubPath(p: FreehandPoint, radius: number): SubPath {"
+    },
+    {
+      "item": "highlighterSubPath",
+      "reviewed": true,
+      "intent": "沿中心线构造横向较粗（1.0×）、纵向较细（0.6×）的荧光笔闭合色带，在真实转角（>=0.6 rad）处按相邻段长夹紧斜接偏移防止自交。",
+      "source_span": [
+        238,
+        296
+      ],
+      "tree_path": "fn.highlighterSubPath",
+      "source_hash": "sha256:e6eeae8c00dec8e3bbfa7277c21ab641ba3397e374b9f374060e22b9537968aa",
+      "source_anchor": "function highlighterSubPath(points: readonly FreehandPoint[], width: number): SubPath | null {"
+    },
+    {
+      "item": "pixelCells",
+      "reviewed": true,
+      "intent": "沿采样连线步进采样并吸附到边长 cell 的网格，按行合并相邻横格为连续水平区间以大幅减少路径命令数。",
+      "source_span": [
+        304,
+        340
+      ],
+      "tree_path": "fn.pixelCells",
+      "source_hash": "sha256:c456e80d9c8495546dc33546af1fc74f96a26b91924068b3abd26ea5b242ed63",
+      "source_anchor": "export function pixelCells(points: readonly FreehandPoint[], cell: number): Map<number, { x0: number; x1: number }[]> {"
+    },
+    {
+      "item": "pixelSubPaths",
+      "reviewed": true,
+      "intent": "将按行合并后的像素网格区间转换为矩形闭合 SubPath 列表。",
+      "source_span": [
+        342,
+        361
+      ],
+      "tree_path": "fn.pixelSubPaths",
+      "source_hash": "sha256:acc5777177b1468e9b33a08fc4e16b163796245e7484fef2d078ed7a38a608c9",
+      "source_anchor": "function pixelSubPaths(rows: Map<number, { x0: number; x1: number }[]>, cell: number): SubPath[] {"
+    },
+    {
+      "item": "Built",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        363,
+        369
+      ],
+      "tree_path": "interface.Built",
+      "source_hash": "sha256:941cefe3c2f93554dfc1adcc06ec11a06185d4f1f89597f9ee903d0b6945b860",
+      "source_anchor": "interface Built {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "按画笔类型（pixel/highlighter/pencil）对采样点去重、超 4000 点抽稀并分别生成子路径、填充/描边样式与外扩留白。",
+      "source_span": [
+        371,
+        428
+      ],
+      "tree_path": "fn.build",
+      "source_hash": "sha256:7f03d3736718c94ff6bbe24972ffaeb1e4e33c36cd70d2ff55c950b989ec23c2",
+      "source_anchor": "function build(brush: FreehandBrush, raw: readonly FreehandPoint[], width: number, color: string): Built | null {"
+    },
+    {
+      "item": "solidAlpha",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        430,
+        432
+      ],
+      "tree_path": "fn.solidAlpha",
+      "source_hash": "sha256:a50281e4b22aa54fce9efccabd513b7cd82d1c95b00b0aa6fbdcb13f88db07a1",
+      "source_anchor": "function solidAlpha(color: string): Paint {"
+    },
+    {
+      "item": "boundsOfSubPaths",
+      "reviewed": true,
+      "intent": "计算多条 SubPath 含锚点与控制手柄在内的轴对齐外接框。",
+      "source_span": [
+        435,
+        460
+      ],
+      "tree_path": "fn.boundsOfSubPaths",
+      "source_hash": "sha256:99efea2748a0b09a97dd5947174aa5e86aeeeec22095f4bfcc21e032fcea2813",
+      "source_anchor": "function boundsOfSubPaths(subPaths: readonly SubPath[]): { minX: number; minY: number; maxX: number; maxY: number } | null {"
+    },
+    {
+      "item": "buildFreehandGeometry",
+      "reviewed": true,
+      "intent": "预览与落库共用的手绘几何构建入口：生成子路径并按外接框与 margin 确定像素 frame，把节点平移到元素局部坐标后通过 serializePathNodes 序列化。",
+      "source_span": [
+        467,
+        504
+      ],
+      "tree_path": "fn.buildFreehandGeometry",
+      "source_hash": "sha256:d5c51ef644f0c722b5ead84339d3ccf0d4c5b2a9319376058f8ddcd5f1c9748a",
+      "source_anchor": "export function buildFreehandGeometry("
+    },
+    {
+      "item": "serializeSubPaths",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        513,
+        515
+      ],
+      "tree_path": "fn.serializeSubPaths",
+      "source_hash": "sha256:e9d75250c936896c2ad1ae0d1c7d98300f29d7fc25177c6306ab0d821359a254",
+      "source_anchor": "function serializeSubPaths(subPaths: readonly SubPath[]): string {"
+    },
+    {
+      "item": "freehandShapeFields",
+      "reviewed": true,
+      "intent": "将 FreehandGeometry 封装为带 pathUnit:'px'、rot:0 与 freehand 来源标记的 ShapeElement 字段片段。",
+      "source_span": [
+        523,
+        536
+      ],
+      "tree_path": "fn.freehandShapeFields",
+      "source_hash": "sha256:5cbdc5f4b225227a0ca456ca4e654372f9843a7465a73d43b692b98d0bfbf73e",
+      "source_anchor": "export function freehandShapeFields(geo: FreehandGeometry, brush: FreehandBrush): Pick<"
+    },
+    {
+      "item": "FlatLine",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        540,
+        543
+      ],
+      "tree_path": "interface.FlatLine",
+      "source_hash": "sha256:481a633385287876cb439c6818d0132814f951e8f85a3ac636766472f625a88c",
+      "source_anchor": "interface FlatLine {"
+    },
+    {
+      "item": "flattenForHit",
+      "reviewed": true,
+      "intent": "将 SVG 路径离散为供橡皮擦精确命中测试使用的折线数组（每段采样 1..24 步）。",
+      "source_span": [
+        545,
+        572
+      ],
+      "tree_path": "fn.flattenForHit",
+      "source_hash": "sha256:c4bf0f2bdeaa7ebdf67ac7b2fc0d8b9d818ea46dbe4ec4cf5d0796603bccd3ae",
+      "source_anchor": "function flattenForHit(d: string): FlatLine[] {"
+    },
+    {
+      "item": "pointInRing",
+      "reviewed": true,
+      "intent": "使用射线奇偶法判断点是否在闭合多边形环内部。",
+      "source_span": [
+        574,
+        584
+      ],
+      "tree_path": "fn.pointInRing",
+      "source_hash": "sha256:acde54a5703b85e5f769272049f4fc29f81c34270ccff834219a37c4aae26538",
+      "source_anchor": "function pointInRing(p: FreehandPoint, ring: readonly FreehandPoint[]): boolean {"
+    },
+    {
+      "item": "freehandHit",
+      "reviewed": true,
+      "intent": "橡皮擦命中判定：仅对带 el.freehand 标记的图形生效，将文档坐标反旋转并缩放回图形局部坐标，有填充判面内或容差边距离，无填充仅判中心线容差加半线宽。",
+      "source_span": [
+        595,
+        648
+      ],
+      "tree_path": "fn.freehandHit",
+      "source_hash": "sha256:f0ff1e7c746da1493131b06b03a1d3bc017d34b88e57c28eab18419bd7588de4",
+      "source_anchor": "export function freehandHit(el: ShapeElement, x: number, y: number, tolerance = 0): boolean {"
+    }
+  ]
+}

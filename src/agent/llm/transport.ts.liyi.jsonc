@@ -1,0 +1,374 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "transport.ts",
+  "specs": [
+    {
+      "item": "LLM_IDLE_MS",
+      "reviewed": true,
+      "intent": "流式数据块之间允许的最长静默超时（300000 毫秒 = 5 分钟）。",
+      "source_span": [
+        42,
+        42
+      ],
+      "source_hash": "sha256:6003dd9f4864bace8bc2fd04c6652184798964eea21af6d89544843c38aa733c",
+      "source_anchor": "export const LLM_IDLE_MS = 300_000;"
+    },
+    {
+      "item": "LLM_THINKING_MS",
+      "reviewed": true,
+      "intent": "首个流式块到达前允许的最长静默超时（900000 毫秒 = 15 分钟），适配无增量响应的慢思考阶段。",
+      "source_span": [
+        54,
+        54
+      ],
+      "source_hash": "sha256:caaf2a6734f92e5a0360c05ae649d4737429938f80da86649b7257382e0e1901",
+      "source_anchor": "export const LLM_THINKING_MS = 900_000;"
+    },
+    {
+      "item": "SilencePhase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        57,
+        57
+      ],
+      "tree_path": "type.SilencePhase",
+      "source_hash": "sha256:b01154f830c877fdb07f36d102fa77f3d6cba031b02fe043fae22e49f64fdf05",
+      "source_anchor": "export type SilencePhase = 'first-byte' | 'stream';"
+    },
+    {
+      "item": "silenceBudget",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        60,
+        62
+      ],
+      "tree_path": "fn.silenceBudget",
+      "source_hash": "sha256:f5666e76299b72d3d6f071036fecee731d1474f0f54f1a1bea33ccbb0683f524",
+      "source_anchor": "export function silenceBudget(phase: SilencePhase): number {"
+    },
+    {
+      "item": "LLM_RECONNECT",
+      "reviewed": true,
+      "intent": "断线重连预算配置：总计最多 4 次尝试（首次+3 次重连），指数退避基数 800ms、单次封顶 5000ms。",
+      "source_span": [
+        71,
+        78
+      ],
+      "source_hash": "sha256:799b935985dfef2cdcf4ddf94210fa30ce5b8fc72a4999876a25650e9f51b0cc",
+      "source_anchor": "export const LLM_RECONNECT = {"
+    },
+    {
+      "item": "SseParseState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        82,
+        84
+      ],
+      "tree_path": "interface.SseParseState",
+      "source_hash": "sha256:55e367ad2dd4eb8508c360fa71389d1b3e8adbde30db63e4bf73ba483f605a5c",
+      "source_anchor": "export interface SseParseState {"
+    },
+    {
+      "item": "createSseParser",
+      "reviewed": true,
+      "intent": "创建增量 SSE 帧解析器，按空行（兼容 CRLF）切分事件、忽略注释行、拼接同事件多行 data: 负载并在流结束时刷新尾部残留。",
+      "source_span": [
+        87,
+        130
+      ],
+      "tree_path": "fn.createSseParser",
+      "source_hash": "sha256:e0429d6649d61aa4773cf3a8a95d8fb5fbe860a6f27831a4cf3af9ff9c2228d4",
+      "source_anchor": "export function createSseParser(): { push(chunk: string): string[]; flush(): string[] } {"
+    },
+    {
+      "item": "createSseParser::push",
+      "reviewed": true,
+      "intent": "追加文本分片并提取所有已完整结束的 SSE data 负载数组。",
+      "source_span": [
+        110,
+        115
+      ],
+      "tree_path": "fn.createSseParser::method.push",
+      "source_hash": "sha256:266694c894fc196f8e8c59f72b4bfd5cabd71b7b4513d7feb169804cdfb6e222",
+      "source_anchor": "    push(chunk: string): string[] {"
+    },
+    {
+      "item": "createSseParser::flush",
+      "reviewed": true,
+      "intent": "在流 EOF 时提取缓冲中未带尾空行的最后一条 SSE data 事件并清空缓冲。",
+      "source_span": [
+        116,
+        128
+      ],
+      "tree_path": "fn.createSseParser::method.flush",
+      "source_hash": "sha256:5e7dc9e528dcf0ca17da4d8d195e59e10c0fa0a16073e3fbeef2b18c553e5844",
+      "source_anchor": "    flush(): string[] {"
+    },
+    {
+      "item": "TransportPlan",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        134,
+        144
+      ],
+      "tree_path": "interface.TransportPlan",
+      "source_hash": "sha256:81dd7e89e0a6029eebbb70a4140ea0c068fa965e6db5ae6868e121bf49c996bb",
+      "source_anchor": "export interface TransportPlan {"
+    },
+    {
+      "item": "UPSTREAM_HEADER",
+      "reviewed": true,
+      "intent": "向同源代理传递自定义端点上游地址的 HTTP 请求头名称（x-artmatic-upstream）。",
+      "source_span": [
+        152,
+        152
+      ],
+      "source_hash": "sha256:05f363d335b4cdeed5e1f706fda1af44cbea9df6e83c84b32c1676feeb076b76",
+      "source_anchor": "export const UPSTREAM_HEADER = 'x-artmatic-upstream';"
+    },
+    {
+      "item": "planTransports",
+      "reviewed": true,
+      "intent": "按提供商传输策略与模型协议生成候选对话路径（先直连后同源代理）：仅当使用默认端点或自定义空 baseUrl 提供商时才附加代理计划（后者附带 upstream 头）。",
+      "source_span": [
+        168,
+        192
+      ],
+      "tree_path": "fn.planTransports",
+      "source_hash": "sha256:f3de9dad3adf0c24a2365507bd03912551f5136fd2d5814bb03619f145f0f0e0",
+      "source_anchor": "export function planTransports(config: LlmConfig, def: ProviderDef): TransportPlan[] {"
+    },
+    {
+      "item": "auxPlans",
+      "reviewed": true,
+      "intent": "为附加 API 绝对路径生成直连与代理候选传输计划，与 planTransports 保持相同的 stock 代理准入规则。",
+      "source_span": [
+        201,
+        211
+      ],
+      "tree_path": "fn.auxPlans",
+      "source_hash": "sha256:2265a3831b03130453bcae0f7b7e421e477d14da02611f36d0af67dde6c55018",
+      "source_anchor": "export function auxPlans(config: LlmConfig, def: ProviderDef, path: string): TransportPlan[] {"
+    },
+    {
+      "item": "resetTransportPreference",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        217,
+        220
+      ],
+      "tree_path": "fn.resetTransportPreference",
+      "source_hash": "sha256:9f8c7e7a07eda8a862ea50d44cbfe07c7db2a8f1f1bbe14fc05155424e573334",
+      "source_anchor": "export function resetTransportPreference(providerId?: string): void {"
+    },
+    {
+      "item": "markProxyDead",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        239,
+        241
+      ],
+      "tree_path": "fn.markProxyDead",
+      "source_hash": "sha256:65a4342c4fc9279c6516d39c0e83f08f5233422b7e84f8baba58ab4c3c0ca312",
+      "source_anchor": "function markProxyDead(proxyPath: string | null): void {"
+    },
+    {
+      "item": "resetProxyMemory",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        244,
+        247
+      ],
+      "tree_path": "fn.resetProxyMemory",
+      "source_hash": "sha256:8f63ca4887d1b91d06d81c6bc692f6bfe18b25a291aabe4ce54fb534d59b4033",
+      "source_anchor": "export function resetProxyMemory(): void {"
+    },
+    {
+      "item": "proxyUsable",
+      "reviewed": true,
+      "intent": "通过 GET <proxyPath>/__probe 的响应 content-type 是否含 json 探测同源代理是否存在，并按路径缓存 Promise 结果。",
+      "source_span": [
+        260,
+        275
+      ],
+      "tree_path": "fn.proxyUsable",
+      "source_hash": "sha256:fe4c297b6686603553d77a93535c230ed15c01a4cccad39ff5c5323115c2b524",
+      "source_anchor": "export function proxyUsable(proxyPath: string): Promise<boolean> {"
+    },
+    {
+      "item": "usablePlans",
+      "reviewed": true,
+      "intent": "从候选传输计划中剔除已标记不可用的同源代理路径。",
+      "source_span": [
+        278,
+        281
+      ],
+      "tree_path": "fn.usablePlans",
+      "source_hash": "sha256:02870234ae2b018fb1f8db5aa6d238f63344cfbcdf656a28d3561f5737978f9b",
+      "source_anchor": "function usablePlans(plans: readonly TransportPlan[], proxyPath: string | null): TransportPlan[] {"
+    },
+    {
+      "item": "livePlans",
+      "reviewed": true,
+      "intent": "过滤已知死代理，并在候选含代理时执行一次 proxyUsable 探测以剔除不可用代理计划。",
+      "source_span": [
+        289,
+        297
+      ],
+      "tree_path": "fn.livePlans",
+      "source_hash": "sha256:ff21881366478c33bbe256c5e7e8c5f80d59059d22c19417b0c13693e6cae56b",
+      "source_anchor": "async function livePlans("
+    },
+    {
+      "item": "proxyHeaders",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        300,
+        302
+      ],
+      "tree_path": "fn.proxyHeaders",
+      "source_hash": "sha256:f86be2931c13513b2d05ceeb9765325ba798f32403083cf0ac283acef3469933",
+      "source_anchor": "function proxyHeaders(plan: TransportPlan): Record<string, string> {"
+    },
+    {
+      "item": "orderPlans",
+      "reviewed": true,
+      "intent": "根据本次强制优先或历史 preferProxy 记忆，将 proxy 计划重排到 direct 之前。",
+      "source_span": [
+        305,
+        308
+      ],
+      "tree_path": "fn.orderPlans",
+      "source_hash": "sha256:b00f02b1f819ccfb08e7917363ecaa02352b583870fe679adfcd162764ff6efd",
+      "source_anchor": "function orderPlans(plans: TransportPlan[], providerId: string, proxyFirst = false): TransportPlan[] {"
+    },
+    {
+      "item": "providerFetch",
+      "reviewed": true,
+      "intent": "附加 API 请求入口：校验 key 与可用传输计划，依次尝试直连与代理；将非 2xx 归一为 LlmError、拦截伪装成 200 HTML 的 SPA 回落并标记死代理，仅在网络/服务端错误且有备用代理时自动降级换路。",
+      "source_span": [
+        319,
+        370
+      ],
+      "tree_path": "fn.providerFetch",
+      "source_hash": "sha256:8616a0d1533ae1cb8d38a2fd15dd6802cd76ce1319e43015bc38c820713379c1",
+      "source_anchor": "export async function providerFetch("
+    },
+    {
+      "item": "reconnectDelay",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        380,
+        382
+      ],
+      "tree_path": "fn.reconnectDelay",
+      "source_hash": "sha256:b33696ebb9201f4947a6ce75f50b8066e4350ccd4c22ae3e4fd81c145bdfd38a",
+      "source_anchor": "export function reconnectDelay(n: number): number {"
+    },
+    {
+      "item": "isTransportFailure",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        385,
+        387
+      ],
+      "tree_path": "fn.isTransportFailure",
+      "source_hash": "sha256:e43ddcf5e554e163cdf542e5e9fbc59d46adb053d4671c9d563f9b985d42ad04",
+      "source_anchor": "export function isTransportFailure(e: unknown): boolean {"
+    },
+    {
+      "item": "shouldReconnect",
+      "reviewed": true,
+      "intent": "仅当尚未输出任何文本/推理字节且错误属于 network/server 传输故障时允许重连。",
+      "source_span": [
+        400,
+        402
+      ],
+      "tree_path": "fn.shouldReconnect",
+      "source_hash": "sha256:b728a57b6d649ca54fda39d723e77c0f35b182259935b4bcd29c9e68df7fab83",
+      "source_anchor": "export function shouldReconnect(e: unknown, emitted: boolean): boolean {"
+    },
+    {
+      "item": "sleep",
+      "reviewed": true,
+      "intent": "可被 AbortSignal 立即中断的退避等待函数，中止时抛出 LlmError('cancelled')。",
+      "source_span": [
+        405,
+        422
+      ],
+      "tree_path": "fn.sleep",
+      "source_hash": "sha256:81ce6b63e5efde3e27d7504021dc4d0816572413a89cce660e7f455a41b76255",
+      "source_anchor": "function sleep(ms: number, signal?: AbortSignal): Promise<void> {"
+    },
+    {
+      "item": "looksLikeStream",
+      "reviewed": true,
+      "intent": "检查响应 content-type 是否缺省或包含 event-stream/ndjson，用于拦截 HTML 回落页。",
+      "source_span": [
+        426,
+        431
+      ],
+      "tree_path": "fn.looksLikeStream",
+      "source_hash": "sha256:30f1e42046f440dc5e1c783d7ad9d2e521bd03fa587d5a86a9472fa0ed8b9ac0",
+      "source_anchor": "function looksLikeStream(res: Response): boolean {"
+    },
+    {
+      "item": "isHtml",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        434,
+        436
+      ],
+      "tree_path": "fn.isHtml",
+      "source_hash": "sha256:7fa82c31517fef574006f83d7ef9bad50a85ced7eb7c5dadb3cf11e1a7e10486",
+      "source_anchor": "function isHtml(res: Response): boolean {"
+    },
+    {
+      "item": "once",
+      "reviewed": true,
+      "intent": "执行单次流式 POST 请求：以可续期计时器监控首字节（first-byte）与流间静默（stream），校验流式响应头并标记死代理，使用 SSE 解析器与协议归约器消费响应体直至结束。",
+      "source_span": [
+        444,
+        553
+      ],
+      "tree_path": "fn.once",
+      "source_hash": "sha256:949b5f669c6d4453b910a9f181089c8931479cb1f6be66ed2db49d0d087ecf1d",
+      "source_anchor": "async function once("
+    },
+    {
+      "item": "streamChat",
+      "reviewed": true,
+      "intent": "流式对话总入口：校验 key 与端点，执行一次内联图字节裁剪后一次性序列化请求体以保前缀缓存；在零输出传输失败时支持直连→代理同轮降级及最多 3 次指数退避重连。",
+      "source_span": [
+        557,
+        650
+      ],
+      "tree_path": "fn.streamChat",
+      "source_hash": "sha256:d56f8bbcbd3b0ea85133e611808ef6bc72dca04316b10fbb5d35767fdeab5569",
+      "source_anchor": "export async function streamChat("
+    },
+    {
+      "item": "PROVIDER_BY_ID",
+      "reviewed": true,
+      "intent": "转出提供商静态映射表 PROVIDER_BY_ID 供 UI 层读取。",
+      "source_span": [
+        653,
+        653
+      ],
+      "source_hash": "sha256:c2a5d8046795d24918b6f9661140fa1cc93fefbbfeee47783e2d16e9bd1cf4ce",
+      "source_anchor": "export { PROVIDER_BY_ID };"
+    }
+  ]
+}

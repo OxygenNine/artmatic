@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "format.ts",
+  "specs": [
+    {
+      "item": "MessageVars",
+      "reviewed": true,
+      "intent": "占位符插值参数映射表类型，键为参数名，值为字符串或数字。",
+      "source_span": [
+        8,
+        8
+      ],
+      "tree_path": "type.MessageVars",
+      "source_hash": "sha256:8bc281c4bd309f8c1402045fd3d565fe4ceb448d502cb68cd607d11feae00edd",
+      "source_anchor": "export type MessageVars = Record<string, string | number>;"
+    },
+    {
+      "item": "interpolate",
+      "reviewed": true,
+      "intent": "按 {name} 语法将 vars 中存在的同名属性转为字符串替换进模板；vars 缺席或未包含该属性时原样保留 {name} 占位符，以便诊断漏传参数而非输出空串。",
+      "source_span": [
+        16,
+        21
+      ],
+      "tree_path": "fn.interpolate",
+      "source_hash": "sha256:6a379109cd1e69dd0d50d2bdcc98902d6bed985f32cf97b53b50f34efbd2a29a",
+      "source_anchor": "export function interpolate(template: string, vars?: MessageVars): string {"
+    },
+    {
+      "item": "placeholdersOf",
+      "reviewed": true,
+      "intent": "通过全局正则提取模板中全部不重复的 {name} 占位符名数组，供单元测试校验参数使用一致性。",
+      "source_span": [
+        26,
+        30
+      ],
+      "tree_path": "fn.placeholdersOf",
+      "source_hash": "sha256:539d2ee841405e4b03c77be841dd6f8bc4425e0aa1b9608767502060df65bd13",
+      "source_anchor": "export function placeholdersOf(template: string): string[] {"
+    }
+  ]
+}

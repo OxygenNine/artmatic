@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "errors.ts",
+  "specs": [
+    {
+      "item": "errors",
+      "reviewed": true,
+      "intent": "面向用户展示的错误与降级提示模板表（err.*），涵盖工程 schema 校验、工程目录读写警告、.artmatic 工程包校验、原子写校验、素材台账审计、导出编码与流式落盘提示、音视频/图片/字幕文件读取与解码失败，以及浏览器目录/WebGL2 能力缺失提示。",
+      "source_span": [
+        18,
+        167
+      ],
+      "source_hash": "sha256:30401dddb835144ac61996de7f85b843c51e5264a8f1c7a2c0961f7cc1702a51",
+      "source_anchor": "export const errors = {"
+    }
+  ]
+}

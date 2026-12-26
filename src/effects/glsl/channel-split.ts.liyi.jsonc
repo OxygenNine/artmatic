@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "channel-split.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "线性 RGB 通道错位单 pass 着色器：以 vec2(cos(u_angle), sin(u_angle))*u_amount/u_resolution 偏移向量分别在 vUv+dir、vUv、vUv-dir 采样 R、G、B 通道，并取三点最大 alpha 作为输出 alpha。",
+      "source_span": [
+        4,
+        16
+      ],
+      "source_hash": "sha256:f3da0ba36a946112115b2c9933be61eea89626706f9be9abef233665e84f38a5",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

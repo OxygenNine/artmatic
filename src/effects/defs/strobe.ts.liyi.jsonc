@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "strobe.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:6d764e4c8ff9f2764e644e33f6aa41485e5279e8e4940f6f4766123f8e10b80a",
+      "source_anchor": "export const id = 'strobe';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:4f52a28f3cc5d0a77290ee268ac552efe11f16669137a0b453ef5e21015371be",
+      "source_anchor": "export const nameKey = 'fx.strobe';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义频闪特效参数：clockParams 频率 rate（0.2..20，默认 5）、闪光占空比 duty（0.05..0.95，默认 0.5）、混合强度 amount（0..1，默认 1）与闪光目标模式 mode（black / white / invert / mono）。",
+      "source_span": [
+        6,
+        22
+      ],
+      "source_hash": "sha256:0aba3614bd0a0169561d571bf34ba1d08a3d682c94adba5ae9dbf965a8e87a46",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

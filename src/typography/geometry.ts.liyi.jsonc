@@ -1,0 +1,412 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "geometry.ts",
+  "specs": [
+    {
+      "item": "Rect",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        23
+      ],
+      "tree_path": "interface.Rect",
+      "source_hash": "sha256:8d97dfdd88c0009fa300a50c0c1e766918655539c8bc659979a93b2385e0b981",
+      "source_anchor": "export interface Rect {"
+    },
+    {
+      "item": "SNAP_PX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:9d88d034de7769eb72ec11aeff998c289811a9d4f50fe8b216e4b60a89420afa",
+      "source_anchor": "export const SNAP_PX = 6;"
+    },
+    {
+      "item": "MIN_SIZE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:870f68cd5a6e4af51932ed6f77c6cd5a1d84ff2299b9044a520209c0c02bacab",
+      "source_anchor": "export const MIN_SIZE = 1;"
+    },
+    {
+      "item": "HandleId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        31
+      ],
+      "tree_path": "type.HandleId",
+      "source_hash": "sha256:7864218c73e0100ec73efa147446933da9c4fb6bff87257cafef4a7cc08eb0d3",
+      "source_anchor": "export type HandleId = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w';"
+    },
+    {
+      "item": "HANDLES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:c1f3acb3855b0195d9c5d7c61d024503d567aedff6a9077e542b1357c7d93da2",
+      "source_anchor": "export const HANDLES: HandleId[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];"
+    },
+    {
+      "item": "AlignAxis",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        43
+      ],
+      "tree_path": "type.AlignAxis",
+      "source_hash": "sha256:561247d67ae9856b3a7366c1a9bd68325ef4b15cbba3f46821e471da103cf620",
+      "source_anchor": "export type AlignAxis ="
+    },
+    {
+      "item": "Guide",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        52
+      ],
+      "tree_path": "interface.Guide",
+      "source_hash": "sha256:280717bd8d36084a20d6ccc2b952daf88fab77f62f6840b8883eba8198abf297",
+      "source_anchor": "export interface Guide {"
+    },
+    {
+      "item": "SnapResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        58
+      ],
+      "tree_path": "interface.SnapResult",
+      "source_hash": "sha256:eac61cd7798d7b9df991bbf3b20e944c5af574f42b3cb39780a6586619305c72",
+      "source_anchor": "export interface SnapResult {"
+    },
+    {
+      "item": "boundsOf",
+      "reviewed": true,
+      "intent": "计算多个矩形的联合轴对齐外接框，空数组返回全零矩形。",
+      "source_span": [
+        62,
+        75
+      ],
+      "tree_path": "fn.boundsOf",
+      "source_hash": "sha256:a87611528b10d2ca0403b5dff848dccb09a186a05f0c77ad58d816b3347cf990",
+      "source_anchor": "export function boundsOf(rects: Rect[]): Rect {"
+    },
+    {
+      "item": "rectsIntersect",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        77,
+        79
+      ],
+      "tree_path": "fn.rectsIntersect",
+      "source_hash": "sha256:df7eabe4c7d511534d08913f44b2caec980bc1aa6f64338d9244ba243ff14635",
+      "source_anchor": "export function rectsIntersect(a: { x: number; y: number; w: number; h: number }, b: Rect): boolean {"
+    },
+    {
+      "item": "toRects",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        82,
+        86
+      ],
+      "tree_path": "fn.toRects",
+      "source_hash": "sha256:c5227f0ff95a89de6f67a95f1319e6bb63fb848238e77eff791b93a866da3dfa",
+      "source_anchor": "export function toRects("
+    },
+    {
+      "item": "hitTest",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        97,
+        99
+      ],
+      "tree_path": "fn.hitTest",
+      "source_hash": "sha256:f145dfde2eef8a2e3c76f58f1388d1af6a70880298bbe6c44ff2404fa806d933",
+      "source_anchor": "export function hitTest(rects: Rect[], x: number, y: number): Rect | null {"
+    },
+    {
+      "item": "rectContains",
+      "reviewed": true,
+      "intent": "判断点 (x, y) 是否落在支持旋转角 rot 与外扩容差 slop 的矩形内部。",
+      "source_span": [
+        120,
+        136
+      ],
+      "tree_path": "fn.rectContains",
+      "source_hash": "sha256:04e40a463062617cfa505b3296a0c9bb07552a38f32e09c6629551590f1af660",
+      "source_anchor": "function rectContains(r: Rect, x: number, y: number, slop: number): boolean {"
+    },
+    {
+      "item": "hitTestFirst",
+      "reviewed": true,
+      "intent": "按从前景（数组末尾）到背景顺序查找首个包含点 (x, y)（含 slop 容差）且通过可选 accept 否决回调的矩形。",
+      "source_span": [
+        138,
+        153
+      ],
+      "tree_path": "fn.hitTestFirst",
+      "source_hash": "sha256:b7138ea83101173a12aef24af2a2c4a03592d02fb99b2ee2ecfa118ea4f75274",
+      "source_anchor": "export function hitTestFirst("
+    },
+    {
+      "item": "hitTestAll",
+      "reviewed": true,
+      "intent": "按从最前景到最底层顺序返回点 (x, y) 命中的所有矩形 id，供 Alt 轮询选择重叠元素。",
+      "source_span": [
+        165,
+        172
+      ],
+      "tree_path": "fn.hitTestAll",
+      "source_hash": "sha256:59ad67b9a37805bd9fbf6ea3669703f00754ae43eac863da9878985044bf10d2",
+      "source_anchor": "export function hitTestAll(rects: Rect[], x: number, y: number): string[] {"
+    },
+    {
+      "item": "AxisTarget",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        176,
+        180
+      ],
+      "tree_path": "interface.AxisTarget",
+      "source_hash": "sha256:a3ffe7a526f1340a72889a2d209692741c3e948ca643e7356f878461e904d172",
+      "source_anchor": "interface AxisTarget {"
+    },
+    {
+      "item": "axisTargetsV",
+      "reviewed": true,
+      "intent": "生成垂直参考线目标（画布左/中/右及各候选元素的左/中/右坐标）。",
+      "source_span": [
+        182,
+        194
+      ],
+      "tree_path": "fn.axisTargetsV",
+      "source_hash": "sha256:88aa76d32a86c66d0aa59e6d3d6249c1172b5b6d1d652410576da7f8c24d5c10",
+      "source_anchor": "function axisTargetsV(others: Rect[], canvas: Size): AxisTarget[] {"
+    },
+    {
+      "item": "axisTargetsH",
+      "reviewed": true,
+      "intent": "生成水平参考线目标（画布顶/中/底及各候选元素的顶/中/底坐标）。",
+      "source_span": [
+        196,
+        208
+      ],
+      "tree_path": "fn.axisTargetsH",
+      "source_hash": "sha256:d9190dc6931a5cd114e464f216edb294abd4d9c2032161cd615355361af2e73f",
+      "source_anchor": "function axisTargetsH(others: Rect[], canvas: Size): AxisTarget[] {"
+    },
+    {
+      "item": "snapAxis",
+      "reviewed": true,
+      "intent": "在阈值 threshold 内为左/中/右三个锚点寻找差值最小的吸附目标，并收集同位置命中的所有参考线。",
+      "source_span": [
+        214,
+        236
+      ],
+      "tree_path": "fn.snapAxis",
+      "source_hash": "sha256:a474e24ad98dcfa731e726d9c77aac6b9264ca39aa060d7bcc73f6607adc51b6",
+      "source_anchor": "function snapAxis("
+    },
+    {
+      "item": "snapMove",
+      "reviewed": true,
+      "intent": "计算移动吸附后的各框位置及参考线：threshold<=0 不吸附；传入有效 grid 时互斥走网格原点量化，否则按外接框三锚点对齐画布/其他元素参考线。",
+      "source_span": [
+        255,
+        292
+      ],
+      "tree_path": "fn.snapMove",
+      "source_hash": "sha256:dd3b5bf4d814918731b170e3ed22c876323c498ba2a8d01ec6c097398fe8d645",
+      "source_anchor": "export function snapMove("
+    },
+    {
+      "item": "snapMoveToGrid",
+      "reviewed": true,
+      "intent": "将移动选区外接框左上角量化到最近网格点并整体跟随平移，同时输出对应水平/垂直网格参考线。",
+      "source_span": [
+        300,
+        315
+      ],
+      "tree_path": "fn.snapMoveToGrid",
+      "source_hash": "sha256:01e81c7430b0ddceb4d09d1f5007758d327717c9c50db94fb1ec87a0cf5613bf",
+      "source_anchor": "function snapMoveToGrid(moved: Rect[], grid: { x: number; y: number }): SnapResult {"
+    },
+    {
+      "item": "alignElements",
+      "reviewed": true,
+      "intent": "计算各矩形相对于参考框 target 在单轴对齐模式（left/center-h/right/top/middle/bottom）下的目标坐标。",
+      "source_span": [
+        320,
+        354
+      ],
+      "tree_path": "fn.alignElements",
+      "source_hash": "sha256:b6b765298c1a0b32ac935569d198c5c49112098c21cf37b219d440d6d9c8e1a9",
+      "source_anchor": "export function alignElements("
+    },
+    {
+      "item": "distribute",
+      "reviewed": true,
+      "intent": "对至少 3 个矩形沿指定轴按边缘等间隙均匀分布，首尾元素保持固定。",
+      "source_span": [
+        360,
+        382
+      ],
+      "tree_path": "fn.distribute",
+      "source_hash": "sha256:3d91d045aeda83405b31e4996d5f1083ca8bcb6df6b9db2bf05cab5cf1cedf23",
+      "source_anchor": "export function distribute(rects: Rect[], axis: 'h' | 'v'): Map<string, number> {"
+    },
+    {
+      "item": "ScaleOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        386,
+        406
+      ],
+      "tree_path": "interface.ScaleOptions",
+      "source_hash": "sha256:5467f8142b82ba6f9b75a7ba411468cbf45465e9c5f436da4be27837c8b242ce",
+      "source_anchor": "export interface ScaleOptions {"
+    },
+    {
+      "item": "ScaleResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        409,
+        412
+      ],
+      "tree_path": "interface.ScaleResult",
+      "source_hash": "sha256:e8b1e0aa1eb927a248209d415eb521ec1332e9fbc771f7f149561b722cfa4f58",
+      "source_anchor": "export interface ScaleResult {"
+    },
+    {
+      "item": "scaleFrames",
+      "reviewed": true,
+      "intent": "scaleFramesGuided 的便捷包装，仅返回缩放后的矩形映射。",
+      "source_span": [
+        422,
+        430
+      ],
+      "tree_path": "fn.scaleFrames",
+      "source_hash": "sha256:20aad1f6fa06094f798d77aff2e8e1126c0d3645c0596c93d188cc47fb12f9ff",
+      "source_anchor": "export function scaleFrames("
+    },
+    {
+      "item": "scaleFramesGuided",
+      "reviewed": true,
+      "intent": "按指定缩放把手及偏移量整体缩放选区（支持中心锚定、互斥的网格/智能参考线驱动边吸附、最小尺寸防塌陷与等比约束并剔除被主导轴覆盖的副轴参考线）。",
+      "source_span": [
+        433,
+        595
+      ],
+      "tree_path": "fn.scaleFramesGuided",
+      "source_hash": "sha256:df689411cae007a8d371966ed9cce81359f51b878c9140439d0eb302f08f3c35",
+      "source_anchor": "export function scaleFramesGuided("
+    },
+    {
+      "item": "rotateFrames",
+      "reviewed": true,
+      "intent": "绕指定旋转中心旋转各元素中心点 deltaRad 弧度，返回更新后的左上角坐标（调用方另行累加 frame.rot）。",
+      "source_span": [
+        603,
+        619
+      ],
+      "tree_path": "fn.rotateFrames",
+      "source_hash": "sha256:63055d7ad7fd8d455492e57834f2b30698576665d3b335d48e3d86ec806f83a9",
+      "source_anchor": "export function rotateFrames("
+    },
+    {
+      "item": "rotateVec",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        622,
+        626
+      ],
+      "tree_path": "fn.rotateVec",
+      "source_hash": "sha256:eb4b04fb279e4a525cc70670b835ddedf321ad09b965430390b40f99e57da2fe",
+      "source_anchor": "export function rotateVec(v: { x: number; y: number }, rad: number): { x: number; y: number } {"
+    },
+    {
+      "item": "LocalFrame",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        638,
+        644
+      ],
+      "tree_path": "interface.LocalFrame",
+      "source_hash": "sha256:8bb06c753a03a4757633d6b459d13d82c6562ac13c32e514ddf90bc64d487939",
+      "source_anchor": "export interface LocalFrame {"
+    },
+    {
+      "item": "localToDoc",
+      "reviewed": true,
+      "intent": "将元素局部坐标（绕元素中心 rot）正变换为文档世界坐标。",
+      "source_span": [
+        646,
+        653
+      ],
+      "tree_path": "fn.localToDoc",
+      "source_hash": "sha256:be6afdfe71d78dcb61a1040cf6348d2114285744cb24f5004974bf177bbe534d",
+      "source_anchor": "export function localToDoc(frame: LocalFrame, p: { x: number; y: number }): { x: number; y: number } {"
+    },
+    {
+      "item": "docToLocal",
+      "reviewed": true,
+      "intent": "localToDoc 的逆变换：将文档坐标绕元素中心反向旋转回元素局部像素坐标。",
+      "source_span": [
+        656,
+        665
+      ],
+      "tree_path": "fn.docToLocal",
+      "source_hash": "sha256:0f42ffa5715fa3e1b5818f6bc7deba4e33e04c8ab4df485c16647bad09afef35",
+      "source_anchor": "export function docToLocal(frame: LocalFrame, p: { x: number; y: number }): { x: number; y: number } {"
+    },
+    {
+      "item": "resizeFramesRotated",
+      "reviewed": true,
+      "intent": "将世界位移反向旋转到元素自身坐标系后调用 scaleFrames，再将新中心正转回世界坐标以支持旋转态下的无偏斜缩放。",
+      "source_span": [
+        681,
+        703
+      ],
+      "tree_path": "fn.resizeFramesRotated",
+      "source_hash": "sha256:696c714a9abae2793b4559df860c66e3236c7c92acb98974d1ba0d6699d1376c",
+      "source_anchor": "export function resizeFramesRotated("
+    },
+    {
+      "item": "snapAngle",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        706,
+        710
+      ],
+      "tree_path": "fn.snapAngle",
+      "source_hash": "sha256:3b3917f1a7654b74e2ef0828a433613a449c0241949958d94bd9f33af66978bb",
+      "source_anchor": "export function snapAngle(rad: number, enabled: boolean): number {"
+    }
+  ]
+}

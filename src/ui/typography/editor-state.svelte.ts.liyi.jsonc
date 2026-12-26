@@ -1,0 +1,570 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "editor-state.svelte.ts",
+  "specs": [
+    {
+      "item": "findTextDoc",
+      "reviewed": true,
+      "intent": "遍历工程视觉轨查找指定 clipId 的排版文档（source.type === 'text'），不存在或非文本片段则返回 null。",
+      "source_span": [
+        42,
+        51
+      ],
+      "tree_path": "fn.findTextDoc",
+      "source_hash": "sha256:9432c865d3079d0ce3a2ae68186584918baa89d9233efd2968de255af8b98e62",
+      "source_anchor": "export function findTextDoc(project: Project, clipId: string): TypographyDocument | null {"
+    },
+    {
+      "item": "TypographyEditorState",
+      "reviewed": true,
+      "intent": "管理排版编辑器局部会话态（选区、缩放、参考线、编辑子模式、手画笔、内部原始剪贴板、组内进入态）并作为向 store 提交/手势事务写入文档的唯一收口。",
+      "source_span": [
+        53,
+        686
+      ],
+      "tree_path": "class.TypographyEditorState",
+      "source_hash": "sha256:7367c0392c228648668b520a3ca19f0970d071648d99d51336ec692e6139a9ab",
+      "source_anchor": "class TypographyEditorState {"
+    },
+    {
+      "item": "TypographyEditorState::drawWidth",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        184,
+        186
+      ],
+      "tree_path": "class.TypographyEditorState::method.drawWidth",
+      "source_hash": "sha256:78324ced1a53180edcc09de85fd09b1845521cee59aab9df21924360136b1758",
+      "source_anchor": "  get drawWidth(): number {"
+    },
+    {
+      "item": "TypographyEditorState::nodeEdit",
+      "reviewed": true,
+      "intent": "按 nodeEditId 从当前文档查找并返回处于顶点编辑态的 ShapeElement，否则返回 null。",
+      "source_span": [
+        189,
+        194
+      ],
+      "tree_path": "class.TypographyEditorState::method.nodeEdit",
+      "source_hash": "sha256:16ce454fb515c4e0998b719fb3533eaac9dc02ad52f7bd527ab2304ad5719149",
+      "source_anchor": "  get nodeEdit(): ShapeElement | null {"
+    },
+    {
+      "item": "TypographyEditorState::quadEdit",
+      "reviewed": true,
+      "intent": "按 quadEditId 从当前文档查找并返回处于四角调整态的 ImageElement，否则返回 null。",
+      "source_span": [
+        197,
+        202
+      ],
+      "tree_path": "class.TypographyEditorState::method.quadEdit",
+      "source_hash": "sha256:87c2377bd95ffac0a83ab77d1c8aacf9dffb4e658c2cbf96953b12fb0a78488f",
+      "source_anchor": "  get quadEdit(): ImageElement | null {"
+    },
+    {
+      "item": "TypographyEditorState::cropEdit",
+      "reviewed": true,
+      "intent": "按 cropEditId 从当前文档查找并返回处于拖拽裁剪态的 ImageElement，否则返回 null。",
+      "source_span": [
+        205,
+        210
+      ],
+      "tree_path": "class.TypographyEditorState::method.cropEdit",
+      "source_hash": "sha256:c628ed22ecf9213eee10e0038fa9eab39337ea532fc3b198680fced42b4968b5",
+      "source_anchor": "  get cropEdit(): ImageElement | null {"
+    },
+    {
+      "item": "TypographyEditorState::setQuadEdit",
+      "reviewed": true,
+      "intent": "校验目标为未锁定图片元素后开启或关闭四角调整模式，开启时互斥关闭拖拽裁剪模式。",
+      "source_span": [
+        213,
+        217
+      ],
+      "tree_path": "class.TypographyEditorState::method.setQuadEdit",
+      "source_hash": "sha256:edd57c40b333f16fc5a7c5afce7aa749768dbb8d903fd7cf730924435d4ea16d",
+      "source_anchor": "  setQuadEdit(id: string | null): void {"
+    },
+    {
+      "item": "TypographyEditorState::setCropEdit",
+      "reviewed": true,
+      "intent": "校验目标为未锁定图片元素后开启或关闭拖拽裁剪模式，开启时互斥退出四角、顶点、刷子、待绘图形、画笔与文本编辑态。",
+      "source_span": [
+        220,
+        231
+      ],
+      "tree_path": "class.TypographyEditorState::method.setCropEdit",
+      "source_hash": "sha256:7f31d46d92ca4db8a79681b8217390b7567054ae20f9902980e5641157b37aab",
+      "source_anchor": "  setCropEdit(id: string | null): void {"
+    },
+    {
+      "item": "TypographyEditorState::setDrawBrush",
+      "reviewed": true,
+      "intent": "切换手绘笔工具（再点同一支则退出），激活时清空刷子、待绘图形、顶点/四角/裁剪及文本编辑态以防抢占点击。",
+      "source_span": [
+        234,
+        246
+      ],
+      "tree_path": "class.TypographyEditorState::method.setDrawBrush",
+      "source_hash": "sha256:e5abe6e58e6e020d204fc32dbdd6eac01fa4d48512e09a20eca6488a55658395",
+      "source_anchor": "  setDrawBrush(tool: DrawTool): void {"
+    },
+    {
+      "item": "TypographyEditorState::setDrawWidth",
+      "reviewed": true,
+      "intent": "将当前激活画笔（缺省 pencil）的笔宽钳制到 [1, 120] 并整体替换 drawWidths 映射。",
+      "source_span": [
+        249,
+        253
+      ],
+      "tree_path": "class.TypographyEditorState::method.setDrawWidth",
+      "source_hash": "sha256:bf68b38cc2936ab9654da04e7edd9d58b0217c4d6f36a34707e453930484150e",
+      "source_anchor": "  setDrawWidth(width: number): void {"
+    },
+    {
+      "item": "TypographyEditorState::clip",
+      "reviewed": true,
+      "intent": "显式订阅 appState.version 并按 clipId 从 store 查回当前正在编辑的文本 SourceClip。",
+      "source_span": [
+        286,
+        296
+      ],
+      "tree_path": "class.TypographyEditorState::method.clip",
+      "source_hash": "sha256:0d40198cb4e4f1870e49a6d3e866069149a70d17879d54ceb6af12db0bae439c",
+      "source_anchor": "  get clip(): SourceClip | null {"
+    },
+    {
+      "item": "TypographyEditorState::doc",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        298,
+        300
+      ],
+      "tree_path": "class.TypographyEditorState::method.doc",
+      "source_hash": "sha256:747aeaceaafc06c17ef16f8ecf613714f41eee24064f473a62988d55c8544519",
+      "source_anchor": "  get doc(): TypographyDocument | null {"
+    },
+    {
+      "item": "TypographyEditorState::elements",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        302,
+        304
+      ],
+      "tree_path": "class.TypographyEditorState::method.elements",
+      "source_hash": "sha256:6f45af0955d346e61726f5b2b3b22ecd6b692fff63ebe622d266198023cabcb8",
+      "source_anchor": "  get elements(): TypographyElement[] {"
+    },
+    {
+      "item": "TypographyEditorState::selected",
+      "reviewed": true,
+      "intent": "按当前文档 z 序过滤并返回所有被 selectedIds 选中的元素。",
+      "source_span": [
+        306,
+        309
+      ],
+      "tree_path": "class.TypographyEditorState::method.selected",
+      "source_hash": "sha256:1535e6dca0fd434435e18b64fe53d567b06e3cec975f750c183f0b2804170c81",
+      "source_anchor": "  get selected(): TypographyElement[] {"
+    },
+    {
+      "item": "TypographyEditorState::selectableRects",
+      "reviewed": true,
+      "intent": "返回文档坐标系下所有可见且未锁定元素的未旋转几何矩形，供拖拽吸附与全选使用。",
+      "source_span": [
+        312,
+        314
+      ],
+      "tree_path": "class.TypographyEditorState::method.selectableRects",
+      "source_hash": "sha256:07e4a69bdc45b4fd70dca4907824b4345a31b1802a9263e318b076af101157a5",
+      "source_anchor": "  get selectableRects(): Rect[] {"
+    },
+    {
+      "item": "TypographyEditorState::screenRects",
+      "reviewed": true,
+      "intent": "基于当前播放头相机视图 view（含视差与元素旋转 rot）计算所有可见未锁定元素的屏幕命中矩形。",
+      "source_span": [
+        328,
+        337
+      ],
+      "tree_path": "class.TypographyEditorState::method.screenRects",
+      "source_hash": "sha256:57efb2815ff9b5e3019f7b76bbb3df9be04b6cf8849d807c6512690025fefef8",
+      "source_anchor": "  screenRects(view: CameraDoc): Rect[] {"
+    },
+    {
+      "item": "TypographyEditorState::selectionRect",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        339,
+        342
+      ],
+      "tree_path": "class.TypographyEditorState::method.selectionRect",
+      "source_hash": "sha256:f9c55c25e36f0a405641d9c1b5de15efc0c86c1e659f6c42bbf6d384b092786e",
+      "source_anchor": "  get selectionRect(): Rect | null {"
+    },
+    {
+      "item": "TypographyEditorState::canvasSize",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        344,
+        346
+      ],
+      "tree_path": "class.TypographyEditorState::method.canvasSize",
+      "source_hash": "sha256:342a80af1cc4998e63602862979c7e54559cde984ae3a05aae2ee584acb8503e",
+      "source_anchor": "  get canvasSize(): { w: number; h: number } {"
+    },
+    {
+      "item": "TypographyEditorState::selectedGroupIds",
+      "reviewed": true,
+      "intent": "按 z 序返回当前选区涉及的所有去重组合 id。",
+      "source_span": [
+        349,
+        353
+      ],
+      "tree_path": "class.TypographyEditorState::method.selectedGroupIds",
+      "source_hash": "sha256:6e6ddb44c129015df971a04ed4917b5463b55e7ea9bdfaa7631f1aca982b3d30",
+      "source_anchor": "  get selectedGroupIds(): string[] {"
+    },
+    {
+      "item": "TypographyEditorState::soleSelectedGroupId",
+      "reviewed": true,
+      "intent": "若当前选区恰好完整覆盖且仅覆盖一个组合则返回该 groupId，否则返回 null。",
+      "source_span": [
+        356,
+        362
+      ],
+      "tree_path": "class.TypographyEditorState::method.soleSelectedGroupId",
+      "source_hash": "sha256:37ad1063d7af6e148717129e721c1ba9bd30c6900810985a291fbfe48ba9170a",
+      "source_anchor": "  get soleSelectedGroupId(): string | null {"
+    },
+    {
+      "item": "TypographyEditorState::groupAwareIds",
+      "reviewed": true,
+      "intent": "在未进入组内编辑态时将选区展开为完整组合及其余元素 id，供动作层统一按组操作；组内态直接返回 selectedIds。",
+      "source_span": [
+        371,
+        375
+      ],
+      "tree_path": "class.TypographyEditorState::method.groupAwareIds",
+      "source_hash": "sha256:6a763ccba5949079ffe35b39cb87a6e77dbfcb0dd28c8b9c71ea5ae93c832621",
+      "source_anchor": "  get groupAwareIds(): string[] {"
+    },
+    {
+      "item": "TypographyEditorState::isSelected",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        377,
+        379
+      ],
+      "tree_path": "class.TypographyEditorState::method.isSelected",
+      "source_hash": "sha256:1d1fd6e5536533f3511fb1be3b93f01597cab6dcee484faff9530ae73c354b63",
+      "source_anchor": "  isSelected(id: string): boolean {"
+    },
+    {
+      "item": "TypographyEditorState::pickElement",
+      "reviewed": true,
+      "intent": "实现舞台点击的组内外两态选择：未成组直接单选并退组；已进入同组直接选子元素；同组已整体选中且未进入则进入组单选该子元素；否则选中整组，并返回是否选中了整组。",
+      "source_span": [
+        394,
+        417
+      ],
+      "tree_path": "class.TypographyEditorState::method.pickElement",
+      "source_hash": "sha256:8bc46c462fa4a8a617f2b5e6bbcb7de4ae9ff0a0f4c5a135f8ef5f4478a37eab",
+      "source_anchor": "  pickElement(el: TypographyElement): boolean {"
+    },
+    {
+      "item": "TypographyEditorState::selectGroup",
+      "reviewed": true,
+      "intent": "退出组内态并选中指定组合的全部成员元素。",
+      "source_span": [
+        420,
+        425
+      ],
+      "tree_path": "class.TypographyEditorState::method.selectGroup",
+      "source_hash": "sha256:4e56fbe0979d7fa7c6afa4a4ee3f2e2d02aeeafcc0715badf9c38e6923a198eb",
+      "source_anchor": "  selectGroup(groupId: string): void {"
+    },
+    {
+      "item": "TypographyEditorState::enterGroup",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        428,
+        430
+      ],
+      "tree_path": "class.TypographyEditorState::method.enterGroup",
+      "source_hash": "sha256:491592907fbdbfaceefb2013018c0ee4b265289679e07aaf80239d5f8cf41c13",
+      "source_anchor": "  enterGroup(groupId: string): void {"
+    },
+    {
+      "item": "TypographyEditorState::beginEditing",
+      "reviewed": true,
+      "intent": "进入指定文本元素的行内编辑态并清空先前行内选区。",
+      "source_span": [
+        434,
+        438
+      ],
+      "tree_path": "class.TypographyEditorState::method.beginEditing",
+      "source_hash": "sha256:d31bca94fa4ac14ae3e8b2983132927addf3e601a29837bf2fd13fc59d6fd696",
+      "source_anchor": "  beginEditing(id: string): void {"
+    },
+    {
+      "item": "TypographyEditorState::stopEditing",
+      "reviewed": true,
+      "intent": "先对当前聚焦的 contenteditable 元素触发 blur 以确保 focusout 提交修改，再清空 editingTextId 与 textRange。",
+      "source_span": [
+        447,
+        452
+      ],
+      "tree_path": "class.TypographyEditorState::method.stopEditing",
+      "source_hash": "sha256:9fabd36b1f6e3ef1c1108b8fab26a5dcd9bd3da56b013dd7856cb896c0b328a8",
+      "source_anchor": "  stopEditing(): void {"
+    },
+    {
+      "item": "TypographyEditorState::open",
+      "reviewed": true,
+      "intent": "切换打开指定排版片段的编辑会话，片段 id 变化时重置选区、参考线、编辑态、进组状态与工具模式。",
+      "source_span": [
+        456,
+        471
+      ],
+      "tree_path": "class.TypographyEditorState::method.open",
+      "source_hash": "sha256:3bf6fe94a8005de35a87d4e373ba51e9aabf8779ccfaac55eb504988ff9c6cc0",
+      "source_anchor": "  open(clipId: string): void {"
+    },
+    {
+      "item": "TypographyEditorState::close",
+      "reviewed": true,
+      "intent": "关闭排版编辑会话：若手势事务未结算则回滚，清空所有会话状态并注销 appState 手势取消钩子。",
+      "source_span": [
+        473,
+        489
+      ],
+      "tree_path": "class.TypographyEditorState::method.close",
+      "source_hash": "sha256:b673b2a1d521bdb5f26d0fccf20fbdf74c046ff80fe09fe07508f1826e1f82a0",
+      "source_anchor": "  close(): void {"
+    },
+    {
+      "item": "TypographyEditorState::setSelection",
+      "reviewed": true,
+      "intent": "按去重保序更新 selectedIds，并自动清理不再匹配的 textRange、nodeEditId、quadEditId、cropEditId 及退出失去焦点的文本编辑态。",
+      "source_span": [
+        493,
+        511
+      ],
+      "tree_path": "class.TypographyEditorState::method.setSelection",
+      "source_hash": "sha256:01b731bda522f2479b0fa5a1898c55aef00bbc5919cd9a50738ec05bd76536e7",
+      "source_anchor": "  setSelection(ids: string[]): void {"
+    },
+    {
+      "item": "TypographyEditorState::selectOnly",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        513,
+        515
+      ],
+      "tree_path": "class.TypographyEditorState::method.selectOnly",
+      "source_hash": "sha256:6c8c219256621a4b1745ed602579a93a899b4a93037c1187989c16e92083759d",
+      "source_anchor": "  selectOnly(id: string | null): void {"
+    },
+    {
+      "item": "TypographyEditorState::toggle",
+      "reviewed": true,
+      "intent": "在当前选区中加入或移除指定元素 id。",
+      "source_span": [
+        517,
+        523
+      ],
+      "tree_path": "class.TypographyEditorState::method.toggle",
+      "source_hash": "sha256:b3e4a6f354e5a7d0f75b1e55fcc3f0e61692477f3ce5e713322f3ac90d4d5c0e",
+      "source_anchor": "  toggle(id: string): void {"
+    },
+    {
+      "item": "TypographyEditorState::selectAll",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        525,
+        527
+      ],
+      "tree_path": "class.TypographyEditorState::method.selectAll",
+      "source_hash": "sha256:fc58fc1e8be6a8eaf4286e1c9e1a103716fda6634f5319faa9e0fcd605b3f69b",
+      "source_anchor": "  selectAll(): void {"
+    },
+    {
+      "item": "TypographyEditorState::clearSelection",
+      "reviewed": true,
+      "intent": "清空元素选区并退出所有临时编辑态（行内选区、顶点/四角/裁剪、进组、格式刷、待绘图形与文本编辑）。",
+      "source_span": [
+        529,
+        540
+      ],
+      "tree_path": "class.TypographyEditorState::method.clearSelection",
+      "source_hash": "sha256:2a8ce56fab80312ef6e7b8dad5117f52267833c5464417312ff60025b8539a99",
+      "source_anchor": "  clearSelection(): void {"
+    },
+    {
+      "item": "TypographyEditorState::commit",
+      "reviewed": true,
+      "intent": "通过 appState.store.commit 修改当前排版文档，并在写回后统一执行 pruneGroups 清理少于 2 成员或不连续的退化组合。",
+      "source_span": [
+        545,
+        562
+      ],
+      "tree_path": "class.TypographyEditorState::method.commit",
+      "source_hash": "sha256:186bcfe9c0236f9cee7cecfb32c4421d0e9082d82aaf8786a2cfc9506af2aaea",
+      "source_anchor": "  commit(label: string, fn: (doc: TypographyDocument) => void): void {"
+    },
+    {
+      "item": "TypographyEditorState::beginGesture",
+      "reviewed": true,
+      "intent": "幂等开启 store 事务并向 appState 注册切页取消回调，保障拖拽手势结束前不悬空。",
+      "source_span": [
+        566,
+        573
+      ],
+      "tree_path": "class.TypographyEditorState::method.beginGesture",
+      "source_hash": "sha256:c4826c867a45b2dc5fefff14af759d31b98dfa0268e633d8e56ab7e7c6a0a107",
+      "source_anchor": "  beginGesture(): void {"
+    },
+    {
+      "item": "TypographyEditorState::live",
+      "reviewed": true,
+      "intent": "手势过程中就地更新当前排版文档并调用 store.touch() 刷新画面，不写撤销记录。",
+      "source_span": [
+        575,
+        582
+      ],
+      "tree_path": "class.TypographyEditorState::method.live",
+      "source_hash": "sha256:8bded10ec94df2491b31a0c50f2859811b0dc1874985e9f1c6ee5f319df7a603",
+      "source_anchor": "  live(fn: (doc: TypographyDocument) => void): void {"
+    },
+    {
+      "item": "TypographyEditorState::endGesture",
+      "reviewed": true,
+      "intent": "结束当前手势事务结算为一笔撤销记录并清除取消回调。",
+      "source_span": [
+        584,
+        589
+      ],
+      "tree_path": "class.TypographyEditorState::method.endGesture",
+      "source_hash": "sha256:aa0be5beb09b92a7bf7f82d399bb5b221400aae1f547a1fb8e45ddfe7923d142",
+      "source_anchor": "  endGesture(label: string): void {"
+    },
+    {
+      "item": "TypographyEditorState::cancelGesture",
+      "reviewed": true,
+      "intent": "回滚未结算的手势事务并清除取消回调。",
+      "source_span": [
+        591,
+        596
+      ],
+      "tree_path": "class.TypographyEditorState::method.cancelGesture",
+      "source_hash": "sha256:160670f4ba2a556cf649710ac7d7e67cc99469b26530a3504d82e6aaaf860003",
+      "source_anchor": "  cancelGesture(): void {"
+    },
+    {
+      "item": "TypographyEditorState::gestureActive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        598,
+        600
+      ],
+      "tree_path": "class.TypographyEditorState::method.gestureActive",
+      "source_hash": "sha256:d6c9ce0fd6bcdc4ce4e4f973868fc080ec0daa936561fcbb1dd52174aab3f7b6",
+      "source_anchor": "  get gestureActive(): boolean {"
+    },
+    {
+      "item": "TypographyEditorState::nudge",
+      "reviewed": true,
+      "intent": "将 groupAwareIds 中未锁定元素整体按 (dx, dy) 微移并提交一笔撤销。",
+      "source_span": [
+        604,
+        618
+      ],
+      "tree_path": "class.TypographyEditorState::method.nudge",
+      "source_hash": "sha256:cb24c6d308e35aa0badff8a869609ad7932d18e0baf9709006a06f1b7769e82e",
+      "source_anchor": "  nudge(dx: number, dy: number): void {"
+    },
+    {
+      "item": "TypographyEditorState::order",
+      "reviewed": true,
+      "intent": "通过 reorderSelection 对 groupAwareIds 执行层级调整（支持连续组合整块移动），作为 Ribbon 与图层列表上下移的唯一实现。",
+      "source_span": [
+        627,
+        636
+      ],
+      "tree_path": "class.TypographyEditorState::method.order",
+      "source_hash": "sha256:ddff16b93499e0d122f13245243bcdbf2097f1abf826cd689ce080dec538e485",
+      "source_anchor": "  order(op: ZOrderOp): void {"
+    },
+    {
+      "item": "TypographyEditorState::moveElement",
+      "reviewed": true,
+      "intent": "按数组下标将文档元素从 from 拖拽移动到 to 并提交层级撤销记录。",
+      "source_span": [
+        646,
+        653
+      ],
+      "tree_path": "class.TypographyEditorState::method.moveElement",
+      "source_hash": "sha256:7b77d0f09bc017c937ccb582625855afd8f4a490d8e66b2f20d9fbe22778c770",
+      "source_anchor": "  moveElement(from: number, to: number): void {"
+    },
+    {
+      "item": "TypographyEditorState::setZoom",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        655,
+        657
+      ],
+      "tree_path": "class.TypographyEditorState::method.setZoom",
+      "source_hash": "sha256:6b7e766710010c7fe703c5707e3784145e1a7a4a2e43c66bae4bcc064ffd4d4c",
+      "source_anchor": "  setZoom(z: number): void {"
+    },
+    {
+      "item": "TypographyEditorState::renameElement",
+      "reviewed": true,
+      "intent": "将非空且有变化的新名称修剪后写回指定元素（空串静默退回不改名）。",
+      "source_span": [
+        666,
+        674
+      ],
+      "tree_path": "class.TypographyEditorState::method.renameElement",
+      "source_hash": "sha256:a3a5569fdfb4534d73a8699d30b5345f0de7abfd2cfeb5f7a32e7312f13ada69",
+      "source_anchor": "  renameElement(id: string, name: string): void {"
+    },
+    {
+      "item": "TypographyEditorState::renameGroup",
+      "reviewed": true,
+      "intent": "将非空且有变化的新名称修剪后写回指定组合（空串静默退回不改名）。",
+      "source_span": [
+        677,
+        685
+      ],
+      "tree_path": "class.TypographyEditorState::method.renameGroup",
+      "source_hash": "sha256:79bb5c10fa16d6020d4d5bcb9be251aca689d6519e404e03d9d39635174a9052",
+      "source_anchor": "  renameGroup(id: string, name: string): void {"
+    },
+    {
+      "item": "editorState",
+      "reviewed": true,
+      "intent": "导出排版编辑器全局唯一的响应式状态与事务写入口单例。",
+      "source_span": [
+        688,
+        688
+      ],
+      "source_hash": "sha256:9a67c750c2d38fe0d7b26de988bc6dc22e7cbe99b45f8c0015af1cd43bdbfa19",
+      "source_anchor": "export const editorState = new TypographyEditorState();"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "registry.ts",
+  "specs": [
+    {
+      "item": "PROVIDERS",
+      "reviewed": true,
+      "intent": "19 家内置 LLM 提供商的静态配置总表，声明协议、端点、鉴权、预设模型、默认上下文窗口、思考策略、方言覆盖、附加 API 与传输策略。",
+      "source_span": [
+        44,
+        544
+      ],
+      "source_hash": "sha256:e3080352bc809b6ec2da49fff22504171df223c6efc0cb718ae28e364f31c0f3",
+      "source_anchor": "export const PROVIDERS: readonly ProviderDef[] = ["
+    },
+    {
+      "item": "DEFAULT_PROVIDER_ID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        548,
+        548
+      ],
+      "source_hash": "sha256:03d02f8c4284c2a50f5122e1e707f83d1d59a309b4eb8536f46d55ec41b378a3",
+      "source_anchor": "export const DEFAULT_PROVIDER_ID: ProviderId = 'deepseek';"
+    },
+    {
+      "item": "PROVIDER_BY_ID",
+      "reviewed": true,
+      "intent": "由 PROVIDERS 派生的 id 到 ProviderDef 只读查找映射。",
+      "source_span": [
+        550,
+        552
+      ],
+      "source_hash": "sha256:79cbca3451d55462db0e1e11df3485a61c74c7f4a48ec283675c7cd80f4d3f08",
+      "source_anchor": "export const PROVIDER_BY_ID: ReadonlyMap<string, ProviderDef> = new Map("
+    },
+    {
+      "item": "PROXY_ROUTES",
+      "reviewed": true,
+      "intent": "从 PROVIDERS 筛选允许代理且具有固定 baseUrl 的条目生成的 id 到上游 origin 白名单字典。",
+      "source_span": [
+        563,
+        565
+      ],
+      "source_hash": "sha256:3340a9374784069dbea91f0bdfd8c639b03f63553875ddf2f744424369fc4dd1",
+      "source_anchor": "export const PROXY_ROUTES: Readonly<Record<string, string>> = Object.fromEntries("
+    },
+    {
+      "item": "providerOf",
+      "reviewed": true,
+      "intent": "按 id 查询 ProviderDef，未找到时抛出 LlmError('unsupported')。",
+      "source_span": [
+        568,
+        572
+      ],
+      "tree_path": "fn.providerOf",
+      "source_hash": "sha256:53cb7c623c043462f954f6e94435b7eb9841059140b249539a20be1b013d3227",
+      "source_anchor": "export function providerOf(id: string): ProviderDef {"
+    },
+    {
+      "item": "modelRule",
+      "reviewed": true,
+      "intent": "遍历 def.modelRules 查找 model.startsWith(rule.prefix) 的最长前缀匹配规则，无匹配返回 null。",
+      "source_span": [
+        575,
+        582
+      ],
+      "tree_path": "fn.modelRule",
+      "source_hash": "sha256:29d4707d940f8d59a255610d836c5657639d1b32da0e7a1d7a852b20f7e86104",
+      "source_anchor": "export function modelRule(def: ProviderDef, model: string): ModelRule | null {"
+    },
+    {
+      "item": "contextLimitOf",
+      "reviewed": true,
+      "intent": "返回 (providerId, model) 的有效上下文窗口大小，模型规则优先于提供商默认，未知提供商返回 128000。",
+      "source_span": [
+        585,
+        589
+      ],
+      "tree_path": "fn.contextLimitOf",
+      "source_hash": "sha256:1d32dc9792438f42c0c916b300bec3547702ace908808b86e9e7f0dc3c8df697",
+      "source_anchor": "export function contextLimitOf(config: Pick<LlmConfig, 'providerId' | 'model'>): number {"
+    },
+    {
+      "item": "supportsImages",
+      "reviewed": true,
+      "intent": "判断 (providerId, model) 是否支持图片输入：未知提供商或模型规则标记 noImages 为 true 时返回 false。",
+      "source_span": [
+        592,
+        596
+      ],
+      "tree_path": "fn.supportsImages",
+      "source_hash": "sha256:92ccfec499aa4098cfad05d9b65d264bf73ca78e4f1e64b5e061ba7293382588",
+      "source_anchor": "export function supportsImages(config: Pick<LlmConfig, 'providerId' | 'model'>): boolean {"
+    },
+    {
+      "item": "apisOf",
+      "reviewed": true,
+      "intent": "获取指定提供商声明的附加 API（search/fetch/files/balance），未知或未配置时返回空对象。",
+      "source_span": [
+        604,
+        606
+      ],
+      "tree_path": "fn.apisOf",
+      "source_hash": "sha256:584ac5853ee2f6f9b896299075a8d4c04f28d91b16da482ca3b925065bb01e0f",
+      "source_anchor": "export function apisOf(providerId: string): ProviderApis {"
+    }
+  ]
+}

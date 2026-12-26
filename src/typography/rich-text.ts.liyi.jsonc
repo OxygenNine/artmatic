@@ -1,0 +1,294 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "rich-text.ts",
+  "specs": [
+    {
+      "item": "SPAN_STYLE_KEYS",
+      "reviewed": true,
+      "intent": "允许行内覆盖的文本样式白名单（含字体/字号/字重/斜体/字距/颜色/装饰线/高亮，排除段落级属性）。",
+      "source_span": [
+        41,
+        51
+      ],
+      "source_hash": "sha256:5d3ec0df48f43c8191943ff95e720727944bbaf9d999dec7a8971d11d88482f0",
+      "source_anchor": "export const SPAN_STYLE_KEYS = ["
+    },
+    {
+      "item": "SpanStyleKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        53,
+        53
+      ],
+      "tree_path": "type.SpanStyleKey",
+      "source_hash": "sha256:7430b78bf7133f28cf0bb6d78f298ba2daeb57b175d0720a194037cf748ce25a",
+      "source_anchor": "export type SpanStyleKey = (typeof SPAN_STYLE_KEYS)[number];"
+    },
+    {
+      "item": "TextSpanStyle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        56
+      ],
+      "tree_path": "type.TextSpanStyle",
+      "source_hash": "sha256:d246c683a8774b2c9ef6fe02dfc289dc7acda3c8242d9771fe4e5c18de378187",
+      "source_anchor": "export type TextSpanStyle = Partial<Pick<TextStyle, SpanStyleKey>>;"
+    },
+    {
+      "item": "TextRun",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        58,
+        62
+      ],
+      "tree_path": "interface.TextRun",
+      "source_hash": "sha256:922bd7a3347742a076b6ed13cd2235d807631c721a4a0fe6442d47965693eb72",
+      "source_anchor": "export interface TextRun {"
+    },
+    {
+      "item": "SpanStylePatch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        65,
+        65
+      ],
+      "tree_path": "type.SpanStylePatch",
+      "source_hash": "sha256:4bb788fc670e908a3e64190626aa71be7ebd0b680b10da2f94224d8be46ebdcc",
+      "source_anchor": "export type SpanStylePatch = { [K in SpanStyleKey]?: TextStyle[K] | null };"
+    },
+    {
+      "item": "plainTextOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        69
+      ],
+      "tree_path": "fn.plainTextOf",
+      "source_hash": "sha256:941773f54de51f01f55c3bbad6ba0cd66f6166eeb2e2c90ad5a11df830c8d1c4",
+      "source_anchor": "export function plainTextOf(runs: readonly TextRun[]): string {"
+    },
+    {
+      "item": "runsFromText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        72,
+        74
+      ],
+      "tree_path": "fn.runsFromText",
+      "source_hash": "sha256:b50e111bacfd5ca4db6d3e4913099a0b5f3773bfbd0b7f8cc54a090db9742095",
+      "source_anchor": "export function runsFromText(text: string): TextRun[] {"
+    },
+    {
+      "item": "styleEq",
+      "reviewed": true,
+      "intent": "浅比较两个 TextSpanStyle 的非 undefined 键值是否完全一致。",
+      "source_span": [
+        76,
+        84
+      ],
+      "tree_path": "fn.styleEq",
+      "source_hash": "sha256:3aa467f36934d3b98aad6dd9be85c7ca456edd14b928b5ce28f2f3ac61f1ffc7",
+      "source_anchor": "function styleEq(a: TextSpanStyle | undefined, b: TextSpanStyle | undefined): boolean {"
+    },
+    {
+      "item": "normalizeRuns",
+      "reviewed": true,
+      "intent": "丢弃空文本段并合并相邻同样式 run；若结果为空则兜底返回单个空串 run。",
+      "source_span": [
+        93,
+        105
+      ],
+      "tree_path": "fn.normalizeRuns",
+      "source_hash": "sha256:4ba8cb1ace5a93949e91b6c1805422ba7a1a417f952f18fcde34c7117f216044",
+      "source_anchor": "export function normalizeRuns(runs: readonly TextRun[]): TextRun[] {"
+    },
+    {
+      "item": "coerceRuns",
+      "reviewed": true,
+      "intent": "严格校验外来 runs 数组：仅放行 text 为字符串且 style 键在 SPAN_STYLE_KEYS 内、值为字符串或有限数的条目并归一化，否则返回 null。",
+      "source_span": [
+        115,
+        138
+      ],
+      "tree_path": "fn.coerceRuns",
+      "source_hash": "sha256:0040097d85ce2f569d35a907d0e359658ee80d890f26f895c7897dd58e70e4fe",
+      "source_anchor": "export function coerceRuns(raw: unknown): TextRun[] | null {"
+    },
+    {
+      "item": "baseSpanStyle",
+      "reviewed": true,
+      "intent": "从元素级 TextStyle 抽取可被行内覆盖的 8 项基样式投影。",
+      "source_span": [
+        147,
+        158
+      ],
+      "tree_path": "fn.baseSpanStyle",
+      "source_hash": "sha256:11cc3e4580a16cf6d6ec3738d5738c9ac3ebbd78d086a7f487d3004ae18753d8",
+      "source_anchor": "function baseSpanStyle(base: TextStyle): { [K in SpanStyleKey]: TextStyle[K] } {"
+    },
+    {
+      "item": "spanValueAt",
+      "reviewed": true,
+      "intent": "查询 UTF-16 码元偏移处对指定样式键的生效值（行内覆盖优先，否则继承 base）；越界落在末尾时取末段。",
+      "source_span": [
+        161,
+        180
+      ],
+      "tree_path": "fn.spanValueAt",
+      "source_hash": "sha256:d67e95056a3244af8c46f61e39c9962ed69c779f7c4dbccd7425f4eec32b68b4",
+      "source_anchor": "export function spanValueAt<K extends SpanStyleKey>("
+    },
+    {
+      "item": "UniformValue",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        182,
+        186
+      ],
+      "tree_path": "interface.UniformValue",
+      "source_hash": "sha256:e71d2e09b3cc8bbaa49a4fed1d64fb4e222bc37439a84d84bfaed545649daccd",
+      "source_anchor": "export interface UniformValue<T> {"
+    },
+    {
+      "item": "uniformSpanValue",
+      "reviewed": true,
+      "intent": "判定 UTF-16 选区 [start, end) 内指定样式键的生效值是否全段一致，并给出生效值或混合标记。",
+      "source_span": [
+        194,
+        219
+      ],
+      "tree_path": "fn.uniformSpanValue",
+      "source_hash": "sha256:f78fc251f3c473ce3e9ee9438214c7d151ba567b0e8eda1fad25bc11e7ada4fe",
+      "source_anchor": "export function uniformSpanValue<K extends SpanStyleKey>("
+    },
+    {
+      "item": "coversWholeText",
+      "reviewed": true,
+      "intent": "精确判断选区是否从 0 到纯文本总长度（不做 trim），用于决定格式化是否落回元素级样式。",
+      "source_span": [
+        233,
+        239
+      ],
+      "tree_path": "fn.coversWholeText",
+      "source_hash": "sha256:8de539e3c9c58ad8152f10ece301efd7124113ecaa25627e014fa7956bca9761",
+      "source_anchor": "export function coversWholeText(runs: readonly TextRun[], start: number, end: number): boolean {"
+    },
+    {
+      "item": "minSpanValue",
+      "reviewed": true,
+      "intent": "计算选区 [start, end) 内 fontSize 的最小生效值，供混排字号显示基准。",
+      "source_span": [
+        248,
+        273
+      ],
+      "tree_path": "fn.minSpanValue",
+      "source_hash": "sha256:a0ea6ad1de5a10109d4f0defd102a024b79f9bd4a1cf0650dd3a8c405107a32b",
+      "source_anchor": "export function minSpanValue("
+    },
+    {
+      "item": "scaleSpanFontSize",
+      "reviewed": true,
+      "intent": "将选区（空选区扩展到光标所在 run）内各段当前字号按比例 factor 各自缩放并钳位到 limits，保留混排比例且值未变时不写冗余覆盖。",
+      "source_span": [
+        285,
+        329
+      ],
+      "tree_path": "fn.scaleSpanFontSize",
+      "source_hash": "sha256:f1c3ee165cdafc485b31accf8ea06a54083cc0153cc9afa0aa1a19e8af05f9de",
+      "source_anchor": "export function scaleSpanFontSize("
+    },
+    {
+      "item": "applySpanStyle",
+      "reviewed": true,
+      "intent": "在 UTF-16 区间 [start, end)（空选区退化到光标所在整段）切分 run 并合并 SpanStylePatch（null 删除覆盖、undefined 保持不变），最后归一化。",
+      "source_span": [
+        338,
+        371
+      ],
+      "tree_path": "fn.applySpanStyle",
+      "source_hash": "sha256:0cca0426f7cb8acdb48d2cefb9da80abb5d56fe7ef032f4d9fa545502d2fdc24",
+      "source_anchor": "export function applySpanStyle("
+    },
+    {
+      "item": "clearSpanStyle",
+      "reviewed": true,
+      "intent": "将选区中指定键（默认全部 SPAN_STYLE_KEYS）设为 null 清除覆盖以恢复继承元素级样式。",
+      "source_span": [
+        374,
+        383
+      ],
+      "tree_path": "fn.clearSpanStyle",
+      "source_hash": "sha256:f1211ee4310e60964843afabbfc8545ffcc742151d443eb15778ae6692eb4e03",
+      "source_anchor": "export function clearSpanStyle("
+    },
+    {
+      "item": "mergeStyle",
+      "reviewed": true,
+      "intent": "将 SpanStylePatch 合并进可选 TextSpanStyle，处理 null 删除语义并在全空时返回 undefined。",
+      "source_span": [
+        385,
+        393
+      ],
+      "tree_path": "fn.mergeStyle",
+      "source_hash": "sha256:b1733491269b16879466c740ca0bd6fb0f8cbeffdb814722fdd1539f3a4e0187",
+      "source_anchor": "function mergeStyle(style: TextSpanStyle | undefined, patch: SpanStylePatch): TextSpanStyle | undefined {"
+    },
+    {
+      "item": "segmentAt",
+      "reviewed": true,
+      "intent": "定位 UTF-16 偏移所在的 run 及其起始偏移；偏移在末尾之外时返回最后一段。",
+      "source_span": [
+        395,
+        407
+      ],
+      "tree_path": "fn.segmentAt",
+      "source_hash": "sha256:44f4033770a81dc806d0f4e5d9d4f86ca0c29432ba20034d11c98b9210f610de",
+      "source_anchor": "function segmentAt("
+    },
+    {
+      "item": "hasSpanOverrides",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        410,
+        412
+      ],
+      "tree_path": "fn.hasSpanOverrides",
+      "source_hash": "sha256:c327afcd88dcdae2793b463ec470f0bd214e090f8eb48e98e38741407e787e53",
+      "source_anchor": "export function hasSpanOverrides(runs: readonly TextRun[]): boolean {"
+    },
+    {
+      "item": "runsSignature",
+      "reviewed": true,
+      "intent": "计算含每段文本长度、FNV-1a 内容哈希与排序样式覆盖的字符串签名，使等长改字也能触发 DOM 重建。",
+      "source_span": [
+        424,
+        435
+      ],
+      "tree_path": "fn.runsSignature",
+      "source_hash": "sha256:1e72d7991b059fb8a83e9c3cb593fdb8c79949c963171720d11bc86f4638f608",
+      "source_anchor": "export function runsSignature(runs: readonly TextRun[]): string {"
+    },
+    {
+      "item": "runsEquivalent",
+      "reviewed": true,
+      "intent": "先对两组 runs 归一化再比对 runsSignature，判断内容与行内样式是否等价。",
+      "source_span": [
+        443,
+        445
+      ],
+      "tree_path": "fn.runsEquivalent",
+      "source_hash": "sha256:dc133bf6ad603adbba9b36ba6eed36362e586bf547e14e269d9a4f35d68df4e6",
+      "source_anchor": "export function runsEquivalent(a: readonly TextRun[], b: readonly TextRun[]): boolean {"
+    }
+  ]
+}

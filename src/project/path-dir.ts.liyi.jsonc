@@ -1,0 +1,235 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "path-dir.ts",
+  "specs": [
+    {
+      "item": "PathDirHandle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        48
+      ],
+      "tree_path": "interface.PathDirHandle",
+      "source_hash": "sha256:7dfcd3ed0effdc35c9182529553d514b6aadc3498c7b8483b8950d1c4def0b60",
+      "source_anchor": "export interface PathDirHandle extends FsDirHandle {"
+    },
+    {
+      "item": "isPathDir",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        51,
+        53
+      ],
+      "tree_path": "fn.isPathDir",
+      "source_hash": "sha256:65ffcad25e3d99d9160a17b2d30e3b2d92121c0b4433a3d3aaaf3d83d9794d56",
+      "source_anchor": "export function isPathDir(dir: FsDirHandle | null | undefined): dir is PathDirHandle {"
+    },
+    {
+      "item": "PathHandleMarker",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        61,
+        64
+      ],
+      "tree_path": "interface.PathHandleMarker",
+      "source_hash": "sha256:213e96b1e5480aa6a45c7a35cbf2140e3d318266acb18d1288e657dc72b41488",
+      "source_anchor": "export interface PathHandleMarker {"
+    },
+    {
+      "item": "pathHandleMarker",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        66,
+        68
+      ],
+      "tree_path": "fn.pathHandleMarker",
+      "source_hash": "sha256:1c29599d245562333851c768edb670eb37310ea5af1370866db7dc0bc3ca08fb",
+      "source_anchor": "export function pathHandleMarker(path: string): PathHandleMarker {"
+    },
+    {
+      "item": "pathFromHandle",
+      "reviewed": true,
+      "intent": "校验 IndexedDB 读取对象为 kind==='path' 且 path 为非空字符串，符合时提取路径，否则返回 null。",
+      "source_span": [
+        70,
+        74
+      ],
+      "tree_path": "fn.pathFromHandle",
+      "source_hash": "sha256:34338741315c49b1554bb95d6ae79c9b9ab92681df42366882d67f3ba216da60",
+      "source_anchor": "export function pathFromHandle(raw: unknown): string | null {"
+    },
+    {
+      "item": "pathDir",
+      "reviewed": true,
+      "intent": "基于桌面端 NodeFs 接口构造 PathDirHandle，将目录与文件读写、4 MiB 分块流及会话式写入映射到底层 IPC 调用。",
+      "source_span": [
+        85,
+        180
+      ],
+      "tree_path": "fn.pathDir",
+      "source_hash": "sha256:a3c603d9a3e24bbf7646fb0ce2c1332e48e1de5e1c8c65ac35246733025e23ca",
+      "source_anchor": "export function pathDir(dirPath: string, nodeFs: NodeFs): PathDirHandle {"
+    },
+    {
+      "item": "pathDir::openFile",
+      "reviewed": true,
+      "intent": "延迟构造文件句柄，不在此阶段校验存在性；把真实 stat 与流式写入推迟到 get() 与 openWrite()。",
+      "source_span": [
+        93,
+        157
+      ],
+      "tree_path": "fn.pathDir::method.openFile",
+      "source_hash": "sha256:3e46892285d54c3894b6887f11a2df51170ac7325369fd22e60e1ca74f3a448c",
+      "source_anchor": "    async openFile(name, opts): Promise<FsFileHandle> {"
+    },
+    {
+      "item": "openFile::get",
+      "reviewed": true,
+      "intent": "通过 nodeFs.stat 校验目标存在且为文件（否则抛 NotFoundError），返回携带 abs 路径、元数据及整块/流式读取方法的 FsFile。",
+      "source_span": [
+        99,
+        134
+      ],
+      "tree_path": "fn.pathDir::method.openFile::method.get",
+      "source_hash": "sha256:69ce04bbc89a763740e092722d43139226e9014c27124345ff17659e8314f410",
+      "source_anchor": "        async get(): Promise<FsFile> {"
+    },
+    {
+      "item": "get::readBytes",
+      "reviewed": true,
+      "intent": "一次性读取 [0, st.size) 字节，若底层返回 null 则回退空 Uint8Array。",
+      "source_span": [
+        107,
+        110
+      ],
+      "tree_path": "fn.pathDir::method.openFile::method.get::method.readBytes",
+      "source_hash": "sha256:8c984c78d9d89d81bbb9ed9fe9abb885ca28c4e9cb3ff967cb8ffeab9ca20d53",
+      "source_anchor": "            async readBytes() {"
+    },
+    {
+      "item": "get::readText",
+      "reviewed": true,
+      "intent": "读取全文件字节并用 TextDecoder 解码为 UTF-8 字符串。",
+      "source_span": [
+        111,
+        113
+      ],
+      "tree_path": "fn.pathDir::method.openFile::method.get::method.readText",
+      "source_hash": "sha256:57c66c266d06971481cbd726429442a1b2cec47d412548c2ebb0de113dcf2710",
+      "source_anchor": "            readText() {"
+    },
+    {
+      "item": "get::readStream",
+      "reviewed": true,
+      "intent": "创建维护读取偏移的 ReadableStream，按 4 MiB 步长分块拉取文件内容。",
+      "source_span": [
+        114,
+        132
+      ],
+      "tree_path": "fn.pathDir::method.openFile::method.get::method.readStream",
+      "source_hash": "sha256:db46d23be8143eaf4e7ad50f1aa9a4ccc4f6c740e99f9a20bfa26798a5bc8ba5",
+      "source_anchor": "            readStream() {"
+    },
+    {
+      "item": "readStream::pull",
+      "reviewed": true,
+      "intent": "从当前 offset 按最多 CHUNK（4 MiB）调用 nodeFs.read 入队，到达文件尾或读到空块时关闭流。",
+      "source_span": [
+        117,
+        130
+      ],
+      "tree_path": "fn.pathDir::method.openFile::method.get::method.readStream::method.pull",
+      "source_hash": "sha256:49406ac3632073e5175bc67055b477182803b05bee662b2c70720ca82a9615b6",
+      "source_anchor": "                async pull(controller) {"
+    },
+    {
+      "item": "openFile::openWrite",
+      "reviewed": true,
+      "intent": "调用 nodeFs.writeBegin 开启写入会话并包装幂等 close/abort 守卫（忽略 exclusive 选项）。",
+      "source_span": [
+        135,
+        155
+      ],
+      "tree_path": "fn.pathDir::method.openFile::method.openWrite",
+      "source_hash": "sha256:03997a1a63fe91a67196528714e61d0b5afd4003e66db12a8c75fd26484837d0",
+      "source_anchor": "        async openWrite(_opts?: FsWriteOptions): Promise<FsWritable> {"
+    },
+    {
+      "item": "openWrite::write",
+      "reviewed": true,
+      "intent": "将字符串转为 UTF-8 后若字节非空则通过 nodeFs.writeChunk 追加写入。",
+      "source_span": [
+        139,
+        143
+      ],
+      "tree_path": "fn.pathDir::method.openFile::method.openWrite::method.write",
+      "source_hash": "sha256:37bc951c790f4ac2b285b3cc96f53b5608e05f031a7d0ff73ac47b5c3c696c61",
+      "source_anchor": "            async write(data) {"
+    },
+    {
+      "item": "openWrite::close",
+      "reviewed": true,
+      "intent": "幂等提交写入会话：仅首次调用时触发 nodeFs.writeEnd。",
+      "source_span": [
+        144,
+        148
+      ],
+      "tree_path": "fn.pathDir::method.openFile::method.openWrite::method.close",
+      "source_hash": "sha256:9a41081e6357e03b22403fb7ad2a4999dc5a1cde63a203484b885ee0ae11a8db",
+      "source_anchor": "            async close() {"
+    },
+    {
+      "item": "openWrite::abort",
+      "reviewed": true,
+      "intent": "幂等取消写入会话：仅首次调用时触发 nodeFs.writeAbort 丢弃缓冲。",
+      "source_span": [
+        149,
+        153
+      ],
+      "tree_path": "fn.pathDir::method.openFile::method.openWrite::method.abort",
+      "source_hash": "sha256:2ca76d1c6ce85b04383b01385c886295be014bd997786bf6f24cf03ef6a655eb",
+      "source_anchor": "            async abort() {"
+    },
+    {
+      "item": "pathDir::openDir",
+      "reviewed": true,
+      "intent": "opts.create 为真时调用 mkdir 创建目录，否则 stat 校验目录存在（缺失抛 NotFoundError），返回子目录 PathDirHandle。",
+      "source_span": [
+        159,
+        167
+      ],
+      "tree_path": "fn.pathDir::method.openDir",
+      "source_hash": "sha256:91fbac2b08f1f854b399ebc10d8cf10f56aaf9da3e0ea5877e5b2788b0b25528",
+      "source_anchor": "    async openDir(name, opts): Promise<PathDirHandle> {"
+    },
+    {
+      "item": "pathDir::remove",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        169,
+        171
+      ],
+      "tree_path": "fn.pathDir::method.remove",
+      "source_hash": "sha256:54bf215be3c008fce23df0148ac1040c657d5349f1a2f20b16eb31d5dd9b3f9c",
+      "source_anchor": "    remove(name, opts) {"
+    },
+    {
+      "item": "pathDir::list",
+      "reviewed": true,
+      "intent": "调用 nodeFs.list 并裁剪映射为 { name, kind } 目录项数组。",
+      "source_span": [
+        173,
+        176
+      ],
+      "tree_path": "fn.pathDir::method.list",
+      "source_hash": "sha256:f51dd478c9327dd959ec846bcb936a4bc7a5d0d75a54b4a6410dcceb27fe2cc7",
+      "source_anchor": "    async list(): Promise<FsEntryInfo[]> {"
+    }
+  ]
+}

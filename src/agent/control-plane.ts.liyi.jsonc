@@ -1,0 +1,3055 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "control-plane.ts",
+  "specs": [
+    {
+      "item": "paletteDisplayName",
+      "reviewed": true,
+      "intent": "从色板对象中按 name → labelKey → id 优先级解析展示名称。",
+      "source_span": [
+        272,
+        274
+      ],
+      "tree_path": "fn.paletteDisplayName",
+      "source_hash": "sha256:a2eb7dba8c2817728ef45c663422eb2e05034c9d0a3658f18449e01675a0bbda",
+      "source_anchor": "function paletteDisplayName(t: { name?: string; labelKey?: string; id: string }): string {"
+    },
+    {
+      "item": "paletteViewOf",
+      "reviewed": true,
+      "intent": "构造当前工程色板或指定片段生效色板的 ScenePaletteView 摘要。",
+      "source_span": [
+        277,
+        286
+      ],
+      "tree_path": "fn.paletteViewOf",
+      "source_hash": "sha256:f15227a73032544cc8b8fff2c090a035a219b324b8c00030f6bfc2fdcedfdcd9",
+      "source_anchor": "function paletteViewOf(project: Project, clip?: AnyClip | null): ScenePaletteView {"
+    },
+    {
+      "item": "privatePaletteIdOf",
+      "reviewed": true,
+      "intent": "读取片段自身显式设置的私有色板 id（文本片段取 doc.theme，其余取 clip.palette）。",
+      "source_span": [
+        289,
+        293
+      ],
+      "tree_path": "fn.privatePaletteIdOf",
+      "source_hash": "sha256:7e3d43efa277df0ec7c58a99fd98250a7e0629429004a34bb3423b793fb3206e",
+      "source_anchor": "function privatePaletteIdOf(clip: AnyClip): string | undefined {"
+    },
+    {
+      "item": "rangesView",
+      "reviewed": true,
+      "intent": "校验素材存在并将预剪辑范围列表转换为包含帧数与激活 id 的 AssetRangesView。",
+      "source_span": [
+        296,
+        314
+      ],
+      "tree_path": "fn.rangesView",
+      "source_hash": "sha256:473343595ede2a5ab6c979b5737e20a43434283c1446f363f2f193412b7e72b6",
+      "source_anchor": "function rangesView(store: ProjectStore, assetId: string): AssetRangesView {"
+    },
+    {
+      "item": "Size",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        327,
+        330
+      ],
+      "tree_path": "interface.Size",
+      "source_hash": "sha256:57fabecd0830bd1691312d3ce6481dca78f12ffc5081f48e5809f1ea2033aaec",
+      "source_anchor": "interface Size {"
+    },
+    {
+      "item": "Region",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        333,
+        338
+      ],
+      "tree_path": "interface.Region",
+      "source_hash": "sha256:fb005afa672e046c15034e96aa79c301300314bcc8b85707115ee0e7b3c63742",
+      "source_anchor": "interface Region {"
+    },
+    {
+      "item": "normalizeSize",
+      "reviewed": true,
+      "intent": "将宽高舍入为不小于 2 的偶数以满足视频编码器 4:2:0 分辨率对齐要求。",
+      "source_span": [
+        341,
+        346
+      ],
+      "tree_path": "fn.normalizeSize",
+      "source_hash": "sha256:164aad29dd58c4f843a905c2496e4b6d2d2c525e811acd7aa38b0b9ce2014fe3",
+      "source_anchor": "function normalizeSize(size: Size): Size {"
+    },
+    {
+      "item": "clampShotSize",
+      "reviewed": true,
+      "intent": "将取帧尺寸偶数化并等比夹取至工程分辨率上限之内，防止申请超大离屏缓冲。",
+      "source_span": [
+        358,
+        365
+      ],
+      "tree_path": "fn.clampShotSize",
+      "source_hash": "sha256:10d2650a5527ffe1fe60534dabf67df979cf786862bd7dbb24dca3c5a994813c",
+      "source_anchor": "function clampShotSize(size: Size, resolution: Size): Size {"
+    },
+    {
+      "item": "isRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        367,
+        369
+      ],
+      "tree_path": "fn.isRecord",
+      "source_hash": "sha256:63443d3788846f02e7357814ec8d0ced5ed908b1227c0a3c81346314113b442c",
+      "source_anchor": "function isRecord(v: unknown): v is Record<string, unknown> {"
+    },
+    {
+      "item": "isNumberArray",
+      "reviewed": true,
+      "intent": "判断值是否为指定长度且全为有限数值的数组。",
+      "source_span": [
+        372,
+        378
+      ],
+      "tree_path": "fn.isNumberArray",
+      "source_hash": "sha256:8970da29351b07641b886fb9883a09df5fb9a6b0c5b375deba2fc9099726e1f3",
+      "source_anchor": "function isNumberArray(v: unknown, len: number): v is number[] {"
+    },
+    {
+      "item": "checkScalars",
+      "reviewed": true,
+      "intent": "校验对象键值均为有限数字或字符串并复制，拒绝 NaN 与非标量字段。",
+      "source_span": [
+        381,
+        401
+      ],
+      "tree_path": "fn.checkScalars",
+      "source_hash": "sha256:900aead48304de6f327aaaac2533f9617afcd9dc18cd985a44098c807bb1e855",
+      "source_anchor": "function checkScalars(values: unknown, what: string): Record<string, number | string> {"
+    },
+    {
+      "item": "checkKnownKeys",
+      "reviewed": true,
+      "intent": "校验给定参数键全部落在白名单内，出现未知键时立即抛 ControlFailure('invalid-argument')。",
+      "source_span": [
+        409,
+        418
+      ],
+      "tree_path": "fn.checkKnownKeys",
+      "source_hash": "sha256:85f2e3fd158b9ee876e5c4e8474c1b8e9f477f8b666f935a00ba88f7e4c2313c",
+      "source_anchor": "function checkKnownKeys(values: Record<string, number | string>, known: string[], what: string): void {"
+    },
+    {
+      "item": "checkAssetParams",
+      "reviewed": true,
+      "intent": "校验 asset 类型参数值为字符串且非空时指向工程内存在的图片素材。",
+      "source_span": [
+        427,
+        445
+      ],
+      "tree_path": "fn.checkAssetParams",
+      "source_hash": "sha256:fd095999b3892be00ab099a7f17c8c05a057b069671e3465a629e9f051cdf714",
+      "source_anchor": "function checkAssetParams("
+    },
+    {
+      "item": "paramKeys",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        448,
+        450
+      ],
+      "tree_path": "fn.paramKeys",
+      "source_hash": "sha256:ea2bdf16242a6a0403406a0c3d5f5712917b13ed7af50dc2e94683999d3c8097",
+      "source_anchor": "function paramKeys(params: ParamDef[] | undefined): string[] {"
+    },
+    {
+      "item": "bytesToBase64",
+      "reviewed": true,
+      "intent": "按 32KB 分块将 Uint8Array 编码为 Base64 字符串以避免大数组展开栈溢出。",
+      "source_span": [
+        470,
+        477
+      ],
+      "tree_path": "fn.bytesToBase64",
+      "source_hash": "sha256:815c4e262d0077e104f941b870669d28dfb7ed37b5fd8a1df3649bd1b38526bf",
+      "source_anchor": "async function bytesToBase64(buf: Uint8Array): Promise<string> {"
+    },
+    {
+      "item": "TxOwner",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        482,
+        482
+      ],
+      "tree_path": "type.TxOwner",
+      "source_hash": "sha256:21454dd4a0f9c33a25862336ad0abdbb62f4d667371516c4ad06fc78a0d895e3",
+      "source_anchor": "export type TxOwner = 'session' | 'model';"
+    },
+    {
+      "item": "SheetTargetScope",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        484,
+        484
+      ],
+      "tree_path": "type.SheetTargetScope",
+      "source_hash": "sha256:e777f33502a1e3c2ad25eea15c218646a1e826cda684ac1ad9428abe878c6cd4",
+      "source_anchor": "export type SheetTargetScope = 'frame' | 'clip' | 'track' | 'cut';"
+    },
+    {
+      "item": "SheetTarget",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        486,
+        492
+      ],
+      "tree_path": "interface.SheetTarget",
+      "source_hash": "sha256:ca14d9b669019090719c4b8bd0a17df3b1f169f2522140ab0944fdbe24ce83f5",
+      "source_anchor": "export interface SheetTarget {"
+    },
+    {
+      "item": "VariantSheetRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        494,
+        503
+      ],
+      "tree_path": "interface.VariantSheetRequest",
+      "source_hash": "sha256:c9a774faf7b621c537ce4b04be993f13b2b01808fe8eaa4e0d93729067dd64be",
+      "source_anchor": "export interface VariantSheetRequest {"
+    },
+    {
+      "item": "SheetCellInfo",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        505,
+        514
+      ],
+      "tree_path": "interface.SheetCellInfo",
+      "source_hash": "sha256:17e8600d724c3c30535eade2917b1e8ace78a07b24710bededb9973062fddbef",
+      "source_anchor": "export interface SheetCellInfo {"
+    },
+    {
+      "item": "VariantSheetResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        516,
+        527
+      ],
+      "tree_path": "interface.VariantSheetResult",
+      "source_hash": "sha256:a371865ba4c2572fee4e71f111fea3d53e027fd4eb10c29de5b30e000353cd3b",
+      "source_anchor": "export interface VariantSheetResult {"
+    },
+    {
+      "item": "ParamSweepRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        529,
+        544
+      ],
+      "tree_path": "interface.ParamSweepRequest",
+      "source_hash": "sha256:bf0d0ceef1a4444692cbc4b1644222f3727a9094abb76528f5478d782c5161b7",
+      "source_anchor": "export interface ParamSweepRequest {"
+    },
+    {
+      "item": "LayerSheetRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        546,
+        553
+      ],
+      "tree_path": "interface.LayerSheetRequest",
+      "source_hash": "sha256:1a6706b1094108f582745027d3d60e146268ecf802852c6337d7f44ada210eb0",
+      "source_anchor": "export interface LayerSheetRequest {"
+    },
+    {
+      "item": "FontSheetRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        555,
+        561
+      ],
+      "tree_path": "interface.FontSheetRequest",
+      "source_hash": "sha256:3dbe393ca34d0d0f0020ce902d28d42130a558c2bb29a0ea840ea46f58de7da3",
+      "source_anchor": "export interface FontSheetRequest {"
+    },
+    {
+      "item": "FontSheetResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        563,
+        576
+      ],
+      "tree_path": "interface.FontSheetResult",
+      "source_hash": "sha256:05e4955a9776f659f63790b402d3158e07d4921bbfbbab859d6ae5c698c5368d",
+      "source_anchor": "export interface FontSheetResult {"
+    },
+    {
+      "item": "PaletteSheetRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        578,
+        586
+      ],
+      "tree_path": "interface.PaletteSheetRequest",
+      "source_hash": "sha256:936ce70478521b55946bbee419a4dfc35c19e018b4042485de6a83c0fa97bd4f",
+      "source_anchor": "export interface PaletteSheetRequest {"
+    },
+    {
+      "item": "PaletteSheetCell",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        588,
+        605
+      ],
+      "tree_path": "interface.PaletteSheetCell",
+      "source_hash": "sha256:e7e52bf16b67e756efad4a2224f09822d975c8d6e9a138a4d217b3336e11ddc9",
+      "source_anchor": "export interface PaletteSheetCell {"
+    },
+    {
+      "item": "PaletteSheetResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        607,
+        615
+      ],
+      "tree_path": "interface.PaletteSheetResult",
+      "source_hash": "sha256:7064eebf6943794b616ee2364292c3143fc961139f571866d1bddd6ab3221d13",
+      "source_anchor": "export interface PaletteSheetResult {"
+    },
+    {
+      "item": "PaletteSaveInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        617,
+        629
+      ],
+      "tree_path": "interface.PaletteSaveInput",
+      "source_hash": "sha256:39a7793d9b034bc013dfd4e79723025cc0fc8da594217dff77d89f9be002c1c1",
+      "source_anchor": "export interface PaletteSaveInput {"
+    },
+    {
+      "item": "AgentControlPlane",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        631,
+        1571
+      ],
+      "tree_path": "interface.AgentControlPlane",
+      "source_hash": "sha256:2dac7f2d726821de704e0aa25992fb680807009385caebd3ceb8a91676fb7d6f",
+      "source_anchor": "export interface AgentControlPlane {"
+    },
+    {
+      "item": "clampNumber",
+      "reviewed": true,
+      "intent": "将数字夹取到 [lo, hi] 区间，非有限数值回退为 lo。",
+      "source_span": [
+        1576,
+        1579
+      ],
+      "tree_path": "fn.clampNumber",
+      "source_hash": "sha256:9912127c32201ae54245dc4692c5e62101b661edee8565779169d4fbc4631565",
+      "source_anchor": "function clampNumber(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "round2",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1582,
+        1584
+      ],
+      "tree_path": "fn.round2",
+      "source_hash": "sha256:4009c19a686b9421d0efebce5a45f39a54f16f171f5203d1e1f7d9c17585fee4",
+      "source_anchor": "function round2(v: number): number {"
+    },
+    {
+      "item": "round3",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1586,
+        1588
+      ],
+      "tree_path": "fn.round3",
+      "source_hash": "sha256:16005b02bb4b9da422a2fa632337cdd17143b0870a3db7c9d6fd043299cbee30",
+      "source_anchor": "function round3(v: number): number {"
+    },
+    {
+      "item": "createControlPlane",
+      "reviewed": true,
+      "intent": "控制平面装配工厂：基于注入的 ControlContext 构建读写、3D 草稿、渲染观察、感知拼图、导出、排版、插件管理、色板/Token 与范例沙盒全部操作接口，统一捕获内部异常为 ControlResult 并维护事务状态与取帧串行锁。",
+      "source_span": [
+        1590,
+        7427
+      ],
+      "tree_path": "fn.createControlPlane",
+      "source_hash": "sha256:6e68935b2e3a1f861dfd0b09e74fcea3ea8497cf3fb879b7891d38cb56b34ca8",
+      "source_anchor": "export function createControlPlane(ctx: ControlContext): AgentControlPlane {"
+    },
+    {
+      "item": "createControlPlane::sandboxActive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1605,
+        1607
+      ],
+      "tree_path": "fn.createControlPlane::fn.sandboxActive",
+      "source_hash": "sha256:bdb7dded9bec8e73fc43e415f77e52afb9fa2562fbcea7c9dbfe6d919ef121c1",
+      "source_anchor": "  function sandboxActive(): boolean {"
+    },
+    {
+      "item": "createControlPlane::assertHomeOnly",
+      "reviewed": true,
+      "intent": "在范例沙盒激活时拦截仅限用户工程的操作（导出/写盘/媒体池/安装插件/写笔记等）并抛 unsupported。",
+      "source_span": [
+        1610,
+        1615
+      ],
+      "tree_path": "fn.createControlPlane::fn.assertHomeOnly",
+      "source_hash": "sha256:b866e9097465c6516c698398ef44e0696eb67b160d5ddc65102a7d42d64fc3bd",
+      "source_anchor": "  function assertHomeOnly(what: string): void {"
+    },
+    {
+      "item": "createControlPlane::needHomeStore",
+      "reviewed": true,
+      "intent": "获取始终指向用户主工程的 ProjectStore，缺失时抛 no-project。",
+      "source_span": [
+        1618,
+        1622
+      ],
+      "tree_path": "fn.createControlPlane::fn.needHomeStore",
+      "source_hash": "sha256:6251b99d3393a9fb9a87c8a3baa926eba1137ead4dae3eec806fc244347ae595",
+      "source_anchor": "  function needHomeStore(): ProjectStore {"
+    },
+    {
+      "item": "createControlPlane::needStore",
+      "reviewed": true,
+      "intent": "获取当前激活工程（含沙盒）的 ProjectStore，缺失时抛 no-project。",
+      "source_span": [
+        1626,
+        1630
+      ],
+      "tree_path": "fn.createControlPlane::fn.needStore",
+      "source_hash": "sha256:741945883ba52b26c890ce576441560e991060179c3b060357fed0f2bc4b49de",
+      "source_anchor": "  function needStore(): ProjectStore {"
+    },
+    {
+      "item": "createControlPlane::needRenderer",
+      "reviewed": true,
+      "intent": "获取已装配的 Renderer 实例，未就绪时抛 not-ready。",
+      "source_span": [
+        1632,
+        1636
+      ],
+      "tree_path": "fn.createControlPlane::fn.needRenderer",
+      "source_hash": "sha256:a58e070cdb4ceca787400230948d372ef1891d5c43acba3043c5ace3a9f56223",
+      "source_anchor": "  function needRenderer(): Renderer {"
+    },
+    {
+      "item": "createControlPlane::needClip",
+      "reviewed": true,
+      "intent": "在 store 中按 clipId 查找片段及其所属轨道，找不到抛 not-found。",
+      "source_span": [
+        1638,
+        1644
+      ],
+      "tree_path": "fn.createControlPlane::fn.needClip",
+      "source_hash": "sha256:c0e069a1c898eb55dc6919fd5c9c276d345da1295465c7b0bcbba37f84870696",
+      "source_anchor": "  function needClip(store: ProjectStore, clipId: string): { track: Track; clip: AnyClip } {"
+    },
+    {
+      "item": "createControlPlane::needEffectClip",
+      "reviewed": true,
+      "intent": "查找并校验目标片段为 effect 类型，否则抛 unsupported。",
+      "source_span": [
+        1646,
+        1656
+      ],
+      "tree_path": "fn.createControlPlane::fn.needEffectClip",
+      "source_hash": "sha256:d5dc12bfbd3e547066b88b72b06c7d494363ec155bc8e015ff1478297c6aa3d5",
+      "source_anchor": "  function needEffectClip(store: ProjectStore, clipId: string): EffectClip {"
+    },
+    {
+      "item": "createControlPlane::needSourceClip",
+      "reviewed": true,
+      "intent": "查找并校验目标片段为 source 类型，否则抛 unsupported。",
+      "source_span": [
+        1658,
+        1668
+      ],
+      "tree_path": "fn.createControlPlane::fn.needSourceClip",
+      "source_hash": "sha256:bdd7d353a44784ee740078c5c86e11dedccf8067156093a6f364dd755f3884b6",
+      "source_anchor": "  function needSourceClip(store: ProjectStore, clipId: string): SourceClip {"
+    },
+    {
+      "item": "createControlPlane::needThreeClip",
+      "reviewed": true,
+      "intent": "查找并校验目标片段为 three 类型源片段，否则抛 unsupported。",
+      "source_span": [
+        1671,
+        1680
+      ],
+      "tree_path": "fn.createControlPlane::fn.needThreeClip",
+      "source_hash": "sha256:9e22f3916f81af00ddf756123cba9cd0032c9290940aed40454e716632340f4b",
+      "source_anchor": "  function needThreeClip(store: ProjectStore, clipId: string): SourceClip & { source: ThreeSource } {"
+    },
+    {
+      "item": "createControlPlane::assertNoExport",
+      "reviewed": true,
+      "intent": "检查当前无导出任务占用渲染管线，忙碌时抛 busy。",
+      "source_span": [
+        1683,
+        1685
+      ],
+      "tree_path": "fn.createControlPlane::fn.assertNoExport",
+      "source_hash": "sha256:050b604e12d205b8252b5b2151051db240a37aa4e4210798f1f52ee8eaef7ef8",
+      "source_anchor": "  function assertNoExport(): void {"
+    },
+    {
+      "item": "createControlPlane::beforeWrite",
+      "reviewed": true,
+      "intent": "写操作前置收尾：先停止行内文本编辑以免覆盖写入，再取消悬空手势并返回当前 store。",
+      "source_span": [
+        1688,
+        1694
+      ],
+      "tree_path": "fn.createControlPlane::fn.beforeWrite",
+      "source_hash": "sha256:cda1e37f100633a3a71ff0bfe5f8e24ab9944873cfc4fc1445fba387be249895",
+      "source_anchor": "  function beforeWrite(): ProjectStore {"
+    },
+    {
+      "item": "createControlPlane::layoutClip",
+      "reviewed": true,
+      "intent": "校验显式传入的 clipId 必须存在且为视觉轨上的 layout 类型源片段。",
+      "source_span": [
+        1704,
+        1720
+      ],
+      "tree_path": "fn.createControlPlane::fn.layoutClip",
+      "source_hash": "sha256:d1a60cd422f609db738b9fa0fb0ebd3e8d0a21ad94fc196d3a6bc7368af1332f",
+      "source_anchor": "  function layoutClip("
+    },
+    {
+      "item": "createControlPlane::typoClipId",
+      "reviewed": true,
+      "intent": "解析排版目标 clipId（省略时回退当前编辑器活动片段），仍为空则抛 invalid-argument。",
+      "source_span": [
+        1722,
+        1730
+      ],
+      "tree_path": "fn.createControlPlane::fn.typoClipId",
+      "source_hash": "sha256:c146fb0f68ee65984b49b17a48138ae97ee78b8abf1c7eea36b99e747b0a1628",
+      "source_anchor": "  function typoClipId(clipId: string | undefined): string {"
+    },
+    {
+      "item": "createControlPlane::optionalTypoClipId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1738,
+        1740
+      ],
+      "tree_path": "fn.createControlPlane::fn.optionalTypoClipId",
+      "source_hash": "sha256:1aa5a941003e8f842ad81d5999c7f07d609208096e4836d1df1f8ab99bb97f92",
+      "source_anchor": "  function optionalTypoClipId(clipId: string | undefined): string | null {"
+    },
+    {
+      "item": "createControlPlane::trackIdOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1742,
+        1744
+      ],
+      "tree_path": "fn.createControlPlane::fn.trackIdOf",
+      "source_hash": "sha256:a34c1d2e5ae4460144a4a0f2f01bef18cdbfb4ab40445c2e788995fa2deb07fb",
+      "source_anchor": "  function trackIdOf(store: ProjectStore, clipId: string): string {"
+    },
+    {
+      "item": "createControlPlane::paramsOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1746,
+        1748
+      ],
+      "tree_path": "fn.createControlPlane::fn.paramsOf",
+      "source_hash": "sha256:07745e791ee7ab7e239296e6b76b1d2c9b5e29b81f16a085c44b8370e9a0b4c3",
+      "source_anchor": "  function paramsOf(generator: string): ParamDef[] {"
+    },
+    {
+      "item": "createControlPlane::resolveBeatKeys",
+      "reviewed": true,
+      "intent": "将动画关键帧中以 { beat } 声明的相对拍号按工程 beatGrid 换算为 0..1 进度或相对片段起点的秒数。",
+      "source_span": [
+        1760,
+        1780
+      ],
+      "tree_path": "fn.createControlPlane::fn.resolveBeatKeys",
+      "source_hash": "sha256:a3d2a0a2a02fccb43a5189af681b2526a5ded467dc67f084925cae2e5bef9a46",
+      "source_anchor": "  function resolveBeatKeys(store: ProjectStore, input: unknown, clipStart = 0): unknown {"
+    },
+    {
+      "item": "createControlPlane::checkBoundTarget",
+      "reviewed": true,
+      "intent": "校验 boundClipId 指向的片段存在且为 source 类型，阻止绑定到特效片段或不存在 id。",
+      "source_span": [
+        1783,
+        1794
+      ],
+      "tree_path": "fn.createControlPlane::fn.checkBoundTarget",
+      "source_hash": "sha256:9ccface4abbc2c340e771c5be07e6e80801cb19fd39ff859dca53c8b2d53991c",
+      "source_anchor": "  function checkBoundTarget(store: ProjectStore, clipId: string): void {"
+    },
+    {
+      "item": "createControlPlane::toFailure",
+      "reviewed": true,
+      "intent": "将 ControlFailure、ExportCancelled 与普通 Error 统一映射为带错误码的 ControlResult 失败体。",
+      "source_span": [
+        1798,
+        1803
+      ],
+      "tree_path": "fn.createControlPlane::fn.toFailure",
+      "source_hash": "sha256:f74f300343a6da9bcb59165a84d65fa377d5164ead3299541aa97c7e90868cf3",
+      "source_anchor": "  function toFailure(e: unknown): ControlResult<never> {"
+    },
+    {
+      "item": "createControlPlane::run",
+      "reviewed": true,
+      "intent": "包装异步控制平面方法执行，将返回值包为 ok 并经 toFailure 拦截异常。",
+      "source_span": [
+        1805,
+        1811
+      ],
+      "tree_path": "fn.createControlPlane::fn.run",
+      "source_hash": "sha256:85818f0bd68ce9301e5ac4b4cfacc0f91e6c9a0570549bba1277ff7d2ed292d4",
+      "source_anchor": "  async function run<T>(fn: () => T | Promise<T>): Promise<ControlResult<T>> {"
+    },
+    {
+      "item": "createControlPlane::describe",
+      "reviewed": true,
+      "intent": "返回 API/应用/Schema 版本、帧率、分辨率、总长及可选 UI 色值、当前色板与 Design Tokens。",
+      "source_span": [
+        1840,
+        1860
+      ],
+      "tree_path": "fn.createControlPlane::method.describe",
+      "source_hash": "sha256:7c396a606475d8e3691d669e8200f9d0514113222ca33898ef216e0ef9e9dcbd",
+      "source_anchor": "    async describe() {"
+    },
+    {
+      "item": "createControlPlane::getScene",
+      "reviewed": true,
+      "intent": "纯读返回工程在给定秒数（缺省为当前播放头）的 ids 或 full 场景快照，不改动播放头与版本。",
+      "source_span": [
+        1866,
+        1872
+      ],
+      "tree_path": "fn.createControlPlane::method.getScene",
+      "source_hash": "sha256:b030b898b4a1e77caa14045b3e0c00126e5b0cf54e9aea2aea64ae9644a04b94",
+      "source_anchor": "    async getScene(opt) {"
+    },
+    {
+      "item": "createControlPlane::getCapabilities",
+      "reviewed": true,
+      "intent": "返回引擎全量或过滤后的能力清单，并动态合并插件 UI、范例库索引与当前工程色板库。",
+      "source_span": [
+        1874,
+        1886
+      ],
+      "tree_path": "fn.createControlPlane::method.getCapabilities",
+      "source_hash": "sha256:4105998850e7e1a752c1154e6e133a2998ddd71d664b5f621790e9dfe6462b20",
+      "source_anchor": "    async getCapabilities(opt) {"
+    },
+    {
+      "item": "createControlPlane::getTypographyCapabilities",
+      "reviewed": true,
+      "intent": "结合平台系统信息与已枚举本机字体构建排版能力清单，并按 sections/generatorIds 分段裁剪返回。",
+      "source_span": [
+        1888,
+        1907
+      ],
+      "tree_path": "fn.createControlPlane::method.getTypographyCapabilities",
+      "source_hash": "sha256:5a40b3c7e897a6fef245e719735ff548221931b89612a7c108b5e1cade6bccef",
+      "source_anchor": "    async getTypographyCapabilities(opt) {"
+    },
+    {
+      "item": "createControlPlane::getTypographyDoc",
+      "reviewed": true,
+      "intent": "纯读返回指定（或当前编辑）文本片段的 ids 或 full 排版文档视图。",
+      "source_span": [
+        1909,
+        1915
+      ],
+      "tree_path": "fn.createControlPlane::method.getTypographyDoc",
+      "source_hash": "sha256:1939afe36a4a8a5b42df737f0c7cb593f837e330ec7ca25480fb47952462a393",
+      "source_anchor": "    async getTypographyDoc(clipId, detail) {"
+    },
+    {
+      "item": "createControlPlane::searchTypographyIcons",
+      "reviewed": true,
+      "intent": "纯读检索内置 Lucide 图标库匹配的 kebab-case 名称列表。",
+      "source_span": [
+        1917,
+        1920
+      ],
+      "tree_path": "fn.createControlPlane::method.searchTypographyIcons",
+      "source_hash": "sha256:17f9f4e515c28fdfd4337c88f38a662e26c7e1c6a65cc90ed13cd52d68f83325",
+      "source_anchor": "    async searchTypographyIcons(query, limit) {"
+    },
+    {
+      "item": "createControlPlane::help",
+      "reviewed": true,
+      "intent": "按主题名返回内嵌操作手册或可用主题索引文本。",
+      "source_span": [
+        1922,
+        1924
+      ],
+      "tree_path": "fn.createControlPlane::method.help",
+      "source_hash": "sha256:d57d73c8d2b6e82a3725d3c58440b4322bda2a9429146d308a39c307eb5a110d",
+      "source_anchor": "    async help(topic) {"
+    },
+    {
+      "item": "createControlPlane::readSkill",
+      "reviewed": true,
+      "intent": "读取内置技能清单索引（省略 name）或按 name/file 加载 SKILL.md 正文与 references 附件。",
+      "source_span": [
+        1926,
+        1953
+      ],
+      "tree_path": "fn.createControlPlane::method.readSkill",
+      "source_hash": "sha256:789db0aa4d7e660d52e1840b7432c790e5796c492f75902657922e584808aee8",
+      "source_anchor": "    async readSkill(name, file) {"
+    },
+    {
+      "item": "createControlPlane::getClip",
+      "reviewed": true,
+      "intent": "纯读查找并返回单个片段在当前播放头的完整 ClipView（找不到返回 null）。",
+      "source_span": [
+        1955,
+        1960
+      ],
+      "tree_path": "fn.createControlPlane::method.getClip",
+      "source_hash": "sha256:4121387c9efee47ae1f0a958e33041ad97c24bb6d75c3c7d9b4fd7fa00254f99",
+      "source_anchor": "    async getClip(clipId) {"
+    },
+    {
+      "item": "createControlPlane::projectStats",
+      "reviewed": true,
+      "intent": "统计工程轨道/片段规模与资源用量，并尝试补充宿主 AssetStore 的实际字节总数。",
+      "source_span": [
+        1962,
+        1977
+      ],
+      "tree_path": "fn.createControlPlane::method.projectStats",
+      "source_hash": "sha256:34903abb1da9469e9800664ce0e1fcafacf7cc1a66aac95731cd5fe413f344d2",
+      "source_anchor": "    async projectStats() {"
+    },
+    {
+      "item": "createControlPlane::listProjects",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1979,
+        1981
+      ],
+      "tree_path": "fn.createControlPlane::method.listProjects",
+      "source_hash": "sha256:4414a8bbe75859ada39495c79ccb666a2ad0706bf99ef3e82d8fc7a4f9112a06",
+      "source_anchor": "    async listProjects() {"
+    },
+    {
+      "item": "createControlPlane::listMediaPool",
+      "reviewed": true,
+      "intent": "校验工程存在并调用注入的 mediaPool.list 返回素材池状态与磁盘占用。",
+      "source_span": [
+        1983,
+        1991
+      ],
+      "tree_path": "fn.createControlPlane::method.listMediaPool",
+      "source_hash": "sha256:bec90e65ae870ab538fc5ac75e33ee28ab8fc1ad9a5220cceba800c2942c3920",
+      "source_anchor": "    async listMediaPool() {"
+    },
+    {
+      "item": "createControlPlane::getAssetRanges",
+      "reviewed": true,
+      "intent": "读取视频素材已保存的预剪辑范围列表与激活范围。",
+      "source_span": [
+        1993,
+        1995
+      ],
+      "tree_path": "fn.createControlPlane::method.getAssetRanges",
+      "source_hash": "sha256:d278d5bc1dcef247c1775e443d073233016ba3d0fbd65e9a0d7b2b504865de6e",
+      "source_anchor": "    async getAssetRanges(assetId) {"
+    },
+    {
+      "item": "createControlPlane::undoState",
+      "reviewed": true,
+      "intent": "查询用户主工程当前的 canUndo 与 canRedo 状态（沙盒模式下仍读主工程）。",
+      "source_span": [
+        1997,
+        2006
+      ],
+      "tree_path": "fn.createControlPlane::method.undoState",
+      "source_hash": "sha256:fead26b6ec60b595e9708eb80b5b5085b2cd4cb9858fd0d1b616589b546c1cb8",
+      "source_anchor": "    async undoState() {"
+    },
+    {
+      "item": "createControlPlane::sceneVersion",
+      "reviewed": true,
+      "intent": "纯读返回当前工程内容版本号与帧对齐播放头秒数，供会话层判断重复调用。",
+      "source_span": [
+        2014,
+        2021
+      ],
+      "tree_path": "fn.createControlPlane::method.sceneVersion",
+      "source_hash": "sha256:44423ad6f15caf89ecd615f30e491d6028053733a7de0b1d1c09491cb3275bb9",
+      "source_anchor": "    async sceneVersion() {"
+    },
+    {
+      "item": "createControlPlane::getUiContext",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2023,
+        2025
+      ],
+      "tree_path": "fn.createControlPlane::method.getUiContext",
+      "source_hash": "sha256:52a0b96eae48ae15f3bec17701c6efc8e4adb30cd90ba448c3efe602a68aff02",
+      "source_anchor": "    getUiContext() {"
+    },
+    {
+      "item": "createControlPlane::compileAll",
+      "reviewed": true,
+      "intent": "触发渲染器对当前上下文中全部特效、realtime 生成器与转场着色器进行预编译体检并汇总失败项。",
+      "source_span": [
+        2027,
+        2033
+      ],
+      "tree_path": "fn.createControlPlane::method.compileAll",
+      "source_hash": "sha256:75bbc209a5d48cf71bf4ab250022bba23a8836c3778bc8b114f4826487a079c0",
+      "source_anchor": "    async compileAll() {"
+    },
+    {
+      "item": "createControlPlane::exportState",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2035,
+        2037
+      ],
+      "tree_path": "fn.createControlPlane::method.exportState",
+      "source_hash": "sha256:197737d8a1ceec2fdcbe29877bb271ec4cb613c1ef676000e44e123e4cc2979d",
+      "source_anchor": "    async exportState() {"
+    },
+    {
+      "item": "createControlPlane::threeStatus",
+      "reviewed": true,
+      "intent": "对指定 three 片段无副作用执行一次单帧试跑并返回编译与像素填充诊断。",
+      "source_span": [
+        2046,
+        2052
+      ],
+      "tree_path": "fn.createControlPlane::method.threeStatus",
+      "source_hash": "sha256:4d86d1099bad3b1604b5b3c763bae96b36c522b9aabd4b46ab84a52c833e461f",
+      "source_anchor": "    async threeStatus(clipId) {"
+    },
+    {
+      "item": "createControlPlane::threeView",
+      "reviewed": true,
+      "intent": "分页读取内联 three 片段源码并附带 1-based 行号与总字符数。",
+      "source_span": [
+        2054,
+        2061
+      ],
+      "tree_path": "fn.createControlPlane::method.threeView",
+      "source_hash": "sha256:dc31ce0fe527aad97ae4a746e2a84fe6982886aeec0fdead9a319968b2c5e00a",
+      "source_anchor": "    async threeView(input) {"
+    },
+    {
+      "item": "createControlPlane::threeGrep",
+      "reviewed": true,
+      "intent": "在内联 three 片段源码中按正则表达式检索命中行及上下文。",
+      "source_span": [
+        2063,
+        2083
+      ],
+      "tree_path": "fn.createControlPlane::method.threeGrep",
+      "source_hash": "sha256:3b2db9b3ea3d1e8fbffcea130f6157d3a5d27202dff08e61a25e4dc60d5bd791",
+      "source_anchor": "    async threeGrep(input) {"
+    },
+    {
+      "item": "createControlPlane::renderMusicMap",
+      "reviewed": true,
+      "intent": "离线计算音频片段的音乐地图布局并在离屏 2D Canvas 上绘制包含段落色带、RMS、五频段、起音与新奇度的 PNG。",
+      "source_span": [
+        2089,
+        2141
+      ],
+      "tree_path": "fn.createControlPlane::method.renderMusicMap",
+      "source_hash": "sha256:177b76e47a5f730dff713fa92970460f4e9ce1ad624b9d43862454f45e7c9a13",
+      "source_anchor": "    async renderMusicMap(opt) {"
+    },
+    {
+      "item": "createControlPlane::validateSourceInput",
+      "reviewed": true,
+      "intent": "前置校验并补齐新建源片段输入（检查字幕键名、折回生成器别名并填充默认值、校验素材/文本/three 内联或插件引用与参数）。",
+      "source_span": [
+        2153,
+        2251
+      ],
+      "tree_path": "fn.createControlPlane::fn.validateSourceInput",
+      "source_hash": "sha256:8c63ff17bdb4dd6d2421748c2e6b7f68e2d4ffb1b93591e90f554676684db142",
+      "source_anchor": "  function validateSourceInput(store: ProjectStore, input: SourceClipInput): SourceClipInput {"
+    },
+    {
+      "item": "createControlPlane::checkThreeRef",
+      "reviewed": true,
+      "intent": "校验 three 插件程序引用的 plugin 与 name 均为非空字符串。",
+      "source_span": [
+        2254,
+        2262
+      ],
+      "tree_path": "fn.createControlPlane::fn.checkThreeRef",
+      "source_hash": "sha256:13d203357638f038ec023ca1e25bf64ad6da3d3bb703d138df5e47f8f7c6ff4d",
+      "source_anchor": "  function checkThreeRef(ref: unknown): { plugin: string; name: string } {"
+    },
+    {
+      "item": "createControlPlane::listThreePrograms",
+      "reviewed": true,
+      "intent": "枚举当前已启用插件所提供的全部 three 代码池引用（格式 plugin::name）。",
+      "source_span": [
+        2265,
+        2272
+      ],
+      "tree_path": "fn.createControlPlane::fn.listThreePrograms",
+      "source_hash": "sha256:05bf76cace0890feebd520f1a6899c51acc9752471a676b0d9443dcea4bfc109",
+      "source_anchor": "  function listThreePrograms(): string[] {"
+    },
+    {
+      "item": "createControlPlane::threeCodeOf",
+      "reviewed": true,
+      "intent": "通过插件宿主解析 three 片段当前生效源码（内联或插件引用），不可用时返回 null。",
+      "source_span": [
+        2279,
+        2281
+      ],
+      "tree_path": "fn.createControlPlane::fn.threeCodeOf",
+      "source_hash": "sha256:82bc0e114d896799f75fe8079987e32d083a7a30e50d11cf63063e2220d2e59f",
+      "source_anchor": "  function threeCodeOf(source: ThreeSource): string | null {"
+    },
+    {
+      "item": "createControlPlane::inlineThreeSource",
+      "reviewed": true,
+      "intent": "获取内联 three 片段源码；若为插件引用型片段则抛 unsupported 并提示改用 plugin_view。",
+      "source_span": [
+        2287,
+        2297
+      ],
+      "tree_path": "fn.createControlPlane::fn.inlineThreeSource",
+      "source_hash": "sha256:b7910d5c91197a3d24701f7bed598a7c5c121b8c813d21e236f1f186ba29b1a2",
+      "source_anchor": "  function inlineThreeSource(store: ProjectStore, clipId: string): { clipId: string; source: string } {"
+    },
+    {
+      "item": "createControlPlane::checkThreeCode",
+      "reviewed": true,
+      "intent": "校验 three 代码非空、未超 THREE_CODE_MAX_CHARS 且同步语法编译通过。",
+      "source_span": [
+        2305,
+        2322
+      ],
+      "tree_path": "fn.createControlPlane::fn.checkThreeCode",
+      "source_hash": "sha256:1a1e0a891b20d8197ace2dd07e28e04b45af34879b6090b877d0dec595934857",
+      "source_anchor": "  function checkThreeCode(code: unknown): string {"
+    },
+    {
+      "item": "createControlPlane::checkThreeParams",
+      "reviewed": true,
+      "intent": "从 three 代码解析 params() 声明表，拒绝未知参数键并按类型夹取参数值。",
+      "source_span": [
+        2331,
+        2349
+      ],
+      "tree_path": "fn.createControlPlane::fn.checkThreeParams",
+      "source_hash": "sha256:5ac659cba5c6141cfe90a04e5e16dceaef91b8a8c185ab43e6066d0e9a937f73",
+      "source_anchor": "  function checkThreeParams(code: string, given: Record<string, unknown>): Record<string, number | string> {"
+    },
+    {
+      "item": "createControlPlane::writeThreeParams",
+      "reviewed": true,
+      "intent": "校验并写入 three 片段的参数值，返回实际落库后的参数键值。",
+      "source_span": [
+        2358,
+        2386
+      ],
+      "tree_path": "fn.createControlPlane::fn.writeThreeParams",
+      "source_hash": "sha256:7fe9bfc78052a665fc2332b3f122fae29f9ff54ee79f871933aacfa040dece82",
+      "source_anchor": "  function writeThreeParams("
+    },
+    {
+      "item": "createControlPlane::probeThree",
+      "reviewed": true,
+      "intent": "在已有 three 运行时时按当前渲染尺寸单帧试跑代码，无渲染器时退回仅确认语法通过。",
+      "source_span": [
+        2394,
+        2407
+      ],
+      "tree_path": "fn.createControlPlane::fn.probeThree",
+      "source_hash": "sha256:e8a56f9f0a1166dfa1e59b8be331d0f77cddc36ad11f175878c90f3439097532",
+      "source_anchor": "  async function probeThree(clip: SourceClip): Promise<ThreeProbeView> {"
+    },
+    {
+      "item": "createControlPlane::layout3dRead",
+      "reviewed": true,
+      "intent": "读取 3D 草稿节点树、完整轮廓路径或形状/生成器/光源能力目录。",
+      "source_span": [
+        2414,
+        2431
+      ],
+      "tree_path": "fn.createControlPlane::method.layout3dRead",
+      "source_hash": "sha256:4845e6d8154970e1b77c638c48efdb4cc7c34b0dcdb1308a8f9514144b675dd7",
+      "source_anchor": "    async layout3dRead(clipId, opt) {"
+    },
+    {
+      "item": "createControlPlane::layout3dEdit",
+      "reviewed": true,
+      "intent": "在单次更新提交中执行 3D 草稿编辑操作（bake 动态加载 layout3d/bake 几何烘焙，其余交由 layoutEditFromArgs 与 applyLayoutEdit）。",
+      "source_span": [
+        2433,
+        2477
+      ],
+      "tree_path": "fn.createControlPlane::method.layout3dEdit",
+      "source_hash": "sha256:a66a2dabc91c7fb9a02406945568ec46394d275a5ac11fb15336e977ccb91011",
+      "source_anchor": "    async layout3dEdit(clipId, input) {"
+    },
+    {
+      "item": "createControlPlane::layout3dConvert",
+      "reviewed": true,
+      "intent": "动态加载 layout3d/codegen 将 3D 草稿转为可读 three.js 代码片段，编译校验后紧邻插入目标轨道。",
+      "source_span": [
+        2479,
+        2510
+      ],
+      "tree_path": "fn.createControlPlane::method.layout3dConvert",
+      "source_hash": "sha256:6180582521cb5e7cf5a12965401dba63c3d597df9e5a85c15137d5243e742975",
+      "source_anchor": "    async layout3dConvert(clipId, opt) {"
+    },
+    {
+      "item": "createControlPlane::addTrack",
+      "reviewed": true,
+      "intent": "校验轨道类型（visual/audio）并在指定下标（或默认位置）新建轨道。",
+      "source_span": [
+        2570,
+        2578
+      ],
+      "tree_path": "fn.createControlPlane::method.addTrack",
+      "source_hash": "sha256:f5edec2c18bb3acd06ea5654d0bbb811416450710ca92599385ed8daffd4f5c3",
+      "source_anchor": "    async addTrack(kind, name, at) {"
+    },
+    {
+      "item": "createControlPlane::removeTrack",
+      "reviewed": true,
+      "intent": "校验轨道存在后移除整条轨道及其所有片段。",
+      "source_span": [
+        2580,
+        2589
+      ],
+      "tree_path": "fn.createControlPlane::method.removeTrack",
+      "source_hash": "sha256:6f54bb964b1fd8f2576d82dd2775e76af8c973ba7bd420af28ea61156d8913b9",
+      "source_anchor": "    async removeTrack(trackId) {"
+    },
+    {
+      "item": "createControlPlane::moveTrack",
+      "reviewed": true,
+      "intent": "校验起止轨道下标合法后调整轨道在合成栈中的排序位置。",
+      "source_span": [
+        2591,
+        2606
+      ],
+      "tree_path": "fn.createControlPlane::method.moveTrack",
+      "source_hash": "sha256:39bba2414a02e1500f55b7617bf680f0b35bab12e1919e092fa447da893a9351",
+      "source_anchor": "    async moveTrack(from, to) {"
+    },
+    {
+      "item": "createControlPlane::setTrack",
+      "reviewed": true,
+      "intent": "修改轨道启用态、名称或视觉轨静音开关（音频轨拒绝 muted），并回显落库值。",
+      "source_span": [
+        2608,
+        2647
+      ],
+      "tree_path": "fn.createControlPlane::method.setTrack",
+      "source_hash": "sha256:7006325648dec5aad2ed9af9a096fd985a7683f0bba29cd74bd98ac0a4b7eaca",
+      "source_anchor": "    async setTrack(trackId, patch) {"
+    },
+    {
+      "item": "createControlPlane::addClip",
+      "reviewed": true,
+      "intent": "校验源输入并向视觉轨插入新源片段，落点冲突失败抛 conflict，three 片段附带单帧试跑结果。",
+      "source_span": [
+        2651,
+        2687
+      ],
+      "tree_path": "fn.createControlPlane::method.addClip",
+      "source_hash": "sha256:6229bd28f4c92b10fb8e5752a3588f9cd55ccd27660d6138f262174e36cc3a81",
+      "source_anchor": "    async addClip(trackId, input) {"
+    },
+    {
+      "item": "createControlPlane::addEffectClip",
+      "reviewed": true,
+      "intent": "折回特效别名并校验 defId 与 boundClipId 后向视觉轨插入特效片段。",
+      "source_span": [
+        2689,
+        2716
+      ],
+      "tree_path": "fn.createControlPlane::method.addEffectClip",
+      "source_hash": "sha256:0a02e005bcd27419f40e22927225a2727da2fc4880233d5aae88853a795545db",
+      "source_anchor": "    async addEffectClip(trackId, input) {"
+    },
+    {
+      "item": "createControlPlane::removeClip",
+      "reviewed": true,
+      "intent": "校验片段存在后从时间轴删除该片段。",
+      "source_span": [
+        2718,
+        2725
+      ],
+      "tree_path": "fn.createControlPlane::method.removeClip",
+      "source_hash": "sha256:80330fc0d3b4e7c23625b2c942b782cdbcec2812bd6795597bb40133485cd393",
+      "source_anchor": "    async removeClip(clipId) {"
+    },
+    {
+      "item": "createControlPlane::moveClip",
+      "reviewed": true,
+      "intent": "前置校验目标轨道兼容性与重叠策略合法性，随后在单笔 commit 中执行 liveMoveClip 与 settlePlacement。",
+      "source_span": [
+        2735,
+        2768
+      ],
+      "tree_path": "fn.createControlPlane::method.moveClip",
+      "source_hash": "sha256:13956f4eb19058290e29e3de8a87a6b718b8bfbc12970c64c92d4dc9161e8ac0",
+      "source_anchor": "    async moveClip(clipId, targetTrackId, newStart) {"
+    },
+    {
+      "item": "createControlPlane::resizeClip",
+      "reviewed": true,
+      "intent": "校验边（start/end）与秒数后在单笔 commit 中调整并结算片段边界。",
+      "source_span": [
+        2770,
+        2787
+      ],
+      "tree_path": "fn.createControlPlane::method.resizeClip",
+      "source_hash": "sha256:fb2e96cca878b01d8d0d6e5a44cc69b8d223f2a6210757bdcb91bfe486e7aecb",
+      "source_anchor": "    async resizeClip(clipId, edge, time) {"
+    },
+    {
+      "item": "createControlPlane::splitClip",
+      "reviewed": true,
+      "intent": "在指定秒数处切分片段并返回原左段 id 与新右段 id。",
+      "source_span": [
+        2789,
+        2807
+      ],
+      "tree_path": "fn.createControlPlane::method.splitClip",
+      "source_hash": "sha256:678859564df3de7ad73ff02e609d61237d3e41de16fbb2e2ae5608bea167f012",
+      "source_anchor": "    async splitClip(clipId, at) {"
+    },
+    {
+      "item": "createControlPlane::syncClipKeyframes",
+      "reviewed": true,
+      "intent": "按复制片段的 keySyncAt 标记平移其锚拍关键帧曲线。",
+      "source_span": [
+        2809,
+        2815
+      ],
+      "tree_path": "fn.createControlPlane::method.syncClipKeyframes",
+      "source_hash": "sha256:b87fd7f4e6e40eb6cb25c18bc5a31742784443cc43db717391b69db781561f92",
+      "source_anchor": "    async syncClipKeyframes(clipId) {"
+    },
+    {
+      "item": "createControlPlane::setClipProps",
+      "reviewed": true,
+      "intent": "按严格白名单前置校验并批量更新片段属性（含 hidden、palette、fadeIn/fadeOut、srcIn、speed、key、quad、crop、affectDepth 与互斥 boundClipId），并在需要时自包事务并回显落库值。",
+      "source_span": [
+        2818,
+        3111
+      ],
+      "tree_path": "fn.createControlPlane::method.setClipProps",
+      "source_hash": "sha256:8ee9920189718634dbc5a8e194a7ca1a4ed113c08cb2f13c65b764194f215ebc",
+      "source_anchor": "    async setClipProps(clipId, patch) {"
+    },
+    {
+      "item": "createControlPlane::randomizeSourceParams",
+      "reviewed": true,
+      "intent": "根据参数表可随机规则（基于墙钟种子与 mulberry32）重抽 algo 或 three 片段参数并单笔提交。",
+      "source_span": [
+        3122,
+        3169
+      ],
+      "tree_path": "fn.createControlPlane::method.randomizeSourceParams",
+      "source_hash": "sha256:112b193c7a16ee45579e96374b5f7b645ef0f57caaa7e6780aafafb7f17beda0",
+      "source_anchor": "    async randomizeSourceParams(clipId: string, keys?: string[]) {"
+    },
+    {
+      "item": "createControlPlane::setClipSourceParams",
+      "reviewed": true,
+      "intent": "按源类型（algo/solid/subtitle/three）前置校验键名、资源引用与取值域后更新源参数并回显存储值。",
+      "source_span": [
+        3171,
+        3254
+      ],
+      "tree_path": "fn.createControlPlane::method.setClipSourceParams",
+      "source_hash": "sha256:f40ec357859f7787a3d4203fda7be8446d3763792560c378205e717e32e36be2",
+      "source_anchor": "    async setClipSourceParams(clipId, params) {"
+    },
+    {
+      "item": "createControlPlane::seedPatternFromAsset",
+      "reviewed": true,
+      "intent": "读取媒体池图片素材按当前模拟网格尺寸以 50% 不透明度阈值二值化编码为 pattern 参数，并在同一笔更新中将 seedMode 切为 pattern。",
+      "source_span": [
+        3256,
+        3320
+      ],
+      "tree_path": "fn.createControlPlane::method.seedPatternFromAsset",
+      "source_hash": "sha256:de4cf72f5dfb623a0bb3b45d501224b9ca603aebb398e8cf47005bdcf2a22cd2",
+      "source_anchor": "    async seedPatternFromAsset(clipId, param, assetId) {"
+    },
+    {
+      "item": "createControlPlane::setGenerator",
+      "reviewed": true,
+      "intent": "折回生成器别名并替换算法片段生成器，重置参数为新默认值加覆盖值并清理旧生成器的残留参数曲线。",
+      "source_span": [
+        3322,
+        3365
+      ],
+      "tree_path": "fn.createControlPlane::method.setGenerator",
+      "source_hash": "sha256:7eb27b0a40a1e28b3404078fbf24778811599d95416393ad3debe1639ea1c947",
+      "source_anchor": "    async setGenerator(clipId, generator, params) {"
+    },
+    {
+      "item": "createControlPlane::setThreeParams",
+      "reviewed": true,
+      "intent": "兼容旧接口调用 writeThreeParams 更新 three 片段参数。",
+      "source_span": [
+        3367,
+        3374
+      ],
+      "tree_path": "fn.createControlPlane::method.setThreeParams",
+      "source_hash": "sha256:f512923d6c9c3a6d55839c4aafa8590888b9ef65d09d05c451903791b0d72f4d",
+      "source_anchor": "    async setThreeParams(clipId, params) {"
+    },
+    {
+      "item": "createControlPlane::setThreeCode",
+      "reviewed": true,
+      "intent": "校验内联 three 源码并写入（仅删除新代码中已不存在的旧参数曲线），随后执行单帧试跑并返回结果。",
+      "source_span": [
+        3376,
+        3413
+      ],
+      "tree_path": "fn.createControlPlane::method.setThreeCode",
+      "source_hash": "sha256:f7f4a819d96c6d7a902d65068547eaa03701374d3482b40657882c5ca2c7ce3f",
+      "source_anchor": "    async setThreeCode(clipId, code) {"
+    },
+    {
+      "item": "createControlPlane::setEffectParams",
+      "reviewed": true,
+      "intent": "单独或组合更新特效实例的参数值、enabled 开关及带环检测的外部蒙版引用 mask，并回显落库结果。",
+      "source_span": [
+        3415,
+        3510
+      ],
+      "tree_path": "fn.createControlPlane::method.setEffectParams",
+      "source_hash": "sha256:3306e605907ac9c319d88cbe3635f3290fc9bf4e4e63e32531ff3c423c86d0f3",
+      "source_anchor": "    async setEffectParams(clipId, chainIndex, values, enabled, mask) {"
+    },
+    {
+      "item": "createControlPlane::setCurve",
+      "reviewed": true,
+      "intent": "解析可读参数路径、补全默认 smooth 插值并校验关键帧顺序与贝塞尔手柄维度后写入或删除曲线。",
+      "source_span": [
+        3512,
+        3528
+      ],
+      "tree_path": "fn.createControlPlane::method.setCurve",
+      "source_hash": "sha256:1b1fde5e90868df49f7dfa96dc7fe5ee5452f2d1c541dedccdeebb454a5ced55",
+      "source_anchor": "    async setCurve(clipId, param, curve) {"
+    },
+    {
+      "item": "createControlPlane::listModulators",
+      "reviewed": true,
+      "intent": "列出工程全部调制器、各调制器当前引用统计以及表达式函数词表。",
+      "source_span": [
+        3530,
+        3551
+      ],
+      "tree_path": "fn.createControlPlane::method.listModulators",
+      "source_hash": "sha256:93196cc5f42887e25589a633fe1049a6f25b1fef09847d18e13a4cc5fcb44cc1",
+      "source_anchor": "    async listModulators() {"
+    },
+    {
+      "item": "createControlPlane::setModulator",
+      "reviewed": true,
+      "intent": "前置解析校验表达式语法与展示区间，在单笔 commit 中新建或更新工程调制器。",
+      "source_span": [
+        3553,
+        3607
+      ],
+      "tree_path": "fn.createControlPlane::method.setModulator",
+      "source_hash": "sha256:38fce05c0bfe6e2684080ff0bca4ffd3f847b98dfe456b5a53e0e0aa1e90f968",
+      "source_anchor": "    async setModulator(req) {"
+    },
+    {
+      "item": "createControlPlane::removeModulator",
+      "reviewed": true,
+      "intent": "校验调制器存在后删除它并从所有引用参数上摘除对应槽位。",
+      "source_span": [
+        3609,
+        3621
+      ],
+      "tree_path": "fn.createControlPlane::method.removeModulator",
+      "source_hash": "sha256:d202d3393cb38a3efb2dc841793b8e6387e3a7ca68d0cd98e5cd9cfa3459437f",
+      "source_anchor": "    async removeModulator(id) {"
+    },
+    {
+      "item": "createControlPlane::bindModulator",
+      "reviewed": true,
+      "intent": "校验调制器与可打曲线参数后按 add/mul 模式及增益绑定调制槽并返回全部槽位。",
+      "source_span": [
+        3623,
+        3644
+      ],
+      "tree_path": "fn.createControlPlane::method.bindModulator",
+      "source_hash": "sha256:7ec121fb3e4ee45035f090260e51232291e5d21f86c33280ba1519c88415818f",
+      "source_anchor": "    async bindModulator(req) {"
+    },
+    {
+      "item": "createControlPlane::unbindModulator",
+      "reviewed": true,
+      "intent": "从指定参数摘除单个或全部调制器绑定槽，未绑定时抛 not-found。",
+      "source_span": [
+        3646,
+        3661
+      ],
+      "tree_path": "fn.createControlPlane::method.unbindModulator",
+      "source_hash": "sha256:69e6caba276dfaea7e77caa00bf51d5d905c03ea76f2dacda38e3f61a2b6b80c",
+      "source_anchor": "    async unbindModulator(clipId, param, modulatorId) {"
+    },
+    {
+      "item": "createControlPlane::addEffect",
+      "reviewed": true,
+      "intent": "折回特效别名并校验参数后向特效链插入带完整 UUID 的特效实例，返回 instanceId 与 keyPrefix。",
+      "source_span": [
+        3663,
+        3695
+      ],
+      "tree_path": "fn.createControlPlane::method.addEffect",
+      "source_hash": "sha256:fce3e01b5173ccf5b4ad5a2aaf67c2ed35c98b5571f7239df13a184a35d67408",
+      "source_anchor": "    async addEffect(clipId, defId, values, index, enabled) {"
+    },
+    {
+      "item": "createControlPlane::removeEffect",
+      "reviewed": true,
+      "intent": "校验链下标后从特效片段移除对应特效实例。",
+      "source_span": [
+        3697,
+        3712
+      ],
+      "tree_path": "fn.createControlPlane::method.removeEffect",
+      "source_hash": "sha256:0315394484e100cb31360ad5e34d9ca6db780b85330f044cfdaa2474f8fd623e",
+      "source_anchor": "    async removeEffect(clipId, chainIndex) {"
+    },
+    {
+      "item": "createControlPlane::reorderEffect",
+      "reviewed": true,
+      "intent": "校验起止下标后在特效链内部移动特效实例顺序。",
+      "source_span": [
+        3714,
+        3735
+      ],
+      "tree_path": "fn.createControlPlane::method.reorderEffect",
+      "source_hash": "sha256:540ec3b23b5dd2f859fe0f07e3eb2b7478e372373502dbd64b268848768f4b6a",
+      "source_anchor": "    async reorderEffect(clipId, from, to) {"
+    },
+    {
+      "item": "createControlPlane::setTransition",
+      "reviewed": true,
+      "intent": "折回转场别名并经 transitionCut 前置校验切点可行性后挂载入/出画转场及默认参数。",
+      "source_span": [
+        3739,
+        3766
+      ],
+      "tree_path": "fn.createControlPlane::method.setTransition",
+      "source_hash": "sha256:77a5bd4a37ae70ea52cb0ff8b287062e85c9034565feb9b14f480082514cdf34",
+      "source_anchor": "    async setTransition(clipId, defId, duration, values, side = 'out') {"
+    },
+    {
+      "item": "createControlPlane::clearTransition",
+      "reviewed": true,
+      "intent": "移除指定源片段入画或出画侧的转场。",
+      "source_span": [
+        3768,
+        3776
+      ],
+      "tree_path": "fn.createControlPlane::method.clearTransition",
+      "source_hash": "sha256:12702d9cecad39f689f0d6f15214b68b6672708114d13a38a8f0b99960724ddd",
+      "source_anchor": "    async clearTransition(clipId, side = 'out') {"
+    },
+    {
+      "item": "createControlPlane::setAssetRange",
+      "reviewed": true,
+      "intent": "校验素材时长并按帧栅格归一化入出点后创建或更新视频预剪辑范围。",
+      "source_span": [
+        3780,
+        3805
+      ],
+      "tree_path": "fn.createControlPlane::method.setAssetRange",
+      "source_hash": "sha256:3e3114207066a0e5aa3100b5f9cec47925f0c0869b948920fbac442206f11134",
+      "source_anchor": "    async setAssetRange(assetId, input) {"
+    },
+    {
+      "item": "createControlPlane::removeAssetRange",
+      "reviewed": true,
+      "intent": "从视频素材移除指定预剪辑范围并返回更新后范围列表。",
+      "source_span": [
+        3807,
+        3813
+      ],
+      "tree_path": "fn.createControlPlane::method.removeAssetRange",
+      "source_hash": "sha256:0137d9aa96e1bff855f0183dccdaf3ff853e29146310544618ed4385081508b9",
+      "source_anchor": "    async removeAssetRange(assetId, rangeId) {"
+    },
+    {
+      "item": "createControlPlane::setActiveRange",
+      "reviewed": true,
+      "intent": "设置或清空视频素材的当前激活预剪辑范围。",
+      "source_span": [
+        3815,
+        3821
+      ],
+      "tree_path": "fn.createControlPlane::method.setActiveRange",
+      "source_hash": "sha256:26de8222e2bfe1b36088cbdbcd7e77324fc9cf4c2e6615f2d8492f8cf297a228",
+      "source_anchor": "    async setActiveRange(assetId, rangeId) {"
+    },
+    {
+      "item": "createControlPlane::detachVideoAudio",
+      "reviewed": true,
+      "intent": "将视频片段内嵌音轨分离到新音轨并与原视频锁定，同时静音原视频内嵌音轨。",
+      "source_span": [
+        3825,
+        3832
+      ],
+      "tree_path": "fn.createControlPlane::method.detachVideoAudio",
+      "source_hash": "sha256:0366cedd759fa978bd009fcebb325652e91382e5a3c48c890e4c7e8e85390993",
+      "source_anchor": "    async detachVideoAudio(clipId) {"
+    },
+    {
+      "item": "createControlPlane::setAudioLock",
+      "reviewed": true,
+      "intent": "开启或解除已分离音频片段对源视频片段的时间跟随锁定。",
+      "source_span": [
+        3834,
+        3845
+      ],
+      "tree_path": "fn.createControlPlane::method.setAudioLock",
+      "source_hash": "sha256:435b7190bf68859f89a636a25982604ebc4e2ec69684de086bca9dcae1d8abfb",
+      "source_anchor": "    async setAudioLock(clipId, locked) {"
+    },
+    {
+      "item": "createControlPlane::setClipAudio",
+      "reviewed": true,
+      "intent": "更新音频片段或视频内嵌音轨的增益（dB）、淡入淡出及静音标志。",
+      "source_span": [
+        3847,
+        3858
+      ],
+      "tree_path": "fn.createControlPlane::method.setClipAudio",
+      "source_hash": "sha256:79c7fe34aff8a5c409b0fd4d65e74a0fc2405e024e964b1c09c39c7c6d7f658b",
+      "source_anchor": "    async setClipAudio(clipId, patch) {"
+    },
+    {
+      "item": "createControlPlane::setProject",
+      "reviewed": true,
+      "intent": "按白名单逐字段校验并更新工程名、fps、分辨率、总长、拍网格或重叠策略，记录实际变更字段列表。",
+      "source_span": [
+        3867,
+        3921
+      ],
+      "tree_path": "fn.createControlPlane::method.setProject",
+      "source_hash": "sha256:b079e1dc1f570c83ac28a4c343ec4a63a5b8e4d994ba99f0cecc69da64b1e21a",
+      "source_anchor": "    async setProject(patch) {"
+    },
+    {
+      "item": "createControlPlane::setBeatMarks",
+      "reviewed": true,
+      "intent": "校验非负有限秒数后清洗去重并整表替换工程手动节奏点。",
+      "source_span": [
+        3923,
+        3948
+      ],
+      "tree_path": "fn.createControlPlane::method.setBeatMarks",
+      "source_hash": "sha256:c6a6fff1ec5ea9df0fe3bed2f7cac7d266173ca45d71a38d9587bee2a32e0072",
+      "source_anchor": "    async setBeatMarks(marks) {"
+    },
+    {
+      "item": "createControlPlane::editSections",
+      "reviewed": true,
+      "intent": "校验时间与段落存在性后执行 add/split/rename/remove/move 段落操作并返回排序后的段落列表。",
+      "source_span": [
+        3950,
+        4022
+      ],
+      "tree_path": "fn.createControlPlane::method.editSections",
+      "source_hash": "sha256:9c24305a09fad727fffbd6961fb3afff95d41d224750b595b04f3f3a75a2c850",
+      "source_anchor": "    async editSections(req) {"
+    },
+    {
+      "item": "createControlPlane::editIssues",
+      "reviewed": true,
+      "intent": "校验并钳制归一化坐标与时间跨度后执行批注标记的 add/update/remove/clear 操作，返回按时间排序的完整列表。",
+      "source_span": [
+        4024,
+        4130
+      ],
+      "tree_path": "fn.createControlPlane::method.editIssues",
+      "source_hash": "sha256:f57ffa225cd0b5302bcb6d5d6ffcce15ed9a4cf610c36f848b46cb817a83d8ee",
+      "source_anchor": "    async editIssues(req) {"
+    },
+    {
+      "item": "createControlPlane::estimateBeatGrid",
+      "reviewed": true,
+      "intent": "选取最早开始的已解码音频片段估算 BPM 与第 0 拍相位偏移，并写入工程 beatGrid。",
+      "source_span": [
+        4132,
+        4169
+      ],
+      "tree_path": "fn.createControlPlane::method.estimateBeatGrid",
+      "source_hash": "sha256:75f82ec3d6d5ab94ca852b32cb874a6832137ed5c117d304338e0313455d4bb5",
+      "source_anchor": "    async estimateBeatGrid() {"
+    },
+    {
+      "item": "createControlPlane::analyzeMusic",
+      "reviewed": true,
+      "intent": "在工程未手动改动时先估算拍网格（近 120 BPM 仅采纳相位），再运行音频分析生成音乐地图并将结构边界写入 auto 段落。",
+      "source_span": [
+        4178,
+        4344
+      ],
+      "tree_path": "fn.createControlPlane::method.analyzeMusic",
+      "source_hash": "sha256:ba042b29fd76ea32aab4ef03333c9af7a2cee0e4d0ad09d84989fe40bd060f41",
+      "source_anchor": "    async analyzeMusic(opt) {"
+    },
+    {
+      "item": "createControlPlane::mediaPoolOp",
+      "reviewed": true,
+      "intent": "校验仅限主工程且操作合法后，在开启确认偏好且未传 confirm 时抛 needs-approval，否则执行媒体池磁盘操作。",
+      "source_span": [
+        4346,
+        4383
+      ],
+      "tree_path": "fn.createControlPlane::method.mediaPoolOp",
+      "source_hash": "sha256:992c8b9886fcfccd44bfc12d5bb16e18c85b4df3e852bab6d2bb98d929572380",
+      "source_anchor": "    async mediaPoolOp(req) {"
+    },
+    {
+      "item": "createControlPlane::importMedia",
+      "reviewed": true,
+      "intent": "校验仅限主工程与 path/url/bytes 来源后调用注入的 importMedia 导入素材并落库片段。",
+      "source_span": [
+        4391,
+        4421
+      ],
+      "tree_path": "fn.createControlPlane::method.importMedia",
+      "source_hash": "sha256:0b2f342b3181dec8c841eab2ca49ab13e1c1b4075732811bbc6eff16871efab1",
+      "source_anchor": "    async importMedia(req) {"
+    },
+    {
+      "item": "createControlPlane::renameAsset",
+      "reviewed": true,
+      "intent": "校验素材存在与名称非空后仅修改媒体池展示名，不经过磁盘确认门且不改磁盘路径。",
+      "source_span": [
+        4423,
+        4441
+      ],
+      "tree_path": "fn.createControlPlane::method.renameAsset",
+      "source_hash": "sha256:797b267d51937b1c820e972d36d64c8efcf667b60326ea5c8cb81eda55147ac5",
+      "source_anchor": "    async renameAsset(assetId, name) {"
+    },
+    {
+      "item": "createControlPlane::loadScene",
+      "reviewed": true,
+      "intent": "校验并迁移完整工程 JSON 后通过可撤销的 store.loadFrom 替换当前工程内容。",
+      "source_span": [
+        4450,
+        4470
+      ],
+      "tree_path": "fn.createControlPlane::method.loadScene",
+      "source_hash": "sha256:28e08c1f054f31b6b6d21b648ca68ce64634fec6bb127575640116c50b07df9c",
+      "source_anchor": "    async loadScene(project) {"
+    },
+    {
+      "item": "createControlPlane::beginTx",
+      "reviewed": true,
+      "intent": "打开事务合并后续写操作为单笔撤销，沙盒中拒绝模型调用并阻止重复开启。",
+      "source_span": [
+        4474,
+        4489
+      ],
+      "tree_path": "fn.createControlPlane::method.beginTx",
+      "source_hash": "sha256:c728a0612bdfaba56dc0a620af12ae626085216a509ec51178efdf1b8f7d51ec",
+      "source_anchor": "    async beginTx(owner = 'model') {"
+    },
+    {
+      "item": "createControlPlane::endTx",
+      "reviewed": true,
+      "intent": "关闭并提交当前事务，阻止模型提前关闭属于 session 的外层事务。",
+      "source_span": [
+        4491,
+        4503
+      ],
+      "tree_path": "fn.createControlPlane::method.endTx",
+      "source_hash": "sha256:c610d9aba631d94e3bc4f7cbc7f27a6713e6eca0d0f610aa80130ac35a677896",
+      "source_anchor": "    async endTx(text, owner = 'model') {"
+    },
+    {
+      "item": "createControlPlane::cancelTx",
+      "reviewed": true,
+      "intent": "回滚并取消当前事务，阻止模型取消属于 session 的外层事务。",
+      "source_span": [
+        4505,
+        4518
+      ],
+      "tree_path": "fn.createControlPlane::method.cancelTx",
+      "source_hash": "sha256:afc2859ef6d537a4b950c57a5395f10a586e49d99e61f5ec1ff36d09d8c54cc4",
+      "source_anchor": "    async cancelTx(owner = 'model') {"
+    },
+    {
+      "item": "createControlPlane::undo",
+      "reviewed": true,
+      "intent": "校验主工程环境后执行一步撤销。",
+      "source_span": [
+        4520,
+        4526
+      ],
+      "tree_path": "fn.createControlPlane::method.undo",
+      "source_hash": "sha256:1937911769c606517a7ae7c8628fe2a39d7f6976f5be4b6bffe4dc42eb73513f",
+      "source_anchor": "    async undo() {"
+    },
+    {
+      "item": "createControlPlane::redo",
+      "reviewed": true,
+      "intent": "校验主工程环境后执行一步重做。",
+      "source_span": [
+        4528,
+        4534
+      ],
+      "tree_path": "fn.createControlPlane::method.redo",
+      "source_hash": "sha256:779215cbdc895ffe273cebc9fa21382ed70f6732f26e56c4009f8a7ef8662c5f",
+      "source_anchor": "    async redo() {"
+    },
+    {
+      "item": "createControlPlane::curveKeysOf",
+      "reviewed": true,
+      "intent": "枚举片段上所有支持关键帧的规范参数键（含视频 speed 与非 rebuild 的 three range 参数）。",
+      "source_span": [
+        4538,
+        4581
+      ],
+      "tree_path": "fn.createControlPlane::fn.curveKeysOf",
+      "source_hash": "sha256:72296043b00dd20656949a4ff741224915baa1bd8cef8bacb5422f88d6bb8bd3",
+      "source_anchor": "  function curveKeysOf(clip: AnyClip): string[] {"
+    },
+    {
+      "item": "createControlPlane::CurveCandidate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        4583,
+        4588
+      ],
+      "tree_path": "fn.createControlPlane::interface.CurveCandidate",
+      "source_hash": "sha256:a4c866d09e0d01764c28dd6282f6da12b84a3ae853f953b1050e0ad06ad6e873",
+      "source_anchor": "  interface CurveCandidate {"
+    },
+    {
+      "item": "createControlPlane::resolveCurveKey",
+      "reviewed": true,
+      "intent": "将规范键、instanceId 唯一前缀、唯一 defId.key 或唯一裸参数键解析为规范曲线键，存在多匹配时列候选报错。",
+      "source_span": [
+        4601,
+        4658
+      ],
+      "tree_path": "fn.createControlPlane::fn.resolveCurveKey",
+      "source_hash": "sha256:f248ce6a208964fef4432444acedb4750f2f3e6ee762faff1927be035d046f08",
+      "source_anchor": "  function resolveCurveKey(clip: AnyClip, param: string): string {"
+    },
+    {
+      "item": "createControlPlane::withDefaultInterp",
+      "reviewed": true,
+      "intent": "为缺失 interp 字段的曲线关键帧补全默认 smooth 插值。",
+      "source_span": [
+        4661,
+        4667
+      ],
+      "tree_path": "fn.createControlPlane::fn.withDefaultInterp",
+      "source_hash": "sha256:c5da3bb6ae3193cce6bafdcb82d19e79803a3046d932b9d90a9ba923f108790d",
+      "source_anchor": "  function withDefaultInterp(curve: Curve): Curve {"
+    },
+    {
+      "item": "createControlPlane::validateCurve",
+      "reviewed": true,
+      "intent": "前置校验曲线模式、时间单调递增、插值类型与有限数值贝塞尔手柄维度。",
+      "source_span": [
+        4670,
+        4704
+      ],
+      "tree_path": "fn.createControlPlane::fn.validateCurve",
+      "source_hash": "sha256:6861c224a31671cd79922131e529d9c75e684a74c44ce833380b4062eea5890c",
+      "source_anchor": "  function validateCurve(param: string, curve: Curve): void {"
+    },
+    {
+      "item": "createControlPlane::transitionHostOf",
+      "reviewed": true,
+      "intent": "查找包含指定 source 片段的视觉轨及其在轨道中的下标。",
+      "source_span": [
+        4706,
+        4718
+      ],
+      "tree_path": "fn.createControlPlane::fn.transitionHostOf",
+      "source_hash": "sha256:15e446a61395285c87c5db34ecdea513a3197bb5e9e78349ab0589c6623f16c8",
+      "source_anchor": "  function transitionHostOf("
+    },
+    {
+      "item": "createControlPlane::serialView",
+      "reviewed": true,
+      "intent": "基于 Promise 链串行化所有渲染取帧请求，防止多方并发交错修改全局渲染尺寸。",
+      "source_span": [
+        4731,
+        4738
+      ],
+      "tree_path": "fn.createControlPlane::fn.serialView",
+      "source_hash": "sha256:bcb8a14a74eef11732935c6e36818378657e058340b512ea5954c7ea1472bf06",
+      "source_anchor": "  function serialView<T>(fn: () => Promise<T>): Promise<T> {"
+    },
+    {
+      "item": "createControlPlane::drawAndRead",
+      "reviewed": true,
+      "intent": "经由不可重入串行锁 serialView 排队渲染单帧并读回 RGBA 像素。",
+      "source_span": [
+        4740,
+        4747
+      ],
+      "tree_path": "fn.createControlPlane::fn.drawAndRead",
+      "source_hash": "sha256:431551039e1074c9089c626a9d50d8a7512fee6d773405a012a80dc14809e583",
+      "source_anchor": "  function drawAndRead("
+    },
+    {
+      "item": "createControlPlane::withPinnedSize",
+      "reviewed": true,
+      "intent": "临时设置导出尺寸执行回调并在 finally 中恢复 clearExportSize 与 syncSize。",
+      "source_span": [
+        4757,
+        4770
+      ],
+      "tree_path": "fn.createControlPlane::fn.withPinnedSize",
+      "source_hash": "sha256:d151ec66ec33e8bd24dd7e05ab1292256daeeaa75584a55176b4e25f731e4d7f",
+      "source_anchor": "  async function withPinnedSize<T>("
+    },
+    {
+      "item": "createControlPlane::clampRegion",
+      "reviewed": true,
+      "intent": "将归一化裁切区域参数夹取到有效 [0,1] 范围内（最小宽高 0.01）。",
+      "source_span": [
+        4772,
+        4778
+      ],
+      "tree_path": "fn.createControlPlane::fn.clampRegion",
+      "source_hash": "sha256:41dfba0c4f6a41f4c0a041e03d1fd76200b0f9839917f06c05972690ea05ee48",
+      "source_anchor": "  function clampRegion(r: Region): { x: number; y: number; w: number; h: number } {"
+    },
+    {
+      "item": "createControlPlane::cropAndZoom",
+      "reviewed": true,
+      "intent": "按归一化矩形裁切帧缓冲并做至多 8 倍最近邻整数放大至至少 544px 宽，便于模型看清细小纹理。",
+      "source_span": [
+        4792,
+        4824
+      ],
+      "tree_path": "fn.createControlPlane::fn.cropAndZoom",
+      "source_hash": "sha256:e3dbc5d8a2fccda21d08ee61d56127a6b3248d17c49b2a3d72778bec38390616",
+      "source_anchor": "  function cropAndZoom("
+    },
+    {
+      "item": "createControlPlane::encodePng",
+      "reviewed": true,
+      "intent": "将自上而下的 RGBA 像素缓冲经 2D Canvas 编码为 PNG 字节数组。",
+      "source_span": [
+        4827,
+        4837
+      ],
+      "tree_path": "fn.createControlPlane::fn.encodePng",
+      "source_hash": "sha256:bb37f0a4416dd4467392d5d2c104dba09b42e54d736dabd574e60ffd44e91931",
+      "source_anchor": "  async function encodePng(frame: { w: number; h: number; rgba: Uint8Array }): Promise<Uint8Array> {"
+    },
+    {
+      "item": "createControlPlane::flipRows",
+      "reviewed": true,
+      "intent": "将 WebGL 自下而上像素行序翻转为图像自上而下顺序。",
+      "source_span": [
+        4840,
+        4848
+      ],
+      "tree_path": "fn.createControlPlane::fn.flipRows",
+      "source_hash": "sha256:b28e0a5855598a81378d497637b23ca91a31ddb013bc589855be81279cddcc1c",
+      "source_anchor": "  function flipRows(data: Uint8Array, w: number, h: number): Uint8Array {"
+    },
+    {
+      "item": "createControlPlane::renderAndReadPinned",
+      "reviewed": true,
+      "intent": "在持锁及 pinned 尺寸窗口内执行 onSeek、可选预热帧、异步 prepareFrame、renderFrame 并读回翻转后像素。",
+      "source_span": [
+        4864,
+        4881
+      ],
+      "tree_path": "fn.createControlPlane::fn.renderAndReadPinned",
+      "source_hash": "sha256:01b3d1f132d3838bfb89aabc791385cadd69b1914ca95b53abeb6d91ad23e14f",
+      "source_anchor": "  async function renderAndReadPinned("
+    },
+    {
+      "item": "createControlPlane::renderAndReadOffscreen",
+      "reviewed": true,
+      "intent": "通过离屏 CaptureSurface 渲染预热帧与目标帧（首帧若有待编译着色器则补渲一帧）并读回，不改动可见画布。",
+      "source_span": [
+        4891,
+        4916
+      ],
+      "tree_path": "fn.createControlPlane::fn.renderAndReadOffscreen",
+      "source_hash": "sha256:717913a6616065146759458edd3d8ce3ff9c786d978440475b00fcda90fac634",
+      "source_anchor": "  async function renderAndReadOffscreen("
+    },
+    {
+      "item": "createControlPlane::drawAndReadLocked",
+      "reviewed": true,
+      "intent": "有离屏 CaptureSurface 时走离屏渲染，否则回落到 withPinnedSize + renderAndReadPinned。",
+      "source_span": [
+        4925,
+        4934
+      ],
+      "tree_path": "fn.createControlPlane::fn.drawAndReadLocked",
+      "source_hash": "sha256:18cc1d55bc0cd2e7082aaa28b4ecb7b30d2f73af2dcbe80b1edbfc391a41dc0f",
+      "source_anchor": "  function drawAndReadLocked("
+    },
+    {
+      "item": "createControlPlane::signatureSize",
+      "reviewed": true,
+      "intent": "计算宽度不超过 320px 且保持工程宽高比的偶数指纹采样尺寸。",
+      "source_span": [
+        4936,
+        4940
+      ],
+      "tree_path": "fn.createControlPlane::fn.signatureSize",
+      "source_hash": "sha256:17f9486d9d80d985313b9fcb4db4084d3cde2da1759911d7d5b456a8a1c37eae",
+      "source_anchor": "  function signatureSize(resolution: Size): Size {"
+    },
+    {
+      "item": "createControlPlane::asIdList",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4949,
+        4952
+      ],
+      "tree_path": "fn.createControlPlane::fn.asIdList",
+      "source_hash": "sha256:50d56a883ada660b1e5426d40bba0ff703dccb772c36320d38a0136cfa33b768",
+      "source_anchor": "  function asIdList(v: string | string[] | undefined): string[] {"
+    },
+    {
+      "item": "createControlPlane::isolatedProject",
+      "reviewed": true,
+      "intent": "按 only（clipId/trackId/elementId）对 Project 做只读浅拷贝隔离（隐藏其余片段/轨道/元素并保留绑定特效），不改动原工程。",
+      "source_span": [
+        4954,
+        5042
+      ],
+      "tree_path": "fn.createControlPlane::fn.isolatedProject",
+      "source_hash": "sha256:1efc0be9866ba7c13c854dc7b72fe448dd85c9775459829bbc7bf19f025b09b7",
+      "source_anchor": "  function isolatedProject(project: Project, only: RenderOnly | undefined): Project {"
+    },
+    {
+      "item": "createControlPlane::participatingLayers",
+      "reviewed": true,
+      "intent": "读取 buildStack 产物反推出时刻 t 实际参与合成的开启视觉轨及活跃片段清单。",
+      "source_span": [
+        5051,
+        5072
+      ],
+      "tree_path": "fn.createControlPlane::fn.participatingLayers",
+      "source_hash": "sha256:3871a136484564ddf934f64156a03fa9746867f97332e9d4d2fb737be7eac18a",
+      "source_anchor": "  function participatingLayers("
+    },
+    {
+      "item": "createControlPlane::SheetCandidate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5076,
+        5081
+      ],
+      "tree_path": "fn.createControlPlane::interface.SheetCandidate",
+      "source_hash": "sha256:3039f947cea8ecc64fd31d8888d7d70e06f0873186f169da34f78835d39f76b9",
+      "source_anchor": "  interface SheetCandidate {"
+    },
+    {
+      "item": "createControlPlane::SheetJob",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5083,
+        5090
+      ],
+      "tree_path": "fn.createControlPlane::interface.SheetJob",
+      "source_hash": "sha256:bc908e22e4bfc7353e86538113e7930dc4a1eed3b2ee2da52bd56d5ebc54ecee",
+      "source_anchor": "  interface SheetJob {"
+    },
+    {
+      "item": "createControlPlane::sheetCandidateList",
+      "reviewed": true,
+      "intent": "按 kind（effect/transition/generator）收集非归档候选列表及意图分组，校验显式 ids 或 group 合法性。",
+      "source_span": [
+        5092,
+        5165
+      ],
+      "tree_path": "fn.createControlPlane::fn.sheetCandidateList",
+      "source_hash": "sha256:64cc5cae36247eb3e040881d75a49900c147f62c72c53d967dc3cec5d98ea1fc",
+      "source_anchor": "  function sheetCandidateList("
+    },
+    {
+      "item": "createControlPlane::sheetPage",
+      "reviewed": true,
+      "intent": "校验页码范围并计算当前页候选切片起止下标。",
+      "source_span": [
+        5167,
+        5184
+      ],
+      "tree_path": "fn.createControlPlane::fn.sheetPage",
+      "source_hash": "sha256:4c639847f168a6ec98020fa7ee19df15bfce407adb61e200e027d9c24b0dc41d",
+      "source_anchor": "  function sheetPage(total: number, pageRaw: number | undefined, pageSize: number): {"
+    },
+    {
+      "item": "createControlPlane::sheetLabelText",
+      "reviewed": true,
+      "intent": "按给定最大像素宽度裁剪文本并追加省略号以适配联系表角标。",
+      "source_span": [
+        5186,
+        5192
+      ],
+      "tree_path": "fn.createControlPlane::fn.sheetLabelText",
+      "source_hash": "sha256:2e5641e30215ebf47b04243b7856500d4cc5024d9d5b3d6472ed6e1d9e2c8deb",
+      "source_anchor": "  function sheetLabelText(c2d: CanvasRenderingContext2D, text: string, maxW: number): string {"
+    },
+    {
+      "item": "createControlPlane::locateVisualClip",
+      "reviewed": true,
+      "intent": "在工程视觉轨中定位指定 clipId 对应的轨道、下标与片段对象。",
+      "source_span": [
+        5194,
+        5209
+      ],
+      "tree_path": "fn.createControlPlane::fn.locateVisualClip",
+      "source_hash": "sha256:5f9f2b280017c7dc2f09bbdf0e4ebc7ffca98ea2d74b39f9872626b659795e1a",
+      "source_anchor": "  function locateVisualClip(project: Project, clipId: string): {"
+    },
+    {
+      "item": "createControlPlane::sheetTargetOnly",
+      "reviewed": true,
+      "intent": "将感知拼图的 target（frame/clip/track/cut）转换为对应的隔离过滤条件 RenderOnly。",
+      "source_span": [
+        5211,
+        5228
+      ],
+      "tree_path": "fn.createControlPlane::fn.sheetTargetOnly",
+      "source_hash": "sha256:29a63bace0933f85dd760269a268ec3880443ff8c5e27d0655475fc5a15b0784",
+      "source_anchor": "  function sheetTargetOnly(target: SheetTarget): RenderOnly | undefined {"
+    },
+    {
+      "item": "createControlPlane::sheetTime",
+      "reviewed": true,
+      "intent": "将拼图目标时间吸附到工程帧栅格并夹取在 [0, duration - 1/fps] 范围内。",
+      "source_span": [
+        5230,
+        5234
+      ],
+      "tree_path": "fn.createControlPlane::fn.sheetTime",
+      "source_hash": "sha256:44ca684cff2b7a3aaa3e34d0e418d034817e3f765f6769a467af686719b31cb2",
+      "source_anchor": "  function sheetTime(project: Project, raw: number | undefined): number {"
+    },
+    {
+      "item": "createControlPlane::effectVariantProject",
+      "reviewed": true,
+      "intent": "构造临时工程拷贝，在顶部插入绑定到目标片段、轨道或全局的候选特效片段用于预览。",
+      "source_span": [
+        5236,
+        5260
+      ],
+      "tree_path": "fn.createControlPlane::fn.effectVariantProject",
+      "source_hash": "sha256:1686aec7dc4395f09baab713a534f19e2c97e452c0120661b137054442ff4b71",
+      "source_anchor": "  function effectVariantProject("
+    },
+    {
+      "item": "createControlPlane::transitionVariantJobs",
+      "reviewed": true,
+      "intent": "校验转场切点两侧均存在源片段后生成 25%、50%、75% 进度三格渲染任务。",
+      "source_span": [
+        5262,
+        5307
+      ],
+      "tree_path": "fn.createControlPlane::fn.transitionVariantJobs",
+      "source_hash": "sha256:44fc0357d3015dd0091449d01ef9bad37337c4d0d62e194074e15b9af3ab5b45",
+      "source_anchor": "  function transitionVariantJobs("
+    },
+    {
+      "item": "createControlPlane::loadSheetImage",
+      "reviewed": true,
+      "intent": "异步解码静态缩略图 URL 为 HTMLImageElement，失败或尺寸为空时返回 null。",
+      "source_span": [
+        5309,
+        5325
+      ],
+      "tree_path": "fn.createControlPlane::fn.loadSheetImage",
+      "source_hash": "sha256:dd22a30d9e47cf66ecbf04aab114be2e62e72bc1a9947ae031325b5786cc3879",
+      "source_anchor": "  async function loadSheetImage(url: string): Promise<HTMLImageElement | null> {"
+    },
+    {
+      "item": "createControlPlane::staticSheet",
+      "reviewed": true,
+      "intent": "并发加载静态缩略图并按 sheetLayout 排版绘制带编号标签的 PNG 拼图（缺图格绘制占位块）。",
+      "source_span": [
+        5327,
+        5387
+      ],
+      "tree_path": "fn.createControlPlane::fn.staticSheet",
+      "source_hash": "sha256:8c36354279a66dfbc7104a6ca46d3ab2639a2d90f4da3c2e3da62b9887d2f3a5",
+      "source_anchor": "  async function staticSheet("
+    },
+    {
+      "item": "createControlPlane::liveSheet",
+      "reviewed": true,
+      "intent": "在已持有 serialView 锁的上下文中按单次尺寸钉死或离屏面逐格渲染实时对比拼图（含历史特效预热帧与取消检查），合成带编号角标的 PNG。",
+      "source_span": [
+        5390,
+        5454
+      ],
+      "tree_path": "fn.createControlPlane::fn.liveSheet",
+      "source_hash": "sha256:0dd9e6d37787819baa3af1f2b2082dfe456a669d66d5f82d7d139ec20b051204",
+      "source_anchor": "  async function liveSheet("
+    },
+    {
+      "item": "createControlPlane::effectNeedsWarmup",
+      "reviewed": true,
+      "intent": "判断指定特效着色器是否依赖跨帧反馈或有状态历史。",
+      "source_span": [
+        5456,
+        5459
+      ],
+      "tree_path": "fn.createControlPlane::fn.effectNeedsWarmup",
+      "source_hash": "sha256:8aaf966e8dda6b60a104672596aa167326994d773d2418ce070e5270720a198e",
+      "source_anchor": "  function effectNeedsWarmup(defId: string): boolean {"
+    },
+    {
+      "item": "createControlPlane::projectNeedsWarmup",
+      "reviewed": true,
+      "intent": "扫描工程启用视觉轨上是否存在未隐藏且需跨帧历史预热的特效。",
+      "source_span": [
+        5461,
+        5470
+      ],
+      "tree_path": "fn.createControlPlane::fn.projectNeedsWarmup",
+      "source_hash": "sha256:0d7f35f9fde9e2962c33fb3cfbeffcc2e59cf8d94b47178c55ad77c72e9a4ec4",
+      "source_anchor": "  function projectNeedsWarmup(project: Project): boolean {"
+    },
+    {
+      "item": "createControlPlane::hideEffects",
+      "reviewed": true,
+      "intent": "生成隐藏全部特效片段的浅拷贝工程，用于分层对照图。",
+      "source_span": [
+        5472,
+        5481
+      ],
+      "tree_path": "fn.createControlPlane::fn.hideEffects",
+      "source_hash": "sha256:0817de393cbdc2593a057396bc86ab5ceac62a583e8c8937182c81a89388e072",
+      "source_anchor": "  function hideEffects(project: Project): Project {"
+    },
+    {
+      "item": "createControlPlane::sweepValues",
+      "reviewed": true,
+      "intent": "解析显式 values 或起止步数采样列表（2..12 个）并夹取至参数 min/max 区间。",
+      "source_span": [
+        5483,
+        5501
+      ],
+      "tree_path": "fn.createControlPlane::fn.sweepValues",
+      "source_hash": "sha256:b909009c57b4e9c31107793a1806a310fab2e9d40d20702c6ee9b4d9204d9686",
+      "source_anchor": "  function sweepValues("
+    },
+    {
+      "item": "createControlPlane::systemFontDefsFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5503,
+        5505
+      ],
+      "tree_path": "fn.createControlPlane::fn.systemFontDefsFor",
+      "source_hash": "sha256:5cc3da8c03b583cf07d91b8172ca57800cecf078c55bcead66a03aadae3855ea",
+      "source_anchor": "  function systemFontDefsFor(os: FontOs): SystemFontDef[] {"
+    },
+    {
+      "item": "createControlPlane::SystemFontDefsAll",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5507,
+        5509
+      ],
+      "tree_path": "fn.createControlPlane::fn.SystemFontDefsAll",
+      "source_hash": "sha256:9b62fc040e82be4d085cc9fd8c3c23d108da34add7fc52bbe3af997eb24f5fe8",
+      "source_anchor": "  function SystemFontDefsAll(): SystemFontDef[] {"
+    },
+    {
+      "item": "createControlPlane::renderFrame",
+      "reviewed": true,
+      "intent": "在隔离工程副本上渲染指定时刻并读回像素，更新内部 lastFrame 缓存并返回对齐时刻与尺寸。",
+      "source_span": [
+        5528,
+        5538
+      ],
+      "tree_path": "fn.createControlPlane::method.renderFrame",
+      "source_hash": "sha256:7ee07ce6eb43d29b08f48478fb2fdde2efcac4eae3af7a5e9316a1fbae5a2ab7",
+      "source_anchor": "    async renderFrame(opt) {"
+    },
+    {
+      "item": "createControlPlane::readPixels",
+      "reviewed": true,
+      "intent": "返回最近一次渲染读取并缓存的 RGBA 像素缓冲（无缓存时抛 not-ready）。",
+      "source_span": [
+        5548,
+        5554
+      ],
+      "tree_path": "fn.createControlPlane::method.readPixels",
+      "source_hash": "sha256:c4e5b33226c100ead604a75a148264a5fd0c24517a31db186bb0e4ad1193313d",
+      "source_anchor": "    async readPixels() {"
+    },
+    {
+      "item": "createControlPlane::frameSignature",
+      "reviewed": true,
+      "intent": "按小尺寸渲染隔离帧并调用 frameSignatureOf 计算数值指纹。",
+      "source_span": [
+        5560,
+        5576
+      ],
+      "tree_path": "fn.createControlPlane::method.frameSignature",
+      "source_hash": "sha256:56eed5787de4f0972b57db7d01e90fb0f8ff2a95c8648202efb55a3ef98c85c0",
+      "source_anchor": "    async frameSignature(opt) {"
+    },
+    {
+      "item": "createControlPlane::snapshotPng",
+      "reviewed": true,
+      "intent": "渲染隔离帧并可选经 cropAndZoom 局部放大后编码返回 PNG 字节。",
+      "source_span": [
+        5579,
+        5591
+      ],
+      "tree_path": "fn.createControlPlane::method.snapshotPng",
+      "source_hash": "sha256:5fb30b3eedb45eaecb99fe1f1661c03cc07568b643c3c05d800bc37a6402d886",
+      "source_anchor": "    async snapshotPng(opt) {"
+    },
+    {
+      "item": "createControlPlane::screenshotUi",
+      "reviewed": true,
+      "intent": "调用注入的 captureUi 对应用界面截图并封装异常为 ControlFailure。",
+      "source_span": [
+        5600,
+        5613
+      ],
+      "tree_path": "fn.createControlPlane::method.screenshotUi",
+      "source_hash": "sha256:36c5cbac247608b22e48482d5a87f3202cd1825966fdfe6075422423ed3c4c78",
+      "source_anchor": "    async screenshotUi(opt) {"
+    },
+    {
+      "item": "createControlPlane::renderSequence",
+      "reviewed": true,
+      "intent": "持 serialView 锁按 sheetLayout 计算网格并在单一渲染尺寸窗口内渲染至多 MAX_SEQUENCE_FRAMES 帧序列，绘制带时间戳与序号的联系表 PNG。",
+      "source_span": [
+        5627,
+        5729
+      ],
+      "tree_path": "fn.createControlPlane::method.renderSequence",
+      "source_hash": "sha256:8d3feaa44b3bc72833ae36c515fdd6ab7f6830eea76f106a59e77f7db00ab429",
+      "source_anchor": "    async renderSequence(opt) {"
+    },
+    {
+      "item": "createControlPlane::readAgentMemo",
+      "reviewed": true,
+      "intent": "读取工程笔记或计划文本（沙盒返回 null，无宿主存储回调抛 unsupported）。",
+      "source_span": [
+        5738,
+        5746
+      ],
+      "tree_path": "fn.createControlPlane::method.readAgentMemo",
+      "source_hash": "sha256:30093b86b7b43145b85c928e78723b3a17dbe2563de717ed4769319f93f1e916",
+      "source_anchor": "    async readAgentMemo(kind) {"
+    },
+    {
+      "item": "createControlPlane::writeAgentMemo",
+      "reviewed": true,
+      "intent": "校验主工程环境后写入笔记或计划，超字符上限时抛 invalid-argument 而不截断。",
+      "source_span": [
+        5748,
+        5763
+      ],
+      "tree_path": "fn.createControlPlane::method.writeAgentMemo",
+      "source_hash": "sha256:fb9972d48e3817ce2248167f3351a340dd45fc0429b31611874e2bf47a2351d6",
+      "source_anchor": "    async writeAgentMemo(kind, text) {"
+    },
+    {
+      "item": "createControlPlane::frameLayers",
+      "reviewed": true,
+      "intent": "返回隔离过滤后在对齐时刻 t 实际参与合成的图层清单。",
+      "source_span": [
+        5766,
+        5773
+      ],
+      "tree_path": "fn.createControlPlane::method.frameLayers",
+      "source_hash": "sha256:ea8b84a69b78a34b925be09eeea1783fcdc9a1b989e8f8afb2fa62b08ee8233e",
+      "source_anchor": "    async frameLayers(opt) {"
+    },
+    {
+      "item": "createControlPlane::variantSheet",
+      "reviewed": true,
+      "intent": "按 kind 与 group/ids 分页生成静态缩略图拼图或基于工程浅拷贝的实时效果/转场对比拼图（拒绝 generator 的实时模式）。",
+      "source_span": [
+        5775,
+        5880
+      ],
+      "tree_path": "fn.createControlPlane::method.variantSheet",
+      "source_hash": "sha256:bccddf0851ae7df1132cf7ebb4d6944faf333668111d170cbd5b253905e31d92",
+      "source_anchor": "    async variantSheet(opt) {"
+    },
+    {
+      "item": "createControlPlane::paramSweep",
+      "reviewed": true,
+      "intent": "校验目标特效实例或算法生成器的 range 参数未被曲线驱动，对多档参数值实时渲染对比拼图。",
+      "source_span": [
+        5882,
+        5998
+      ],
+      "tree_path": "fn.createControlPlane::method.paramSweep",
+      "source_hash": "sha256:9ee4f4c3435e277fefdbe9727e7df759cd43f857aca9a568f74c2fa615af0ac7",
+      "source_anchor": "    async paramSweep(opt) {"
+    },
+    {
+      "item": "createControlPlane::layerSheet",
+      "reviewed": true,
+      "intent": "按实际参与合成的轨道或指定片段生成隔离图层联系表（含可选隐藏特效对照格，上限 12 格）。",
+      "source_span": [
+        6000,
+        6079
+      ],
+      "tree_path": "fn.createControlPlane::method.layerSheet",
+      "source_hash": "sha256:0c02b4f6fae2da9c3f0bc303a084ae3302307703cfad1d56689b2af9a22a273b",
+      "source_anchor": "    async layerSheet(opt) {"
+    },
+    {
+      "item": "layerSheet::LayerEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        6008,
+        6012
+      ],
+      "tree_path": "fn.createControlPlane::method.layerSheet::interface.LayerEntry",
+      "source_hash": "sha256:69140a664514351c2e9ffbfe296fc6b67454435fcd8ffde338290dd8a569a9bf",
+      "source_anchor": "        interface LayerEntry {"
+    },
+    {
+      "item": "createControlPlane::fontSheet",
+      "reviewed": true,
+      "intent": "按 system/builtin/all/user 范围或显式 families 检测本机可渲染性并分页绘制 4×5 字体样张 PNG，缺失族单列 missing。",
+      "source_span": [
+        6081,
+        6227
+      ],
+      "tree_path": "fn.createControlPlane::method.fontSheet",
+      "source_hash": "sha256:aba2929754e69752c94d15b097029200e50a4506404e73d6b693fcf146c64807",
+      "source_anchor": "    async fontSheet(opt) {"
+    },
+    {
+      "item": "createControlPlane::paletteSheet",
+      "reviewed": true,
+      "intent": "分页绘制色板语义色带、明暗底板文本样张及 WCAG 对比度表格 PNG（支持临时 roles 覆盖预览且不落库）。",
+      "source_span": [
+        6228,
+        6418
+      ],
+      "tree_path": "fn.createControlPlane::method.paletteSheet",
+      "source_hash": "sha256:91e50553539cdc51776bf1a6eda7f733628b11be28e1adc61293f63cab4045c5",
+      "source_anchor": "    async paletteSheet(opt) {"
+    },
+    {
+      "item": "paletteSheet::Entry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        6235,
+        6241
+      ],
+      "tree_path": "fn.createControlPlane::method.paletteSheet::interface.Entry",
+      "source_hash": "sha256:51bd8a260d1d7f06059f5206a712ca985bc7bc8eaa91ba812c6bd0a38347938e",
+      "source_anchor": "        interface Entry {"
+    },
+    {
+      "item": "createControlPlane::runOneExport",
+      "reviewed": true,
+      "intent": "校验主工程环境并通过全局 exportGate 互斥锁发起导出，结束后释放锁。",
+      "source_span": [
+        6423,
+        6433
+      ],
+      "tree_path": "fn.createControlPlane::fn.runOneExport",
+      "source_hash": "sha256:fe95b14dfbfcb192df277baca620ceed060b1ca3fe0234c75e3ff5ece5ecab60",
+      "source_anchor": "  async function runOneExport(opt: ExportRequest): Promise<ExportArtifact> {"
+    },
+    {
+      "item": "createControlPlane::runOneExportInner",
+      "reviewed": true,
+      "intent": "按 mp4/png/gif 准备对应编码器与音频混流或 GIF 采样计划，绑定 AbortController 与进度状态后调用 runExport，并在 finally 中恢复预览尺寸。",
+      "source_span": [
+        6435,
+        6541
+      ],
+      "tree_path": "fn.createControlPlane::fn.runOneExportInner",
+      "source_hash": "sha256:1959f400e4216bc4771c766ff99089a4125e698b57726378389540d174af5cf5",
+      "source_anchor": "  async function runOneExportInner(opt: ExportRequest): Promise<ExportArtifact> {"
+    },
+    {
+      "item": "createControlPlane::export",
+      "reviewed": true,
+      "intent": "执行导出并返回含 Blob 的 ExportArtifact。",
+      "source_span": [
+        6544,
+        6546
+      ],
+      "tree_path": "fn.createControlPlane::method.export",
+      "source_hash": "sha256:df57ac896ff21443735b6c92c1c6ff89566bdb537ec7e189c2cfe3afcf9f7b2d",
+      "source_anchor": "    async export(opt) {"
+    },
+    {
+      "item": "createControlPlane::exportBase64",
+      "reviewed": true,
+      "intent": "执行导出并将产物字节转码为 Base64 字符串返回。",
+      "source_span": [
+        6549,
+        6555
+      ],
+      "tree_path": "fn.createControlPlane::method.exportBase64",
+      "source_hash": "sha256:1021a2b7d729333c7d4aa840690dff2e16182f0a8235eaf24bde5f58bec83feb",
+      "source_anchor": "    async exportBase64(opt) {"
+    },
+    {
+      "item": "createControlPlane::abortExport",
+      "reviewed": true,
+      "intent": "触发当前进行中导出的取消信号并返回是否执行了中止。",
+      "source_span": [
+        6557,
+        6563
+      ],
+      "tree_path": "fn.createControlPlane::method.abortExport",
+      "source_hash": "sha256:6c9295e063dcbbb0af36abfbaf7804d5bc365041c3a4a618f96d03d8ed6acd69",
+      "source_anchor": "    async abortExport() {"
+    },
+    {
+      "item": "createControlPlane::saveProject",
+      "reviewed": true,
+      "intent": "校验主工程环境后调用宿主保存工程，无绑定目录时抛 unsupported。",
+      "source_span": [
+        6569,
+        6577
+      ],
+      "tree_path": "fn.createControlPlane::method.saveProject",
+      "source_hash": "sha256:2f750eb46e9b30c973eef438e9d1fb5befa51e4a765e82dc3559791efe1981f7",
+      "source_anchor": "    async saveProject() {"
+    },
+    {
+      "item": "createControlPlane::openProject",
+      "reviewed": true,
+      "intent": "校验主工程环境并取消悬空手势后调用宿主打开工程。",
+      "source_span": [
+        6579,
+        6586
+      ],
+      "tree_path": "fn.createControlPlane::method.openProject",
+      "source_hash": "sha256:c1a82a90d0cde71d243f33f92efe4bbf98186679cda06742accdf6c6e603dc4b",
+      "source_anchor": "    async openProject(name) {"
+    },
+    {
+      "item": "createControlPlane::newProject",
+      "reviewed": true,
+      "intent": "校验主工程环境并取消悬空手势后创建并激活新工程（忙碌返回 busy）。",
+      "source_span": [
+        6588,
+        6596
+      ],
+      "tree_path": "fn.createControlPlane::method.newProject",
+      "source_hash": "sha256:43dd49b4bdb7d8b96bc1c778146989733cb421bfa31b6dfb8a9b30838dce3c0f",
+      "source_anchor": "    async newProject(spec) {"
+    },
+    {
+      "item": "createControlPlane::setTypographyAnimation",
+      "reviewed": true,
+      "intent": "解析片段起点以将拍号关键帧换算为秒后更新或追加排版元素动画。",
+      "source_span": [
+        6640,
+        6654
+      ],
+      "tree_path": "fn.createControlPlane::method.setTypographyAnimation",
+      "source_hash": "sha256:85df8a780840ec7ded1c8399d77435b6022ba3d388984ac3f7a8e6e71374cc0d",
+      "source_anchor": "    async setTypographyAnimation(clipId, elementId, input, mode) {"
+    },
+    {
+      "item": "createControlPlane::setTypographyScripts",
+      "reviewed": true,
+      "intent": "调用 typo.setScripts 前置校验并整表替换排版文档脚本。",
+      "source_span": [
+        6655,
+        6660
+      ],
+      "tree_path": "fn.createControlPlane::method.setTypographyScripts",
+      "source_hash": "sha256:92d852b1c5a745157c04e8a04ec75942941eaa52b9c118304a7e07f8ec41c1cc",
+      "source_anchor": "    async setTypographyScripts(clipId, scripts) {"
+    },
+    {
+      "item": "createControlPlane::copyTypographyStyle",
+      "reviewed": true,
+      "intent": "调用 typo.copyElementStyle 将源元素格式或动画刷至目标元素集合。",
+      "source_span": [
+        6661,
+        6666
+      ],
+      "tree_path": "fn.createControlPlane::method.copyTypographyStyle",
+      "source_hash": "sha256:e1fbe898bb3062b2ac768c64e4906913ca744fcb50ebfa1a6a191386e044bfa7",
+      "source_anchor": "    async copyTypographyStyle(clipId, sourceId, targetIds, what) {"
+    },
+    {
+      "item": "createControlPlane::addTypographyElement",
+      "reviewed": true,
+      "intent": "校验对象入参后新增单个排版元素并返回存储视图。",
+      "source_span": [
+        6668,
+        6676
+      ],
+      "tree_path": "fn.createControlPlane::method.addTypographyElement",
+      "source_hash": "sha256:83509f7eb0c30ab986023f022fe2407b40a668dbb70b4f70a40a538aa2b01b29",
+      "source_anchor": "    async addTypographyElement(clipId, input) {"
+    },
+    {
+      "item": "createControlPlane::addTypographyElements",
+      "reviewed": true,
+      "intent": "校验数组入参后批量新增排版元素（单笔撤销）。",
+      "source_span": [
+        6678,
+        6686
+      ],
+      "tree_path": "fn.createControlPlane::method.addTypographyElements",
+      "source_hash": "sha256:61c8b5bd62c13308fc83c270193aaa4d8399ec7ded75441f56251dcbd72a8814",
+      "source_anchor": "    async addTypographyElements(clipId, inputs) {"
+    },
+    {
+      "item": "createControlPlane::addGeneratedShape",
+      "reviewed": true,
+      "intent": "校验 genId 后向排版文档插入程序化 SVG 图形元素。",
+      "source_span": [
+        6688,
+        6696
+      ],
+      "tree_path": "fn.createControlPlane::method.addGeneratedShape",
+      "source_hash": "sha256:3b0d8dceaf5459e3d78073729bbfe3c746f749c1ea4c4059e699c276cad4092a",
+      "source_anchor": "    async addGeneratedShape(clipId, input) {"
+    },
+    {
+      "item": "createControlPlane::addTypographyIcons",
+      "reviewed": true,
+      "intent": "先取消手势与文本编辑再异步加载图标路径并批量插入排版文档。",
+      "source_span": [
+        6698,
+        6717
+      ],
+      "tree_path": "fn.createControlPlane::method.addTypographyIcons",
+      "source_hash": "sha256:55b4e491b46b7be47dd1eb65fa02b4c54594b674e12615d5019d280358883d74",
+      "source_anchor": "    async addTypographyIcons(clipId, input) {"
+    },
+    {
+      "item": "createControlPlane::updateTypographyElement",
+      "reviewed": true,
+      "intent": "校验非空补丁后更新单个排版元素属性并返回完整视图。",
+      "source_span": [
+        6719,
+        6727
+      ],
+      "tree_path": "fn.createControlPlane::method.updateTypographyElement",
+      "source_hash": "sha256:f13f12d481aa7d3a4962c5d8eb22ec2da7410bacffd61ebb03e9049e94b385a8",
+      "source_anchor": "    async updateTypographyElement(clipId, elementId, patch) {"
+    },
+    {
+      "item": "createControlPlane::updateTypographyElements",
+      "reviewed": true,
+      "intent": "校验数组入参后批量更新多个排版元素属性。",
+      "source_span": [
+        6729,
+        6737
+      ],
+      "tree_path": "fn.createControlPlane::method.updateTypographyElements",
+      "source_hash": "sha256:c49b6f070ffb64fabda59a02bc63df6d24dfca712760e28c66e96821bfff7312",
+      "source_anchor": "    async updateTypographyElements(clipId, updates) {"
+    },
+    {
+      "item": "createControlPlane::setTypographyText",
+      "reviewed": true,
+      "intent": "替换指定排版文本元素的纯文本内容。",
+      "source_span": [
+        6739,
+        6744
+      ],
+      "tree_path": "fn.createControlPlane::method.setTypographyText",
+      "source_hash": "sha256:c0ff4edf490ec02e89132df295ae76588647e2048bbffa7d03679d21d0b9574a",
+      "source_anchor": "    async setTypographyText(clipId, elementId, text) {"
+    },
+    {
+      "item": "createControlPlane::removeTypographyElement",
+      "reviewed": true,
+      "intent": "从排版文档移除指定元素。",
+      "source_span": [
+        6746,
+        6751
+      ],
+      "tree_path": "fn.createControlPlane::method.removeTypographyElement",
+      "source_hash": "sha256:fa97955513f039b7d1bad8350decd14d8cf2d277fc24890829e2c00a76d683c8",
+      "source_anchor": "    async removeTypographyElement(clipId, elementId) {"
+    },
+    {
+      "item": "createControlPlane::reorderTypographyElement",
+      "reviewed": true,
+      "intent": "校验重排指令与 index 有限性后调整排版元素 z 序。",
+      "source_span": [
+        6753,
+        6766
+      ],
+      "tree_path": "fn.createControlPlane::method.reorderTypographyElement",
+      "source_hash": "sha256:a71a43f525e538d24920db5abe5606cf8532117df44410b7bb026ee917bd9deb",
+      "source_anchor": "    async reorderTypographyElement(clipId, elementId, op, index) {"
+    },
+    {
+      "item": "createControlPlane::groupTypographyElements",
+      "reviewed": true,
+      "intent": "校验至少两个元素后在排版文档中建组。",
+      "source_span": [
+        6768,
+        6776
+      ],
+      "tree_path": "fn.createControlPlane::method.groupTypographyElements",
+      "source_hash": "sha256:9a47aa8a2a30ef334c17b7a32b0f05b539d1b181276124703f6f84b8a5f4801d",
+      "source_anchor": "    async groupTypographyElements(clipId, elementIds, name) {"
+    },
+    {
+      "item": "createControlPlane::ungroupTypographyElements",
+      "reviewed": true,
+      "intent": "解散指定元素所属排版分组。",
+      "source_span": [
+        6778,
+        6786
+      ],
+      "tree_path": "fn.createControlPlane::method.ungroupTypographyElements",
+      "source_hash": "sha256:33a606e10051d0f30e27bea205a8427d0301f3ee28e2650e5535ee1be3e8edf7",
+      "source_anchor": "    async ungroupTypographyElements(clipId, elementIds) {"
+    },
+    {
+      "item": "createControlPlane::layoutTypography",
+      "reviewed": true,
+      "intent": "校验布局 op 后执行排版对齐/分布/网格/行列排列并返回新坐标。",
+      "source_span": [
+        6788,
+        6796
+      ],
+      "tree_path": "fn.createControlPlane::method.layoutTypography",
+      "source_hash": "sha256:bacbd39cffc80f1f09a295b2cb4b7e9a5097a5902ec173a8534a7f3a192d8687",
+      "source_anchor": "    async layoutTypography(clipId, req) {"
+    },
+    {
+      "item": "createControlPlane::measureTypography",
+      "reviewed": true,
+      "intent": "等待 document.fonts.ready 加载完成后无副作用执行排版几何体检。",
+      "source_span": [
+        6798,
+        6806
+      ],
+      "tree_path": "fn.createControlPlane::method.measureTypography",
+      "source_hash": "sha256:85fd938afeb2b55c2ec5cb58d2a59c41a873bf6b656ae7b08039abfed41616ba",
+      "source_anchor": "    async measureTypography(clipId, elementIds) {"
+    },
+    {
+      "item": "createControlPlane::setTypographyBackground",
+      "reviewed": true,
+      "intent": "设置排版文档背景 Paint。",
+      "source_span": [
+        6808,
+        6813
+      ],
+      "tree_path": "fn.createControlPlane::method.setTypographyBackground",
+      "source_hash": "sha256:708ba01c6e2da77abe4566c35b7c3ca9bbce281ac114a4d916005bbf710abbaa",
+      "source_anchor": "    async setTypographyBackground(clipId, paint) {"
+    },
+    {
+      "item": "createControlPlane::setTypographyTheme",
+      "reviewed": true,
+      "intent": "解析 clip/default/project 三档作用域并切换排版配色方案（default/project 档不强求打开文档）。",
+      "source_span": [
+        6815,
+        6823
+      ],
+      "tree_path": "fn.createControlPlane::method.setTypographyTheme",
+      "source_hash": "sha256:c7536e1b2b8c5f0c9b1fbe4373bcf25fbbad99b5e8a8dada333609db04b208ea",
+      "source_anchor": "    async setTypographyTheme(clipId, theme, scope) {"
+    },
+    {
+      "item": "createControlPlane::saveTypographyTheme",
+      "reviewed": true,
+      "intent": "按 clip/project 作用域新建或更新自定义配色方案并应用。",
+      "source_span": [
+        6825,
+        6838
+      ],
+      "tree_path": "fn.createControlPlane::method.saveTypographyTheme",
+      "source_hash": "sha256:9cac92367f13a41fd6ccb012bf4f189ac58bf2073b2f3e94786c68ee9d321255",
+      "source_anchor": "    async saveTypographyTheme(clipId, input) {"
+    },
+    {
+      "item": "createControlPlane::removeTypographyTheme",
+      "reviewed": true,
+      "intent": "删除自定义配色方案并清理工程内全部悬空引用。",
+      "source_span": [
+        6840,
+        6845
+      ],
+      "tree_path": "fn.createControlPlane::method.removeTypographyTheme",
+      "source_hash": "sha256:16aa573ce1f7809acfa50ae40de54ee75963cde3b9fe8a940a72e2b8da16cc05",
+      "source_anchor": "    async removeTypographyTheme(themeId) {"
+    },
+    {
+      "item": "createControlPlane::setTypographyCanvasSize",
+      "reviewed": true,
+      "intent": "校验尺寸对象后调整排版画幅（可选等比缩放元素内容）。",
+      "source_span": [
+        6847,
+        6860
+      ],
+      "tree_path": "fn.createControlPlane::method.setTypographyCanvasSize",
+      "source_hash": "sha256:cbc78326157847e943daa4da97e1fe88f043645f58a928904d9f5d499c937cf3",
+      "source_anchor": "    async setTypographyCanvasSize(clipId, size, scaleContent) {"
+    },
+    {
+      "item": "createControlPlane::setTypographyCamera",
+      "reviewed": true,
+      "intent": "合并或重置排版文档 2.5D 视差镜头基准姿态。",
+      "source_span": [
+        6862,
+        6867
+      ],
+      "tree_path": "fn.createControlPlane::method.setTypographyCamera",
+      "source_hash": "sha256:1a61df6291e7e9e50498d5c1b341997755d394cab19a26bcd231db12ddf14102",
+      "source_anchor": "    async setTypographyCamera(clipId, camera) {"
+    },
+    {
+      "item": "createControlPlane::setTypographyCameraAnimation",
+      "reviewed": true,
+      "intent": "归一通道名（支持去 camera. 前缀）并校验关键帧数组后覆盖或删除镜头通道轨道。",
+      "source_span": [
+        6869,
+        6895
+      ],
+      "tree_path": "fn.createControlPlane::method.setTypographyCameraAnimation",
+      "source_hash": "sha256:92d9c34f4462c48db2859990aabf283ae0b3589513583c1657440d2a59728618",
+      "source_anchor": "    async setTypographyCameraAnimation(clipId, channel, keys) {"
+    },
+    {
+      "item": "createControlPlane::updateTypographyGroup",
+      "reviewed": true,
+      "intent": "校验补丁对象后更新排版分组底板样式。",
+      "source_span": [
+        6897,
+        6905
+      ],
+      "tree_path": "fn.createControlPlane::method.updateTypographyGroup",
+      "source_hash": "sha256:8c87d999abb549111c22f672962fda6b106797ce82942d74d725fd8abe3f1475",
+      "source_anchor": "    async updateTypographyGroup(clipId, groupId, patch) {"
+    },
+    {
+      "item": "createControlPlane::booleanTypographyShapes",
+      "reviewed": true,
+      "intent": "校验布尔运算类型后对排版图形执行布尔合并/差集/交集/异或。",
+      "source_span": [
+        6907,
+        6917
+      ],
+      "tree_path": "fn.createControlPlane::method.booleanTypographyShapes",
+      "source_hash": "sha256:4cb6342e9f599861aeed3a6396c929b2a99b6560483e89668225badaee942446",
+      "source_anchor": "    async booleanTypographyShapes(clipId, elementIds, op) {"
+    },
+    {
+      "item": "createControlPlane::divideTypographyShapes",
+      "reviewed": true,
+      "intent": "将重叠排版图形拆分为互不重叠切片。",
+      "source_span": [
+        6919,
+        6924
+      ],
+      "tree_path": "fn.createControlPlane::method.divideTypographyShapes",
+      "source_hash": "sha256:ad13a8fb8593bdba73d125a9fcb4fe74e7c1cf7c95fb5b904c5d7f56a23060d7",
+      "source_anchor": "    async divideTypographyShapes(clipId, elementIds) {"
+    },
+    {
+      "item": "createControlPlane::convertTypographyToPath",
+      "reviewed": true,
+      "intent": "将排版图形就地或通过宿主轮廓回调异步将文本转为路径。",
+      "source_span": [
+        6926,
+        6936
+      ],
+      "tree_path": "fn.createControlPlane::method.convertTypographyToPath",
+      "source_hash": "sha256:d7ab773c2bd80e205002c2405e84152e8b0eea6e88e17f10af6a3159cec0fc6d",
+      "source_anchor": "    async convertTypographyToPath(clipId, elementIds) {"
+    },
+    {
+      "item": "createControlPlane::handDrawnTypographyShapes",
+      "reviewed": true,
+      "intent": "对指定排版图形应用手绘扰动并烘焙为 SVG 路径。",
+      "source_span": [
+        6938,
+        6952
+      ],
+      "tree_path": "fn.createControlPlane::method.handDrawnTypographyShapes",
+      "source_hash": "sha256:5227efa002584b0cf3ede847816fbddfcb6143aecf9a17f72d1ddbba02d2bb34",
+      "source_anchor": "    async handDrawnTypographyShapes(clipId, elementIds, opts) {"
+    },
+    {
+      "item": "createControlPlane::imageTypographyOp",
+      "reviewed": true,
+      "intent": "校验图片几何工具 op 后执行裁剪比例/框裁剪/形状裁剪/对齐画布操作。",
+      "source_span": [
+        6954,
+        6962
+      ],
+      "tree_path": "fn.createControlPlane::method.imageTypographyOp",
+      "source_hash": "sha256:22eb9927dcc6434772247af38f63bf627669b1b8a05769ab2355fcd5b030089e",
+      "source_anchor": "    async imageTypographyOp(clipId, req) {"
+    },
+    {
+      "item": "createControlPlane::replaceTypographyDoc",
+      "reviewed": true,
+      "intent": "整份替换指定文本片段的排版文档并返回校验丢弃报告。",
+      "source_span": [
+        6964,
+        6969
+      ],
+      "tree_path": "fn.createControlPlane::method.replaceTypographyDoc",
+      "source_hash": "sha256:8d381bd9affc6782b2903d63090047d6c3a46281e12e70ec005a3f02686ce2c2",
+      "source_anchor": "    async replaceTypographyDoc(clipId, doc) {"
+    },
+    {
+      "item": "createControlPlane::pluginTry",
+      "reviewed": true,
+      "intent": "校验工程已打开后调用 tryPlugin 写入草稿、检查审批并在确认后载入与编译校验插件。",
+      "source_span": [
+        6991,
+        7011
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginTry",
+      "source_hash": "sha256:2512476acef9f43a1755c34e8cfbc1813cdaa30486544a5ec3063f5199b06748",
+      "source_anchor": "    async pluginTry(input) {"
+    },
+    {
+      "item": "createControlPlane::pluginView",
+      "reviewed": true,
+      "intent": "分页读取内存草稿或已安装插件源码。",
+      "source_span": [
+        7013,
+        7024
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginView",
+      "source_hash": "sha256:77de42fdb911f23c90d7c2a89d4fcb3e75e9fcd3c6b273a7a79fdcff5b39c253",
+      "source_anchor": "    async pluginView(input) {"
+    },
+    {
+      "item": "createControlPlane::pluginGrep",
+      "reviewed": true,
+      "intent": "在内存草稿或已安装插件源码中正则搜索。",
+      "source_span": [
+        7026,
+        7039
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginGrep",
+      "source_hash": "sha256:c2729573f3ac5b80665a3cf93433d2506ea9b57c50f95b259264405ba767ce47",
+      "source_anchor": "    async pluginGrep(input) {"
+    },
+    {
+      "item": "createControlPlane::pluginEdit",
+      "reviewed": true,
+      "intent": "在插件内存草稿中执行唯一字面量替换。",
+      "source_span": [
+        7041,
+        7052
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginEdit",
+      "source_hash": "sha256:9357b4c9a4405f00d28475c1ae83282f7e5d8ab068642454be44b0ffa3d89dd3",
+      "source_anchor": "    async pluginEdit(input) {"
+    },
+    {
+      "item": "createControlPlane::pluginCheck",
+      "reviewed": true,
+      "intent": "对插件草稿或磁盘源码执行不运行的静态 AST 检查。",
+      "source_span": [
+        7054,
+        7063
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginCheck",
+      "source_hash": "sha256:bc96274122d9665f3af8987c42692759265dcfdded01baff7a4e889c7f63782b",
+      "source_anchor": "    async pluginCheck(pluginId) {"
+    },
+    {
+      "item": "createControlPlane::pluginInstall",
+      "reviewed": true,
+      "intent": "校验主工程环境后确认并持久化试挂成功的插件草稿到工程 plugins/ 目录。",
+      "source_span": [
+        7065,
+        7077
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginInstall",
+      "source_hash": "sha256:e1dce340cd227df7ce250686a9452391b94fbdd56536e0519b3be50f89f4d66c",
+      "source_anchor": "    async pluginInstall(pluginId, confirm) {"
+    },
+    {
+      "item": "createControlPlane::pluginList",
+      "reviewed": true,
+      "intent": "列出宿主已加载插件及控制平面草稿状态。",
+      "source_span": [
+        7079,
+        7081
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginList",
+      "source_hash": "sha256:9ec65f03cd53ddc64704d6b4081190044f9b28072fcffafd6cf672faa975d3ee",
+      "source_anchor": "    async pluginList() {"
+    },
+    {
+      "item": "createControlPlane::pluginDiscard",
+      "reviewed": true,
+      "intent": "丢弃插件内存草稿并在未持久化时卸载内存实例。",
+      "source_span": [
+        7083,
+        7092
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginDiscard",
+      "source_hash": "sha256:1e3eb4985b799affe207b5aba14bac5c4d386557a8cf5650715d7b3a801e4a8d",
+      "source_anchor": "    async pluginDiscard(pluginId) {"
+    },
+    {
+      "item": "createControlPlane::pluginRemove",
+      "reviewed": true,
+      "intent": "校验主工程环境后卸载插件并删除磁盘文件与草稿。",
+      "source_span": [
+        7094,
+        7104
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginRemove",
+      "source_hash": "sha256:24838bd204b2f1597503c3e0af8fbc0d1e9ea6493ca43a8a2a5ead937be8a7a8",
+      "source_anchor": "    async pluginRemove(pluginId) {"
+    },
+    {
+      "item": "createControlPlane::pluginSource",
+      "reviewed": true,
+      "intent": "按草稿优先、磁盘兜底顺序读取插件原始源码供审批卡展示。",
+      "source_span": [
+        7106,
+        7114
+      ],
+      "tree_path": "fn.createControlPlane::method.pluginSource",
+      "source_hash": "sha256:81902ac866ee21ba9151f39b99f9a9b8acb3c505dc19a8a4857d07d4ff8e7ad7",
+      "source_anchor": "    async pluginSource(pluginId) {"
+    },
+    {
+      "item": "createControlPlane::listPluginUi",
+      "reviewed": true,
+      "intent": "返回全部已加载插件声明的面板与动作能力列表。",
+      "source_span": [
+        7115,
+        7117
+      ],
+      "tree_path": "fn.createControlPlane::method.listPluginUi",
+      "source_hash": "sha256:53f2386a9ee9b4d0eb2c830a2baf007dadc37466c24900ad52c13b25744f2635",
+      "source_anchor": "    async listPluginUi() {"
+    },
+    {
+      "item": "createControlPlane::openPluginPanel",
+      "reviewed": true,
+      "intent": "校验面板归属后调用宿主注入回调打开指定插件面板。",
+      "source_span": [
+        7118,
+        7129
+      ],
+      "tree_path": "fn.createControlPlane::method.openPluginPanel",
+      "source_hash": "sha256:073c5023f2d7e105a1f32e61d6d03be5243738694a576facac16efc031c8816d",
+      "source_anchor": "    async openPluginPanel(pluginId, panelId) {"
+    },
+    {
+      "item": "createControlPlane::closePluginPanel",
+      "reviewed": true,
+      "intent": "校验面板归属后调用宿主注入回调关闭指定插件面板。",
+      "source_span": [
+        7130,
+        7136
+      ],
+      "tree_path": "fn.createControlPlane::method.closePluginPanel",
+      "source_hash": "sha256:a4bdbec8c748025a173e6705910cdbb0b67f15850e2b94aacc6a67e76439d738",
+      "source_anchor": "    async closePluginPanel(pluginId, panelId) {"
+    },
+    {
+      "item": "createControlPlane::invokePluginAction",
+      "reviewed": true,
+      "intent": "校验宿主、工程键与动作声明后透传参数调用插件动作并返回截断标记结果。",
+      "source_span": [
+        7137,
+        7159
+      ],
+      "tree_path": "fn.createControlPlane::method.invokePluginAction",
+      "source_hash": "sha256:3d52d25d8f58f868192e9230a6ac0bd7e9142ca0d25e8ef644d7d3155a869ca0",
+      "source_anchor": "    async invokePluginAction(pluginId, actionId, rawArgs) {"
+    },
+    {
+      "item": "createControlPlane::pluginUiList",
+      "reviewed": true,
+      "intent": "将宿主插件记录映射为供能力清单与 plugin_ui 共用的 PluginUiCapability 列表。",
+      "source_span": [
+        7170,
+        7181
+      ],
+      "tree_path": "fn.createControlPlane::fn.pluginUiList",
+      "source_hash": "sha256:658a82e9b1d248006308d35be6bf111b13aa479b617fe7e7e1a6dac7d072fc3d",
+      "source_anchor": "  function pluginUiList(): PluginUiCapability[] {"
+    },
+    {
+      "item": "createControlPlane::pluginPanelOf",
+      "reviewed": true,
+      "intent": "校验插件与面板存在并返回规范限定键 <pluginId>/<panelId>。",
+      "source_span": [
+        7184,
+        7196
+      ],
+      "tree_path": "fn.createControlPlane::fn.pluginPanelOf",
+      "source_hash": "sha256:b62e1e96b5b1dca2f12cec85a6540db6b6766d5846ed329520aae06fd7f53ec0",
+      "source_anchor": "  function pluginPanelOf(pluginId: string, panelId: string): string {"
+    },
+    {
+      "item": "createControlPlane::setPalette",
+      "reviewed": true,
+      "intent": "校验色板 id 并按 project/clip 作用域切换工程色板或片段私有色板，回显生效色板摘要。",
+      "source_span": [
+        7199,
+        7263
+      ],
+      "tree_path": "fn.createControlPlane::method.setPalette",
+      "source_hash": "sha256:b6cdb1e812d5a5a909dec221c599d962be5b2946d9ecfe14081f438cc3685603",
+      "source_anchor": "    async setPalette(paletteIdRaw, opt) {"
+    },
+    {
+      "item": "createControlPlane::savePalette",
+      "reviewed": true,
+      "intent": "基于基准方案与角色/槽位局部补丁新建或更新自定义色板（clip 作用域被共用时自动写时复制），并按 apply 应用。",
+      "source_span": [
+        7265,
+        7361
+      ],
+      "tree_path": "fn.createControlPlane::method.savePalette",
+      "source_hash": "sha256:83461adc810434b792014ab9dea66273938d244c74bbf86f031b15035cd783ac",
+      "source_anchor": "    async savePalette(input) {"
+    },
+    {
+      "item": "createControlPlane::setDesignTokens",
+      "reviewed": true,
+      "intent": "前置合并并校验工程 Design Tokens 补丁，无实际变更时跳过 commit，有变更时单笔提交。",
+      "source_span": [
+        7363,
+        7381
+      ],
+      "tree_path": "fn.createControlPlane::method.setDesignTokens",
+      "source_hash": "sha256:24aac3cd0c4a85ad22b12c1addcd203b3fc7baeab76e0fede0e442ba7aade111",
+      "source_anchor": "    async setDesignTokens(patch) {"
+    },
+    {
+      "item": "createControlPlane::demoSearch",
+      "reviewed": true,
+      "intent": "转发查询参数检索内置范例库（需宿主提供 demos 接缝）。",
+      "source_span": [
+        7387,
+        7392
+      ],
+      "tree_path": "fn.createControlPlane::method.demoSearch",
+      "source_hash": "sha256:14fb2360f2db3a2e5e75501c8b230eb90d7fd9331880f66e318f6be307cc93b5",
+      "source_anchor": "    async demoSearch(query) {"
+    },
+    {
+      "item": "createControlPlane::demoOpen",
+      "reviewed": true,
+      "intent": "校验无导出运行后在独立无头沙盒中打开指定范例工程。",
+      "source_span": [
+        7394,
+        7400
+      ],
+      "tree_path": "fn.createControlPlane::method.demoOpen",
+      "source_hash": "sha256:5c801b549d919a2276ffc400472733aae476f867513bc2eed8136f13234d1ce7",
+      "source_anchor": "    async demoOpen(id) {"
+    },
+    {
+      "item": "createControlPlane::demoClose",
+      "reviewed": true,
+      "intent": "关闭当前范例沙盒并将控制平面切换回用户主工程。",
+      "source_span": [
+        7402,
+        7407
+      ],
+      "tree_path": "fn.createControlPlane::method.demoClose",
+      "source_hash": "sha256:d07dd6fb36b2ee4d2920080e3c49fd96227cc37a49c09814e87c7d36b236efc2",
+      "source_anchor": "    async demoClose() {"
+    }
+  ]
+}

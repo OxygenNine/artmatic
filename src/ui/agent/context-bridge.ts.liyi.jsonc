@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "context-bridge.ts",
+  "specs": [
+    {
+      "item": "clipName",
+      "reviewed": true,
+      "intent": "按 clipId 从 store 解析片段显示名，未命名或已删除时退回返回 clipId。",
+      "source_span": [
+        20,
+        24
+      ],
+      "tree_path": "fn.clipName",
+      "source_hash": "sha256:cbe5fcf5772ff1a81dc33b4591b86381654e26ef97f97aceefb3b6406073a75b",
+      "source_anchor": "function clipName(clipId: string): string {"
+    },
+    {
+      "item": "clipContextRefs",
+      "reviewed": true,
+      "intent": "过滤出仍在 store 中存在的片段 id，按传入顺序构造 kind 为 clip 的上下文引用列表。",
+      "source_span": [
+        27,
+        31
+      ],
+      "tree_path": "fn.clipContextRefs",
+      "source_hash": "sha256:1376252717cec42da059cc2f49c2cc8bf63db617c06b8ff84ab6e56ffe7f504a",
+      "source_anchor": "export function clipContextRefs(ids: readonly string[]): ContextRef[] {"
+    },
+    {
+      "item": "elementContextRefs",
+      "reviewed": true,
+      "intent": "将指定文本片段内的排版元素数组映射为携带所属片段 id 与显示名的 element 上下文引用列表。",
+      "source_span": [
+        34,
+        46
+      ],
+      "tree_path": "fn.elementContextRefs",
+      "source_hash": "sha256:7078471d22403ee238510bf11a327d84f30fe13f131b4c90ff45db195ab18203",
+      "source_anchor": "export function elementContextRefs("
+    },
+    {
+      "item": "addToAgentContext",
+      "reviewed": true,
+      "intent": "若引用列表非空则写入 agentState 上下文标注并打开右侧 Agent 抽屉。",
+      "source_span": [
+        54,
+        58
+      ],
+      "tree_path": "fn.addToAgentContext",
+      "source_hash": "sha256:96ed3ed268bc26334a25052e007670bd26e1fcc48798c25965fc3b902897f8cc",
+      "source_anchor": "export function addToAgentContext(refs: readonly ContextRef[]): void {"
+    },
+    {
+      "item": "buildUiContext",
+      "reviewed": true,
+      "intent": "采集当前激活工程视图（particles/typography/grade/timeline）、播放头时刻、fps、节拍网格、排版片段及当前有效选中片段与元素快照。",
+      "source_span": [
+        69,
+        97
+      ],
+      "tree_path": "fn.buildUiContext",
+      "source_hash": "sha256:180e4dc0c0a003e541332efc8b81fb59d2b223591743ea5c957feecd80397dd2",
+      "source_anchor": "export function buildUiContext(): UiContextSnapshot | null {"
+    }
+  ]
+}

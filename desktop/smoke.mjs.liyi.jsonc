@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "smoke.mjs",
+  "specs": [
+    {
+      "item": "runSmoke",
+      "reviewed": true,
+      "intent": "先调用 desktop/build.mjs 重新打包便携目录，随后定位最新版本的 release 输出可执行文件并以 --host-smoke --nosandbox --show 参数同步运行宿主冒烟测试并透传退出码。",
+      "source_span": [
+        24,
+        57
+      ],
+      "source_hash": "sha256:ebadbe5e887c5c0284ebc53e47bf5f27da671e279a488ff94217e4913e24a375",
+      "source_anchor": "const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')"
+    }
+  ]
+}

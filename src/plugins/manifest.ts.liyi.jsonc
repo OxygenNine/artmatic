@@ -1,0 +1,317 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "manifest.ts",
+  "specs": [
+    {
+      "item": "PLUGIN_FORMAT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        94,
+        94
+      ],
+      "source_hash": "sha256:4ba9b176d109c2f564b8d084b7c70a2afa458065ad106e33c933171b58f1d374",
+      "source_anchor": "export const PLUGIN_FORMAT = 'artmatic-plugin';"
+    },
+    {
+      "item": "PLUGIN_API_VERSION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        106,
+        106
+      ],
+      "source_hash": "sha256:09145306161c381e70b83801beae810c5e2ea3e39a91f88d6608510447d7f4e6",
+      "source_anchor": "export const PLUGIN_API_VERSION = 4;"
+    },
+    {
+      "item": "PluginIssueCode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        120,
+        171
+      ],
+      "tree_path": "type.PluginIssueCode",
+      "source_hash": "sha256:130b58f6e5ec4bfde56905e30ee77af004a32700931dc91f1415b6e8c0709f60",
+      "source_anchor": "export type PluginIssueCode ="
+    },
+    {
+      "item": "PluginIssue",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        173,
+        184
+      ],
+      "tree_path": "interface.PluginIssue",
+      "source_hash": "sha256:7595d5ad9be58db1072847693f7212838ec0030b3c72298dc96ea407f6dcac39",
+      "source_anchor": "export interface PluginIssue {"
+    },
+    {
+      "item": "PluginEffectDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        188,
+        195
+      ],
+      "tree_path": "interface.PluginEffectDef",
+      "source_hash": "sha256:3d9683c7d0ec49bd4bc2cf579ab0f0638e61b20db9e804a6be198b1841f35683",
+      "source_anchor": "export interface PluginEffectDef {"
+    },
+    {
+      "item": "PluginGeneratorDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        197,
+        211
+      ],
+      "tree_path": "interface.PluginGeneratorDef",
+      "source_hash": "sha256:1a2232bf1347822a23641381eade4261d18ba0609da416313a014a171ef0aa62",
+      "source_anchor": "export interface PluginGeneratorDef {"
+    },
+    {
+      "item": "PluginThreeDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        220,
+        227
+      ],
+      "tree_path": "interface.PluginThreeDef",
+      "source_hash": "sha256:af69e987ccd35e799ddfeebf1898361894a246b4c066730413191c68e886732b",
+      "source_anchor": "export interface PluginThreeDef {"
+    },
+    {
+      "item": "PluginManifest",
+      "reviewed": true,
+      "intent": "通过结构校验与版本门控归一化后的插件清单对象，汇总元信息及特效、生成器、three 代码池、排版钩子、面板、动作与激活钩子。",
+      "source_span": [
+        229,
+        254
+      ],
+      "tree_path": "interface.PluginManifest",
+      "source_hash": "sha256:d4a0819ff8598b1e27392be69d5a18653245ac9209339127cdc28124f4e79915",
+      "source_anchor": "export interface PluginManifest {"
+    },
+    {
+      "item": "ValidateResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        256,
+        258
+      ],
+      "tree_path": "type.ValidateResult",
+      "source_hash": "sha256:0b947ff0d4f9fbcc79a673b29c2ba67cb595026981b1427b7bba5a3cc2736efe",
+      "source_anchor": "export type ValidateResult ="
+    },
+    {
+      "item": "isObject",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        273,
+        275
+      ],
+      "tree_path": "fn.isObject",
+      "source_hash": "sha256:012a3a808ca4e3f0b953785f75982cd16cdd58c37a8c8c44b6a6016898652af6",
+      "source_anchor": "function isObject(v: unknown): v is Record<string, unknown> {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        277,
+        279
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:086789c33cd9b8b105a4ee5e45a5fcba0ebf4302a2e8f9117456d27ae84f5ec2",
+      "source_anchor": "function num(v: unknown): number | null {"
+    },
+    {
+      "item": "str",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        286,
+        288
+      ],
+      "tree_path": "fn.str",
+      "source_hash": "sha256:2d2c934784d67fa69df75294bed12d0363fd759af080241c675d0a7322dbc2ac",
+      "source_anchor": "function str(v: unknown): string | null {"
+    },
+    {
+      "item": "optionalText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        291,
+        293
+      ],
+      "tree_path": "fn.optionalText",
+      "source_hash": "sha256:3a3dbd1c8d291cddf070c4e84ac3ea1a6ffc9541f9aa184649f21e8690f9db5c",
+      "source_anchor": "function optionalText(v: unknown): string | null {"
+    },
+    {
+      "item": "checkParam",
+      "reviewed": true,
+      "intent": "按 ParamDef 8 种类型校验单条参数声明的必需字段与结构完整性，防止检查器渲染异常；合法返回 null，否则返回 bad-param 问题。",
+      "source_span": [
+        304,
+        405
+      ],
+      "tree_path": "fn.checkParam",
+      "source_hash": "sha256:66364834eded63fe8b566865590c317b6c7617a3d1f8d68b891862d19d7731cf",
+      "source_anchor": "function checkParam(raw: unknown, path: string): PluginIssue | null {"
+    },
+    {
+      "item": "checkParams",
+      "reviewed": true,
+      "intent": "校验参数数组逐项合法性并检查参数 key 唯一性。",
+      "source_span": [
+        408,
+        423
+      ],
+      "tree_path": "fn.checkParams",
+      "source_hash": "sha256:41938d41c8ed9ca90f5032ce6a81de2aac5913b860db47f19c95a0c34ff8dab3",
+      "source_anchor": "function checkParams(raw: unknown, path: string): PluginIssue[] {"
+    },
+    {
+      "item": "checkPrePass",
+      "reviewed": true,
+      "intent": "校验单个 prePass 对象的 fragment 非空文本与布尔标记字段类型。",
+      "source_span": [
+        426,
+        437
+      ],
+      "tree_path": "fn.checkPrePass",
+      "source_hash": "sha256:834bf2a5619f3e8e2083f571b9b25ab77a61d57e0755fd944a266578daeefd88",
+      "source_anchor": "function checkPrePass(raw: unknown, path: string): PluginIssue | null {"
+    },
+    {
+      "item": "checkShader",
+      "reviewed": true,
+      "intent": "校验特效 shader 定义的结构完整性（fragment、setUniforms 函数、prePasses 数组及各布尔标志），不执行 GLSL 编译。",
+      "source_span": [
+        446,
+        471
+      ],
+      "tree_path": "fn.checkShader",
+      "source_hash": "sha256:691f8d5608720b045f0793549761e169e02fcd9788121ae5654cb967dfae93b7",
+      "source_anchor": "function checkShader(raw: unknown, path: string): PluginIssue[] {"
+    },
+    {
+      "item": "checkAuxTextures",
+      "reviewed": true,
+      "intent": "校验生成器的 auxTextures 列表：检查 u_ 前缀 uniform 名唯一性、AUX_KINDS 白名单，以及非 glyph-atlas 条目必须指向本 def 已声明的 asset 参数。",
+      "source_span": [
+        498,
+        537
+      ],
+      "tree_path": "fn.checkAuxTextures",
+      "source_hash": "sha256:2a4211edb1570d68145652ed96bd112383e8c0470dfac22527ac158053ddda97",
+      "source_anchor": "function checkAuxTextures("
+    },
+    {
+      "item": "checkHooks",
+      "reviewed": true,
+      "intent": "校验 typography.hooks 列表结构（合法不重 id、Label name、合法 phase 与 run 函数），收集归一化后的 TypoHookDef 与问题码。",
+      "source_span": [
+        548,
+        600
+      ],
+      "tree_path": "fn.checkHooks",
+      "source_hash": "sha256:e8ec82691cc0c05b25af54e3d2ab6a8452eb9d997fd60e94a24d0ec2670641af",
+      "source_anchor": "function checkHooks(raw: unknown): { issues: PluginIssue[]; hooks: TypoHookDef[] } {"
+    },
+    {
+      "item": "checkPanel",
+      "reviewed": true,
+      "intent": "校验单个插件面板声明的 id、Label、kind、kebab-case 图标格式、side、最小尺寸（>=24）及 render 函数。",
+      "source_span": [
+        625,
+        658
+      ],
+      "tree_path": "fn.checkPanel",
+      "source_hash": "sha256:6ed62cc501877bc1790cfca82bdf44693003a7955917ef1d0862f51e61daaf28",
+      "source_anchor": "function checkPanel(raw: unknown, path: string): PluginIssue | null {"
+    },
+    {
+      "item": "checkActionParam",
+      "reviewed": true,
+      "intent": "校验插件动作参数声明的五种标量类型及各自范围/选项/默认值约束（如 range 默认值必须落在 min..max 内）。",
+      "source_span": [
+        663,
+        725
+      ],
+      "tree_path": "fn.checkActionParam",
+      "source_hash": "sha256:c79fa2696f5aa2fb1e7d97feec21a8cef6ac5d507d8a614655fb88a057f51357",
+      "source_anchor": "function checkActionParam(raw: unknown, path: string): PluginIssue | null {"
+    },
+    {
+      "item": "checkAction",
+      "reviewed": true,
+      "intent": "校验单个插件动作的 id、Label name、不重复参数 key 列表与 run 函数。",
+      "source_span": [
+        733,
+        752
+      ],
+      "tree_path": "fn.checkAction",
+      "source_hash": "sha256:fb6863e797236a1c2dc068ea943a20e61400c7f520cda02f6d4412bfc6a327f9",
+      "source_anchor": "function checkAction(raw: unknown, path: string): PluginIssue | null {"
+    },
+    {
+      "item": "checkPanelList",
+      "reviewed": true,
+      "intent": "校验 panels 数组，与其它条目共用 seen 去重 id，并将 side 缺省归一为 'right'。",
+      "source_span": [
+        755,
+        793
+      ],
+      "tree_path": "fn.checkPanelList",
+      "source_hash": "sha256:c0b1159934d6c1626982fbe6543800f53a0a2060b294a87ebbda67ef72c65bc5",
+      "source_anchor": "function checkPanelList("
+    },
+    {
+      "item": "checkActionList",
+      "reviewed": true,
+      "intent": "校验 actions 数组，检查 id 与其它条目不重复并收集归一化后的 PluginActionDef。",
+      "source_span": [
+        795,
+        829
+      ],
+      "tree_path": "fn.checkActionList",
+      "source_hash": "sha256:b86cba439faa51930dba3beec5688f68c27ddcf94cbbae656c92d8b3a366d33e",
+      "source_anchor": "function checkActionList("
+    },
+    {
+      "item": "validateManifest",
+      "reviewed": true,
+      "intent": "对插件模块导出对象执行完整结构校验与 apiVersion 能力门控：校验 format/version/id/name、effects/generators/three（含同步语法编译）、hooks/panels/actions/activate，并将 unknown-meta 降级为警告而非拒收。",
+      "source_span": [
+        840,
+        1092
+      ],
+      "tree_path": "fn.validateManifest",
+      "source_hash": "sha256:4ac8225410feb82ae7f0fd2f63992add470f9aac2d6a5241f2d6e69759309479",
+      "source_anchor": "export function validateManifest(raw: unknown): ValidateResult {"
+    },
+    {
+      "item": "manifestFromModule",
+      "reviewed": true,
+      "intent": "从动态导入模块的导出对象中按 plugin 优先、default 其次提取原始插件清单，均缺失时返回 null。",
+      "source_span": [
+        1101,
+        1106
+      ],
+      "tree_path": "fn.manifestFromModule",
+      "source_hash": "sha256:6623af2373ed524deb4faf3ecaa0a8432c6f380950eaa99de014d469bccc1be1",
+      "source_anchor": "export function manifestFromModule(mod: unknown): unknown {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "stylize-glitch.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "风格化故障着色器：基于 clockPhase 量化整数 tick，循环至多 10 次（受 u_count 截断）用无 seed 哈希生成受 u_level 缩放的随机矩形框，对框内像素按 u_mode（random 时由 tick 哈希在三种样式间三选一）执行反相、位运算版 8×8 Bayer 抖动或 HSV 色相平移 1/3 圈。",
+      "source_span": [
+        24,
+        82
+      ],
+      "source_hash": "sha256:d5da8084bbe8cb3a3fe9f80da6c4b6c46963055458b6eb43c2bb47e4bb33c737",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

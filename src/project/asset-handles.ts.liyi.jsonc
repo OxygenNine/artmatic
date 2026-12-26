@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "asset-handles.ts",
+  "specs": [
+    {
+      "item": "openDb",
+      "reviewed": true,
+      "intent": "懒加载并缓存 artmatic-asset-handles IndexedDB 连接：设 4000 ms 打开超时并关闭迟到连接，在 onversionchange 时关闭连接并清空缓存，失败时重置缓存。",
+      "source_span": [
+        30,
+        71
+      ],
+      "tree_path": "fn.openDb",
+      "source_hash": "sha256:40a47966f2118a4ea663d6e5d440d7dd73309115652dcb965f434845e90ed868",
+      "source_anchor": "function openDb(): Promise<IDBDatabase> {"
+    },
+    {
+      "item": "txDone",
+      "reviewed": true,
+      "intent": "将 IndexedDB 事务的完成、失败与中止事件封装为 Promise。",
+      "source_span": [
+        73,
+        79
+      ],
+      "tree_path": "fn.txDone",
+      "source_hash": "sha256:d974b8925469e221d441164ed7b5674d822a57ee14722a2568f7ede3a84d29bb",
+      "source_anchor": "function txDone(tx: IDBTransaction): Promise<void> {"
+    },
+    {
+      "item": "putAssetHandle",
+      "reviewed": true,
+      "intent": "以 assetId 为键将文件句柄持久化写入 IndexedDB handles 存储。",
+      "source_span": [
+        81,
+        86
+      ],
+      "tree_path": "fn.putAssetHandle",
+      "source_hash": "sha256:b6b94b4805fadbd1544fa77c97279b766ec31770e239747d372144333dbaefa7",
+      "source_anchor": "export async function putAssetHandle(assetId: string, handle: unknown): Promise<void> {"
+    },
+    {
+      "item": "getAssetHandle",
+      "reviewed": true,
+      "intent": "按 assetId 从 IndexedDB handles 存储读取文件句柄，无记录时返回 null。",
+      "source_span": [
+        88,
+        98
+      ],
+      "tree_path": "fn.getAssetHandle",
+      "source_hash": "sha256:d05f9c9675334c19b68cc23a1b614bd9db5afc282d90ec5d431bd772d719c943",
+      "source_anchor": "export async function getAssetHandle(assetId: string): Promise<unknown | null> {"
+    },
+    {
+      "item": "deleteAssetHandle",
+      "reviewed": true,
+      "intent": "从 IndexedDB handles 存储删除指定 assetId 对应的文件句柄。",
+      "source_span": [
+        100,
+        105
+      ],
+      "tree_path": "fn.deleteAssetHandle",
+      "source_hash": "sha256:e8d1e7a2dab92a198cfa0a88ed96fd3f2d6a07a8db61bbd16674fda41f5a5857",
+      "source_anchor": "export async function deleteAssetHandle(assetId: string): Promise<void> {"
+    },
+    {
+      "item": "queryReadPermission",
+      "reviewed": true,
+      "intent": "查询文件句柄的只读权限状态；句柄缺少 queryPermission 方法或调用异常时返回 'unknown'。",
+      "source_span": [
+        108,
+        118
+      ],
+      "tree_path": "fn.queryReadPermission",
+      "source_hash": "sha256:aae02a6a869da3a88e7eff0c08eb40c82b7e5d650814ed20d844f878c579cc29",
+      "source_anchor": "export async function queryReadPermission(handle: unknown): Promise<'granted' | 'prompt' | 'denied' | 'unknown'> {"
+    },
+    {
+      "item": "requestReadPermission",
+      "reviewed": true,
+      "intent": "先查读权限并在状态为 'granted' 或 'unknown' 时直接返回 true，否则调用 requestPermission({ mode: 'read' }) 并在缺少方法或抛错时返回 false。",
+      "source_span": [
+        123,
+        135
+      ],
+      "tree_path": "fn.requestReadPermission",
+      "source_hash": "sha256:e841d942c9a86e8609c4f40f06e449c8e0a357e2995b58154d56e1db1a0c317b",
+      "source_anchor": "export async function requestReadPermission(handle: unknown): Promise<boolean> {"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "waveform.ts",
+  "specs": [
+    {
+      "item": "createLabWaveform",
+      "reviewed": true,
+      "intent": "构造试炼场用的确定性合成波形生成器对象，以绝对时间和拍网格驱动多泛音正弦振荡。",
+      "source_span": [
+        19,
+        40
+      ],
+      "tree_path": "fn.createLabWaveform",
+      "source_hash": "sha256:9fd39a2467f594bf6ba6f44d9dadbbc05a2706ca554f4b7477498a175b9bdebe",
+      "source_anchor": "export function createLabWaveform(): { waveAt(t: number, out: Uint8Array): boolean } {"
+    },
+    {
+      "item": "createLabWaveform::waveAt",
+      "reviewed": true,
+      "intent": "在播放头 t 附近按等效采样率 SR 计算三阶泛音合成波形并随底鼓包络调制振幅，量化为 [0, 255] 写入缓冲区。",
+      "source_span": [
+        21,
+        38
+      ],
+      "tree_path": "fn.createLabWaveform::method.waveAt",
+      "source_hash": "sha256:05fefb19c89e055d5af91bd6f7880177462777265c396bd8e0e5e1894ec268cf",
+      "source_anchor": "    waveAt(t, out) {"
+    }
+  ]
+}

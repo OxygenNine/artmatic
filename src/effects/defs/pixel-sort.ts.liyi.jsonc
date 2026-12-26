@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pixel-sort.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:121c20ca287ace2ae4d2916d354f61c8b1b25aba76d65645e0945358f8d6aee6",
+      "source_anchor": "export const id = 'pixel-sort';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:b2161e03579f7b8211b14080ae6600d714471efd8536dfeb7747b970382cd85e",
+      "source_anchor": "export const nameKey = 'fx.pixelSort';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明像素排序特效参数：threshold（0..1，默认 0.5）与 ceiling（0..1，默认 1）定义映射的亮度上下界；range（0..200 整数，默认 80）设定最大位移像素数；direction（select：'horizontal' | 'vertical'，默认 'horizontal'）选择沿水平或垂直轴偏移；reverse（checkbox，默认 0）控制是否反转位移方向。",
+      "source_span": [
+        5,
+        20
+      ],
+      "source_hash": "sha256:8845440ecb8427421bafdaa6d6f7104dcbdd9d36816510b6636754b3dd5524f5",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

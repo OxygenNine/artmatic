@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "export-runner.ts",
+  "specs": [
+    {
+      "item": "ExportCancelled",
+      "reviewed": true,
+      "intent": "导出流程在帧循环中被 AbortSignal 取消时抛出的专用错误类。",
+      "source_span": [
+        23,
+        28
+      ],
+      "tree_path": "class.ExportCancelled",
+      "source_hash": "sha256:d2a677e1157518c9c127080a6e29bb4d53265c9e5e3942dd483c58d8c2ca43c2",
+      "source_anchor": "export class ExportCancelled extends Error {"
+    },
+    {
+      "item": "ExportCancelled::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        27
+      ],
+      "tree_path": "class.ExportCancelled::method.constructor",
+      "source_hash": "sha256:338d438417a153ea385055bf27d6b6c32861420c4ef8b02489995ec2e7757d6f",
+      "source_anchor": "  constructor() {"
+    },
+    {
+      "item": "ExportOptions",
+      "reviewed": true,
+      "intent": "逐帧导出选项，包含目标 FrameSink、编码串、输出尺寸覆盖、帧步进、左闭右开帧号区间、单轨过滤、UI 让渡间隔、进度与帧耗时回调以及取消信号。",
+      "source_span": [
+        30,
+        86
+      ],
+      "tree_path": "interface.ExportOptions",
+      "source_hash": "sha256:d45b6ee5d145c539cc33bb9a9a0d9b07d70181f6b1f3a8c6acde351cff1f2dcb",
+      "source_anchor": "export interface ExportOptions {"
+    },
+    {
+      "item": "runExport",
+      "reviewed": true,
+      "intent": "克隆工程快照并按序执行 setExportSize、onSeek 与 enterExportMode 后配置 FrameSink 与 prewarmFonts，随后用非 rAF 紧循环逐帧 prepareFrame/renderFrame/sink.submit（按 passes 报进度并定期让渡），异常或取消时调用 sink.cancel 并恢复导出状态，最后 finalize。",
+      "source_span": [
+        88,
+        157
+      ],
+      "tree_path": "fn.runExport",
+      "source_hash": "sha256:187bbe949912929145e5c4c07e2392b09f40b740aefd970c6cdda4a216f32d3e",
+      "source_anchor": "export async function runExport("
+    }
+  ]
+}

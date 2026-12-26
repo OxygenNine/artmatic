@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "nested-shrink.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:0d785dc1dd169d6cfbea57cf41ea4fbffbf7f4050b5e992a1e6aec7fe5e04817",
+      "source_anchor": "export const id = 'nested-shrink';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:1a88a5b4eb41d473781118b13fb932071199dc798aa564de04d95507bef05bf3",
+      "source_anchor": "export const nameKey = 'fx.nestedShrink';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明缩小嵌套特效参数：mode（select：'ratio' 等比 | 'inset' 等距，默认 'ratio'）切换步进方式；scale（0.1..0.95，默认 0.8，仅非 inset 模式可见）控制等比单层倍率；inset（0.01..0.3，默认 0.06，仅 inset 模式可见）控制等距单层内缩帧高比例；count（0..12 整数，默认 1）设定嵌套层数；decay（0..0.5，默认 0）控制步长逐层衰减系数；offsetX / offsetY（-0.5..0.5，默认 0）控制嵌套中心偏移。",
+      "source_span": [
+        5,
+        42
+      ],
+      "source_hash": "sha256:7abb615987885c1ad4c12a6a3f089426a1f25c3d77149038c1071b92a9e131d4",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

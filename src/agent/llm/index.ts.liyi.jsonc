@@ -1,0 +1,260 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "sessionExports",
+      "reviewed": true,
+      "intent": "转出会话循环核心（AgentSession、步数上限常量、repeatAction、trimMessages 及会话配置/快照/压缩类型）。",
+      "source_span": [
+        9,
+        18
+      ],
+      "source_hash": "sha256:8c378a21a4c53b6db26a54b3425ada3833cff44501e0409dcf3bdcaf06523342",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "SuspendGate",
+      "reviewed": true,
+      "intent": "转出工程切换挂起闸门类 SuspendGate。",
+      "source_span": [
+        19,
+        19
+      ],
+      "source_hash": "sha256:5d9f76bb3fa88fd4966dab0268bcbdf082fa2812f234e47681ac76adc3750ae9",
+      "source_anchor": "export { SuspendGate } from './suspend-gate';"
+    },
+    {
+      "item": "executorExports",
+      "reviewed": true,
+      "intent": "转出工具执行器工厂 createToolExecutor 及 ToolExecutor/ToolContext 类型。",
+      "source_span": [
+        20,
+        20
+      ],
+      "source_hash": "sha256:f97210ed5caf8e419a86175544a73145e7c88ac575dcdc38c1b519d3098d728c",
+      "source_anchor": "export { createToolExecutor, type ToolExecutor, type ToolContext } from './executor';"
+    },
+    {
+      "item": "subagentExports",
+      "reviewed": true,
+      "intent": "转出子代理预设、写栅栏原语（createWriteFence/checkWrite/writeTargetsOf/claimDomains）及相关常量与类型。",
+      "source_span": [
+        23,
+        39
+      ],
+      "source_hash": "sha256:d3757fd08bd0a744ca13ce6496b2715e49bc9fbb9e1a46524bb0fa43e6ef365d",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "subagentRunnerExports",
+      "reviewed": true,
+      "intent": "转出子代理运行器工厂 createSubagentRunner 与配置类型 SubagentRunnerOpts。",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:f8994f6d4427261e1fd9ba7719b10290101ff2c607f8b16f89d25e61ff781d64",
+      "source_anchor": "export { createSubagentRunner, type SubagentRunnerOpts } from './subagent-runner';"
+    },
+    {
+      "item": "imageStoreExports",
+      "reviewed": true,
+      "intent": "转出 Agent 图片持久化地址登记、解析、加载与文本引用的全套接口与类型。",
+      "source_span": [
+        41,
+        53
+      ],
+      "source_hash": "sha256:972bad4017cd2d29911879c66da77c9c36d6d16978882a1859dc1dcec154ef86",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "billingExports",
+      "reviewed": true,
+      "intent": "转出费用估算、峰谷时段、余额查询与价目表常量及类型。",
+      "source_span": [
+        55,
+        71
+      ],
+      "source_hash": "sha256:827951701a70a1a8889bf0ccba9e5c1a59a383d24ff829d6f879ea5d934f4d07",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "filesExports",
+      "reviewed": true,
+      "intent": "转出 Files API 有效期常量、有效性检查与测试缓存清理函数。",
+      "source_span": [
+        72,
+        72
+      ],
+      "source_hash": "sha256:cc82a79b413c90a79e6ada1f14fb72adc4289fd2c8edd3d3a7606169393e54c7",
+      "source_anchor": "export { FILE_TTL_SECONDS, fileStillValid, resetFileCache } from './files';"
+    },
+    {
+      "item": "webToolsExports",
+      "reviewed": true,
+      "intent": "转出联网搜索与网页抓取工具函数及 SearchHit 类型。",
+      "source_span": [
+        73,
+        73
+      ],
+      "source_hash": "sha256:51512b4dced92a9d371b0293fcf670d860e7c36b2dda8ccb1bb3fe9703ef8b2a",
+      "source_anchor": "export { fetchPage, parseSearchResults, searchBody, searchWeb, type SearchHit } from './web-tools';"
+    },
+    {
+      "item": "bodyBudgetExports",
+      "reviewed": true,
+      "intent": "转出请求体字节预算常量与旧内联图片裁剪函数。",
+      "source_span": [
+        74,
+        74
+      ],
+      "source_hash": "sha256:eea371d959415c1a84c07daacb8cd3417e95ff0eb0602cf2023442bf3e8afe04",
+      "source_anchor": "export { INLINE_IMAGE_BUDGET, inlineImageBytes, shedInlineImages } from './body-budget';"
+    },
+    {
+      "item": "transportExports",
+      "reviewed": true,
+      "intent": "转出流式传输、SSE 解析器及直连/代理路由计划与重置接口。",
+      "source_span": [
+        75,
+        81
+      ],
+      "source_hash": "sha256:14ab0e06f95c8ec63223e740cf0cc2f1fcf8afea544d48a87272d12e2b14d80f",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "parseToolArguments",
+      "reviewed": true,
+      "intent": "转出工具调用 JSON 参数解析函数。",
+      "source_span": [
+        82,
+        82
+      ],
+      "source_hash": "sha256:89d694a240dda1231591d5eb2be23b7477bb73b01557b3d961d686d89131f1a5",
+      "source_anchor": "export { parseToolArguments } from './tool-args';"
+    },
+    {
+      "item": "SYSTEM_PROMPT",
+      "reviewed": true,
+      "intent": "转出应用内 Agent 系统提示词常量。",
+      "source_span": [
+        83,
+        83
+      ],
+      "source_hash": "sha256:381f7a5ba26d25528f7b9997836d3f5d6b3fabc53253dec04ca0be9e2ff92899",
+      "source_anchor": "export { SYSTEM_PROMPT } from './prompt';"
+    },
+    {
+      "item": "DEFAULT_LLM_CONFIG",
+      "reviewed": true,
+      "intent": "转出默认 LLM 连接配置对象。",
+      "source_span": [
+        84,
+        84
+      ],
+      "source_hash": "sha256:fb2a2d17524e5213d14717d3608110894fe6760d6f63aecfd2f1b4ef401e9cc9",
+      "source_anchor": "export { DEFAULT_LLM_CONFIG } from './types';"
+    },
+    {
+      "item": "registryExports",
+      "reviewed": true,
+      "intent": "转出提供商注册表常量（PROVIDERS/PROVIDER_BY_ID/DEFAULT_PROVIDER_ID）与能力/模型规则查询函数。",
+      "source_span": [
+        87,
+        96
+      ],
+      "source_hash": "sha256:e926a4da3f7a796649233b0b36bbcc99be4e73fd092cab78b394efcf9956b54e",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "reasoningExports",
+      "reviewed": true,
+      "intent": "转出思考开关与原生参数换算函数（canDisableThinking/thinkingParamsFor）。",
+      "source_span": [
+        97,
+        97
+      ],
+      "source_hash": "sha256:3551367180957ca8e1521785228311ea8f992e52965abe6d14c6554e32ccdc7a",
+      "source_anchor": "export { canDisableThinking, thinkingParamsFor } from './providers/reasoning';"
+    },
+    {
+      "item": "ProviderId",
+      "reviewed": true,
+      "intent": "转出内置提供商标识符联合类型 ProviderId。",
+      "source_span": [
+        98,
+        98
+      ],
+      "source_hash": "sha256:1242af39f4801926d3646c12b550d9edd698069485f4cc08f9f87d73d6d82cb3",
+      "source_anchor": "export type { ProviderId } from './providers/ids';"
+    },
+    {
+      "item": "providerTypeExports",
+      "reviewed": true,
+      "intent": "转出提供商定义、鉴权、方言、模型规则与思考策略等配置类型。",
+      "source_span": [
+        99,
+        107
+      ],
+      "source_hash": "sha256:bc45670adeac9545d1671004875535fdf5902862b6f827c62323b091b8c3bf68",
+      "source_anchor": "export type {"
+    },
+    {
+      "item": "compatExports",
+      "reviewed": true,
+      "intent": "转出方言默认值、端点嗅探与逐层合并解析函数。",
+      "source_span": [
+        109,
+        109
+      ],
+      "source_hash": "sha256:4781a062f3fa03336f5b210590abe66b48060adb87b3a448f587363978c8c377",
+      "source_anchor": "export { DEFAULT_COMPAT, detectCompat, endpointIsCustom, mergeCompat, resolveCompat } from './providers/compat';"
+    },
+    {
+      "item": "endpointExports",
+      "reviewed": true,
+      "intent": "转出端点 URL 拼接、鉴权头构造与 HTTP 头部合并函数。",
+      "source_span": [
+        110,
+        110
+      ],
+      "source_hash": "sha256:eb64ce0fdc7cf67cf02c8075788fd001a1b24b4183a263e921153fd7b5f9e752",
+      "source_anchor": "export { authHeaders, endpointFor, endpointTail, mergeHeaders } from './providers/endpoint';"
+    },
+    {
+      "item": "routingExports",
+      "reviewed": true,
+      "intent": "转出按模型匹配的规则、协议与思考策略路由函数。",
+      "source_span": [
+        111,
+        111
+      ],
+      "source_hash": "sha256:b4a5c22b2450926c24d4ddefa77409abe478159f228d46e7929ad27b3e4fb213",
+      "source_anchor": "export { protocolFor, ruleFor, thinkingPolicyFor } from './providers/routing';"
+    },
+    {
+      "item": "llmTypeExports",
+      "reviewed": true,
+      "intent": "转出模型层线格式消息、用量、计费、状态与会话事件等公共类型。",
+      "source_span": [
+        113,
+        131
+      ],
+      "source_hash": "sha256:9c37ca5930a1e3ef62c8f205c53bd72608f2893f9113230f9871ddae6818ba48",
+      "source_anchor": "export type {"
+    },
+    {
+      "item": "LlmError",
+      "reviewed": true,
+      "intent": "转出统一模型错误类 LlmError。",
+      "source_span": [
+        132,
+        132
+      ],
+      "source_hash": "sha256:10815f4e06f116f731498238fd46b3c8e89c86ec1e6d797fd553c04217115bfd",
+      "source_anchor": "export { LlmError } from './types';"
+    }
+  ]
+}

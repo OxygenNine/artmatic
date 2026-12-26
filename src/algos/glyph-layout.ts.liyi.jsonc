@@ -1,0 +1,87 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "glyph-layout.ts",
+  "specs": [
+    {
+      "item": "ASCII_FIRST",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        11,
+        11
+      ],
+      "source_hash": "sha256:52a19ae20a92756b85f30f1fe45f6b200ac60796cba56e5299aca110a121a6b2",
+      "source_anchor": "export const ASCII_FIRST = 32;"
+    },
+    {
+      "item": "ASCII_LAST",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        12,
+        12
+      ],
+      "source_hash": "sha256:535e2d3e7e120dbeda9efb4164a9fa99ac64d362f2b5910aeab500f8744cee50",
+      "source_anchor": "export const ASCII_LAST = 126;"
+    },
+    {
+      "item": "GLYPH_COLS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        15,
+        15
+      ],
+      "source_hash": "sha256:1a1537398eda35566628d67398db6e90da0c9be34176f9562c9239bc3b59dcaf",
+      "source_anchor": "export const GLYPH_COLS = 16;"
+    },
+    {
+      "item": "GLYPH_ROWS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        16,
+        16
+      ],
+      "source_hash": "sha256:353082d3655c501435edb42c834e2cb2232a05dfbeda8def32d997579ef6b794",
+      "source_anchor": "export const GLYPH_ROWS = 6;"
+    },
+    {
+      "item": "GlyphLayout",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        18,
+        22
+      ],
+      "tree_path": "interface.GlyphLayout",
+      "source_hash": "sha256:7f5262b9e3ad54447bae5e1b4c80c559911686c333707311e24883c01fba4e93",
+      "source_anchor": "export interface GlyphLayout {"
+    },
+    {
+      "item": "glyphSlots",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        25,
+        27
+      ],
+      "tree_path": "fn.glyphSlots",
+      "source_hash": "sha256:fef970f57e2813cbc44ed3cac5c07c560ee39d3bd5fe6983f22addebf74f3128",
+      "source_anchor": "export function glyphSlots(): number {"
+    },
+    {
+      "item": "glyphLayout",
+      "reviewed": true,
+      "intent": "纯算术计算字形图集行列布局，并将单格边长钳制到 [8, 128] 像素。",
+      "source_span": [
+        30,
+        36
+      ],
+      "tree_path": "fn.glyphLayout",
+      "source_hash": "sha256:63a83b7554f719295a06ca098f6e02adb3e68ca01938cbcbea2ade1d6e33a836",
+      "source_anchor": "export function glyphLayout(cell = 32): GlyphLayout {"
+    }
+  ]
+}

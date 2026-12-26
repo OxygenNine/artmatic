@@ -1,0 +1,1055 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "document.ts",
+  "specs": [
+    {
+      "item": "Size",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        45
+      ],
+      "tree_path": "interface.Size",
+      "source_hash": "sha256:aca64a4f4074dfc25c01e849c2c59bae3edef82998786df4a254c90426b38ae9",
+      "source_anchor": "export interface Size {"
+    },
+    {
+      "item": "PaintStop",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        48,
+        58
+      ],
+      "tree_path": "interface.PaintStop",
+      "source_hash": "sha256:8608f9302b446ccaeb4c687716d0924381492c5c099cb7118aa61d170ac4505c",
+      "source_anchor": "export interface PaintStop {"
+    },
+    {
+      "item": "normalizeStops",
+      "reviewed": true,
+      "intent": "渲染前对色标做归一化：offset 钳到 0..1（含单色标 opacity 钳制）并按 offset 升序排序；SVG <defs> 与 CSS background 两条路径共用，编辑时数组仍保持用户顺序。",
+      "source_span": [
+        68,
+        78
+      ],
+      "tree_path": "fn.normalizeStops",
+      "source_hash": "sha256:a98db09ea450c3fba05fada81ed24a6e9c4aaef9e366af50d1ffa727c1e0c6d1",
+      "source_anchor": "export function normalizeStops(stops: readonly PaintStop[] | undefined): PaintStop[] {"
+    },
+    {
+      "item": "TexturePattern",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        85,
+        85
+      ],
+      "tree_path": "type.TexturePattern",
+      "source_hash": "sha256:c342ff12f6a16c025ab7a24ffd078dcf9fb74ff5c7613fb350219505fcc05c57",
+      "source_anchor": "export type TexturePattern = 'dots' | 'grid' | 'diagonal' | 'cross' | 'checker' | 'wave';"
+    },
+    {
+      "item": "TEXTURE_PATTERNS",
+      "reviewed": true,
+      "intent": "6 种程序化纹理图案（dots/grid/diagonal/cross/checker/wave）与 i18n 文案键表。",
+      "source_span": [
+        87,
+        94
+      ],
+      "source_hash": "sha256:19c868b08f0571afcaaff75a23a6c0b7a38ddbc1d81fb3ae186da401833878e0",
+      "source_anchor": "export const TEXTURE_PATTERNS: { id: TexturePattern; labelKey: MessageKey }[] = ["
+    },
+    {
+      "item": "Paint",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        104,
+        123
+      ],
+      "tree_path": "type.Paint",
+      "source_hash": "sha256:85e01528e079850564eb6805d8ab785f99dc942752f50260ee9583b97ef3f8fd",
+      "source_anchor": "export type Paint ="
+    },
+    {
+      "item": "Stroke",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        136,
+        153
+      ],
+      "tree_path": "interface.Stroke",
+      "source_hash": "sha256:1e42bc5970d927891d29875d310b45e15e63f09230410f89648aa1007e30fb6a",
+      "source_anchor": "export interface Stroke {"
+    },
+    {
+      "item": "MixBlend",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        160,
+        176
+      ],
+      "tree_path": "type.MixBlend",
+      "source_hash": "sha256:4ed90f210bd73d5df35a466d10d8b25b07c9ed58af64546cfd2165fca690097d",
+      "source_anchor": "export type MixBlend ="
+    },
+    {
+      "item": "MIX_BLENDS",
+      "reviewed": true,
+      "intent": "16 种 CSS mix-blend-mode 的 id 与文案键表（仅作用于文档内部元素之间，与片段层 GL 混合是两套）。",
+      "source_span": [
+        179,
+        196
+      ],
+      "source_hash": "sha256:6c6adf356580619594f7fe76b6a8a0b763c4dd314d7a93938a28a846076ede04",
+      "source_anchor": "export const MIX_BLENDS: { id: MixBlend; labelKey: MessageKey }[] = ["
+    },
+    {
+      "item": "ElementShadow",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        217,
+        226
+      ],
+      "tree_path": "interface.ElementShadow",
+      "source_hash": "sha256:9f66d23145190329078d06c350fc4f279102c4ade9af88fd209a3e339ca123ed",
+      "source_anchor": "export interface ElementShadow {"
+    },
+    {
+      "item": "defaultElementShadow",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        229,
+        231
+      ],
+      "tree_path": "fn.defaultElementShadow",
+      "source_hash": "sha256:dc09a598655ddab1b859b336b33c11c954568b215b0421377389d45d9317b07e",
+      "source_anchor": "export function defaultElementShadow(): ElementShadow {"
+    },
+    {
+      "item": "SHADOW_PRESETS",
+      "reviewed": true,
+      "intent": "元素阴影预设表（soft/lift/hard/long/glow），数组顺序即 drop-shadow 链叠放顺序，尺寸按 1080p 文档 px 标定。",
+      "source_span": [
+        241,
+        280
+      ],
+      "source_hash": "sha256:f954f6729d1abc7c1a8a3412472ac0a57769d7a247b7d0124b2aee0544094549",
+      "source_anchor": "export const SHADOW_PRESETS: { id: string; labelKey: MessageKey; shadows: ElementShadow[] }[] = ["
+    },
+    {
+      "item": "TextureFrame",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        282,
+        291
+      ],
+      "tree_path": "interface.TextureFrame",
+      "source_hash": "sha256:483fb1dba2165d80bb8857d3d21d99dae4b0c484cb416245a4b0c0e0d6e296f3",
+      "source_anchor": "export interface TextureFrame {"
+    },
+    {
+      "item": "Transform3D",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        310,
+        327
+      ],
+      "tree_path": "interface.Transform3D",
+      "source_hash": "sha256:6c8d878b8c7a92ba9f4f82dd90362aaabc8a24db8ed873c9334b9ac237b62832",
+      "source_anchor": "export interface Transform3D {"
+    },
+    {
+      "item": "defaultTransform3D",
+      "reviewed": true,
+      "intent": "返回恒等 3D 变换（perspective 800，其余位移/旋转/斜切为 0、缩放为 1、原点居中、backface visible、flat）。",
+      "source_span": [
+        330,
+        341
+      ],
+      "tree_path": "fn.defaultTransform3D",
+      "source_hash": "sha256:22974f39501462555506f3204269d20ff8e2354a4342125a3dad4c7c04881e8b",
+      "source_anchor": "export function defaultTransform3D(): Transform3D {"
+    },
+    {
+      "item": "Transform3DPatch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        351,
+        360
+      ],
+      "tree_path": "interface.Transform3DPatch",
+      "source_hash": "sha256:bcb8e125446f64d1c442817f58744b5cd70eeebffc9c95adbdd665ac80e0d062",
+      "source_anchor": "export interface Transform3DPatch {"
+    },
+    {
+      "item": "asRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        362,
+        364
+      ],
+      "tree_path": "fn.asRecord",
+      "source_hash": "sha256:2d2cdcaa39018ed7d7d9385a09a99e5bc766d458a71e574de853d10939201afb",
+      "source_anchor": "function asRecord(v: unknown): Record<string, unknown> | null {"
+    },
+    {
+      "item": "numOr",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        366,
+        369
+      ],
+      "tree_path": "fn.numOr",
+      "source_hash": "sha256:f8e0e23cdb806c181b40691c4553ddb706a1e5754bcd66e8fc41344a77b36b38",
+      "source_anchor": "function numOr(v: unknown, fallback: number): number {"
+    },
+    {
+      "item": "coerceTransform3DPatch",
+      "reviewed": true,
+      "intent": "把外部输入收窄为 3D 补丁：只认白名单键并钳制越界值（perspective>=0、scale>=0、origin 夹 0..1），嵌套对象只带出现的键不补默认；形状不对返回 null。",
+      "source_span": [
+        377,
+        427
+      ],
+      "tree_path": "fn.coerceTransform3DPatch",
+      "source_hash": "sha256:c290e295bcc8f8868ef2dbb8eb45d68d96629989053da89bd360c6fb3a47a655",
+      "source_anchor": "export function coerceTransform3DPatch(raw: unknown): Transform3DPatch | null {"
+    },
+    {
+      "item": "mergeNums",
+      "reviewed": true,
+      "intent": "把补丁中的有限数字键逐个合并进基值并按区间钳制，丢弃 NaN/无穷等脏值。",
+      "source_span": [
+        435,
+        450
+      ],
+      "tree_path": "fn.mergeNums",
+      "source_hash": "sha256:0075d18c16732f8d2173dbf440e04d091bc7620332958fe2dbf07138e27e583e",
+      "source_anchor": "function mergeNums<T extends Record<string, number>>("
+    },
+    {
+      "item": "mergeTransform3D",
+      "reviewed": true,
+      "intent": "把 3D 补丁逐层合并到 base（缺省从恒等值起算），perspective、位移、旋转、缩放、斜切、原点与 backface/style 各自钳制。",
+      "source_span": [
+        453,
+        469
+      ],
+      "tree_path": "fn.mergeTransform3D",
+      "source_hash": "sha256:7762d6488173c339beef03934f417da6dcf9532bb8293e0a7426b527ada56ef3",
+      "source_anchor": "export function mergeTransform3D(base: Transform3D | undefined, patch: Transform3DPatch): Transform3D {"
+    },
+    {
+      "item": "coerceTransform3D",
+      "reviewed": true,
+      "intent": "从读回形状还原完整 3D 参数（补丁形状校验后与恒等值合并），形状不对返回 null。",
+      "source_span": [
+        476,
+        479
+      ],
+      "tree_path": "fn.coerceTransform3D",
+      "source_hash": "sha256:2cf8b47517b9a6ce38d528d3a318df2cb37504a795170fb90680b25cae602694",
+      "source_anchor": "export function coerceTransform3D(raw: unknown): Transform3D | null {"
+    },
+    {
+      "item": "Camera",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        496,
+        501
+      ],
+      "tree_path": "interface.Camera",
+      "source_hash": "sha256:867b3948a0908c8d17357dd8b758deabf6efdc017e939666300fee93ca97787e",
+      "source_anchor": "export interface Camera {"
+    },
+    {
+      "item": "defaultCamera",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        504,
+        506
+      ],
+      "tree_path": "fn.defaultCamera",
+      "source_hash": "sha256:e361647647679091a9f46406dc204089162bf04158085956046da33eecd61b65",
+      "source_anchor": "export function defaultCamera(): Camera {"
+    },
+    {
+      "item": "CAMERA_ZOOM_RANGE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        509,
+        509
+      ],
+      "source_hash": "sha256:320cf98089730eb367fc8ba86a51e75d667c5fd1419a7b572f09bcd77ca6b151",
+      "source_anchor": "export const CAMERA_ZOOM_RANGE: readonly [number, number] = [0.05, 40];"
+    },
+    {
+      "item": "coerceCameraPatch",
+      "reviewed": true,
+      "intent": "外部输入转镜头补丁：只含出现过的键，x/y 夹 ±100000、zoom 夹 [0.05, 40]，rot 取有限数；无有效键或形状不对返回 null。",
+      "source_span": [
+        520,
+        531
+      ],
+      "tree_path": "fn.coerceCameraPatch",
+      "source_hash": "sha256:096518b9bbeebc4cb7d07d3af5cabda7311441c17fffa41912f8397eb04337a6",
+      "source_anchor": "export function coerceCameraPatch(raw: unknown): Partial<Camera> | null {"
+    },
+    {
+      "item": "mergeCamera",
+      "reviewed": true,
+      "intent": "把镜头补丁合并到 base（缺省恒等）并统一钳制 x/y/zoom，非有限值回落基值；镜头夹取的唯一出口。",
+      "source_span": [
+        539,
+        550
+      ],
+      "tree_path": "fn.mergeCamera",
+      "source_hash": "sha256:af12859644152fcb22f33cddf59c1a6846a6b6b7ccb4fd382429be57a2454d30",
+      "source_anchor": "export function mergeCamera(base: Camera | undefined, patch: Partial<Camera>): Camera {"
+    },
+    {
+      "item": "coerceCamera",
+      "reviewed": true,
+      "intent": "从完整输入还原镜头（补丁形状校验后与恒等值合并）。",
+      "source_span": [
+        553,
+        556
+      ],
+      "tree_path": "fn.coerceCamera",
+      "source_hash": "sha256:2886c17c609bd9dbb3827b70de740e0a4f7bf768571f2252454612df41145e75",
+      "source_anchor": "export function coerceCamera(raw: unknown): Camera | null {"
+    },
+    {
+      "item": "cameraIsIdentity",
+      "reviewed": true,
+      "intent": "判定镜头是否恒等（空值或各分量在 1e-4 容差内等于 0/0/1/0）。",
+      "source_span": [
+        559,
+        567
+      ],
+      "tree_path": "fn.cameraIsIdentity",
+      "source_hash": "sha256:7c7f4f6e5e3bd7cbeeea6bbdf913e633f8341f3e8f3cd01fb81090eef7f9267a",
+      "source_anchor": "export function cameraIsIdentity(cam: Camera | undefined | null): boolean {"
+    },
+    {
+      "item": "ElementBase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        569,
+        635
+      ],
+      "tree_path": "interface.ElementBase",
+      "source_hash": "sha256:12ab6e734fcde283f6db9f4c4840919eb4a22881d7c3e8119017ded871d81868",
+      "source_anchor": "export interface ElementBase {"
+    },
+    {
+      "item": "TypographyGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        644,
+        653
+      ],
+      "tree_path": "interface.TypographyGroup",
+      "source_hash": "sha256:f25f4c61be07cfd20dc575272a52e19c268710aac4cec7f9c2b8258c54871f24",
+      "source_anchor": "export interface TypographyGroup {"
+    },
+    {
+      "item": "TextStyleShadow",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        667,
+        676
+      ],
+      "tree_path": "interface.TextStyleShadow",
+      "source_hash": "sha256:a3d2cb467451523a4a54e80c7d9140e0551a6094fe6eb155ca109d9f3cb9cc38",
+      "source_anchor": "export interface TextStyleShadow {"
+    },
+    {
+      "item": "defaultTextShadow",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        679,
+        681
+      ],
+      "tree_path": "fn.defaultTextShadow",
+      "source_hash": "sha256:ce586132fd4467029f99c7b7007a4abf241888b8f26a6c6b41b572ee0de56446",
+      "source_anchor": "export function defaultTextShadow(): TextStyleShadow {"
+    },
+    {
+      "item": "TEXT_SHADOW_PRESETS",
+      "reviewed": true,
+      "intent": "文字阴影预设表（soft/hard/neon），全部尺寸为字号倍数以便随字号缩放。",
+      "source_span": [
+        687,
+        706
+      ],
+      "source_hash": "sha256:c82cb6feb0992f8f1783acf1e83df184c753616837d17c3253436c192f2b1605",
+      "source_anchor": "export const TEXT_SHADOW_PRESETS: { id: string; labelKey: MessageKey; shadows: TextStyleShadow[] }[] = ["
+    },
+    {
+      "item": "textShadowList",
+      "reviewed": true,
+      "intent": "文字阴影读取归一化：缺省返回空数组，老工程的单个对象包成单元素数组，新数据数组原样返回。",
+      "source_span": [
+        714,
+        718
+      ],
+      "tree_path": "fn.textShadowList",
+      "source_hash": "sha256:14c42c84325f49eefccf904e2069cd3ed24e59e4ac473d272ae33a87e80a3712",
+      "source_anchor": "export function textShadowList(style: TextStyle): TextStyleShadow[] {"
+    },
+    {
+      "item": "TextStyle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        720,
+        760
+      ],
+      "tree_path": "interface.TextStyle",
+      "source_hash": "sha256:c1ca2391bd834531b7d002b38b611b43bcd3ab658ce94c620f37a42f0d2ac562",
+      "source_anchor": "export interface TextStyle {"
+    },
+    {
+      "item": "TextElement",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        762,
+        835
+      ],
+      "tree_path": "interface.TextElement",
+      "source_hash": "sha256:1c70bff2b050b0083fa4a643cdb26b180318297a5a328a6116ba48fe6ab11fbb",
+      "source_anchor": "export interface TextElement extends ElementBase {"
+    },
+    {
+      "item": "TextBackdrop",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        837,
+        843
+      ],
+      "tree_path": "interface.TextBackdrop",
+      "source_hash": "sha256:d38f2c0f884b6ea3e2294a75c713e72f27e1e8baef90929f11ba9b7c0ab9659a",
+      "source_anchor": "export interface TextBackdrop {"
+    },
+    {
+      "item": "SHAPE_KINDS",
+      "reviewed": true,
+      "intent": "全部图形种类（含 svg 自定义路径）的常量数组，同时是 ShapeKind 联合类型与能力清单的唯一真源。",
+      "source_span": [
+        851,
+        872
+      ],
+      "source_hash": "sha256:dc8ea14973af8e329908e6b85025e631c5389aba6ff42f3dda5bf8cb30e2fccd",
+      "source_anchor": "export const SHAPE_KINDS = ["
+    },
+    {
+      "item": "ShapeKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        874,
+        874
+      ],
+      "tree_path": "type.ShapeKind",
+      "source_hash": "sha256:8517d6a3e421a5011ea33bbdf92ba3541379a38585f4f23e981a09ddc0c36de1",
+      "source_anchor": "export type ShapeKind = (typeof SHAPE_KINDS)[number];"
+    },
+    {
+      "item": "FreehandMeta",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        877,
+        879
+      ],
+      "tree_path": "interface.FreehandMeta",
+      "source_hash": "sha256:da14aab8c90bbefb73700ff2315d31852178529f02a6d7fc8b7946cf5ffcfc2c",
+      "source_anchor": "export interface FreehandMeta {"
+    },
+    {
+      "item": "ShapeElement",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        881,
+        963
+      ],
+      "tree_path": "interface.ShapeElement",
+      "source_hash": "sha256:cae3835b371348ec8ee86bf97f0b675d765170bcd592a2cb36c4b4b4fc434de1",
+      "source_anchor": "export interface ShapeElement extends ElementBase {"
+    },
+    {
+      "item": "ImageElement",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        965,
+        997
+      ],
+      "tree_path": "interface.ImageElement",
+      "source_hash": "sha256:d67ade49bf4b53658c7df8a4c04141a966dde6cd48ec0a1beb63a13ac70871ef",
+      "source_anchor": "export interface ImageElement extends ElementBase {"
+    },
+    {
+      "item": "TypographyElement",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        999,
+        999
+      ],
+      "tree_path": "type.TypographyElement",
+      "source_hash": "sha256:4e4b45afb87579482b6d6c3759e0e08d3c54cc37e3faad9bf1e97abb168b31af",
+      "source_anchor": "export type TypographyElement = TextElement | ShapeElement | ImageElement;"
+    },
+    {
+      "item": "FontRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1008,
+        1014
+      ],
+      "tree_path": "interface.FontRef",
+      "source_hash": "sha256:db292e91938dd52db283e49a0888655a39db3dbc2154f842174c4e55627266bc",
+      "source_anchor": "export interface FontRef {"
+    },
+    {
+      "item": "TypographyDocument",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1016,
+        1063
+      ],
+      "tree_path": "interface.TypographyDocument",
+      "source_hash": "sha256:2e52d7da68b77b8ab5d9e6b750631f2499a7267194aa3147e1157e72969c3d7f",
+      "source_anchor": "export interface TypographyDocument {"
+    },
+    {
+      "item": "ZOrderOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1066,
+        1066
+      ],
+      "tree_path": "type.ZOrderOp",
+      "source_hash": "sha256:f92363f60b7d7fde78d84de0fec082490e18477fe52e7a25f5b3a01c1598691b",
+      "source_anchor": "export type ZOrderOp = 'front' | 'back' | 'forward' | 'backward';"
+    },
+    {
+      "item": "EL_ID_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1073,
+        1073
+      ],
+      "source_hash": "sha256:565a7c3f1c086ae5fc1fbf812d9f4d7fe739e1a5138a266a0ff393031a4c7713",
+      "source_anchor": "export const EL_ID_ATTR = 'data-el-id';"
+    },
+    {
+      "item": "SCRIPT_LAYER_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1076,
+        1076
+      ],
+      "source_hash": "sha256:ad78959b72c60b8a530283ebd9e1fe42ca2f90fe2722afdffc6229f7a57c7dbf",
+      "source_anchor": "export const SCRIPT_LAYER_ATTR = 'data-script-layer';"
+    },
+    {
+      "item": "SCRIPT_CHAR_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1078,
+        1078
+      ],
+      "source_hash": "sha256:4c8e88ab2a9f327774437aced9355b016828c7b24851865246188d45a8524f8d",
+      "source_anchor": "export const SCRIPT_CHAR_ATTR = 'data-ch';"
+    },
+    {
+      "item": "SCRIPT_CANVAS_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1080,
+        1080
+      ],
+      "source_hash": "sha256:8dc5ffb145766ea3e85463d8ddb142de24004d015274d73459dfc6c0285acf33",
+      "source_anchor": "export const SCRIPT_CANVAS_ATTR = 'data-script-canvas';"
+    },
+    {
+      "item": "DOC_ROOT_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1083,
+        1083
+      ],
+      "source_hash": "sha256:a24c6377f7f0714b48616768b8d5d2e9f2a2be86c686a00d56d0322d946d1451",
+      "source_anchor": "export const DOC_ROOT_ATTR = 'data-typo-doc';"
+    },
+    {
+      "item": "GROUP_ID_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1091,
+        1091
+      ],
+      "source_hash": "sha256:e98409acf2ee14d6594d2220fdb4fa469017a9733e57e7b787d63e4eb231b7e0",
+      "source_anchor": "export const GROUP_ID_ATTR = 'data-group-id';"
+    },
+    {
+      "item": "SPAN_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1100,
+        1100
+      ],
+      "source_hash": "sha256:813238a240eadb13cab112cf77eec0e322156aab95851c4c59c4678ad2c472b7",
+      "source_anchor": "export const SPAN_ATTR = 'data-run';"
+    },
+    {
+      "item": "RUNS_SIG_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1108,
+        1108
+      ],
+      "source_hash": "sha256:74ff6c9f6e03b31038e1be6c49dc5428bfede8b0cf6d63e9d48168460ad580e3",
+      "source_anchor": "export const RUNS_SIG_ATTR = 'data-runs-sig';"
+    },
+    {
+      "item": "GUARDS_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1116,
+        1116
+      ],
+      "source_hash": "sha256:e4ff79610a63a92e6d89920bd318e59469554d72cea57434b3a7f44ef32df399",
+      "source_anchor": "export const GUARDS_ATTR = 'data-guards';"
+    },
+    {
+      "item": "RUNS_WRAP_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1122,
+        1122
+      ],
+      "source_hash": "sha256:6ceaeef9a919bfe90836e53b6d2cbbafc222a631eba8b82a1557d95db455e50b",
+      "source_anchor": "export const RUNS_WRAP_ATTR = 'data-runs-wrap';"
+    },
+    {
+      "item": "DEFAULT_FONT_FAMILY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1127,
+        1127
+      ],
+      "source_hash": "sha256:14c252609ca5914445d6d33e5005de7a905fa1a09749f847be320a73e488ed73",
+      "source_anchor": "export const DEFAULT_FONT_FAMILY = 'Inter';"
+    },
+    {
+      "item": "DEFAULT_FONT_SIZE_RATIO",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1129,
+        1129
+      ],
+      "source_hash": "sha256:5239737e452fb14dd1ebb694eb5c9bcfcf2e3fe90103f8a1debe9a16a5161564",
+      "source_anchor": "export const DEFAULT_FONT_SIZE_RATIO = 0.09;"
+    },
+    {
+      "item": "defaultFontSize",
+      "reviewed": true,
+      "intent": "默认字号随文档高度按 9% 取整，下限 8px。",
+      "source_span": [
+        1131,
+        1134
+      ],
+      "tree_path": "fn.defaultFontSize",
+      "source_hash": "sha256:0c12cb6f1881210c5cae86437b9ef9a346709b56263783eb211be7da1904ee3a",
+      "source_anchor": "export function defaultFontSize(size: Size): number {"
+    },
+    {
+      "item": "defaultTextStyle",
+      "reviewed": true,
+      "intent": "构造默认文本样式（Inter 700、居中、字色引用主题槽位 @lt1 而非写死白色、横排）。",
+      "source_span": [
+        1136,
+        1159
+      ],
+      "tree_path": "fn.defaultTextStyle",
+      "source_hash": "sha256:ff41db4b2a2d30c08e8ae7a2dd71994f0460841e6a36d2d7d393cc797de539d2",
+      "source_anchor": "export function defaultTextStyle(size: Size): TextStyle {"
+    },
+    {
+      "item": "defaultTextFrame",
+      "reviewed": true,
+      "intent": "文本框默认居中、宽占文档 80%、高占 16%。",
+      "source_span": [
+        1162,
+        1166
+      ],
+      "tree_path": "fn.defaultTextFrame",
+      "source_hash": "sha256:ef205c230b528f621c5ac8c2245c596f01d309349f083093d910b857eb60cdf9",
+      "source_anchor": "function defaultTextFrame(size: Size): TextureFrame {"
+    },
+    {
+      "item": "defaultShapeFrame",
+      "reviewed": true,
+      "intent": "图形默认框居中、边长取文档短边 30%。",
+      "source_span": [
+        1169,
+        1172
+      ],
+      "tree_path": "fn.defaultShapeFrame",
+      "source_hash": "sha256:09a4b62427176d65cbc9d8e22faa80d4ca400487b77c33309447397f51594a0c",
+      "source_anchor": "export function defaultShapeFrame(size: Size): TextureFrame {"
+    },
+    {
+      "item": "centeredShapeFrame",
+      "reviewed": true,
+      "intent": "以给定文档坐标为中心的默认图形框（尺寸复用 defaultShapeFrame）。",
+      "source_span": [
+        1180,
+        1183
+      ],
+      "tree_path": "fn.centeredShapeFrame",
+      "source_hash": "sha256:e047170cc8f4fe503fe30d353010fdf20bbb0070ba92e74b2d6247efb1eaa862",
+      "source_anchor": "export function centeredShapeFrame(size: Size, cx: number, cy: number): TextureFrame {"
+    },
+    {
+      "item": "defaultImageFrame",
+      "reviewed": true,
+      "intent": "按素材原始宽高比定默认图片框（长边取短边 30%、居中）；素材尺寸未知或非正时退回正方框。",
+      "source_span": [
+        1196,
+        1204
+      ],
+      "tree_path": "fn.defaultImageFrame",
+      "source_hash": "sha256:99eb83b47c43264c603f608a34b0502eddf9db03d7409754812614ebd2abaea7",
+      "source_anchor": "export function defaultImageFrame(size: Size, imgW: number, imgH: number): TextureFrame {"
+    },
+    {
+      "item": "centeredImageFrame",
+      "reviewed": true,
+      "intent": "以给定文档坐标为中心的默认图片框（尺寸复用 defaultImageFrame）。",
+      "source_span": [
+        1207,
+        1216
+      ],
+      "tree_path": "fn.centeredImageFrame",
+      "source_hash": "sha256:6cd006d74292f4a5b4b312835403a969c6fe7855f5bce22614cb51fed94333f1",
+      "source_anchor": "export function centeredImageFrame("
+    },
+    {
+      "item": "baseDefaults",
+      "reviewed": true,
+      "intent": "构造元素公共基础字段默认值（缺省 id 由 newId 生成），并显式搬运 transform3d/shadows/blur/depth/flipX/flipY 等可选字段防止静默丢弃。",
+      "source_span": [
+        1218,
+        1236
+      ],
+      "tree_path": "fn.baseDefaults",
+      "source_hash": "sha256:5c13b3ee1fc3b89620f9c010aa2eb108df511307239db9c449fcdcd581dd6412",
+      "source_anchor": "function baseDefaults(size: Size, over: Partial<ElementBase>): Omit<ElementBase, 'id'> & { id: string } {"
+    },
+    {
+      "item": "createTypographyDocument",
+      "reviewed": true,
+      "intent": "创建空排版文档：尺寸取整并至少为 2，背景 none，空元素与空组合。",
+      "source_span": [
+        1240,
+        1248
+      ],
+      "tree_path": "fn.createTypographyDocument",
+      "source_hash": "sha256:49ee9ed7fa4143de8e0a04b18816b7cbfa8977badc492798e309a11f3c34c13b",
+      "source_anchor": "export function createTypographyDocument(size: Size = { w: 1920, h: 1080 }): TypographyDocument {"
+    },
+    {
+      "item": "createTextElement",
+      "reviewed": true,
+      "intent": "创建文本元素：runs 优先于 text 入参，缺省 autoHeight 为 true，逐项搬运可选字段，textBackdrop 缺省时不写键。",
+      "source_span": [
+        1250,
+        1275
+      ],
+      "tree_path": "fn.createTextElement",
+      "source_hash": "sha256:66e036a192f0212cea4842e895330dfa7b90340760a698b5362ed874082ac532",
+      "source_anchor": "export function createTextElement("
+    },
+    {
+      "item": "ShapePaintPatch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1289,
+        1310
+      ],
+      "tree_path": "interface.ShapePaintPatch",
+      "source_hash": "sha256:f8c9b4e2be21293a04d2a68507baa066f8283ba35f3daea041dae1b51f5ae15f",
+      "source_anchor": "export interface ShapePaintPatch {"
+    },
+    {
+      "item": "stopsOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1313,
+        1315
+      ],
+      "tree_path": "fn.stopsOf",
+      "source_hash": "sha256:7f9ca516211aabbd134fed7884646ed636d033234d7efcdf904fb714e1e2ead5",
+      "source_anchor": "function stopsOf(paint: Paint): PaintStop[] | null {"
+    },
+    {
+      "item": "edgeStopIndices",
+      "reviewed": true,
+      "intent": "按 offset 找出色标数组里最小与最大位置色标的下标（并列取首现），用于「开始色/结束色」定位。",
+      "source_span": [
+        1323,
+        1331
+      ],
+      "tree_path": "fn.edgeStopIndices",
+      "source_hash": "sha256:b5617e11ce23e8cf0032a329a9c4619b95c9d571fc65a0bfff92327bd861a6ea",
+      "source_anchor": "function edgeStopIndices(stops: PaintStop[]): { first: number; last: number } {"
+    },
+    {
+      "item": "DEFAULT_PAINT_A",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1333,
+        1333
+      ],
+      "source_hash": "sha256:6da75646a40b66f3aef1a910d89133d7d6a54cea0ac6e5c754d45f22889a0315",
+      "source_anchor": "export const DEFAULT_PAINT_A = '#6f64ef';"
+    },
+    {
+      "item": "DEFAULT_PAINT_B",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1334,
+        1334
+      ],
+      "source_hash": "sha256:4395b477b95d28999156362b714f6e468698d669c5dfe666e4e28f3f62e7b966",
+      "source_anchor": "export const DEFAULT_PAINT_B = '#00e3c0';"
+    },
+    {
+      "item": "paintOpacityOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1337,
+        1339
+      ],
+      "tree_path": "fn.paintOpacityOf",
+      "source_hash": "sha256:66f92ed0202b274212a2281ca6467d4ad8b2346bbd188ce3778f77e8f0df7761",
+      "source_anchor": "function paintOpacityOf(paint: Paint): number | undefined {"
+    },
+    {
+      "item": "withOpacity",
+      "reviewed": true,
+      "intent": "把不透明度（钳 0..1）写入已构造好的 Paint；opacity 为 undefined 时不写键，none 原样返回。",
+      "source_span": [
+        1347,
+        1370
+      ],
+      "tree_path": "fn.withOpacity",
+      "source_hash": "sha256:30b4aef9fe252a54360c2621d788505f95b242fd3726a7cdc7d880c89b7d4326",
+      "source_anchor": "function withOpacity(paint: Paint, opacity: number | undefined): Paint {"
+    },
+    {
+      "item": "applyPaintPatch",
+      "reviewed": true,
+      "intent": "填充局部更新纯函数：换类型时沿用已有颜色/角度/不透明度；渐变色标有整份替换、仅改首末色（保留多色标）、从两色新建三条路径；纹理参数缺省取默认。",
+      "source_span": [
+        1372,
+        1451
+      ],
+      "tree_path": "fn.applyPaintPatch",
+      "source_hash": "sha256:3df20eb81a56ccd7805ff818c127fbe5b8343ea8975e9fb6bba1a8f5ae45ac31",
+      "source_anchor": "export function applyPaintPatch(paint: Paint, patch: ShapePaintPatch): Paint {"
+    },
+    {
+      "item": "createShapeElement",
+      "reviewed": true,
+      "intent": "创建图形元素：line/arc 默认只描边、其余默认实心紫；line 默认细横条框；逐项搬运 pathUnit/clipFrame/evenOdd/gen/freehand/imageFill 等可选字段。",
+      "source_span": [
+        1453,
+        1491
+      ],
+      "tree_path": "fn.createShapeElement",
+      "source_hash": "sha256:6f58944eaf4ea7a297a1d796d866d2d05d0bdb8b96d47595008fdc4fd944c32d",
+      "source_anchor": "export function createShapeElement(  size: Size,"
+    },
+    {
+      "item": "ImageElementOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1494,
+        1497
+      ],
+      "tree_path": "interface.ImageElementOptions",
+      "source_hash": "sha256:5ddab1ec12b38115e8267a040654e5146af422469dbc012a7404dc6e17a13893",
+      "source_anchor": "export interface ImageElementOptions extends Partial<ImageElement> {"
+    },
+    {
+      "item": "createImageElement",
+      "reviewed": true,
+      "intent": "创建图片元素：默认 fit 为 contain，逐项搬运抠图/四角/校正/重着色/边框/滤镜字段，默认框按素材比例推导。",
+      "source_span": [
+        1499,
+        1528
+      ],
+      "tree_path": "fn.createImageElement",
+      "source_hash": "sha256:f6a2289058e712c8282af250c327d2e822415ed7121729d552e185b5521c935a",
+      "source_anchor": "export function createImageElement("
+    },
+    {
+      "item": "elementById",
+      "reviewed": true,
+      "intent": "按 id 返回文档内真实元素对象（非副本），供手势层直接修改。",
+      "source_span": [
+        1537,
+        1539
+      ],
+      "tree_path": "fn.elementById",
+      "source_hash": "sha256:81cb639d5d4f97a16682cb1a2858691e36f8763074cc998b443a1f1655cbbae0",
+      "source_anchor": "export function elementById(doc: TypographyDocument, id: string): TypographyElement | null {"
+    },
+    {
+      "item": "elementsByIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1541,
+        1544
+      ],
+      "tree_path": "fn.elementsByIds",
+      "source_hash": "sha256:316548df5c2fd2982a14a26874d2d740954e183f51a43eda12d5b5d1df16cc01",
+      "source_anchor": "export function elementsByIds(doc: TypographyDocument, ids: string[]): TypographyElement[] {"
+    },
+    {
+      "item": "removeElements",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1547,
+        1550
+      ],
+      "tree_path": "fn.removeElements",
+      "source_hash": "sha256:abed60173e0e292704ddc73510d91387f1586a73f586cf4615ccca5d3840dd06",
+      "source_anchor": "export function removeElements(doc: TypographyDocument, ids: string[]): TypographyDocument {"
+    },
+    {
+      "item": "reorderElements",
+      "reviewed": true,
+      "intent": "层级调整纯函数：front/back 保持选中元素相对顺序；forward/backward 按方向逆序遍历逐层交换，相邻选中项不动。",
+      "source_span": [
+        1558,
+        1588
+      ],
+      "tree_path": "fn.reorderElements",
+      "source_hash": "sha256:ad4ac81f4fa5fd57b3dca4389c32d071dae645da0ac57fe1a24ff923291c6586",
+      "source_anchor": "export function reorderElements("
+    },
+    {
+      "item": "resizeDocument",
+      "reviewed": true,
+      "intent": "改文档尺寸并按各轴比例重排 frame；字号、字距、描边宽、字形描边、贴字底板、3D px 参数、阴影及虚化按 min(sx,sy) 等比缩放，镜头位移按轴缩放；返回新文档。",
+      "source_span": [
+        1597,
+        1682
+      ],
+      "tree_path": "fn.resizeDocument",
+      "source_hash": "sha256:d718bee0bb04b8157a3b7e435de2c4bea185eb9208c017453efbb7bd9acac6c0",
+      "source_anchor": "export function resizeDocument(doc: TypographyDocument, size: Size): TypographyDocument {"
+    },
+    {
+      "item": "applyTextTransform",
+      "reviewed": true,
+      "intent": "CSS text-transform 的纯函数实现（uppercase/lowercase/capitalize 按空白词边界逐码点处理），供子集化与文字转路径共用。",
+      "source_span": [
+        1693,
+        1711
+      ],
+      "tree_path": "fn.applyTextTransform",
+      "source_hash": "sha256:4e805b9e48da8886a84cb8bff2f9d9e52cb22cf967b9b23d516d5ab605ab918b",
+      "source_anchor": "export function applyTextTransform(text: string, mode: TextStyle['textTransform']): string {"
+    },
+    {
+      "item": "collectGlyphs",
+      "reviewed": true,
+      "intent": "收集文档文本经 text-transform 后的全部显示码点（按码点升序去重，保证字形集键稳定），作为字体子集化输入。",
+      "source_span": [
+        1726,
+        1740
+      ],
+      "tree_path": "fn.collectGlyphs",
+      "source_hash": "sha256:b2298fd8e9c7e068cda74317f787ba783f2666932fbe862399e0f894108e46ed",
+      "source_anchor": "export function collectGlyphs(doc: TypographyDocument): string {"
+    },
+    {
+      "item": "usedFontFamilies",
+      "reviewed": true,
+      "intent": "按出现顺序去重列出文本元素及其行内覆盖用到的字体族名。",
+      "source_span": [
+        1743,
+        1759
+      ],
+      "tree_path": "fn.usedFontFamilies",
+      "source_hash": "sha256:38ca29ec8eb654066602922d32cf3c9ebc1f8570f810e42b33ca62417d42b184",
+      "source_anchor": "export function usedFontFamilies(doc: TypographyDocument): string[] {"
+    },
+    {
+      "item": "usedFonts",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1762,
+        1765
+      ],
+      "tree_path": "fn.usedFonts",
+      "source_hash": "sha256:5ee2085b4e0ec681d728f86741b536e9f57f520b4a03b88b5f172e857e237264",
+      "source_anchor": "export function usedFonts(doc: TypographyDocument): FontRef[] {"
+    }
+  ]
+}

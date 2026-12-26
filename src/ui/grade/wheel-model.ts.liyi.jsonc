@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "wheel-model.ts",
+  "specs": [
+    {
+      "item": "Rgb3",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        40
+      ],
+      "tree_path": "type.Rgb3",
+      "source_hash": "sha256:5eb16e9f78e173cf7849bf86e1c8d25b02083a621c36da0ff90d9489607fe2d2",
+      "source_anchor": "export type Rgb3 = [number, number, number];"
+    },
+    {
+      "item": "wheelToRgb",
+      "reviewed": true,
+      "intent": "在正交零亮度色度平面基（E1 指向红，E2 指向绿-蓝）上将归一化极坐标（angle 0..1、radius）转换为 RGB 方向偏移向量。",
+      "source_span": [
+        51,
+        56
+      ],
+      "tree_path": "fn.wheelToRgb",
+      "source_hash": "sha256:db83926db454e99cea9e55b92efaf6b52243e4771cb3058e8d9f09f33ec9e311",
+      "source_anchor": "export function wheelToRgb(angle: number, radius: number): Rgb3 {"
+    },
+    {
+      "item": "rgbToWheel",
+      "reviewed": true,
+      "intent": "通过向 E1/E2 基做点积投影并用 atan2 闭式反解 RGB 偏移向量的极坐标；模长小于 1e-6 时返回圆心 { angle: 0, radius: 0 }。",
+      "source_span": [
+        63,
+        72
+      ],
+      "tree_path": "fn.rgbToWheel",
+      "source_hash": "sha256:32143d584409fcef0025ba701c488cdd3ba90fe0d1b549bd56e6b59ace155441",
+      "source_anchor": "export function rgbToWheel(r: number, g: number, b: number): { angle: number; radius: number } {"
+    },
+    {
+      "item": "hueDirection",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        75,
+        77
+      ],
+      "tree_path": "fn.hueDirection",
+      "source_hash": "sha256:e0e74687169cf538107baeb151b6f0ce462ee905243563747172882fccfc3f53",
+      "source_anchor": "export function hueDirection(angle: number): Rgb3 {"
+    },
+    {
+      "item": "directionSwatch",
+      "reviewed": true,
+      "intent": "将 [-1, 1] 方向分量线性映射为 0..255 的 rgb(...) 字符串，用于在色轮中心绘制方向指示色块。",
+      "source_span": [
+        85,
+        88
+      ],
+      "tree_path": "fn.directionSwatch",
+      "source_hash": "sha256:365226ad0fcd7b0dd01c36852c3eca5c06faad2837951dab0c22189f847dea5d",
+      "source_anchor": "export function directionSwatch(v: Rgb3): string {"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/offline-placeholder.ts",
+  "specs": [
+    {
+      "item": "OFFLINE_PLACEHOLDER_SIZE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        19,
+        19
+      ],
+      "source_hash": "sha256:254e64f2c72a65675d969822a0549bbf3b2de1f79268f2020fd0e098b7cd1e6b",
+      "source_anchor": "export const OFFLINE_PLACEHOLDER_SIZE = { w: 640, h: 360 } as const;"
+    },
+    {
+      "item": "drawOfflinePlaceholder",
+      "reviewed": true,
+      "intent": "使用 core/offline-media.ts 统一色值与图标路径在 Canvas2D/OffscreenCanvas 上绘制脱机媒体占位图（仅用于确定缺失的媒体，不得用于异步加载中状态）。",
+      "source_span": [
+        30,
+        59
+      ],
+      "tree_path": "fn.drawOfflinePlaceholder",
+      "source_hash": "sha256:071e249a5942606594ffe6324edc67f99b02e0da68326d8533917ff0e75d6af2",
+      "source_anchor": "export function drawOfflinePlaceholder("
+    }
+  ]
+}

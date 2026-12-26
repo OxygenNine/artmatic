@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tunnel.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "隧道反馈着色器（启用 feedback）：按 u_delta 缩放坐标 s = 1 - u_zoom * u_delta * 0.8 并旋转 u_spin * u_delta 角度后采样上一帧 u_feedback，乘以按 60fps 归一化的指数衰减 pow(1 - u_decay*0.1, u_delta * 60.0)，与当前帧取逐分量 max 输出。",
+      "source_span": [
+        13,
+        32
+      ],
+      "source_hash": "sha256:896a37dd1eb11c01079f8d5919b5d2eaee06a18c31cc208971b23a56eb90c8ea",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

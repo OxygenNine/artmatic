@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "black-hole.js",
+  "specs": [
+    {
+      "item": "V",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        11,
+        11
+      ],
+      "source_hash": "sha256:48143a7d9ba2b247179d47b07708e3c597d93bb5b28f606dfe3a6782a6add630",
+      "source_anchor": "const V=`varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.0,1.0);}`;"
+    },
+    {
+      "item": "F",
+      "reviewed": true,
+      "intent": "全屏引力透镜黑洞片元着色器：每像素沿施瓦西近似测地线加速度 -uMass*hh*pos/r^5 迭代最多 320 步积分光线（r<1.02 落入视界），穿过吸积盘平面 [2.95, uDiskOut] 时按开普勒角速度旋转采样多层 fbm/对数环纹与相对论多普勒因子 D^3 红蓝移增亮并前向累积，未坠入射线叠加球面星野与双层星云背景，最后经曝光 Reinhard 压肩、暗角与无明显重复的坐标颗粒输出。",
+      "source_span": [
+        12,
+        118
+      ],
+      "source_hash": "sha256:28c04f0868d59f6d18b09b85075b8053f1f14ae8708db0243426dc224b59ed27",
+      "source_anchor": "const F=`"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明 three 版引力透镜黑洞的 17 个中文参数（引力强度、吸积盘外径/亮度/主色/自转/湍流/厚度、多普勒增亮、机位距离/焦距/翻滚/环绕、星野/星云亮度、曝光/暗角/颗粒）。",
+      "source_span": [
+        119,
+        139
+      ],
+      "tree_path": "fn.params",
+      "source_hash": "sha256:629efa7451407e3f94b588d682f14ee8a7962d063a6e8cba602facc13fd08193",
+      "source_anchor": "function params(){"
+    },
+    {
+      "item": "hexv",
+      "reviewed": true,
+      "intent": "将十六进制颜色字符串解析为归一化 [r, g, b] 数组，非法输入回退白色。",
+      "source_span": [
+        140,
+        140
+      ],
+      "tree_path": "fn.hexv",
+      "source_hash": "sha256:62acfbc08475371908c2ea5bb6ddbe3e9f156a9d941bc5e4da5105311ed29589",
+      "source_anchor": "function hexv(h){const n=parseInt(String(h||'#ffffff').replace('#',''),16);const v=isNaN(n)?0xffffff:n;return [((v>>16)&255)/255,((v>>8)&255)/255,(v&255)/255];}"
+    },
+    {
+      "item": "create",
+      "reviewed": true,
+      "intent": "构建全屏 ShaderMaterial Quad 与正交相机，绑定全部黑洞 uniform 并返回含 update/resize 的 three 场景控制器。",
+      "source_span": [
+        141,
+        168
+      ],
+      "tree_path": "fn.create",
+      "source_hash": "sha256:f46a03cb932e4cf5b085960b933ddcc2452a78d451a4f71d6cc795c830d7434e",
+      "source_anchor": "function create(THREE,ctx){"
+    },
+    {
+      "item": "create::sync",
+      "reviewed": true,
+      "intent": "从 ctx.params 读取当前所有黑洞与镜头参数（缺失回退默认值）同步到 ShaderMaterial uniform 与盘主色 vec3。",
+      "source_span": [
+        154,
+        165
+      ],
+      "tree_path": "fn.create::fn.sync",
+      "source_hash": "sha256:5408aab661f9b1707c29d5cab755515e2260cf2395d25a43b985b5ebe0902db3",
+      "source_anchor": "  function sync(){"
+    },
+    {
+      "item": "create::update",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        167,
+        167
+      ],
+      "tree_path": "fn.create::method.resize",
+      "source_hash": "sha256:d3f1907a15655c1c00ee757f31e48a24a65dc185ed71683df746d26c1554b28f",
+      "source_anchor": "  return {scene,camera:cam,update(t){sync();u.uT.value=t;},resize(w,h){u.uRes.value.set(w,h);}};"
+    },
+    {
+      "item": "create::resize",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        167,
+        167
+      ],
+      "tree_path": "fn.create::method.resize",
+      "source_hash": "sha256:d3f1907a15655c1c00ee757f31e48a24a65dc185ed71683df746d26c1554b28f",
+      "source_anchor": "  return {scene,camera:cam,update(t){sync();u.uT.value=t;},resize(w,h){u.uRes.value.set(w,h);}};"
+    }
+  ]
+}

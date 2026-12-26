@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/capture-surface.ts",
+  "specs": [
+    {
+      "item": "CaptureSurfaceArgs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        58
+      ],
+      "tree_path": "interface.CaptureSurfaceArgs",
+      "source_hash": "sha256:4e4f76c5074b2288a82f15f42ca32c7f63236553ec062f79ceca0244343b84fb",
+      "source_anchor": "export interface CaptureSurfaceArgs {"
+    },
+    {
+      "item": "CapturedFrame",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        61,
+        65
+      ],
+      "tree_path": "interface.CapturedFrame",
+      "source_hash": "sha256:02f277de13421a5eac9601af1ceba1d8821502c70b922acccdd0bab8f21eac10",
+      "source_anchor": "export interface CapturedFrame {"
+    },
+    {
+      "item": "CaptureSurface",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        67,
+        87
+      ],
+      "tree_path": "interface.CaptureSurface",
+      "source_hash": "sha256:e06dac5f2a236dd76b516fdc3a3a8366b2544c2083af67ce83ee83d421d4e08f",
+      "source_anchor": "export interface CaptureSurface {"
+    },
+    {
+      "item": "createCaptureSurface",
+      "reviewed": true,
+      "intent": "创建 Agent 离屏取帧面：构造独立 Compositor 并共享主链 SourceManager 与纹理表，刻意置空 tracker 以消除抖动框；支持按任意目标尺寸离屏渲染，使用 flipY=true 使 readPixels 结果直接为自上而下的 RGBA 行序，并在复制切片返回后解绑默认帧缓冲。",
+      "source_span": [
+        89,
+        144
+      ],
+      "tree_path": "fn.createCaptureSurface",
+      "source_hash": "sha256:078c9c7fba7411f6258769f29ef7b39f67aee126fd3f36eb0df416ee55260705",
+      "source_anchor": "export function createCaptureSurface(a: CaptureSurfaceArgs): CaptureSurface {"
+    }
+  ]
+}

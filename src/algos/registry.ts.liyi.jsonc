@@ -1,0 +1,196 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "registry.ts",
+  "specs": [
+    {
+      "item": "DEFS",
+      "reviewed": true,
+      "intent": "内置算法生成器只读映射表，汇集 bake、sim、gpu-sim、realtime、three、recall 全量内置 def（含归档条目）并按 id 索引。",
+      "source_span": [
+        91,
+        162
+      ],
+      "source_hash": "sha256:d6abb9a93d321d649fe363d984987fdc3e37cb7d4f28c3ecbd3c54d90e1d68cc",
+      "source_anchor": "const DEFS = new Map<string, GeneratorDef>("
+    },
+    {
+      "item": "PLUGIN",
+      "reviewed": true,
+      "intent": "运行期动态挂载的插件生成器注册映射表。",
+      "source_span": [
+        164,
+        164
+      ],
+      "source_hash": "sha256:f4d8894189f765c18d0a43a441c8034f44e81cd7fdd629c9d4cf245fbe076dd0",
+      "source_anchor": "const PLUGIN = new Map<string, GeneratorDef>();"
+    },
+    {
+      "item": "PLUGIN_OWNED",
+      "reviewed": true,
+      "intent": "记录每个 pluginId 所拥有生成器全局 id 集合的索引表，用于插件卸载或重载时清理。",
+      "source_span": [
+        165,
+        165
+      ],
+      "source_hash": "sha256:7915b1d2a24ae9506b083385423f2ffb259acf76cced4311c9df36378e2acd46",
+      "source_anchor": "const PLUGIN_OWNED = new Map<string, Set<string>>();"
+    },
+    {
+      "item": "algoRegistryRevision",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        173,
+        175
+      ],
+      "tree_path": "fn.algoRegistryRevision",
+      "source_hash": "sha256:f05296eb6a118a460c8b3b1564c04df7d1c0296c1aed28c64adf0f80e42320bd",
+      "source_anchor": "export function algoRegistryRevision(): number {"
+    },
+    {
+      "item": "onAlgoRegistryChange",
+      "reviewed": true,
+      "intent": "订阅内置/插件生成器注册表变更通知（主要用于插件挂载与卸载），返回取消订阅函数。",
+      "source_span": [
+        177,
+        182
+      ],
+      "tree_path": "fn.onAlgoRegistryChange",
+      "source_hash": "sha256:8d0dd19a69de8736ab8ee51ab74a2743e01c3c52030b02d7c82213c7a21a7232",
+      "source_anchor": "export function onAlgoRegistryChange(fn: () => void): () => void {"
+    },
+    {
+      "item": "bump",
+      "reviewed": true,
+      "intent": "递增注册表版本号并向快照监听列表广播变更。",
+      "source_span": [
+        184,
+        187
+      ],
+      "tree_path": "fn.bump",
+      "source_hash": "sha256:d349fe581419d13b958baea249f0a931521b86467cc931b92899ec31c2433a15",
+      "source_anchor": "function bump(): void {"
+    },
+    {
+      "item": "getGenerator",
+      "reviewed": true,
+      "intent": "按 id 查找生成器定义，优先查插件表 PLUGIN，再查内置表 DEFS，未找到返回 null。",
+      "source_span": [
+        191,
+        193
+      ],
+      "tree_path": "fn.getGenerator",
+      "source_hash": "sha256:6f6612c38fe434ea9554d37aaabbf8a673dc8c1815c37f912dbeee07656f56da",
+      "source_anchor": "export function getGenerator(id: string): GeneratorDef | null {"
+    },
+    {
+      "item": "GeneratorListEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        195,
+        209
+      ],
+      "tree_path": "interface.GeneratorListEntry",
+      "source_hash": "sha256:87a426ca1dbb829dedb79e540b797f62aa91286813362a8a23b50c6272aa5175",
+      "source_anchor": "export interface GeneratorListEntry {"
+    },
+    {
+      "item": "listGenerators",
+      "reviewed": true,
+      "intent": "列出全部已注册生成器（内置 + 插件）的摘要条目，将 archived 规范化为明确布尔值。",
+      "source_span": [
+        211,
+        230
+      ],
+      "tree_path": "fn.listGenerators",
+      "source_hash": "sha256:97a193a2df578b5edc981b907e4a0573cc81908854c8454711fc1e7de53ad65b",
+      "source_anchor": "export function listGenerators(): GeneratorListEntry[] {"
+    },
+    {
+      "item": "listBuiltinGenerators",
+      "reviewed": true,
+      "intent": "仅列出内置 DEFS 中的生成器摘要，供回归守卫测试与批量导出内置缩略图使用。",
+      "source_span": [
+        233,
+        245
+      ],
+      "tree_path": "fn.listBuiltinGenerators",
+      "source_hash": "sha256:8f4098257c576a09885e76f7583cdf179cd24c56da6f2e1f320f8096628e9bd4",
+      "source_anchor": "export function listBuiltinGenerators(): {"
+    },
+    {
+      "item": "defaultParams",
+      "reviewed": true,
+      "intent": "读取指定生成器的参数默认键值表，未知 id 返回空对象。",
+      "source_span": [
+        247,
+        250
+      ],
+      "tree_path": "fn.defaultParams",
+      "source_hash": "sha256:f4fd66e1070a2f89d51669a0624a028116e5d3a1461de16e64d0d602be1c486c",
+      "source_anchor": "export function defaultParams(id: string): Record<string, number | string> {"
+    },
+    {
+      "item": "listAssetParamKeys",
+      "reviewed": true,
+      "intent": "实时扫描内置与插件全部生成器，收集所有 type===\"asset\" 的参数键名供资源引用清理使用。",
+      "source_span": [
+        261,
+        269
+      ],
+      "tree_path": "fn.listAssetParamKeys",
+      "source_hash": "sha256:45de0980e17f25b1337933a74a086397f4d0fd04b0c58d4d5a2b417a4810d8cb",
+      "source_anchor": "export function listAssetParamKeys(): string[] {"
+    },
+    {
+      "item": "listPluginIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        272,
+        274
+      ],
+      "tree_path": "fn.listPluginIds",
+      "source_hash": "sha256:fd121f272024f9d9d2a7ece56dc5af6e52dfaf31f7d89a363609d5d74843de26",
+      "source_anchor": "export function listPluginIds(): string[] {"
+    },
+    {
+      "item": "PluginGeneratorInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        284,
+        293
+      ],
+      "tree_path": "interface.PluginGeneratorInput",
+      "source_hash": "sha256:91162454afbfdbd6c9c8692280045c47586e016565a34e64c5f9914c5a2ec0a2",
+      "source_anchor": "export interface PluginGeneratorInput {"
+    },
+    {
+      "item": "registerPluginGenerators",
+      "reviewed": true,
+      "intent": "热重载式挂载插件生成器：先卸载同 pluginId 旧定义，校验局部 id 非空/不重复/不与内置冲突后以 realtime 形态写入 PLUGIN（含可选 auxTextures），返回成功列表与问题清单并触发版本号递增。",
+      "source_span": [
+        299,
+        343
+      ],
+      "tree_path": "fn.registerPluginGenerators",
+      "source_hash": "sha256:6778c74b1451d31e7ec618b785748c0dd68bac705754b6b2d95b6b7f3f720826",
+      "source_anchor": "export function registerPluginGenerators("
+    },
+    {
+      "item": "unregisterPluginGenerators",
+      "reviewed": true,
+      "intent": "卸载指定 pluginId 拥有的全部插件生成器条目并递增注册表版本号。",
+      "source_span": [
+        345,
+        351
+      ],
+      "tree_path": "fn.unregisterPluginGenerators",
+      "source_hash": "sha256:423ced452551631d96ffd188a902ad2a4d030f918e002e7c6a2714c68c37e651",
+      "source_anchor": "export function unregisterPluginGenerators(pluginId: string): void {"
+    }
+  ]
+}

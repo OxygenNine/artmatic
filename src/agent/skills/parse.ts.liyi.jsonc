@@ -1,0 +1,183 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "parse.ts",
+  "specs": [
+    {
+      "item": "SkillFormatError",
+      "reviewed": true,
+      "intent": "标识 SKILL.md frontmatter 语法格式错误的专用 Error 子类。",
+      "source_span": [
+        24,
+        29
+      ],
+      "tree_path": "class.SkillFormatError",
+      "source_hash": "sha256:4141358cae583c201c55a112687e29d566ed4cdc786e702ae92d5d3abbb53e2b",
+      "source_anchor": "export class SkillFormatError extends Error {"
+    },
+    {
+      "item": "SkillFormatError::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        25,
+        28
+      ],
+      "tree_path": "class.SkillFormatError::method.constructor",
+      "source_hash": "sha256:ea071ad96af8acb44b887355b5e26dfc9b54d9f9b3763ec6d514f940e7fd1c2c",
+      "source_anchor": "  constructor(message: string) {"
+    },
+    {
+      "item": "SkillFrontmatter",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        38
+      ],
+      "tree_path": "interface.SkillFrontmatter",
+      "source_hash": "sha256:b475d161b663a577323d6f008a56a4aa87136f1cdd8c21cf6d3ddca76c6c0850",
+      "source_anchor": "export interface SkillFrontmatter {"
+    },
+    {
+      "item": "ParsedSkill",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        44
+      ],
+      "tree_path": "interface.ParsedSkill",
+      "source_hash": "sha256:1261aadccb20262835cdd545cc58c2742fe3c12d650d0964c6995e3f3f6026fb",
+      "source_anchor": "export interface ParsedSkill {"
+    },
+    {
+      "item": "SKILL_NAME_RE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        47,
+        47
+      ],
+      "source_hash": "sha256:0aabc43519d41cf961836222b6867a90a1c6c4a7ae0dad63dfdfff9516845a84",
+      "source_anchor": "export const SKILL_NAME_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;"
+    },
+    {
+      "item": "SKILL_NAME_MAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        48,
+        48
+      ],
+      "source_hash": "sha256:9dbebc374ccb3d9851893a92aa45b7f9d7b84ea042f102a86361ce12264ccf25",
+      "source_anchor": "export const SKILL_NAME_MAX = 64;"
+    },
+    {
+      "item": "SKILL_DESC_MAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        49
+      ],
+      "source_hash": "sha256:84a5b38b1dda478fe2600045d528fca538f73c73019cba23270b717ad9a0962f",
+      "source_anchor": "export const SKILL_DESC_MAX = 1024;"
+    },
+    {
+      "item": "SKILL_COMPAT_MAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        50,
+        50
+      ],
+      "source_hash": "sha256:540c3bbd4bb1527c86280113713d9b1cfbf6ce927e8e1e1b232d2aa7ac46f727",
+      "source_anchor": "export const SKILL_COMPAT_MAX = 500;"
+    },
+    {
+      "item": "Field",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        58
+      ],
+      "tree_path": "interface.Field",
+      "source_hash": "sha256:57b21717fa0e9ce1eb7a6d946ad8e99b4fc7c5bc947923960cb3a2cb697514b9",
+      "source_anchor": "interface Field {"
+    },
+    {
+      "item": "parseSkill",
+      "reviewed": true,
+      "intent": "解析 SKILL.md 顶部的 --- YAML frontmatter 与正文（保留正文原始缩进），提取核心四键并将未知键存入 extra，语法缺失时抛 SkillFormatError。",
+      "source_span": [
+        60,
+        82
+      ],
+      "tree_path": "fn.parseSkill",
+      "source_hash": "sha256:e02fdcadd6b42d5cee2ae60ff1559bcc358c2d3c13f985eaaf40cec2616b7e66",
+      "source_anchor": "export function parseSkill(raw: string, where = 'SKILL.md'): ParsedSkill {"
+    },
+    {
+      "item": "readFields",
+      "reviewed": true,
+      "intent": "扫描 frontmatter 键值行与缩进续行，拒绝首行缩进、非法键名或重复字段后逐个求解字段字符串。",
+      "source_span": [
+        84,
+        105
+      ],
+      "tree_path": "fn.readFields",
+      "source_hash": "sha256:9e31e32208e750891a175b3a544d6ed841eff92aa9b8314701099f02476dd1ee",
+      "source_anchor": "function readFields(head: string[], where: string): Record<string, string> {"
+    },
+    {
+      "item": "fieldValue",
+      "reviewed": true,
+      "intent": "分派求解单个 frontmatter 字段：> / | 交由块标量解析，普通多行纯标量报错，单行交由引号/纯标量解析。",
+      "source_span": [
+        107,
+        116
+      ],
+      "tree_path": "fn.fieldValue",
+      "source_hash": "sha256:de6c348872efe3355439b0bd1b600cdc9ddb7eb8f5298efb25b99c94d67b0fc9",
+      "source_anchor": "function fieldValue(f: Field, where: string): string {"
+    },
+    {
+      "item": "block",
+      "reviewed": true,
+      "intent": "解析 YAML >（折叠段落）或 |（保留换行）块标量，剥除公共最小缩进并拒绝空块。",
+      "source_span": [
+        119,
+        144
+      ],
+      "tree_path": "fn.block",
+      "source_hash": "sha256:c46496b230757bcd08558d0f82701ff7f093a20c15faf6724192837f277378ad",
+      "source_anchor": "function block(lines: string[], mode: '>' | '|', where: string, key: string): string {"
+    },
+    {
+      "item": "scalar",
+      "reviewed": true,
+      "intent": "解析单行双引号（JSON 转义）、单引号（'' 转义）或裸标量值，未闭合引号抛出 SkillFormatError。",
+      "source_span": [
+        146,
+        160
+      ],
+      "tree_path": "fn.scalar",
+      "source_hash": "sha256:f15c962aa54a29a153f50be710b2ad4830a5c0f767e0b593673c30ea628669b9",
+      "source_anchor": "function scalar(v: string, where: string, key: string): string {"
+    },
+    {
+      "item": "validateSkill",
+      "reviewed": true,
+      "intent": "执行 SKILL.md 语义校验：检查 name 字符集/长度/与目录名一致、description 非空与长度、compatibility 长度及正文非空，返回问题列表而不抛异常。",
+      "source_span": [
+        168,
+        192
+      ],
+      "tree_path": "fn.validateSkill",
+      "source_hash": "sha256:75ace4b9e9b6a79c19ba4674652896bb11349841402b591fb924fbf4463d60cb",
+      "source_anchor": "export function validateSkill(skill: ParsedSkill, dir: string, where = 'SKILL.md'): string[] {"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "agent-memo.ts",
+  "specs": [
+    {
+      "item": "AgentMemo",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        29
+      ],
+      "tree_path": "interface.AgentMemo",
+      "source_hash": "sha256:d7154a60a22f0bfe401395b5cf93e974b2f452d43f04ccaec75fee20cb324046",
+      "source_anchor": "export interface AgentMemo {"
+    },
+    {
+      "item": "memoFileName",
+      "reviewed": true,
+      "intent": "按笔记类型映射文件名：'plan' 对应 AGENT_PLAN_FILE，其余对应 AGENT_NOTE_FILE。",
+      "source_span": [
+        31,
+        33
+      ],
+      "tree_path": "fn.memoFileName",
+      "source_hash": "sha256:c84f3f8740a1833f5285a97e95ae7398ecb444adf40c11d15a3771f107ede186",
+      "source_anchor": "function memoFileName(kind: AgentMemoKind): string {"
+    },
+    {
+      "item": "readAgentMemo",
+      "reviewed": true,
+      "intent": "从 agent/ 只读读取指定类型的笔记文本并附带 memoRev 摘要，目录解析失败、读错或缺失文件均返回 null。",
+      "source_span": [
+        36,
+        52
+      ],
+      "tree_path": "fn.readAgentMemo",
+      "source_hash": "sha256:500b64fc7b605f98a9e31838edf63c4bc749701bdd41c5fa9b0a1077b86d030f",
+      "source_anchor": "export async function readAgentMemo(dir: FsDirHandle, kind: AgentMemoKind): Promise<AgentMemo | null> {"
+    },
+    {
+      "item": "WriteMemoResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        54
+      ],
+      "tree_path": "type.WriteMemoResult",
+      "source_hash": "sha256:a642f3adce01bd7194c83fa93b86b61c978ef51cdd035d67baa51eb8e41eb50f",
+      "source_anchor": "export type WriteMemoResult = { ok: true; rev: string } | { ok: false; reason: 'too-long'; limit: number };"
+    },
+    {
+      "item": "writeAgentMemo",
+      "reviewed": true,
+      "intent": "校验文本长度不超过 MEMO_MAX_CHARS[kind] 后，确保 agent/ 目录存在并原子写入笔记文件，返回结果与新内容摘要。",
+      "source_span": [
+        57,
+        67
+      ],
+      "tree_path": "fn.writeAgentMemo",
+      "source_hash": "sha256:79129dedf1f507cfcb2f458e60e4a6459cd954566f9bd860e06d50dcafca72ad",
+      "source_anchor": "export async function writeAgentMemo("
+    }
+  ]
+}

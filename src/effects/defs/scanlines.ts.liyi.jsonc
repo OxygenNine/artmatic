@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scanlines.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:a5b54064debca81b3b5bcb15e43a600962f103d439c6714bfce49b715edbfdba",
+      "source_anchor": "export const id = 'scanlines';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:36fd692971b854eb0267c5e44dd2e80516ba0d0fb3d6943f5be15e2474a5ce31",
+      "source_anchor": "export const nameKey = 'fx.scanlines';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义扫描线特效参数：压暗强度 intensity（0..1，默认 0.25）与线间距像素数 spacing（1..8，步进 1，默认 3）。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:468691d027d5441b7fa96c686493bc8f4ce8a504848df0be88c4bb96005ca4e6",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

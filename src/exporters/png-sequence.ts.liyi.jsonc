@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "png-sequence.ts",
+  "specs": [
+    {
+      "item": "PngSequenceOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        30
+      ],
+      "tree_path": "interface.PngSequenceOptions",
+      "source_hash": "sha256:f5b268bcb38c54491e69077363986c3ce87384456ec2bad4b58dca93e46ce8a0",
+      "source_anchor": "export interface PngSequenceOptions {"
+    },
+    {
+      "item": "PngSequenceSink",
+      "reviewed": true,
+      "intent": "基于 fflate 的 PNG 序列导出后端：支持将帧暂存内存后 level 0 打包为 zip Blob，或通过 ZipPassThrough 增量流式写入 SaveStream。",
+      "source_span": [
+        32,
+        113
+      ],
+      "tree_path": "class.PngSequenceSink",
+      "source_hash": "sha256:a7cc6770445bf130f6724ecb6cd7aded15b5e5d196d63226153f5f95a4ed4f64",
+      "source_anchor": "export class PngSequenceSink implements FrameSink {"
+    },
+    {
+      "item": "PngSequenceSink::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        42
+      ],
+      "tree_path": "class.PngSequenceSink::method.constructor",
+      "source_hash": "sha256:7e79b6b9acfd57fe0ff3f6ea056c8d79971ea16301c4998fbaa6a4ef18b062b9",
+      "source_anchor": "  constructor(opts: PngSequenceOptions = {}) {"
+    },
+    {
+      "item": "PngSequenceSink::configure",
+      "reviewed": true,
+      "intent": "重置内存帧映射与流式写盘状态；若存在 stream 则创建同步产块并串行排入 writeChunk 的增量 Zip 实例。",
+      "source_span": [
+        44,
+        62
+      ],
+      "tree_path": "class.PngSequenceSink::method.configure",
+      "source_hash": "sha256:8e2cb77b0dbe0934203151a921d915ae7129ab0099ff6c4b484ee834b40784ee",
+      "source_anchor": "  async configure(_size: { w: number; h: number }, _fps: number, _codec: string): Promise<void> {"
+    },
+    {
+      "item": "PngSequenceSink::writeChunk",
+      "reviewed": true,
+      "intent": "复制 fflate 复用缓冲区中的非空字节块并串联追加到 stream.write 异步写入链。",
+      "source_span": [
+        64,
+        70
+      ],
+      "tree_path": "class.PngSequenceSink::method.writeChunk",
+      "source_hash": "sha256:8797a2b679bafef7ffbd83411ade40d7fbf4b37ad26f49217b66d3431da673eb",
+      "source_anchor": "  private writeChunk(chunk: Uint8Array): void {"
+    },
+    {
+      "item": "PngSequenceSink::submit",
+      "reviewed": true,
+      "intent": "通过 canvas.toBlob 异步编码单帧 PNG（为空抛错）并生成 5 位帧号文件名；流式模式经 ZipPassThrough 推入并等待 writes 队列完成形成背压，内存模式存入 files 表。",
+      "source_span": [
+        72,
+        89
+      ],
+      "tree_path": "class.PngSequenceSink::method.submit",
+      "source_hash": "sha256:ca9403a9617879bd7b524cea82ae2d40f723571f675dbb87f5b3243b49e9c3b5",
+      "source_anchor": "  async submit(frameIndex: number, source: HTMLCanvasElement): Promise<void> {"
+    },
+    {
+      "item": "PngSequenceSink::finalize",
+      "reviewed": true,
+      "intent": "内存模式以 level 0 调用 zipSync 并复制到独立 ArrayBuffer 返回 application/zip Blob；流式模式结束 Zip 流、等待写入与错误检查后关闭写流并返回文件名。",
+      "source_span": [
+        91,
+        105
+      ],
+      "tree_path": "class.PngSequenceSink::method.finalize",
+      "source_hash": "sha256:012af8a2406911903b17a1642d589d42efc604af8db0074d568f5eeb68594f45",
+      "source_anchor": "  async finalize(): Promise<Blob | string> {"
+    },
+    {
+      "item": "PngSequenceSink::cancel",
+      "reviewed": true,
+      "intent": "清空暂存帧表与 Zip 实例并调用 stream.abort() 放弃未落盘的流式目标。",
+      "source_span": [
+        108,
+        112
+      ],
+      "tree_path": "class.PngSequenceSink::method.cancel",
+      "source_hash": "sha256:1010e6b9a9d6279163ac6efabedeb041b9432e4abd1c0ba79482c0eece831d31",
+      "source_anchor": "  async cancel(): Promise<void> {"
+    }
+  ]
+}

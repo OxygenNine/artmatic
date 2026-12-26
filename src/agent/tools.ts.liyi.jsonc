@@ -1,0 +1,137 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tools.ts",
+  "specs": [
+    {
+      "item": "ToolParamKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        37
+      ],
+      "tree_path": "type.ToolParamKind",
+      "source_hash": "sha256:2b856034fd561a9879c21874bf12fb35331ca2834f0f257310a99c6f83362c35",
+      "source_anchor": "export type ToolParamKind ="
+    },
+    {
+      "item": "ToolParam",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        50
+      ],
+      "tree_path": "interface.ToolParam",
+      "source_hash": "sha256:1d7799e667b10ca0585114489f1fbfc9325464618ddba52f08bc2cccdccbe95d",
+      "source_anchor": "export interface ToolParam {"
+    },
+    {
+      "item": "ToolSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        52,
+        82
+      ],
+      "tree_path": "interface.ToolSpec",
+      "source_hash": "sha256:b5d2e9fa941669ec12daa89f4f6039e97efee2236bf524bb83dda098ccf6e42d",
+      "source_anchor": "export interface ToolSpec {"
+    },
+    {
+      "item": "ToolAvailability",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        85,
+        90
+      ],
+      "tree_path": "interface.ToolAvailability",
+      "source_hash": "sha256:7d752991c471ca1ebe13cc062638b52ccaaf3d2e9100d95d86c74bc1e3e5bce4",
+      "source_anchor": "export interface ToolAvailability {"
+    },
+    {
+      "item": "toolsFor",
+      "reviewed": true,
+      "intent": "按当前会话的 search/fetch/subagents 开关过滤 AGENT_TOOLS（subagents 缺省视为开启），避免将不可用工具暴露给模型。",
+      "source_span": [
+        93,
+        100
+      ],
+      "tree_path": "fn.toolsFor",
+      "source_hash": "sha256:37dd446edea54c1103004d9f1e569daf7cdc83e99008593c666259549e313ff1",
+      "source_anchor": "export function toolsFor(availability: ToolAvailability, all: readonly ToolSpec[] = AGENT_TOOLS): ToolSpec[] {"
+    },
+    {
+      "item": "AGENT_TOOLS",
+      "reviewed": true,
+      "intent": "应用内 Agent 的全量工具声明真源（与 mcp/tools.mjs 保持名前缀对应与必填参数一致），定义每个工具的英文 API 描述、参数类型/JSON Schema、writes 事务标记及 meta/slow/appOnly/requires 属性。",
+      "source_span": [
+        413,
+        2772
+      ],
+      "source_hash": "sha256:b7dc88cd3d3988e7dd5d42a2b9fff0452f23cf3bf9286d61d95ecd44be53762d",
+      "source_anchor": "export const AGENT_TOOLS: ToolSpec[] = ["
+    },
+    {
+      "item": "TOOL_BY_NAME",
+      "reviewed": true,
+      "intent": "由 AGENT_TOOLS 派生的工具名到 ToolSpec 查找索引，供会话层与执行器使用。",
+      "source_span": [
+        2775,
+        2775
+      ],
+      "source_hash": "sha256:e8576de87fc6679a1d7acafadc2009abbd6a4e854b4d08b1bd7c94186daf3912",
+      "source_anchor": "export const TOOL_BY_NAME = new Map(AGENT_TOOLS.map((t) => [t.name, t]));"
+    },
+    {
+      "item": "paramSchema",
+      "reviewed": true,
+      "intent": "将单个 ToolParam 转换为 JSON Schema 属性定义，json 类型在提供 schema 时合并嵌套字段定义。",
+      "source_span": [
+        2779,
+        2834
+      ],
+      "tree_path": "fn.paramSchema",
+      "source_hash": "sha256:a5d7e040439c96a0a9c6e20ac6b402b83256ff0807bbb0843d38418a50df99a2",
+      "source_anchor": "function paramSchema(param: ToolParam): Record<string, unknown> {"
+    },
+    {
+      "item": "OpenAiTool",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2836,
+        2839
+      ],
+      "tree_path": "interface.OpenAiTool",
+      "source_hash": "sha256:7eccc5f5ad3f7c8627a66e4c8757d9d558bdc4bd194ee43116eb6341ff1101dc",
+      "source_anchor": "export interface OpenAiTool {"
+    },
+    {
+      "item": "toolParameters",
+      "reviewed": true,
+      "intent": "将 ToolSpec 的 params 列表编译为禁用 additionalProperties 的顶层 JSON Schema object（OpenAI 与 Anthropic 共用）。",
+      "source_span": [
+        2848,
+        2856
+      ],
+      "tree_path": "fn.toolParameters",
+      "source_hash": "sha256:e99ef24a9722a15e975f8309ecfbea51a653d7bf421a85a0eb76d80e970b6bd7",
+      "source_anchor": "export function toolParameters(spec: ToolSpec): Record<string, unknown> {"
+    },
+    {
+      "item": "openAiTools",
+      "reviewed": true,
+      "intent": "将指定工具列表映射为 OpenAI Chat Completions 所需的 function tool 描述数组。",
+      "source_span": [
+        2859,
+        2864
+      ],
+      "tree_path": "fn.openAiTools",
+      "source_hash": "sha256:ad53e609272d5cf8a5f82bbd16ac718e40ea61893cf5d6ef9c8ceea79f7e5054",
+      "source_anchor": "export function openAiTools(specs: readonly ToolSpec[] = AGENT_TOOLS): OpenAiTool[] {"
+    }
+  ]
+}

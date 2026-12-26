@@ -1,0 +1,182 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/demo-project.ts",
+  "specs": [
+    {
+      "item": "DEMO_ASSET_ID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        55,
+        55
+      ],
+      "source_hash": "sha256:a755e621d6504c7f4d077fe1cb5f435f15292b65684fe12b23812b3b450399d2",
+      "source_anchor": "export const DEMO_ASSET_ID = 'demo-song';"
+    },
+    {
+      "item": "DEMO_DURATION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        56
+      ],
+      "source_hash": "sha256:447d5df5650efba2f334454bfc64d592512998b39b445c0c4c39cd4aae8c62e8",
+      "source_anchor": "export const DEMO_DURATION = 24;"
+    },
+    {
+      "item": "S2",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        59,
+        59
+      ],
+      "source_hash": "sha256:2cda979b6226c3464c9ed3e710bb0c0204889ead770cb87ecc18777a7706b9f4",
+      "source_anchor": "const S2 = 8;"
+    },
+    {
+      "item": "S3",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        60,
+        60
+      ],
+      "source_hash": "sha256:912d73f3c6dc9fa21ebcc780524ad10878659c9646835361fb2864f4cef085aa",
+      "source_anchor": "const S3 = 16;"
+    },
+    {
+      "item": "createBlankProject",
+      "reviewed": true,
+      "intent": "创建至少包含一条视觉轨 V1 与一条音频轨 A1 的空白工程，不返回空轨道列表。",
+      "source_span": [
+        68,
+        75
+      ],
+      "tree_path": "fn.createBlankProject",
+      "source_hash": "sha256:f0fffdb7e8b9185cc6a7c6f17e3620a09b8a9f36e79348c16cec74829e490c4a",
+      "source_anchor": "export function createBlankProject(name = tr('proj.unnamed')): Project {"
+    },
+    {
+      "item": "baseClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        79,
+        81
+      ],
+      "tree_path": "fn.baseClip",
+      "source_hash": "sha256:5375be2a6fc3ee06ab961992bb1221c17902f32307544c09ca26d4001ec19873",
+      "source_anchor": "function baseClip(id: string, start: number, end: number, label: string) {"
+    },
+    {
+      "item": "IDENTITY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        84
+      ],
+      "source_hash": "sha256:fa421166ab4e36a39143e7747d515d12fdbba6bd34caa03bb66c48264dea2df3",
+      "source_anchor": "const IDENTITY = { x: 0.5, y: 0.5, sx: 1, sy: 1, rot: 0 };"
+    },
+    {
+      "item": "AlgoClipOpts",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        86,
+        99
+      ],
+      "tree_path": "interface.AlgoClipOpts",
+      "source_hash": "sha256:1d68e30861018798582f4ac5311fd632c1a290603f95b1a24f6d4a4bb53e4371",
+      "source_anchor": "interface AlgoClipOpts {"
+    },
+    {
+      "item": "algoClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        101,
+        114
+      ],
+      "tree_path": "fn.algoClip",
+      "source_hash": "sha256:93aac9a7fdbc2a5ab5e508e25fdf4b00187b239b6ba0ba4ab132e6648e83b8ff",
+      "source_anchor": "function algoClip(o: AlgoClipOpts): SourceClip {"
+    },
+    {
+      "item": "fx",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        117,
+        123
+      ],
+      "tree_path": "fn.fx",
+      "source_hash": "sha256:39c9b2bbaa2a9d156e437ebd17e8e2fc9ee9cf904e6aa9da92ae80049814b33a",
+      "source_anchor": "function fx("
+    },
+    {
+      "item": "effectClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        125,
+        134
+      ],
+      "tree_path": "fn.effectClip",
+      "source_hash": "sha256:f0f9044eaaefd4aff15d75e71ab7db1b194cfe32a1536e8a82f431254e817748",
+      "source_anchor": "function effectClip("
+    },
+    {
+      "item": "glitchCurve",
+      "reviewed": true,
+      "intent": "生成带全程底噪与两处段首峰值的故障强度曲线。",
+      "source_span": [
+        144,
+        156
+      ],
+      "tree_path": "fn.glitchCurve",
+      "source_hash": "sha256:221f85d3d50d5f7b89c4f623e352c981c0e053d90af8dd0d11b0e62bd169e75a",
+      "source_anchor": "function glitchCurve(base: number, peak: number): Curve {"
+    },
+    {
+      "item": "titleDocument",
+      "reviewed": true,
+      "intent": "构造 1920×1080 演示标题排版文档，保持线元素位于文字元素下方。",
+      "source_span": [
+        159,
+        191
+      ],
+      "tree_path": "fn.titleDocument",
+      "source_hash": "sha256:f08e3b3d1757d664e739ce5f803b13e1aa4a75894c4fb7afa54fe5b2bea40a76",
+      "source_anchor": "function titleDocument() {"
+    },
+    {
+      "item": "createDemoProject",
+      "reviewed": true,
+      "intent": "构建零外部资产的确定性 24 秒开箱演示工程（固定 ID、按前景到背景排序的 V6→V1 视觉轨加 A1、三段式段落标记），覆盖 realtime/bake/sim/排版/转场/参数曲线/反馈特效全部通路且首帧非黑。",
+      "source_span": [
+        193,
+        446
+      ],
+      "tree_path": "fn.createDemoProject",
+      "source_hash": "sha256:582207ce99253c6bc732369e76459f90a8a234f86eba8bb6d4e10c0e4bbb3e6e",
+      "source_anchor": "export function createDemoProject(): Project {"
+    },
+    {
+      "item": "demoProjectJson",
+      "reviewed": true,
+      "intent": "通过 stringifyProject 序列化默认演示工程生成确定性 JSON 文本，供内置范例对比与导出。",
+      "source_span": [
+        454,
+        456
+      ],
+      "tree_path": "fn.demoProjectJson",
+      "source_hash": "sha256:3f7071703f623720e9ccbf6ed22ecb17d87d06f63ac2bd0b43e1744bfa839e7d",
+      "source_anchor": "export function demoProjectJson(): string {"
+    }
+  ]
+}

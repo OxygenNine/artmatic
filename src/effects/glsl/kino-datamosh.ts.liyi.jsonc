@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "kino-datamosh.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "两 pass 运动估计数据融毁着色器：prePasses[0] 同时开启 delayedInput 与 feedback，对比 u_original（当前帧）与 u_texture（上一帧）做一步 Lucas-Kanade 光流估计并叠加随 u_time 变化的随机扩散更新位移与累积权重；主 pass 开启 feedback，沿位移矢量采样 u_feedback 并结合高对比余弦 DCT 块掩码与 u_quality 概率刷新混回 u_original，保留 src.a。",
+      "source_span": [
+        36,
+        99
+      ],
+      "source_hash": "sha256:bdd2dab6813d9c46971c2b4f38ede26dca4132a8056094d3d89941bed98302cb",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

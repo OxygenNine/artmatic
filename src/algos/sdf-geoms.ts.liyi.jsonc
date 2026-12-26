@@ -1,0 +1,63 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sdf-geoms.ts",
+  "specs": [
+    {
+      "item": "MENGER_GEOM",
+      "reviewed": true,
+      "intent": "可复用 Menger 海绵/地毯 SDF 几何体定义：支持海绵(3D)与地毯(XZ 平面挖孔)两种形态、递归深度 depth(2..5)、沿 Y 轴扭转 twistY 与无限周期折叠模式（无限模式下禁用扭转与外框限制以防断裂或全屏误命中）。",
+      "source_span": [
+        30,
+        89
+      ],
+      "source_hash": "sha256:57beb7fdaf2abb741efcc9f86910f6f2000f27f549508742f388ff1231733bef",
+      "source_anchor": "export const MENGER_GEOM: SdfGeom = {"
+    },
+    {
+      "item": "MANDELBULB_GEOM",
+      "reviewed": true,
+      "intent": "可复用 Mandelbulb 三维球坐标分形 SDF 几何体定义：实现 z<-z^power+p 球坐标幂迭代与解析导数距离估计 0.5*log(r)*r/dr，暴露 power、iter、bail 三个参数。",
+      "source_span": [
+        107,
+        145
+      ],
+      "source_hash": "sha256:a5aacdfcd9dadc8a545df597c24ada6dff45ba5545100cecd29d5e2aa659d43d",
+      "source_anchor": "export const MANDELBULB_GEOM: SdfGeom = {"
+    },
+    {
+      "item": "APOLLONIAN_GEOM",
+      "reviewed": true,
+      "intent": "可复用阿波罗尼奥斯球堆叠 IFS SDF 几何体定义：周期折叠至 [-1,1]^3 后以固定 u_scale/r^2 反演并累积雅可比 s，返回 0.25*|p.y|/s 距离估计，天然支持无限空间折叠。",
+      "source_span": [
+        165,
+        201
+      ],
+      "source_hash": "sha256:087c171da898cc6df4b0316a877563304099aae0fd9f055ded89363e4fbca601",
+      "source_anchor": "export const APOLLONIAN_GEOM: SdfGeom = {"
+    },
+    {
+      "item": "SDF_GEOMS",
+      "reviewed": true,
+      "intent": "可拼装 SDF 几何体注册字典（menger/mandelbulb/apollonian），供 scene3d 与单几何生成器共享。",
+      "source_span": [
+        204,
+        208
+      ],
+      "source_hash": "sha256:93466e41e9035718131bacf8e832b64e6b7a99ca85bb295baa554d4c51fbfe1c",
+      "source_anchor": "export const SDF_GEOMS: Record<string, SdfGeom> = {"
+    },
+    {
+      "item": "getSdfGeom",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        210,
+        212
+      ],
+      "tree_path": "fn.getSdfGeom",
+      "source_hash": "sha256:5d580d74542b401a693206d46a1ce47937c542573a0fda66df29dce2b0ea5e34",
+      "source_anchor": "export function getSdfGeom(id: string): SdfGeom | null {"
+    }
+  ]
+}

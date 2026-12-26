@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "outline.ts",
+  "specs": [
+    {
+      "item": "blobPoints",
+      "reviewed": true,
+      "intent": "围绕圆心等角加微扰采样 count 个顶点，并仅向内按 roughness 缩减半径，生成保证不超出 radius 的闭合有机形控制点列表。",
+      "source_span": [
+        14,
+        32
+      ],
+      "tree_path": "fn.blobPoints",
+      "source_hash": "sha256:62c278b55f1deebca8aac5c86df2f1be1baaac3922d050a29728122adfda2c17",
+      "source_anchor": "function blobPoints("
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "blob 生成器 build 方法：调用 blobPoints 生成居中的单个闭合 Catmull-Rom 有机曲线形状。",
+      "source_span": [
+        44,
+        52
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:efc44c925ae0ac8c79129a91321b20e902a33714aea980cb1a4e3284685b7437",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "splat 生成器 build 方法：生成中心主有机形与 blobs 个外围小有机斑点（中心距夹至 48 - size 内防越界），合并为单一 d 路径。",
+      "source_span": [
+        67,
+        92
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:84ce6c7e9d759af84502e39a0f0d19ddb6e93f8fd87563284c98bccc98617566",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "glitchsplit 生成器 build 方法：将同心圆环按 segments 竖条做奇偶反向水平错移，并用 96 点采样解析各竖条内的圆弧角区间输出切片 band 图元。",
+      "source_span": [
+        107,
+        166
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:565a38a0dc1d6c77aceda253e1f41913a19794f4bf9243fc0fbb2a64dc87f208",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "OUTLINE_GENERATORS",
+      "reviewed": true,
+      "intent": "轮廓族生成器导出列表（blob、splat、glitchsplit）。",
+      "source_span": [
+        169,
+        169
+      ],
+      "source_hash": "sha256:c96ca39be74c406b5000aa5c80be33d01463a6169f7fee585b30c87b80e1156d",
+      "source_anchor": "export const OUTLINE_GENERATORS: SvgGenSpec[] = [blob, splat, glitchsplit];"
+    }
+  ]
+}

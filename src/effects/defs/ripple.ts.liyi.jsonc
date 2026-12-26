@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ripple.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:9772ed385fa78d8414cb7af5e279e233b21816a81204fff60ca685cef67d2612",
+      "source_anchor": "export const id = 'ripple';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:677a80136d43d08d06772e0da3e326e65705a5c8641aff17b28ebb85c4beb5a3",
+      "source_anchor": "export const nameKey = 'fx.ripple';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义涟漪特效参数：像素位移幅度 amount（0..100，默认 10）、空间频率 frequency（1..30，默认 8）与扩散速度 speed（0.1..5，默认 1）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:fd66d0b05f8509f32db18cd1f5fbae6759cdc5e6540d720da0cee6383317db55",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

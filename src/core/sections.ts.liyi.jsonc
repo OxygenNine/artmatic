@@ -1,0 +1,114 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/sections.ts",
+  "specs": [
+    {
+      "item": "MAX_NAME",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:f3d4b07c85028a0592e8e76ef9c237420a94655b8de6219b07d2434a30428691",
+      "source_anchor": "const MAX_NAME = 60;"
+    },
+    {
+      "item": "sortSections",
+      "reviewed": true,
+      "intent": "按 start 升序稳定排序段落列表（同起点保持原相对顺序）。",
+      "source_span": [
+        34,
+        36
+      ],
+      "tree_path": "fn.sortSections",
+      "source_hash": "sha256:bcb8295d156d172a49932a74b91b94e960a398abc043fbf05e995c695c12cb8f",
+      "source_anchor": "export function sortSections(list: readonly Section[]): Section[] {"
+    },
+    {
+      "item": "sanitizeSections",
+      "reviewed": true,
+      "intent": "永不抛错地清洗段落列表：丢弃非对象、缺 id 或 start 非法/负值的条目，截断过长名称，无效 color 删键回落而非丢整条，最终按 start 稳定排序。",
+      "source_span": [
+        44,
+        64
+      ],
+      "tree_path": "fn.sanitizeSections",
+      "source_hash": "sha256:b4637f671239c610e4c506e345bb20863bc4466030076fc2a4565ddf2d76ac18",
+      "source_anchor": "export function sanitizeSections(raw: unknown): Section[] {"
+    },
+    {
+      "item": "sectionAt",
+      "reviewed": true,
+      "intent": "返回包含 t 时刻的段落（起点不晚于 t 的最后一段，含 1e-9 容差）；无段落时返回 null。",
+      "source_span": [
+        67,
+        73
+      ],
+      "tree_path": "fn.sectionAt",
+      "source_hash": "sha256:656f11aad314005a36105030c1e7de59628a296396cd170d9a16ac9fe386ca99",
+      "source_anchor": "export function sectionAt(sections: readonly Section[], t: number): Section | null {"
+    },
+    {
+      "item": "sectionEnd",
+      "reviewed": true,
+      "intent": "计算指定段落的右边界（即下一段更晚起点或工程结尾，两者取小），不强制钳制重叠情况。",
+      "source_span": [
+        81,
+        88
+      ],
+      "tree_path": "fn.sectionEnd",
+      "source_hash": "sha256:0df731cb134f78b2cd70ff6392cdaba4117445e1fa809151e68ea856acde835b",
+      "source_anchor": "export function sectionEnd(sections: readonly Section[], section: Section, projectDuration: number): number {"
+    },
+    {
+      "item": "SnapExtras",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        93,
+        103
+      ],
+      "tree_path": "interface.SnapExtras",
+      "source_hash": "sha256:aa29afb8080afde77694871c0fe87156e8bebc022307208de90c54a665312bcf",
+      "source_anchor": "export interface SnapExtras {"
+    },
+    {
+      "item": "snapTimeWithSections",
+      "reviewed": true,
+      "intent": "带硬点（段落起点与手动节奏点）的时间吸附：常规模式下在网格吸附结果基础上让容差内更近的硬点胜出（节奏点使用不超过 BEAT_MARK_SNAP_SEC 的更紧容差）；magnet 模式下委托 snapToElements。",
+      "source_span": [
+        124,
+        156
+      ],
+      "tree_path": "fn.snapTimeWithSections",
+      "source_hash": "sha256:2dcf1f7b5f61382dbc7be0adc6280975a55698c16611591e4bc9ce1735c58c41",
+      "source_anchor": "export function snapTimeWithSections("
+    },
+    {
+      "item": "snapToElements",
+      "reviewed": true,
+      "intent": "magnet 模式吸附：完全忽略拍网格，仅在屏幕像素换算的同一容差内吸附段落起点、节奏点与（排除 skipClipIds 后的）片段边界，同距离按段落 → 节奏点 → 边界优先。",
+      "source_span": [
+        165,
+        188
+      ],
+      "tree_path": "fn.snapToElements",
+      "source_hash": "sha256:b90500bfa907e25a3b6d9a64ad08536f85e64a6fb89f84a058a4bdc5299daf72",
+      "source_anchor": "function snapToElements("
+    },
+    {
+      "item": "nextSectionName",
+      "reviewed": true,
+      "intent": "通过调用方提供的本地化模板 nameFor(n) 生成首个不与现有段落重名的默认名称。",
+      "source_span": [
+        198,
+        208
+      ],
+      "tree_path": "fn.nextSectionName",
+      "source_hash": "sha256:c7167e4e97ef5fbc5d5e59d8e945f2e36c19aeb01f7178458bf3fa56eacd8223",
+      "source_anchor": "export function nextSectionName("
+    }
+  ]
+}

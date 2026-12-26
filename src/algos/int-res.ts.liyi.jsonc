@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "int-res.ts",
+  "specs": [
+    {
+      "item": "intResSize",
+      "reviewed": true,
+      "intent": "将 intRes 参数（'auto' 或高度数字串）结合渲染目标宽高比换算为内部渲染尺寸，高度钳制在 [240, 1440]（非法回退 480，未知画幅回退 16:9）。",
+      "source_span": [
+        27,
+        33
+      ],
+      "tree_path": "fn.intResSize",
+      "source_hash": "sha256:33069aafb8dada73032255d29eefd7632aba2c5a43922f8d4005bea3f6793aa0",
+      "source_anchor": "export function intResSize(v: string, renderW: number, renderH: number): { w: number; h: number } {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "petri.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:194c129710b776040239eb5946e1a30df1012e311f5abbff7db141be91c3733d",
+      "source_anchor": "export const id = 'petri';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:42de2e872d02d8c7817e4aa040d3108da5d9324bd2cedf6884bd6cd28fb460bb",
+      "source_anchor": "export const nameKey = 'fx.petri';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明培养皿循环反应特效参数：reaction（0..1，默认 0.3）控制 RGB 三试剂反应速率（默认偏向稳定螺旋波而非高值区剧烈翻搅）；drift（0..1，默认 0.72）控制三通道 120° 交错输运漂移强度与方向；scale（0..1，默认 0.3）调整 3×3 反应与漂移的像素步长；takeover（0..1，默认 0.45）控制模拟接管程度以压低原帧混回率。",
+      "source_span": [
+        5,
+        21
+      ],
+      "source_hash": "sha256:272c632ed3db75c7d35c21210e803c05d51aae3b6a6d1dcac37603a5a0395e97",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,1361 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "CONTROL_API_VERSION",
+      "reviewed": true,
+      "intent": "控制平面协议主版本号常量，用于网关握手与客户端兼容校验。",
+      "source_span": [
+        65,
+        65
+      ],
+      "source_hash": "sha256:10dc2c5ac1f8a34e1f0d48dca950b9378b77e84c993a3fb980c758251e8a59f9",
+      "source_anchor": "export const CONTROL_API_VERSION = 8;"
+    },
+    {
+      "item": "NewProjectSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        73,
+        79
+      ],
+      "tree_path": "interface.NewProjectSpec",
+      "source_hash": "sha256:8db41e80731c01af249c1f43ea4f0f65b393a1134ea70ee5eef870e4c7fff0e0",
+      "source_anchor": "export interface NewProjectSpec {"
+    },
+    {
+      "item": "OpenedProjectBrief",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        82,
+        88
+      ],
+      "tree_path": "interface.OpenedProjectBrief",
+      "source_hash": "sha256:018093eb2baa44d759e0be290c54650235b0ed7e3d5bbf25bc4b01cd08562b9d",
+      "source_anchor": "export interface OpenedProjectBrief {"
+    },
+    {
+      "item": "AgentMemoKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        97,
+        97
+      ],
+      "tree_path": "type.AgentMemoKind",
+      "source_hash": "sha256:be1d1b25f7a7de624673aa9fae9b6ac51893669ac79464492ff7c785a9291c3a",
+      "source_anchor": "export type AgentMemoKind = 'note' | 'plan';"
+    },
+    {
+      "item": "ControlErrorCode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        99,
+        119
+      ],
+      "tree_path": "type.ControlErrorCode",
+      "source_hash": "sha256:aefa93c719ab471169e44704ea57222c4efcde080f58060ab247b70c632a686f",
+      "source_anchor": "export type ControlErrorCode ="
+    },
+    {
+      "item": "ControlError",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        121,
+        127
+      ],
+      "tree_path": "interface.ControlError",
+      "source_hash": "sha256:13ec8e87e7ffe51aa095c0a343898615c65ea427d7fa2cc0cc76eec3f780937c",
+      "source_anchor": "export interface ControlError {"
+    },
+    {
+      "item": "ControlResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        129,
+        129
+      ],
+      "tree_path": "type.ControlResult",
+      "source_hash": "sha256:d3b38ae45a8fe1deb4ef2f044bc16f063916d7afde0c27bcbf98a34804c014de",
+      "source_anchor": "export type ControlResult<T> = { ok: true; data: T } | { ok: false; error: ControlError };"
+    },
+    {
+      "item": "ok",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        131,
+        133
+      ],
+      "tree_path": "fn.ok",
+      "source_hash": "sha256:072a0790409de92a6409e7a888ef8a0a1cc7608b2e2bad8be82bfbaeb31cc6c3",
+      "source_anchor": "export function ok<T>(data: T): ControlResult<T> {"
+    },
+    {
+      "item": "fail",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        135,
+        137
+      ],
+      "tree_path": "fn.fail",
+      "source_hash": "sha256:f11fea6221deb7a95d44c7f954dd8144901efad8ec66be1152e608baad3210f7",
+      "source_anchor": "export function fail(code: ControlErrorCode, message: string, detail?: unknown): ControlResult<never> {"
+    },
+    {
+      "item": "ControlFailure",
+      "reviewed": true,
+      "intent": "控制平面内部结构化错误类，携带机器可读 ControlErrorCode 与可选 detail，由装配层统一捕获并转换为 ControlResult。",
+      "source_span": [
+        140,
+        149
+      ],
+      "tree_path": "class.ControlFailure",
+      "source_hash": "sha256:efb100bba22e6380ffe3ab8446f131d0b24eb51a47266c144fb81a8957c7333b",
+      "source_anchor": "export class ControlFailure extends Error {"
+    },
+    {
+      "item": "ControlFailure::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        141,
+        148
+      ],
+      "tree_path": "class.ControlFailure::method.constructor",
+      "source_hash": "sha256:695151c06db4e161421babdccb7f606ba6cedf68661585133ddd66ab57812736",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "PaletteRoleColors",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        153,
+        159
+      ],
+      "tree_path": "interface.PaletteRoleColors",
+      "source_hash": "sha256:309ef1ee7d6dce802859bc327b8a654a6bec77debca8571c026bfee8e5c357b2",
+      "source_anchor": "export interface PaletteRoleColors {"
+    },
+    {
+      "item": "ScenePaletteView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        162,
+        168
+      ],
+      "tree_path": "interface.ScenePaletteView",
+      "source_hash": "sha256:7250d9e2aaf0775e74a86c3309764b9659dfd5d9c80f5b92b44b08cc8c9c396e",
+      "source_anchor": "export interface ScenePaletteView {"
+    },
+    {
+      "item": "DescribeInfo",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        170,
+        191
+      ],
+      "tree_path": "interface.DescribeInfo",
+      "source_hash": "sha256:bd81a479f7988b03269a430d58613d045c0905afa7a445aa3a7afdd5a7e3b522",
+      "source_anchor": "export interface DescribeInfo {"
+    },
+    {
+      "item": "SceneDetail",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        193,
+        193
+      ],
+      "tree_path": "type.SceneDetail",
+      "source_hash": "sha256:f1910f41524fe04406ec312d81ae97a925e3e810c52ced3ca6675b489d249809",
+      "source_anchor": "export type SceneDetail = 'ids' | 'full';"
+    },
+    {
+      "item": "SkillView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        201,
+        208
+      ],
+      "tree_path": "interface.SkillView",
+      "source_hash": "sha256:1fb4bdf97bf3c565a821e186a80c7e9f58d893800ef2f5bc908210d58fec6fe1",
+      "source_anchor": "export interface SkillView {"
+    },
+    {
+      "item": "ClipKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        210,
+        210
+      ],
+      "tree_path": "type.ClipKind",
+      "source_hash": "sha256:8476804899b8e57a96f9c0a7e78c088073a74dbfd1068605d1a9e65dd875c447",
+      "source_anchor": "export type ClipKind = 'source' | 'effect' | 'audio';"
+    },
+    {
+      "item": "SourceType",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        212,
+        212
+      ],
+      "tree_path": "type.SourceType",
+      "source_hash": "sha256:ed1eead8d7ad3102c06aa46622934913c14ae0155e9859cc18d7ac342d99d582",
+      "source_anchor": "export type SourceType = 'video' | 'image' | 'algo' | 'text' | 'subtitle' | 'three' | 'layout' | 'solid';"
+    },
+    {
+      "item": "ClipTextSummary",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        223,
+        231
+      ],
+      "tree_path": "interface.ClipTextSummary",
+      "source_hash": "sha256:df1a50ee316222cc1aed9fbb6f3ab5d778b71e2f35934069c190b0584c8761d9",
+      "source_anchor": "export interface ClipTextSummary {"
+    },
+    {
+      "item": "ClipSourceView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        233,
+        268
+      ],
+      "tree_path": "type.ClipSourceView",
+      "source_hash": "sha256:f6e6699c80ce913934a000c7d77fb3da08b2bd3c693fab516b4a1c955725b11f",
+      "source_anchor": "export type ClipSourceView ="
+    },
+    {
+      "item": "EffectInstanceView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        270,
+        279
+      ],
+      "tree_path": "interface.EffectInstanceView",
+      "source_hash": "sha256:2c743d9f26c80ed08eaa6b125c1103a08c929eb76df725e51b9c6b830c0de88b",
+      "source_anchor": "export interface EffectInstanceView {"
+    },
+    {
+      "item": "ClipIdView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        282,
+        290
+      ],
+      "tree_path": "interface.ClipIdView",
+      "source_hash": "sha256:5d152553e8943a7c10a821420cfa49cbd3bdb15fd595396580691c2684ff5732",
+      "source_anchor": "export interface ClipIdView {"
+    },
+    {
+      "item": "ClipView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        293,
+        356
+      ],
+      "tree_path": "interface.ClipView",
+      "source_hash": "sha256:91fbc6301f7d9622824f056b9b1b05b3110e4685e9e3d08ac62d869d79e05cac",
+      "source_anchor": "export interface ClipView extends ClipIdView {"
+    },
+    {
+      "item": "TrackView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        358,
+        375
+      ],
+      "tree_path": "interface.TrackView",
+      "source_hash": "sha256:1fd4b4f20569d35bc55172ab8dcd0e88d704081162cf8e192cacfa323e1f9451",
+      "source_anchor": "export interface TrackView {"
+    },
+    {
+      "item": "TrackIdView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        377,
+        386
+      ],
+      "tree_path": "interface.TrackIdView",
+      "source_hash": "sha256:9f28d0bf8fb98f6bd255e629b442965261463cd090437a46c084abb51a730566",
+      "source_anchor": "export interface TrackIdView {"
+    },
+    {
+      "item": "SceneSectionView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        392,
+        404
+      ],
+      "tree_path": "interface.SceneSectionView",
+      "source_hash": "sha256:904aa7025febf2ead34166e6960ba2d0bdad0533eef52f6147a128003b759bd6",
+      "source_anchor": "export interface SceneSectionView {"
+    },
+    {
+      "item": "SceneIssueView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        412,
+        434
+      ],
+      "tree_path": "interface.SceneIssueView",
+      "source_hash": "sha256:61c8b4d403b83a24e872f468d892f6f67b86b0b2617594cf955c92acc786dd11",
+      "source_anchor": "export interface SceneIssueView {"
+    },
+    {
+      "item": "IssueOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        442,
+        467
+      ],
+      "tree_path": "type.IssueOp",
+      "source_hash": "sha256:6cb0b138861dc554c07c58aa11c070defaaf9062b12fb25badc7c06b2ce0ba7c",
+      "source_anchor": "export type IssueOp ="
+    },
+    {
+      "item": "IssueEditView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        470,
+        473
+      ],
+      "tree_path": "interface.IssueEditView",
+      "source_hash": "sha256:bbef927a69870671f141f5a5dbf46e4caa6078bedbfd29f8fe6c79c754ba82e2",
+      "source_anchor": "export interface IssueEditView {"
+    },
+    {
+      "item": "SectionOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        484,
+        489
+      ],
+      "tree_path": "type.SectionOp",
+      "source_hash": "sha256:ca23478edd88487c30ed1bae958b33cab4388ff77e695edfde7c64388dd7665a",
+      "source_anchor": "export type SectionOp ="
+    },
+    {
+      "item": "MusicSectionView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        492,
+        517
+      ],
+      "tree_path": "interface.MusicSectionView",
+      "source_hash": "sha256:56ea68f6266de61ec09b65aeaabb1a512f3b7b5a6eaa37af0e6604fd9171632c",
+      "source_anchor": "export interface MusicSectionView {"
+    },
+    {
+      "item": "MusicBarView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        520,
+        529
+      ],
+      "tree_path": "interface.MusicBarView",
+      "source_hash": "sha256:2db25714478cf4c4ab8dd0317a37354f88b0e12339dd6f110abdda644f19daf0",
+      "source_anchor": "export interface MusicBarView {"
+    },
+    {
+      "item": "MusicDropView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        532,
+        540
+      ],
+      "tree_path": "interface.MusicDropView",
+      "source_hash": "sha256:0e9f81c7e0c83810bd2a1d22b856f916db204b70f5f496892f82d6daf35b0a58",
+      "source_anchor": "export interface MusicDropView {"
+    },
+    {
+      "item": "AnalyzeMusicView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        542,
+        560
+      ],
+      "tree_path": "interface.AnalyzeMusicView",
+      "source_hash": "sha256:5a971a83ceea608b8ecd7f2a35f28052db29a9d79e0f040be6148160264fb45b",
+      "source_anchor": "export interface AnalyzeMusicView {"
+    },
+    {
+      "item": "SceneSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        562,
+        587
+      ],
+      "tree_path": "interface.SceneSnapshot",
+      "source_hash": "sha256:cf5d65be0ace0bbe1d966b777deefbd9c192e62ad5bcad14ad54d3c6bc23a538",
+      "source_anchor": "export interface SceneSnapshot {"
+    },
+    {
+      "item": "SceneIdSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        589,
+        604
+      ],
+      "tree_path": "interface.SceneIdSnapshot",
+      "source_hash": "sha256:4f0a5937d7c5fe7f250023194a2c04e9c940ac022c73c0f62e5f35ea8bd6e3ed",
+      "source_anchor": "export interface SceneIdSnapshot {"
+    },
+    {
+      "item": "OpenProjectView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        607,
+        614
+      ],
+      "tree_path": "interface.OpenProjectView",
+      "source_hash": "sha256:1ff0f5dd7e77af7eb341ab299a690146f13807f2856e23369c9722c83f4f0b75",
+      "source_anchor": "export interface OpenProjectView {"
+    },
+    {
+      "item": "DemoIndexEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        624,
+        632
+      ],
+      "tree_path": "interface.DemoIndexEntry",
+      "source_hash": "sha256:15fa7b22fb56c30175dcf558f45c4541a8db4d35f2e783df1d26a1fe1b3cc4e6",
+      "source_anchor": "export interface DemoIndexEntry {"
+    },
+    {
+      "item": "DemoMetaView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        635,
+        637
+      ],
+      "tree_path": "interface.DemoMetaView",
+      "source_hash": "sha256:2c263747bc84d9a67fac949baf87dc9d8b32124fd63172d54badf70193a00053",
+      "source_anchor": "export interface DemoMetaView extends DemoIndexEntry {"
+    },
+    {
+      "item": "DemoSearchQuery",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        639,
+        645
+      ],
+      "tree_path": "interface.DemoSearchQuery",
+      "source_hash": "sha256:5c667c2d6a15082da5a967dd565be82a5831c3ea2baac7c32df5dc66a30e5229",
+      "source_anchor": "export interface DemoSearchQuery {"
+    },
+    {
+      "item": "DemoSearchView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        647,
+        655
+      ],
+      "tree_path": "interface.DemoSearchView",
+      "source_hash": "sha256:5cec178eb12994f226e5bc88121b7f3bfceb64a03b501726af59648a5aac4989",
+      "source_anchor": "export interface DemoSearchView {"
+    },
+    {
+      "item": "DemoOpenView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        658,
+        666
+      ],
+      "tree_path": "interface.DemoOpenView",
+      "source_hash": "sha256:0aea7180060bf82361037d18abda68e7907c032a24a43a91dd76d3b6d0578e6b",
+      "source_anchor": "export interface DemoOpenView extends DemoMetaView {"
+    },
+    {
+      "item": "DemoControlSeam",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        674,
+        682
+      ],
+      "tree_path": "interface.DemoControlSeam",
+      "source_hash": "sha256:c6bb6a06902bf579b6e4a0a0b8d9c0d0a26e58de0947b789edb7e37dcbf5030c",
+      "source_anchor": "export interface DemoControlSeam {"
+    },
+    {
+      "item": "CapabilityDetail",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        687,
+        687
+      ],
+      "tree_path": "type.CapabilityDetail",
+      "source_hash": "sha256:3308e7a39a6dc69c15a810506319621a8e7c1c4c33406bb6a7272da87785599e",
+      "source_anchor": "export type CapabilityDetail = 'ids' | 'params';"
+    },
+    {
+      "item": "ParamOption",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        689,
+        692
+      ],
+      "tree_path": "interface.ParamOption",
+      "source_hash": "sha256:4d1c4ba8d8971dec62d15351c7208b888152f42aaf6841b1c421d3a131bcc056",
+      "source_anchor": "export interface ParamOption {"
+    },
+    {
+      "item": "ParamSchema",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        703,
+        728
+      ],
+      "tree_path": "interface.ParamSchema",
+      "source_hash": "sha256:aa925478e99a138920c43fab8d130462398a7a7dd1c53cf0967ca19e0919eeee",
+      "source_anchor": "export interface ParamSchema {"
+    },
+    {
+      "item": "GeneratorCapability",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        730,
+        739
+      ],
+      "tree_path": "interface.GeneratorCapability",
+      "source_hash": "sha256:ca6164e975ebeafe6d82ab8b9e28328a84a093d0c1e92e013bdb483f0cf18243",
+      "source_anchor": "export interface GeneratorCapability {"
+    },
+    {
+      "item": "EffectCapability",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        741,
+        762
+      ],
+      "tree_path": "interface.EffectCapability",
+      "source_hash": "sha256:858771628f4e32debbecda3fb1b803bf47e8bd18482cbd9b61ff902503028c9d",
+      "source_anchor": "export interface EffectCapability {"
+    },
+    {
+      "item": "TransitionParamSchema",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        764,
+        772
+      ],
+      "tree_path": "interface.TransitionParamSchema",
+      "source_hash": "sha256:3b65e1ab16fc3108ce00bb0bd6cdd7bdd9d78019d66fd7baf3f5f6e3693728be",
+      "source_anchor": "export interface TransitionParamSchema {"
+    },
+    {
+      "item": "IntentCapability",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        774,
+        779
+      ],
+      "tree_path": "interface.IntentCapability",
+      "source_hash": "sha256:aaa9a98b6d566d1ae75d98d940a972dedeafbe33c33e9a7f1d8c2f765ae60568",
+      "source_anchor": "export interface IntentCapability {"
+    },
+    {
+      "item": "TransitionCapability",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        781,
+        790
+      ],
+      "tree_path": "interface.TransitionCapability",
+      "source_hash": "sha256:bc699d7abb369b6b7f4d4c8d9169b0391f66cd15c71c88ed81ed9e25d8cf72ab",
+      "source_anchor": "export interface TransitionCapability {"
+    },
+    {
+      "item": "UndoState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        792,
+        795
+      ],
+      "tree_path": "interface.UndoState",
+      "source_hash": "sha256:feb600f3b582fef5210e938f0ab5cae83d34cb86ef86a95b6a13482cdf52d9c8",
+      "source_anchor": "export interface UndoState {"
+    },
+    {
+      "item": "ToolSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        805,
+        809
+      ],
+      "tree_path": "interface.ToolSource",
+      "source_hash": "sha256:efd17721be6fb43a52cacf252156098556d65d162bce2dd0d27e80960752ae85",
+      "source_anchor": "export interface ToolSource {"
+    },
+    {
+      "item": "Capabilities",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        811,
+        1134
+      ],
+      "tree_path": "interface.Capabilities",
+      "source_hash": "sha256:9f8bfa3a2cbd8155de0ee9bb376c70fd7f33625555e971e9a462536c5e491b26",
+      "source_anchor": "export interface Capabilities {"
+    },
+    {
+      "item": "TypographyGeneratorCapability",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1138,
+        1150
+      ],
+      "tree_path": "interface.TypographyGeneratorCapability",
+      "source_hash": "sha256:ec61addf08bcec64de39ed840c58b1084513827f7def259d14acc54bae65097f",
+      "source_anchor": "export interface TypographyGeneratorCapability {"
+    },
+    {
+      "item": "TypographyCapabilities",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1152,
+        1388
+      ],
+      "tree_path": "interface.TypographyCapabilities",
+      "source_hash": "sha256:eef72673163fd39d0a531e5af16f551e1ee145063bb2d1788ed95e9325f189cc",
+      "source_anchor": "export interface TypographyCapabilities {"
+    },
+    {
+      "item": "TypographyCapabilitiesQuery",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1398,
+        1403
+      ],
+      "tree_path": "interface.TypographyCapabilitiesQuery",
+      "source_hash": "sha256:a30e6fb74c77650401be6bccfe9b563adf940303759827edec5e84e6ed0c08d8",
+      "source_anchor": "export interface TypographyCapabilitiesQuery {"
+    },
+    {
+      "item": "TypographyCapabilitiesIndex",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1406,
+        1411
+      ],
+      "tree_path": "interface.TypographyCapabilitiesIndex",
+      "source_hash": "sha256:dcd8092ada423f9d900d2d38a5bb7d95a448d47cb2aa1b2bec96fb1db41887c3",
+      "source_anchor": "export interface TypographyCapabilitiesIndex {"
+    },
+    {
+      "item": "TypographyCapabilitiesView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1413,
+        1416
+      ],
+      "tree_path": "type.TypographyCapabilitiesView",
+      "source_hash": "sha256:0f4098c797590aa78feeefd9fe8195332d795b909d3a95032fc0b950e1168e6a",
+      "source_anchor": "export type TypographyCapabilitiesView ="
+    },
+    {
+      "item": "TypographyElementView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1420,
+        1470
+      ],
+      "tree_path": "interface.TypographyElementView",
+      "source_hash": "sha256:75ea03495a3c1df5acf3112c092ec3535fe6ae9b31fd3cde9ca1805ad62e1a57",
+      "source_anchor": "export interface TypographyElementView {"
+    },
+    {
+      "item": "TypographyGroupView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1472,
+        1479
+      ],
+      "tree_path": "interface.TypographyGroupView",
+      "source_hash": "sha256:a39a1f2478d6387e87c2227f5d542e24ad21c92d4e483b79920b2f757e5e3351",
+      "source_anchor": "export interface TypographyGroupView {"
+    },
+    {
+      "item": "TypographyDocView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1481,
+        1491
+      ],
+      "tree_path": "interface.TypographyDocView",
+      "source_hash": "sha256:5ec052578265e57afb0fcc3dced225c099cc885b94305bd8963636f28b21891a",
+      "source_anchor": "export interface TypographyDocView {"
+    },
+    {
+      "item": "TypographyDocIdView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1494,
+        1508
+      ],
+      "tree_path": "interface.TypographyDocIdView",
+      "source_hash": "sha256:0b77914f7297d6f84968258e02132c7ed787a0aa3cf38f6fb3426b64c322442c",
+      "source_anchor": "export interface TypographyDocIdView {"
+    },
+    {
+      "item": "TypographyElementUpdate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1511,
+        1514
+      ],
+      "tree_path": "interface.TypographyElementUpdate",
+      "source_hash": "sha256:2903e9b20abd6b4151d0af5f001b9893b2066787e7964d8fae125d941e63d0f9",
+      "source_anchor": "export interface TypographyElementUpdate {"
+    },
+    {
+      "item": "TypographyMeasure",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1520,
+        1558
+      ],
+      "tree_path": "interface.TypographyMeasure",
+      "source_hash": "sha256:fa5edf7652ecd2c1a47824b5d916ce7a2f0a88db1c25cc896e1c9987665e37f5",
+      "source_anchor": "export interface TypographyMeasure {"
+    },
+    {
+      "item": "RenderOnly",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1566,
+        1573
+      ],
+      "tree_path": "interface.RenderOnly",
+      "source_hash": "sha256:f23edff8fef600cd7b2c1ca5930c5a132bd12e657b32e0cccb3d718668df53f0",
+      "source_anchor": "export interface RenderOnly {"
+    },
+    {
+      "item": "SceneVersion",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1576,
+        1581
+      ],
+      "tree_path": "interface.SceneVersion",
+      "source_hash": "sha256:b69c6bb7db04d2d1044d06ebe867d13750aac498b67737f7d2fc2a714d4646ed",
+      "source_anchor": "export interface SceneVersion {"
+    },
+    {
+      "item": "AgentPluginHost",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1592,
+        1626
+      ],
+      "tree_path": "interface.AgentPluginHost",
+      "source_hash": "sha256:8272a96a8c76b9a94b6c34577de804d4553ceba7da3940ad56b4082f6159c517",
+      "source_anchor": "export interface AgentPluginHost {"
+    },
+    {
+      "item": "AgentPluginPanelView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1628,
+        1637
+      ],
+      "tree_path": "interface.AgentPluginPanelView",
+      "source_hash": "sha256:a28fdcf8bb15d50587f2a1bad784cbc86c93b5b167883582361f057f27f76b47",
+      "source_anchor": "export interface AgentPluginPanelView {"
+    },
+    {
+      "item": "AgentPluginActionView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1639,
+        1652
+      ],
+      "tree_path": "interface.AgentPluginActionView",
+      "source_hash": "sha256:9dfd1531bcd5fca1e4084566ebf3fcb13b9524e15a15a357537259abad00842a",
+      "source_anchor": "export interface AgentPluginActionView {"
+    },
+    {
+      "item": "AgentPluginActionResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1654,
+        1656
+      ],
+      "tree_path": "type.AgentPluginActionResult",
+      "source_hash": "sha256:27aa6c36f5d612f9daf1e0837794882f438269c140c2bf766268f59d42268f87",
+      "source_anchor": "export type AgentPluginActionResult ="
+    },
+    {
+      "item": "PaletteCapability",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1659,
+        1665
+      ],
+      "tree_path": "interface.PaletteCapability",
+      "source_hash": "sha256:94812ec2c4a19d4fb235c6c2bd5aa696c6ff7f9b9b00b094bbc66503d7fc7b68",
+      "source_anchor": "export interface PaletteCapability {"
+    },
+    {
+      "item": "PaletteCapabilities",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1667,
+        1672
+      ],
+      "tree_path": "interface.PaletteCapabilities",
+      "source_hash": "sha256:c6dbe6fd89cb51c778ee6fda21ad267d5cfe9e19dfb2997013d1680a524e7f30",
+      "source_anchor": "export interface PaletteCapabilities {"
+    },
+    {
+      "item": "PluginUiCapability",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1675,
+        1682
+      ],
+      "tree_path": "interface.PluginUiCapability",
+      "source_hash": "sha256:297c5f848d4594fc9f36ed9706c0a4b0fa558bce3b457ee4def00f6513b1ee2c",
+      "source_anchor": "export interface PluginUiCapability {"
+    },
+    {
+      "item": "PluginIssueView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1684,
+        1688
+      ],
+      "tree_path": "interface.PluginIssueView",
+      "source_hash": "sha256:ff4e3be4d08f3588c3dabcb9bbab1136878b8dee994543567e997c3475374c78",
+      "source_anchor": "export interface PluginIssueView {"
+    },
+    {
+      "item": "AgentLoadedPlugin",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1690,
+        1713
+      ],
+      "tree_path": "interface.AgentLoadedPlugin",
+      "source_hash": "sha256:e5a092c03e3f796312fcc8e82101c5b1193241de6704584c3c4d84a9b4e33186",
+      "source_anchor": "export interface AgentLoadedPlugin {"
+    },
+    {
+      "item": "PluginTryResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1715,
+        1745
+      ],
+      "tree_path": "interface.PluginTryResult",
+      "source_hash": "sha256:f6715ee22988bf978b182c2edeedb0adcac7dfaa24a9065ba9e63828b7d9408f",
+      "source_anchor": "export interface PluginTryResult {"
+    },
+    {
+      "item": "PluginInfoView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1747,
+        1768
+      ],
+      "tree_path": "interface.PluginInfoView",
+      "source_hash": "sha256:0df4d35667aa19fea3e0f0d298ebf97abc16f9cc309f57aa48d9943633359a76",
+      "source_anchor": "export interface PluginInfoView {"
+    },
+    {
+      "item": "PluginSourceOrigin",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1771,
+        1771
+      ],
+      "tree_path": "type.PluginSourceOrigin",
+      "source_hash": "sha256:dba2ff5619c9366935c13deae577fbcd675f6275e083c6c6d595affb81300ef0",
+      "source_anchor": "export type PluginSourceOrigin = 'draft' | 'file';"
+    },
+    {
+      "item": "PluginViewResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1779,
+        1789
+      ],
+      "tree_path": "interface.PluginViewResult",
+      "source_hash": "sha256:b3a8478537495f82715117a74564acd1f490a3c4dc94b138ceff5936b46c1e02",
+      "source_anchor": "export interface PluginViewResult {"
+    },
+    {
+      "item": "PluginGrepMatchView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1791,
+        1797
+      ],
+      "tree_path": "interface.PluginGrepMatchView",
+      "source_hash": "sha256:a39f46620add6b6d0f5cd9c018c42b88a7af23363a9685e87c9ef0fcb873004b",
+      "source_anchor": "export interface PluginGrepMatchView {"
+    },
+    {
+      "item": "PluginGrepResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1800,
+        1806
+      ],
+      "tree_path": "interface.PluginGrepResult",
+      "source_hash": "sha256:7fa1022873861bdf9f35781867e72477d6dd98d61d6a2480cf8519af189bb8ce",
+      "source_anchor": "export interface PluginGrepResult {"
+    },
+    {
+      "item": "ThreeViewResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1814,
+        1824
+      ],
+      "tree_path": "interface.ThreeViewResult",
+      "source_hash": "sha256:55b0766f1f68bea0c86d77ef83c675c41d5ee183c29527467d7a35984f742591",
+      "source_anchor": "export interface ThreeViewResult {"
+    },
+    {
+      "item": "ThreeGrepResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1827,
+        1834
+      ],
+      "tree_path": "interface.ThreeGrepResult",
+      "source_hash": "sha256:cd2328708ef2153727e888b6e4bcb39b5f426c12abec2bcf93f9d36307395f96",
+      "source_anchor": "export interface ThreeGrepResult {"
+    },
+    {
+      "item": "PluginEditResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1837,
+        1845
+      ],
+      "tree_path": "interface.PluginEditResult",
+      "source_hash": "sha256:1206e1d3f3c8b9a83e758ee2806675d6513337abc86c5381c77e00451f20908d",
+      "source_anchor": "export interface PluginEditResult {"
+    },
+    {
+      "item": "PluginCheckView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1848,
+        1851
+      ],
+      "tree_path": "interface.PluginCheckView",
+      "source_hash": "sha256:c1e742c1f16ae8ebf59d8f9dc0ffe0742d194cff5a3a397859391ad3e64090fc",
+      "source_anchor": "export interface PluginCheckView extends PluginCheckResult {"
+    },
+    {
+      "item": "FrameSignature",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1866,
+        1882
+      ],
+      "tree_path": "interface.FrameSignature",
+      "source_hash": "sha256:47912dc20df65ee5ae991af8b98ac03823ae94f22f76be16e5e6bd2303ea6aef",
+      "source_anchor": "export interface FrameSignature {"
+    },
+    {
+      "item": "ExportFormat",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1886,
+        1886
+      ],
+      "tree_path": "type.ExportFormat",
+      "source_hash": "sha256:7ba7e3f11ac93c77815890cc286cef043d6f2ae8839833b78afc50584b5d3fb9",
+      "source_anchor": "export type ExportFormat = 'mp4' | 'png' | 'gif';"
+    },
+    {
+      "item": "ExportRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1888,
+        1899
+      ],
+      "tree_path": "interface.ExportRequest",
+      "source_hash": "sha256:19258ffd9ebcdf677edd3e8bfb96d5dbe969c87ff64877603f408854060bea6c",
+      "source_anchor": "export interface ExportRequest {"
+    },
+    {
+      "item": "ExportState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1902,
+        1911
+      ],
+      "tree_path": "interface.ExportState",
+      "source_hash": "sha256:80766e3f1912e3f7fe8aa9ff3ec0ebfab4bf63c0514c15b3a3d5efe989d4425e",
+      "source_anchor": "export interface ExportState {"
+    },
+    {
+      "item": "ExportArtifact",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1920,
+        1925
+      ],
+      "tree_path": "interface.ExportArtifact",
+      "source_hash": "sha256:9bfcc87e24bd1d998ada6feda546209926a700e96c2689dd4c3a97a2a9aefed5",
+      "source_anchor": "export interface ExportArtifact {"
+    },
+    {
+      "item": "ExportArtifactBase64",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1927,
+        1929
+      ],
+      "tree_path": "interface.ExportArtifactBase64",
+      "source_hash": "sha256:72fb37966bb75eca5ac39af433ccefc459157058004cae3f6a4ed12d0cc492b1",
+      "source_anchor": "export interface ExportArtifactBase64 extends Omit<ExportArtifact, 'blob'> {"
+    },
+    {
+      "item": "ThreeProbeView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1950,
+        1964
+      ],
+      "tree_path": "interface.ThreeProbeView",
+      "source_hash": "sha256:f0045c813fa032afafa8c824cc416ffe23a70debcdb83d9f0e2ee5b9cbf71386",
+      "source_anchor": "export interface ThreeProbeView {"
+    },
+    {
+      "item": "ControlContext",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1966,
+        2162
+      ],
+      "tree_path": "interface.ControlContext",
+      "source_hash": "sha256:e69022e78f5d1ea25b8530fd86e26a04af746f372bec253bcdd05c0fd78225d0",
+      "source_anchor": "export interface ControlContext {"
+    },
+    {
+      "item": "TextOutlineResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2170,
+        2173
+      ],
+      "tree_path": "type.TextOutlineResult",
+      "source_hash": "sha256:d28d0fa73dc80047aa1ffaf77459950e5c86a9c284ae02440d1cff0627f7aa54",
+      "source_anchor": "export type TextOutlineResult ="
+    },
+    {
+      "item": "MediaPoolOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2183,
+        2192
+      ],
+      "tree_path": "type.MediaPoolOp",
+      "source_hash": "sha256:6b3f1a315e54513d1a08b4b2ea72781df184d93e371b95be99b4e0c1ee2b94f0",
+      "source_anchor": "export type MediaPoolOp ="
+    },
+    {
+      "item": "MediaPoolAssetView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2195,
+        2212
+      ],
+      "tree_path": "interface.MediaPoolAssetView",
+      "source_hash": "sha256:2907d3204c6bb91278fda3a74547dce63dc8bd75c581d8c89ebc73f6a230d41c",
+      "source_anchor": "export interface MediaPoolAssetView {"
+    },
+    {
+      "item": "AssetRangeView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2216,
+        2225
+      ],
+      "tree_path": "interface.AssetRangeView",
+      "source_hash": "sha256:d23d19676cb888b41a21109743f16eadd93380cc19697f1979b70f7e3a4228ea",
+      "source_anchor": "export interface AssetRangeView {"
+    },
+    {
+      "item": "ModulatorView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2233,
+        2239
+      ],
+      "tree_path": "interface.ModulatorView",
+      "source_hash": "sha256:65f318a500cf4a18b411e91576e92133742c4412544d00b05e2f24e1573488b2",
+      "source_anchor": "export interface ModulatorView {"
+    },
+    {
+      "item": "ExprFnView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2242,
+        2245
+      ],
+      "tree_path": "interface.ExprFnView",
+      "source_hash": "sha256:4787678e5fa6a5fa7a7b26cb9a243e817612c5d7292d631debc5470494bc9377",
+      "source_anchor": "export interface ExprFnView {"
+    },
+    {
+      "item": "AssetRangesView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2247,
+        2255
+      ],
+      "tree_path": "interface.AssetRangesView",
+      "source_hash": "sha256:74b1446b45352d32f976da04beb038095a4d3947a84370832d53c68d4793c4c9",
+      "source_anchor": "export interface AssetRangesView {"
+    },
+    {
+      "item": "MediaPoolSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2257,
+        2268
+      ],
+      "tree_path": "interface.MediaPoolSnapshot",
+      "source_hash": "sha256:5e1fd4890cc1a4d48c4955e59b5ce717ee6866ac0d805f6197325d7dd83777ef",
+      "source_anchor": "export interface MediaPoolSnapshot {"
+    },
+    {
+      "item": "MAX_AGENT_IMPORT_BYTES",
+      "reviewed": true,
+      "intent": "Agent 单次导入媒体文件的字节大小硬上限（64 MiB），超限直接拒绝而不截断。",
+      "source_span": [
+        2278,
+        2278
+      ],
+      "source_hash": "sha256:d5f0eaaf4c8f5dea8ee39d1f8cb73195ebc054d6b58032412e50c762afa2f99c",
+      "source_anchor": "export const MAX_AGENT_IMPORT_BYTES = 64 * 1024 * 1024;"
+    },
+    {
+      "item": "ImportMediaRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2280,
+        2297
+      ],
+      "tree_path": "interface.ImportMediaRequest",
+      "source_hash": "sha256:fde7c7c475af6c2be496706719affd31d6369fda6c4b92e8489a582043659a20",
+      "source_anchor": "export interface ImportMediaRequest {"
+    },
+    {
+      "item": "ImportMediaView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2299,
+        2313
+      ],
+      "tree_path": "interface.ImportMediaView",
+      "source_hash": "sha256:e4d0cc931832ea91d03eb9b086d5820b39c5e790269c89db797840b03cda25f8",
+      "source_anchor": "export interface ImportMediaView {"
+    },
+    {
+      "item": "ImportMediaOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2319,
+        2321
+      ],
+      "tree_path": "type.ImportMediaOutcome",
+      "source_hash": "sha256:230779784911f5b53829fe29ac758a2d1c4003b0a206b1fd1078e060755833fa",
+      "source_anchor": "export type ImportMediaOutcome ="
+    },
+    {
+      "item": "ElementAnimationInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2332,
+        2337
+      ],
+      "tree_path": "interface.ElementAnimationInput",
+      "source_hash": "sha256:5385cdf6e1765e9981a5f5881ca74ecb5b400014fc04ef7806fd738fab0dfa9c",
+      "source_anchor": "interface ElementAnimationInput {"
+    },
+    {
+      "item": "ElementExtraInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2340,
+        2343
+      ],
+      "tree_path": "interface.ElementExtraInput",
+      "source_hash": "sha256:8b2a2e389e30c9941ce3ae8238c4575d88a818e111a2b3940c0def47722671cd",
+      "source_anchor": "interface ElementExtraInput {"
+    },
+    {
+      "item": "TypographyElementInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2345,
+        2408
+      ],
+      "tree_path": "type.TypographyElementInput",
+      "source_hash": "sha256:b496f33e70219fde4fea41d50b2bfa5d3774244e8fe119e507bdc0dd24028fce",
+      "source_anchor": "export type TypographyElementInput = ("
+    },
+    {
+      "item": "TypographyFrame",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2410,
+        2416
+      ],
+      "tree_path": "interface.TypographyFrame",
+      "source_hash": "sha256:ec6a41055dd87d6417a9ab49615ad99e996f8e4f0ae77741cf99ff66a49d9a54",
+      "source_anchor": "export interface TypographyFrame {"
+    },
+    {
+      "item": "TypographyTextStyleInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2418,
+        2434
+      ],
+      "tree_path": "interface.TypographyTextStyleInput",
+      "source_hash": "sha256:ce6f3e077d2fb605f970d0e8bba21bb8a87453066cd0c180b341eacd10d34018",
+      "source_anchor": "export interface TypographyTextStyleInput {"
+    },
+    {
+      "item": "TypographyElementPatch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2437,
+        2492
+      ],
+      "tree_path": "interface.TypographyElementPatch",
+      "source_hash": "sha256:7ae3ea2483f4e1253b9cec2874d5ad2b52f58285000c007b1b9661b882ba39a9",
+      "source_anchor": "export interface TypographyElementPatch {"
+    },
+    {
+      "item": "TypographyLayoutRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        2494,
+        2504
+      ],
+      "tree_path": "type.TypographyLayoutRequest",
+      "source_hash": "sha256:da02eb5401a942868bc8761a71a879cf4f1c1bf8a934f4c447f8c88361f579f6",
+      "source_anchor": "export type TypographyLayoutRequest ="
+    }
+  ]
+}

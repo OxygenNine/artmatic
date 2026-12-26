@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-curves.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        12,
+        12
+      ],
+      "source_hash": "sha256:39f1bef8a20363d429faa0d3380aeef703f2fb01fdb625672fbc180b9521cd7d",
+      "source_anchor": "export const id = 'grade-curves';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        13,
+        13
+      ],
+      "source_hash": "sha256:6128507cde878da65a72a70d632552b702023cf0eca9332c7748588528e48f62",
+      "source_anchor": "export const nameKey: MessageKey = 'fx.gradeCurves';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明空参数表 []：色调曲线不由常规检查器滑杆承载，而是通过实例 values 中的保留键 curve#master、curve#r、curve#g、curve#b 传递紧凑曲线串。",
+      "source_span": [
+        14,
+        14
+      ],
+      "source_hash": "sha256:bc5719ab614534214d2af261696863bd11c21f72e317d9c4f01b21eeea73ce78",
+      "source_anchor": "export const params: ParamDef[] = [];"
+    }
+  ]
+}

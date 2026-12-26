@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "lcd.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "物理液晶面板模拟着色器：以 zoom = 1 / u_distance 与 panX/panY 映射内容坐标并在内容空间按 u_pitch 划分像素格使颗粒随画面同步放大；4-tap 均值求像素色，按 u_gap 绘制抗锯齿黑矩阵与等分 R/G/B 子像素细缝，乘以 3 倍面积补偿与 fillGain（上限 1.8），并在颗粒小于 2..5 px 时淡出防摩尔纹；最后叠加随 src.a 调制的斜向反光 u_glare 及基于列号无 sin 哈希的常亮红/绿/蓝坏道与邻列渗光。",
+      "source_span": [
+        63,
+        196
+      ],
+      "source_hash": "sha256:2b42cf720cf7b930d000fdfc52247c544fb9cc04701f5820e23853f3960edd72",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,161 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "glsl.ts",
+  "specs": [
+    {
+      "item": "TRANSITION_HEAD",
+      "reviewed": true,
+      "intent": "所有转场 fragment 共享的 GLSL ES 3.00 头部，声明规范四件套（from/to/progress/ratio）、vUv/outColor 及 getFromColor/getToColor 取色助手。",
+      "source_span": [
+        39,
+        49
+      ],
+      "source_hash": "sha256:235f70fa888e6434b1ac49b75cac178de23ba09ce61fc305294be8a018c1083d",
+      "source_anchor": "export const TRANSITION_HEAD = `#version 300 es"
+    },
+    {
+      "item": "normalizeGlsl",
+      "reviewed": true,
+      "intent": "按 REWRITES 改写表将第三方 GLSL ES 1.00 写法（texture2D( → texture(、gl_FragColor → outColor）规范化为 ES 3.00。",
+      "source_span": [
+        58,
+        62
+      ],
+      "tree_path": "fn.normalizeGlsl",
+      "source_hash": "sha256:89c49aabfb6bd0f6e2db00069a945799ddafb34bf0b3e5719afbf42ee0ec5da5",
+      "source_anchor": "export function normalizeGlsl(body: string): string {"
+    },
+    {
+      "item": "glslRewriteTable",
+      "reviewed": true,
+      "intent": "返回只读的 ES 1.00 → 3.00 改写规则表 REWRITES，供实现与单测共用同一真源。",
+      "source_span": [
+        65,
+        67
+      ],
+      "tree_path": "fn.glslRewriteTable",
+      "source_hash": "sha256:539885767ed2de1c41317622c843536e6e068beec9bb96cd012b9111c0893fa7",
+      "source_anchor": "export function glslRewriteTable(): readonly { pattern: RegExp; to: string; why: string }[] {"
+    },
+    {
+      "item": "stripComments",
+      "reviewed": true,
+      "intent": "剥离 GLSL 源码中的块注释（/*...*/）与行注释（//...），避免注释中的符号干扰 uniform 扫描与依赖判定。",
+      "source_span": [
+        70,
+        72
+      ],
+      "tree_path": "fn.stripComments",
+      "source_hash": "sha256:9a054fc835bc241e6d0884bc0e7290772b37c3de8aa9df99755e6023ee268f8f",
+      "source_anchor": "export function stripComments(src: string): string {"
+    },
+    {
+      "item": "DeclaredUniform",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        74,
+        77
+      ],
+      "tree_path": "interface.DeclaredUniform",
+      "source_hash": "sha256:a52962b18a8d6e892908dd084af83d315726f79ec478108ee7a32f0a57409331",
+      "source_anchor": "export interface DeclaredUniform {"
+    },
+    {
+      "item": "scanDeclaredUniforms",
+      "reviewed": true,
+      "intent": "先剥离注释，再扫描 body 中声明的所有 uniform（含逗号并列声明），提取变量名与 GLSL 类型。",
+      "source_span": [
+        93,
+        103
+      ],
+      "tree_path": "fn.scanDeclaredUniforms",
+      "source_hash": "sha256:8452abcc7a5f7ed33f07736a39f32c2e48b1cf1886acdd465ede41215306f04e",
+      "source_anchor": "export function scanDeclaredUniforms(body: string): DeclaredUniform[] {"
+    },
+    {
+      "item": "wrapTransitionFragment",
+      "reviewed": true,
+      "intent": "对转场 body 依次执行 normalizeGlsl 与 rewriteNonConstGlobals，再拼接 TRANSITION_HEAD 与 main 入口生成完整可编译 fragment。",
+      "source_span": [
+        106,
+        111
+      ],
+      "tree_path": "fn.wrapTransitionFragment",
+      "source_hash": "sha256:c6508ca43e15883c3cf54fe8d1556f752a46293292b698b89bdaa5e3bdabd711",
+      "source_anchor": "export function wrapTransitionFragment(body: string, uniformNames: ReadonlySet<string>): string {"
+    },
+    {
+      "item": "GlobalRewrite",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        121,
+        126
+      ],
+      "tree_path": "interface.GlobalRewrite",
+      "source_hash": "sha256:6cce954be33ab6e420273576383ce8041fcca40181103f00254680a761397125",
+      "source_anchor": "export interface GlobalRewrite {"
+    },
+    {
+      "item": "rewriteNonConstGlobals",
+      "reviewed": true,
+      "intent": "扫描顶层（braces === 0 && parens === 0 且在语句起点）GLSL 已知类型的全局变量初始化，仅当去注释后的初始化表达式引用了 uniformNames 时改写为单行 #define，并补齐原换行数保持行号不变。",
+      "source_span": [
+        162,
+        229
+      ],
+      "tree_path": "fn.rewriteNonConstGlobals",
+      "source_hash": "sha256:d82be6fe15829fffd8f6a5a1fc5ee368d74c8338ea0e419ce07c6e02bb6f41a5",
+      "source_anchor": "export function rewriteNonConstGlobals("
+    },
+    {
+      "item": "statementEnd",
+      "reviewed": true,
+      "intent": "从指定下标起跳过注释及圆/方括号内层，查找当前顶层语句的结束分号下标，未闭合返回 -1。",
+      "source_span": [
+        232,
+        253
+      ],
+      "tree_path": "fn.statementEnd",
+      "source_hash": "sha256:b2ba8143db46efb8475055e74514344457c6351dd15209288648b387726d4149",
+      "source_anchor": "function statementEnd(body: string, from: number): number {"
+    },
+    {
+      "item": "referencesAny",
+      "reviewed": true,
+      "intent": "用单词边界正则检查表达式源码是否引用了集合 names 中的任一标识符。",
+      "source_span": [
+        255,
+        260
+      ],
+      "tree_path": "fn.referencesAny",
+      "source_hash": "sha256:b7030bae7b8d18cb5a9bac2aee2581a74ec27a40e3625f89c4d20d088c18654b",
+      "source_anchor": "function referencesAny(src: string, names: ReadonlySet<string>): boolean {"
+    },
+    {
+      "item": "countNewlines",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        262,
+        266
+      ],
+      "tree_path": "fn.countNewlines",
+      "source_hash": "sha256:a9fa13f213a38447bcb1f3ade94368aba21104e732e5daa9e07c40aab8f19a92",
+      "source_anchor": "function countNewlines(s: string): number {"
+    },
+    {
+      "item": "BUILTIN_DISSOLVE_BODY",
+      "reviewed": true,
+      "intent": "内置四行线性混合溶解转场 body，供缺失或编译失败转场的兜底降级使用。",
+      "source_span": [
+        276,
+        278
+      ],
+      "source_hash": "sha256:2b77cea329641051885ec1c41610bec7365d391d3b2197c74a8329da280ab164",
+      "source_anchor": "export const BUILTIN_DISSOLVE_BODY = `vec4 transition(vec2 uv) {"
+    }
+  ]
+}

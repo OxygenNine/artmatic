@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "inspector.ts",
+  "specs": [
+    {
+      "item": "inspector",
+      "reviewed": true,
+      "intent": "右侧属性检查器、选择器弹窗与关键帧控件中文文案表（insp.* / ctl.*），涵盖片段基础属性与变换、色键抠图、四角调整、源边裁剪、特效链排序/影响深度/片段绑定/外部蒙版与 8 位调色降级提示、特效/生成器/转场选择器、视频变速与片段音频分离锁定、多选批量编辑态，以及关键帧控件提示（ctl.*）。",
+      "source_span": [
+        8,
+        324
+      ],
+      "source_hash": "sha256:20a6dcbbd951c9758e6e3849aa67c2ce300352eb049f840093eb0cd26f8d8786",
+      "source_anchor": "export const inspector = {"
+    }
+  ]
+}

@@ -1,0 +1,245 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "executor.ts",
+  "specs": [
+    {
+      "item": "TOOL_TEXT_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        34
+      ],
+      "source_hash": "sha256:4b8fee74614cd41db8abad9d862faf1e1fae3a34ae2c579c47cc50f4e0236948",
+      "source_anchor": "export const TOOL_TEXT_LIMIT = 20_000;"
+    },
+    {
+      "item": "webError",
+      "reviewed": true,
+      "intent": "将联网工具抛出的 LlmError 或普通异常转为带错误码的 ToolOutcome。",
+      "source_span": [
+        37,
+        40
+      ],
+      "tree_path": "fn.webError",
+      "source_hash": "sha256:3c19a2b82756baefa509ec818332630ee5fafaab36cf64759340ae6f2e1f4ac3",
+      "source_anchor": "function webError(e: unknown): ToolOutcome {"
+    },
+    {
+      "item": "compactHit",
+      "reviewed": true,
+      "intent": "精简 SearchHit 供模型阅读，保留标题/URL/摘要（无则回落 snippet）/站点/日期与非负权威度，剔除 rerank 排序分。",
+      "source_span": [
+        43,
+        52
+      ],
+      "tree_path": "fn.compactHit",
+      "source_hash": "sha256:2732e41a3bfa072b5ee33b181a114b96825231f58f71b0221f92a598a6d45f9f",
+      "source_anchor": "function compactHit(hit: SearchHit): Record<string, unknown> {"
+    },
+    {
+      "item": "clip",
+      "reviewed": true,
+      "intent": "超过 TOOL_TEXT_LIMIT 时截断文本并在末尾附带截断字符数提示。",
+      "source_span": [
+        54,
+        57
+      ],
+      "tree_path": "fn.clip",
+      "source_hash": "sha256:09525e4ecb169ae88d5a536531b79ed438deef209ad14ccfa9f9ab6f1bbb04a5",
+      "source_anchor": "function clip(text: string): string {"
+    },
+    {
+      "item": "okText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        59,
+        61
+      ],
+      "tree_path": "fn.okText",
+      "source_hash": "sha256:86f6851812c90c0eb74a35af8b89c5c3e87a01f464f5870eaf879d644d8b9893",
+      "source_anchor": "function okText(data: unknown): ToolOutcome {"
+    },
+    {
+      "item": "okTextWithSources",
+      "reviewed": true,
+      "intent": "构造成功的 ToolOutcome，并附加仅用于面板与历史的 sources 引用列表及可选按次计费标记 charge。",
+      "source_span": [
+        64,
+        71
+      ],
+      "tree_path": "fn.okTextWithSources",
+      "source_hash": "sha256:4c2ff35ac2a3a9e59b0617ab3312d4cdaeec60298bb4abed90e487b28f80cd61",
+      "source_anchor": "function okTextWithSources("
+    },
+    {
+      "item": "errText",
+      "reviewed": true,
+      "intent": "将错误消息、机器码与可选详情序列化为标准失败 ToolOutcome（受 clip 截断保护）。",
+      "source_span": [
+        73,
+        80
+      ],
+      "tree_path": "fn.errText",
+      "source_hash": "sha256:deea14135e97c727090332eceaf7378c5a0bab48201fde352217924fee9928ba",
+      "source_anchor": "function errText(message: string, code = 'internal', detail?: unknown): ToolOutcome {"
+    },
+    {
+      "item": "unwrap",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        82,
+        84
+      ],
+      "tree_path": "fn.unwrap",
+      "source_hash": "sha256:cd7d13a57bc39e5cdd442ae2b4032aac7e454c6bdfc82070bc8973cece845690",
+      "source_anchor": "function unwrap(r: { ok: true; data: unknown } | { ok: false; error: { code: string; message: string; detail?: unknown } }): ToolOutcome {"
+    },
+    {
+      "item": "asRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        86,
+        88
+      ],
+      "tree_path": "fn.asRecord",
+      "source_hash": "sha256:d28ea0d4a205069c3486380147f3b898457fb26549534ba73a60a7957732762a",
+      "source_anchor": "function asRecord(v: unknown): Record<string, unknown> {"
+    },
+    {
+      "item": "bytesToBase64",
+      "reviewed": true,
+      "intent": "按 32KB 分块将二进制缓冲区转为 Latin1 字符串后进行 base64 编码。",
+      "source_span": [
+        90,
+        97
+      ],
+      "tree_path": "fn.bytesToBase64",
+      "source_hash": "sha256:844ca84fac21485858795a04c6aab12b6e9d0c56ee5a25c6019284cbf5d44498",
+      "source_anchor": "function bytesToBase64(buf: Uint8Array): string {"
+    },
+    {
+      "item": "pngSize",
+      "reviewed": true,
+      "intent": "从 PNG IHDR 头的大端 32 位字段（偏移 16/20）读取图片宽高，字节不足 24 返回 { w: 0, h: 0 }。",
+      "source_span": [
+        100,
+        104
+      ],
+      "tree_path": "fn.pngSize",
+      "source_hash": "sha256:7b45817d47b6267a04b6f6ea85b9c400afddbdcd5992dbf0eb2ffe83b2c2472b",
+      "source_anchor": "function pngSize(bytes: Uint8Array): { w: number; h: number } {"
+    },
+    {
+      "item": "saveBlob",
+      "reviewed": true,
+      "intent": "创建临时 ObjectURL 并通过模拟点击隐藏 a[download] 触发浏览器文件下载，10 秒后释放 URL。",
+      "source_span": [
+        106,
+        117
+      ],
+      "tree_path": "fn.saveBlob",
+      "source_hash": "sha256:9f08f176adb3018eda3acaa53306af3c44998e1b7396ef933dfc6d4de3052700",
+      "source_anchor": "function saveBlob(blob: Blob, filename: string): void {"
+    },
+    {
+      "item": "FENCED_TOOLS",
+      "reviewed": true,
+      "intent": "需要经过写栅栏检查的工具名集合：包含全部 writes:true 工具及 plugin_edit/try/install/discard/remove、export、begin_transaction。",
+      "source_span": [
+        127,
+        136
+      ],
+      "source_hash": "sha256:b695ec93942dcd3c5e2215a3caf8af2bdd9218dde9fd730337af160fe9419ba3",
+      "source_anchor": "const FENCED_TOOLS: ReadonlySet<string> = new Set<string>(["
+    },
+    {
+      "item": "fenceMessage",
+      "reviewed": true,
+      "intent": "将写栅栏拒绝原因（unresolved/tx-closed/scope/reserved）映射为带清晰指引文本和错误码（invalid-argument 或 conflict）的提示对象。",
+      "source_span": [
+        138,
+        167
+      ],
+      "tree_path": "fn.fenceMessage",
+      "source_hash": "sha256:8b18baa8ea26bd5544e7faa40694f0b1e19943161e1f4f5346f273511d4548bb",
+      "source_anchor": "function fenceMessage(v: WriteVerdict & { ok: false }): { text: string; code: string } {"
+    },
+    {
+      "item": "ToolContext",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        169,
+        174
+      ],
+      "tree_path": "interface.ToolContext",
+      "source_hash": "sha256:5014df247f4dc8245d109622bc0844b7bf24728b8e3b1c1005ac975d55a0498c",
+      "source_anchor": "export interface ToolContext {"
+    },
+    {
+      "item": "ToolExecutor",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        176,
+        180
+      ],
+      "tree_path": "type.ToolExecutor",
+      "source_hash": "sha256:447edf5541c933f6d9fae37f3486676fae5dbbe697fa67ac20ad30c1c196dac3",
+      "source_anchor": "export type ToolExecutor = ("
+    },
+    {
+      "item": "ExecutorDeps",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        182,
+        205
+      ],
+      "tree_path": "interface.ExecutorDeps",
+      "source_hash": "sha256:eea94f8c935ae37bf146d1a58c812b352ce1f8d2821f294fd5b8277ccc35309d",
+      "source_anchor": "export interface ExecutorDeps {"
+    },
+    {
+      "item": "createToolExecutor",
+      "reviewed": true,
+      "intent": "创建应用内工具执行器：前置校验写栅栏，按工具名分发子代理控制、只读/渲染与层列表查询、感知拼图、时间轴/排版/3D/插件/色板/音乐写操作、联网检索与文件导出，捕获 ControlFailure 及异常并保证始终返回 ToolOutcome。",
+      "source_span": [
+        207,
+        1691
+      ],
+      "tree_path": "fn.createToolExecutor",
+      "source_hash": "sha256:a36e1c48a1095c28954ed2c894e0b997e59173c505ae3759742b6e2a9e31ae0b",
+      "source_anchor": "export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDeps = {}): ToolExecutor {"
+    },
+    {
+      "item": "createToolExecutor::imageField",
+      "reviewed": true,
+      "intent": "结合 screenshots 偏好与当前模型视觉能力判定图片是否会注入上下文，返回 attached 或 withheld 回执标记。",
+      "source_span": [
+        214,
+        220
+      ],
+      "tree_path": "fn.createToolExecutor::fn.imageField",
+      "source_hash": "sha256:2e409442c34435b41d4f53ae2c8eba9a78cd3db29d3d1a0c8d402d9b147a7280",
+      "source_anchor": "  function imageField(): { image: 'attached' | 'withheld' } {"
+    },
+    {
+      "item": "createToolExecutor::snapshotSize",
+      "reviewed": true,
+      "intent": "解析显式尺寸参数（最小 2x2 取整），未提供时查询并缓存 control.describe 分辨率经 shotSize 计算的默认截图尺寸。",
+      "source_span": [
+        221,
+        234
+      ],
+      "tree_path": "fn.createToolExecutor::fn.snapshotSize",
+      "source_hash": "sha256:c0aed362f773da2caaca881b0862abf3643f047c7f462bb93c88ec4ea054faa4",
+      "source_anchor": "  async function snapshotSize(size: unknown): Promise<{ w: number; h: number } | undefined> {"
+    }
+  ]
+}

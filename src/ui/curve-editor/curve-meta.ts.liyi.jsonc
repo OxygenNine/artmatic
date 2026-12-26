@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "curve-meta.ts",
+  "specs": [
+    {
+      "item": "CurveParam",
+      "reviewed": true,
+      "intent": "曲线编辑器参数元数据，描述键名、译名、所属分组、数值范围、步长、基值及是否允许新增关键帧。",
+      "source_span": [
+        23,
+        37
+      ],
+      "tree_path": "interface.CurveParam",
+      "source_hash": "sha256:7d242bbb5da71feda4a1e978580048830ab3ccd7c44230ded9914be77af555b3",
+      "source_anchor": "export interface CurveParam {"
+    },
+    {
+      "item": "clipBase",
+      "reviewed": true,
+      "intent": "从 source 片段读取 opacity 或 transform.* 属性的当前基值作为关键帧默认值起点。",
+      "source_span": [
+        65,
+        73
+      ],
+      "tree_path": "fn.clipBase",
+      "source_hash": "sha256:a7c4635d2ff19499b9972b0fe0339a865a58c3373661a008933cd8a6fb21489c",
+      "source_anchor": "function clipBase(clip: AnyClip, key: string): number {"
+    },
+    {
+      "item": "animatableParams",
+      "reviewed": true,
+      "intent": "汇总指定片段（source/algo/three/effect/audio 及遗留未知曲线键）的全部可动画或既有曲线参数元数据列表，尊重名称冲突让位与 rebuild 排除规则。",
+      "source_span": [
+        84,
+        223
+      ],
+      "tree_path": "fn.animatableParams",
+      "source_hash": "sha256:5814099fe2ed1ae5eaa67953104fccb3ecfc19682b99ecfdf5b18db5f5e8b174",
+      "source_anchor": "export function animatableParams("
+    },
+    {
+      "item": "rangeParam",
+      "reviewed": true,
+      "intent": "将特效 RangeParam 定义转换为带本地化标签的 CurveParam 对象。",
+      "source_span": [
+        225,
+        236
+      ],
+      "tree_path": "fn.rangeParam",
+      "source_hash": "sha256:280fbcbf270236f42efa47e0b72f10c2f3bf8d36821ba8e8d158514c023f5755",
+      "source_anchor": "function rangeParam(p: RangeParam, group: string, key: string, base: number): CurveParam {"
+    },
+    {
+      "item": "curveParamOf",
+      "reviewed": true,
+      "intent": "按曲线键名查询片段对应的 CurveParam 元数据，键为空或未找到时返回 null。",
+      "source_span": [
+        239,
+        246
+      ],
+      "tree_path": "fn.curveParamOf",
+      "source_hash": "sha256:27d2200e140727b2c995bd8334f2b6994c44067dc50d87a685839a6d625a1fb2",
+      "source_anchor": "export function curveParamOf("
+    }
+  ]
+}

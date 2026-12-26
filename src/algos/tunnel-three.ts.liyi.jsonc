@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tunnel-three.ts",
+  "specs": [
+    {
+      "item": "tunnelThreeDef",
+      "reviewed": true,
+      "intent": "按依赖顺序拼接 three-programs/tunnel/ 下 dna.js、section.js、pattern.js、geometry.js、index.js 五份 raw 文本，定义 three 版 3D 隧道内置生成器（id: tunnel-3d-three）。",
+      "source_span": [
+        34,
+        38
+      ],
+      "source_hash": "sha256:ad21a4852c269fb8154198fafc3d7b3de574a70fde92c6b8d81ae30dd0cecdcb",
+      "source_anchor": "export const tunnelThreeDef: GeneratorDef = defineThreeGenerator({"
+    }
+  ]
+}

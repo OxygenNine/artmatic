@@ -1,0 +1,198 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hints.ts",
+  "specs": [
+    {
+      "item": "HintAction",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        25
+      ],
+      "tree_path": "type.HintAction",
+      "source_hash": "sha256:30febb32e8e5f56a70adc29cab34f1fb9871001c24b813781cd509335be2ca55",
+      "source_anchor": "export type HintAction = Shortcut;"
+    },
+    {
+      "item": "Hint",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        28,
+        34
+      ],
+      "tree_path": "interface.Hint",
+      "source_hash": "sha256:ac62c72f91a751770dca01b826ea2ed86eb29ea73a8a5b0c6c6ec10cf99742ed",
+      "source_anchor": "export interface Hint {"
+    },
+    {
+      "item": "HintTarget",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        55
+      ],
+      "tree_path": "type.HintTarget",
+      "source_hash": "sha256:26ec6c037df4fe5c26a1996e9c71f4d9f33068bb53904807b8dda5c10cd3cc7d",
+      "source_anchor": "export type HintTarget ="
+    },
+    {
+      "item": "HintView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        63,
+        63
+      ],
+      "tree_path": "type.HintView",
+      "source_hash": "sha256:f22d9ab9930561f78ef1cbd55b20cf5150d485bc8416d093fd64947e8a6ca98b",
+      "source_anchor": "export type HintView = 'timeline' | 'typography' | 'grade' | 'particles' | 'layout3d';"
+    },
+    {
+      "item": "HintContext",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        66,
+        82
+      ],
+      "tree_path": "interface.HintContext",
+      "source_hash": "sha256:69f8c0fe6bc75ec33e6f368f02f431fc7623b93e9ae918cad3e5df2bfba51056",
+      "source_anchor": "export interface HintContext {"
+    },
+    {
+      "item": "targetKey",
+      "reviewed": true,
+      "intent": "将 HintTarget 序列化为唯一比较键（clip 包含其 editor 类型以便链变更时同步刷新提示）。",
+      "source_span": [
+        90,
+        92
+      ],
+      "tree_path": "fn.targetKey",
+      "source_hash": "sha256:a7b064b5dd1e89d940c914f74da7d1f35b2d50e35f7300a7f16b85d36aa8b26b",
+      "source_anchor": "export function targetKey(target: HintTarget): string {"
+    },
+    {
+      "item": "pickHint",
+      "reviewed": true,
+      "intent": "按优先级遍历候选提示层，返回首个具备 text 或非空 actions 的有效提示。",
+      "source_span": [
+        95,
+        100
+      ],
+      "tree_path": "fn.pickHint",
+      "source_hash": "sha256:024c5f185f12461e3b4bb3347d5a7b8a055d91812d850c6f798a851e453ba291",
+      "source_anchor": "export function pickHint(layers: readonly (Hint | null | undefined)[]): Hint | null {"
+    },
+    {
+      "item": "dragHint",
+      "reviewed": true,
+      "intent": "构造片段拖动或边缘缩放手势期间的底栏提示，附带 Esc 取消角标。",
+      "source_span": [
+        114,
+        123
+      ],
+      "tree_path": "fn.dragHint",
+      "source_hash": "sha256:8486e28a27e572873362b0f04edc6db708321a0abb294a0ecbfa747c5324ff9f",
+      "source_anchor": "export function dragHint(move: boolean): Hint {"
+    },
+    {
+      "item": "ILLEGAL_DROP_HINT",
+      "reviewed": true,
+      "intent": "片段拖放被重叠策略拒绝时的底栏提示常量（说明松手回弹与 Esc 取消）。",
+      "source_span": [
+        131,
+        134
+      ],
+      "source_hash": "sha256:99d371d1e5c7f2b4cc8a46fc392f258188d1a4db1db30e902eb14c26e8f9ea25",
+      "source_anchor": "export const ILLEGAL_DROP_HINT: Hint = {"
+    },
+    {
+      "item": "marqueeHint",
+      "reviewed": true,
+      "intent": "构造框选进行中的底栏提示，区分 0 个与 N 个已框选片段并附带 Esc 取消。",
+      "source_span": [
+        137,
+        141
+      ],
+      "tree_path": "fn.marqueeHint",
+      "source_hash": "sha256:168e1b1d9aea4ddc38ec4e14c41fc05b89a22a007f50c6e0a46c8b15437a0e30",
+      "source_anchor": "export function marqueeHint(count: number): Hint {"
+    },
+    {
+      "item": "editorAction",
+      "reviewed": true,
+      "intent": "根据 ClipEditorKind 返回双击片段将进入的专用编辑页提示项，无专用页时返回通用编辑快捷键项。",
+      "source_span": [
+        158,
+        166
+      ],
+      "tree_path": "fn.editorAction",
+      "source_hash": "sha256:ce7f0faf3122db46e45a3e897c5bff7bea5d77bfcb85c1bf6757b0e1e9a9a172",
+      "source_anchor": "function editorAction(editor: ClipEditorKind | null): HintAction {"
+    },
+    {
+      "item": "hoverHint",
+      "reviewed": true,
+      "intent": "纯函数：根据当前视图隔离并计算悬停目标提示（kf/kfRuler 仅限 typography 视图，timeline 目标仅限 timeline 视图），并在片段悬停时区分未选中与已选中动作。",
+      "source_span": [
+        174,
+        223
+      ],
+      "tree_path": "fn.hoverHint",
+      "source_hash": "sha256:d6a22a12ef2fb545d1e45af6055672b12fe25bbb72ee8ce5773cbc91b3ac3f10",
+      "source_anchor": "export function hoverHint(target: HintTarget | null, ctx: HintContext): Hint | null {"
+    },
+    {
+      "item": "sceneHint",
+      "reviewed": true,
+      "intent": "纯函数：按当前视图返回兜底场景提示（grade 与 particles 返回 null 留白），播放中在首位前置 Space 暂停提示。",
+      "source_span": [
+        290,
+        302
+      ],
+      "tree_path": "fn.sceneHint",
+      "source_hash": "sha256:d24f2822239183bb9ddb6a757d3422076f0b39f43226fa213c1895fcfb165624",
+      "source_anchor": "export function sceneHint(ctx: HintContext): Hint | null {"
+    },
+    {
+      "item": "timelineScene",
+      "reviewed": true,
+      "intent": "按时间轴片段总数与选中数量（0 / 1 / 多选）生成对应操作提示，单选含专用编辑页时置顶双击提示。",
+      "source_span": [
+        304,
+        342
+      ],
+      "tree_path": "fn.timelineScene",
+      "source_hash": "sha256:87aa1ad8d04a9e5230af2ed71f3d9d080c38ec73e7f1d373ccfc7dcdebe4c569",
+      "source_anchor": "function timelineScene(ctx: HintContext): Hint {"
+    },
+    {
+      "item": "layoutScene",
+      "reviewed": true,
+      "intent": "按 3D 草稿页当前选中元素数（0 / 1 / 多个）生成对应操作提示，避免混入时间轴剪辑提示。",
+      "source_span": [
+        351,
+        376
+      ],
+      "tree_path": "fn.layoutScene",
+      "source_hash": "sha256:f3eeed2c5cae98d2df23fa49c349e680ff9ab800f339f84ba7e7d1ab6f03134e",
+      "source_anchor": "function layoutScene(ctx: HintContext): Hint {"
+    },
+    {
+      "item": "typoScene",
+      "reviewed": true,
+      "intent": "按排版页选中元素数（0 / >=1）生成框选、全选或移动/微调/取消选择提示。",
+      "source_span": [
+        378,
+        393
+      ],
+      "tree_path": "fn.typoScene",
+      "source_hash": "sha256:877d561b84831120c046211427d4f2a5426faa5de4b6fa373785e37ec4091f3e",
+      "source_anchor": "function typoScene(ctx: HintContext): Hint {"
+    }
+  ]
+}

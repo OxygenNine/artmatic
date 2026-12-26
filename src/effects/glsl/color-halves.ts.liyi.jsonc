@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "color-halves.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "二分色单 pass 着色器（依赖 HUE_ROTATE_GLSL）：将 vUv-0.5 投影到 u_angle（度）方向并加 0.5，以 0.02 半宽 smoothstep 计算分割掩码 side；按 selectInt('mode') 对处理侧执行 0 180° 色相旋转（近似反相）、1 120° 色相旋转、2 Rec.601 去饱和或 3 围绕 0.5 翻倍对比限幅，再按 side*u_amount 与原色混合并保留 orig.a。",
+      "source_span": [
+        9,
+        44
+      ],
+      "source_hash": "sha256:d83d51d95bb5093fc66c1fb8d8cd42d955200b6d547c0d72e95350ce58aa1079",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "vite.config.ts",
+  "specs": [
+    {
+      "item": "capacityEndpoint",
+      "reviewed": true,
+      "intent": "Vite 插件：在 dev 与 preview 中间件同时注册 /__capacity.json 端点，带 30 秒 TTL 缓存地调用 scripts/capacity.mjs 返回本机硬件与覆盖配置（失败降级为空壳且禁止浏览器缓存）。",
+      "source_span": [
+        41,
+        83
+      ],
+      "tree_path": "fn.capacityEndpoint",
+      "source_hash": "sha256:b275232b8c5e9f4a579f85b31165288047f4cb69696c7b071a9ab4ea40d04a6f",
+      "source_anchor": "function capacityEndpoint(): Plugin {"
+    },
+    {
+      "item": "capacityEndpoint::configureServer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        78
+      ],
+      "tree_path": "fn.capacityEndpoint::method.configureServer",
+      "source_hash": "sha256:91f39a522ecfadf6514d45cdfb7c0224b8b3126f414928e957fc507a23c8647b",
+      "source_anchor": "    configureServer(server) {"
+    },
+    {
+      "item": "capacityEndpoint::configurePreviewServer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        79,
+        81
+      ],
+      "tree_path": "fn.capacityEndpoint::method.configurePreviewServer",
+      "source_hash": "sha256:354288bf8b97f33a6b557be2ff41ce2e3ae23743d364bb2f8130c3cbe6946a75",
+      "source_anchor": "    configurePreviewServer(server) {"
+    },
+    {
+      "item": "labRedirect",
+      "reviewed": true,
+      "intent": "Vite 插件：在 dev 与 preview 双侧将无尾斜杠的 /lab（含查询串与 hash）302 重定向到 /lab/，避免被 SPA fallback 误端上主应用。",
+      "source_span": [
+        92,
+        116
+      ],
+      "tree_path": "fn.labRedirect",
+      "source_hash": "sha256:52c8a75e0e8e3314be2403d5e973739b161cf952468b101c1f53971fbf6faf71",
+      "source_anchor": "function labRedirect(): Plugin {"
+    },
+    {
+      "item": "labRedirect::configureServer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        109,
+        111
+      ],
+      "tree_path": "fn.labRedirect::method.configureServer",
+      "source_hash": "sha256:d597d4ef1d4b7e741c14740c8173361904f288a68d84808d78f34f284b5b107b",
+      "source_anchor": "    configureServer(server) {"
+    },
+    {
+      "item": "labRedirect::configurePreviewServer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        112,
+        114
+      ],
+      "tree_path": "fn.labRedirect::method.configurePreviewServer",
+      "source_hash": "sha256:e0232508fbde7f5883c1646a7bce451ea6e1e9a0b511b7e64e2df36b16804663",
+      "source_anchor": "    configurePreviewServer(server) {"
+    },
+    {
+      "item": "default",
+      "reviewed": true,
+      "intent": "Vite 与 Vitest 主配置：挂载 Svelte、labRedirect、capacityEndpoint 与 llmProxy 插件，注入 __APP_VERSION__，排除 harfbuzzjs 预打包以保留 WASM 同目录加载，配置 index.html 与 lab/index.html 双构建入口，并限定 vitest 仅执行 tests/unit。",
+      "source_span": [
+        118,
+        174
+      ],
+      "tree_path": "method.manualChunks",
+      "source_hash": "sha256:553d80500b6d93efd1cbe92ee8b9292a97d03d580d98a1294b9c1c09df3b8e73",
+      "source_anchor": "export default defineConfig({"
+    },
+    {
+      "item": "manualChunks",
+      "reviewed": true,
+      "intent": "将 @lucide/svelte 图标按首字母聚合为 lucide-icon-<char> chunk，避免两千余个单图标小文件在构建清理时触发批量删除限制。",
+      "source_span": [
+        161,
+        164
+      ],
+      "tree_path": "method.manualChunks",
+      "source_hash": "sha256:d1042de21dcb37572a21d1a070880b2523cbafb96557632a35e18bbbe096f4c4",
+      "source_anchor": "        manualChunks(id) {"
+    }
+  ]
+}

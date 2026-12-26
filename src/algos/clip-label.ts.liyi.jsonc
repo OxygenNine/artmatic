@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "clip-label.ts",
+  "specs": [
+    {
+      "item": "defaultAlgoLabel",
+      "reviewed": true,
+      "intent": "返回算法生成器在当前翻译器下的默认显示名（找不到 def 时退回 genId 本身）。",
+      "source_span": [
+        22,
+        25
+      ],
+      "tree_path": "fn.defaultAlgoLabel",
+      "source_hash": "sha256:ebed50a9fdc9ff8d0003a7e4a82887ca9a427b506a80bc33434e70382c4d89ac",
+      "source_anchor": "export function defaultAlgoLabel(genId: string, tr: Translate): string {"
+    },
+    {
+      "item": "isDefaultAlgoLabel",
+      "reviewed": true,
+      "intent": "判断片段当前标签是否仍为默认名（同时匹配生成器 id 或当前语言下的默认译名，作为用户是否改过名的唯一判据）。",
+      "source_span": [
+        37,
+        39
+      ],
+      "tree_path": "fn.isDefaultAlgoLabel",
+      "source_hash": "sha256:75b81ad74aceab6dae833d00cdf794d08f588aa331488c3ae7fa1ad49c43bd1d",
+      "source_anchor": "export function isDefaultAlgoLabel(genId: string, label: string, tr: Translate): boolean {"
+    },
+    {
+      "item": "labelAfterGeneratorChange",
+      "reviewed": true,
+      "intent": "切换生成器后计算新片段标签：仅当旧标签仍属默认名时更新为新生成器的默认名，用户自定义名称原样保留。",
+      "source_span": [
+        47,
+        54
+      ],
+      "tree_path": "fn.labelAfterGeneratorChange",
+      "source_hash": "sha256:13888d4c56a97cf17a1c3b347ddd7fe2c62727823b2a9d85fe880b00f7591759",
+      "source_anchor": "export function labelAfterGeneratorChange("
+    }
+  ]
+}

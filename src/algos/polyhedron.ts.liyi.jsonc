@@ -1,0 +1,63 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "polyhedron.ts",
+  "specs": [
+    {
+      "item": "FALLBACK_SOLID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        49
+      ],
+      "source_hash": "sha256:1061674d697944b78c68ef0b611e28872d00f1d0956a429b3ea72cf5becd3a1b",
+      "source_anchor": "const FALLBACK_SOLID = 'icosa';"
+    },
+    {
+      "item": "FALLBACK_CELL",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        50,
+        50
+      ],
+      "source_hash": "sha256:85130de4e3077c4736fc01481120dd855a4b8a69067b258f82fd9798ede055d9",
+      "source_anchor": "const FALLBACK_CELL = 'cell8';"
+    },
+    {
+      "item": "BODY",
+      "reviewed": true,
+      "intent": "正多面体线框着色器主体：用 AX 基向量展开两级四维平面旋转 planeRot（主转+进动），经 4D 透视投影 project4(wdist/(wdist+w)) 与仰角投影 screenOf 后，在编译器常量界 MAX_SHAPE_EDGES/VERTS 内逐棱计算屏幕空间线段距离与可按屏长分段的虚线、核心/高斯辉光加色叠加及顶点圆点，支持纵深双色与衰减，最后按覆盖度归一化色相以防交叠处过曝发白并输出纯色或直通透明背景。",
+      "source_span": [
+        52,
+        227
+      ],
+      "source_hash": "sha256:d16c8ae8c6f76cf14a595c87873d2535016472f85e4729cf26aa8d808316be87",
+      "source_anchor": "const BODY = `"
+    },
+    {
+      "item": "solidSelect",
+      "reviewed": true,
+      "intent": "构造三维正多面体（tetra/cube/octa/dodeca/icosa）的下拉参数定义，仅在 dim !== \"4d\" 时显示。",
+      "source_span": [
+        231,
+        246
+      ],
+      "tree_path": "fn.solidSelect",
+      "source_hash": "sha256:d2c3d031ccd4908298d32f75656cf5a642d22c0318245da5f1287b5e1a66b549",
+      "source_anchor": "function solidSelect(): SelectParam {"
+    },
+    {
+      "item": "polyhedronDef",
+      "reviewed": true,
+      "intent": "注册正多面体线框 realtime 生成器（id: polyhedron，fragment 拼接 POLY_GLSL+BODY）：在 3D/4D 模式下分别显示对应形体与旋转轴（4D 含 w 轴与眼距 wdist）、转速 speed/precess、仰角 elev、线宽 weight、辉光 glow、虚线 dash、顶点圆点 dots、纵深衰减 fade、单/双色及背景模式；setUniforms 将形体映射为 SHAPE_RANGE 区间、旋转轴映射为 rotPlanes 四索引及角度转弧度后派发。",
+      "source_span": [
+        248,
+        401
+      ],
+      "source_hash": "sha256:6e9a0b16ef622a3d7ae36e3f43526b3cc7336f29feebf21639aa6066dd81a004",
+      "source_anchor": "export const polyhedronDef: GeneratorDef = {"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "params.ts",
+  "specs": [
+    {
+      "item": "range",
+      "reviewed": true,
+      "intent": "构造带分组元数据与 algo.particles.<key> 标签键的 range 参数定义。",
+      "source_span": [
+        26,
+        36
+      ],
+      "tree_path": "fn.range",
+      "source_hash": "sha256:abe376f467f0b604b48a14dc495fc7b64ca8f2bc36c40d590ff6e86cf301ff13",
+      "source_anchor": "function range("
+    },
+    {
+      "item": "select",
+      "reviewed": true,
+      "intent": "构造带分组元数据与 algo.particles.<key>.<value> 选项键的 select 参数定义。",
+      "source_span": [
+        38,
+        54
+      ],
+      "tree_path": "fn.select",
+      "source_hash": "sha256:5f977eff245e038d25605448c8d00d8485b58c04511a3b5e3ff1dab18dd81f53",
+      "source_anchor": "function select("
+    },
+    {
+      "item": "color",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        58
+      ],
+      "tree_path": "fn.color",
+      "source_hash": "sha256:1441240eeff242e383d1acf784e81bfd5a48673d86bba7f91e88fcef0ba00556",
+      "source_anchor": "function color(k: string, group: ParticleGroupId, defaultValue: string, extra: Partial<ColorParam> = {}): ColorParam {"
+    },
+    {
+      "item": "particleParams",
+      "reviewed": true,
+      "intent": "生成粒子生成器完整参数表（发射器、力场、外观、素材、3D 投影与系统六组），包含对数 count 滑杆与点号形式 visibleWhen 谓词。",
+      "source_span": [
+        78,
+        148
+      ],
+      "tree_path": "fn.particleParams",
+      "source_hash": "sha256:b4ac94a85f77fd90458671d0e9d662c2ac0c4bf382b8c3fc5295b7879dcb79b2",
+      "source_anchor": "export function particleParams(): ParamDef[] {"
+    },
+    {
+      "item": "particleGroupLabel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        151,
+        153
+      ],
+      "tree_path": "fn.particleGroupLabel",
+      "source_hash": "sha256:cab74950ed7a995ab15a9113b73c6556d5f486dc4b4b40f112c4291063fc27f9",
+      "source_anchor": "export function particleGroupLabel(group: ParticleGroupId): MessageKey {"
+    }
+  ]
+}

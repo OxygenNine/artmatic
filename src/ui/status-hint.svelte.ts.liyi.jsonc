@@ -1,0 +1,78 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "status-hint.svelte.ts",
+  "specs": [
+    {
+      "item": "StatusHint",
+      "reviewed": true,
+      "intent": "维护底栏提示的手势层（gesture）与悬停目标层（hover）响应式状态，并按 targetKey 去重悬停更新。",
+      "source_span": [
+        15,
+        48
+      ],
+      "tree_path": "class.StatusHint",
+      "source_hash": "sha256:ab606bff9353b763894d819ec566df69f93e15e1b84ac76131b21546e5b21bd2",
+      "source_anchor": "class StatusHint {"
+    },
+    {
+      "item": "StatusHint::setHover",
+      "reviewed": true,
+      "intent": "计算 targetKey 并仅在目标变化时更新 hover $state，避免同一时间轴目标重复触发底栏重渲。",
+      "source_span": [
+        30,
+        35
+      ],
+      "tree_path": "class.StatusHint::method.setHover",
+      "source_hash": "sha256:27eda0c6664b827af58fa03be2dc8d12a5b7b9d5b706aea4f6b16133e920036e",
+      "source_anchor": "  setHover(target: HintTarget | null): void {"
+    },
+    {
+      "item": "StatusHint::clearHover",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        37,
+        39
+      ],
+      "tree_path": "class.StatusHint::method.clearHover",
+      "source_hash": "sha256:51a59d4a0a10b0a071000456d4f036a40063beecd97f136e86d33ceb7635b8b8",
+      "source_anchor": "  clearHover(): void {"
+    },
+    {
+      "item": "StatusHint::setGesture",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        43
+      ],
+      "tree_path": "class.StatusHint::method.setGesture",
+      "source_hash": "sha256:3e4b0ad84bd8b32741003d6de1ee9326049100d2abdef0ef8ba1a2685496c494",
+      "source_anchor": "  setGesture(hint: Hint | null): void {"
+    },
+    {
+      "item": "StatusHint::clearGesture",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        45,
+        47
+      ],
+      "tree_path": "class.StatusHint::method.clearGesture",
+      "source_hash": "sha256:d2928445e62fe049d18d8402a96366a71176c317441858d04af5e47cc74871e4",
+      "source_anchor": "  clearGesture(): void {"
+    },
+    {
+      "item": "statusHint",
+      "reviewed": true,
+      "intent": "导出的 StatusHint 单例，解耦时间轴手势模块与 appState 以免拉入渲染/导出依赖树。",
+      "source_span": [
+        50,
+        50
+      ],
+      "source_hash": "sha256:e1610ccdbacb279b2a71f9b115ad12e7bd2d586f266eeebab3954bda674a724b",
+      "source_anchor": "export const statusHint = new StatusHint();"
+    }
+  ]
+}

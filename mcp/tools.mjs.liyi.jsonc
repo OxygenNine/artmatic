@@ -1,0 +1,113 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tools.mjs",
+  "specs": [
+    {
+      "item": "fieldSchema",
+      "reviewed": true,
+      "intent": "将内部字段声明 spec（含嵌套 schema、enum、上下界与描述）转换为标准 JSON Schema 属性片段。",
+      "source_span": [
+        155,
+        171
+      ],
+      "tree_path": "fn.fieldSchema",
+      "source_hash": "sha256:1ba50ffbf91c1903cf46c6065fae691eba765b06a3b94d9b9269bc30d9dafa81",
+      "source_anchor": "export function fieldSchema(spec) {"
+    },
+    {
+      "item": "buildSchema",
+      "reviewed": true,
+      "intent": "由工具字段表构造带 required 与 additionalProperties: false 的完整对象 JSON Schema。",
+      "source_span": [
+        173,
+        187
+      ],
+      "tree_path": "fn.buildSchema",
+      "source_hash": "sha256:675a71b2ba75294ce468cbc6e268b67aebfb8cf3634f22e1ee8ea54f49a2ed9a",
+      "source_anchor": "export function buildSchema(args) {"
+    },
+    {
+      "item": "bad",
+      "reviewed": true,
+      "intent": "构造 code 为 invalid-argument 的标准化参数校验失败对象。",
+      "source_span": [
+        189,
+        191
+      ],
+      "tree_path": "fn.bad",
+      "source_hash": "sha256:abe69b229d954e08893ccd5564b811a63ef55da882fd260025e2db1bfc1003b6",
+      "source_anchor": "function bad(message, detail) {"
+    },
+    {
+      "item": "validateArgs",
+      "reviewed": true,
+      "intent": "依据同一份字段声明对工具入参执行非抛出校验：拒绝未知键、检查必填项、类型、枚举值及数值上下限。",
+      "source_span": [
+        197,
+        230
+      ],
+      "tree_path": "fn.validateArgs",
+      "source_hash": "sha256:33fe54872b5296d5f9937b26a1f9cfba94bc90017eec7d997dd7a480332fb78f",
+      "source_anchor": "export function validateArgs(tool, raw) {"
+    },
+    {
+      "item": "checkIdInList",
+      "reviewed": true,
+      "intent": "检查传入的 ID 是否存在于能力清单白名单中，缺失时返回含 validIds 的 not-found 错误。",
+      "source_span": [
+        241,
+        251
+      ],
+      "tree_path": "fn.checkIdInList",
+      "source_hash": "sha256:4ce14885c4f5046e96db72cea7c32021b47ad3a4953b0b88015b6f97ff68a398",
+      "source_anchor": "export function checkIdInList(value, list, what) {"
+    },
+    {
+      "item": "checkFrameRange",
+      "reviewed": true,
+      "intent": "校验导出的左闭右开帧区间是否超出工程总帧数，避免静默裁剪导致帧数预期偏差。",
+      "source_span": [
+        260,
+        283
+      ],
+      "tree_path": "fn.checkFrameRange",
+      "source_hash": "sha256:b64a25344f308d3caaf07e6ea84d54d7b5fc0b407a8c4a6e420dc48f50d8de79",
+      "source_anchor": "export function checkFrameRange(range, totalFrames) {"
+    },
+    {
+      "item": "TOOLS",
+      "reviewed": true,
+      "intent": "MCP 全量工具声明真源表：定义全部剪辑、场景查询、排版、3D 草稿、渲染导出、媒体池、插件及工具集控制工具的名称、类别、说明与参数约束。",
+      "source_span": [
+        508,
+        2340
+      ],
+      "source_hash": "sha256:29f77d29f690d71a73874b4a8e45326c7441be2844a5be87ec8c7a1af777754a",
+      "source_anchor": "export const TOOLS = ["
+    },
+    {
+      "item": "TOOL_BY_NAME",
+      "reviewed": true,
+      "intent": "以工具名称为键索引 TOOLS 定义的只读 Map。",
+      "source_span": [
+        2342,
+        2342
+      ],
+      "source_hash": "sha256:e68df9cb091149ae99aa787b358fb17a574a4dcd0e7cd391614278bfeaacdf26",
+      "source_anchor": "export const TOOL_BY_NAME = new Map(TOOLS.map((tool) => [tool.name, tool]));"
+    },
+    {
+      "item": "listToolDescriptors",
+      "reviewed": true,
+      "intent": "将 TOOLS 映射为符合 MCP tools/list 规范的 { name, description, inputSchema } 描述符数组。",
+      "source_span": [
+        2345,
+        2351
+      ],
+      "tree_path": "fn.listToolDescriptors",
+      "source_hash": "sha256:649457f0dcc796650735504e1b2c3864066ae114c382642caa7aafa100a9163d",
+      "source_anchor": "export function listToolDescriptors() {"
+    }
+  ]
+}

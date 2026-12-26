@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "platform",
+      "reviewed": true,
+      "intent": "全局唯一平台能力绑定点，默认使用 browserPlatform，启动前可由宿主通过 setPlatform 替换为桌面实现。",
+      "source_span": [
+        15,
+        15
+      ],
+      "source_hash": "sha256:fc192cfb7fc09aec54b0ae106e790a981172b5222ca4824ed0ee807aa5b7b782",
+      "source_anchor": "export let platform: Platform = browserPlatform;"
+    },
+    {
+      "item": "setPlatform",
+      "reviewed": true,
+      "intent": "替换导出的 platform live binding，使内核各处后续调用切换到新宿主实现。",
+      "source_span": [
+        17,
+        19
+      ],
+      "tree_path": "fn.setPlatform",
+      "source_hash": "sha256:57f033ca885932158ab0e6054071961ba4466e41501618643f015efa2ef96f2f",
+      "source_anchor": "export function setPlatform(next: Platform): void {"
+    }
+  ]
+}

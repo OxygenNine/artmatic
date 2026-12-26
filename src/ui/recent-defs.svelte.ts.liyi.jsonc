@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "recent-defs.svelte.ts",
+  "specs": [
+    {
+      "item": "store",
+      "reviewed": true,
+      "intent": "安全获取浏览器 localStorage 实例，在非浏览器环境或访问抛异常时返回 null。",
+      "source_span": [
+        25,
+        31
+      ],
+      "tree_path": "fn.store",
+      "source_hash": "sha256:26d52ec93469542211463b76256d8d47c2f4d44ad529a042c8c18c5483e706f8",
+      "source_anchor": "function store(): Storage | null {"
+    },
+    {
+      "item": "recentEffectIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        38
+      ],
+      "tree_path": "fn.recentEffectIds",
+      "source_hash": "sha256:ecd4811ebdfc1878f92ba74f981fc32f61a96801d3bc600e60791e19313cac51",
+      "source_anchor": "export function recentEffectIds(): readonly string[] {"
+    },
+    {
+      "item": "recentAlgoIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        42
+      ],
+      "tree_path": "fn.recentAlgoIds",
+      "source_hash": "sha256:2c32af18fd8d903bef81ff80b7fd77467d3ee34de7871148b99ac63b9bc0e07e",
+      "source_anchor": "export function recentAlgoIds(): readonly string[] {"
+    },
+    {
+      "item": "rememberRecentEffect",
+      "reviewed": true,
+      "intent": "将用过的特效 ID 置顶记录到响应式 effectIds（无变化时跳过）并同步写入 localStorage。",
+      "source_span": [
+        45,
+        50
+      ],
+      "tree_path": "fn.rememberRecentEffect",
+      "source_hash": "sha256:85e881ea26edea920b7aee4f463cbaa399dee43c78e8f0623eeab9a19aadbad3",
+      "source_anchor": "export function rememberRecentEffect(id: string): void {"
+    },
+    {
+      "item": "rememberRecentAlgo",
+      "reviewed": true,
+      "intent": "将用过的算法生成器 ID 置顶记录到响应式 algoIds（无变化时跳过）并同步写入 localStorage。",
+      "source_span": [
+        53,
+        58
+      ],
+      "tree_path": "fn.rememberRecentAlgo",
+      "source_hash": "sha256:d0e4ab3f050c333ab1ae3d045a55284358bffe7287e14550c8ce5bf0931a18d3",
+      "source_anchor": "export function rememberRecentAlgo(id: string): void {"
+    }
+  ]
+}

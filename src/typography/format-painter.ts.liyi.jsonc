@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "format-painter.ts",
+  "specs": [
+    {
+      "item": "copy",
+      "reviewed": true,
+      "intent": "深拷贝可空值，保持 undefined 与 null 原样不转为空对象。",
+      "source_span": [
+        42,
+        45
+      ],
+      "tree_path": "fn.copy",
+      "source_hash": "sha256:b7c72e6a7d7d1bfaa865c0b6d8ee9c185548f4e8963c2697ce3afba5d733010a",
+      "source_anchor": "function copy<T>(v: T): T {"
+    },
+    {
+      "item": "applyElementFormat",
+      "reviewed": true,
+      "intent": "就地将源元素的外观样式刷写到目标元素（不改内容、几何、opacity 与 blend）：同 id 返回 false；通用搬运 shadows/blur；按元素种类做填充与描边跨类映射（shape fill/stroke ↔ text boxFill/boxStroke，imageFill 随同步清除；text fill/glyphStroke 仅在文本间传递）；shape/image 间搬运圆角；text 间整块复制 style；image 间搬运 fit/crop/key/quad/adjust/recolor/border/filter。返回是否实际改写目标。",
+      "source_span": [
+        53,
+        180
+      ],
+      "tree_path": "fn.applyElementFormat",
+      "source_hash": "sha256:1d5aef6a8203e1e7c14117b908e48bda8793296a1b48a4945d18f97f714dae47",
+      "source_anchor": "export function applyElementFormat(source: TypographyElement, target: TypographyElement): boolean {"
+    },
+    {
+      "item": "cloneAnimations",
+      "reviewed": true,
+      "intent": "逐条深拷贝动画列表并为每条生成新 id（防止样式表规则及关键帧面板 id 撞车）；通过 iterationsOf 保留 Infinity 循环语义而不走裸 JSON，并保留轨道关键帧的标记色 color。",
+      "source_span": [
+        193,
+        223
+      ],
+      "tree_path": "fn.cloneAnimations",
+      "source_hash": "sha256:3958f71aafbe6e152a3af51c6e3f0a2b958b493dc098fdd2d41c46be56b9c318",
+      "source_anchor": "export function cloneAnimations(list: readonly ElementAnimation[]): ElementAnimation[] {"
+    },
+    {
+      "item": "applyElementAnimations",
+      "reviewed": true,
+      "intent": "用源元素的动画整份替换目标元素动画（含源无动画时清空目标）；同 id、双方均空或内容等价时返回 false 以避免产生空撤销记录。",
+      "source_span": [
+        232,
+        239
+      ],
+      "tree_path": "fn.applyElementAnimations",
+      "source_hash": "sha256:458ef6c8e3aa38cfaab2b948a1a4c6b27543fa4bebc299701b34a98c18c7d56c",
+      "source_anchor": "export function applyElementAnimations(source: TypographyElement, target: TypographyElement): boolean {"
+    },
+    {
+      "item": "animationsEquivalent",
+      "reviewed": true,
+      "intent": "忽略动画 id 后用 stringifyProject 序列化比对两组动画内容是否一致，保证 Infinity 与旧数据 null 的等价判定。",
+      "source_span": [
+        249,
+        259
+      ],
+      "tree_path": "fn.animationsEquivalent",
+      "source_hash": "sha256:23e3ba4b8c0f63e6ae4a9b9bf5f2f667a442793e05a4c060cda5f31b6c0540c9",
+      "source_anchor": "export function animationsEquivalent("
+    }
+  ]
+}

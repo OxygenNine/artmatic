@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "lut-import.ts",
+  "specs": [
+    {
+      "item": "LutImportResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        21
+      ],
+      "tree_path": "type.LutImportResult",
+      "source_hash": "sha256:170169d14c1711c8cbeb252eb0f4c4505834b765cee84a8249c712d3156dd2f9",
+      "source_anchor": "export type LutImportResult = { ok: true; assetId: string; name: string } | { ok: false; reason: string };"
+    },
+    {
+      "item": "importLutFile",
+      "reviewed": true,
+      "intent": "读取用户选择的 .cube 文件并经 parseCubeLut 校验；失败时原样返回错误不写台账，成功则计算指纹、存入 assets 并 commit 登记为 kind='lut' 工程素材。",
+      "source_span": [
+        23,
+        36
+      ],
+      "tree_path": "fn.importLutFile",
+      "source_hash": "sha256:ec105f17cc845b3fe9106493d5a6b39825604392929257385add961d61757738",
+      "source_anchor": "export async function importLutFile(file: File): Promise<LutImportResult> {"
+    },
+    {
+      "item": "lutAssets",
+      "reviewed": true,
+      "intent": "从当前工程素材表筛选出全部 kind='lut' 的条目并映射为 { id, name } 列表供下拉使用。",
+      "source_span": [
+        39,
+        43
+      ],
+      "tree_path": "fn.lutAssets",
+      "source_hash": "sha256:0d4ea77bd265d4387fe607bc2677942eb643a73f1ea31b04dad4a38e3ba800d0",
+      "source_anchor": "export function lutAssets(): { id: string; name: string }[] {"
+    }
+  ]
+}

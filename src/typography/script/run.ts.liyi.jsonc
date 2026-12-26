@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "run.ts",
+  "specs": [
+    {
+      "item": "ScriptRunInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        22,
+        36
+      ],
+      "tree_path": "interface.ScriptRunInput",
+      "source_hash": "sha256:0d2da7b5f1ca5ea382a3ae6b45b4429247d9cce97d4e57d94841be03f8543eff",
+      "source_anchor": "export interface ScriptRunInput {"
+    },
+    {
+      "item": "ScriptRunError",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        38,
+        42
+      ],
+      "tree_path": "interface.ScriptRunError",
+      "source_hash": "sha256:2122e5b01bf665a077724d00ab548029248f60a33838bcfa8dbb7c787eb149b9",
+      "source_anchor": "export interface ScriptRunError {"
+    },
+    {
+      "item": "ScriptRunReport",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        44,
+        51
+      ],
+      "tree_path": "interface.ScriptRunReport",
+      "source_hash": "sha256:aa023caf70d8e011045f1a2104a20cbb58fc6ccbbc5c9916e7285396dc167b84",
+      "source_anchor": "export interface ScriptRunReport {"
+    },
+    {
+      "item": "errorMessage",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        56
+      ],
+      "tree_path": "fn.errorMessage",
+      "source_hash": "sha256:765f74b50f74c05f449a7b32ecf64ae30e66d70be10a9fc4278f9867afd31b9c",
+      "source_anchor": "function errorMessage(err: unknown): string {"
+    },
+    {
+      "item": "mapApiCode",
+      "reviewed": true,
+      "intent": "将 ScriptApiError 错误码映射为对应的 ScriptDiagnosticCode 诊断码。",
+      "source_span": [
+        58,
+        70
+      ],
+      "tree_path": "fn.mapApiCode",
+      "source_hash": "sha256:32e4af34d831c15d02824557a5f723ae2a337ec04fac4b70ceec705cb1f623e9",
+      "source_anchor": "function mapApiCode(err: ScriptApiError): ScriptDiagnosticCode {"
+    },
+    {
+      "item": "runScripts",
+      "reviewed": true,
+      "intent": "排版脚本每帧求值的唯一入口：先回滚上一帧写入，再在总开关启用时按脚本数平分写入预算依次编译并同步执行（拒绝异步返回值）、上报编译/运行/超预算/慢脚本诊断，最后提交本帧写入日志。",
+      "source_span": [
+        72,
+        183
+      ],
+      "tree_path": "fn.runScripts",
+      "source_hash": "sha256:84881b037b3f4cb9d8ec825c970a4ba166d6d3e284b6004339dbc5ab19f49eb7",
+      "source_anchor": "export function runScripts(input: ScriptRunInput): ScriptRunReport {"
+    }
+  ]
+}

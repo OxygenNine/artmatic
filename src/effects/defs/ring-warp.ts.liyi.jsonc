@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ring-warp.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:ab52a6737aee27a738bf34633d882fbc1c8730886a920b660feaf7e5d128af5c",
+      "source_anchor": "export const id = 'ring-warp';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:e789df34a05a4cd784bb8e8de340075c46c7820d782df5631d5703f22c62f822",
+      "source_anchor": "export const nameKey = 'fx.ringWarp';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义同心环扭曲特效参数：环数 rings（0.1..32，curve 2，默认 4）、初始相位 offset（0..1）、clockParams 速度 speed（0..3）、模式 mode（single / double）、X/Y 坐标保留权重 xSmear/ySmear（0..1）与圆心 centerX/centerY。",
+      "source_span": [
+        6,
+        24
+      ],
+      "source_hash": "sha256:019d68587e11c23abb529b84f26150f523250d9c867e468cb188e35fe946e986",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "lcd.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:04502787bba984f442282fea4f48f5a59c8192ccb6d3459cb379512385be6bc5",
+      "source_anchor": "export const id = 'lcd';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:519aad88d1b09941e9dc69edbe1303d2a71a3e1e0df62227ea7aa4b4fd7d941b",
+      "source_anchor": "export const nameKey = 'fx.lcd';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义液晶屏幕参数表：观察距离 distance（0.2..1，越小越近，默认 0.5）、取景中心内容平移 panX/panY（-0.5..0.5，默认 0）、像素节距 pitch（1..12 px，默认 2.4）、黑矩阵间隔占比 gap（0..50%，默认 20）、玻璃反光强度 glare（0..1，默认 0.35）及列坏道比例 broken（0..1，默认 0.5）。",
+      "source_span": [
+        5,
+        22
+      ],
+      "source_hash": "sha256:0a09903978b3a6107e47abbfcfa124be6c61f332e0bbc43ea1c1db83736b83a0",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

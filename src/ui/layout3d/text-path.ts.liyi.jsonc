@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "text-path.ts",
+  "specs": [
+    {
+      "item": "defaultTextFamily",
+      "reviewed": true,
+      "intent": "返回当前字体注册表中的首个字族名，无已注册字体时回落为 'sans-serif'。",
+      "source_span": [
+        24,
+        27
+      ],
+      "tree_path": "fn.defaultTextFamily",
+      "source_hash": "sha256:21eb6146a1b844648a8997740e7e1c26dea613b677e9408b6e468c4acfa84943",
+      "source_anchor": "export function defaultTextFamily(): string {"
+    },
+    {
+      "item": "transformPath",
+      "reviewed": true,
+      "intent": "解析 HarfBuzz 输出的 M/L/Q/C/Z 路径指令，按水平笔位 dx 平移并乘以归一缩放（保留 y 向上方向不变），输出三位小数的 SVG path 字符串。",
+      "source_span": [
+        30,
+        69
+      ],
+      "tree_path": "fn.transformPath",
+      "source_hash": "sha256:64eae9395d46a1a5354cdf6a7ab6397229f2efc2d8b209d9dbad0f570a908de4",
+      "source_anchor": "function transformPath(d: string, dx: number, scale: number): string {"
+    },
+    {
+      "item": "TextPathResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        71,
+        75
+      ],
+      "tree_path": "interface.TextPathResult",
+      "source_hash": "sha256:7a2b5bcf79b5c269185387a35ef2c48f94b345ae129bf6573a4f1d8de1e4db09",
+      "source_anchor": "export interface TextPathResult {"
+    },
+    {
+      "item": "textToPath",
+      "reviewed": true,
+      "intent": "从 FontRegistry 读取指定字族常规字重的 SFNT 字节并经 HarfBuzz 解析字形，逐字符按前进宽度排列（支持换行符、跳过整形/连字），合并为供 3D 挤出使用的轮廓路径。",
+      "source_span": [
+        81,
+        118
+      ],
+      "tree_path": "fn.textToPath",
+      "source_hash": "sha256:ec83b4d5646aacddbee35d4210b9382fb6a621d4d807f518eef71d3943051208",
+      "source_anchor": "export async function textToPath(family: string, text: string): Promise<TextPathResult> {"
+    }
+  ]
+}

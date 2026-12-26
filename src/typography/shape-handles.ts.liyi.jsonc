@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shape-handles.ts",
+  "specs": [
+    {
+      "item": "Vec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        33
+      ],
+      "tree_path": "interface.Vec",
+      "source_hash": "sha256:fcb70e4341b8f1826ca6325b0ad5c9e5263138e7de7112d174efff9e596e0bff",
+      "source_anchor": "export interface Vec {"
+    },
+    {
+      "item": "ShapeParamKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        35
+      ],
+      "tree_path": "type.ShapeParamKey",
+      "source_hash": "sha256:202f8acef2f6c0bf1e482563e792b0d4fb111fda269f9e57a606c857b73b0d50",
+      "source_anchor": "export type ShapeParamKey = 'radius' | 'waist' | 'inner' | 'angle';"
+    },
+    {
+      "item": "ShapeHandle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        53
+      ],
+      "tree_path": "interface.ShapeHandle",
+      "source_hash": "sha256:2083d5d79f7d4b8249d5b4db4ca000fa43c0f7f5160a2a16a5cd6d31682681ac",
+      "source_anchor": "export interface ShapeHandle {"
+    },
+    {
+      "item": "radiusHandle",
+      "reviewed": true,
+      "intent": "基于多边形顶点环首个顶点与质心方向计算圆角控制把手局部坐标，在参数较小时按短边 25% 上限与 14px 推出防重叠偏置。",
+      "source_span": [
+        59,
+        80
+      ],
+      "tree_path": "fn.radiusHandle",
+      "source_hash": "sha256:7a062e70d847c7632353d807eb7ebd0eab58bdfbd69cbee09022583521fb22cd",
+      "source_anchor": "function radiusHandle("
+    },
+    {
+      "item": "shapeBoxOf",
+      "reviewed": true,
+      "intent": "从 ShapeElement 提取 shapeGeometry/shapeVertexRing 所需的 ShapeBox 参数快照。",
+      "source_span": [
+        84,
+        96
+      ],
+      "tree_path": "fn.shapeBoxOf",
+      "source_hash": "sha256:1676322b953692ff635ecfbf6da22f9e10dc3fab074ee6589ea0d1df4377751f",
+      "source_anchor": "export function shapeBoxOf(el: ShapeElement): ShapeBox {"
+    },
+    {
+      "item": "shapeParamValue",
+      "reviewed": true,
+      "intent": "读取图形指定控制参数的当前生效值并按与 shapes.ts 一致的缺省与上下界规则夹紧。",
+      "source_span": [
+        105,
+        120
+      ],
+      "tree_path": "fn.shapeParamValue",
+      "source_hash": "sha256:b0e66829381281982194ba239efa278b4c7a8279a655e5d5d2aa6602f6809fe0",
+      "source_anchor": "export function shapeParamValue(el: ShapeElement, param: ShapeParamKey): number {"
+    },
+    {
+      "item": "applyShapeParam",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        123,
+        126
+      ],
+      "tree_path": "fn.applyShapeParam",
+      "source_hash": "sha256:3320d60a38626bc7cb803a32df35e41046b0fb64a47d480d0081a5ebeba5d604",
+      "source_anchor": "export function applyShapeParam(el: ShapeElement, param: ShapeParamKey, value: number): void {"
+    },
+    {
+      "item": "shapeHandles",
+      "reviewed": true,
+      "intent": "生成非 svg 图形在局部像素坐标系的可拖拽控制把手（圆角投影、星形谷半径归一化半径、圆环/方框壁厚、扇形防跳变 360° 角度把手，排除 arc/chord），每个把手内嵌与位置正反同源的 read 闭包。",
+      "source_span": [
+        131,
+        244
+      ],
+      "tree_path": "fn.shapeHandles",
+      "source_hash": "sha256:6882e7148c229b235d0ac3976ad716d725193a0418c3a260c9c768e747d3d6a8",
+      "source_anchor": "export function shapeHandles(el: ShapeElement): ShapeHandle[] {"
+    }
+  ]
+}

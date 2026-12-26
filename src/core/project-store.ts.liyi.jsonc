@@ -1,0 +1,1518 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/project-store.ts",
+  "specs": [
+    {
+      "item": "MIN_SECTION_GAP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        83,
+        83
+      ],
+      "source_hash": "sha256:381486a526ca6dc45161bbad65f82f386293af6ae8982811ada63fb770691596",
+      "source_anchor": "const MIN_SECTION_GAP = 0.02;"
+    },
+    {
+      "item": "issueFrom",
+      "reviewed": true,
+      "intent": "从 IssueInput 构造批注记录，钳制时间段（至少一帧）与归一化矩形，坏颜色与超长注释回落安全值。",
+      "source_span": [
+        90,
+        101
+      ],
+      "tree_path": "fn.issueFrom",
+      "source_hash": "sha256:44b0449de1746f3f7250ed4f36a65e14966a5c95691b533dbc1408084aa851be",
+      "source_anchor": "function issueFrom(input: IssueInput, id: string, duration: number, fps: number): IssueMarker {"
+    },
+    {
+      "item": "clampFade",
+      "reviewed": true,
+      "intent": "钳制音频淡变时长在 [0, dur - other] 以保证 fadeIn + fadeOut 不超过片段总长。",
+      "source_span": [
+        104,
+        109
+      ],
+      "tree_path": "fn.clampFade",
+      "source_hash": "sha256:f57d818156a997f8a4256c15294899ad986176ac4019b8095ff096261a722737",
+      "source_anchor": "function clampFade(clip: AudioClip, which: 'in' | 'out', seconds: number): number {"
+    },
+    {
+      "item": "writeFade",
+      "reviewed": true,
+      "intent": "写入音频淡变并在归零时删掉字段（而非写 0），防止产生「语义未变但快照有差异」的空撤销记录。",
+      "source_span": [
+        117,
+        123
+      ],
+      "tree_path": "fn.writeFade",
+      "source_hash": "sha256:f8712deea8d669ac1571144aa74cfebc3ee2832b8f5d87e85ce61a4e13aeb717",
+      "source_anchor": "function writeFade(clip: AudioClip, which: 'in' | 'out', v: number): boolean {"
+    },
+    {
+      "item": "RemoveOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        126,
+        128
+      ],
+      "tree_path": "interface.RemoveOptions",
+      "source_hash": "sha256:88de6f80917fb583145ad395df5dd9cfae6ec188db4b879ddc17e094cae44009",
+      "source_anchor": "export interface RemoveOptions {"
+    },
+    {
+      "item": "RippleGap",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        131,
+        135
+      ],
+      "tree_path": "interface.RippleGap",
+      "source_hash": "sha256:c2b4bae6a5d4cda80da11c21a9837b96ac78bb99b90c22ecc054202c28e89106",
+      "source_anchor": "interface RippleGap {"
+    },
+    {
+      "item": "AutoSectionReport",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        138,
+        144
+      ],
+      "tree_path": "interface.AutoSectionReport",
+      "source_hash": "sha256:62523fc12a0c0ce6467413df0e5054b7923a095f28f15eba351f787cad370e96",
+      "source_anchor": "export interface AutoSectionReport {"
+    },
+    {
+      "item": "closeRippleGaps",
+      "reviewed": true,
+      "intent": "仅在被删片段所在轨道上执行波纹前移（扣掉被删区间长度并保持片段长度与原有空隙不变）。",
+      "source_span": [
+        153,
+        172
+      ],
+      "tree_path": "fn.closeRippleGaps",
+      "source_hash": "sha256:740a03d06aa23acd19e853a9c83273c6fa8a0a6782218c7d9afa0d82defc0f9c",
+      "source_anchor": "function closeRippleGaps(p: Project, gaps: readonly RippleGap[]): void {"
+    },
+    {
+      "item": "ProjectStore",
+      "reviewed": true,
+      "intent": "工程唯一事实源：所有工程写入必须经由 commit 或事务 API 驱动整工程 JSON 快照撤销栈，并严格区分重绘信号 version 与内容版本 docVersion。",
+      "source_span": [
+        174,
+        2105
+      ],
+      "tree_path": "class.ProjectStore",
+      "source_hash": "sha256:53f0716fe4e8de141cac35e6f1cbf89310e1039b77f57816e11eaf1d400651d3",
+      "source_anchor": "export class ProjectStore {"
+    },
+    {
+      "item": "ProjectStore.constructor",
+      "reviewed": true,
+      "intent": "初始化整工程快照撤销栈（必须经由 project-json 编解码以保留动画 Infinity 循环次数）。",
+      "source_span": [
+        198,
+        217
+      ],
+      "tree_path": "class.ProjectStore::method.constructor",
+      "source_hash": "sha256:61028352e7ffb8e8c1baf4213bf51e83e08412e71a2f252c6b1c9c539b145cd4",
+      "source_anchor": "  constructor(project: Project) {"
+    },
+    {
+      "item": "ProjectStore.subscribe",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        219,
+        222
+      ],
+      "tree_path": "class.ProjectStore::method.subscribe",
+      "source_hash": "sha256:80cca9d0b63a1987f3143a807cf146509dcbe1ffdd453aee1b49d5e84432aafc",
+      "source_anchor": "  subscribe(fn: () => void): () => void {"
+    },
+    {
+      "item": "ProjectStore.bump",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        225,
+        229
+      ],
+      "tree_path": "class.ProjectStore::method.bump",
+      "source_hash": "sha256:4fc8c96a4d33678f38f2977194604ff2e236a3a41e57d103d886b4226b571235",
+      "source_anchor": "  private bump(content = false): void {"
+    },
+    {
+      "item": "ProjectStore.emit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        232,
+        234
+      ],
+      "tree_path": "class.ProjectStore::method.emit",
+      "source_hash": "sha256:c4cd1c9633a726f782d7833ef3cb472826adb4e78e782fff41d7b776693d891a",
+      "source_anchor": "  private emit(): void {"
+    },
+    {
+      "item": "ProjectStore.commit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        238,
+        240
+      ],
+      "tree_path": "class.ProjectStore::method.commit",
+      "source_hash": "sha256:5cf23bfba949fb3f835d69ff03e45c961714652b808561ad3f0e794daf805430",
+      "source_anchor": "  commit(label: string, fn: (p: Project) => void): boolean {"
+    },
+    {
+      "item": "ProjectStore.beginTx",
+      "reviewed": true,
+      "intent": "开启手势或复合事务并记录起点 docVersion，用于无变更或取消时回退脏状态。",
+      "source_span": [
+        242,
+        245
+      ],
+      "tree_path": "class.ProjectStore::method.beginTx",
+      "source_hash": "sha256:33b6bb30596d694c4ee2c6a8bd96d5748b62d759bd2261136e994a428222530e",
+      "source_anchor": "  beginTx(): void {"
+    },
+    {
+      "item": "ProjectStore.inTx",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        254,
+        256
+      ],
+      "tree_path": "class.ProjectStore::method.inTx",
+      "source_hash": "sha256:346b12414a076d6704621c9984da9a5d1b8d5195fa8f791d5c4365a443d1eec9",
+      "source_anchor": "  get inTx(): boolean {"
+    },
+    {
+      "item": "ProjectStore.touch",
+      "reviewed": true,
+      "intent": "在手势事务期间推送重绘并递增 docVersion，不写入撤销栈。",
+      "source_span": [
+        262,
+        264
+      ],
+      "tree_path": "class.ProjectStore::method.touch",
+      "source_hash": "sha256:f3c94a0cf0280f3846c022fd676bdde4c9d4330b0543e21a609ae133edb77b74",
+      "source_anchor": "  touch(): void {"
+    },
+    {
+      "item": "ProjectStore.invalidate",
+      "reviewed": true,
+      "intent": "仅触发画面重绘（version++）而不递增 docVersion，专用于异步解码/烘焙完成等未改工程内容的回调。",
+      "source_span": [
+        276,
+        278
+      ],
+      "tree_path": "class.ProjectStore::method.invalidate",
+      "source_hash": "sha256:fcab38ae324a288bcc6da2b819e3f3068cd9b6760932585e242d8c42b1fa4333",
+      "source_anchor": "  invalidate(): void {"
+    },
+    {
+      "item": "ProjectStore.endTx",
+      "reviewed": true,
+      "intent": "结束事务提交单条撤销记录；若终态未发生实质变化则回退 docVersion 到事务起点并通知 UI 消除脏标记。",
+      "source_span": [
+        280,
+        295
+      ],
+      "tree_path": "class.ProjectStore::method.endTx",
+      "source_hash": "sha256:b6327569703c991b91a3bdf701948f98294734ea49ef52841819644c0cc80b37",
+      "source_anchor": "  endTx(label: string): boolean {"
+    },
+    {
+      "item": "ProjectStore.cancelTx",
+      "reviewed": true,
+      "intent": "回滚状态与 docVersion 至事务起点并触发重绘。",
+      "source_span": [
+        298,
+        304
+      ],
+      "tree_path": "class.ProjectStore::method.cancelTx",
+      "source_hash": "sha256:a241967b81926cf012c8cbe96d9880c8d75b0919411b2b819cb9e89a11129686",
+      "source_anchor": "  cancelTx(): void {"
+    },
+    {
+      "item": "ProjectStore.undo",
+      "reviewed": true,
+      "intent": "事务进行期间禁止撤销，其余委托命令栈回退。",
+      "source_span": [
+        306,
+        310
+      ],
+      "tree_path": "class.ProjectStore::method.undo",
+      "source_hash": "sha256:985317b8a5d29c54e07a5ad94c4a45a15f7c82ad76a0b49062e49d4af7562d5a",
+      "source_anchor": "  undo(): boolean {"
+    },
+    {
+      "item": "ProjectStore.redo",
+      "reviewed": true,
+      "intent": "事务进行期间禁止重做，其余委托命令栈前进。",
+      "source_span": [
+        312,
+        315
+      ],
+      "tree_path": "class.ProjectStore::method.redo",
+      "source_hash": "sha256:dccf2a5dc6fa3845422d87ef1f31df75ac3c49843946f0a1260024456026f22e",
+      "source_anchor": "  redo(): boolean {"
+    },
+    {
+      "item": "ProjectStore.canUndo",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        317,
+        319
+      ],
+      "tree_path": "class.ProjectStore::method.canUndo",
+      "source_hash": "sha256:a83ebf4d3c4ffe7fd7eccfc38397af25739e0b212978699c8a7f7a678ff5b348",
+      "source_anchor": "  canUndo(): boolean {"
+    },
+    {
+      "item": "ProjectStore.canRedo",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        321,
+        323
+      ],
+      "tree_path": "class.ProjectStore::method.canRedo",
+      "source_hash": "sha256:b0dc014cda95103e526cf37df0b4b98003ad18574b63f2bba6edc9bcf9e2ca38",
+      "source_anchor": "  canRedo(): boolean {"
+    },
+    {
+      "item": "ProjectStore.track",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        327,
+        329
+      ],
+      "tree_path": "class.ProjectStore::method.track",
+      "source_hash": "sha256:44082af7d3aaa0a17cc12debb57dfe6fa760278464054db4de830e376166f21d",
+      "source_anchor": "  track(id: string): Track | null {"
+    },
+    {
+      "item": "ProjectStore.canHost",
+      "reviewed": true,
+      "intent": "唯一跨轨兼容判据：音频片段只进音频轨，其余只进视觉轨。",
+      "source_span": [
+        335,
+        337
+      ],
+      "tree_path": "class.ProjectStore::method.canHost",
+      "source_hash": "sha256:ce1da2183d00b8ce64dbae3003d8a7d3bf161281cfa342deba3ea4e552858b36",
+      "source_anchor": "  canHost(track: Track, clip: AnyClip): boolean {"
+    },
+    {
+      "item": "ProjectStore.trackIndex",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        340,
+        342
+      ],
+      "tree_path": "class.ProjectStore::method.trackIndex",
+      "source_hash": "sha256:8d305ec8353b0c9e84fd249f27ed5d532f244907475eab6f66a1105029018e02",
+      "source_anchor": "  trackIndex(id: string): number {"
+    },
+    {
+      "item": "ProjectStore.findClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        344,
+        350
+      ],
+      "tree_path": "class.ProjectStore::method.findClip",
+      "source_hash": "sha256:914525a24576dae2f0e4c99e99affb0b52346e7ff25a89489ed6f66c513d0081",
+      "source_anchor": "  findClip(clipId: string): { track: Track; clip: AnyClip } | null {"
+    },
+    {
+      "item": "ProjectStore.addTrack",
+      "reviewed": true,
+      "intent": "新建轨道：视觉轨默认插到最前（tracks[0] 最大 z 序）、音频轨默认接在末尾，可由 at 指定位置。",
+      "source_span": [
+        365,
+        387
+      ],
+      "tree_path": "class.ProjectStore::method.addTrack",
+      "source_hash": "sha256:6eec4a736013f0263d1bb7876fccddc606169fa1dc799b692a68db3abc8b8f99",
+      "source_anchor": "  addTrack(kind: Track['kind'], name?: string, at?: number): string {"
+    },
+    {
+      "item": "ProjectStore.removeTrack",
+      "reviewed": true,
+      "intent": "删除轨道并将指向该轨片段的蒙版引用置为 { kind: 'none' }。",
+      "source_span": [
+        389,
+        399
+      ],
+      "tree_path": "class.ProjectStore::method.removeTrack",
+      "source_hash": "sha256:1adb929f1eef4c4ce1c34fa27e7c635a6ec01d81ccdedbe61515ded8a5be4a53",
+      "source_anchor": "  removeTrack(id: string): void {"
+    },
+    {
+      "item": "ProjectStore.moveTrack",
+      "reviewed": true,
+      "intent": "重排轨道顺序（视觉轨顺序决定合成 z 序），作为单笔撤销提交。",
+      "source_span": [
+        408,
+        415
+      ],
+      "tree_path": "class.ProjectStore::method.moveTrack",
+      "source_hash": "sha256:229cf09d68f053ce63da813e2810f36d899c36c9c9b6a895cdbb74d6f15ac8e3",
+      "source_anchor": "  moveTrack(from: number, to: number): void {"
+    },
+    {
+      "item": "ProjectStore.setTrackEnabled",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        426,
+        431
+      ],
+      "tree_path": "class.ProjectStore::method.setTrackEnabled",
+      "source_hash": "sha256:e37d6b7a017dd285fdcb2d414fd12b3056771a9ad54fe628de284e8ab32695ca",
+      "source_anchor": "  setTrackEnabled(id: string, enabled: boolean): void {"
+    },
+    {
+      "item": "ProjectStore.toggleTrackEnabled",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        433,
+        436
+      ],
+      "tree_path": "class.ProjectStore::method.toggleTrackEnabled",
+      "source_hash": "sha256:9065941c99fb52ff2f24ecf2fc37fc98cbf26cd6abeb90495a3d8171e8bb8367",
+      "source_anchor": "  toggleTrackEnabled(id: string): void {"
+    },
+    {
+      "item": "ProjectStore.setTrackMuted",
+      "reviewed": true,
+      "intent": "设置视觉轨内嵌音轨静音（音频轨不适用），关闭时删键保持 JSON 整洁。",
+      "source_span": [
+        444,
+        451
+      ],
+      "tree_path": "class.ProjectStore::method.setTrackMuted",
+      "source_hash": "sha256:fec2f7f4ca0f80bd891354c8ccbc21a240847ed154f6479663b461a0a0e64242",
+      "source_anchor": "  setTrackMuted(id: string, muted: boolean): void {"
+    },
+    {
+      "item": "ProjectStore.toggleTrackMuted",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        453,
+        456
+      ],
+      "tree_path": "class.ProjectStore::method.toggleTrackMuted",
+      "source_hash": "sha256:dd2925ca661281476e692c84a6d483e7779a0db32129309c0000a721d98b98ca",
+      "source_anchor": "  toggleTrackMuted(id: string): void {"
+    },
+    {
+      "item": "ProjectStore.renameTrack",
+      "reviewed": true,
+      "intent": "修改轨道名称；修剪后为空串则拒绝写入。",
+      "source_span": [
+        459,
+        466
+      ],
+      "tree_path": "class.ProjectStore::method.renameTrack",
+      "source_hash": "sha256:0b02442b6020c896aee2bbfa2e585e201d574f4b719b5c23e0136deb40e721c1",
+      "source_anchor": "  renameTrack(id: string, name: string): void {"
+    },
+    {
+      "item": "ProjectStore.addClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        470,
+        475
+      ],
+      "tree_path": "class.ProjectStore::method.addClip",
+      "source_hash": "sha256:7d9bfa30f757f438028e2c0dca8ee9a45bbe1814a84b388297552a68f52902bb",
+      "source_anchor": "  addClip(trackId: string, clip: AnyClip): void {"
+    },
+    {
+      "item": "ProjectStore.placeInto",
+      "reviewed": true,
+      "intent": "addClip 与 pasteClips 共用的唯一落点几何实现：被占用时顺延到覆盖片段末尾空档并按空档裁短，允许撑长工程时长。",
+      "source_span": [
+        486,
+        504
+      ],
+      "tree_path": "class.ProjectStore::method.placeInto",
+      "source_hash": "sha256:fff52dff263efb6cbf9c3ec7e82360ea88abbd0b798ec55749c22af60f59dc7d",
+      "source_anchor": "  private placeInto(track: Track, clip: AnyClip, p: Project): boolean {"
+    },
+    {
+      "item": "ProjectStore.pasteClips",
+      "reviewed": true,
+      "intent": "在一笔撤销内通过 placeInto 批量粘贴片段，返回成功落位条数。",
+      "source_span": [
+        517,
+        528
+      ],
+      "tree_path": "class.ProjectStore::method.pasteClips",
+      "source_hash": "sha256:ade13951670f88900e9ac728a28c006be78e9325d775c0679d8740a9526009fe",
+      "source_anchor": "  pasteClips(items: readonly { trackId: string; clip: AnyClip }[], label: string): number {"
+    },
+    {
+      "item": "ProjectStore.renameClip",
+      "reviewed": true,
+      "intent": "修改片段名称；空名或未变化时不写库不入栈。",
+      "source_span": [
+        537,
+        547
+      ],
+      "tree_path": "class.ProjectStore::method.renameClip",
+      "source_hash": "sha256:0291fb1ba15d079f37e3e5ff9deb5f20dd890a4742cc79c3acc0de631013d4a5",
+      "source_anchor": "  renameClip(clipId: string, label: string): void {"
+    },
+    {
+      "item": "ProjectStore.setClipsHidden",
+      "reviewed": true,
+      "intent": "在一笔撤销内批量开关片段 hidden 标记（显示时删键而非写 false），不改变几何位置。",
+      "source_span": [
+        559,
+        571
+      ],
+      "tree_path": "class.ProjectStore::method.setClipsHidden",
+      "source_hash": "sha256:2af7df503a36fdf0e5bfc9f753aabfb4777b10191693477aa8598e78444b6f72",
+      "source_anchor": "  setClipsHidden(clipIds: readonly string[], hidden: boolean): void {"
+    },
+    {
+      "item": "ProjectStore.toggleClipHidden",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        573,
+        576
+      ],
+      "tree_path": "class.ProjectStore::method.toggleClipHidden",
+      "source_hash": "sha256:5f44427b002b7cf9f0950dac086a0ffc274ac7f2fa285e762fe1ff637370fbda",
+      "source_anchor": "  toggleClipHidden(clipId: string): void {"
+    },
+    {
+      "item": "ProjectStore.removeClip",
+      "reviewed": true,
+      "intent": "删除片段及其关联音频片段，支持同笔提交的波纹补位并清理悬空引用。",
+      "source_span": [
+        578,
+        588
+      ],
+      "tree_path": "class.ProjectStore::method.removeClip",
+      "source_hash": "sha256:2b23e5980ce82d6d80f0ee9e6813fed4cb62587177c7c68aaf3810ba54e2be3d",
+      "source_anchor": "  removeClip(clipId: string, opts: RemoveOptions = {}): void {"
+    },
+    {
+      "item": "ProjectStore.removeClips",
+      "reviewed": true,
+      "intent": "在一笔撤销内批量删除片段及其关联音频，按选项执行同笔波纹补位。",
+      "source_span": [
+        600,
+        616
+      ],
+      "tree_path": "class.ProjectStore::method.removeClips",
+      "source_hash": "sha256:12f40922bfa9e656ffefdb87e17391246a39bc146e17ede5494e1ec948d3fd7c",
+      "source_anchor": "  removeClips(clipIds: readonly string[], opts: RemoveOptions = {}): void {"
+    },
+    {
+      "item": "ProjectStore.spansOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        619,
+        627
+      ],
+      "tree_path": "class.ProjectStore::method.spansOf",
+      "source_hash": "sha256:7c3e492419655a54a480a1c55f71eed72282e46cd7cb6f44d6089c5aef152675",
+      "source_anchor": "  private spansOf(p: Project, ids: ReadonlySet<string>): RippleGap[] {"
+    },
+    {
+      "item": "ProjectStore.linkedAudioIdIn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        630,
+        633
+      ],
+      "tree_path": "class.ProjectStore::method.linkedAudioIdIn",
+      "source_hash": "sha256:fdec73f23ae3cb0f9bb1f84d59b9a4edeb0fa46be7cae15a1f09ef5f12b6f094",
+      "source_anchor": "  private linkedAudioIdIn(p: Project, clipId: string): string | null {"
+    },
+    {
+      "item": "ProjectStore.removeClipIds",
+      "reviewed": true,
+      "intent": "从轨道移除指定片段并清理所有悬空蒙版与音视频链接引用。",
+      "source_span": [
+        636,
+        651
+      ],
+      "tree_path": "class.ProjectStore::method.removeClipIds",
+      "source_hash": "sha256:cf4e0f59d3a4daae9d5fe106375b24bc4f02be9ec8a6594e22455ba8400ee022",
+      "source_anchor": "  private removeClipIds(p: Project, ids: ReadonlySet<string>): void {"
+    },
+    {
+      "item": "ProjectStore.clearMaskRefs",
+      "reviewed": true,
+      "intent": "将被删片段的蒙版引用置为 { kind: 'none' }（保留输入卡片而非删键）。",
+      "source_span": [
+        660,
+        673
+      ],
+      "tree_path": "class.ProjectStore::method.clearMaskRefs",
+      "source_hash": "sha256:b1df4bb160ee933fee3adcd7c8776f818ddf13f3179491d093397d141cb5192d",
+      "source_anchor": "  private clearMaskRefs(p: Project, gone: ReadonlySet<string>): void {"
+    },
+    {
+      "item": "ProjectStore.setEffectMaskRef",
+      "reviewed": true,
+      "intent": "设置或摘除特效实例外部蒙版引用；写入前拒绝非 SourceClip 目标与经 maskRefCreatesCycle 判定的成环/超深引用并返回 false。",
+      "source_span": [
+        686,
+        718
+      ],
+      "tree_path": "class.ProjectStore::method.setEffectMaskRef",
+      "source_hash": "sha256:7da1ec9b19f4a4e6b324ab52b94a0562144ff50e346572e8d077140a5bf74db6",
+      "source_anchor": "  setEffectMaskRef(clipId: string, instanceId: string, ref: MaskRef | null): boolean {"
+    },
+    {
+      "item": "ProjectStore.liveMoveClip",
+      "reviewed": true,
+      "intent": "拖拽期间实时自由移动（允许视觉重叠，支持兼容跨轨并同步锁定音频），不应用重叠策略、只增不减工程时长。",
+      "source_span": [
+        732,
+        749
+      ],
+      "tree_path": "class.ProjectStore::method.liveMoveClip",
+      "source_hash": "sha256:e721cf8bcd51e448d403960fe07e279dc26ecd9d9e21eab001cca745dd84011e",
+      "source_anchor": "  liveMoveClip(toTrackId: string, clipId: string, newStart: number): void {"
+    },
+    {
+      "item": "ProjectStore.liveResizeClip",
+      "reviewed": true,
+      "intent": "拖拽期间实时缩放边界（不碰邻居），左边界受 earliestTrimStart 约束并按速度积分同步更新源内偏移 srcIn，同步锁定音频。",
+      "source_span": [
+        752,
+        792
+      ],
+      "tree_path": "class.ProjectStore::method.liveResizeClip",
+      "source_hash": "sha256:5a61f043e3ba400327014e9153e41720954139bf7d289a6fea0346cfe004d01a",
+      "source_anchor": "  liveResizeClip(trackId: string, clipId: string, edge: 'start' | 'end', time: number): void {"
+    },
+    {
+      "item": "ProjectStore.settlePlacement",
+      "reviewed": true,
+      "intent": "松手结算拖拽落点：调用 placeSpan 应用重叠策略、生成真实 ID 并同步锁定音频；被拒绝返回 false。",
+      "source_span": [
+        798,
+        815
+      ],
+      "tree_path": "class.ProjectStore::method.settlePlacement",
+      "source_hash": "sha256:5d1bcb5b2156a84c843eabb130f75c663797da04510388a15b2bfc540d7c1a92",
+      "source_anchor": "  settlePlacement(targetTrackId: string, clipId: string, newStart: number): boolean {"
+    },
+    {
+      "item": "ProjectStore.settleResize",
+      "reviewed": true,
+      "intent": "松手结算缩放边界：再次钳制左边界 trim-in 下界，调用 resizeSpan 与 applyTrimIn 同步受影响邻居的 srcIn 并对齐锁定音频。",
+      "source_span": [
+        818,
+        849
+      ],
+      "tree_path": "class.ProjectStore::method.settleResize",
+      "source_hash": "sha256:80557654c951f801eb09541808ab537d5e8ab4c1bec7a8df06ca8997f931cb5a",
+      "source_anchor": "  settleResize(trackId: string, clipId: string, edge: 'start' | 'end', time: number): boolean {"
+    },
+    {
+      "item": "ProjectStore.placementAccepted",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        855,
+        863
+      ],
+      "tree_path": "class.ProjectStore::method.placementAccepted",
+      "source_hash": "sha256:719a6f7c88d51833246c95cd19381075517b2c7f11aa6fd150207f86b1d2ae22",
+      "source_anchor": "  placementAccepted(targetTrackId: string, clipId: string, newStart: number): boolean {"
+    },
+    {
+      "item": "ProjectStore.writeLane",
+      "reviewed": true,
+      "intent": "将几何计算产出的 lane 写回轨道并把临时 #r 裂段 ID 替换为正式唯一 ID。",
+      "source_span": [
+        869,
+        871
+      ],
+      "tree_path": "class.ProjectStore::method.writeLane",
+      "source_hash": "sha256:1eb74880013d7305d1407ecdc0ddb004a0073be11743359af7c74d3e4e0bf905",
+      "source_anchor": "  private writeLane(track: Track, lane: AnyClip[]): void {"
+    },
+    {
+      "item": "ProjectStore.findClipIn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        875,
+        881
+      ],
+      "tree_path": "class.ProjectStore::method.findClipIn",
+      "source_hash": "sha256:17e738ce0de60853fcba994091c165be63a47bd165f072e9b61e84c307801e0c",
+      "source_anchor": "  private findClipIn(p: Project, clipId: string): { track: Track; clip: AnyClip } | null {"
+    },
+    {
+      "item": "ProjectStore.mirrorVideoGeometry",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        884,
+        889
+      ],
+      "tree_path": "class.ProjectStore::method.mirrorVideoGeometry",
+      "source_hash": "sha256:133a5e5625277f4706595deec2658ad8d0dc9e98d278981741361353b93aef76",
+      "source_anchor": "  private mirrorVideoGeometry(audio: AudioClip, video: SourceClip): void {"
+    },
+    {
+      "item": "ProjectStore.syncLockedAudio",
+      "reviewed": true,
+      "intent": "将锁定到指定视频片段的音频同步拉齐起止时间与 srcIn。",
+      "source_span": [
+        898,
+        907
+      ],
+      "tree_path": "class.ProjectStore::method.syncLockedAudio",
+      "source_hash": "sha256:918233842b1131249dc6860fb49b1e61c6e0ac846d0ae2a21fc843796b2f45ad",
+      "source_anchor": "  private syncLockedAudio(p: Project, videoClipId: string): void {"
+    },
+    {
+      "item": "ProjectStore.shiftClipTrack",
+      "reviewed": true,
+      "intent": "按 canHost 将片段上/下移至相邻兼容轨道并结算落位，显式区分无兼容轨（no-track）与目标被阻挡（blocked）。",
+      "source_span": [
+        918,
+        936
+      ],
+      "tree_path": "class.ProjectStore::method.shiftClipTrack",
+      "source_hash": "sha256:ac84d1b9b4136daf3106387ba88a4783cbc3fb24043b332b2f31416b3b02510b",
+      "source_anchor": "  shiftClipTrack(clipId: string, dir: -1 | 1): 'ok' | 'no-track' | 'blocked' {"
+    },
+    {
+      "item": "ProjectStore.setDuration",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        945,
+        949
+      ],
+      "tree_path": "class.ProjectStore::method.setDuration",
+      "source_hash": "sha256:02bcd64bc897e0e63bb637da4766f9271b35aa6a8789e920bddc5d99151bf648",
+      "source_anchor": "  setDuration(sec: number): void {"
+    },
+    {
+      "item": "ProjectStore.setProjectName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        952,
+        958
+      ],
+      "tree_path": "class.ProjectStore::method.setProjectName",
+      "source_hash": "sha256:2d12452ab4635cb15cbcaf6e6102adec58adadf665aba1e0e2307bc8ae0fa4de",
+      "source_anchor": "  setProjectName(name: string): void {"
+    },
+    {
+      "item": "ProjectStore.fitDurationToContent",
+      "reviewed": true,
+      "intent": "将工程时长收齐到所有片段最晚结束时刻（内容为空保底 0.1 秒）。",
+      "source_span": [
+        961,
+        967
+      ],
+      "tree_path": "class.ProjectStore::method.fitDurationToContent",
+      "source_hash": "sha256:1b1623558e4ff46486bbd2484b12c559c21019a7cd1ff4f8280e92fd040641ec",
+      "source_anchor": "  fitDurationToContent(): void {"
+    },
+    {
+      "item": "ProjectStore.setResolution",
+      "reviewed": true,
+      "intent": "设置工程分辨率并强制约束为 ≥16 的偶数宽高以兼容 H.264 4:2:0 编码。",
+      "source_span": [
+        977,
+        983
+      ],
+      "tree_path": "class.ProjectStore::method.setResolution",
+      "source_hash": "sha256:4177d36297e15a130a09a5187188b01ac38b1a43ac5e1e2a0988252d5425245d",
+      "source_anchor": "  setResolution(w: number, h: number): void {"
+    },
+    {
+      "item": "ProjectStore.setFps",
+      "reviewed": true,
+      "intent": "设置工程帧率（钳制在 [1, 240] 且保留两位小数）。",
+      "source_span": [
+        995,
+        1001
+      ],
+      "tree_path": "class.ProjectStore::method.setFps",
+      "source_hash": "sha256:bfb7a0990295a7afb06d5969a06aa24047a986e6da39d87b25622068145c46a5",
+      "source_anchor": "  setFps(fps: number): void {"
+    },
+    {
+      "item": "ProjectStore.splitClipAt",
+      "reviewed": true,
+      "intent": "在 at 秒切分片段：非锚拍曲线按切点拆分并在右半补边界 key、锚拍曲线原样复制、text 源深拷贝 doc 防共享引用、音视频右半按积分推进 srcIn，并联动切分锁定音频。",
+      "source_span": [
+        1012,
+        1085
+      ],
+      "tree_path": "class.ProjectStore::method.splitClipAt",
+      "source_hash": "sha256:a47432e4f3d005ff16e145c9c412324968e2a97ab8897f7a6ae34d3eb34035e8",
+      "source_anchor": "  splitClipAt(trackId: string, clipId: string, at: number): boolean {"
+    },
+    {
+      "item": "ProjectStore.splitLockedAudio",
+      "reviewed": true,
+      "intent": "跟随视频切分同步切分锁定音频片段，重置淡变与局部曲线并重新双向关联到右半段视频。",
+      "source_span": [
+        1095,
+        1130
+      ],
+      "tree_path": "class.ProjectStore::method.splitLockedAudio",
+      "source_hash": "sha256:53cf8c9f56eb91ff62393e115322c404752b8905c78704f63913750aa2c646c5",
+      "source_anchor": "  private splitLockedAudio(p: Project, videoClipId: string, at: number): void {"
+    },
+    {
+      "item": "ProjectStore.updateClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1134,
+        1139
+      ],
+      "tree_path": "class.ProjectStore::method.updateClip",
+      "source_hash": "sha256:3f90f4073f876f9aa959347b2f0929fe8ac8d4330d153ce7bd792a8956e1ac65",
+      "source_anchor": "  updateClip(clipId: string, label: string, fn: (clip: AnyClip) => void): void {"
+    },
+    {
+      "item": "ProjectStore.updateClips",
+      "reviewed": true,
+      "intent": "ID 去重后在一笔撤销内批量修改多条片段。",
+      "source_span": [
+        1151,
+        1160
+      ],
+      "tree_path": "class.ProjectStore::method.updateClips",
+      "source_hash": "sha256:a1fe3d1f2f1a8740aa30391384e9aa0fca862ecdab82a680366163c724c8310b",
+      "source_anchor": "  updateClips(clipIds: readonly string[], label: string, fn: (clip: AnyClip) => void): void {"
+    },
+    {
+      "item": "ProjectStore.addSubtitleTracks",
+      "reviewed": true,
+      "intent": "在一笔撤销内从 tracks[0]（最前景）插入多条字幕视觉轨，并在需要时撑长工程时长以防字幕落在导出外。",
+      "source_span": [
+        1172,
+        1193
+      ],
+      "tree_path": "class.ProjectStore::method.addSubtitleTracks",
+      "source_hash": "sha256:ea4fed38c1444e5f93cf84df7cd178511c14a6d7c613db8f66a53b1b19f5a39d",
+      "source_anchor": "  addSubtitleTracks("
+    },
+    {
+      "item": "ProjectStore.addSubtitleTrack",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1196,
+        1198
+      ],
+      "tree_path": "class.ProjectStore::method.addSubtitleTrack",
+      "source_hash": "sha256:1652adebf8643268c308d9d7ade4a2127354519ba7371779e59fd786c601ee33",
+      "source_anchor": "  addSubtitleTrack(name: string, clips: readonly SourceClip[], extendTo = 0): string {"
+    },
+    {
+      "item": "ProjectStore.allClips",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1203,
+        1207
+      ],
+      "tree_path": "class.ProjectStore::method.allClips",
+      "source_hash": "sha256:ad54d328371291b6b5fb7f7075883751fc7189854638ebeef802be31cd7bc486",
+      "source_anchor": "  allClips(): AnyClip[] {"
+    },
+    {
+      "item": "ProjectStore.modulatorRefsOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1210,
+        1212
+      ],
+      "tree_path": "class.ProjectStore::method.modulatorRefsOf",
+      "source_hash": "sha256:ace030a85c17ec3f1ae595a41734b78a7b1626341b8805cacdec5cd856d39641",
+      "source_anchor": "  modulatorRefsOf(id: string): ModRef[] {"
+    },
+    {
+      "item": "ProjectStore.addModulator",
+      "reviewed": true,
+      "intent": "新增工程调制器（整体替换数组以保证读取方一致性），达到 MAX_MODULATORS 上限时返回 null。",
+      "source_span": [
+        1221,
+        1236
+      ],
+      "tree_path": "class.ProjectStore::method.addModulator",
+      "source_hash": "sha256:ddfb1b51abb5d88efb51f3d29274ef19cc9d97b5872a3776140f8ee5a09ef915",
+      "source_anchor": "  addModulator(name?: string): string | null {"
+    },
+    {
+      "item": "ProjectStore.renameModulator",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1238,
+        1245
+      ],
+      "tree_path": "class.ProjectStore::method.renameModulator",
+      "source_hash": "sha256:372ea515c52a33c25966eeae04b1d1b4d008bbea16b43595296dc32f934ede0b",
+      "source_anchor": "  renameModulator(id: string, name: string): void {"
+    },
+    {
+      "item": "ProjectStore.setModulatorExpr",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1247,
+        1253
+      ],
+      "tree_path": "class.ProjectStore::method.setModulatorExpr",
+      "source_hash": "sha256:10f17637a6c78927a39d32020789f242b75f715e9dfcbb47a096154e974a79f4",
+      "source_anchor": "  setModulatorExpr(id: string, expr: string): void {"
+    },
+    {
+      "item": "ProjectStore.setModulatorUnit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1255,
+        1263
+      ],
+      "tree_path": "class.ProjectStore::method.setModulatorUnit",
+      "source_hash": "sha256:6b2a3ae5435032bdc15e54ad47e1ee24388238b39de24fb556f4dfb7e34377d6",
+      "source_anchor": "  setModulatorUnit(id: string, unit: { min: number; max: number }): void {"
+    },
+    {
+      "item": "ProjectStore.removeModulator",
+      "reviewed": true,
+      "intent": "在一笔撤销内删除调制器并同步清除所有片段上指向它的调制槽，返回被清除引用列表。",
+      "source_span": [
+        1271,
+        1284
+      ],
+      "tree_path": "class.ProjectStore::method.removeModulator",
+      "source_hash": "sha256:141ad4c39db2848df9dfc75616e5efcc9babe0f0a645854ae9508ec0226ebff6",
+      "source_anchor": "  removeModulator(id: string): ModRef[] {"
+    },
+    {
+      "item": "ProjectStore.bindModulator",
+      "reviewed": true,
+      "intent": "为参数绑定调制槽；若存在同 ref 且同 mode 的槽则更新其 gain 而非重复叠加。",
+      "source_span": [
+        1292,
+        1308
+      ],
+      "tree_path": "class.ProjectStore::method.bindModulator",
+      "source_hash": "sha256:64e33775e446d07f3a6c4a986c7858dc789a93b902e7bb99b9ca0cdfb8ebc2ff",
+      "source_anchor": "  bindModulator("
+    },
+    {
+      "item": "ProjectStore.setClipMods",
+      "reviewed": true,
+      "intent": "写入或清空片段指定参数的调制槽（不触动共用键空间的曲线），空对象时清理 mods 键。",
+      "source_span": [
+        1316,
+        1327
+      ],
+      "tree_path": "class.ProjectStore::method.setClipMods",
+      "source_hash": "sha256:6ee759910500c45b2e00efa5974e55ecf11567887b1d254c0f16e4a154af22b0",
+      "source_anchor": "  setClipMods(clipId: string, key: string, slots: ModSlot[] | null): void {"
+    },
+    {
+      "item": "ProjectStore.setClipSpeed",
+      "reviewed": true,
+      "intent": "设置视频片段常速（钳制 0.05..100），清除优先的 curves.speed 并在加速导致可用素材不足时收缩片段长度。",
+      "source_span": [
+        1341,
+        1361
+      ],
+      "tree_path": "class.ProjectStore::method.setClipSpeed",
+      "source_hash": "sha256:0f3693b5ebdc359aa02f8ed052a9cd28fc2285b4686c8c700d3d2ada917ab568",
+      "source_anchor": "  setClipSpeed(clipId: string, speed: number): void {"
+    },
+    {
+      "item": "ProjectStore.setEffectAffectDepth",
+      "reviewed": true,
+      "intent": "设置特效影响深度为非负整数并互斥地清除 boundClipId。",
+      "source_span": [
+        1370,
+        1381
+      ],
+      "tree_path": "class.ProjectStore::method.setEffectAffectDepth",
+      "source_hash": "sha256:819c55715b1de28b3567ffebdec92999810a17e796be546b2b9c0b94c00f94fd",
+      "source_anchor": "  setEffectAffectDepth(clipId: string, depth: number): void {"
+    },
+    {
+      "item": "ProjectStore.syncClipKeyframes",
+      "reviewed": true,
+      "intent": "同步平移片段中所有锚定到拍的关键帧曲线并更新 keySyncAt，无锚拍曲线时不入栈返回 0。",
+      "source_span": [
+        1397,
+        1410
+      ],
+      "tree_path": "class.ProjectStore::method.syncClipKeyframes",
+      "source_hash": "sha256:ca750080c09d4d2c7ae29af4350b1c3dc4c39f9694e375c32f0e6c5f1ed72038",
+      "source_anchor": "  syncClipKeyframes(clipId: string): number {"
+    },
+    {
+      "item": "ProjectStore.setEffectBoundClip",
+      "reviewed": true,
+      "intent": "设置或解除特效绑定目标片段并互斥地清除 affectDepth。",
+      "source_span": [
+        1412,
+        1423
+      ],
+      "tree_path": "class.ProjectStore::method.setEffectBoundClip",
+      "source_hash": "sha256:256d70c8fcbc3e0d4a5dde39e07e06f5b5e1fe985d1dbbbc3edf9d55401769b4",
+      "source_anchor": "  setEffectBoundClip(clipId: string, boundClipId: string | null): void {"
+    },
+    {
+      "item": "ProjectStore.setOverlapBehavior",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1425,
+        1429
+      ],
+      "tree_path": "class.ProjectStore::method.setOverlapBehavior",
+      "source_hash": "sha256:06782691f64d2844544c618f23c4b1ddef437c86eca8608b220e746b7e52b7e9",
+      "source_anchor": "  setOverlapBehavior(b: OverlapBehavior): void {"
+    },
+    {
+      "item": "ProjectStore.transitionHost",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1438,
+        1447
+      ],
+      "tree_path": "class.ProjectStore::method.transitionHost",
+      "source_hash": "sha256:9030711dc014288a25ea77ef2447fcf15585d38bb4ebe7ec4f0c0b9a4c9d9f25",
+      "source_anchor": "  private transitionHost(clipId: string): { track: VisualTrack; index: number } | null {"
+    },
+    {
+      "item": "ProjectStore.setTransition",
+      "reviewed": true,
+      "intent": "设置或删除视觉源片段入/出场转场，先占位再经 transitionMaxDuration 统一钳制时长。",
+      "source_span": [
+        1455,
+        1477
+      ],
+      "tree_path": "class.ProjectStore::method.setTransition",
+      "source_hash": "sha256:956db92a894ed50865e31f023d07600fb36610b9698bd0c97cdae05724f96517",
+      "source_anchor": "  setTransition("
+    },
+    {
+      "item": "ProjectStore.setTransitionOut",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1479,
+        1486
+      ],
+      "tree_path": "class.ProjectStore::method.setTransitionOut",
+      "source_hash": "sha256:d39e2efbae3c4cd3ba2ef27d3e42f9a7918f196771b7da5439a1b13538a7fb4c",
+      "source_anchor": "  setTransitionOut("
+    },
+    {
+      "item": "ProjectStore.setTransitionIn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1488,
+        1495
+      ],
+      "tree_path": "class.ProjectStore::method.setTransitionIn",
+      "source_hash": "sha256:072648de1a57a7fa79a3b0ddd879545c2b02812bb7d4c7b1389f2c0054706748",
+      "source_anchor": "  setTransitionIn("
+    },
+    {
+      "item": "ProjectStore.clearTransitionOut",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1497,
+        1499
+      ],
+      "tree_path": "class.ProjectStore::method.clearTransitionOut",
+      "source_hash": "sha256:c221749d195e073c7d98394d22f1696ca580caea41987a0b3f9e0759703e193a",
+      "source_anchor": "  clearTransitionOut(clipId: string): void {"
+    },
+    {
+      "item": "ProjectStore.clearTransitionIn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1501,
+        1503
+      ],
+      "tree_path": "class.ProjectStore::method.clearTransitionIn",
+      "source_hash": "sha256:f7c9199faf832bdd78d4700a4b83491e7c64eb1a5f68bfeb67ce1cf1a8910523",
+      "source_anchor": "  clearTransitionIn(clipId: string): void {"
+    },
+    {
+      "item": "ProjectStore.setTransitionDuration",
+      "reviewed": true,
+      "intent": "通过 clampTransitionDuration 与 transitionMaxDuration 更新转场时长。",
+      "source_span": [
+        1506,
+        1516
+      ],
+      "tree_path": "class.ProjectStore::method.setTransitionDuration",
+      "source_hash": "sha256:76a6b018ef6032d9e9cc03ad8d5242bf897785df0786d4bf41461432589d52b7",
+      "source_anchor": "  setTransitionDuration(clipId: string, seconds: number, side: TransitionSide = 'out'): void {"
+    },
+    {
+      "item": "ProjectStore.updateTransition",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1519,
+        1532
+      ],
+      "tree_path": "class.ProjectStore::method.updateTransition",
+      "source_hash": "sha256:4381209058e0ebd13df3b4a747a5e9400cea9eb65050bf06129e3be9d124f0c7",
+      "source_anchor": "  updateTransition("
+    },
+    {
+      "item": "ProjectStore.renameAsset",
+      "reviewed": true,
+      "intent": "仅修改素材展示名（不触及磁盘原名或已存在片段 label）；空名或未变时不写库。",
+      "source_span": [
+        1547,
+        1555
+      ],
+      "tree_path": "class.ProjectStore::method.renameAsset",
+      "source_hash": "sha256:88c9249e58bc84972af8d0e3f6b0febc979b33012b0fa78f072a120010a29ad9",
+      "source_anchor": "  renameAsset(assetId: string, name: string): void {"
+    },
+    {
+      "item": "ProjectStore.setAssetRange",
+      "reviewed": true,
+      "intent": "新增或更新素材预剪辑范围；新建或原无激活项时自动将该范围设为激活。",
+      "source_span": [
+        1560,
+        1572
+      ],
+      "tree_path": "class.ProjectStore::method.setAssetRange",
+      "source_hash": "sha256:e7f1bdc2140077cef325afd58489465cbe7b6e5689ba5951c7906b71bf3e4e72",
+      "source_anchor": "  setAssetRange(assetId: string, range: AssetTrimRange): void {"
+    },
+    {
+      "item": "ProjectStore.removeAssetRange",
+      "reviewed": true,
+      "intent": "移除预剪辑范围并在需要时顺延或清理 activeRangeId。",
+      "source_span": [
+        1574,
+        1585
+      ],
+      "tree_path": "class.ProjectStore::method.removeAssetRange",
+      "source_hash": "sha256:0274fe9b55f79198a40a9d45a7fa053f89353844bcc687b54d32ec957d2c7de2",
+      "source_anchor": "  removeAssetRange(assetId: string, rangeId: string): void {"
+    },
+    {
+      "item": "ProjectStore.setActiveRange",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1587,
+        1594
+      ],
+      "tree_path": "class.ProjectStore::method.setActiveRange",
+      "source_hash": "sha256:be93662ae799010135dfd871a66ec952941aa31de4bae800392b4384722ddf14",
+      "source_anchor": "  setActiveRange(assetId: string, rangeId: string | null): void {"
+    },
+    {
+      "item": "ProjectStore.setAssetHasAudio",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1597,
+        1604
+      ],
+      "tree_path": "class.ProjectStore::method.setAssetHasAudio",
+      "source_hash": "sha256:806773be54d44ecb0ce70be7ebd95384d834454390a097685c6216378d6799e7",
+      "source_anchor": "  setAssetHasAudio(assetId: string, hasAudio: boolean | null): void {"
+    },
+    {
+      "item": "ProjectStore.detachVideoAudio",
+      "reviewed": true,
+      "intent": "在一笔撤销内将视频内嵌音轨分离到新建音频轨并静音原内嵌音轨、建立双向锁定链接；已分离则返回既有音频 ID。",
+      "source_span": [
+        1617,
+        1664
+      ],
+      "tree_path": "class.ProjectStore::method.detachVideoAudio",
+      "source_hash": "sha256:9c9ea849bedae27a6f6df451239cadc27a02888191c89bab80f77513c757041d",
+      "source_anchor": "  detachVideoAudio(clipId: string): string | null {"
+    },
+    {
+      "item": "ProjectStore.setAudioLocked",
+      "reviewed": true,
+      "intent": "切换分离音频与源视频的锁定关系；锁定时立即对齐视频几何与 srcIn。",
+      "source_span": [
+        1670,
+        1689
+      ],
+      "tree_path": "class.ProjectStore::method.setAudioLocked",
+      "source_hash": "sha256:e9460c311456c637ea31cda5214a29da92a55fbd788ba647937799c83118187e",
+      "source_anchor": "  setAudioLocked(audioClipId: string, locked: boolean): void {"
+    },
+    {
+      "item": "ProjectStore.setClipGainDb",
+      "reviewed": true,
+      "intent": "设置音频或视频内嵌音轨静态 dB 增益（钳制 [-60, +12]，0 dB 时删键）。",
+      "source_span": [
+        1692,
+        1702
+      ],
+      "tree_path": "class.ProjectStore::method.setClipGainDb",
+      "source_hash": "sha256:4bd0c1a683ccd9c2be97338837a7e61c82185d0395db76f7ef0689909ae3cc00",
+      "source_anchor": "  setClipGainDb(clipId: string, db: number): void {"
+    },
+    {
+      "item": "ProjectStore.setClipAudioFade",
+      "reviewed": true,
+      "intent": "设置音频或视频内嵌音轨渐入/渐出并钳制总和不超片段时长（归零删键）。",
+      "source_span": [
+        1705,
+        1731
+      ],
+      "tree_path": "class.ProjectStore::method.setClipAudioFade",
+      "source_hash": "sha256:42c2942ab622422299ddbdb3369c30536e57cfc1d42268537bb0d45d9cc627ae",
+      "source_anchor": "  setClipAudioFade(clipId: string, side: 'in' | 'out', seconds: number): void {"
+    },
+    {
+      "item": "ProjectStore.setVideoAudioMuted",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1734,
+        1740
+      ],
+      "tree_path": "class.ProjectStore::method.setVideoAudioMuted",
+      "source_hash": "sha256:e823a5f9958f50b27ff333df3293c61404269f74184990d4e747a3b655c82ca1",
+      "source_anchor": "  setVideoAudioMuted(clipId: string, muted: boolean): void {"
+    },
+    {
+      "item": "ProjectStore.setBeatGrid",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1742,
+        1746
+      ],
+      "tree_path": "class.ProjectStore::method.setBeatGrid",
+      "source_hash": "sha256:2bc1396e599734e2398f0e481a5c4531df929e489a8dc7f84acda81db68ef1d1",
+      "source_anchor": "  setBeatGrid(grid: Partial<BeatGrid>): void {"
+    },
+    {
+      "item": "ProjectStore.setBeatMarks",
+      "reviewed": true,
+      "intent": "经 sanitizeBeatMarks 清洗并整表替换手动节奏点，内容完全一致时不入撤销栈。",
+      "source_span": [
+        1757,
+        1764
+      ],
+      "tree_path": "class.ProjectStore::method.setBeatMarks",
+      "source_hash": "sha256:1208f5aa72bb45ab90f3c4be6f311c2e818f6dd1086b3c888580469f7c42d2bd",
+      "source_anchor": "  setBeatMarks(marks: readonly number[], label: string = tr('tl.setBeatMarks')): void {"
+    },
+    {
+      "item": "ProjectStore.addIssue",
+      "reviewed": true,
+      "intent": "新增画面批注并保持 issues 按 start 升序。",
+      "source_span": [
+        1774,
+        1781
+      ],
+      "tree_path": "class.ProjectStore::method.addIssue",
+      "source_hash": "sha256:a89df4db3c295f0ed32ad862cb30dbc3e70f1fd40fe45360a205fa676660fbb1",
+      "source_anchor": "  addIssue(input: IssueInput): string {"
+    },
+    {
+      "item": "ProjectStore.updateIssue",
+      "reviewed": true,
+      "intent": "更新批注矩形、时间段、颜色与注释并重新按 start 排序；无变化返回 false 且不入栈。",
+      "source_span": [
+        1784,
+        1825
+      ],
+      "tree_path": "class.ProjectStore::method.updateIssue",
+      "source_hash": "sha256:371e2318cd3e1cf47700a58550f72eab8d165bcc8a7eebb666fd8bdbfa31deec",
+      "source_anchor": "  updateIssue(id: string, patch: IssuePatch): boolean {"
+    },
+    {
+      "item": "ProjectStore.removeIssue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1828,
+        1832
+      ],
+      "tree_path": "class.ProjectStore::method.removeIssue",
+      "source_hash": "sha256:e131bdf3241ce7294ed502fcd5c3a5a74ce9f894ca5b5a7ea15c1982043f0c4f",
+      "source_anchor": "  removeIssue(id: string): void {"
+    },
+    {
+      "item": "ProjectStore.clearIssues",
+      "reviewed": true,
+      "intent": "清空全部或指定 ID 集合的批注，返回实际删除条数（0 条不入栈）。",
+      "source_span": [
+        1838,
+        1847
+      ],
+      "tree_path": "class.ProjectStore::method.clearIssues",
+      "source_hash": "sha256:7fe66c12582e74e6775d33f8bb4c1b33c8bbad92e35de90627e3b1c98084f874",
+      "source_anchor": "  clearIssues(ids?: readonly string[]): number {"
+    },
+    {
+      "item": "ProjectStore.addSection",
+      "reviewed": true,
+      "intent": "新增段落标记并保持 sections 按 start 升序。",
+      "source_span": [
+        1858,
+        1869
+      ],
+      "tree_path": "class.ProjectStore::method.addSection",
+      "source_hash": "sha256:048e40d42c9d580dcee16c293687a35da5ee4c2779ec19e15a3192d1685409e1",
+      "source_anchor": "  addSection(start: number, name?: string): string {"
+    },
+    {
+      "item": "ProjectStore.liveMoveSection",
+      "reviewed": true,
+      "intent": "手势拖拽期间实时移动段落（不入撤销栈）、去除 auto 标记并保持排序。",
+      "source_span": [
+        1875,
+        1885
+      ],
+      "tree_path": "class.ProjectStore::method.liveMoveSection",
+      "source_hash": "sha256:c95b167f748a4e0fb8c3d49bc4246f2735568ba27220758e2a20d840e715d577",
+      "source_anchor": "  liveMoveSection(id: string, start: number): void {"
+    },
+    {
+      "item": "ProjectStore.moveSection",
+      "reviewed": true,
+      "intent": "单笔撤销移动段落起点（供控制平面使用），去除 auto 标记并保持排序。",
+      "source_span": [
+        1894,
+        1908
+      ],
+      "tree_path": "class.ProjectStore::method.moveSection",
+      "source_hash": "sha256:d5b1cd5b50bb8bc972316aa78fb5b7deee68a588bae33f3a7918d744971c0852",
+      "source_anchor": "  moveSection(id: string, start: number): boolean {"
+    },
+    {
+      "item": "ProjectStore.renameSection",
+      "reviewed": true,
+      "intent": "重命名段落（空名忽略，最长 60 字）并摘除 auto 标记。",
+      "source_span": [
+        1910,
+        1920
+      ],
+      "tree_path": "class.ProjectStore::method.renameSection",
+      "source_hash": "sha256:a92ea86e9819f56dcf3cfa34ac01fd4041a152bdf5357de06e933966c497a077",
+      "source_anchor": "  renameSection(id: string, name: string): void {"
+    },
+    {
+      "item": "ProjectStore.removeSection",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1922,
+        1926
+      ],
+      "tree_path": "class.ProjectStore::method.removeSection",
+      "source_hash": "sha256:57732c77c75d83c9e753251b03e0f3770bb7ce0c5708d7b04193d670058f48b1",
+      "source_anchor": "  removeSection(id: string): void {"
+    },
+    {
+      "item": "ProjectStore.replaceAutoSections",
+      "reviewed": true,
+      "intent": "幂等地用新分析结果替换全部 source==='auto' 段落，完整保留手动段落并跳过同秒自动边界，返回变更统计。",
+      "source_span": [
+        1938,
+        1975
+      ],
+      "tree_path": "class.ProjectStore::method.replaceAutoSections",
+      "source_hash": "sha256:26440c3d2573db71113a234ef5b2762535a78904a3c9776b689d70ac95e38fdf",
+      "source_anchor": "  replaceAutoSections(next: readonly Section[]): AutoSectionReport {"
+    },
+    {
+      "item": "ProjectStore.splitSection",
+      "reviewed": true,
+      "intent": "在 t 处切分段落（插入新起点并继承颜色、摘除原段 auto 标记）；落在段外或距两端不足 MIN_SECTION_GAP 返回 null。",
+      "source_span": [
+        1988,
+        2006
+      ],
+      "tree_path": "class.ProjectStore::method.splitSection",
+      "source_hash": "sha256:15dd8363c63dbe25b120628e057b25d3463736c0f50418237be79906f3705f7b",
+      "source_anchor": "  splitSection(id: string, t: number): string | null {"
+    },
+    {
+      "item": "ProjectStore.canSplitSection",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2009,
+        2011
+      ],
+      "tree_path": "class.ProjectStore::method.canSplitSection",
+      "source_hash": "sha256:5aac2332d02f6aa164a1a1a8f5727211a6bdf7258731fc213b680ed96310ac1c",
+      "source_anchor": "  canSplitSection(id: string, t: number): boolean {"
+    },
+    {
+      "item": "ProjectStore.splitPoint",
+      "reviewed": true,
+      "intent": "计算段落切分点并校验两侧留足 MIN_SECTION_GAP，与 splitSection 共用唯一判据。",
+      "source_span": [
+        2014,
+        2023
+      ],
+      "tree_path": "class.ProjectStore::method.splitPoint",
+      "source_hash": "sha256:72b1b5dd2b2f3c0ffd113a255e1aa61af9571d2349d91825615dcd639308685b",
+      "source_anchor": "  private splitPoint(id: string, t: number): { at: number; color?: string } | null {"
+    },
+    {
+      "item": "ProjectStore.liveSetFade",
+      "reviewed": true,
+      "intent": "手势期间实时更新音频淡变，按 clampFade 防止交叉并触发 touch。",
+      "source_span": [
+        2034,
+        2041
+      ],
+      "tree_path": "class.ProjectStore::method.liveSetFade",
+      "source_hash": "sha256:cad5ff2b36148cd4a5e68f34e9dd33f3b75a22ba8aed6094200d372b3d041605",
+      "source_anchor": "  liveSetFade(clipId: string, which: 'in' | 'out', seconds: number): void {"
+    },
+    {
+      "item": "ProjectStore.setFade",
+      "reviewed": true,
+      "intent": "单笔撤销更新音频单侧淡变，按 clampFade 防止交叉且归零删键。",
+      "source_span": [
+        2047,
+        2058
+      ],
+      "tree_path": "class.ProjectStore::method.setFade",
+      "source_hash": "sha256:8d744971b02fe28924fb52ac0b6fd4f33ca1b59ad192eee4fb93185b10483b04",
+      "source_anchor": "  setFade(clipId: string, which: 'in' | 'out', seconds: number): void {"
+    },
+    {
+      "item": "ProjectStore.setFades",
+      "reviewed": true,
+      "intent": "在一笔撤销内按 in → out 顺序同时更新两侧音频淡变并共用 clampFade 钳制。",
+      "source_span": [
+        2067,
+        2077
+      ],
+      "tree_path": "class.ProjectStore::method.setFades",
+      "source_hash": "sha256:4bc781d4a32fdfc30ee6f87c3a2121db709f76c2da9fa53b7368047f2da45864",
+      "source_anchor": "  setFades(clipId: string, patch: { fadeIn?: number; fadeOut?: number }): void {"
+    },
+    {
+      "item": "ProjectStore.serialize",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2081,
+        2083
+      ],
+      "tree_path": "class.ProjectStore::method.serialize",
+      "source_hash": "sha256:6506c019f96196bc492883ffb6f82b533c6436101a3eda7d22c9daad051d38b1",
+      "source_anchor": "  serialize(): string {"
+    },
+    {
+      "item": "ProjectStore.loadFrom",
+      "reviewed": true,
+      "intent": "以可撤销提交方式替换当前工程内容。",
+      "source_span": [
+        2085,
+        2089
+      ],
+      "tree_path": "class.ProjectStore::method.loadFrom",
+      "source_hash": "sha256:5312758781ab8008939d7616fcc18c6e5009e9dacb5406e59e9336521fefd161",
+      "source_anchor": "  loadFrom(project: Project): void {"
+    },
+    {
+      "item": "ProjectStore.replaceProject",
+      "reviewed": true,
+      "intent": "整份切换工程（打开/新建），深拷贝载入并必须清空命令撤销栈与事务版本状态。",
+      "source_span": [
+        2099,
+        2104
+      ],
+      "tree_path": "class.ProjectStore::method.replaceProject",
+      "source_hash": "sha256:dc3b35133738d7264eba3cbf106471de1ab34aedb93b6ec5cc9615abd95f0303",
+      "source_anchor": "  replaceProject(project: Project): void {"
+    },
+    {
+      "item": "isSourceClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2109,
+        2111
+      ],
+      "tree_path": "fn.isSourceClip",
+      "source_hash": "sha256:cd5ebc5816fb0bbc1a69da25d6bc22aecae8bc3c6532a49f06d6da2704650d52",
+      "source_anchor": "export function isSourceClip(c: AnyClip): c is SourceClip {"
+    },
+    {
+      "item": "isEffectClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2113,
+        2115
+      ],
+      "tree_path": "fn.isEffectClip",
+      "source_hash": "sha256:bd1bfa7851966f3aeb474b04afcb7be28459b994827fe385b2bd80653e8f0ebe",
+      "source_anchor": "export function isEffectClip(c: AnyClip): c is EffectClip {"
+    },
+    {
+      "item": "isAudioClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2117,
+        2119
+      ],
+      "tree_path": "fn.isAudioClip",
+      "source_hash": "sha256:86f8c520fc742c2a9cd9798919c7c38956f9228cbb8154dc2f252b1fbd079c98",
+      "source_anchor": "export function isAudioClip(c: AnyClip): c is AudioClip {"
+    }
+  ]
+}

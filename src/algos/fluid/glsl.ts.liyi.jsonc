@@ -1,0 +1,152 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "glsl.ts",
+  "specs": [
+    {
+      "item": "FluidProgramPart",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        40
+      ],
+      "tree_path": "type.FluidProgramPart",
+      "source_hash": "sha256:c8185aff3a6cf45c3403e587b5ada4c3a5a8b8fcf4860fb59fa973d36bd659d1",
+      "source_anchor": "export type FluidProgramPart ="
+    },
+    {
+      "item": "fluidProgramName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        42,
+        44
+      ],
+      "tree_path": "fn.fluidProgramName",
+      "source_hash": "sha256:f5d3c15b7aab3e73bae42a5045f0b737d9ac6bafcc1b467d25ec1941fe75b937",
+      "source_anchor": "export function fluidProgramName(id: string, part: FluidProgramPart): string {"
+    },
+    {
+      "item": "ADVECT_FRAG",
+      "reviewed": true,
+      "intent": "半拉格朗日回溯平流片元着色器，同时用于速度自平流与染料平流并乘以 u_dissipation。",
+      "source_span": [
+        60,
+        67
+      ],
+      "source_hash": "sha256:ed8f6203146b949c07b4a3f697a4c2e3f540e41dcf674e5bf729ec3193fb3a1b",
+      "source_anchor": "export const ADVECT_FRAG = SIM_HEAD + `"
+    },
+    {
+      "item": "CURL_FRAG",
+      "reviewed": true,
+      "intent": "计算二维速度场 z 分量涡量（旋度）的片元着色器。",
+      "source_span": [
+        70,
+        78
+      ],
+      "source_hash": "sha256:06a9cf564043d75afa624b07d89dbf8b1e05d9218bb506fe15013bb0ca108091",
+      "source_anchor": "export const CURL_FRAG = SIM_HEAD + `"
+    },
+    {
+      "item": "VORTICITY_FRAG",
+      "reviewed": true,
+      "intent": "涡量约束片元着色器：沿涡量梯度施力（y 轴取反对齐纹理坐标）并叠加至速度场以补回小尺度涡旋。",
+      "source_span": [
+        86,
+        101
+      ],
+      "source_hash": "sha256:434b8fe7edcee302e804cfb55c41fcf5e9f6ee7b8e34b25ba2e46530879adef7",
+      "source_anchor": "export const VORTICITY_FRAG = SIM_HEAD + `"
+    },
+    {
+      "item": "DIVERGENCE_FRAG",
+      "reviewed": true,
+      "intent": "速度散度计算片元着色器，域边界外侧采样按法向取反以防止边界虚假回流。",
+      "source_span": [
+        109,
+        122
+      ],
+      "source_hash": "sha256:c80e0a7cd1fd304d68314e0fa6147a271de52e8f1a38fe50862e1d57699b5bb5",
+      "source_anchor": "export const DIVERGENCE_FRAG = SIM_HEAD + `"
+    },
+    {
+      "item": "PRESSURE_FRAG",
+      "reviewed": true,
+      "intent": "泊松压力方程单步 Jacobi 迭代片元着色器。",
+      "source_span": [
+        125,
+        135
+      ],
+      "source_hash": "sha256:77ecd1b0bbdce16328ad801233c9e41d2ec21ce073c67a67bc83c8b41c554e6e",
+      "source_anchor": "export const PRESSURE_FRAG = SIM_HEAD + `"
+    },
+    {
+      "item": "GRADIENT_FRAG",
+      "reviewed": true,
+      "intent": "从速度场减去压力中心差分梯度以投影至无散度空间的片元着色器。",
+      "source_span": [
+        138,
+        148
+      ],
+      "source_hash": "sha256:b1c1118a0b068fc3baa3be5a0e4e7cd0cc39e205ca7f2a8922b184e4a7ca5c2b",
+      "source_anchor": "export const GRADIENT_FRAG = SIM_HEAD + `"
+    },
+    {
+      "item": "JET_GLSL",
+      "reviewed": true,
+      "intent": "喷嘴注入共享 GLSL 块：定义 4 个具名喷嘴 uniform、按域宽高比校正圆形高斯权重 jetMask 及素材蒙版采样 jetMaskAsset。",
+      "source_span": [
+        161,
+        191
+      ],
+      "source_hash": "sha256:9555c315a7bd697d837b9d403ef06d856866f71a37f8ef0ecddde1eb1677d93b",
+      "source_anchor": "uniform vec4 u_jetP0;"
+    },
+    {
+      "item": "SPLAT_VELOCITY_FRAG",
+      "reviewed": true,
+      "intent": "将最多 4 个激活喷嘴的速度脉冲乘以高斯与蒙版权重叠加至速度纹理。",
+      "source_span": [
+        194,
+        209
+      ],
+      "source_hash": "sha256:260015710d293e035f02185b11f1ac5b1272adbd4beebaa2183c639571ce7e7a",
+      "source_anchor": "export const SPLAT_VELOCITY_FRAG = `#version 300 es"
+    },
+    {
+      "item": "SPLAT_DYE_FRAG",
+      "reviewed": true,
+      "intent": "按喷嘴色相/饱和度/亮度、高斯分布与蒙版权重向染料纹理加色叠加。",
+      "source_span": [
+        212,
+        239
+      ],
+      "source_hash": "sha256:487cd6ec67332fedfae116bbd9da5ea4c2e11dacb6a3466557f9dfc0ec8ff0b3",
+      "source_anchor": "export const SPLAT_DYE_FRAG = `#version 300 es"
+    },
+    {
+      "item": "DISPLAY_FRAG",
+      "reviewed": true,
+      "intent": "流体最终出图着色器：对 16:9 域做 cover 裁切映射、基于染料梯度的伪 3D 漫反射明暗、高光自发光、YIQ 色相旋转及纯色/直通 alpha 透明底合成。",
+      "source_span": [
+        260,
+        311
+      ],
+      "source_hash": "sha256:b82d81de96000e767ed966db37b5fc43220925e41b4bdc85150ffb3a63d6adb1",
+      "source_anchor": "export const DISPLAY_FRAG = `#version 300 es"
+    },
+    {
+      "item": "FLUID_SHADERS",
+      "reviewed": true,
+      "intent": "FluidEngine 与 compile-all 预编译守卫共享的 9 段流体片元着色器字典。",
+      "source_span": [
+        314,
+        324
+      ],
+      "source_hash": "sha256:e675ea3fb5d99afb39491374134479945dc6dd297b348588115fb425fe56925c",
+      "source_anchor": "export const FLUID_SHADERS: Record<FluidProgramPart, string> = {"
+    }
+  ]
+}

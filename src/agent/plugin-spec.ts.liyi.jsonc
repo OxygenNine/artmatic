@@ -1,0 +1,54 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-spec.ts",
+  "specs": [
+    {
+      "item": "pluginReference",
+      "reviewed": true,
+      "intent": "实时由 EFFECT_HEAD、ALGO_HEAD 常量、可粘贴值辅助函数与 plugin-api.md 拼装单文件插件协议说明书，保证 uniform 与源码真源同步。",
+      "source_span": [
+        29,
+        52
+      ],
+      "tree_path": "fn.pluginReference",
+      "source_hash": "sha256:6a9a9689dda393da267b5e410dc499223e598b1af19788b550c571d33b05c65c",
+      "source_anchor": "export function pluginReference(): string {"
+    },
+    {
+      "item": "HelpTopic",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        547,
+        547
+      ],
+      "tree_path": "type.HelpTopic",
+      "source_hash": "sha256:c65c36334700ab9a0ddd50816cd6037fb76a2fc236a0147662439d8f6c99fe2d",
+      "source_anchor": "export type HelpTopic = 'plugin-api' | 'timeline' | 'typography' | 'workflow' | 'images';"
+    },
+    {
+      "item": "HELP_TOPICS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        549,
+        549
+      ],
+      "source_hash": "sha256:d0bbe1d7c1a1fec8bf57314d21db49daf68275ea445e4423079fd13ddb19f326",
+      "source_anchor": "export const HELP_TOPICS: HelpTopic[] = ['plugin-api', 'timeline', 'typography', 'workflow', 'images'];"
+    },
+    {
+      "item": "helpText",
+      "reviewed": true,
+      "intent": "按主题返回 plugin-api/timeline/typography/workflow/images 说明手册，未知主题返回提示及可用主题列表而不抛错。",
+      "source_span": [
+        552,
+        567
+      ],
+      "tree_path": "fn.helpText",
+      "source_hash": "sha256:4a3bfd9c27ed40939ab6c3d4eb48fe3b852f84f1cedd03cf2ec257c44ff9583a",
+      "source_anchor": "export function helpText(topic: string | undefined): string {"
+    }
+  ]
+}

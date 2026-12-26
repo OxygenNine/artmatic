@@ -1,0 +1,197 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/preview-player.ts",
+  "specs": [
+    {
+      "item": "RING",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        25,
+        25
+      ],
+      "source_hash": "sha256:9221ac0bb7fd47c766343c7fb5d0bf72308e2835f63eda8d41c8f260be38bc2b",
+      "source_anchor": "const RING = 3;"
+    },
+    {
+      "item": "NO_FRAME",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:a9e6d31b1f1fd76aab3b969839ab65753d05a2fa22778c47b77a8a19ed838189",
+      "source_anchor": "const NO_FRAME = null;"
+    },
+    {
+      "item": "OpenSliceOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        38
+      ],
+      "tree_path": "interface.OpenSliceOptions",
+      "source_hash": "sha256:b75f9ab9405e1e48acef2dd073fa820a477b405fc9c4fa7cb3934204b07d34a5",
+      "source_anchor": "export interface OpenSliceOptions {"
+    },
+    {
+      "item": "PreviewSlicePlayer",
+      "reviewed": true,
+      "intent": "预览渲染缓存切片播放器：用 mediabunny 顺序迭代器（及拖动随机访问回退）解码 MP4 切片，经 3 槽纹理环与 UNPACK_FLIP_Y_WEBGL=true 上传至 WebGL2，并通过半帧容差校验防止显示错帧或旧帧。",
+      "source_span": [
+        40,
+        290
+      ],
+      "tree_path": "class.PreviewSlicePlayer",
+      "source_hash": "sha256:deb3f260327ae9e57d4c20d4a5a9248e318597a3794783a39b86c9e72aa4d4ff",
+      "source_anchor": "export class PreviewSlicePlayer {"
+    },
+    {
+      "item": "PreviewSlicePlayer.open",
+      "reviewed": true,
+      "intent": "打开烘焙切片 Blob 并初始化 VideoSampleSink，缺少主视频轨或打开失败时安全释放资源并返回 null。",
+      "source_span": [
+        70,
+        85
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.open",
+      "source_hash": "sha256:37e4164e45d668ca9526100b5638902e47289de98b3974ed4de5e269d0c2bfb2",
+      "source_anchor": "  static async open(kit: Kit, blob: Blob, opts: OpenSliceOptions): Promise<PreviewSlicePlayer | null> {"
+    },
+    {
+      "item": "PreviewSlicePlayer.local",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        88,
+        90
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.local",
+      "source_hash": "sha256:059f3941b68c42178a00b7a13ec9a7eddfcb46870721db7c4557cf5c0316dd4c",
+      "source_anchor": "  private local(t: number): number {"
+    },
+    {
+      "item": "PreviewSlicePlayer.decode",
+      "reviewed": true,
+      "intent": "按片内秒顺序解码当前帧并校验时间戳在 0.75/fps 容差内，上传纹理环后返回新纹理副本，超差或未命中时返回 null。",
+      "source_span": [
+        97,
+        113
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.decode",
+      "source_hash": "sha256:4c2c406c1bf802536e33d8228ccdcf78a84fd91806c09e051a88b3c070aba5ac",
+      "source_anchor": "  async decode(t: number): Promise<SourceTexture | null> {"
+    },
+    {
+      "item": "PreviewSlicePlayer.decodeAt",
+      "reviewed": true,
+      "intent": "用于拖动播放头的随机访问解码：先丢弃顺序迭代器再调用 getSample，上传纹理并释放临时样本。",
+      "source_span": [
+        123,
+        139
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.decodeAt",
+      "source_hash": "sha256:1ca4de27a1a687b187c9fd2c9da81470981cf8a2fed39de66980353a10932dbc",
+      "source_anchor": "  async decodeAt(t: number): Promise<SourceTexture | null> {"
+    },
+    {
+      "item": "PreviewSlicePlayer.skipTo",
+      "reviewed": true,
+      "intent": "当播放落后较多时直接基于目标时刻重开顺序迭代器定位关键帧，跳过中间帧上传以节省主线程与 GPU 成本。",
+      "source_span": [
+        148,
+        157
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.skipTo",
+      "source_hash": "sha256:7613478ba267c26cf3b6f244ff622b48a87a898f2b8540c7628bbcbab86e7c8c",
+      "source_anchor": "  skipTo(t: number): void {"
+    },
+    {
+      "item": "PreviewSlicePlayer.lastTex",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        160,
+        162
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.lastTex",
+      "source_hash": "sha256:68126afde4d05a8aaa7cf78aa5c82b9af2bf5fd4f132d85dfa8cee8fc55587a7",
+      "source_anchor": "  lastTex(): SourceTexture | null {"
+    },
+    {
+      "item": "PreviewSlicePlayer.sampleAt",
+      "reviewed": true,
+      "intent": "利用顺序迭代器维护 held 与 peek 缓冲，顺序前进时单步消费并将 held 保留在内部（不移交所有权）；回跳时重开迭代器，空结果时回退一次 getSample。",
+      "source_span": [
+        170,
+        188
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.sampleAt",
+      "source_hash": "sha256:c3aa191ee8b09226acd85e7f0f056a121e5cd7b2cb742ad471c9131c8edc48ba",
+      "source_anchor": "  private async sampleAt(localSec: number): Promise<VideoSample | null> {"
+    },
+    {
+      "item": "PreviewSlicePlayer.restart",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        191,
+        196
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.restart",
+      "source_hash": "sha256:9899c2a4d4007dc41d675a89f9a1db6145edc2cb3e65254a4d09179bc7380e3c",
+      "source_anchor": "  private restart(localSec: number): void {"
+    },
+    {
+      "item": "PreviewSlicePlayer.pull",
+      "reviewed": true,
+      "intent": "从当前顺序迭代器拉取下一帧并更新 itPos，结束或异常时返回 NO_FRAME。",
+      "source_span": [
+        198,
+        209
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.pull",
+      "source_hash": "sha256:ed73e800d6d71d970b8a0cd1b99fcfac07b807a65ea80e9ee0173c9ab8bd6d6a",
+      "source_anchor": "  private async pull(): Promise<VideoSample | null> {"
+    },
+    {
+      "item": "PreviewSlicePlayer.dropIterator",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        211,
+        219
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.dropIterator",
+      "source_hash": "sha256:d5d163b943e32051e748b5b751695a460952b1e7bab0c1ae9e53c5b457b12b2c",
+      "source_anchor": "  private dropIterator(): void {"
+    },
+    {
+      "item": "PreviewSlicePlayer.upload",
+      "reviewed": true,
+      "intent": "将 VideoSample 绘入内部 2D 画布，按 RING=3 轮转纹理槽并启用 UNPACK_FLIP_Y_WEBGL=true 上传 RGBA8 纹理，防止覆盖渲染队列持有的在途帧。",
+      "source_span": [
+        221,
+        269
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.upload",
+      "source_hash": "sha256:2c4d671afdabf2c9f8d03af3baac6eb9cb5c6450bc32dd7e95fcf1100cfa3598",
+      "source_anchor": "  private upload(sample: VideoSample): boolean {"
+    },
+    {
+      "item": "PreviewSlicePlayer.dispose",
+      "reviewed": true,
+      "intent": "标记销毁状态、释放迭代器与样本、关闭 Input 并删除纹理环及 2D 画布引用。",
+      "source_span": [
+        274,
+        289
+      ],
+      "tree_path": "class.PreviewSlicePlayer::method.dispose",
+      "source_hash": "sha256:51395da23b6ffa7efc07644d4a1e68ef732439e397f9df6733b3625423889bbc",
+      "source_anchor": "  async dispose(): Promise<void> {"
+    }
+  ]
+}

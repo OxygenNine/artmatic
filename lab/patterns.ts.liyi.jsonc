@@ -1,0 +1,78 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "patterns.ts",
+  "specs": [
+    {
+      "item": "LabPattern",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        79,
+        83
+      ],
+      "tree_path": "interface.LabPattern",
+      "source_hash": "sha256:587e4ecc9ca1ab999f58a566b456074555bf58c4f796a74229296a5f35f5e50e",
+      "source_anchor": "export interface LabPattern {"
+    },
+    {
+      "item": "PATTERNS",
+      "reviewed": true,
+      "intent": "试炼场内置测试图定义表（lab:bars 彩条灰阶、lab:grid 1px 细网格、lab:gradient 旋转渐变），仅由 lab 内部解析而不注册进产品生成器列表。",
+      "source_span": [
+        85,
+        89
+      ],
+      "source_hash": "sha256:7ace54b0fbbcc766d4f8b6ca7ba3b7c9a744a1b32b6b123cc7cbd997ce34c808",
+      "source_anchor": "export const PATTERNS: LabPattern[] = ["
+    },
+    {
+      "item": "isPatternId",
+      "reviewed": true,
+      "intent": "判断生成器 ID 是否带有试炼场测试图专用的 'lab:' 前缀。",
+      "source_span": [
+        91,
+        93
+      ],
+      "tree_path": "fn.isPatternId",
+      "source_hash": "sha256:61c009cc95a85d852d57330795ce41d45d50ddf1bd205fd5f874ab9d1d8a08de",
+      "source_anchor": "export function isPatternId(id: string): boolean {"
+    },
+    {
+      "item": "PatternRenderer",
+      "reviewed": true,
+      "intent": "在试炼场内将 lab: 测试图着色器按渲染尺寸池化 Target 并编译缓存绘制为纹理。",
+      "source_span": [
+        102,
+        123
+      ],
+      "tree_path": "class.PatternRenderer",
+      "source_hash": "sha256:59296ed12425a0ed243d38d91c1532ae74417b1823114d68bbaf9e01ea8e62cf",
+      "source_anchor": "export class PatternRenderer {"
+    },
+    {
+      "item": "PatternRenderer::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        105,
+        105
+      ],
+      "tree_path": "class.PatternRenderer::method.constructor",
+      "source_hash": "sha256:70c631a9352fa554eadd3c8c42f6a17bc3c04ea4b62a4d9b6c93c63c020ef532",
+      "source_anchor": "  constructor(private readonly kit: Kit) {}"
+    },
+    {
+      "item": "PatternRenderer::render",
+      "reviewed": true,
+      "intent": "按 id 查找测试图并复用当前尺寸 Target，绑定对应编译缓存的 quad program 写入 u_time 与 u_resolution 后执行渲染返回纹理。",
+      "source_span": [
+        107,
+        122
+      ],
+      "tree_path": "class.PatternRenderer::method.render",
+      "source_hash": "sha256:e98beab0637cde5de9c22999519f4258c18b882b620373b586cc40226aee9a20",
+      "source_anchor": "  render(id: string, t: number): SourceTexture | null {"
+    }
+  ]
+}

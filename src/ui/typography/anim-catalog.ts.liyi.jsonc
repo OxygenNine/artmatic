@@ -1,0 +1,147 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "anim-catalog.ts",
+  "specs": [
+    {
+      "item": "AnimGroupId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        26
+      ],
+      "tree_path": "type.AnimGroupId",
+      "source_hash": "sha256:572aa45d6d1a87ca7a6c900fe1331a2de70d826ac1a3253587c822b98d213358",
+      "source_anchor": "export type AnimGroupId = 'enter' | 'emphasis' | 'exit';"
+    },
+    {
+      "item": "ANIM_GROUPS",
+      "reviewed": true,
+      "intent": "定义动画图库分组有序清单：进入（enter）、强调（emphasis）、退出（exit）及其 i18n 标签键。",
+      "source_span": [
+        28,
+        32
+      ],
+      "source_hash": "sha256:aed0bf73ce50b1fb264eba4b64889d167a15c5fb1847e4f1e6404e0621143767",
+      "source_anchor": "export const ANIM_GROUPS: { id: AnimGroupId; labelKey: MessageKey }[] = ["
+    },
+    {
+      "item": "ANIM_PRESET_GROUP",
+      "reviewed": true,
+      "intent": "将全量 AnimPreset 预设 id 映射到所属分组（enter/emphasis/exit），顺序与模型表 ANIM_PRESETS 对齐。",
+      "source_span": [
+        40,
+        115
+      ],
+      "source_hash": "sha256:cbc6c4b2cc80177ceb6d61bcb2b9f2a25bc840de5ba02572f50631f2b23630db",
+      "source_anchor": "export const ANIM_PRESET_GROUP: Record<AnimPreset, AnimGroupId> = {"
+    },
+    {
+      "item": "ANIM_PRESET_ICONS",
+      "reviewed": true,
+      "intent": "合并进入、强调、退出三组示意图形图元表形成预设到图元数组的总查找表（缺项由单元测试守护而非类型报错）。",
+      "source_span": [
+        124,
+        128
+      ],
+      "source_hash": "sha256:5e8774068bcd26829e63052850a5970727f8605704486b55763677bc524b6304",
+      "source_anchor": "export const ANIM_PRESET_ICONS: Record<string, AnimIconPrim[]> = {"
+    },
+    {
+      "item": "animIconOf",
+      "reviewed": true,
+      "intent": "获取预设的示意图形图元列表；若预设未单独绘图则查找所属方向族的首个已有图标（实现方向变体继承族图标），未知 id 返回空数组。",
+      "source_span": [
+        137,
+        147
+      ],
+      "tree_path": "fn.animIconOf",
+      "source_hash": "sha256:19949d44933cabacef80229cad9077533f439060a2342b0d4e65d6351f3273fc",
+      "source_anchor": "export function animIconOf(preset: string): AnimIconPrim[] {"
+    },
+    {
+      "item": "AnimDir",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        158,
+        158
+      ],
+      "tree_path": "type.AnimDir",
+      "source_hash": "sha256:8b8819f275d43eecb552153b2f43a65dc58d8dcf1bef9ee073ca5f1e579eec9f",
+      "source_anchor": "export type AnimDir = 'left' | 'right' | 'up' | 'down' | 'x' | 'y';"
+    },
+    {
+      "item": "AnimFamily",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        160,
+        167
+      ],
+      "tree_path": "interface.AnimFamily",
+      "source_hash": "sha256:7d10056d535d9fe0f11dfadf0c0311d6aec9f214a6577f27598048f077522a4e",
+      "source_anchor": "export interface AnimFamily {"
+    },
+    {
+      "item": "FamilySpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        169,
+        173
+      ],
+      "tree_path": "interface.FamilySpec",
+      "source_hash": "sha256:ca67e8dd81626b0e12986d7f14e21a7958d06027f2ae1d4b2ebad3fefa81090d",
+      "source_anchor": "interface FamilySpec {"
+    },
+    {
+      "item": "ANIM_FAMILIES",
+      "reviewed": true,
+      "intent": "按 ANIM_PRESETS 首次出现顺序将预设归并为方向族列表：多方向动画聚合为单张卡片带方向变体，其余自动成为单成员族。",
+      "source_span": [
+        275,
+        294
+      ],
+      "source_hash": "sha256:afa47e5cac19807d4c23664bcae81603f3248ea3d8e0b4694b1633372bfb7362",
+      "source_anchor": "export const ANIM_FAMILIES: readonly AnimFamily[] = (() => {"
+    },
+    {
+      "item": "animFamilyOf",
+      "reviewed": true,
+      "intent": "根据预设 id 反查其所属 AnimFamily（未知 id 返回 null）。",
+      "source_span": [
+        300,
+        302
+      ],
+      "tree_path": "fn.animFamilyOf",
+      "source_hash": "sha256:98e913ac503314066102c1f8431d204da9f06ef7f9b680ec81b9073671cb1242",
+      "source_anchor": "export function animFamilyOf(preset: string): AnimFamily | null {"
+    },
+    {
+      "item": "animDirLabel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        314,
+        316
+      ],
+      "tree_path": "fn.animDirLabel",
+      "source_hash": "sha256:32839c56f026f1c497afb3e0f6ce9ea3dcb922e3a415cddf25ffeff212e8c6a4",
+      "source_anchor": "export function animDirLabel(dir: AnimDir): MessageKey {"
+    },
+    {
+      "item": "animGroupOf",
+      "reviewed": true,
+      "intent": "返回预设所属分组，未知预设 id 默认归入 'enter'。",
+      "source_span": [
+        319,
+        321
+      ],
+      "tree_path": "fn.animGroupOf",
+      "source_hash": "sha256:9fbe196214d8136af8489dbe9ebb0dc1e644fa209bd6dcaf86f46ce99b26df71",
+      "source_anchor": "export function animGroupOf(preset: string): AnimGroupId {"
+    }
+  ]
+}

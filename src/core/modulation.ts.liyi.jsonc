@@ -1,0 +1,348 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/modulation.ts",
+  "specs": [
+    {
+      "item": "Modulator",
+      "reviewed": true,
+      "intent": "工程级独立调制器定义，通过表达式源码驱动可复用的参数调制且仅用 unit 供 UI 展示范围而不钳制实际求值。",
+      "source_span": [
+        49,
+        59
+      ],
+      "tree_path": "interface.Modulator",
+      "source_hash": "sha256:6fa34863a27d8d8dae49417d3514f72a60674524a6b6088931d31568c707a674",
+      "source_anchor": "export interface Modulator {"
+    },
+    {
+      "item": "ModMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        61,
+        61
+      ],
+      "tree_path": "type.ModMode",
+      "source_hash": "sha256:33317275a7b8a6ed2cbd8d8a17dc8a8a986f434f80f3ce5f3ae5c27bc128ae54",
+      "source_anchor": "export type ModMode = 'add' | 'mul';"
+    },
+    {
+      "item": "ModSlot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        64,
+        70
+      ],
+      "tree_path": "interface.ModSlot",
+      "source_hash": "sha256:526a7ae33dee8b83097da9b4423fdc4424d7cab4cfeba401aca5e3af4eae5c8f",
+      "source_anchor": "export interface ModSlot {"
+    },
+    {
+      "item": "ClipMods",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        73,
+        73
+      ],
+      "tree_path": "type.ClipMods",
+      "source_hash": "sha256:040ea54a3141806f021b4dd5230aafa178a5be05353bc801715b9aa4fcd8f464",
+      "source_anchor": "export type ClipMods = Record<string, ModSlot[]>;"
+    },
+    {
+      "item": "MOD_DEFAULT_GAIN",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        76
+      ],
+      "source_hash": "sha256:793001b1dc2c87a0e88013880e81458b3815b2a3adfe7b5c4646d7148ce10fa1",
+      "source_anchor": "export const MOD_DEFAULT_GAIN = 0.5;"
+    },
+    {
+      "item": "ModTable",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        78,
+        82
+      ],
+      "tree_path": "interface.ModTable",
+      "source_hash": "sha256:c3ffddacc9fe801ed1cce070f7364cdb3376744822c3f36f2ff349a7be977fdc",
+      "source_anchor": "export interface ModTable {"
+    },
+    {
+      "item": "EMPTY_LIST",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        84
+      ],
+      "source_hash": "sha256:852bd50948d0cebe264ddaaa618481a1503c544e5517aaeed77b708c9c78d1c5",
+      "source_anchor": "const EMPTY_LIST: readonly Modulator[] = Object.freeze([]);"
+    },
+    {
+      "item": "EMPTY_TABLE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        89
+      ],
+      "source_hash": "sha256:ebf54dd44ba5a8a9e81aa422a3999a5c75cf6379d808f0b7183dc15e501c3f88",
+      "source_anchor": "const EMPTY_TABLE: ModTable = {"
+    },
+    {
+      "item": "modTable",
+      "reviewed": true,
+      "intent": "将调制器列表构建为按 id 索引的只读查找表，空列表返回共享空表。",
+      "source_span": [
+        98,
+        107
+      ],
+      "tree_path": "fn.modTable",
+      "source_hash": "sha256:a21ed1ff97ba443232468b66c447c237275c614b0ca348b1b290ca0256ea3e28",
+      "source_anchor": "export function modTable(list: readonly Modulator[] | undefined | null): ModTable {"
+    },
+    {
+      "item": "emptyModTable",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        110,
+        112
+      ],
+      "tree_path": "fn.emptyModTable",
+      "source_hash": "sha256:a8ec8dbb5d43a926dbe310d8c62bd099fadfbaab2c242a9272a550b1d7dbf6fe",
+      "source_anchor": "export function emptyModTable(): ModTable {"
+    },
+    {
+      "item": "MusicSampler",
+      "reviewed": true,
+      "intent": "时间 t 的纯函数音频/段落采样器契约，不得持有跨帧状态。",
+      "source_span": [
+        123,
+        123
+      ],
+      "tree_path": "type.MusicSampler",
+      "source_hash": "sha256:7732b1effc4daf61a52700ee58af4356689de053b22bea651722eb5fd3f4c187",
+      "source_anchor": "export type MusicSampler = (t: number) => MusicAudioSample;"
+    },
+    {
+      "item": "ResolveCtx",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        125,
+        148
+      ],
+      "tree_path": "interface.ResolveCtx",
+      "source_hash": "sha256:18bc72ec7a30fcdebeda8342255b50cd190ccb1c30ca79ae6d65af19256eab4c",
+      "source_anchor": "export interface ResolveCtx {"
+    },
+    {
+      "item": "MAX_DEPTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        151,
+        151
+      ],
+      "source_hash": "sha256:a4bf243e7e2eb8e29f0bfa957828cc2d4a247a588bb6df507b6a4b823f519cee",
+      "source_anchor": "const MAX_DEPTH = 8;"
+    },
+    {
+      "item": "exprCtx",
+      "reviewed": true,
+      "intent": "构造表达式求值上下文：bar 与 beatInBar 必须始终由 BeatGrid 算出（不依赖采样器），缺省或非有限音频特征置 0。",
+      "source_span": [
+        154,
+        189
+      ],
+      "tree_path": "fn.exprCtx",
+      "source_hash": "sha256:6fded6cf8ef1c8c4571f6b15637d2826bae4d96efbb18d6b7191ea6cf5944245",
+      "source_anchor": "function exprCtx(t: number, ctx: ResolveCtx, visiting: ReadonlySet<string>): ExprCtx {"
+    },
+    {
+      "item": "finite",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        192,
+        194
+      ],
+      "tree_path": "fn.finite",
+      "source_hash": "sha256:c8d6cec8d2d35969906188b035e9ebad75c8e4d052cdcdfb993bb67ea4fd4430",
+      "source_anchor": "function finite(v: number | undefined): number {"
+    },
+    {
+      "item": "modulatorValue",
+      "reviewed": true,
+      "intent": "求值指定调制器在 t 秒的值；遇到引用成环、递归深度 ≥ MAX_DEPTH、缺失、解析失败或非有限结果时安全返回 0，绝不抛错。",
+      "source_span": [
+        203,
+        218
+      ],
+      "tree_path": "fn.modulatorValue",
+      "source_hash": "sha256:68399f860410e9f5933330b0df7ec2c1f5b09878ae0d35b8c1adb0ba7461e658",
+      "source_anchor": "export function modulatorValue("
+    },
+    {
+      "item": "modulatorSample",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        221,
+        223
+      ],
+      "tree_path": "fn.modulatorSample",
+      "source_hash": "sha256:ea7bc251ed6fcfb0387a85dc9d825d75cedeafdac50cbff11596969be5c4045f",
+      "source_anchor": "export function modulatorSample(id: string, t: number, ctx: ResolveCtx): number {"
+    },
+    {
+      "item": "ParamHost",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        225,
+        228
+      ],
+      "tree_path": "interface.ParamHost",
+      "source_hash": "sha256:178ed06b9b8e4842ee28edcb06ca2dece7116452a6ff1db4a60c1323ee7e6eac",
+      "source_anchor": "export interface ParamHost {"
+    },
+    {
+      "item": "resolveParam",
+      "reviewed": true,
+      "intent": "全仓库唯一的参数求值入口：先以 curves[key] 覆盖基值（无曲线取 base），再按数组序叠加调制槽（add: v+=gain*m，mul: v*=1+gain*(m-1)），非有限结果回落 base。",
+      "source_span": [
+        239,
+        257
+      ],
+      "tree_path": "fn.resolveParam",
+      "source_hash": "sha256:5ac979d025528fc7bb107d84ae15f3447d0b356e4b71a6bb59a55112793ecd72",
+      "source_anchor": "export function resolveParam("
+    },
+    {
+      "item": "ParamLayer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        259,
+        259
+      ],
+      "tree_path": "type.ParamLayer",
+      "source_hash": "sha256:4bb84cd4214ddb9fe6dafc0618366f322eb8236607f7c178ad0087d4243a3a20",
+      "source_anchor": "export type ParamLayer = 'none' | 'kc' | 'mod' | 'both';"
+    },
+    {
+      "item": "paramLayer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        268,
+        273
+      ],
+      "tree_path": "fn.paramLayer",
+      "source_hash": "sha256:fee9d61aef140d42d8ccab1c7d328b6e207fcbb87d7e06a6bff8109353144fc2",
+      "source_anchor": "export function paramLayer(hasKc: boolean, hasMod: boolean): ParamLayer {"
+    },
+    {
+      "item": "ModRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        277,
+        283
+      ],
+      "tree_path": "interface.ModRef",
+      "source_hash": "sha256:c9cdec24e2896a89cb8bfda2f81740bbc5a878108ec61992204f99a4527be4d9",
+      "source_anchor": "export interface ModRef {"
+    },
+    {
+      "item": "modulatorRefs",
+      "reviewed": true,
+      "intent": "扫描所有片段中引用了指定调制器的参数键与槽位数，供删除前置校验。",
+      "source_span": [
+        291,
+        306
+      ],
+      "tree_path": "fn.modulatorRefs",
+      "source_hash": "sha256:fb42ee9814a9595cd7f2db9d752259e457e4a5d7c3f580a437523ecf33b387bc",
+      "source_anchor": "export function modulatorRefs("
+    },
+    {
+      "item": "dropModRefs",
+      "reviewed": true,
+      "intent": "从片段的 mods 表中移除指定调制器的所有槽并清理空键，无变动时原样返回。",
+      "source_span": [
+        309,
+        319
+      ],
+      "tree_path": "fn.dropModRefs",
+      "source_hash": "sha256:4af7d4f5d8eed66c5d0e3be0d5c76f27de867e2bceef1981684b8ae04455c336",
+      "source_anchor": "export function dropModRefs(mods: ClipMods | undefined, modulatorId: string): ClipMods | undefined {"
+    },
+    {
+      "item": "MAX_NAME",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        324,
+        324
+      ],
+      "source_hash": "sha256:a20f89002aba0c80b82550141f30f18de32584b46d6b80a0cad8fb68380a78a7",
+      "source_anchor": "const MAX_NAME = 40;"
+    },
+    {
+      "item": "MAX_EXPR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        325,
+        325
+      ],
+      "source_hash": "sha256:23dcd7f98ad0c0c7dbe7eacbb7735b77f443cdabe04004f05a3a19c2bff08b3b",
+      "source_anchor": "const MAX_EXPR = 400;"
+    },
+    {
+      "item": "MAX_MODULATORS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        326,
+        326
+      ],
+      "source_hash": "sha256:8cb25be9282b53c43067889b08b7cb990bb22469b3e551d8c4eae2d2e876c2e3",
+      "source_anchor": "export const MAX_MODULATORS = 64;"
+    },
+    {
+      "item": "sanitizeModulators",
+      "reviewed": true,
+      "intent": "容错清洗工程调制器列表：限数量 MAX_MODULATORS，丢弃缺 id 或重复 id 的坏条目，截断名称/表达式并确保 UI 展示区间 lo < hi。",
+      "source_span": [
+        334,
+        359
+      ],
+      "tree_path": "fn.sanitizeModulators",
+      "source_hash": "sha256:a23ab326c1ec338299f95baf956e57414d8a1c27542083a1f774b329e33c63c1",
+      "source_anchor": "export function sanitizeModulators(raw: unknown): Modulator[] {"
+    },
+    {
+      "item": "sanitizeClipMods",
+      "reviewed": true,
+      "intent": "清洗片段调制槽：丢弃悬空 ref、非有限 gain 落默认、将 gain 钳在 ±1000 容许绝对位移量，并清理空键返回 undefined。",
+      "source_span": [
+        367,
+        394
+      ],
+      "tree_path": "fn.sanitizeClipMods",
+      "source_hash": "sha256:51ae9175120d0d350fdb355256a67684d834274da0311a84749189b834a8ca68",
+      "source_anchor": "export function sanitizeClipMods(raw: unknown, table: ModTable): ClipMods | undefined {"
+    }
+  ]
+}

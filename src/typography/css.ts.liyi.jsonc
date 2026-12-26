@@ -1,0 +1,594 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "css.ts",
+  "specs": [
+    {
+      "item": "CssDecls",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        36
+      ],
+      "tree_path": "type.CssDecls",
+      "source_hash": "sha256:65cd5fb33a0e5a1df8ad809eafbf3d70d7cc1ca09f477761857c1d2703790209",
+      "source_anchor": "  type TypographyElement,"
+    },
+    {
+      "item": "ThemeArg",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        45
+      ],
+      "tree_path": "type.ThemeArg",
+      "source_hash": "sha256:ff4fc12a3d2809cbeadad06804c38f1f14b3916abbc1bd224e23c497c44e8f8f",
+      "source_anchor": " * 三种都接受是为了让**调用点各取所需**：渲染路径在顶层查一次表把对象传下来"
+    },
+    {
+      "item": "paintCss",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        47,
+        49
+      ],
+      "tree_path": "type.ThemeArg",
+      "source_hash": "sha256:ae54729ff7a1c10f92449087e0343394780cfe87100a875fdf7990b109b1bccc",
+      "source_anchor": " * 「颜色 → 真实颜色」的换算都收口在 `resolveThemeColor()` 里。"
+    },
+    {
+      "item": "PAINT_ID_PREFIX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        56
+      ],
+      "source_hash": "sha256:cfeff0427980a0d4663233cb49ecfff4007c1c7f5c84d926bb0227f6ff967a6a",
+      "source_anchor": "export const PAINT_ID_PREFIX = 'typo-paint-';"
+    },
+    {
+      "item": "paintDefId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        60,
+        62
+      ],
+      "tree_path": "fn.paintDefId",
+      "source_hash": "sha256:21c222a29e5897c97dcf3839940f74afd41a9b20f9ab6ba293e3f82af59d0b40",
+      "source_anchor": "export function paintDefId(elId: string): string {"
+    },
+    {
+      "item": "strokePaintDefId",
+      "reviewed": true,
+      "intent": "生成与填充 defs 分离的图形描边 defs id，防止二者在同一 <defs> 内互覆。",
+      "source_span": [
+        71,
+        73
+      ],
+      "tree_path": "fn.strokePaintDefId",
+      "source_hash": "sha256:e9d47cc8d45af8e10399afaa3713ed12a42da0b61a1768cb1fa8a1fb392bd7e0",
+      "source_anchor": "export function strokePaintDefId(elId: string): string {"
+    },
+    {
+      "item": "paintNeedsDefs",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        78
+      ],
+      "tree_path": "fn.paintNeedsDefs",
+      "source_hash": "sha256:0b05247ca54d74334c9d50ab7aa4ad20aa05548aaa2c71ef8eba002944bca49b",
+      "source_anchor": "export function paintNeedsDefs(p: Paint): boolean {"
+    },
+    {
+      "item": "imageFillClipId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        87,
+        89
+      ],
+      "tree_path": "fn.imageFillClipId",
+      "source_hash": "sha256:9149605eb7ca1f7901560071180b090ee59f73d5c8c89194061fdaf98971ed05",
+      "source_anchor": "export function imageFillClipId(elId: string): string {"
+    },
+    {
+      "item": "imageFillAspectRatio",
+      "reviewed": true,
+      "intent": "将图形图片填充的 fit 模式映射为 SVG preserveAspectRatio 属性值（fill 为 'none'，cover 为 slice，contain 为 meet）。",
+      "source_span": [
+        97,
+        100
+      ],
+      "tree_path": "fn.imageFillAspectRatio",
+      "source_hash": "sha256:ae7d872f3c656c50e7d6e6e7429f3df90c91a62c303aea9951916aa88292cc4f",
+      "source_anchor": "export function imageFillAspectRatio(fit: 'fill' | 'contain' | 'cover'): string {"
+    },
+    {
+      "item": "fillAttr",
+      "reviewed": true,
+      "intent": "生成 SVG path 的 fill 属性值：solid 解析主题色，none 为 transparent，其余引用 url(#paintDefId)。",
+      "source_span": [
+        103,
+        107
+      ],
+      "tree_path": "fn.fillAttr",
+      "source_hash": "sha256:ca29fceadedf6ec26f3d46da9582074477a548a8b57a4e4c90e38963be2b4bea",
+      "source_anchor": "export function fillAttr(p: Paint, elId: string, theme?: ThemeArg): string {"
+    },
+    {
+      "item": "paintOpacity",
+      "reviewed": true,
+      "intent": "读取 Paint 的整体不透明度（钳制 0..1，none 或缺省为 1）。",
+      "source_span": [
+        110,
+        113
+      ],
+      "tree_path": "fn.paintOpacity",
+      "source_hash": "sha256:553dc2540716359a48abd9e8e6f566260b461f0bca7422ee9ad72749b85c7836",
+      "source_anchor": "export function paintOpacity(p: Paint): number {"
+    },
+    {
+      "item": "fade",
+      "reviewed": true,
+      "intent": "当 opacity < 1 时用 color-mix(in srgb, ..., transparent) 混成半透明颜色，不透明时原样返回。",
+      "source_span": [
+        122,
+        126
+      ],
+      "tree_path": "fn.fade",
+      "source_hash": "sha256:e72dab710b35d15d388b14d873841dc8107294cb94aab0cbb9bb29695f89854c",
+      "source_anchor": "function fade(color: string, opacity: number): string {"
+    },
+    {
+      "item": "px",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        128,
+        130
+      ],
+      "tree_path": "fn.px",
+      "source_hash": "sha256:e3f0d01c1135dca05b6e60159f43dec80ead25e9de5d25cde9a8a9dd6208cccd",
+      "source_anchor": "function px(v: number): string {"
+    },
+    {
+      "item": "rad2deg",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        132,
+        134
+      ],
+      "tree_path": "fn.rad2deg",
+      "source_hash": "sha256:719d6f49453d505eacb5b11fb7788d639ccfce34878838f190ea79fbc0d87759",
+      "source_anchor": "function rad2deg(rad: number): number {"
+    },
+    {
+      "item": "docStyle",
+      "reviewed": true,
+      "intent": "生成文档根 .typo-doc CSS 声明：定宽高与 overflow:hidden、设 isolation:isolate 限制混合范围，并显式钉死 font-family 为 DEFAULT_FONT_FAMILY 防止 snapDOM 误内联宿主 CJK 字体。",
+      "source_span": [
+        138,
+        166
+      ],
+      "tree_path": "fn.docStyle",
+      "source_hash": "sha256:bd9e8c4dd1494ae2e85039ac303ec3069a28f25a35a2ee6c2a5863d894310961",
+      "source_anchor": "export function docStyle(doc: TypographyDocument): CssDecls {"
+    },
+    {
+      "item": "coverStyle",
+      "reviewed": true,
+      "intent": "生成合成器施镜头路径的外扩捕获壳 .typo-cover CSS 声明（宽高各加两倍 cover 且 overflow:visible）。",
+      "source_span": [
+        178,
+        185
+      ],
+      "tree_path": "fn.coverStyle",
+      "source_hash": "sha256:b5752e9dcc94aa32ce11b593d1c900528dd558e4251bf8fe4e89204e6c372d83",
+      "source_anchor": "export function coverStyle(doc: TypographyDocument, cover: { x: number; y: number }): CssDecls {"
+    },
+    {
+      "item": "deg",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        192,
+        194
+      ],
+      "tree_path": "fn.deg",
+      "source_hash": "sha256:e8e703395a5a392e7d9d1e5c5de5b41517fea82ab4a02a3e7e42b0f2cb5ebc1b",
+      "source_anchor": "function deg(v: number): string {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        197,
+        199
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:a1c82f8e3b0d80b0c80180343439958b4a6212df45d21371452b0644479045d6",
+      "source_anchor": "function num(v: number): string {"
+    },
+    {
+      "item": "pct",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        202,
+        204
+      ],
+      "tree_path": "fn.pct",
+      "source_hash": "sha256:819ceb4f0e765130daa3308190c683ae0a954308a9e7fce19298abe7d1ec35f9",
+      "source_anchor": "function pct(v: number): string {"
+    },
+    {
+      "item": "transform3dCss",
+      "reviewed": true,
+      "intent": "按固定顺序（perspective → translate3d → rotateX → rotateY → 合并 frameRot 的 rotateZ → skewX → skewY → scale3d）序列化 3D 变换为 CSS transform 值。",
+      "source_span": [
+        216,
+        240
+      ],
+      "tree_path": "fn.transform3dCss",
+      "source_hash": "sha256:2a3f4691bdcb01fd2668f360ab0c439bdfef040e9947b22e99f654f2d8c20999",
+      "source_anchor": "function transform3dCss(frameRot: number, t: Transform3D): string {"
+    },
+    {
+      "item": "elementFilter",
+      "reviewed": true,
+      "intent": "按固定顺序（blur 在前、drop-shadow 链在后）生成元素 CSS filter 声明；无效果时显式返回 'none' 以便就地同步复位。",
+      "source_span": [
+        252,
+        262
+      ],
+      "tree_path": "fn.elementFilter",
+      "source_hash": "sha256:f4f687c659a7395cefe15638d814998b171ab892bf05bb5f07670d91336f26b2",
+      "source_anchor": "export function elementFilter(el: TypographyElement, theme?: ThemeArg): string {"
+    },
+    {
+      "item": "parallaxTransform",
+      "reviewed": true,
+      "intent": "在元素自身 transform 前缀叠加围绕元素 transform-origin 补偿后的镜头视差 CSS 变换（恒等时原样返回）。",
+      "source_span": [
+        277,
+        292
+      ],
+      "tree_path": "fn.parallaxTransform",
+      "source_hash": "sha256:3109fc9bacf97b1e5b9136126316af9d16ffe6e60c0233e3d3d6449b5c1717e1",
+      "source_anchor": "function parallaxTransform("
+    },
+    {
+      "item": "elementStyle",
+      "reviewed": true,
+      "intent": "生成元素外壳 .typo-el 的完整 CSS 声明（支持 inset 退让几何给 box 动画层、autoHeight 流式高、flipX/Y 前置镜像、frame.rot/3D、镜头视差、3D 开关全量复位、透明度、混合模式与 filter）。",
+      "source_span": [
+        308,
+        355
+      ],
+      "tree_path": "fn.elementStyle",
+      "source_hash": "sha256:2b7b0de7d8edfc036c89c7009354102c7745517215a0c169076c9f7c295f703a",
+      "source_anchor": "export function elementStyle("
+    },
+    {
+      "item": "boxWrapStyle",
+      "reviewed": true,
+      "intent": "生成 target:'box' 最外层动画包装的 CSS 声明（承担 frame 绝对定位与 autoHeight，不写 transform/opacity/filter 以免覆盖动画）。",
+      "source_span": [
+        368,
+        380
+      ],
+      "tree_path": "fn.boxWrapStyle",
+      "source_hash": "sha256:360490b9e2369c969e9d97c8126b80647ce40d23e89d8e3a2ee44de9c4f329c4",
+      "source_anchor": "export function boxWrapStyle(el: TypographyElement, autoHeight = false): CssDecls {"
+    },
+    {
+      "item": "animLayerStyle",
+      "reviewed": true,
+      "intent": "生成内容动画层与内层 box 动画层的 100% 铺满（autoHeight 时 relative + height:auto）CSS 声明。",
+      "source_span": [
+        388,
+        398
+      ],
+      "tree_path": "fn.animLayerStyle",
+      "source_hash": "sha256:841d6addccb382548e65cee9eff4b1ab742496e3cf27f85e776953d6cc36c5df",
+      "source_anchor": "export function animLayerStyle(autoHeight = false): CssDecls {"
+    },
+    {
+      "item": "scriptLayerStyle",
+      "reviewed": true,
+      "intent": "生成脚本隔离层 .typo-script 的 100% 铺满（autoHeight 时流式高度）CSS 声明。",
+      "source_span": [
+        407,
+        417
+      ],
+      "tree_path": "fn.scriptLayerStyle",
+      "source_hash": "sha256:170713130ba1db0f7d151deeba85e377d03f6531869f5e07d8b2fd67b5079e7c",
+      "source_anchor": "export function scriptLayerStyle(autoHeight = false): CssDecls {"
+    },
+    {
+      "item": "scriptCharStyle",
+      "reviewed": true,
+      "intent": "生成逐字脚本 span 的 CSS 声明（inline-block 以支持 transform、white-space:pre 保空格）。",
+      "source_span": [
+        428,
+        434
+      ],
+      "tree_path": "fn.scriptCharStyle",
+      "source_hash": "sha256:9c563160e7291f746767ffa8e1cc59b794654cef96fb8545248dc2652480c375",
+      "source_anchor": "export function scriptCharStyle(): CssDecls {"
+    },
+    {
+      "item": "scriptCanvasStyle",
+      "reviewed": true,
+      "intent": "生成脚本背景 2D canvas 的绝对铺满且屏蔽指针事件的 CSS 声明。",
+      "source_span": [
+        437,
+        447
+      ],
+      "tree_path": "fn.scriptCanvasStyle",
+      "source_hash": "sha256:1a577fa924a79783a505e7e5346c8b15505151545dedd854f9ff6a42cd4f527a",
+      "source_anchor": "export function scriptCanvasStyle(): CssDecls {"
+    },
+    {
+      "item": "textShadow",
+      "reviewed": true,
+      "intent": "将字号倍数形式的多层文字阴影列表折算为 px 级 CSS text-shadow 声明，无阴影返回 'none'。",
+      "source_span": [
+        461,
+        471
+      ],
+      "tree_path": "fn.textShadow",
+      "source_hash": "sha256:de0b19fca5f549742a4f9fb0ceb17e6ac2e9ec576197ce8e66ab920fcae5d9aa",
+      "source_anchor": "function textShadow(style: TextStyle, theme: ThemeArg): string {"
+    },
+    {
+      "item": "textStyle",
+      "reviewed": true,
+      "intent": "生成文本内容层 .typo-text CSS 声明：按 writingMode 设 flex 主轴对齐（autoHeight 下设 min-height 保证垂直对齐生效），fontFamily 过 cssFamily 转义，letterSpacing 为 0 时写 inherit 保留动画继承，并通过 --typo-hl 下发元素级高亮色。",
+      "source_span": [
+        481,
+        561
+      ],
+      "tree_path": "fn.textStyle",
+      "source_hash": "sha256:4abdc226b8c369339c3fc5a3a12bc282e15b50a4004a5e96a9f22399f5d9fb20",
+      "source_anchor": "export function textStyle("
+    },
+    {
+      "item": "backgroundDecls",
+      "reviewed": true,
+      "intent": "将 Paint（solid/渐变/平铺纹理/none）转为完整的 background-color/image/size 声明组以支持就地同步复位。",
+      "source_span": [
+        578,
+        600
+      ],
+      "tree_path": "fn.backgroundDecls",
+      "source_hash": "sha256:c0211b78fe284552e2ee85aee9608a1287be3cffc342cd07200f829691411135",
+      "source_anchor": "function backgroundDecls(fill: Paint | undefined, theme?: ThemeArg): CssDecls {"
+    },
+    {
+      "item": "textBoxStyle",
+      "reviewed": true,
+      "intent": "生成文本框外壳（.typo-el）的背景与边框完整 CSS 声明，在 border 简写之后写入 border-image（无则复位 'none'）。",
+      "source_span": [
+        602,
+        619
+      ],
+      "tree_path": "fn.textBoxStyle",
+      "source_hash": "sha256:66f2bdcae2d7be4801db031759ab8263c69dda59243da157c0d33fa47cec8e90",
+      "source_anchor": "export function textBoxStyle(el: TextElement, theme?: ThemeArg): CssDecls {"
+    },
+    {
+      "item": "borderImageCss",
+      "reviewed": true,
+      "intent": "将描边渐变或平铺纹理转为 CSS border-image 值（纹理按瓦片 1/3 切片平铺）。",
+      "source_span": [
+        636,
+        651
+      ],
+      "tree_path": "fn.borderImageCss",
+      "source_hash": "sha256:26c70fe092e7b27aa6352fa45c7971cea149e0cd7740f3956a37845903ccda35",
+      "source_anchor": "function borderImageCss(paint: Paint, theme?: ThemeArg): string {"
+    },
+    {
+      "item": "shapePaintAttrs",
+      "reviewed": true,
+      "intent": "生成图形 SVG path 的填充与描边属性表：处理 evenOdd fill-rule、fill-opacity、渐变/纹理描边 url(#...) 并在设描边填充时省略 stroke-dasharray。",
+      "source_span": [
+        663,
+        700
+      ],
+      "tree_path": "fn.shapePaintAttrs",
+      "source_hash": "sha256:8fed8f59717ef19f5f43dba1c7debb52706d895528fb91d8fd2e2eade519f0fc",
+      "source_anchor": "export function shapePaintAttrs(el: ShapeElement, evenOdd = false, theme?: ThemeArg): CssDecls {"
+    },
+    {
+      "item": "imageStyle",
+      "reviewed": true,
+      "intent": "生成图片外容器（圆角与 box-shadow:inset 内描边）与内层 <img>（含 crop 百分比放大偏移与无裁剪态完整定位复位）CSS 声明。",
+      "source_span": [
+        715,
+        770
+      ],
+      "tree_path": "fn.imageStyle",
+      "source_hash": "sha256:dda053dd22bc2bea2dd7458c650b509f5052007576b0bb3e6524f435cc957354",
+      "source_anchor": "export function imageStyle("
+    },
+    {
+      "item": "groupStyle",
+      "reviewed": true,
+      "intent": "生成组合共享底板外壳 CSS 声明（按最大成员深度施加绕盒心镜头视差，无镜头显式复位 transform:'none'）。",
+      "source_span": [
+        786,
+        826
+      ],
+      "tree_path": "fn.groupStyle",
+      "source_hash": "sha256:c266472fb45987befd78331e69f24d8a66643144fa28b06a92738263f1be980f",
+      "source_anchor": "export function groupStyle("
+    },
+    {
+      "item": "stopPct",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        835,
+        837
+      ],
+      "tree_path": "fn.stopPct",
+      "source_hash": "sha256:b14597720b409c6d71fb2ab770de3636030be049d671cc59a64b94c7e3e4e4f3",
+      "source_anchor": "function stopPct(offset: number): string {"
+    },
+    {
+      "item": "cssStops",
+      "reviewed": true,
+      "intent": "经 normalizeStops 排序后拼接高精度百分比渐变色标串（叠乘整体与单色标透明度并解析主题色）。",
+      "source_span": [
+        840,
+        847
+      ],
+      "tree_path": "fn.cssStops",
+      "source_hash": "sha256:a3365d62ca898b30179fcb30948610709dee3c633f5e75b8f3fe732f424ea380",
+      "source_anchor": "function cssStops(p: Paint, op: number, theme: ThemeArg): string {"
+    },
+    {
+      "item": "paintToBackground",
+      "reviewed": true,
+      "intent": "将 Paint 转为 CSS background 值（角度 +90° 适配 CSS 基准，纹理回落底色）。",
+      "source_span": [
+        849,
+        867
+      ],
+      "tree_path": "fn.paintToBackground",
+      "source_hash": "sha256:25076ac9b227b70141ca5bcdeebaa90b5c67ad83935c5a20f2da1de9a0fa0d8e",
+      "source_anchor": "export function paintToBackground(p: Paint, theme?: ThemeArg): string {"
+    },
+    {
+      "item": "runsWrapperStyle",
+      "reviewed": true,
+      "intent": "生成富文本内层 span 容器完整声明：无贴字底板时铺满 100% 且复位内边距/圆角/背景，有贴字底板时收为 width:auto + max-width:100% 并应用圆角与背景。",
+      "source_span": [
+        880,
+        908
+      ],
+      "tree_path": "fn.runsWrapperStyle",
+      "source_hash": "sha256:c0d94ffe06bcf7e183db4103a1af1451cafeec893d1171f012c7e50caa38a6c5",
+      "source_anchor": "export function runsWrapperStyle(backdrop?: TextBackdrop, theme?: ThemeArg): CssDecls {"
+    },
+    {
+      "item": "textBackdropAlignStyle",
+      "reviewed": true,
+      "intent": "贴字底板启用时设置 .typo-text 的 align-items（横排按左右对齐映射 flex-start/end，vertical-rl 竖排反向互换，justify 拉伸）。",
+      "source_span": [
+        918,
+        924
+      ],
+      "tree_path": "fn.textBackdropAlignStyle",
+      "source_hash": "sha256:11977250f522df9c763918346894f00cf356597c5f52e2a5d0ce8f15b9a444dd",
+      "source_anchor": "export function textBackdropAlignStyle(style: TextStyle): CssDecls {"
+    },
+    {
+      "item": "SvgPrimitive",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        935,
+        938
+      ],
+      "tree_path": "interface.SvgPrimitive",
+      "source_hash": "sha256:e86846cdb312583a5faf730d9577cd9ab5896640a957d3bb227470150d9173b3",
+      "source_anchor": "export interface SvgPrimitive {"
+    },
+    {
+      "item": "textureMotifSpec",
+      "reviewed": true,
+      "intent": "生成 6 种程序化纹理图案（dots/grid/diagonal/cross/checker/wave）的纯数据 SVG 图元，供 DOM SVG <pattern> 与 CSS data-URI 共用。",
+      "source_span": [
+        941,
+        988
+      ],
+      "tree_path": "fn.textureMotifSpec",
+      "source_hash": "sha256:8a2c9106089062213759daa9d2c90f0b1199663e399bcd580162de09d4c1eed9",
+      "source_anchor": "export function textureMotifSpec("
+    },
+    {
+      "item": "textFillStyle",
+      "reviewed": true,
+      "intent": "生成文本字形填充完整声明：对 linear/radial/texture 设置 background-clip:text 与透明字色，对纯色/无填充显式复位 clip 为 border-box 与 image 为 none。",
+      "source_span": [
+        1003,
+        1025
+      ],
+      "tree_path": "fn.textFillStyle",
+      "source_hash": "sha256:ac8b127ce296f7d4e9dba8a773b9e9ec842b066db02ed27ed847420c7616c992",
+      "source_anchor": "export function textFillStyle(fill: Paint | undefined, theme?: ThemeArg): CssDecls {"
+    },
+    {
+      "item": "glyphStrokeStyle",
+      "reviewed": true,
+      "intent": "生成完整 -webkit-text-stroke-width/color 声明并在关闭时复位宽度为 0px。",
+      "source_span": [
+        1042,
+        1048
+      ],
+      "tree_path": "fn.glyphStrokeStyle",
+      "source_hash": "sha256:ed6d31c0cbe128e881d4d87f35a6cfce23b6471f0e093b6e46db72bff0fc3903",
+      "source_anchor": "export function glyphStrokeStyle(stroke: Stroke | undefined, theme?: ThemeArg): CssDecls {"
+    },
+    {
+      "item": "textFillBackgroundImage",
+      "reviewed": true,
+      "intent": "将渐变或纹理转为文本字形/文本框的 CSS background-image 值。",
+      "source_span": [
+        1051,
+        1063
+      ],
+      "tree_path": "fn.textFillBackgroundImage",
+      "source_hash": "sha256:2cbf64e0ccc394bd270e19e01cf4e059aaf97c85f196dc704ebd0cf12e622f20",
+      "source_anchor": "export function textFillBackgroundImage(p: Paint, theme?: ThemeArg): string {"
+    },
+    {
+      "item": "textureDataUri",
+      "reviewed": true,
+      "intent": "将纹理图元编码为带全局组透明度的内联 data:image/svg+xml URI。",
+      "source_span": [
+        1072,
+        1095
+      ],
+      "tree_path": "fn.textureDataUri",
+      "source_hash": "sha256:011e8c621a8277984160c05aa390c4cdf556bdd00ff36299ff99746f1ff09539",
+      "source_anchor": "function textureDataUri("
+    },
+    {
+      "item": "spanStyle",
+      "reviewed": true,
+      "intent": "生成行内文本段 CSS 声明：默认跟随 var(--typo-hl, transparent) 继承元素级高亮，仅写入被局部覆盖的属性（fontFamily 经 cssFamily 转义）。",
+      "source_span": [
+        1109,
+        1135
+      ],
+      "tree_path": "fn.spanStyle",
+      "source_hash": "sha256:f496b4e323b17191246a85e71927ec1e52b2940a8b740960be997fe1e4795f48",
+      "source_anchor": "export function spanStyle(span: TextSpanStyle | undefined, theme?: ThemeArg): CssDecls {"
+    },
+    {
+      "item": "applyDecls",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1140,
+        1142
+      ],
+      "tree_path": "fn.applyDecls",
+      "source_hash": "sha256:760362782d4b016605139cd573f08d5d7cf5df6922dc056950cd6122a3a89030",
+      "source_anchor": "export function applyDecls(el: HTMLElement | SVGElement, decls: CssDecls): void {"
+    }
+  ]
+}

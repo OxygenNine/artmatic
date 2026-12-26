@@ -1,0 +1,307 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "groups.ts",
+  "specs": [
+    {
+      "item": "groupList",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        32
+      ],
+      "tree_path": "fn.groupList",
+      "source_hash": "sha256:e9f476a198c1cf350cb2778aac423ba782c7300969fea90f0efc3266c00d5289",
+      "source_anchor": "export function groupList(doc: TypographyDocument): TypographyGroup[] {"
+    },
+    {
+      "item": "groupById",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        36
+      ],
+      "tree_path": "fn.groupById",
+      "source_hash": "sha256:3837e9e03b7fb3eb57d9ff77b2af393419f96c3d443b188ece8225cb4e0ffbc5",
+      "source_anchor": "export function groupById(doc: TypographyDocument, id: string): TypographyGroup | null {"
+    },
+    {
+      "item": "membersOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        40
+      ],
+      "tree_path": "fn.membersOf",
+      "source_hash": "sha256:639488f4a2dcb0671779334b7fd17714db22ec98a6f0fed8ea57243bc47ab986",
+      "source_anchor": "export function membersOf(doc: TypographyDocument, groupId: string): TypographyElement[] {"
+    },
+    {
+      "item": "groupsInSelection",
+      "reviewed": true,
+      "intent": "按文档 z 序收集选区元素涉及的去重 groupId 列表。",
+      "source_span": [
+        43,
+        53
+      ],
+      "tree_path": "fn.groupsInSelection",
+      "source_hash": "sha256:11947b72d11d41a85544eb6474c4c7bc630b7a6c2915c68dab66332ea413a2c5",
+      "source_anchor": "export function groupsInSelection(doc: TypographyDocument, ids: Iterable<string>): string[] {"
+    },
+    {
+      "item": "isGroupFullySelected",
+      "reviewed": true,
+      "intent": "判断指定组合非空且所有成员均在选中集合 ids 内。",
+      "source_span": [
+        56,
+        63
+      ],
+      "tree_path": "fn.isGroupFullySelected",
+      "source_hash": "sha256:5b53bca8e4e250569b77787717ad1838444b63ded1f23e8ae9f66bceafbae09c",
+      "source_anchor": "export function isGroupFullySelected("
+    },
+    {
+      "item": "expandToGroups",
+      "reviewed": true,
+      "intent": "将选区扩展为所涉组合的全部成员 id 并保持文档 z 序。",
+      "source_span": [
+        71,
+        78
+      ],
+      "tree_path": "fn.expandToGroups",
+      "source_hash": "sha256:057af93e017afa1ce877d33020c7b5e34248f8da22e104b1f82c23984185bf7c",
+      "source_anchor": "export function expandToGroups(doc: TypographyDocument, ids: string[]): string[] {"
+    },
+    {
+      "item": "groupBox",
+      "reviewed": true,
+      "intent": "按可见成员的未旋转外接框并四边外扩非负 padding 计算组合底板矩形；无可见成员返回 null。",
+      "source_span": [
+        85,
+        91
+      ],
+      "tree_path": "fn.groupBox",
+      "source_hash": "sha256:8f0711a541bac0a75fcb7d816212a1f9ee0353b23c1de92dd2f9e7c0336d444e",
+      "source_anchor": "export function groupBox(doc: TypographyDocument, g: TypographyGroup): Rect | null {"
+    },
+    {
+      "item": "SelectionUnit",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        103,
+        108
+      ],
+      "tree_path": "interface.SelectionUnit",
+      "source_hash": "sha256:53a23d202042113a3084c8cd4b5091a4545f9c40f51fd01e43a9f430b9512eb7",
+      "source_anchor": "export interface SelectionUnit {"
+    },
+    {
+      "item": "selectionUnits",
+      "reviewed": true,
+      "intent": "将选中元素归并为对齐/分布计算单位：完整选中的组合合并为单个含 padding 的 groupBox 单位，其余按单个元素计。",
+      "source_span": [
+        110,
+        138
+      ],
+      "tree_path": "fn.selectionUnits",
+      "source_hash": "sha256:af0847aecb337c485a640a6ca59a65831673e5fb3b89d89c8e63cb46615fb0d6",
+      "source_anchor": "export function selectionUnits("
+    },
+    {
+      "item": "defaultGroup",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        140,
+        142
+      ],
+      "tree_path": "fn.defaultGroup",
+      "source_hash": "sha256:c20e2110575471c334255f27c770ffce6220d1dec3333df11792dab23f55a6f3",
+      "source_anchor": "export function defaultGroup(name: string): TypographyGroup {"
+    },
+    {
+      "item": "groupElements",
+      "reviewed": true,
+      "intent": "将至少 2 个未锁定选中元素合并为新组合：生成 groupId 并将成员按原相对顺序聚集到原最前景成员所在 z 位置，返回更新后的文档。",
+      "source_span": [
+        151,
+        177
+      ],
+      "tree_path": "fn.groupElements",
+      "source_hash": "sha256:6225d83c5608343b483f35932c1896ebcf12638ee5c80a6f7a17e2e4bf9b05e4",
+      "source_anchor": "export function groupElements("
+    },
+    {
+      "item": "ungroupElements",
+      "reviewed": true,
+      "intent": "解散选区涉及的组合，删除成员上的 groupId 并从 doc.groups 移除对应记录（不改动元素顺序）。",
+      "source_span": [
+        183,
+        188
+      ],
+      "tree_path": "fn.ungroupElements",
+      "source_hash": "sha256:f9877e087e00accc8c22ed8e48899f6f049f4430b6cc57d1cea4b8e202419ac3",
+      "source_anchor": "export function ungroupElements(doc: TypographyDocument, ids: string[]): TypographyDocument {"
+    },
+    {
+      "item": "updateGroup",
+      "reviewed": true,
+      "intent": "局部更新指定组合的样式或名称字段并产出新文档对象。",
+      "source_span": [
+        191,
+        200
+      ],
+      "tree_path": "fn.updateGroup",
+      "source_hash": "sha256:5c372beac2943bc4613c43d81b63ad549f9c6e6d0914958b5ab62a5ad33dcea3",
+      "source_anchor": "export function updateGroup("
+    },
+    {
+      "item": "pruneGroups",
+      "reviewed": true,
+      "intent": "清理成员少于 2 个或在文档元素数组中不再连续的失效组合并清除残留 groupId。",
+      "source_span": [
+        209,
+        224
+      ],
+      "tree_path": "fn.pruneGroups",
+      "source_hash": "sha256:bc1129240c9e11eff33989290c28ded64fb8b252757929587897689d8716cec3",
+      "source_anchor": "export function pruneGroups(doc: TypographyDocument): TypographyDocument {"
+    },
+    {
+      "item": "isContiguous",
+      "reviewed": true,
+      "intent": "判定选中元素在 doc.elements 中是否构成一段连续无间隔的区间。",
+      "source_span": [
+        229,
+        235
+      ],
+      "tree_path": "fn.isContiguous",
+      "source_hash": "sha256:49e1ef10fbe119847ed1fedb71f4c21693e7714ce3992a4812629c69f8649751",
+      "source_anchor": "export function isContiguous(doc: TypographyDocument, ids: string[]): boolean {"
+    },
+    {
+      "item": "moveBlockOne",
+      "reviewed": true,
+      "intent": "将连续选块整体上移（dir=1）或下移（dir=-1）一层：把块外紧邻元素搬到块另一侧以防拆散组合连续性。",
+      "source_span": [
+        246,
+        269
+      ],
+      "tree_path": "fn.moveBlockOne",
+      "source_hash": "sha256:d5c1129c1a58ce7b3ff28c8683c9e5d33d30959cbe74579e19fb5018d7d72637",
+      "source_anchor": "export function moveBlockOne("
+    },
+    {
+      "item": "reorderSelection",
+      "reviewed": true,
+      "intent": "层级调整统一入口：forward/backward 且选区连续时走 moveBlockOne 整体移动，其余情况委托 plain。",
+      "source_span": [
+        272,
+        283
+      ],
+      "tree_path": "fn.reorderSelection",
+      "source_hash": "sha256:ba04fe898fe9e7832573f6a699844a83387a8d8ae33c559b53ebc940439edf7e",
+      "source_anchor": "export function reorderSelection("
+    },
+    {
+      "item": "GroupedFragment",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        294,
+        297
+      ],
+      "tree_path": "interface.GroupedFragment",
+      "source_hash": "sha256:0509191d32c0b84ae15ea17e7c4fe4ee4bcc4deb0492cf9554e305fab0b15934",
+      "source_anchor": "export interface GroupedFragment {"
+    },
+    {
+      "item": "extractFragment",
+      "reviewed": true,
+      "intent": "按整组扩展规则提取未锁定选中元素及其所属组合定义的深拷贝片段供剪贴板使用。",
+      "source_span": [
+        300,
+        312
+      ],
+      "tree_path": "fn.extractFragment",
+      "source_hash": "sha256:741e42195304466af4206ab4268a68afb1d78c2b340981229212ee40471c1bca",
+      "source_anchor": "export function extractFragment(doc: TypographyDocument, ids: string[]): GroupedFragment {"
+    },
+    {
+      "item": "cloneFragment",
+      "reviewed": true,
+      "intent": "使用注入的 mkId 重映射片段内所有元素 id、动画 id 与组合 id（缺失组定义则剥离 groupId），并按 offset 平移坐标。",
+      "source_span": [
+        320,
+        344
+      ],
+      "tree_path": "fn.cloneFragment",
+      "source_hash": "sha256:25996d1771e8182667e9559957d559aa640f6a8cdb2d645371b6258678949936",
+      "source_anchor": "export function cloneFragment("
+    },
+    {
+      "item": "LayerRow",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        348,
+        350
+      ],
+      "tree_path": "type.LayerRow",
+      "source_hash": "sha256:7c5f710a454661defabff44aade64b226dce9f5732c61201a6cfbe04574df797",
+      "source_anchor": "export type LayerRow ="
+    },
+    {
+      "item": "layerRows",
+      "reviewed": true,
+      "intent": "按从前景到背景的倒序生成图层面板行模型：组合在最前景成员处出组行，仅在 expanded 包含该 gid 时在其后展开缩进成员行。",
+      "source_span": [
+        359,
+        385
+      ],
+      "tree_path": "fn.layerRows",
+      "source_hash": "sha256:f1871871884c5b9714f3d133c50291f9c38bc17fee44dc679790dfe206cb65ce",
+      "source_anchor": "export function layerRows(doc: TypographyDocument, expanded: ReadonlySet<string>): LayerRow[] {"
+    },
+    {
+      "item": "groupLabel",
+      "reviewed": true,
+      "intent": "拼接组合内非空成员名作为显示标签，均无名时回落 g.name。",
+      "source_span": [
+        388,
+        392
+      ],
+      "tree_path": "fn.groupLabel",
+      "source_hash": "sha256:75dfb86568464b71c1438a4ce10ad7e7e31c56bc81c197e82165ed8f9640eb92",
+      "source_anchor": "export function groupLabel(doc: TypographyDocument, g: TypographyGroup): string {"
+    },
+    {
+      "item": "groupFillOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        395,
+        397
+      ],
+      "tree_path": "fn.groupFillOf",
+      "source_hash": "sha256:83ade9cee8efa24fd3360f2ac0133fd55bbbe16482c2317ba93baeb830beddfe",
+      "source_anchor": "export function groupFillOf(g: TypographyGroup | null): Paint {"
+    },
+    {
+      "item": "groupStrokeOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        399,
+        401
+      ],
+      "tree_path": "fn.groupStrokeOf",
+      "source_hash": "sha256:4214416c654c92e0052b80827cae5f72078b46aceeb3d782129aec6660f2be0b",
+      "source_anchor": "export function groupStrokeOf(g: TypographyGroup | null): Stroke | null {"
+    }
+  ]
+}

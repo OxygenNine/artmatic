@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "subtitle.ts",
+  "specs": [
+    {
+      "item": "subtitle",
+      "reviewed": true,
+      "intent": "字幕片段与检查器参数中文文案表（sub.*），涵盖字幕文本与默认占位名、1080p 基准字号提示、字重档位、颜色/对齐/垂直位置/横竖排书写方向、行高字距、描边、阴影及背景填充样式参数。",
+      "source_span": [
+        6,
+        50
+      ],
+      "source_hash": "sha256:d36bb8b5ac2074f63a734a1eecff1626c145501c69dcbd31c07c8e5b44d2a978",
+      "source_anchor": "export const subtitle = {"
+    }
+  ]
+}

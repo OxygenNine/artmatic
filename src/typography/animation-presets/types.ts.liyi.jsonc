@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "PresetDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        17,
+        28
+      ],
+      "tree_path": "interface.PresetDef",
+      "source_hash": "sha256:de71ae49babf3bc397cc837d8e3b4354546686a3c8260aaa61604e5d9079446a",
+      "source_anchor": "export interface PresetDef {"
+    },
+    {
+      "item": "KeyframeBuilder",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        47,
+        47
+      ],
+      "tree_path": "type.KeyframeBuilder",
+      "source_hash": "sha256:3d91323977875bac5a51259240b454f541530a6a1599d58a081c328cfb16a58a",
+      "source_anchor": "export type KeyframeBuilder = (params: Record<string, number>) => string;"
+    },
+    {
+      "item": "PresetModule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        50,
+        53
+      ],
+      "tree_path": "interface.PresetModule",
+      "source_hash": "sha256:1fb376772072a701ddf489833c0c6ca44205cd85d8195ebb6d80dc12f5aab2c0",
+      "source_anchor": "export interface PresetModule {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "从预设参数表读取数值参数，仅在值为有限数字时返回该值，否则回落到 fallback。",
+      "source_span": [
+        56,
+        59
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:66c3525192650ef0d0c13bbd1336c1c519b67088dc000dd745ec0c113ec2c7ac",
+      "source_anchor": "export function num(params: Record<string, number>, key: string, fallback: number): number {"
+    },
+    {
+      "item": "pct",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        62,
+        64
+      ],
+      "tree_path": "fn.pct",
+      "source_hash": "sha256:55e570483b704929f3ecdc31f76911f850f577e9fd28151b28c3a842a0207ce9",
+      "source_anchor": "export function pct(n: number): string {"
+    }
+  ]
+}

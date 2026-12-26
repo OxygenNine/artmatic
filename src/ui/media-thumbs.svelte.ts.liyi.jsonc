@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "media-thumbs.svelte.ts",
+  "specs": [
+    {
+      "item": "videoThumb",
+      "reviewed": true,
+      "intent": "读取响应式 revision 后返回指定视频素材已缓存的缩略图 objectURL，未就绪或失败返回 null。",
+      "source_span": [
+        39,
+        42
+      ],
+      "tree_path": "fn.videoThumb",
+      "source_hash": "sha256:3fbbcd3049bf3d29d908faa3ffa77fcd54835120dcaaa703ce2a56ae78436e71",
+      "source_anchor": "export function videoThumb(assetId: string): string | null {"
+    },
+    {
+      "item": "enqueue",
+      "reviewed": true,
+      "intent": "将异步任务串行链接到内部队列尾部，确保前一个解码任务失败不影响后续任务。",
+      "source_span": [
+        46,
+        50
+      ],
+      "tree_path": "fn.enqueue",
+      "source_hash": "sha256:d24883e4409e05bd73da94ea6aa7e7688b9902b3d9d6408482395046372bcae7",
+      "source_anchor": "function enqueue<T>(fn: () => Promise<T>): Promise<T> {"
+    },
+    {
+      "item": "ensureVideoThumb",
+      "reviewed": true,
+      "intent": "幂等触发视频缩略图解码（已缓存/进行中/已失败则跳过）；按时长的 10%（夹在 [0.05s, 1s]）串行取帧生成 objectURL 并递增 revision，失败后记入黑名单不再重试。",
+      "source_span": [
+        53,
+        75
+      ],
+      "tree_path": "fn.ensureVideoThumb",
+      "source_hash": "sha256:98ab8cebac95994c0219c84e9dd9ecb191cc19b5ce6d322479c2394bbc66de95",
+      "source_anchor": "export function ensureVideoThumb(assetId: string): void {"
+    },
+    {
+      "item": "forgetVideoThumb",
+      "reviewed": true,
+      "intent": "回收指定视频素材的缩略图 objectURL 并清除缓存与失败记录，随后递增 revision。",
+      "source_span": [
+        78,
+        84
+      ],
+      "tree_path": "fn.forgetVideoThumb",
+      "source_hash": "sha256:382a6469fa23d7627aed5e18e946a655a3c9430457f259b85d24265f31cb3da4",
+      "source_anchor": "export function forgetVideoThumb(assetId: string): void {"
+    },
+    {
+      "item": "clearVideoThumbs",
+      "reviewed": true,
+      "intent": "测试与重置辅助：revoke 全部缩略图 objectURL 并清空缓存、队列标记与失败集，递增 revision。",
+      "source_span": [
+        87,
+        93
+      ],
+      "tree_path": "fn.clearVideoThumbs",
+      "source_hash": "sha256:6657436ee98c11b4a9926bbeca36e110b380c54b7caec936e1dc4572b50b28d4",
+      "source_anchor": "export function clearVideoThumbs(): void {"
+    }
+  ]
+}

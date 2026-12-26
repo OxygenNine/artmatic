@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "soviet-quality.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "低带宽模拟压缩着色器：按垂直 u_lines 行与 0.62 倍宽高比划分扁宽采样网格；在编码格内用 4-tap boxAvg 求 Rec.709 亮度均值，用左偏 1.1 格的宽域 boxAvg 求色度并与原色度按 u_chroma 混合，对亮度（lv 阶）和色度（lv*0.5 阶）分别量化（叠加按 24Hz 刷新的格级噪点、可开关抖动与黄绿偏色），再用四邻格双线性插值放回屏幕并保留原分辨率 alpha。",
+      "source_span": [
+        28,
+        103
+      ],
+      "source_hash": "sha256:07dfe3ea255e78aaf475767f3dd9a7f38eacd7b1f60252631cb0edbbe174ff23",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "recent-menu.ts",
+  "specs": [
+    {
+      "item": "recentMenuItems",
+      "reviewed": true,
+      "intent": "为首页与工程面板共用构造最近工程右键菜单项：打开文件夹、有路径时复制路径、从列表移除以及需经调用方二次确认的删除工程回调。",
+      "source_span": [
+        21,
+        60
+      ],
+      "tree_path": "fn.recentMenuItems",
+      "source_hash": "sha256:5ea63c318304e60366c392a536036cd7708b46f50a9b84cc838cee6bae949796",
+      "source_anchor": "export function recentMenuItems(ref: ProjectRef, ondelete: (ref: ProjectRef) => void): MenuItem[] {"
+    }
+  ]
+}

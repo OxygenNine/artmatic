@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "melt.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:253c230654c74346195496cd1b40d716614448e28331b9ee4db1f69db0c07885",
+      "source_anchor": "export const id = 'melt';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:cc5e38c2406c170a3dcaae40932ee82137f78dacadbe4e1f9c80b76a582733c9",
+      "source_anchor": "export const nameKey = 'fx.melt';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明熔融特效参数：amount（0..1，默认 0.5）控制熔融前锋推进、下淌距离与愈合恢复率；speed（0.1..5，默认 1）作为时间与帧步长倍率控制整体演化速度。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:62fe3d315333a53b076f87180290e8207fa100cab4951ff5df43fb43118403b6",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

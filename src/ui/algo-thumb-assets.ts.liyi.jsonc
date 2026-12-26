@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "algo-thumb-assets.ts",
+  "specs": [
+    {
+      "item": "algoThumbUrl",
+      "reviewed": true,
+      "intent": "从 assets/thumbnails 透传导出算法生成器缩略图 URL 查询函数，供 UI 与缩略图索引共用。",
+      "source_span": [
+        8,
+        8
+      ],
+      "source_hash": "sha256:c033126a11a5cb01b9d854187907ee6b1c28a786c10bf6dc2786cbbcbe1c919e",
+      "source_anchor": "  algoThumbUrl,"
+    },
+    {
+      "item": "algoThumbAssetIds",
+      "reviewed": true,
+      "intent": "从 assets/thumbnails 透传导出已内置缩略图的算法生成器 ID 枚举函数。",
+      "source_span": [
+        9,
+        9
+      ],
+      "source_hash": "sha256:6f436d3e165c994cff8cd19c174a6ea73fdcb4d33e2fc16880de4a8f3c2e1a6d",
+      "source_anchor": "  algoThumbAssetIds,"
+    }
+  ]
+}

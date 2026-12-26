@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "fast-mosh.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "融帧故障双反馈着色器：prePasses[0] 开启 feedback 维护独立关键帧历史（u_hold > 0.5 时复用 u_feedback 冻结，否则采样 u_texture 更新）；主 pass 开启 feedback，以 keyAt 按 1/u_block 网格对关键帧做格心双线性插值，计算链输入 u_original 与主历史 u_feedback 的帧差（可选 u_blur 混入 8 邻域均值），按 u_mode（0 relative、1 absolute、2 difference）以 u_rate 混回 prev，并可选执行 u_posterize 量化与 u_sharpen 拉普拉斯锐化，保留 u_original.a。",
+      "source_span": [
+        19,
+        81
+      ],
+      "source_hash": "sha256:1e0a50712c565174c19e745bae98f9e2f0bbb2d9155619096a4283e3239facfc",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

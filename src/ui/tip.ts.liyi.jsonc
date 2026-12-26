@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tip.ts",
+  "specs": [
+    {
+      "item": "TipOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        11,
+        18
+      ],
+      "tree_path": "interface.TipOptions",
+      "source_hash": "sha256:96bb2f6e255f2920ed5125c3c1757c74334b09c040f85d70d9a263ee88e05162",
+      "source_anchor": "export interface TipOptions {"
+    },
+    {
+      "item": "tip",
+      "reviewed": true,
+      "intent": "Svelte action：在宿主元素绑定 pointerenter/pointerleave/focus/blur/pointerdown，延迟呼出悬浮气泡并在按下时立即收起，避免遮挡弹出的菜单。",
+      "source_span": [
+        20,
+        62
+      ],
+      "tree_path": "fn.tip",
+      "source_hash": "sha256:fabf1a5e05ff740fabaed630365e8ce2c20edd64c4f50025ce056aa8321dce6c",
+      "source_anchor": "export function tip(node: HTMLElement, options: TipOptions) {"
+    },
+    {
+      "item": "tip::update",
+      "reviewed": true,
+      "intent": "更新后续触发使用的提示配置，不原地突变当前已挂出的气泡状态。",
+      "source_span": [
+        48,
+        50
+      ],
+      "tree_path": "fn.tip::method.update",
+      "source_hash": "sha256:de4e73a5a97b561a1d1acdd097cdbed08bb0ab9961c0941b5eae82b393d0f364",
+      "source_anchor": "    update(next: TipOptions) {"
+    },
+    {
+      "item": "tip::destroy",
+      "reviewed": true,
+      "intent": "卸载时移除全部指针与焦点监听器并调用异步安全的 tooltip.clear(node)。",
+      "source_span": [
+        51,
+        60
+      ],
+      "tree_path": "fn.tip::method.destroy",
+      "source_hash": "sha256:f51e3913d886ce15e988012d088c19d9ac116f9c5e414288ff3ea10805bc4acf",
+      "source_anchor": "    destroy() {"
+    }
+  ]
+}

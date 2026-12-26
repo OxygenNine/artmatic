@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "issue-state.svelte.ts",
+  "specs": [
+    {
+      "item": "editingIssueId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        16,
+        18
+      ],
+      "tree_path": "fn.editingIssueId",
+      "source_hash": "sha256:b882830a6ccd43867562b9ecf82b461531809ee2be93f727fc4bd6c6e2d77919",
+      "source_anchor": "export function editingIssueId(): string | null {"
+    },
+    {
+      "item": "openIssueNote",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        20,
+        22
+      ],
+      "tree_path": "fn.openIssueNote",
+      "source_hash": "sha256:a66da34ca7ba6b265a07d4af4d0ade753db49ac185fc8296fb8b5efca1d1798e",
+      "source_anchor": "export function openIssueNote(id: string): void {"
+    },
+    {
+      "item": "closeIssueNote",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        26
+      ],
+      "tree_path": "fn.closeIssueNote",
+      "source_hash": "sha256:94ad8378d2e2890c4c15e3817b889924219b99229cbd46313c5cbae6ef1b4b6d",
+      "source_anchor": "export function closeIssueNote(): void {"
+    }
+  ]
+}

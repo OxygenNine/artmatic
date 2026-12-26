@@ -1,0 +1,115 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "project-theme.ts",
+  "specs": [
+    {
+      "item": "projectTheme",
+      "reviewed": true,
+      "intent": "订阅 appState.version 并解析返回当前工程生效的配色方案（customThemes → 内置 → 默认）。",
+      "source_span": [
+        30,
+        33
+      ],
+      "tree_path": "fn.projectTheme",
+      "source_hash": "sha256:b004f4bd525ae2a5afa17a4eee288875271c492c24f8de665a07cd641a90edb7",
+      "source_anchor": "export function projectTheme(): TypographyTheme {"
+    },
+    {
+      "item": "clipTheme",
+      "reviewed": true,
+      "intent": "订阅 appState.version 并解析指定片段生效的配色方案（私有色板优先于工程色板）。",
+      "source_span": [
+        40,
+        44
+      ],
+      "tree_path": "fn.clipTheme",
+      "source_hash": "sha256:3a05f144b58d82e63c75fbfd5f9e4db7d122ff1c5f0299379033ddf1ab25a5aa",
+      "source_anchor": "export function clipTheme(clipId: string): TypographyTheme {"
+    },
+    {
+      "item": "clipPrivatePaletteId",
+      "reviewed": true,
+      "intent": "订阅 appState.version 并读取片段显式挂接的私有配色方案 ID（text 源读 doc.theme，其余读 clip.palette），未设置返回 null。",
+      "source_span": [
+        47,
+        54
+      ],
+      "tree_path": "fn.clipPrivatePaletteId",
+      "source_hash": "sha256:a91963ac9b3cf80ee16cd436cc8447567725bb5eea350cd2282ad1929c2092af",
+      "source_anchor": "export function clipPrivatePaletteId(clip: Pick<AnyClip, 'id'> | AnyClip): string | null {"
+    },
+    {
+      "item": "setClipPalette",
+      "reviewed": true,
+      "intent": "校验配色 ID 合法性（或 null 清除）后通过一笔撤销事务更新指定片段的私有配色方案（text 写 doc.theme，其余视觉/特效片段写 palette），不动工程默认方案。",
+      "source_span": [
+        62,
+        79
+      ],
+      "tree_path": "fn.setClipPalette",
+      "source_hash": "sha256:56fa9fec6af86204fa73be1bcc04ce43634cfd37c8de35e45ccc23d33ac2d128",
+      "source_anchor": "export function setClipPalette(clipId: string, paletteId: string | null): void {"
+    },
+    {
+      "item": "projectThemes",
+      "reviewed": true,
+      "intent": "订阅 appState.version 并返回内置配色方案与当前工程自定义方案的合并列表。",
+      "source_span": [
+        82,
+        85
+      ],
+      "tree_path": "fn.projectThemes",
+      "source_hash": "sha256:02d05c00e8095024423def79d2efb11801399a3e22f40b09b4b1f43aea209128",
+      "source_anchor": "export function projectThemes(): TypographyTheme[] {"
+    },
+    {
+      "item": "resolveProjectColor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        91,
+        93
+      ],
+      "tree_path": "fn.resolveProjectColor",
+      "source_hash": "sha256:5d75a205fe177288a52522a535e2272fa9e309ee0736d8bad35a3231d08c5f81",
+      "source_anchor": "export function resolveProjectColor(color: string): string {"
+    },
+    {
+      "item": "resolveClipColor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        96,
+        98
+      ],
+      "tree_path": "fn.resolveClipColor",
+      "source_hash": "sha256:b15351e2833edad5440c3853f273d69991280f2e0b578dbc4dbf987d797043e5",
+      "source_anchor": "export function resolveClipColor(clipId: string, color: string): string {"
+    },
+    {
+      "item": "setProjectDefaultTheme",
+      "reviewed": true,
+      "intent": "仅在一笔撤销中修改 Project.typographyTheme 默认方案，不改写已有片段的私有配色或 doc.theme。",
+      "source_span": [
+        111,
+        115
+      ],
+      "tree_path": "fn.setProjectDefaultTheme",
+      "source_hash": "sha256:db3735ffd15d10c01a5a366c63ff4d232b7e9a8ae42323c4fdb86b00e64d2588",
+      "source_anchor": "export function setProjectDefaultTheme(id: string): void {"
+    },
+    {
+      "item": "applyProjectTheme",
+      "reviewed": true,
+      "intent": "在一笔撤销中将工程默认配色方案与所有现有文本片段的 doc.theme 统一替换为指定方案，并清除非文本片段上的私有 palette 覆盖。",
+      "source_span": [
+        130,
+        140
+      ],
+      "tree_path": "fn.applyProjectTheme",
+      "source_hash": "sha256:65105f40c3081e4f11a2b1479c8174f8d14f505951d4f2014d825394357669ee",
+      "source_anchor": "export function applyProjectTheme(id: string): void {"
+    }
+  ]
+}

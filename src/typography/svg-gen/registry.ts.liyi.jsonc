@@ -1,0 +1,125 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "registry.ts",
+  "specs": [
+    {
+      "item": "GEN_GROUPS",
+      "reviewed": true,
+      "intent": "SVG 生成器六大分组的展示顺序与文案键注册表（grid、radial、line、outline、iso、code）。",
+      "source_span": [
+        25,
+        32
+      ],
+      "source_hash": "sha256:cf4e7c6d8a4ac26e1a43e01b5dc622016f65ab9a9e66f05e7c216f91def82c5e",
+      "source_anchor": "export const GEN_GROUPS: { id: SvgGenGroup; labelKey: MessageKey }[] = ["
+    },
+    {
+      "item": "SVG_GENERATORS",
+      "reviewed": true,
+      "intent": "汇总全部 7 个定义模块生成器的全局注册表，顺序即选择器展示顺序。",
+      "source_span": [
+        35,
+        44
+      ],
+      "source_hash": "sha256:2ba3ae43680bf349d073c77058947b9af9e4697a5270050ac211d63c2eeb7119",
+      "source_anchor": "export const SVG_GENERATORS: SvgGenSpec[] = ["
+    },
+    {
+      "item": "generatorById",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        51
+      ],
+      "tree_path": "fn.generatorById",
+      "source_hash": "sha256:93c078c2905ec040d5ea5575b77f8d3fa3e636acb0caf63e82c79613f85d43e7",
+      "source_anchor": "export function generatorById(id: string | undefined | null): SvgGenSpec | null {"
+    },
+    {
+      "item": "generatorsInGroup",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        55
+      ],
+      "tree_path": "fn.generatorsInGroup",
+      "source_hash": "sha256:fe28fa3bee2697676aaf6eecfa1a2f34a5e60bb9ed810acb8a753f20586a4f01",
+      "source_anchor": "export function generatorsInGroup(group: SvgGenGroup): SvgGenSpec[] {"
+    },
+    {
+      "item": "defaultsOf",
+      "reviewed": true,
+      "intent": "提取指定 SvgGenSpec 参数定义表中的全量默认值字典。",
+      "source_span": [
+        58,
+        62
+      ],
+      "tree_path": "fn.defaultsOf",
+      "source_hash": "sha256:0167d6e7625049445380768c8dc921c246465a99f89ffeadbdc81b943e4a7173",
+      "source_anchor": "export function defaultsOf(spec: SvgGenSpec): SvgGenParams {"
+    },
+    {
+      "item": "mergeParams",
+      "reviewed": true,
+      "intent": "将传入参数合并到 spec 默认值上并按 range/checkbox/string 类型清洗，缺键或非法值安全回落默认值。",
+      "source_span": [
+        65,
+        81
+      ],
+      "tree_path": "fn.mergeParams",
+      "source_hash": "sha256:aeae11e49c35e560eab541249b9029e5a6a9e4e558a06d092ad68bd26fdf2825",
+      "source_anchor": "export function mergeParams(spec: SvgGenSpec, params: SvgGenParams | undefined): SvgGenParams {"
+    },
+    {
+      "item": "nextSeed",
+      "reviewed": true,
+      "intent": "使用 32 位 LCG 公式确定性推进种子，避免相邻整数种子在 mulberry32 中产生高度相关的初始输出。",
+      "source_span": [
+        89,
+        91
+      ],
+      "tree_path": "fn.nextSeed",
+      "source_hash": "sha256:5731e33c284c362d7c22bc05cc1dce5d3451f882ade91fcc079c0e09f7fad7df",
+      "source_anchor": "export function nextSeed(seed: number): number {"
+    },
+    {
+      "item": "run",
+      "reviewed": true,
+      "intent": "合并参数并执行 spec.build(merged, seed >>> 0)，命令数超出 GEN_MAX_COMMANDS 时按 id 仅告警一次而不篡改参数。",
+      "source_span": [
+        96,
+        106
+      ],
+      "tree_path": "fn.run",
+      "source_hash": "sha256:abbf5214f1d20186e0689841bb6329514aeee064a4b99f5d646270399ccd01d9",
+      "source_anchor": "function run(spec: SvgGenSpec, params: SvgGenParams, seed: number): SvgGenResult {"
+    },
+    {
+      "item": "buildGenerator",
+      "reviewed": true,
+      "intent": "按生成器 id 查表并使用合并参数与种子生成路径结果，未知 id 返回 null。",
+      "source_span": [
+        109,
+        116
+      ],
+      "tree_path": "fn.buildGenerator",
+      "source_hash": "sha256:d9e96071bfa7ee0d1accdd08a432482d86faed5a4704465b6ebdbe5371498f4c",
+      "source_anchor": "export function buildGenerator("
+    },
+    {
+      "item": "buildFromSpec",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        119,
+        121
+      ],
+      "tree_path": "fn.buildFromSpec",
+      "source_hash": "sha256:a08b28789d47cba61d729db08c3b52ba8c9509b1f9e8bf31b271057565edae74",
+      "source_anchor": "export function buildFromSpec(spec: SvgGenSpec, params: SvgGenParams | undefined, seed: number): SvgGenResult {"
+    }
+  ]
+}

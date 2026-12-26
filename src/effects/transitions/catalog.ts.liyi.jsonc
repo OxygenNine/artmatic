@@ -1,0 +1,110 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "catalog.ts",
+  "specs": [
+    {
+      "item": "whyUnsupported",
+      "reviewed": true,
+      "intent": "检查转场 body 声明的 uniform 是否被支持：放行规范四件套（from/to/progress/ratio），拒绝额外 sampler2D 贴图或 paramsTypes 缺失默认值的 uniform 并返回原因。",
+      "source_span": [
+        45,
+        58
+      ],
+      "tree_path": "fn.whyUnsupported",
+      "source_hash": "sha256:ab0b917968e7df4fd5a4c72bc3ac82327a4a7d538407762a3c3ff4a09f223861",
+      "source_anchor": "function whyUnsupported("
+    },
+    {
+      "item": "PERMISSIVE_LICENSES",
+      "reviewed": true,
+      "intent": "转场准入宽松许可证白名单（MIT、BSD 2/3 Clause、ISC、Apache-2.0、CC0、Unlicense），用于拦截 copyleft 条目。",
+      "source_span": [
+        66,
+        74
+      ],
+      "source_hash": "sha256:2a966704f09be0bbb40ceedd158301b6ce02c61c2be43dbcdd66eaf8099bab72",
+      "source_anchor": "export const PERMISSIVE_LICENSES = new Set(["
+    },
+    {
+      "item": "CatalogIssue",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        76,
+        79
+      ],
+      "tree_path": "interface.CatalogIssue",
+      "source_hash": "sha256:654f2dad827a960e679fa6509dc367e8c7989c88af5f418b95adcad0d219c474",
+      "source_anchor": "export interface CatalogIssue {"
+    },
+    {
+      "item": "normalizeCatalog",
+      "reviewed": true,
+      "intent": "对 gl-transitions 包执行 CJS/ESM interop 归一，兼容直接数组导出或 { default: [...] } 包装形状，异常输入返回空数组。",
+      "source_span": [
+        89,
+        94
+      ],
+      "tree_path": "fn.normalizeCatalog",
+      "source_hash": "sha256:5761832348c879297a6b80455e0e05280d465ac95a9e9712b8313e5cc8603bd8",
+      "source_anchor": "export function normalizeCatalog(mod: unknown): GLTransition[] {"
+    },
+    {
+      "item": "buildCatalog",
+      "reviewed": true,
+      "intent": "过滤并构建转场目录：校验 name 非空且不重名、许可证在 PERMISSIVE_LICENSES 内、glsl 含 vec4 transition( 入口、所有声明 uniform 受支持，再派生参数并包装 ES 3.00 fragment，最后按 id 字典序排列，拒收项记入 issues。",
+      "source_span": [
+        96,
+        155
+      ],
+      "tree_path": "fn.buildCatalog",
+      "source_hash": "sha256:7e5bc4b32f99d20f6aa026444f2b0a0ed768378ecb1c7aff0df837c8c9fc9b69",
+      "source_anchor": "function buildCatalog(): { entries: TransitionEntry[]; issues: CatalogIssue[] } {"
+    },
+    {
+      "item": "RAW_CATALOG",
+      "reviewed": true,
+      "intent": "未经任何过滤的上游 gl-transitions 原始条目列表，供单测核对原始 GLSL uniform 一致性。",
+      "source_span": [
+        167,
+        167
+      ],
+      "source_hash": "sha256:55f2b1befeeb0ed7a364203bf32bbff09ff4f3c744067a7dee860971fda357c0",
+      "source_anchor": "export const RAW_CATALOG: readonly GLTransition[] = normalizeCatalog(catalogModule);"
+    },
+    {
+      "item": "TRANSITIONS",
+      "reviewed": true,
+      "intent": "经许可与结构过滤并按 id 排序后的全量可用转场目录数组。",
+      "source_span": [
+        170,
+        170
+      ],
+      "source_hash": "sha256:da8d4d22ba9e2d79d94de899b0bbf76f4275cca51d1e8d618370f727edfe5d9b",
+      "source_anchor": "export const TRANSITIONS: readonly TransitionEntry[] = built.entries;"
+    },
+    {
+      "item": "CATALOG_ISSUES",
+      "reviewed": true,
+      "intent": "被 buildCatalog 剔除的上游条目及原因记录，供单测断言与 CREDITS 核对。",
+      "source_span": [
+        173,
+        173
+      ],
+      "source_hash": "sha256:4d821e8df0abe6050bf4ef383e33e15d7ae7b958a9e37e47c7d1a9d1a32dbadd",
+      "source_anchor": "export const CATALOG_ISSUES: readonly CatalogIssue[] = built.issues;"
+    },
+    {
+      "item": "RAW_CATALOG_SIZE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        176,
+        176
+      ],
+      "source_hash": "sha256:ea14577d5e2bde7f36820af8917f9529d3217e7dcc4889dc74023a4b5d1a6269",
+      "source_anchor": "export const RAW_CATALOG_SIZE = RAW_CATALOG.length;"
+    }
+  ]
+}

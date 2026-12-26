@@ -1,0 +1,111 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "taxonomy.ts",
+  "specs": [
+    {
+      "item": "IntentDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        18
+      ],
+      "tree_path": "interface.IntentDef",
+      "source_hash": "sha256:1645c39d15760e9b22d2b1b6367f3b2375498297a21de71af2c2cb9f1558c74d",
+      "source_anchor": "export interface IntentDef<T extends string> {"
+    },
+    {
+      "item": "EffectIntentId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        34
+      ],
+      "tree_path": "type.EffectIntentId",
+      "source_hash": "sha256:ccec2ebfb8ba2fa723ecf495b06a046bbecc81b8ade666eb6a007de4a544a802",
+      "source_anchor": "export type EffectIntentId ="
+    },
+    {
+      "item": "EFFECT_INTENTS",
+      "reviewed": true,
+      "intent": "特效画面意图分组定义有序列表，向选择器与 Agent 能力清单提供一致的分组标签与描述键。",
+      "source_span": [
+        36,
+        51
+      ],
+      "source_hash": "sha256:26508c88fb1ddd1fc503d1055cdac537a566c8d7c6d19f99d7236103edd3312c",
+      "source_anchor": "export const EFFECT_INTENTS: readonly IntentDef<EffectIntentId>[] = ["
+    },
+    {
+      "item": "EFFECT_INTENT_BY_ID",
+      "reviewed": true,
+      "intent": "全量内置特效 defId 到唯一 EffectIntentId 的映射表，未登记项由覆盖率测试报错拦截。",
+      "source_span": [
+        54,
+        147
+      ],
+      "source_hash": "sha256:6703540724f25cb86ce89e695aee11157d73dcd9893363dc45b44cc5a925f51d",
+      "source_anchor": "export const EFFECT_INTENT_BY_ID: Readonly<Record<string, EffectIntentId>> = {"
+    },
+    {
+      "item": "effectIntentOf",
+      "reviewed": true,
+      "intent": "查询特效 id 所属的画面意图分组，未登记 id（如插件）回落至 'other'。",
+      "source_span": [
+        149,
+        151
+      ],
+      "tree_path": "fn.effectIntentOf",
+      "source_hash": "sha256:46577caa7bc0501375548544a237c7a352b4ad1ac40dd7a506d35e1b03af87e4",
+      "source_anchor": "export function effectIntentOf(id: string): EffectIntentId {"
+    },
+    {
+      "item": "TransitionIntentId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        153,
+        163
+      ],
+      "tree_path": "type.TransitionIntentId",
+      "source_hash": "sha256:cb03ec77d5251168642e3aa1a15b51e8877c512875d15c42b2b36afc74a4ad8e",
+      "source_anchor": "export type TransitionIntentId ="
+    },
+    {
+      "item": "TRANSITION_INTENTS",
+      "reviewed": true,
+      "intent": "转场画面意图分组定义有序列表，包含溶解、擦除、几何形状、缩放、折叠、故障等 10 类分组。",
+      "source_span": [
+        165,
+        176
+      ],
+      "source_hash": "sha256:5d27c1159fecb3f0792bdd7ce47906dfa678e64a47f19c64e953c5401d4d4a7a",
+      "source_anchor": "export const TRANSITION_INTENTS: readonly IntentDef<TransitionIntentId>[] = ["
+    },
+    {
+      "item": "TRANSITION_INTENT_BY_ID",
+      "reviewed": true,
+      "intent": "全量内置转场 id 到唯一 TransitionIntentId 的映射表。",
+      "source_span": [
+        178,
+        301
+      ],
+      "source_hash": "sha256:68e4e091ff31a1cba10292e6b53bdfa996fe12b5baa3393cc5b964df784142b2",
+      "source_anchor": "export const TRANSITION_INTENT_BY_ID: Readonly<Record<string, TransitionIntentId>> = {"
+    },
+    {
+      "item": "transitionIntentOf",
+      "reviewed": true,
+      "intent": "查询转场 id 所属的画面意图分组，未知 id 回落至 'other'。",
+      "source_span": [
+        303,
+        305
+      ],
+      "tree_path": "fn.transitionIntentOf",
+      "source_hash": "sha256:9f51a884c0c6209c9e64f098328c96863e5b06f9bef69e342b8ec41b1c4fa97b",
+      "source_anchor": "export function transitionIntentOf(id: string): TransitionIntentId {"
+    }
+  ]
+}

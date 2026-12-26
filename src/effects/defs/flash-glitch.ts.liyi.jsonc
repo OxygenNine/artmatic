@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "flash-glitch.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:2cd5afee96457acecd4bc3531852a2b59bc76f83232970692a5d504a816a007d",
+      "source_anchor": "export const id = 'flash-glitch';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:add610bba49ab82d45992abad05ccd9797ff150db29eda3bd7ad3045e60282c8",
+      "source_anchor": "export const nameKey = 'fx.flashGlitch';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义闪频故障参数表：故障强度 strength（0..1，默认 0.6）、触发频率 rate（0..20 Hz，默认 4）、包络衰减时长 release（0.05..2 秒，默认 0.5）及色相偏移 hue（0..1，默认 0）。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:5c3b4eb8e166ededa6e2ffb1ab96eb208d51b91575e1cea9a95b49b05e2d930c",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

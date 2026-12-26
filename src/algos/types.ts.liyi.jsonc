@@ -1,0 +1,234 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "BakeResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        18,
+        24
+      ],
+      "tree_path": "interface.BakeResult",
+      "source_hash": "sha256:8e289b2ae0919e29c058406212f79e0cc55b8bcc0e1916abd8f91e85f2467318",
+      "source_anchor": "export interface BakeResult {"
+    },
+    {
+      "item": "BakeFn",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        26
+      ],
+      "tree_path": "type.BakeFn",
+      "source_hash": "sha256:9f6a3de10be7ced90b738862f90f00a89b2c113583d1a26625690a659b1f4f03",
+      "source_anchor": "export type BakeFn = (params: Record<string, number | string>, seed: number) => BakeResult;"
+    },
+    {
+      "item": "BakeReveal",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        42
+      ],
+      "tree_path": "type.BakeReveal",
+      "source_hash": "sha256:04126fc083f0b1c74dc737e37b049c749b7aa16b6cce7c8248727bc841783e16",
+      "source_anchor": "export type BakeReveal = 'front-y' | 'front-x' | 'value';"
+    },
+    {
+      "item": "REVEAL_MODE",
+      "reviewed": true,
+      "intent": "BakeReveal 枚举（front-y/front-x/value）到 reveal shader u_reveal 整型分支号（0/1/2）的协议映射表。",
+      "source_span": [
+        51,
+        55
+      ],
+      "source_hash": "sha256:b032edea3e459041f2a52d820499c4381e2af469f022a9d436dc611dcbe3aa97",
+      "source_anchor": "export const REVEAL_MODE: Record<BakeReveal, number> = {"
+    },
+    {
+      "item": "SimHandle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        58,
+        82
+      ],
+      "tree_path": "interface.SimHandle",
+      "source_hash": "sha256:17cd9c8962fa15452d1c9d0ba84c7696a224046e886ea3e46e6924648f902a2d",
+      "source_anchor": "export interface SimHandle {"
+    },
+    {
+      "item": "SimFactory",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        84,
+        84
+      ],
+      "tree_path": "type.SimFactory",
+      "source_hash": "sha256:4a913eb7f2d9274a478d4040eb85c653ec1de97b7d16ceb5fb874c416582d49c",
+      "source_anchor": "export type SimFactory = (params: Record<string, number | string>, seed: number) => SimHandle;"
+    },
+    {
+      "item": "GpuSimHandle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        98,
+        128
+      ],
+      "tree_path": "interface.GpuSimHandle",
+      "source_hash": "sha256:9bf40d3e9060b8bcbdaf6504ea520bf80653c85116ab637bef325f500425a51a",
+      "source_anchor": "export interface GpuSimHandle {"
+    },
+    {
+      "item": "GpuSimFactory",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        131,
+        135
+      ],
+      "tree_path": "type.GpuSimFactory",
+      "source_hash": "sha256:8b853c20fe959e83b2184bf9f3078db34d5e1cbcc22149e92b054192acd7b454",
+      "source_anchor": "export type GpuSimFactory = ("
+    },
+    {
+      "item": "AlgoAuxKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        152,
+        152
+      ],
+      "tree_path": "type.AlgoAuxKind",
+      "source_hash": "sha256:4bf39db79b48a363972cc6079f87cc1542df996aee071603b2eaf81f8132ebec",
+      "source_anchor": "export type AlgoAuxKind = 'glyph-atlas' | 'asset-image' | 'logo-sdf';"
+    },
+    {
+      "item": "AlgoAuxRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        154,
+        168
+      ],
+      "tree_path": "interface.AlgoAuxRef",
+      "source_hash": "sha256:3341d80972f4a6b7311a67845b29bf09f62c1540b058d5a5a1900476a0965137",
+      "source_anchor": "export interface AlgoAuxRef {"
+    },
+    {
+      "item": "AssetResolver",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        177,
+        177
+      ],
+      "tree_path": "type.AssetResolver",
+      "source_hash": "sha256:d76d2961dc922a5a4e9080049334ce7f085ac9a9fe3bd94ed7fe871318b6ac72",
+      "source_anchor": "export type AssetResolver = (assetId: string) => AlgoAuxTexture | null;"
+    },
+    {
+      "item": "AssetPixels",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        187,
+        192
+      ],
+      "tree_path": "interface.AssetPixels",
+      "source_hash": "sha256:5bd134beef0942ece635ea4a46444274f1aeba279a9eacdee40efdb30ed0de64",
+      "source_anchor": "export interface AssetPixels {"
+    },
+    {
+      "item": "AssetPixelsResolver",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        194,
+        194
+      ],
+      "tree_path": "type.AssetPixelsResolver",
+      "source_hash": "sha256:7601bbf66c9b09067f4e1be232c6911f00a8a0252eedde355a3b17e98be576c8",
+      "source_anchor": "export type AssetPixelsResolver = (assetId: string) => AssetPixels | null;"
+    },
+    {
+      "item": "ThreeSourceProvider",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        204,
+        210
+      ],
+      "tree_path": "type.ThreeSourceProvider",
+      "source_hash": "sha256:2742f519246ba9300b3350b041b50a043b17bdbd9a76de148a9805182a225bd5",
+      "source_anchor": "export type ThreeSourceProvider = ("
+    },
+    {
+      "item": "GeneratorBase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        212,
+        255
+      ],
+      "tree_path": "interface.GeneratorBase",
+      "source_hash": "sha256:130133fcad6556206e4631f3c0ae6ea08aab0b9ad27ab214f97776d790b14c7e",
+      "source_anchor": "interface GeneratorBase {"
+    },
+    {
+      "item": "GeneratorDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        257,
+        361
+      ],
+      "tree_path": "type.GeneratorDef",
+      "source_hash": "sha256:b9b2d4c5e1eedb8ccedd43251d613d2be79e3d77099feecb82a6f6e886ada9bb",
+      "source_anchor": "export type GeneratorDef ="
+    },
+    {
+      "item": "isAnimatableParam",
+      "reviewed": true,
+      "intent": "判定参数是否允许打关键帧（供检查器与曲线编辑器共用单一真源）：仅接受 range 型参数，realtime 与 gpu-sim 全部允许，three 排除 rebuild===true，bake 仅允许 speed，sim 与 recall 一律不可打关键帧。",
+      "source_span": [
+        381,
+        387
+      ],
+      "tree_path": "fn.isAnimatableParam",
+      "source_hash": "sha256:b7d7d95d092b392c7aba74833b84ed5457d0d4df1d038bb6c03f4492468d0e8a",
+      "source_anchor": "export function isAnimatableParam(def: GeneratorDef, p: ParamDef): boolean {"
+    },
+    {
+      "item": "BuiltShader",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        390,
+        393
+      ],
+      "tree_path": "interface.BuiltShader",
+      "source_hash": "sha256:b06c81215c7a9039d6e2ee04fce5f211bf26c075c3538aacc237f6a40c014a52",
+      "source_anchor": "export interface BuiltShader {"
+    },
+    {
+      "item": "GpuSimProgram",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        396,
+        401
+      ],
+      "tree_path": "interface.GpuSimProgram",
+      "source_hash": "sha256:070e067cb0ca5ca34344aad42f5dea9df84a205386599bc807b60ce0e37748c7",
+      "source_anchor": "export interface GpuSimProgram {"
+    }
+  ]
+}

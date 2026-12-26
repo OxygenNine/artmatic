@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "fiber-displace.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "纤维织纹位移与光泽着色器（linearFilter: true）：在等比校正坐标下按 u_angle 分解沿线与跨线坐标，将 fwidth 抗锯齿的格子噪声 shred 与连续 fbm 噪声 silk 按 u_smoothness 混合形成纤维位移场；沿方向以 FIBER_TAPS（14 次）bounce 折返采样 u_texture，用错开的三通道高斯/阶跃权重同时完成拉丝模糊与色散；再基于纤维横向圆柱法线计算高光、hueRotate 虹彩偏移、峰值柔化 roll-off 与高饱和度抑制后输出。",
+      "source_span": [
+        16,
+        115
+      ],
+      "source_hash": "sha256:4e4ddc405af787be935ac629c10ee33b18977d33f55c3d7fb51490d26c08a827",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

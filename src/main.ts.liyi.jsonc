@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "main.ts",
+  "specs": [
+    {
+      "item": "HostBridge",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        23
+      ],
+      "tree_path": "interface.HostBridge",
+      "source_hash": "sha256:c9ab19f390025ca9111574d94a86b8ffcecf9ec706649da41ac82ff87e708966",
+      "source_anchor": "interface HostBridge {"
+    }
+  ]
+}

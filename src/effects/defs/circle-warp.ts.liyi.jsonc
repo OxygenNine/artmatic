@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "circle-warp.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'circle-warp'，与 glsl/circle-warp.ts 配对注册圆筒变形特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:a390ddb77f276cd69733c0aeb4bf95a9731816bee50812a479517dc747849fcb",
+      "source_anchor": "export const id = 'circle-warp';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.circleWarp'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:a9507100128e6fda34fe363f46436bfeb0c135a2709e0df1dda8745445676ef7",
+      "source_anchor": "export const nameKey = 'fx.circleWarp';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义圆筒变形特效参数表：radius（0.05..0.5 步长 0.005 默认 0.5，方形矫正坐标中的裁剪圆半径）、width（0.1..2 步长 0.01 默认 1，横向缩放比）与 rotation（0..1 步长 0.005 默认 0，归一化圈数旋转角度）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:87846aa86c891c4b5b24def07ebc6009663a9a9c8927ae5b227632046dfb22e3",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

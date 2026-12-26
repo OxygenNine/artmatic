@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "thumbnails.ts",
+  "specs": [
+    {
+      "item": "indexBy",
+      "reviewed": true,
+      "intent": "从 eager import.meta.glob 产物中按子目录前缀过滤，构建去除路径和 .webp 后缀的资源 id 到 URL 的只读映射。",
+      "source_span": [
+        13,
+        20
+      ],
+      "tree_path": "fn.indexBy",
+      "source_hash": "sha256:441aed32ea45141b4eeb80c1e90b4da2571b720ab95cca3a77b1740f94ba02e5",
+      "source_anchor": "function indexBy(prefix: string): Readonly<Record<string, string>> {"
+    },
+    {
+      "item": "effectThumbUrl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        28
+      ],
+      "tree_path": "fn.effectThumbUrl",
+      "source_hash": "sha256:47d454cd47aa22d55dd0e0b296a8ef019c9ec820daaa731305f26e6b99dbe551",
+      "source_anchor": "export function effectThumbUrl(id: string): string | null {"
+    },
+    {
+      "item": "transitionThumbUrl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        32
+      ],
+      "tree_path": "fn.transitionThumbUrl",
+      "source_hash": "sha256:54f2ccaea7f2980162b6d852435ed899f90d399b3913b8ede74d2718a88857b4",
+      "source_anchor": "export function transitionThumbUrl(id: string): string | null {"
+    },
+    {
+      "item": "algoThumbUrl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        36
+      ],
+      "tree_path": "fn.algoThumbUrl",
+      "source_hash": "sha256:a078f8d9baac296d3c5550a21a50e482f602dd866dbfe022613c2fc26df0c80b",
+      "source_anchor": "export function algoThumbUrl(id: string): string | null {"
+    },
+    {
+      "item": "effectThumbAssetIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        40
+      ],
+      "tree_path": "fn.effectThumbAssetIds",
+      "source_hash": "sha256:966e2f62ce3fc354bfe01cf19a2c93fd722aeab75eaed21be753e55d0f19d751",
+      "source_anchor": "export function effectThumbAssetIds(): string[] {"
+    },
+    {
+      "item": "transitionThumbAssetIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        42,
+        44
+      ],
+      "tree_path": "fn.transitionThumbAssetIds",
+      "source_hash": "sha256:23f5e008a856ef9829084ba014f43a77d4b4c618f1c05cddf891f76ee2df73e6",
+      "source_anchor": "export function transitionThumbAssetIds(): string[] {"
+    },
+    {
+      "item": "algoThumbAssetIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        48
+      ],
+      "tree_path": "fn.algoThumbAssetIds",
+      "source_hash": "sha256:ea41732d0f97321923e951abe3d49f05a5f74844f0834a8afdb0730499ad0ed7",
+      "source_anchor": "export function algoThumbAssetIds(): string[] {"
+    }
+  ]
+}

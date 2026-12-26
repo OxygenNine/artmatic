@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "neon-edges.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:77e7da6836a0048c89f66d777914cb5b13204a0c36234f5c71297806fb5ea5a9",
+      "source_anchor": "export const id = 'neon-edges';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:c44b5c27fd44a7f70458e02dd192a9d4a6f1c5fc2900b315c9cce740aee044e1",
+      "source_anchor": "export const nameKey = 'fx.neonEdges';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明霓虹边缘特效参数：strength（0.1..5，默认 1.5）缩放 Sobel 边缘梯度强度；glow（0..3，默认 1）控制 5×5 邻域霓虹辉光叠加倍率；bg（0..1，默认 0.05）控制非边缘背景区域保留的原图亮度比例。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:464efde38a2b495096edbc251d82e2f2c570c90f7ceee8286004a3057b0d297f",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

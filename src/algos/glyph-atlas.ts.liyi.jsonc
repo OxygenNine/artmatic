@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "glyph-atlas.ts",
+  "specs": [
+    {
+      "item": "GlyphAtlas",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        24,
+        33
+      ],
+      "tree_path": "interface.GlyphAtlas",
+      "source_hash": "sha256:d2fd6dd353b02aabaf8a1f0b4ea7a2e99f29f40ef544712361af544e87b8594c",
+      "source_anchor": "export interface GlyphAtlas {"
+    },
+    {
+      "item": "buildGlyphAtlas",
+      "reviewed": true,
+      "intent": "利用 Canvas2D 与系统等宽字体栈将 ASCII 32..126 共 95 个可打印字符居中绘入 cols×rows 查找网格，并上传为 NEAREST/CLAMP_TO_EDGE 的 RGBA8 WebGL 纹理。",
+      "source_span": [
+        38,
+        73
+      ],
+      "tree_path": "fn.buildGlyphAtlas",
+      "source_hash": "sha256:b7b602a6f054f5f290bb7ec403ef86bb31894361fb7a6a1c19eb9e0fe78431c6",
+      "source_anchor": "export function buildGlyphAtlas(gl: WebGL2RenderingContext, layout: GlyphLayout): GlyphAtlas {"
+    }
+  ]
+}

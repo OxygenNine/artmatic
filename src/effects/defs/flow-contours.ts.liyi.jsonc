@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "flow-contours.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:987105e802dc87a5b28da30f3827be6dbdc9921f8337af72e3dd21fb87c22843",
+      "source_anchor": "export const id = 'flow-contours';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f8bba8a699bf99f11511f4721b80cede43ada1d045939492d19940a2a6cb01de",
+      "source_anchor": "export const nameKey = 'fx.flowContours';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义流线等高参数表：亮度分层数 bands（2..24，默认 8）、沿梯度切向流动强度 flow（0..1，默认 0.45）、色相循环强度 cycle（0..1，默认 0.5）及等高线脊部高光强度 sheen（0..1，默认 0.4）。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:0feed82ecd70860f915e271086ccd1a544460baacdd92aa79d2f4b81b1fd8995",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

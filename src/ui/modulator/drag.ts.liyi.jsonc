@@ -1,0 +1,42 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "drag.ts",
+  "specs": [
+    {
+      "item": "MOD_DRAG_TYPE",
+      "reviewed": true,
+      "intent": "调制器拖放绑定使用的自定义 DataTransfer MIME 类型字符串。",
+      "source_span": [
+        11,
+        11
+      ],
+      "source_hash": "sha256:fc592ea2b0b3ac952d67245283ac281e748d1b6a77e084114b71bd935817d676",
+      "source_anchor": "export const MOD_DRAG_TYPE = 'application/x-artmatic-modulator';"
+    },
+    {
+      "item": "readModDrag",
+      "reviewed": true,
+      "intent": "从 DataTransfer 读取调制器拖拽 id；若处于 dragover 阶段仅有 MIME 类型标记则返回空串，非调制器拖拽返回 null。",
+      "source_span": [
+        14,
+        23
+      ],
+      "tree_path": "fn.readModDrag",
+      "source_hash": "sha256:ff827204ab686ae4cb56d2a856c710c7934e233e1d8bee8f6d5c0f82666303d4",
+      "source_anchor": "export function readModDrag(dt: DataTransfer | null): string | null {"
+    },
+    {
+      "item": "isModDrag",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        28
+      ],
+      "tree_path": "fn.isModDrag",
+      "source_hash": "sha256:45c7435f0e76c674b2fa2c839af49f59bcc9538901008d56da493214a27975f6",
+      "source_anchor": "export function isModDrag(dt: DataTransfer | null): boolean {"
+    }
+  ]
+}

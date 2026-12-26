@@ -1,0 +1,466 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "layout.ts",
+  "specs": [
+    {
+      "item": "LAYOUT_VERSION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        34
+      ],
+      "source_hash": "sha256:ffad44c85ce8fc53cf47d168b8745bb27135e4894a66504b00df4c3042adb225",
+      "source_anchor": "export const LAYOUT_VERSION = 3;"
+    },
+    {
+      "item": "PROJECT_FILE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:8993e336c22fd28da2ecab5af071fbde9061afd128b944277db4b2c8c6e53a0c",
+      "source_anchor": "export const PROJECT_FILE = 'project.json';"
+    },
+    {
+      "item": "PROJECT_BACKUP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:06380f8c7481dcd7179746042e56414232920b3e00868cf12cbc7d02b306219a",
+      "source_anchor": "export const PROJECT_BACKUP = 'project.json.bak';"
+    },
+    {
+      "item": "ASSET_LEDGER_FILE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        38
+      ],
+      "source_hash": "sha256:6185069f6a899d9910bffd08f4abb26f92be34d7deabe41be58f0bbd603bdfee",
+      "source_anchor": "export const ASSET_LEDGER_FILE = 'assets.json';"
+    },
+    {
+      "item": "SESSION_FILE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        46
+      ],
+      "source_hash": "sha256:39b4a13118297a51aa60f473738538264eb5d7e40d76f71d7e44535f33631be5",
+      "source_anchor": "export const SESSION_FILE = 'session.json';"
+    },
+    {
+      "item": "ASSETS_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        48,
+        48
+      ],
+      "source_hash": "sha256:b8cc53f8796567981806803cab4a9ba61bdee31b51c1b2e5167d955e524ad6ba",
+      "source_anchor": "export const ASSETS_DIR = 'assets';"
+    },
+    {
+      "item": "ASSET_TRASH_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        50,
+        50
+      ],
+      "source_hash": "sha256:c204233e909f4531bdaa16b85449382eee1dc1f84581c8032e646d713c234d68",
+      "source_anchor": "export const ASSET_TRASH_DIR = '.trash';"
+    },
+    {
+      "item": "ANALYSIS_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        51,
+        51
+      ],
+      "source_hash": "sha256:fb297a47bbcfd9dee1a72699c1dd0cfad5979487ac5ef661c3ba890c6793cd93",
+      "source_anchor": "export const ANALYSIS_DIR = 'analysis';"
+    },
+    {
+      "item": "AUDIO_ANALYSIS_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        52,
+        52
+      ],
+      "source_hash": "sha256:05483bfbf3434da0a53a2b7ca9ad04cfb3b962dad36fc606ecc1c4dfe230d924",
+      "source_anchor": "export const AUDIO_ANALYSIS_DIR = 'audio';"
+    },
+    {
+      "item": "THUMBS_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        53
+      ],
+      "source_hash": "sha256:efc50122483fa1e523c62682202c118d1e6fc6e98dddbfde5e8c58a8091361bc",
+      "source_anchor": "export const THUMBS_DIR = 'thumbs';"
+    },
+    {
+      "item": "PLUGINS_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        65,
+        65
+      ],
+      "source_hash": "sha256:a8110c818aa26b1429dd1340b71ddfb11f04efbd1c1a1cea7e553749f2bf30a9",
+      "source_anchor": "export const PLUGINS_DIR = 'plugins';"
+    },
+    {
+      "item": "CACHE_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        88,
+        88
+      ],
+      "source_hash": "sha256:94c292ea191b1ccd71b19803696777a3210841aa5295fbcc37f09f40553fcf6d",
+      "source_anchor": "export const CACHE_DIR = 'cache';"
+    },
+    {
+      "item": "PREVIEW_CACHE_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        89,
+        89
+      ],
+      "source_hash": "sha256:99c871bc7b6c2823a62787ccf7aa03c488ad6a1c712c5374832c55df5b1acf29",
+      "source_anchor": "export const PREVIEW_CACHE_DIR = 'preview';"
+    },
+    {
+      "item": "AGENT_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        91,
+        91
+      ],
+      "source_hash": "sha256:fcf854cae7f635fd047c2642aff26353638992716819d3a806d48636e840d5ea",
+      "source_anchor": "export const AGENT_DIR = 'agent';"
+    },
+    {
+      "item": "AGENT_SESSIONS_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        92,
+        92
+      ],
+      "source_hash": "sha256:1011c2697118c21bf727cd78210a511728a47f11ed599b58a414f2063e1aef97",
+      "source_anchor": "export const AGENT_SESSIONS_DIR = 'sessions';"
+    },
+    {
+      "item": "AGENT_IMAGES_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        94,
+        94
+      ],
+      "source_hash": "sha256:1af27ed3c980a0cd9821219f07879a808862e005604cf12ba67f5f8b940c9433",
+      "source_anchor": "export const AGENT_IMAGES_DIR = 'images';"
+    },
+    {
+      "item": "AGENT_NOTE_FILE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        101,
+        101
+      ],
+      "source_hash": "sha256:3490db2880d3350a4b6b5e5d999d241d83abe4503ad2fcb7296aabe6aa12950d",
+      "source_anchor": "export const AGENT_NOTE_FILE = 'project.md';"
+    },
+    {
+      "item": "AGENT_PLAN_FILE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        103,
+        103
+      ],
+      "source_hash": "sha256:9fbb53d2d8b438cd1d61bb9e811497e46dd37fcc550654325d196c6d958c5810",
+      "source_anchor": "export const AGENT_PLAN_FILE = 'plan.md';"
+    },
+    {
+      "item": "PROJECT_DIRS",
+      "reviewed": true,
+      "intent": "打开或新建工程时按层级确保存在的目录段数组真源清单（不含按需延后创建的 cache/preview）。",
+      "source_span": [
+        106,
+        114
+      ],
+      "source_hash": "sha256:16e862d938acb47bba2ab5930d9190186991ff34c8df1c3eaf310cb748baaca2",
+      "source_anchor": "export const PROJECT_DIRS: readonly (readonly string[])[] = ["
+    },
+    {
+      "item": "safeExt",
+      "reviewed": true,
+      "intent": "先剥离目录部分再提取末级点后小写扩展名：排除无点、点开头（dot<=0）及非 1–8 位小写字母数字的后缀，防止路径注入。",
+      "source_span": [
+        133,
+        140
+      ],
+      "tree_path": "fn.safeExt",
+      "source_hash": "sha256:0b82db8a5aa3f8a77f8c0cde8dd338629d35a73d30dcf2b3d73202735a02003a",
+      "source_anchor": "export function safeExt(name: string): string {"
+    },
+    {
+      "item": "baseName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        143,
+        145
+      ],
+      "tree_path": "fn.baseName",
+      "source_hash": "sha256:13bb71e092fd616d06dd1dc36351e8aa04ec7ed0688a47fee3f73fcea574f2f7",
+      "source_anchor": "export function baseName(name: string): string {"
+    },
+    {
+      "item": "safeAssetId",
+      "reviewed": true,
+      "intent": "过滤非 [a-zA-Z0-9._-] 字符并截断至 MAX_SEGMENT（96），空串时回退 fallback；不自动去重以免静默合并碰撞。",
+      "source_span": [
+        158,
+        161
+      ],
+      "tree_path": "fn.safeAssetId",
+      "source_hash": "sha256:cac583f9719a90051ab686abaf15b723de7df753ad4bba015a4a629f9ded9c7f",
+      "source_anchor": "export function safeAssetId(id: string, fallback = 'asset'): string {"
+    },
+    {
+      "item": "assetPathSegments",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        166,
+        168
+      ],
+      "tree_path": "fn.assetPathSegments",
+      "source_hash": "sha256:30b1301b5b8611f2f9c5728958aa0a99795282c50a25f77ad8e159ed66d1846f",
+      "source_anchor": "export function assetPathSegments(assetId: string, originName: string): string[] {"
+    },
+    {
+      "item": "assetRelPath",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        171,
+        173
+      ],
+      "tree_path": "fn.assetRelPath",
+      "source_hash": "sha256:e2c8c88fb7148ee5f925637adea8948ec92115b7339221b34b8c28e89045cf19",
+      "source_anchor": "export function assetRelPath(assetId: string, originName: string): string {"
+    },
+    {
+      "item": "trashPathSegments",
+      "reviewed": true,
+      "intent": "构造回收站路径段数组 ['assets', '.trash', '<safeId>[-<stamp>]<ext>']，stamp>0 时附加时间戳避免覆写先前回收副本。",
+      "source_span": [
+        181,
+        185
+      ],
+      "tree_path": "fn.trashPathSegments",
+      "source_hash": "sha256:15de7f2e2f98f77b314934d0bd942ee13aab0739597ce48844d7f9da3f40e49a",
+      "source_anchor": "export function trashPathSegments(assetId: string, originName: string, stamp: number): string[] {"
+    },
+    {
+      "item": "isTrashPath",
+      "reviewed": true,
+      "intent": "拆分相对路径后判断首两段是否为 'assets' 与 '.trash'。",
+      "source_span": [
+        188,
+        191
+      ],
+      "tree_path": "fn.isTrashPath",
+      "source_hash": "sha256:9f951dcb8f8dea3d64213661f9093f595b59765381592bbefa93bfea82378d73",
+      "source_anchor": "export function isTrashPath(rel: string): boolean {"
+    },
+    {
+      "item": "PLUGIN_EXT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        194,
+        194
+      ],
+      "source_hash": "sha256:56787c8b3ef9f811692ba9ac76c2e1c68a76905dce9e1b8a28e4696e19ed74ca",
+      "source_anchor": "export const PLUGIN_EXT = '.js';"
+    },
+    {
+      "item": "safePluginId",
+      "reviewed": true,
+      "intent": "复用 safeAssetId 清洗插件 id（空串回退 'plugin'），保持跨层文件名安全口径一致。",
+      "source_span": [
+        203,
+        205
+      ],
+      "tree_path": "fn.safePluginId",
+      "source_hash": "sha256:de9813dbf4decb48f3416465ecd404da9508c0f21cabd86b25df383c2c304264",
+      "source_anchor": "export function safePluginId(id: string, fallback = 'plugin'): string {"
+    },
+    {
+      "item": "pluginPathSegments",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        208,
+        210
+      ],
+      "tree_path": "fn.pluginPathSegments",
+      "source_hash": "sha256:fe53228097813ba0257442cf1af8c38dd7ca92fb3c740f5d7a747268f7103a20",
+      "source_anchor": "export function pluginPathSegments(pluginId: string): string[] {"
+    },
+    {
+      "item": "pluginRelPath",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        213,
+        215
+      ],
+      "tree_path": "fn.pluginRelPath",
+      "source_hash": "sha256:f9621b3696e3154a3501973ee21a757a6c58a49cec7a851cb7244cbdd49cda9a",
+      "source_anchor": "export function pluginRelPath(pluginId: string): string {"
+    },
+    {
+      "item": "pluginFileName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        218,
+        220
+      ],
+      "tree_path": "fn.pluginFileName",
+      "source_hash": "sha256:8854c969d7353ef963e848c6919fe1bbfdc2f09d8c1a88d23d8be4f4e9e9835f",
+      "source_anchor": "export function pluginFileName(pluginId: string): string {"
+    },
+    {
+      "item": "agentSessionSegments",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        228,
+        230
+      ],
+      "tree_path": "fn.agentSessionSegments",
+      "source_hash": "sha256:0b1e2a6824bfaf9a72e80d928eacfc1f993fe28d64b90c81bb9994fed1a711db",
+      "source_anchor": "export function agentSessionSegments(sessionId: string): string[] {"
+    },
+    {
+      "item": "agentMemoSegments",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        233,
+        235
+      ],
+      "tree_path": "fn.agentMemoSegments",
+      "source_hash": "sha256:71b74a85aed2a913d928e526cbf4adcb4029d418f42456c74b91d01c3369a4fb",
+      "source_anchor": "export function agentMemoSegments(kind: 'note' | 'plan'): string[] {"
+    },
+    {
+      "item": "audioAnalysisSegments",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        238,
+        240
+      ],
+      "tree_path": "fn.audioAnalysisSegments",
+      "source_hash": "sha256:266b66e91eaf24c61fd0694a83f018a9961aab8f9d2c06e4ce053a41801a7d3b",
+      "source_anchor": "export function audioAnalysisSegments(assetId: string): string[] {"
+    },
+    {
+      "item": "thumbSegments",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        243,
+        245
+      ],
+      "tree_path": "fn.thumbSegments",
+      "source_hash": "sha256:5b34e9a6bed0bb5d7ffa2f606882a57f4f30f24a3254b76f1b6061bdadd65311",
+      "source_anchor": "export function thumbSegments(key: string): string[] {"
+    },
+    {
+      "item": "COVER_THUMB",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        254,
+        254
+      ],
+      "source_hash": "sha256:3cd0ad2739daa0644826e7e7a95bb6fb7d73dd305756b65a82d4bb5e828a405f",
+      "source_anchor": "export const COVER_THUMB = 'cover.webp';"
+    },
+    {
+      "item": "coverThumbSegments",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        257,
+        259
+      ],
+      "tree_path": "fn.coverThumbSegments",
+      "source_hash": "sha256:0d7879e47becdf807271200846f653ee0a24136ed6846e54cc160ed389f1e028",
+      "source_anchor": "export function coverThumbSegments(): string[] {"
+    },
+    {
+      "item": "splitRelPath",
+      "reviewed": true,
+      "intent": "按 '/' 拆分 POSIX 相对路径并过滤空段、'.' 与 '..'，拒绝目录上跳。",
+      "source_span": [
+        262,
+        266
+      ],
+      "tree_path": "fn.splitRelPath",
+      "source_hash": "sha256:64ffad891e897a0cf57de0e8f2a4a33dce8466662e87fb11b449fead5be0add5",
+      "source_anchor": "export function splitRelPath(rel: string): string[] {"
+    },
+    {
+      "item": "isProjectFile",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        271,
+        273
+      ],
+      "tree_path": "fn.isProjectFile",
+      "source_hash": "sha256:b9c59aa207f04641bccca899d1a4b35b10109a6126eecdd5f9403e372dd30cfd",
+      "source_anchor": "export function isProjectFile(name: string): boolean {"
+    },
+    {
+      "item": "isBackupFile",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        279,
+        281
+      ],
+      "tree_path": "fn.isBackupFile",
+      "source_hash": "sha256:93e16eb2fc727acee1f3aafd0cf7d3ec24c7a14eeea2037133b903f80e171d2d",
+      "source_anchor": "export function isBackupFile(name: string): boolean {"
+    }
+  ]
+}

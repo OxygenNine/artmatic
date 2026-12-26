@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "color-halves.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'color-halves'，与 glsl/color-halves.ts 配对注册二分色特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ccae65c525fb9a67e4dee9e58e47de1b68cf4e2382844091f34050f862bb5341",
+      "source_anchor": "export const id = 'color-halves';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.colorHalves'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:17a8cf1b99f01e4b463a472f416ef1cfa98333fe01fb3c483f6179d3dcaa3661",
+      "source_anchor": "export const nameKey = 'fx.colorHalves';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义二分色特效参数表：position（0..1 默认 0.5，分割边界沿投影方向位置）、angle（0..360 度步长 1 默认 0，分割线方向角）、mode（select: invert/hue-shift/desaturate/high-contrast，默认 invert，决定处理侧色彩变换方式）与 amount（0..1 默认 1，处理侧效果混合强度）。",
+      "source_span": [
+        5,
+        21
+      ],
+      "source_hash": "sha256:b9ecf3da2963ad7a17ef646567ab676f63f1abfaecc4fdba91cfa89d78743e9f",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

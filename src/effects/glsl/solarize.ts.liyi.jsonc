@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "solarize.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "暗房曝光反折着色器：将 RGB 转为 HSV 后对明度幂次整形 v = pow(hsv.z, u_curve)，在 u_pivot 处构建 V 形折返（< pivot 为 1 - v/pivot，>= pivot 为 (v - pivot)/pivot），饱和度保持为 hsv.y * hsv.z * u_colorize 后转回 RGB。",
+      "source_span": [
+        10,
+        31
+      ],
+      "source_hash": "sha256:f74080a7a72a46361b78b5c6fd806cc46afeec9500cea2ecc60782c66420f7f0",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

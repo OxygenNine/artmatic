@@ -1,0 +1,150 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "math.ts",
+  "specs": [
+    {
+      "item": "Vec3",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        13,
+        13
+      ],
+      "tree_path": "type.Vec3",
+      "source_hash": "sha256:83e08e9df6d2ec73a0bca6c81af53c12773f3286e5347939a0f05bea1bdcc1ab",
+      "source_anchor": "export type Vec3 = [number, number, number];"
+    },
+    {
+      "item": "Mat4",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        15
+      ],
+      "tree_path": "type.Mat4",
+      "source_hash": "sha256:6f0b26dfb6649162bccc329059f932345d5ed953648955cfbb5e76adff03b0b1",
+      "source_anchor": "export type Mat4 = number[];"
+    },
+    {
+      "item": "IDENTITY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        17,
+        17
+      ],
+      "source_hash": "sha256:e471818e262f9a2eaf54a8748e6a2ce924aae032902dfd763b1a20cd381c482b",
+      "source_anchor": "export const IDENTITY: Mat4 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];"
+    },
+    {
+      "item": "vec3",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        21,
+        23
+      ],
+      "tree_path": "fn.vec3",
+      "source_hash": "sha256:ec6e0b11f011de34d7265eaf5a0338851811424bc4386e69b9361eff0c4df0e7",
+      "source_anchor": "export function vec3(x = 0, y = 0, z = 0): Vec3 {"
+    },
+    {
+      "item": "mat4FromEuler",
+      "reviewed": true,
+      "intent": "将 XYZ 内在欧拉角（度）按 Rz * Ry * Rx 转换为列主序 4×4 旋转矩阵写入 out。",
+      "source_span": [
+        26,
+        48
+      ],
+      "tree_path": "fn.mat4FromEuler",
+      "source_hash": "sha256:5aa13b16401d485b5bf8bd83de6cc338571fc7a15e3d87a3aff57ebd305c36c4",
+      "source_anchor": "export function mat4FromEuler(rot: Vec3, out: Mat4 = IDENTITY.slice()): Mat4 {"
+    },
+    {
+      "item": "mat4Compose",
+      "reviewed": true,
+      "intent": "由平移、XYZ 欧拉角（度）与缩放按列主序组合成 4×4 变换矩阵。",
+      "source_span": [
+        51,
+        58
+      ],
+      "tree_path": "fn.mat4Compose",
+      "source_hash": "sha256:2d01946ae90619a4eaf7e4bc5bcb7f1e2e02985cda379cedd96f0e9cdc637a18",
+      "source_anchor": "export function mat4Compose(pos: Vec3, rot: Vec3, scl: Vec3): Mat4 {"
+    },
+    {
+      "item": "mat4Mul",
+      "reviewed": true,
+      "intent": "计算两个列主序 4×4 矩阵的乘积 a * b。",
+      "source_span": [
+        61,
+        71
+      ],
+      "tree_path": "fn.mat4Mul",
+      "source_hash": "sha256:d4ed9a4e22e0d414826da75007771d5048ce0711a46a8c1fa28efb36f3e30a5f",
+      "source_anchor": "export function mat4Mul(a: Mat4, b: Mat4): Mat4 {"
+    },
+    {
+      "item": "mat4Invert",
+      "reviewed": true,
+      "intent": "按余子式展开计算列主序 4×4 矩阵的逆矩阵，行列式为 0 时退回单位矩阵拷贝。",
+      "source_span": [
+        73,
+        97
+      ],
+      "tree_path": "fn.mat4Invert",
+      "source_hash": "sha256:04693f86b32fbd5e31ae23f8a88eae7595c7d1eadaa5d299695bf8e4b27d0038",
+      "source_anchor": "export function mat4Invert(m: Mat4): Mat4 {"
+    },
+    {
+      "item": "mat4Decompose",
+      "reviewed": true,
+      "intent": "从列主序 TRS 矩阵分解出平移、XYZ 欧拉角（度，万向锁时约定 z=0）与缩放，负行列式时将镜像符号归入 X 缩放。",
+      "source_span": [
+        105,
+        135
+      ],
+      "tree_path": "fn.mat4Decompose",
+      "source_hash": "sha256:65f19f73890305259127260d10d347dacb33876bd1d36d40fdf9e6fc5d2d8e31",
+      "source_anchor": "export function mat4Decompose(m: Mat4): { pos: Vec3; rot: Vec3; scl: Vec3 } {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        137,
+        139
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:a90fafd1836a179fa333f74f2dee441303e6c1a58ad0d7a5aabe342d5ead625e",
+      "source_anchor": "export function clamp(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "将未知输入转为有限数值并在 [lo, hi] 内夹紧，非有限数或 NaN 时返回 fallback。",
+      "source_span": [
+        142,
+        146
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:4792d81b0cfdbf2b7d69c124d4c10a219c2f3b52d67432d4e3fb3370bfe4e720",
+      "source_anchor": "export function num(v: unknown, fallback: number, lo = -Infinity, hi = Infinity): number {"
+    },
+    {
+      "item": "vec3Of",
+      "reviewed": true,
+      "intent": "将未知输入校验并逐项夹紧清洗为三元数值元组，形状不符时拷贝 fallback。",
+      "source_span": [
+        149,
+        152
+      ],
+      "tree_path": "fn.vec3Of",
+      "source_hash": "sha256:1ee602a9c7ba095fbf4e485ea58a72608642a8636eddb22ee0eef0890e3b4fe7",
+      "source_anchor": "export function vec3Of(v: unknown, fallback: Vec3, lo = -1e4, hi = 1e4): Vec3 {"
+    }
+  ]
+}

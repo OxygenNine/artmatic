@@ -1,0 +1,271 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "anthropic.ts",
+  "specs": [
+    {
+      "item": "CacheControl",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        35
+      ],
+      "tree_path": "interface.CacheControl",
+      "source_hash": "sha256:f2becb08d9738c8fa931bd85971a5fa04c65837f877ed33dc3b1396429cb8768",
+      "source_anchor": "export interface CacheControl {"
+    },
+    {
+      "item": "OutBlock",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        45
+      ],
+      "tree_path": "type.OutBlock",
+      "source_hash": "sha256:77d124847477ac2b12ba1c8d107846ad0d476655b8e0c7ace7b94568096cd0d6",
+      "source_anchor": "export type OutBlock = CacheControl &"
+    },
+    {
+      "item": "AnthropicMessage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        47,
+        50
+      ],
+      "tree_path": "interface.AnthropicMessage",
+      "source_hash": "sha256:925eaa08935e1336d2e45fc5031d7ac72b8a8fac4ef4b66d62cc80d963cb42eb",
+      "source_anchor": "export interface AnthropicMessage {"
+    },
+    {
+      "item": "AnthropicPayload",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        52,
+        55
+      ],
+      "tree_path": "interface.AnthropicPayload",
+      "source_hash": "sha256:43d686de35f444e8577241c9feaa8fd6687e18c03bc2199e0fddd7a75b97c299",
+      "source_anchor": "export interface AnthropicPayload {"
+    },
+    {
+      "item": "textOf",
+      "reviewed": true,
+      "intent": "提取 WireMessage 内容中的所有 text 片段并串联为纯文本字符串。",
+      "source_span": [
+        59,
+        63
+      ],
+      "tree_path": "fn.textOf",
+      "source_hash": "sha256:d250f9329b75d46d37a32468533c443db836f041df6e2074cd8e822952e5ad2d",
+      "source_anchor": "function textOf(content: WireMessage['content']): string {"
+    },
+    {
+      "item": "splitDataUrl",
+      "reviewed": true,
+      "intent": "正则拆分 base64 data URL 为 media_type 与 data，格式不符时返回 null。",
+      "source_span": [
+        66,
+        70
+      ],
+      "tree_path": "fn.splitDataUrl",
+      "source_hash": "sha256:9bc74934e567a2db6f7ce09668bb3a610d57d2332ab265d89cdc20c559d0b6eb",
+      "source_anchor": "export function splitDataUrl(url: string): { media_type: string; data: string } | null {"
+    },
+    {
+      "item": "parseInput",
+      "reviewed": true,
+      "intent": "容错解析工具参数 JSON 字符串为非 null 对象，空白、非对象或解析失败时返回空对象。",
+      "source_span": [
+        73,
+        81
+      ],
+      "tree_path": "fn.parseInput",
+      "source_hash": "sha256:092b63c76255d4b5c6eab9874378ebc7eb146ccd6d13204732d960e32a13af16",
+      "source_anchor": "function parseInput(raw: string): unknown {"
+    },
+    {
+      "item": "userBlocks",
+      "reviewed": true,
+      "intent": "将用户消息内容转为 Anthropic 内容块：保留非空文本，将 file 块降级为 [image] 文本，并将 image_url 拆分为 base64 或 url 图片块。",
+      "source_span": [
+        85,
+        113
+      ],
+      "tree_path": "fn.userBlocks",
+      "source_hash": "sha256:a1c7a12b4ae62ea2257681f1852606ef7a10029d0d7e06180f9f7b9fb610251d",
+      "source_anchor": "function userBlocks(content: WireMessage['content']): OutBlock[] {"
+    },
+    {
+      "item": "assistantBlocks",
+      "reviewed": true,
+      "intent": "序列化 assistant 消息块：若未换 provider、策略允许回传且存在 anthropic-blocks 原始块则克隆原序列；否则仅生成 text 与 tool_use 块而不伪造思考块。",
+      "source_span": [
+        121,
+        140
+      ],
+      "tree_path": "fn.assistantBlocks",
+      "source_hash": "sha256:6f8871d4534ebe4f06a1e205f406948947a2b6bdf9cee3733bd016e0612c1398",
+      "source_anchor": "function assistantBlocks(m: WireMessage, def: ProviderDef, policy: ThinkingPolicy): OutBlock[] {"
+    },
+    {
+      "item": "pushUser",
+      "reviewed": true,
+      "intent": "追加或合并连续的 user 消息，合并时强制把双方 tool_result 块排在非 tool_result 块之前。",
+      "source_span": [
+        144,
+        158
+      ],
+      "tree_path": "fn.pushUser",
+      "source_hash": "sha256:09f3e40ec2bff748827a0757c9ba5ff58c44be7371fcb0c7fee7ea74c6ca4223",
+      "source_anchor": "function pushUser(messages: AnthropicMessage[], blocks: OutBlock[]): void {"
+    },
+    {
+      "item": "pairToolResults",
+      "reviewed": true,
+      "intent": "确保每条 assistant 消息中的 tool_use 都在紧随的 user 消息中有对应 tool_result，缺失时在下一条 user 首部或新插 user 消息中补入 is_error 取消结果。",
+      "source_span": [
+        167,
+        190
+      ],
+      "tree_path": "fn.pairToolResults",
+      "source_hash": "sha256:1967512904223a00e57a66fa40b2fb8bd5b2fd010ded0dc13018975fe4d4a253",
+      "source_anchor": "function pairToolResults(messages: AnthropicMessage[]): void {"
+    },
+    {
+      "item": "serializeAnthropicMessages",
+      "reviewed": true,
+      "intent": "将内部历史转换为 Anthropic 顶层 system 串与交替 user/assistant 消息数组，跳过空 assistant 回合并在末尾补齐缺失的 tool_result。",
+      "source_span": [
+        192,
+        222
+      ],
+      "tree_path": "fn.serializeAnthropicMessages",
+      "source_hash": "sha256:877a7f089a2894e6b4fbc97a0a559e4079cca20b09a9a4861916bea39fcdd6fb",
+      "source_anchor": "export function serializeAnthropicMessages("
+    },
+    {
+      "item": "markCacheBreakpoint",
+      "reviewed": true,
+      "intent": "逆序找到最后一条 user 消息的最后一个可缓存块，附加 cache_control: { type: 'ephemeral' } 提示词缓存断点。",
+      "source_span": [
+        238,
+        250
+      ],
+      "tree_path": "fn.markCacheBreakpoint",
+      "source_hash": "sha256:e2b765775873bfb80e7484f8f31df27f71ed7e9d68b7ce5c37759861f8b1abac",
+      "source_anchor": "export function markCacheBreakpoint(messages: AnthropicMessage[]): void {"
+    },
+    {
+      "item": "validateAnthropicMessages",
+      "reviewed": true,
+      "intent": "纯函数结构校验：检测空 content、相邻同角色重复以及 tool_use 与紧邻后一条 user 内 tool_result 不配对的问题并返回错误列表。",
+      "source_span": [
+        258,
+        286
+      ],
+      "tree_path": "fn.validateAnthropicMessages",
+      "source_hash": "sha256:69354d081475a2f2fe83e3333a00842b79c81e080473d7ee410118966b33b65d",
+      "source_anchor": "export function validateAnthropicMessages(messages: readonly AnthropicMessage[]): string[] {"
+    },
+    {
+      "item": "normalizeSchemaForAnthropic",
+      "reviewed": true,
+      "intent": "递归清洗 JSON Schema 中的数组型 type：移除 'null' 后若恰余单一具体类型则写为标量，多类型则省略 type 键。",
+      "source_span": [
+        294,
+        309
+      ],
+      "tree_path": "fn.normalizeSchemaForAnthropic",
+      "source_hash": "sha256:aeb91dbfd22407922902c9cd9506b8b0da00512f619d335d59ecf428b05ca2a6",
+      "source_anchor": "export function normalizeSchemaForAnthropic(node: unknown): unknown {"
+    },
+    {
+      "item": "anthropicTools",
+      "reviewed": true,
+      "intent": "将中性 ToolSpec 列表转为带清洗后 input_schema 的 Anthropic 工具定义数组。",
+      "source_span": [
+        311,
+        317
+      ],
+      "tree_path": "fn.anthropicTools",
+      "source_hash": "sha256:2c99883a68ab41136bf89574fbec2c3726ae12b99da12b2ace0917033f8595b2",
+      "source_anchor": "export function anthropicTools(tools: readonly ToolSpec[]): Record<string, unknown>[] {"
+    },
+    {
+      "item": "buildAnthropicBody",
+      "reviewed": true,
+      "intent": "构造 Anthropic 流式请求体：序列化消息并打末尾缓存断点，填入 model、可选 system、max_tokens（由 outputTokensFor 保障下界，默认 8192）、messages、stream:true、工具表与 tool_choice、可选 temperature、思考参数与逐层 body 覆盖。",
+      "source_span": [
+        321,
+        344
+      ],
+      "tree_path": "fn.buildAnthropicBody",
+      "source_hash": "sha256:f496b52a4eb8b4ad441fa827c5abf8afdeb0779eb9222ad9a53dc22b8a8343d4",
+      "source_anchor": "export function buildAnthropicBody({ config, provider, messages, tools }: BuildBodyArgs): Record<string, unknown> {"
+    },
+    {
+      "item": "anthropicAdapter",
+      "reviewed": true,
+      "intent": "Anthropic Messages 协议的 ProtocolAdapter 实现，汇总端点拼接、请求头合成、请求体构建、流式归约与 HTTP 错误分类。",
+      "source_span": [
+        346,
+        371
+      ],
+      "tree_path": "method.headers",
+      "source_hash": "sha256:62fa16d22e9b8b2a86c5c92751c54db94a35f46133ed007dd080b990c4e03e6f",
+      "source_anchor": "export const anthropicAdapter: ProtocolAdapter = {"
+    },
+    {
+      "item": "endpoint",
+      "reviewed": true,
+      "intent": "调用 endpointFor 与 ruleFor 计算目标模型的 Anthropic 绝对端点 URL。",
+      "source_span": [
+        349,
+        351
+      ],
+      "tree_path": "method.endpoint",
+      "source_hash": "sha256:d4298a6b2157e500fda44923ef664e43bfd12ef8ca7e95ad635d6e2461d14cb4",
+      "source_anchor": "  endpoint(baseUrl: string, def: ProviderDef, model: string): string {"
+    },
+    {
+      "item": "headers",
+      "reviewed": true,
+      "intent": "合并 JSON Content-Type、鉴权头、provider 固定头与模型规则头。",
+      "source_span": [
+        353,
+        360
+      ],
+      "tree_path": "method.headers",
+      "source_hash": "sha256:726c5e16f74b831e07750de015a00b92ec7b587410b1755dc487c9413512d609",
+      "source_anchor": "  headers(config: LlmConfig, def: ProviderDef, model: string): Record<string, string> {"
+    },
+    {
+      "item": "createReducer",
+      "reviewed": true,
+      "intent": "委托 createAnthropicReducer 创建 Anthropic 流式事件归约器。",
+      "source_span": [
+        364,
+        366
+      ],
+      "tree_path": "method.createReducer",
+      "source_hash": "sha256:1e51047a144155e74f5887e89725dd614633a8ad624154ccdb14a0afa6a76c8f",
+      "source_anchor": "  createReducer(def: ProviderDef, handlers: StreamHandlers, model = ''): StreamReducer {"
+    },
+    {
+      "item": "classify",
+      "reviewed": true,
+      "intent": "委托 classifyHttpError 归类 HTTP 错误响应为 LlmError。",
+      "source_span": [
+        368,
+        370
+      ],
+      "tree_path": "method.classify",
+      "source_hash": "sha256:f7ba1d371c87b7064336cc09be25aea99b785e3ae1a5a0ef2f59f93e10b9ea09",
+      "source_anchor": "  classify(status: number, bodyText: string): LlmError {"
+    }
+  ]
+}

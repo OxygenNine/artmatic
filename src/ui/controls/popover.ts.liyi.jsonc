@@ -1,0 +1,161 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "popover.ts",
+  "specs": [
+    {
+      "item": "PopoverPlacement",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        12,
+        12
+      ],
+      "tree_path": "type.PopoverPlacement",
+      "source_hash": "sha256:f922d0025d5799b553452ca866e190c642596355808f8d2801c6b991a5cddebc",
+      "source_anchor": "export type PopoverPlacement = 'bottom-start' | 'bottom-end' | 'right-start';"
+    },
+    {
+      "item": "Rect",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        19
+      ],
+      "tree_path": "interface.Rect",
+      "source_hash": "sha256:90b438f9a8def1b8e8790ba2e9b63cda8869eaeab389c62f858afd85687553de",
+      "source_anchor": "export interface Rect {"
+    },
+    {
+      "item": "Size",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        24
+      ],
+      "tree_path": "interface.Size",
+      "source_hash": "sha256:e6001426f5ca12f200dfa0c02ca4310b6bcd8370e7a65c1954feb478772fbe52",
+      "source_anchor": "export interface Size {"
+    },
+    {
+      "item": "Placement",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        32
+      ],
+      "tree_path": "interface.Placement",
+      "source_hash": "sha256:d33f7714b1b5e00e48d67d1514e9387a32ff1ba710f30359fcb84ea4f8f9e52d",
+      "source_anchor": "export interface Placement {"
+    },
+    {
+      "item": "EDGE_MARGIN",
+      "reviewed": true,
+      "intent": "浮层距离视口四边的最小留白像素（6px）。",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:0e743e17b35e348147d166b7a4a73c3bc0f64f72d43b41522de11a52d828b4a0",
+      "source_anchor": "export const EDGE_MARGIN = 6;"
+    },
+    {
+      "item": "ANCHOR_GAP",
+      "reviewed": true,
+      "intent": "浮层与锚点元素之间的默认间距像素（4px）。",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:955c7d03fce49b5699061aeea66e0152401788e28c5bbf250c8cdf49687c1577",
+      "source_anchor": "export const ANCHOR_GAP = 4;"
+    },
+    {
+      "item": "clampAxis",
+      "reviewed": true,
+      "intent": "将浮层沿单轴坐标钳制在视口安全留白区间 [EDGE_MARGIN, viewport - EDGE_MARGIN - size] 内。",
+      "source_span": [
+        39,
+        42
+      ],
+      "tree_path": "fn.clampAxis",
+      "source_hash": "sha256:855bd7e7bb3143a93b4e85b38d630a3687a06b6fcde38b38cf567ee12ed916e0",
+      "source_anchor": "function clampAxis(v: number, size: number, viewport: number): number {"
+    },
+    {
+      "item": "computePopoverPosition",
+      "reviewed": true,
+      "intent": "按请求方位计算浮层坐标，当目标侧超出视口可用范围时向反方向翻转并最终钳制在视口留白内。",
+      "source_span": [
+        50,
+        83
+      ],
+      "tree_path": "fn.computePopoverPosition",
+      "source_hash": "sha256:ddc2e677a0ff427f857b5862531d72a84371120cf6b924ba81c0cfd2daf53268",
+      "source_anchor": "export function computePopoverPosition("
+    },
+    {
+      "item": "computePreviewPosition",
+      "reviewed": true,
+      "intent": "为菜单悬停预览浮层挑选位置：依次尝试当前菜单右侧、左侧、全菜单栈左侧与右侧，优先选择不越界且不遮挡任意已知菜单面板的位置。",
+      "source_span": [
+        96,
+        128
+      ],
+      "tree_path": "fn.computePreviewPosition",
+      "source_hash": "sha256:40aeb42b000534fd0882a12a130546a516a0e523e72f1d29dd2e7580c806f735",
+      "source_anchor": "export function computePreviewPosition("
+    },
+    {
+      "item": "DismissOptions",
+      "reviewed": true,
+      "intent": "attachDismiss 的外部关闭行为配置（回调、内部元素判定、滚轮/Esc/右键及首次点击忽略开关）。",
+      "source_span": [
+        132,
+        142
+      ],
+      "tree_path": "interface.DismissOptions",
+      "source_hash": "sha256:fa9fbbbe8a413a3e07dc9c335db560691b8f10f86af842b70222b6ff4cf09c8b",
+      "source_anchor": "export interface DismissOptions {"
+    },
+    {
+      "item": "DismissHandle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        144,
+        146
+      ],
+      "tree_path": "interface.DismissHandle",
+      "source_hash": "sha256:5d8d46c6b2ee1760e073ec44fc251c7833ca49aec6c16299be600a46cdf07a44",
+      "source_anchor": "export interface DismissHandle {"
+    },
+    {
+      "item": "attachDismiss",
+      "reviewed": true,
+      "intent": "在 window 上注册捕获阶段 pointerdown、wheel 及 keydown 监听，在浮层外部触发交互或按 Esc 时回调关闭并返回清理句柄。",
+      "source_span": [
+        149,
+        191
+      ],
+      "tree_path": "fn.attachDismiss",
+      "source_hash": "sha256:c73c97a8d5268f356eb08f397e78bb46ee920c18b31b37d08b077c330fd0071f",
+      "source_anchor": "export function attachDismiss(opts: DismissOptions): DismissHandle {"
+    },
+    {
+      "item": "attachDismiss::destroy",
+      "reviewed": true,
+      "intent": "注销 window 上挂载的 pointerdown、wheel 与 keydown 监听器。",
+      "source_span": [
+        185,
+        189
+      ],
+      "tree_path": "fn.attachDismiss::method.destroy",
+      "source_hash": "sha256:e113a8b63b7b8cb8ffe6a9a670dba159de8105a9d6c09c343b68c26fb14fbf83",
+      "source_anchor": "    destroy() {"
+    }
+  ]
+}

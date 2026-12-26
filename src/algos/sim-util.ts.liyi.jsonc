@@ -1,0 +1,247 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sim-util.ts",
+  "specs": [
+    {
+      "item": "NumberArray",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        17,
+        20
+      ],
+      "tree_path": "interface.NumberArray",
+      "source_hash": "sha256:7e43191916138a1071ae4deeaf1e07ca28d890c4271064527964fa5b41edefc1",
+      "source_anchor": "export interface NumberArray {"
+    },
+    {
+      "item": "SnapshotRingOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        24,
+        30
+      ],
+      "tree_path": "interface.SnapshotRingOptions",
+      "source_hash": "sha256:64dc5b4e47bc0a4427e5fe7111bf9d9185d1b54a3700fde089a334026fbdcd53",
+      "source_anchor": "export interface SnapshotRingOptions<T> {"
+    },
+    {
+      "item": "Entry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        35
+      ],
+      "tree_path": "interface.Entry",
+      "source_hash": "sha256:0b433bdd2c3383ef6262c8d05b2fbf1221ae0a97dfc70f714bcfb41ea867b9fc",
+      "source_anchor": "interface Entry<T> {"
+    },
+    {
+      "item": "SnapshotRing",
+      "reviewed": true,
+      "intent": "有界快照环：恒保留第 0 帧，每 every 步克隆高精度状态；超过 cap 上限时将 stride 翻倍抽稀奇次槽位（不丢弃已有未来快照），保证任意回退重放代价有上界且精确可复现。",
+      "source_span": [
+        57,
+        115
+      ],
+      "tree_path": "class.SnapshotRing",
+      "source_hash": "sha256:31e8be3b0a644d5f2fff299a82a8a36a2946eaf700dc19010f3f3493af992345",
+      "source_anchor": "export class SnapshotRing<T> {"
+    },
+    {
+      "item": "SnapshotRing::constructor",
+      "reviewed": true,
+      "intent": "保存配置并将第 0 帧初始状态的克隆写入快照表。",
+      "source_span": [
+        62,
+        67
+      ],
+      "tree_path": "class.SnapshotRing::method.constructor",
+      "source_hash": "sha256:797857de8563d33d524afca9adeba08b0edb1d8101f21e86b90cfd29b3914d81",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "SnapshotRing::shouldStore",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        70,
+        72
+      ],
+      "tree_path": "class.SnapshotRing::method.shouldStore",
+      "source_hash": "sha256:ffca1526616dce47acd8abbc2ebc1c05567c7cbd2864ee0de442ed4e840d3f46",
+      "source_anchor": "  shouldStore(frame: number): boolean {"
+    },
+    {
+      "item": "SnapshotRing::store",
+      "reviewed": true,
+      "intent": "存入指定帧的状态克隆，若总量超过 cap 则触发 decimate 抽稀。",
+      "source_span": [
+        75,
+        78
+      ],
+      "tree_path": "class.SnapshotRing::method.store",
+      "source_hash": "sha256:d29ddbb273320fa5047ee1fb25aa1ff9d5f5ff2f768cf19da0955465b2a6bc8a",
+      "source_anchor": "  store(frame: number, value: T): void {"
+    },
+    {
+      "item": "SnapshotRing::nearestAtOrBefore",
+      "reviewed": true,
+      "intent": "线性查找帧号 <= target 的最近一张快照（第 0 帧兜底保证必有返回）。",
+      "source_span": [
+        81,
+        96
+      ],
+      "tree_path": "class.SnapshotRing::method.nearestAtOrBefore",
+      "source_hash": "sha256:ea22b7803053b59b1c17fc4b40a8d763e85b466f3fd3ca38f9d9f6894e14167a",
+      "source_anchor": "  nearestAtOrBefore(target: number): Entry<T> {"
+    },
+    {
+      "item": "SnapshotRing::size",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        99,
+        101
+      ],
+      "tree_path": "class.SnapshotRing::method.size",
+      "source_hash": "sha256:90f13d62db6dcab8b6e2850411ae40889e8cb2b712814de761885acd6ad42da1",
+      "source_anchor": "  get size(): number {"
+    },
+    {
+      "item": "SnapshotRing::currentStride",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        104,
+        106
+      ],
+      "tree_path": "class.SnapshotRing::method.currentStride",
+      "source_hash": "sha256:eea83925160e97eb3bdc3d3d7255381723b7d452d72f4a373e9e2612ed2c6f6a",
+      "source_anchor": "  get currentStride(): number {"
+    },
+    {
+      "item": "SnapshotRing::decimate",
+      "reviewed": true,
+      "intent": "将抽稀步距 stride 翻倍，并删除除第 0 帧外不符合 (k/every)%stride===0 的快照以控制内存上限。",
+      "source_span": [
+        108,
+        114
+      ],
+      "tree_path": "class.SnapshotRing::method.decimate",
+      "source_hash": "sha256:4bf738e6eac1204d6873d3de709d83b184195eb0cc29629e96c6ed1ab1a79af3",
+      "source_anchor": "  private decimate(): void {"
+    },
+    {
+      "item": "scatterInto",
+      "reviewed": true,
+      "intent": "使用传入的确定性 rng 按钳制后的密度遍历写入 value 或 0（清零兼撒种）。",
+      "source_span": [
+        125,
+        133
+      ],
+      "tree_path": "fn.scatterInto",
+      "source_hash": "sha256:b97c4016318dc2f068b6930fa49d85f1ed3962d2e9ba7beff838bc94a713c860",
+      "source_anchor": "export function scatterInto("
+    },
+    {
+      "item": "centeredBlobInto",
+      "reviewed": true,
+      "intent": "在网格中心半径 radius 圆形区域内填入 value、区域外填入 base。",
+      "source_span": [
+        141,
+        159
+      ],
+      "tree_path": "fn.centeredBlobInto",
+      "source_hash": "sha256:59bc5a88ad83a617386606d91584c5fc7c4d4cd0213abe65c13c790adc887afe",
+      "source_anchor": "export function centeredBlobInto("
+    },
+    {
+      "item": "SparseKernel",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        172,
+        177
+      ],
+      "tree_path": "interface.SparseKernel",
+      "source_hash": "sha256:23dbd390a4017ed1d12cf6ace866380aa2957a8f9c95bda61114eca3962adcd4",
+      "source_anchor": "export interface SparseKernel {"
+    },
+    {
+      "item": "buildKernel",
+      "reviewed": true,
+      "intent": "在半径 R 圆盘内按权重函数筛选大于 eps 的抽头，并归一化权重和为 1 生成稀疏卷积核。",
+      "source_span": [
+        179,
+        199
+      ],
+      "tree_path": "fn.buildKernel",
+      "source_hash": "sha256:eaf5cb83bfc47930595e265500f1a8d9efc30c7c724ff29b9652271f4e4f3b05",
+      "source_anchor": "function buildKernel(R: number, weight: (dist: number) => number, eps: number): SparseKernel {"
+    },
+    {
+      "item": "annulusKernel",
+      "reviewed": true,
+      "intent": "构造 Lenia 所用的高斯环状稀疏核（峰值在相对半径 center，宽度 width）。",
+      "source_span": [
+        212,
+        218
+      ],
+      "tree_path": "fn.annulusKernel",
+      "source_hash": "sha256:baf8489b5963febd3a7c053821f65e10819361156858bbeac66d5106c689ce8a",
+      "source_anchor": "export function annulusKernel(R: number, center = 0.5, width = 0.15, eps = 1e-4): SparseKernel {"
+    },
+    {
+      "item": "discKernel",
+      "reviewed": true,
+      "intent": "构造 SmoothLife 所用的等权实心圆盘稀疏核。",
+      "source_span": [
+        221,
+        223
+      ],
+      "tree_path": "fn.discKernel",
+      "source_hash": "sha256:b5e70724b700a324a2ae581939a1d6887bf57f0ad69b6fb2d2ce91f75451645c",
+      "source_anchor": "export function discKernel(R: number, eps = 1e-6): SparseKernel {"
+    },
+    {
+      "item": "TorusField",
+      "reviewed": true,
+      "intent": "带环面 halo 边界的二维稀疏核快速卷积器：预计算含 pad 行宽的邻域偏移表，将内循环分支消除为零分支乘加。",
+      "source_span": [
+        247,
+        324
+      ],
+      "tree_path": "class.TorusField",
+      "source_hash": "sha256:a5175de1907e538d3b3fc50e2ff04ffb124175cda42d62c2884baf5287efd6cd",
+      "source_anchor": "export class TorusField {"
+    },
+    {
+      "item": "TorusField::constructor",
+      "reviewed": true,
+      "intent": "支持正方形 (w, kernel) 与矩形 (w, h, kernel) 重载，计算核最大半径 R 并预分配带 2R 边距的 pad 缓冲与偏移表 off。",
+      "source_span": [
+        265,
+        282
+      ],
+      "tree_path": "class.TorusField::method.constructor",
+      "source_hash": "sha256:1b0b9bd81657a11bece480c2903024dfffbf94dc8ce97652d52cd4ec54c47260",
+      "source_anchor": "  constructor(w: number, hOrKernel: number | SparseKernel, maybeKernel?: SparseKernel) {"
+    },
+    {
+      "item": "TorusField::convolve",
+      "reviewed": true,
+      "intent": "将输入场拷贝进 pad 中央并填充左右及含四角在内的上下环面 halo，随后逐像素完成稀疏卷积写入复用缓冲 conv。",
+      "source_span": [
+        285,
+        323
+      ],
+      "tree_path": "class.TorusField::method.convolve",
+      "source_hash": "sha256:76579d9db8fa5c536361d3063cb91682404c8bee5ce300a1773a110b3cd82c23",
+      "source_anchor": "  convolve(src: Float32Array): void {"
+    }
+  ]
+}

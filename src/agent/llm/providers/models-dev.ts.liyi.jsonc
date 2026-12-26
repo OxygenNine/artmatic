@@ -1,0 +1,122 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "models-dev.ts",
+  "specs": [
+    {
+      "item": "MODELS_DEV_URL",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        22,
+        22
+      ],
+      "source_hash": "sha256:c3d799bddf2d3b844a52ba718109c2d82d8a9cbe6135e12a35196678ec328a30",
+      "source_anchor": "export const MODELS_DEV_URL = 'https://models.dev/api.json';"
+    },
+    {
+      "item": "MODELS_DEV_SOURCE",
+      "reviewed": true,
+      "intent": "内置 ProviderId 到 models.dev 上游目录键名的映射表，按区域端点匹配模型 id 集合。",
+      "source_span": [
+        34,
+        49
+      ],
+      "source_hash": "sha256:ef43af8468c3e641bde3288489cac1d59e67b60354a80857c6f434e1870ab16d",
+      "source_anchor": "export const MODELS_DEV_SOURCE: Readonly<Partial<Record<ProviderId, string>>> = {"
+    },
+    {
+      "item": "MODELS_DEV_UNMAPPED",
+      "reviewed": true,
+      "intent": "显式声明不接入 models.dev 目录的 ProviderId 列表（无收录、部署名端点、带前缀网关或自定义端点），用于测试核对全集覆盖。",
+      "source_span": [
+        56,
+        66
+      ],
+      "source_hash": "sha256:19dbc721c71c169319b64a634cf124b4803b312e1026eef86d7408eeaec355d4",
+      "source_anchor": "export const MODELS_DEV_UNMAPPED: readonly ProviderId[] = ["
+    },
+    {
+      "item": "LIVE_MODEL_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        69,
+        69
+      ],
+      "source_hash": "sha256:896f8ba26e392adaf255480dd8c8984d962c54555f04e5c730ef428c07e86bfc",
+      "source_anchor": "export const LIVE_MODEL_LIMIT = 12;"
+    },
+    {
+      "item": "MAX_PRESETS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        72,
+        72
+      ],
+      "source_hash": "sha256:2263bf3a9e4d86e7443b2f01d2df6301321b3ef78a36514cf418f6c2cac876ce",
+      "source_anchor": "export const MAX_PRESETS = 16;"
+    },
+    {
+      "item": "isRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        74,
+        76
+      ],
+      "tree_path": "fn.isRecord",
+      "source_hash": "sha256:d7356cebd72ef3cbc24a8a1c2825b2946075fd5bd05b4cbd5224cb64a9cf844f",
+      "source_anchor": "function isRecord(value: unknown): value is Record<string, unknown> {"
+    },
+    {
+      "item": "usable",
+      "reviewed": true,
+      "intent": "筛选可用于 Agent 的目录模型：type 缺省或为 chat、tool_call 为 true 且未标记 deprecated。",
+      "source_span": [
+        79,
+        86
+      ],
+      "tree_path": "fn.usable",
+      "source_hash": "sha256:08b5328b551f61b0b38641755ef0c26f9d4e48febc6310ff8d00c8ade7396321",
+      "source_anchor": "function usable(entry: Record<string, unknown>): boolean {"
+    },
+    {
+      "item": "variant",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        92,
+        94
+      ],
+      "tree_path": "fn.variant",
+      "source_hash": "sha256:9d552bacc510ae6b0fb5f729b17490e1b9396d144cb3368c9add97859d072b30",
+      "source_anchor": "function variant(id: string): boolean {"
+    },
+    {
+      "item": "parseModelsDev",
+      "reviewed": true,
+      "intent": "容错解析 models.dev 全量 JSON，按 source 映射筛选非变体可用对话模型，按 release_date 倒序（同日按 id 升序）截取前 LIVE_MODEL_LIMIT 条。",
+      "source_span": [
+        102,
+        134
+      ],
+      "tree_path": "fn.parseModelsDev",
+      "source_hash": "sha256:9dd9427055d9c8f4ec22e19ffecc44bdad506d4c4e2872ecf018ef1b2c49de3a",
+      "source_anchor": "export function parseModelsDev("
+    },
+    {
+      "item": "mergeModelPresets",
+      "reviewed": true,
+      "intent": "将在线 live 模型排在静态 staticModels 之前按序去重合并，忽略空串并封顶 MAX_PRESETS 条。",
+      "source_span": [
+        142,
+        153
+      ],
+      "tree_path": "fn.mergeModelPresets",
+      "source_hash": "sha256:02241164bf610a0c8a9951cba0e0134ac65d55e9b9a218423437c5ad5a4b64b1",
+      "source_anchor": "export function mergeModelPresets("
+    }
+  ]
+}

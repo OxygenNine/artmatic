@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "duotone.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "双色调映射单 pass 着色器：计算输入像素 Rec.601 亮度 luma，在 u_shadowColor 与 u_highlightColor 间按 luma 线性插值得到双色结果 duo，再按 u_intensity 与原图混合并保留 c.a。",
+      "source_span": [
+        7,
+        19
+      ],
+      "source_hash": "sha256:13bcdfd611b229b788903f15a387814ecfe1249c63ffd56a959565a4ce7b7283",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

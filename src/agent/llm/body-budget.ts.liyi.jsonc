@@ -1,0 +1,65 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "body-budget.ts",
+  "specs": [
+    {
+      "item": "INLINE_IMAGE_BUDGET",
+      "reviewed": true,
+      "intent": "请求体中内联 base64 图片总字节数上限（32 MiB），低于整请求体上限以给文本与 schema 留余量。",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:038419db49fba97990927f047d801fbd7ac96a4f1fb78552921687853fdcda4c",
+      "source_anchor": "export const INLINE_IMAGE_BUDGET = 32 * 1024 * 1024;"
+    },
+    {
+      "item": "DROPPED_IMAGE_NOTE",
+      "reviewed": true,
+      "intent": "旧内联图片被裁剪时替换写入的英文提示占位文本。",
+      "source_span": [
+        34,
+        36
+      ],
+      "source_hash": "sha256:6b588bc165af5150e717cdf7041c97c6e9a26787ada653c3b15f5fadb48b4edd",
+      "source_anchor": "export const DROPPED_IMAGE_NOTE ="
+    },
+    {
+      "item": "dataUrlBytes",
+      "reviewed": true,
+      "intent": "计算单个 WirePart 若为 data: 开头 image_url 时的字符串长度，外链图片与非图片块返回 0。",
+      "source_span": [
+        39,
+        43
+      ],
+      "tree_path": "fn.dataUrlBytes",
+      "source_hash": "sha256:51419ce7b6ec7617c1637e42a19110f85df05f7965da60c3f49911e54be2283a",
+      "source_anchor": "function dataUrlBytes(part: WirePart): number {"
+    },
+    {
+      "item": "inlineImageBytes",
+      "reviewed": true,
+      "intent": "汇总消息历史中所有内联 data URL 图片的总字符字节数。",
+      "source_span": [
+        46,
+        53
+      ],
+      "tree_path": "fn.inlineImageBytes",
+      "source_hash": "sha256:de5edd7c02ea9d43643973e9302a3c9ad49387508cd2a4bafd831a8b8775d9a3",
+      "source_anchor": "export function inlineImageBytes(messages: readonly WireMessage[]): number {"
+    },
+    {
+      "item": "shedInlineImages",
+      "reviewed": true,
+      "intent": "当内联图片总字节超过 budget 时，从最早的消息开始将内联图替换为 DROPPED_IMAGE_NOTE 直到回落预算内；未超限时零拷贝原样返回。",
+      "source_span": [
+        61,
+        87
+      ],
+      "tree_path": "fn.shedInlineImages",
+      "source_hash": "sha256:78f00f6886948fbf2a08166721a8ced826c4ec4232e844f1f79e872c1e6b61a1",
+      "source_anchor": "export function shedInlineImages("
+    }
+  ]
+}

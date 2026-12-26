@@ -1,0 +1,499 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/renderer.ts",
+  "specs": [
+    {
+      "item": "Renderer",
+      "reviewed": true,
+      "intent": "预览与导出共用的统一渲染门面：协调 Kit、Compositor、预览/导出尺寸切换、异步着色器轮询、预热与 seek 状态对齐。",
+      "source_span": [
+        29,
+        436
+      ],
+      "tree_path": "class.Renderer",
+      "source_hash": "sha256:d6843dd5e84a302536a0f3954ab6a5a23c393904d04404d0afdadc7aa9c6d758",
+      "source_anchor": "export class Renderer {"
+    },
+    {
+      "item": "Renderer.constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        38
+      ],
+      "tree_path": "class.Renderer::method.constructor",
+      "source_hash": "sha256:3b778b3714aee463c23e6e6b2f7779fe7b943943f926fccacd51a1c4598e6773",
+      "source_anchor": "  constructor(canvas: HTMLCanvasElement, resolve: SourceResolver, runEffect: EffectRunner) {"
+    },
+    {
+      "item": "Renderer.setResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        42
+      ],
+      "tree_path": "class.Renderer::method.setResolver",
+      "source_hash": "sha256:3f643a6292252da5ef3e734cd80ff31f9e5af9440bb3f9de52d66725fd23a413",
+      "source_anchor": "  setResolver(resolve: SourceResolver): void {"
+    },
+    {
+      "item": "Renderer.setEffectRunner",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        44,
+        46
+      ],
+      "tree_path": "class.Renderer::method.setEffectRunner",
+      "source_hash": "sha256:a927f80d90dfcb0a98c703a9da6be7c4c79cd0416b0f3df27a81692dabf2af56",
+      "source_anchor": "  setEffectRunner(runEffect: EffectRunner): void {"
+    },
+    {
+      "item": "Renderer.setTransitionRunner",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        51
+      ],
+      "tree_path": "class.Renderer::method.setTransitionRunner",
+      "source_hash": "sha256:ea6c82ecb63e28308f17bbf6a981a86551cabebd76ae6df1441de906ffafc847",
+      "source_anchor": "  setTransitionRunner(runTransition: TransitionRunner): void {"
+    },
+    {
+      "item": "Renderer.setSpectrumTextures",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        58,
+        60
+      ],
+      "tree_path": "class.Renderer::method.setSpectrumTextures",
+      "source_hash": "sha256:d80ffe18fc746abeb590db35508f90a2f8bfa70f3186ffaf0953662d7f4597ff",
+      "source_anchor": "  setSpectrumTextures(spectrum: SpectrumTextures): void {"
+    },
+    {
+      "item": "Renderer.setMusicSampler",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        66,
+        68
+      ],
+      "tree_path": "class.Renderer::method.setMusicSampler",
+      "source_hash": "sha256:cd99cdcef0a299563e6f977153a51f8496e8807603a833e9997364fca8ab90c8",
+      "source_anchor": "  setMusicSampler(music: MusicSampler | null): void {"
+    },
+    {
+      "item": "Renderer.setTracker",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        75,
+        77
+      ],
+      "tree_path": "class.Renderer::method.setTracker",
+      "source_hash": "sha256:053c66189fefd5e06fa0990ea8c228fa044e6f879615da61e2a22bfaa66198c4",
+      "source_anchor": "  setTracker(tracker: BoxTracker | null): void {"
+    },
+    {
+      "item": "Renderer.setGlyphAtlases",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        83,
+        85
+      ],
+      "tree_path": "class.Renderer::method.setGlyphAtlases",
+      "source_hash": "sha256:182ce76620787025dc7e4213aba412f48e2740ac1710aa3762ccd785d37d9b16",
+      "source_anchor": "  setGlyphAtlases(glyphs: GlyphAtlases | null): void {"
+    },
+    {
+      "item": "Renderer.setCurveTextures",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        91,
+        93
+      ],
+      "tree_path": "class.Renderer::method.setCurveTextures",
+      "source_hash": "sha256:c0fd82c21b1c6e458bbb9ed7a5157f5d5e6588b953ebea6d0f4b07f2a731a936",
+      "source_anchor": "  setCurveTextures(curves: CurveTextures | null): void {"
+    },
+    {
+      "item": "Renderer.setLutTextures",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        96,
+        98
+      ],
+      "tree_path": "class.Renderer::method.setLutTextures",
+      "source_hash": "sha256:12c78bffbc5db3c660aff37b0afc31455b0cd42f6b691e5a7c88bc0b388628a1",
+      "source_anchor": "  setLutTextures(luts: LutTextures | null): void {"
+    },
+    {
+      "item": "Renderer.setMaskAssetResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        104,
+        106
+      ],
+      "tree_path": "class.Renderer::method.setMaskAssetResolver",
+      "source_hash": "sha256:7429e19f67e707fe81d149b9b461cd71eaed014c1b1ccde0304ec4d5acab971c",
+      "source_anchor": "  setMaskAssetResolver(fn: ((assetId: string) => SourceTexture | null) | null): void {"
+    },
+    {
+      "item": "Renderer.setScopeProbe",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        112,
+        114
+      ],
+      "tree_path": "class.Renderer::method.setScopeProbe",
+      "source_hash": "sha256:82615d1463969d764c204d7163c03a7db0c195c86de94b044f8ec4f3a0036c0f",
+      "source_anchor": "  setScopeProbe(on: boolean): void {"
+    },
+    {
+      "item": "Renderer.scopeFrame",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        117,
+        119
+      ],
+      "tree_path": "class.Renderer::method.scopeFrame",
+      "source_hash": "sha256:272afd784ddb6d8f8caee8597ae39a174658f2f2d785c1b3fdcef7f3d4a5b5e2",
+      "source_anchor": "  scopeFrame(): ScopeFrame | null {"
+    },
+    {
+      "item": "Renderer.dropTrackerInstance",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        122,
+        124
+      ],
+      "tree_path": "class.Renderer::method.dropTrackerInstance",
+      "source_hash": "sha256:0eafd7ea5ad8d8956f19fe0a40d318c3dc5d4e6abd4c02eb59be596a55b533ee",
+      "source_anchor": "  dropTrackerInstance(instanceId: string): void {"
+    },
+    {
+      "item": "Renderer.trackerStats",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        130,
+        132
+      ],
+      "tree_path": "class.Renderer::method.trackerStats",
+      "source_hash": "sha256:3e109c5a3d7db9eb359860053998e465e1f70b99419e03c5c2b032f0ebf592f4",
+      "source_anchor": "  trackerStats(): ReturnType<BoxTracker['stats']> | null {"
+    },
+    {
+      "item": "Renderer.attachDisplay",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        135,
+        137
+      ],
+      "tree_path": "class.Renderer::method.attachDisplay",
+      "source_hash": "sha256:5dbf3aa5774bafd8f5ee56ab1837500382ca08eb774998748e609047f19c453b",
+      "source_anchor": "  attachDisplay(el: Element): void {"
+    },
+    {
+      "item": "Renderer.syncSize",
+      "reviewed": true,
+      "intent": "同步画布尺寸：导出模式下锁定 exportSize；预览模式下按显示区域适配（支持全屏放大与偶数降质缩放），同时将 canvas CSS 尺寸固定为未降质适配值以防降质时画面缩小。",
+      "source_span": [
+        140,
+        172
+      ],
+      "tree_path": "class.Renderer::method.syncSize",
+      "source_hash": "sha256:67459f66d90f9221596ab561362a84530c12e813d76b5b1cdaae3693324d4e69",
+      "source_anchor": "  syncSize(resolution: { w: number; h: number }): void {"
+    },
+    {
+      "item": "Renderer.applyCanvasCssSize",
+      "reviewed": true,
+      "intent": "将 canvas CSS 宽高固定为按 DPR 折算后的适配逻辑像素，与后备缓冲降质解耦。",
+      "source_span": [
+        180,
+        187
+      ],
+      "tree_path": "class.Renderer::method.applyCanvasCssSize",
+      "source_hash": "sha256:8fd17853699c4003631d6b866cad8a8d41bcc8d92135e311ad5c1059997610b4",
+      "source_anchor": "  private applyCanvasCssSize(deviceW: number, deviceH: number): void {"
+    },
+    {
+      "item": "Renderer.setPreviewScale",
+      "reviewed": true,
+      "intent": "设置预览后备缓冲缩放系数（钳制到 (0, 1]），不得影响导出尺寸。",
+      "source_span": [
+        195,
+        199
+      ],
+      "tree_path": "class.Renderer::method.setPreviewScale",
+      "source_hash": "sha256:ac9fdae35dc7130a0d87502e4c4b54476077f6430620393468b247cc669b4da2",
+      "source_anchor": "  setPreviewScale(scale: number): void {"
+    },
+    {
+      "item": "Renderer.getPreviewScale",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        201,
+        203
+      ],
+      "tree_path": "class.Renderer::method.getPreviewScale",
+      "source_hash": "sha256:01ae7ed23e11138e8e88fe255b5a67e6ebb7c841e950d368e23f517eb98cba4e",
+      "source_anchor": "  getPreviewScale(): number {"
+    },
+    {
+      "item": "Renderer.setAllowUpscale",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        217,
+        220
+      ],
+      "tree_path": "class.Renderer::method.setAllowUpscale",
+      "source_hash": "sha256:0406efa136f3949f09587f6069e8ef05787f0c56d0e3c485bfdf4608ff7788bb",
+      "source_anchor": "  setAllowUpscale(on: boolean): void {"
+    },
+    {
+      "item": "Renderer.setExportSize",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        222,
+        225
+      ],
+      "tree_path": "class.Renderer::method.setExportSize",
+      "source_hash": "sha256:bfe376ce90bb6b07e7a6e9663f3d84c062d6b7bb05081746daef8a0aae610737",
+      "source_anchor": "  setExportSize(w: number, h: number): void {"
+    },
+    {
+      "item": "Renderer.clearExportSize",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        227,
+        229
+      ],
+      "tree_path": "class.Renderer::method.clearExportSize",
+      "source_hash": "sha256:a1ca4b043b3374539972f20bc43ab9985d165bbdc25e07a2fe81cb66f96ed8ec",
+      "source_anchor": "  clearExportSize(): void {"
+    },
+    {
+      "item": "Renderer.renderFrame",
+      "reviewed": true,
+      "intent": "预览与导出唯一渲染入口：非阻塞轮询异步着色器编译、记录 currentProject、非导出时同步预览尺寸并调用 compositor.render。",
+      "source_span": [
+        238,
+        248
+      ],
+      "tree_path": "class.Renderer::method.renderFrame",
+      "source_hash": "sha256:000a4ebbaa9000d819c414daaf31fd67f121e6ce27690bbdede0bcce4aff2d0b",
+      "source_anchor": "  renderFrame(project: Project, t: number, opts?: BuildStackOptions): void {"
+    },
+    {
+      "item": "Renderer.renderFrameBlocking",
+      "reviewed": true,
+      "intent": "仅用于测试/试炼场/缩略图的同步完整渲染：首遍触发惰性着色器创建后若存在未就绪编译则同步等待并重渲一遍（产品路径禁止调用）。",
+      "source_span": [
+        262,
+        267
+      ],
+      "tree_path": "class.Renderer::method.renderFrameBlocking",
+      "source_hash": "sha256:231aa9dbecda74518ed7b3a7f78bc9941dc58017d1f32b1740a1c0b92174bc7d",
+      "source_anchor": "  renderFrameBlocking(project: Project, t: number, opts?: BuildStackOptions): void {"
+    },
+    {
+      "item": "Renderer.setSeekExtra",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        292,
+        294
+      ],
+      "tree_path": "class.Renderer::method.setSeekExtra",
+      "source_hash": "sha256:95f71cbcc2f4651f8a674291618e3868763040077614787d8e51df5aadddcbc1",
+      "source_anchor": "  setSeekExtra(fn: (() => void) | null): void {"
+    },
+    {
+      "item": "Renderer.onSeek",
+      "reviewed": true,
+      "intent": "跳帧或清帧后唯一出口：清空反馈历史并触发 seekExtra 钩子对齐有状态模拟与追踪器。",
+      "source_span": [
+        297,
+        300
+      ],
+      "tree_path": "class.Renderer::method.onSeek",
+      "source_hash": "sha256:7385acda24e0dc01ce0bb5d599827f10c405946887e4130f44d1c6c615226597",
+      "source_anchor": "  onSeek(): void {"
+    },
+    {
+      "item": "Renderer.alignState",
+      "reviewed": true,
+      "intent": "仅执行 seekExtra 状态对齐而不清除主画布反馈历史，专供离屏取帧使用。",
+      "source_span": [
+        309,
+        311
+      ],
+      "tree_path": "class.Renderer::method.alignState",
+      "source_hash": "sha256:ed001aac4e4f09294f6e41e1cee784ce48c6c4b1523823bcb390d79df66cc5a8",
+      "source_anchor": "  alignState(): void {"
+    },
+    {
+      "item": "Renderer.poolStats",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        319,
+        321
+      ],
+      "tree_path": "class.Renderer::method.poolStats",
+      "source_hash": "sha256:6edc509330139f43d40494130e07ff1dc20697a26374df0b424632e778727f56",
+      "source_anchor": "  poolStats(): ReturnType<Compositor['poolStats']> {"
+    },
+    {
+      "item": "Renderer.gradeStats",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        330,
+        332
+      ],
+      "tree_path": "class.Renderer::method.gradeStats",
+      "source_hash": "sha256:8825310a305504dc12f4f52a363e6c6dfaf2b11b4e9248622a4c54fa480526bb",
+      "source_anchor": "  gradeStats(): ReturnType<Compositor['gradeStats']> {"
+    },
+    {
+      "item": "Renderer.setBypassEffect",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        340,
+        342
+      ],
+      "tree_path": "class.Renderer::method.setBypassEffect",
+      "source_hash": "sha256:6efb35fe335e3a96289f5f2bd31a7b7a00de1d8002970d50711cdeb905a27206",
+      "source_anchor": "  setBypassEffect(clipId: string | null): void {"
+    },
+    {
+      "item": "Renderer.blitTexture",
+      "reviewed": true,
+      "intent": "将已解码预览缓存纹理直接铺画到默认帧缓冲（不经过 buildStack）。",
+      "source_span": [
+        367,
+        382
+      ],
+      "tree_path": "class.Renderer::method.blitTexture",
+      "source_hash": "sha256:66696908836a0ca03b2c03f1350da68edd94aff71722273f1e973f621f9199aa",
+      "source_anchor": "  blitTexture(tex: WebGLTexture): void {"
+    },
+    {
+      "item": "Renderer.setPrewarm",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        389,
+        391
+      ],
+      "tree_path": "class.Renderer::method.setPrewarm",
+      "source_hash": "sha256:5dc031d478cac5e259f56a4a17ee5ef60c94a2774c6a72b88c14ae681ea4eb94",
+      "source_anchor": "  setPrewarm(fn: ((p: Project, t: number) => Promise<void>) | null): void {"
+    },
+    {
+      "item": "Renderer.setFontPrewarm",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        393,
+        395
+      ],
+      "tree_path": "class.Renderer::method.setFontPrewarm",
+      "source_hash": "sha256:02213e1ac8d64d682ccf8d3b460a220fccd0649abddc29e8c00b528383adcd0d",
+      "source_anchor": "  setFontPrewarm(fn: ((p: Project) => Promise<void>) | null): void {"
+    },
+    {
+      "item": "Renderer.setExportLifecycle",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        397,
+        400
+      ],
+      "tree_path": "class.Renderer::method.setExportLifecycle",
+      "source_hash": "sha256:bf31a72ca9eb42d24221e9b29983c79ed191e0fd586e7db18b352c536c91200f",
+      "source_anchor": "  setExportLifecycle(enter: (() => void) | null, exit: (() => void) | null): void {"
+    },
+    {
+      "item": "Renderer.prepareFrame",
+      "reviewed": true,
+      "intent": "导出逐帧预热：等待异步着色器编译就绪并预热当前帧排版层，防止导出写入空白帧。",
+      "source_span": [
+        408,
+        411
+      ],
+      "tree_path": "class.Renderer::method.prepareFrame",
+      "source_hash": "sha256:716e1251d649d170df3e82331f170dcb1d8546dd8f7c73c9ccd4b2fb70bcea80",
+      "source_anchor": "  async prepareFrame(project: Project, t: number): Promise<void> {"
+    },
+    {
+      "item": "Renderer.prewarmFonts",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        414,
+        416
+      ],
+      "tree_path": "class.Renderer::method.prewarmFonts",
+      "source_hash": "sha256:075629a2ed7b6d7ed994d74f51ef1aa41faf0748575648ae5dc6952cb2c7b5a9",
+      "source_anchor": "  async prewarmFonts(project: Project): Promise<void> {"
+    },
+    {
+      "item": "Renderer.enterExportMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        418,
+        420
+      ],
+      "tree_path": "class.Renderer::method.enterExportMode",
+      "source_hash": "sha256:b6332d2d8c7e0239c747124bcb83ba84f6f1f573582d2d25934953536a464a9a",
+      "source_anchor": "  enterExportMode(): void {"
+    },
+    {
+      "item": "Renderer.exitExportMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        422,
+        424
+      ],
+      "tree_path": "class.Renderer::method.exitExportMode",
+      "source_hash": "sha256:e21ea8b450e13c912ca64ce634c7b0663f09300551211174db974b56c3e2b052",
+      "source_anchor": "  exitExportMode(): void {"
+    },
+    {
+      "item": "Renderer.readPixels",
+      "reviewed": true,
+      "intent": "测试辅助方法：从默认帧缓冲回读当前宽高 RGBA 像素。",
+      "source_span": [
+        427,
+        435
+      ],
+      "tree_path": "class.Renderer::method.readPixels",
+      "source_hash": "sha256:dea43b5fcdec20884154f7e8574006f378145c4ddca0cccb149737941cad2a0e",
+      "source_anchor": "  readPixels(): { data: Uint8Array; w: number; h: number } {"
+    }
+  ]
+}

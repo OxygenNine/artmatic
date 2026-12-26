@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "optical-flow.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:51288cda50b31da11a599fa7c3f7d436834f2463a6db72c0c9caea4981ab63cc",
+      "source_anchor": "export const id = 'optical-flow';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:60c5513528944e745513cfcc7a7727ecd56411f2cd95c8584c040fd0b4c47495",
+      "source_anchor": "export const nameKey = 'fx.opticalFlow';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明流场特效参数：amount（0..1，默认 0.65）控制流线逆向累积的单步步长以调节笔触拖影长度；speed（0.1..10，默认 0.5）控制正弦漂移场的演化速度。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:a2a9fc39db5d6a1f6644f6d855adb396dd39aaffd8da0acb14dd137915392abe",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

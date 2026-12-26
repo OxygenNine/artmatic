@@ -1,0 +1,96 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scenes.ts",
+  "specs": [
+    {
+      "item": "RIPPLE_BODY",
+      "reviewed": true,
+      "intent": "同心涟漪场景着色器主体：用单调幂次径向坐标 z=pow(r, mix(1,0.35,u_spacing)) 过渡线性与对数环距，混合持续正弦环与四路近期 onset 击发脉冲环，叠加可开关的角向辐条轨道、粗颗粒噪声溶解、径向衰减、音频能量与软边框。",
+      "source_span": [
+        68,
+        140
+      ],
+      "source_hash": "sha256:7b4983adc5dcbbe465493ba3f873d8424419f0fec809ba9211ac56420d3531a2",
+      "source_anchor": "const RIPPLE_BODY = `"
+    },
+    {
+      "item": "FIELD_BODY",
+      "reviewed": true,
+      "intent": "三层视差稀疏光点场着色器主体：按不同深度尺度绘制沿 u_travel 下落的哈希散点（受 u_kick 放大），并在中心叠加受 u_sub 驱动的水平亮线与整体 RMS 调制。",
+      "source_span": [
+        144,
+        173
+      ],
+      "source_hash": "sha256:e7e60e81e30c7322010594c5ca5f2faa7ea3dc7c73cfbe020e5d8778d2f12830",
+      "source_anchor": "const FIELD_BODY = `"
+    },
+    {
+      "item": "DATAMOSH_BODY",
+      "reviewed": true,
+      "intent": "程序化数据损坏场景着色器主体：以低重播种率（2.5~9 Hz）结合漂移 fbm6 区域掩码产生块位移、水平撕裂扫描行、高频/通量驱动的局部高亮栅格与击发全白闪烁块。",
+      "source_span": [
+        177,
+        242
+      ],
+      "source_hash": "sha256:9f37985d663270760b872146623b53be007ab09de502266072167c830cec55fb",
+      "source_anchor": "const DATAMOSH_BODY = `"
+    },
+    {
+      "item": "FLOW_BODY",
+      "reviewed": true,
+      "intent": "双层域扭曲等高线流场着色器主体：通过三层嵌套 fbm6 扭曲标量场并提取粗细两族等值线（沿 u_travel 流动），叠加击发脉冲、纵向高频脉络与软边框。",
+      "source_span": [
+        246,
+        277
+      ],
+      "source_hash": "sha256:68149bdd47a8d0b535ea316a489a0e774d4b93dbaf8f32f10909999e4532e6a8",
+      "source_anchor": "const FLOW_BODY = `"
+    },
+    {
+      "item": "STRANDS_BODY",
+      "reviewed": true,
+      "intent": "14 根竖直振动弦线场景着色器主体：每根弦横向缓慢漂移，纵向由受 u_high/u_hit 调制的双频正弦波扭曲并用 ridge 渲染线芯及周期性明暗衰减。",
+      "source_span": [
+        281,
+        317
+      ],
+      "source_hash": "sha256:6b890063f4b8c396b9bfcde1e8de4f6f524dab66c13b041c5c9a0812b5ac4ffe",
+      "source_anchor": "const STRANDS_BODY = `"
+    },
+    {
+      "item": "SceneSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        321,
+        328
+      ],
+      "tree_path": "interface.SceneSpec",
+      "source_hash": "sha256:1571ac7b3c9c063a94cfea38110a8ec7e57f52f456886d61fd5b78cd2c322d1b",
+      "source_anchor": "interface SceneSpec {"
+    },
+    {
+      "item": "SCENES",
+      "reviewed": true,
+      "intent": "5 个程序化场景的规格清单（scene-ripple、scene-field、scene-datamosh、scene-flow、scene-strands），定义各自编排参数、私有参数及 GLSL 主体。",
+      "source_span": [
+        330,
+        394
+      ],
+      "source_hash": "sha256:c8b79a702e343de3017df9beb906d84904511ff5eae583d8ee9c8dd9168e1814",
+      "source_anchor": "const SCENES: SceneSpec[] = ["
+    },
+    {
+      "item": "sceneDefs",
+      "reviewed": true,
+      "intent": "由 SCENES 映射生成并导出的 5 个 realtime 生成器定义数组，统一拼接 SCENE_GLSL 与 sceneUniforms 派发。",
+      "source_span": [
+        400,
+        407
+      ],
+      "source_hash": "sha256:1c235d21b4d3aba48871bffc17cc7fd8a3de4fbbffb792fa29739862338d32a7",
+      "source_anchor": "export const sceneDefs: GeneratorDef[] = SCENES.map((s) => ({"
+    }
+  ]
+}

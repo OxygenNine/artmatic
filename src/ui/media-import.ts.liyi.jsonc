@@ -1,0 +1,235 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "media-import.ts",
+  "specs": [
+    {
+      "item": "ImportTarget",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        50,
+        61
+      ],
+      "tree_path": "interface.ImportTarget",
+      "source_hash": "sha256:e89e743d7059b2da29fa2e3dd87a4979c8c9e76bf15cb08c4402759710a519f0",
+      "source_anchor": "export interface ImportTarget {"
+    },
+    {
+      "item": "ImportedFile",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        63,
+        70
+      ],
+      "tree_path": "interface.ImportedFile",
+      "source_hash": "sha256:a0e8800215536a31f4dd8f30640e71de8bed37c9278d2257252d9df43b8bb1d9",
+      "source_anchor": "export interface ImportedFile {"
+    },
+    {
+      "item": "finish",
+      "reviewed": true,
+      "intent": "素材入库后的收尾：若指定 trackId（非 undefined）则构造 PoolItem 并调用 insertAssetClip 建片段、选中新片段并返回 clipId 与 end。",
+      "source_span": [
+        73,
+        108
+      ],
+      "tree_path": "fn.finish",
+      "source_hash": "sha256:4bec75899a4b9f57f415fc803a577c13a64be4fe1b946db2fe4c5d20212fdb20",
+      "source_anchor": "function finish("
+    },
+    {
+      "item": "askIfBigAsset",
+      "reviewed": true,
+      "intent": "当拷贝进工程的音频或图片超过 capacity.inlineAssetMB 上限时，将其推入 appState.pendingBigAssets 提示用户考虑改为引用。",
+      "source_span": [
+        121,
+        124
+      ],
+      "tree_path": "fn.askIfBigAsset",
+      "source_hash": "sha256:e7b9bb7d110d681db85c1a8d2d3283edfa02160dddc1991049b9910ae1bb7014",
+      "source_anchor": "function askIfBigAsset(assetId: string, kind: 'audio' | 'image', name: string, bytes: number): void {"
+    },
+    {
+      "item": "importVideoFile",
+      "reviewed": true,
+      "intent": "探测视频元数据后以部分字节指纹去重并流式登记 File/linkedHandle（不整份读入堆内存），补全 Project.assets 声明后调用 finish。",
+      "source_span": [
+        138,
+        258
+      ],
+      "tree_path": "fn.importVideoFile",
+      "source_hash": "sha256:96739f0707bd805d997698f4344611a865589e20a6420964cef7690f479644b8",
+      "source_anchor": "export async function importVideoFile("
+    },
+    {
+      "item": "importLinkedPath",
+      "reviewed": true,
+      "intent": "桌面版引用式路径导入：视频通过按范围读与 contentOfPath 指纹直接挂接路径，图片与音频读取字节后转入对应导入器并标记 linkedPath。",
+      "source_span": [
+        266,
+        346
+      ],
+      "tree_path": "fn.importLinkedPath",
+      "source_hash": "sha256:1e4a065fe41c0eebdb77b8f4b9e468cd4bf25ce26bc6230802c6d30bd08c7054",
+      "source_anchor": "export async function importLinkedPath("
+    },
+    {
+      "item": "importImageBlob",
+      "reviewed": true,
+      "intent": "计算图片字节指纹并优先解码校验（失败不入库），登记图像源与 objectURL、按 linkedPath/linkedHandle/内联三种模式存入资产仓，必要时触发大素材确认并调用 finish。",
+      "source_span": [
+        356,
+        423
+      ],
+      "tree_path": "fn.importImageBlob",
+      "source_hash": "sha256:b0e1721f20b59caaa4039697cb92d1dccabb49406a1c64c405371659161fe061",
+      "source_anchor": "export async function importImageBlob("
+    },
+    {
+      "item": "importAudioBlob",
+      "reviewed": true,
+      "intent": "计算音频指纹并拷贝切片解码注册至播放器与波形缓存，存入资产仓及工程表（按需触发大素材确认），调用 finish 后在默认拍网格下自动估计 BPM/offset。",
+      "source_span": [
+        431,
+        498
+      ],
+      "tree_path": "fn.importAudioBlob",
+      "source_hash": "sha256:d44a43bc6566b0469f04df22598add38c26871be3571ada41abcb7bca0cdbd95",
+      "source_anchor": "export async function importAudioBlob("
+    },
+    {
+      "item": "importSubtitleFile",
+      "reviewed": true,
+      "intent": "将 SRT/VTT/LRC 解析并经 planSubtitleTracks 拆分为不重叠前景字幕轨（不入素材池），按文件原时间批量建片段并选中首条。",
+      "source_span": [
+        515,
+        561
+      ],
+      "tree_path": "fn.importSubtitleFile",
+      "source_hash": "sha256:d31ce68ad20df8aa701197af4109ab1b116088edd9746ab58aca7f6148a87c80",
+      "source_anchor": "export async function importSubtitleFile(file: File, target: ImportTarget): Promise<number> {"
+    },
+    {
+      "item": "importFiles",
+      "reviewed": true,
+      "intent": "在首个 await 前同步提取所有文件的本机路径，随后顺序导入并在建片段模式下将上一段落点末尾顺延为下一段起点。",
+      "source_span": [
+        576,
+        601
+      ],
+      "tree_path": "fn.importFiles",
+      "source_hash": "sha256:ea42fa6d32c925a57948acd532ecd2309de2116903684d880a2e7831ff04e24e",
+      "source_anchor": "export async function importFiles("
+    },
+    {
+      "item": "ImportOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        604,
+        604
+      ],
+      "tree_path": "type.ImportOutcome",
+      "source_hash": "sha256:e6d09d4a0c341cfc07c1dbf80b77eb7df2ff770afb525b57c436fc4fb5101ec5",
+      "source_anchor": "export type ImportOutcome = ImportedFile | 'subtitle' | null;"
+    },
+    {
+      "item": "importOne",
+      "reviewed": true,
+      "intent": "单文件导入分流：先识别字幕文件，再经 kindOfFile 判定媒体类型；有本机路径时优先尝试 linked 导入，失败或无路径时回退字节导入。",
+      "source_span": [
+        610,
+        636
+      ],
+      "tree_path": "fn.importOne",
+      "source_hash": "sha256:a06108bd5cd33bb41d2c0e380f9ef4b261d3312e7e1752ed63aeca4dd2dc64fd",
+      "source_anchor": "export async function importOne("
+    },
+    {
+      "item": "importFromBytes",
+      "reviewed": true,
+      "intent": "无本机路径时的媒体导入分发：视频保持流式 File 导入，图片与音频读取 ArrayBuffer 后分别入库。",
+      "source_span": [
+        639,
+        649
+      ],
+      "tree_path": "fn.importFromBytes",
+      "source_hash": "sha256:b67f515d68a28863a580c3faba04a04bd5f069e057c2a17b7532d4cf36a3c3c8",
+      "source_anchor": "async function importFromBytes("
+    },
+    {
+      "item": "importMedia",
+      "reviewed": true,
+      "intent": "Agent import_media 工具实现：校验体积上限并按 bytes -> path -> url 优先级获取素材（桌面视频走 linked），统一转交 importOne/importLinkedPath 并通过 settled 返回结构化结果或错误码。",
+      "source_span": [
+        665,
+        762
+      ],
+      "tree_path": "fn.importMedia",
+      "source_hash": "sha256:f2bed24f3358a50c9caf930c140ecef64dc22ce7a8576781b5b9267feee89316",
+      "source_anchor": "export async function importMedia(req: ImportMediaRequest): Promise<ImportMediaOutcome> {"
+    },
+    {
+      "item": "settled",
+      "reviewed": true,
+      "intent": "将 importOne 结果与导入前资产 ID 集合转换为 Agent 可消费的 ImportMediaOutcome（区分字幕拒绝、读取失败、复用标记与时长信息）。",
+      "source_span": [
+        765,
+        796
+      ],
+      "tree_path": "fn.settled",
+      "source_hash": "sha256:eaa92bc1e4da347d334aad031bd806b6d837695b29ec7f6d6e28639d5c9337cc",
+      "source_anchor": "function settled(done: ImportOutcome, name: string, before?: Set<string>): ImportMediaOutcome {"
+    },
+    {
+      "item": "baseNameOf",
+      "reviewed": true,
+      "intent": "剥离路径或 URL 的查询/锚点与末尾分隔符，提取最后一段文件名。",
+      "source_span": [
+        799,
+        803
+      ],
+      "tree_path": "fn.baseNameOf",
+      "source_hash": "sha256:7b68a8d34e850a9f75ece6a7c08285460ddbf1c706d8cc80872368aae4cb9974",
+      "source_anchor": "function baseNameOf(s: string): string {"
+    },
+    {
+      "item": "urlPathOf",
+      "reviewed": true,
+      "intent": "解析 URL 的 pathname，非合法完整 URL 时原样返回。",
+      "source_span": [
+        805,
+        811
+      ],
+      "tree_path": "fn.urlPathOf",
+      "source_hash": "sha256:75f72e0e630fcfd4a7fa5972d37a448077231193f13eb3fd4263a42d20470185",
+      "source_anchor": "function urlPathOf(url: string): string {"
+    },
+    {
+      "item": "nameFromUrl",
+      "reviewed": true,
+      "intent": "从 URL pathname 提取带 2~5 位字母数字扩展名的文件名并容错 URI 解码。",
+      "source_span": [
+        819,
+        828
+      ],
+      "tree_path": "fn.nameFromUrl",
+      "source_hash": "sha256:be5a0855c077f3f5221a4ec101388e21f6ef3c8f6c7af5d47e119e2ef5e9ad45",
+      "source_anchor": "function nameFromUrl(url: string): string {"
+    },
+    {
+      "item": "msgOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        830,
+        832
+      ],
+      "tree_path": "fn.msgOf",
+      "source_hash": "sha256:84dea7c85a1c4c06cd882b16362baa6768b273bdc50c70a73b91a9f7a05431c5",
+      "source_anchor": "function msgOf(e: unknown): string {"
+    }
+  ]
+}

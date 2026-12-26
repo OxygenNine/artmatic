@@ -1,0 +1,327 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "memo.ts",
+  "specs": [
+    {
+      "item": "MEMO_MAX_CHARS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:231dff356e192c78d10ec88293190b9feef63914a1f57217321159f43e0083dd",
+      "source_anchor": "export const MEMO_MAX_CHARS: Record<AgentMemoKind, number> = { note: 2_000, plan: 16_000 };"
+    },
+    {
+      "item": "PLAN_REMINDER_STEPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:deb2e19e4200ac34ded99a9a418c8be1c015eac60c0c11a1f19c2370eed08974",
+      "source_anchor": "export const PLAN_REMINDER_STEPS = 8;"
+    },
+    {
+      "item": "MEMO_MARKER",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:3d57821f33f71437c87f9c9a076f50124990adac1f2893ac7567e8bad13af9aa",
+      "source_anchor": "export const MEMO_MARKER = '[project memo';"
+    },
+    {
+      "item": "memoTag",
+      "reviewed": true,
+      "intent": "生成带 kind 与 rev 哈希的笔记注入标记行，供会话历史扫描去重。",
+      "source_span": [
+        36,
+        38
+      ],
+      "tree_path": "fn.memoTag",
+      "source_hash": "sha256:742b2d861491d76023c1726bf4e26d2e6b22509cabe930d13d379bc137d3e61e",
+      "source_anchor": "export function memoTag(kind: AgentMemoKind, rev: string): string {"
+    },
+    {
+      "item": "memoRev",
+      "reviewed": true,
+      "intent": "对笔记或资产文本计算 32 位 FNV-1a 短哈希并转 36 进制，用于判断上下文是否已过时。",
+      "source_span": [
+        41,
+        48
+      ],
+      "tree_path": "fn.memoRev",
+      "source_hash": "sha256:6e0a64a13b8d7f8de500f7cd51fe7e55ba1b99b18394e8b9cd78405e41593c3a",
+      "source_anchor": "export function memoRev(text: string): string {"
+    },
+    {
+      "item": "MemoDoc",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        50,
+        53
+      ],
+      "tree_path": "interface.MemoDoc",
+      "source_hash": "sha256:71f5010c507b82de22fdd5dc21349fccb58bc42a9824a9bddbbc86ef93b04425",
+      "source_anchor": "export interface MemoDoc {"
+    },
+    {
+      "item": "memoContextText",
+      "reviewed": true,
+      "intent": "将非空工程笔记与任务计划加上 rev 标记与操作提示拼装为 user 消息尾部注入文本，均为空时返回空串。",
+      "source_span": [
+        61,
+        80
+      ],
+      "tree_path": "fn.memoContextText",
+      "source_hash": "sha256:92ed6c31f371f112d28363bc81cb2954aa45836b301fe4ac51aefb0e957b4620",
+      "source_anchor": "export function memoContextText(note: MemoDoc | null, plan: MemoDoc | null): string {"
+    },
+    {
+      "item": "projectAssetsContextText",
+      "reviewed": true,
+      "intent": "将当前工程色板角色色值、引用语法与 Design Tokens 格式化为带内容 rev 标记的注入文本，缺一则返回空串。",
+      "source_span": [
+        88,
+        111
+      ],
+      "tree_path": "fn.projectAssetsContextText",
+      "source_hash": "sha256:e194c09f7eb6b1866e2f19b6309c5ee455fcd476e0e493a5deedf6d25617d574",
+      "source_anchor": "export function projectAssetsContextText(assets: {"
+    },
+    {
+      "item": "PlanChecklist",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        113,
+        120
+      ],
+      "tree_path": "interface.PlanChecklist",
+      "source_hash": "sha256:e2241c7023863d773fc18c0d5610348eba1213a3ffbf5ebfba4ff6c514105189",
+      "source_anchor": "export interface PlanChecklist {"
+    },
+    {
+      "item": "planChecklist",
+      "reviewed": true,
+      "intent": "解析计划 markdown 中的 - [ ] / - [x] 清单项，统计总数、已完成数、未完成原文列表并提取 Goal 一行。",
+      "source_span": [
+        131,
+        144
+      ],
+      "tree_path": "fn.planChecklist",
+      "source_hash": "sha256:ce23e469adb6f863d0a422b59ec36cc10a0bf3a8ba7359647ea6669aed3b8a95",
+      "source_anchor": "export function planChecklist(text: string): PlanChecklist {"
+    },
+    {
+      "item": "planGoal",
+      "reviewed": true,
+      "intent": "提取计划中 ## Goal 段的首行非清单正文，无该段时回退为全文首行非标题非清单文本。",
+      "source_span": [
+        152,
+        167
+      ],
+      "tree_path": "fn.planGoal",
+      "source_hash": "sha256:9c21ebb82be8186dadd72622c4325a79c08e6336b5c849e1cc3d82c264398ad4",
+      "source_anchor": "function planGoal(lines: readonly string[]): string {"
+    },
+    {
+      "item": "planReminder",
+      "reviewed": true,
+      "intent": "在计划存在未勾选条目时生成短提醒（目标、进度与至多 maxOpen 条待办，单行截断 120 字），全部完成时返回 null。",
+      "source_span": [
+        175,
+        194
+      ],
+      "tree_path": "fn.planReminder",
+      "source_hash": "sha256:ef6b3851511db2a0a12cec67aa01dcafcf0a50850908fb0149b8f18542e688c7",
+      "source_anchor": "export function planReminder(text: string, maxOpen = 3): string | null {"
+    },
+    {
+      "item": "PLAN_SHOT_FIELDS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        215,
+        215
+      ],
+      "source_hash": "sha256:f8d6f84b2d7c74499f840bf13e575db476523a1ee267f4d0477eebe740ca6912",
+      "source_anchor": "export const PLAN_SHOT_FIELDS = ['hero', 'support', 'motion', 'text', 'handoff', 'intent'] as const;"
+    },
+    {
+      "item": "PlanShotField",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        216,
+        216
+      ],
+      "tree_path": "type.PlanShotField",
+      "source_hash": "sha256:16aca1c6631534f53a8ab8b429bf043c9a4692c21f7f040a6d307e3ece5a3f77",
+      "source_anchor": "export type PlanShotField = (typeof PLAN_SHOT_FIELDS)[number];"
+    },
+    {
+      "item": "PlanShot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        218,
+        227
+      ],
+      "tree_path": "interface.PlanShot",
+      "source_hash": "sha256:56e9893af7f33766ebc04adca13655ceba0729943b876389e8667d44092f052e",
+      "source_anchor": "export interface PlanShot {"
+    },
+    {
+      "item": "PlanShotPatch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        229,
+        234
+      ],
+      "tree_path": "interface.PlanShotPatch",
+      "source_hash": "sha256:8e2ab6b43c22c41ab440b9a59c2a8823021f4c129e54a7e93853bf85952f77a8",
+      "source_anchor": "export interface PlanShotPatch {"
+    },
+    {
+      "item": "TimeRangeMatch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        278,
+        283
+      ],
+      "tree_path": "interface.TimeRangeMatch",
+      "source_hash": "sha256:93a51b9268bf86f6dc0292a9e769c5e50fc20e8709b9e8af932c944166848f0d",
+      "source_anchor": "interface TimeRangeMatch {"
+    },
+    {
+      "item": "timeRangeIn",
+      "reviewed": true,
+      "intent": "从标题或时间字段文本中解析 m:ss–m:ss 或起止秒数时间区间，要求 end > start 且有限，未命中返回 null。",
+      "source_span": [
+        285,
+        303
+      ],
+      "tree_path": "fn.timeRangeIn",
+      "source_hash": "sha256:26964b182dbb9c1e02add867042ca7f9e4ad94897542eaa60f2cf07128fd05fa",
+      "source_anchor": "function timeRangeIn(s: string): TimeRangeMatch | null {"
+    },
+    {
+      "item": "formatShotSeconds",
+      "reviewed": true,
+      "intent": "将秒数四舍五入至最多两位小数并去掉多余尾零，整数不带小数点。",
+      "source_span": [
+        306,
+        309
+      ],
+      "tree_path": "fn.formatShotSeconds",
+      "source_hash": "sha256:ed2f0061aee729c9ac9a7f888f114dc5d0852f365963d46d46d1a8fb5b667c7a",
+      "source_anchor": "export function formatShotSeconds(v: number): string {"
+    },
+    {
+      "item": "formatShotRange",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        312,
+        314
+      ],
+      "tree_path": "fn.formatShotRange",
+      "source_hash": "sha256:dfc9130a0a48c5146d4ba1d8415b6a2674670062574d52d84c046bc42bf5af00",
+      "source_anchor": "export function formatShotRange(start: number, end: number): string {"
+    },
+    {
+      "item": "ShotBlockRange",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        316,
+        322
+      ],
+      "tree_path": "interface.ShotBlockRange",
+      "source_hash": "sha256:2d64d05b2fbb9731c32a8063929f7c546497c61690da202461fff3880d232c6a",
+      "source_anchor": "interface ShotBlockRange {"
+    },
+    {
+      "item": "scanShotBlocks",
+      "reviewed": true,
+      "intent": "扫描 markdown 定位 Shots 章节（严格区分文档一级总标题与分镜章节）及各镜头块起止行号，忽略镜头块内部更深层子标题并在同级/更高级标题处闭合。",
+      "source_span": [
+        331,
+        368
+      ],
+      "tree_path": "fn.scanShotBlocks",
+      "source_hash": "sha256:122dd218d07e542dc215f2f152cce78d6c7ad2fda5071e96ea50595aa689f091",
+      "source_anchor": "function scanShotBlocks(lines: readonly string[]): ShotBlockRange[] {"
+    },
+    {
+      "item": "cleanShotTitleSide",
+      "reviewed": true,
+      "intent": "清理分镜标题从时间范围拆出后两侧残留的分隔符与空白。",
+      "source_span": [
+        370,
+        375
+      ],
+      "tree_path": "fn.cleanShotTitleSide",
+      "source_hash": "sha256:e2cdff8670243792f951cfa5bc014ea20de6a9ef62c891ef366a8af30697d52c",
+      "source_anchor": "function cleanShotTitleSide(s: string): string {"
+    },
+    {
+      "item": "parseShotBlock",
+      "reviewed": true,
+      "intent": "解析单个镜头块的标题起止秒（支持回退正文中的时间字段行）、标题文本与六个规范字段（兼容中英文别名）。",
+      "source_span": [
+        377,
+        422
+      ],
+      "tree_path": "fn.parseShotBlock",
+      "source_hash": "sha256:b165f03a58ab9c3966333e04930ebe977f305a8ad3a7ad494a79021f4f76515f",
+      "source_anchor": "function parseShotBlock("
+    },
+    {
+      "item": "planShots",
+      "reviewed": true,
+      "intent": "解析计划 markdown 中 ## Shots 章节下的全部分镜条目并按顺序编号。",
+      "source_span": [
+        425,
+        428
+      ],
+      "tree_path": "fn.planShots",
+      "source_hash": "sha256:16ae411d136aa4fc293a1658793d586ea12dc0b2f86b397a2c8d45c37700dde6",
+      "source_anchor": "export function planShots(text: string): PlanShot[] {"
+    },
+    {
+      "item": "activePlanShot",
+      "reviewed": true,
+      "intent": "按左闭右开区间 [start, end) 查找给定秒数 t 命中的分镜，忽略未解析出时间段的块。",
+      "source_span": [
+        436,
+        442
+      ],
+      "tree_path": "fn.activePlanShot",
+      "source_hash": "sha256:e5de5ec73d6ba0101829e49d42c6234bfe4ad6213512c3a3a54522f5cdb25de1",
+      "source_anchor": "export function activePlanShot(shots: readonly PlanShot[], t: number): PlanShot | null {"
+    },
+    {
+      "item": "updatePlanShot",
+      "reviewed": true,
+      "intent": "纯函数更新指定序号镜头的起止时间、标题与字段并回写为规范英文字段行（去除重复时间行并保留其余章节、换行符风格与额外正文），校验失败或越界则原样返回。",
+      "source_span": [
+        452,
+        531
+      ],
+      "tree_path": "fn.updatePlanShot",
+      "source_hash": "sha256:11ddad95faf25befb2830bbcb010167d9c5ab0980c6b1f4a6bfbdad41594e74f",
+      "source_anchor": "export function updatePlanShot(text: string, index: number, patch: PlanShotPatch): string {"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pattern-paint.ts",
+  "specs": [
+    {
+      "item": "GridLayout",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        9,
+        15
+      ],
+      "tree_path": "interface.GridLayout",
+      "source_hash": "sha256:bdb9849553608b61b1c31bc1415b7f6b67e615c1f657f86737b938891fa16748",
+      "source_anchor": "export interface GridLayout {"
+    },
+    {
+      "item": "Cell",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        17,
+        20
+      ],
+      "tree_path": "interface.Cell",
+      "source_hash": "sha256:b2d0f947b4e022126c33ba71d0a407d527316ae72aeade0e7bfd502eb2ea5682",
+      "source_anchor": "export interface Cell {"
+    },
+    {
+      "item": "gridLayout",
+      "reviewed": true,
+      "intent": "根据位图宽高与画布 CSS 尺寸计算整数像素正方形格边长及居中偏移量，避免半像素格线错位。",
+      "source_span": [
+        28,
+        35
+      ],
+      "tree_path": "fn.gridLayout",
+      "source_hash": "sha256:27677f6ce1b9643a8e5296d552a9aa04aa07698bc24ca43aa62dac1973a653cd",
+      "source_anchor": "export function gridLayout(bmW: number, bmH: number, cssW: number, cssH: number): GridLayout {"
+    },
+    {
+      "item": "cellAt",
+      "reviewed": true,
+      "intent": "将画布局部像素坐标换算为位图网格整数格坐标，落在网格外返回 null。",
+      "source_span": [
+        38,
+        49
+      ],
+      "tree_path": "fn.cellAt",
+      "source_hash": "sha256:7fc611edc4d3a43e7991e5badbe7cf1ae5ebe55c6d039ce149432c997f0ff80c",
+      "source_anchor": "export function cellAt("
+    },
+    {
+      "item": "linePoints",
+      "reviewed": true,
+      "intent": "使用带迭代上限保护的 Bresenham 整数直线算法生成两点间连续网格坐标序列，防止快速拖动漏格。",
+      "source_span": [
+        57,
+        84
+      ],
+      "tree_path": "fn.linePoints",
+      "source_hash": "sha256:d228a127baa44954dea3bc74cc56df3d1a5578a0341238e3db28ca5b5672c69f",
+      "source_anchor": "export function linePoints(x0: number, y0: number, x1: number, y1: number): Cell[] {"
+    },
+    {
+      "item": "paintCells",
+      "reviewed": true,
+      "intent": "按给定画笔值（0 或 1）将格坐标列表写入一维 Uint8Array 位图缓冲，自动忽略越界坐标。",
+      "source_span": [
+        87,
+        99
+      ],
+      "tree_path": "fn.paintCells",
+      "source_hash": "sha256:c23cf727686155fb2dfa3c22ff018de170fcdfd8d7475b0722fd224d9f253912",
+      "source_anchor": "export function paintCells("
+    }
+  ]
+}

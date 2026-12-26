@@ -1,0 +1,54 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "loader.ts",
+  "specs": [
+    {
+      "item": "PLUGIN_IMPORT_TIMEOUT_MS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:a3caca693fe59424c2b4132241322c2df8ad70ddfd1f9fca994bff03543a9252",
+      "source_anchor": "export const PLUGIN_IMPORT_TIMEOUT_MS = 8000;"
+    },
+    {
+      "item": "PluginModuleResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        33
+      ],
+      "tree_path": "type.PluginModuleResult",
+      "source_hash": "sha256:31750c10bc4043c6af0289cd0f294bf9313ea7cc2eb18acdcc12aae66c3b9a61",
+      "source_anchor": "export type PluginModuleResult ="
+    },
+    {
+      "item": "importPluginModule",
+      "reviewed": true,
+      "intent": "将插件 JS 字节封装为 blob URL 并执行带超时的原生动态 import，用后立即 revokeObjectURL，并将空字节、导入异常或超时转为结构化失败结果而不抛错。",
+      "source_span": [
+        42,
+        73
+      ],
+      "tree_path": "fn.importPluginModule",
+      "source_hash": "sha256:baf729dc93890445180138a36a104ed4f6d9655ca2a668b339b0e448da6ae74b",
+      "source_anchor": "export async function importPluginModule("
+    },
+    {
+      "item": "errText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        75,
+        77
+      ],
+      "tree_path": "fn.errText",
+      "source_hash": "sha256:28d8b303ceb14a6803d34f0411b634360de790518f12e717677161df3eb9bd47",
+      "source_anchor": "function errText(e: unknown): string {"
+    }
+  ]
+}

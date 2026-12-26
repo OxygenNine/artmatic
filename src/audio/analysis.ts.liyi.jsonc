@@ -1,0 +1,127 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "analysis.ts",
+  "specs": [
+    {
+      "item": "AssetAnalysis",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        24
+      ],
+      "tree_path": "interface.AssetAnalysis",
+      "source_hash": "sha256:cf265d8382347ed23167e4bc85a8ddbebee4d0f51c99a152df11bf214289ae6b",
+      "source_anchor": "export interface AssetAnalysis {"
+    },
+    {
+      "item": "AnalysisBuffer",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        32
+      ],
+      "tree_path": "interface.AnalysisBuffer",
+      "source_hash": "sha256:1a244ad391943a8faf9d45dcc84632407f7ecf665c67e49dd3d1c643adcd01ac",
+      "source_anchor": "export interface AnalysisBuffer {"
+    },
+    {
+      "item": "Entry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        34,
+        37
+      ],
+      "tree_path": "interface.Entry",
+      "source_hash": "sha256:2f0f59f4d4183de165719baa1bdba05e6ddfe7e0534d91cb8d1b6eb9066a3594",
+      "source_anchor": "interface Entry {"
+    },
+    {
+      "item": "Run",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        43
+      ],
+      "tree_path": "interface.Run",
+      "source_hash": "sha256:82b9dc3c23317fd2aafdd039ed6f6811462945292554d6d21cb62ed04e343de4",
+      "source_anchor": "interface Run {"
+    },
+    {
+      "item": "analyzeAsset",
+      "reviewed": true,
+      "intent": "按 (assetId, buffer) 缓存并去重正在进行的离线分析；若缓存或 inflight 的 buffer 引用一致则直接复用结果或 Promise，否则以新 token 发起 runAnalysis，仅当完成时 inflight 仍对应同一 token 才写入 cache（防止 forgetAnalysis 后旧结果写回），失败不入缓存。",
+      "source_span": [
+        54,
+        80
+      ],
+      "tree_path": "fn.analyzeAsset",
+      "source_hash": "sha256:02919f0795f32da34c383556226663d6b99c7b53d7d5dbeead6193a72889f672",
+      "source_anchor": "export function analyzeAsset(assetId: string, buffer: AnalysisBuffer): Promise<AssetAnalysis> {"
+    },
+    {
+      "item": "peekAnalysis",
+      "reviewed": true,
+      "intent": "只读查询缓存中 assetId 且 buffer 引用一致的分析结果，未命中返回 null，不触发计算。",
+      "source_span": [
+        83,
+        86
+      ],
+      "tree_path": "fn.peekAnalysis",
+      "source_hash": "sha256:1233ac40ab350e4285a8150b95dd16968ebf7ae0065c25db5247c88d7223d8dc",
+      "source_anchor": "export function peekAnalysis(assetId: string, buffer: AnalysisBuffer): AssetAnalysis | null {"
+    },
+    {
+      "item": "forgetAnalysis",
+      "reviewed": true,
+      "intent": "从 cache 与 inflight 中移除指定 assetId，使进行中的旧任务在完成后因 token 失配而不再写回缓存。",
+      "source_span": [
+        89,
+        92
+      ],
+      "tree_path": "fn.forgetAnalysis",
+      "source_hash": "sha256:f3dd856505d6e4dfda7d91d33211d14a8902fc92d688f521dcfdfdaf64a3b6c2",
+      "source_anchor": "export function forgetAnalysis(assetId: string): void {"
+    },
+    {
+      "item": "clearAnalyses",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        95,
+        98
+      ],
+      "tree_path": "fn.clearAnalyses",
+      "source_hash": "sha256:2d107515d0aa87656ab9e981ec9b8b51649a7a55c8897f8000a7ffc27601816a",
+      "source_anchor": "export function clearAnalyses(): void {"
+    },
+    {
+      "item": "analysisCount",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        101,
+        103
+      ],
+      "tree_path": "fn.analysisCount",
+      "source_hash": "sha256:effaab13b695f7cccb2db26afe4ad55e40609f3b4cefb5aacf28e4b73532ae40",
+      "source_anchor": "export function analysisCount(): number {"
+    },
+    {
+      "item": "runAnalysis",
+      "reviewed": true,
+      "intent": "通过 planSpectrum 确定帧数与 hop 并创建开启 chroma 的特征累加器，随后执行 computeSpectrum 在同一趟 STFT 走查中逐帧推进累加器，返回频谱轨与特征轨。",
+      "source_span": [
+        105,
+        119
+      ],
+      "tree_path": "fn.runAnalysis",
+      "source_hash": "sha256:23fe73bcacda27b1cb8012aab2902fbcf7e93353585a22141a49dc15c7474f0e",
+      "source_anchor": "async function runAnalysis(buffer: AnalysisBuffer): Promise<AssetAnalysis> {"
+    }
+  ]
+}

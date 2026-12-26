@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "halftone.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:a0c4a3740416e6b6614755f34f0b91ace99a44a4bfdd9df12dcec5b256ead7e5",
+      "source_anchor": "export const id = 'halftone';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:d7ef486542524cdf9ce9b26a888d6e14e3e62691d1f0dfbc7a12f6089528c2ae",
+      "source_anchor": "export const nameKey = 'fx.halftone';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义半调网屏参数表：网点/刻线周期像素尺寸 scale（2..40，默认 8）、网屏旋转角 angle（0..90 度，默认 15）、反差系数 contrast（0.5..2，默认 1）、样式模式 mode（dots/lines，默认 dots）及反相开关 invert（checkbox，默认 0）。",
+      "source_span": [
+        5,
+        20
+      ],
+      "source_hash": "sha256:65de374a17cba89dfdc6e33762446f75d9384d5ad00320d9669b9bdfa96a8592",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

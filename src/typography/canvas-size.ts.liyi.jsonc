@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "canvas-size.ts",
+  "specs": [
+    {
+      "item": "CanvasRatio",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        23,
+        27
+      ],
+      "tree_path": "interface.CanvasRatio",
+      "source_hash": "sha256:443980025ea3a69742e03dba96a5f2504380d9d8322c8f5af644bfd07f77f950",
+      "source_anchor": "export interface CanvasRatio {"
+    },
+    {
+      "item": "CANVAS_RATIOS",
+      "reviewed": true,
+      "intent": "内置排版画布比例预设列表：跟随工程分辨率（null）及 16:9、9:16、1:1、4:5。",
+      "source_span": [
+        29,
+        35
+      ],
+      "source_hash": "sha256:3fa364d443a242b106f7d2a34c70b1b6c5490d20557c7b10b5db2ec1bc15ea9a",
+      "source_anchor": "export const CANVAS_RATIOS: readonly CanvasRatio[] = ["
+    },
+    {
+      "item": "MIN_CANVAS_EDGE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        38
+      ],
+      "source_hash": "sha256:e8400af3905591ee07bf6a7781c553b377b014bf4f1b7cc82e57420fd613f2e7",
+      "source_anchor": "export const MIN_CANVAS_EDGE = 2;"
+    },
+    {
+      "item": "clampEdge",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        43
+      ],
+      "tree_path": "fn.clampEdge",
+      "source_hash": "sha256:7076b8f4bd4a6e6f23ed31cec9e6c02ebae85bac4b74c788c94b10ae654d73b3",
+      "source_anchor": "function clampEdge(v: number): number {"
+    },
+    {
+      "item": "sizeForRatio",
+      "reviewed": true,
+      "intent": "按给定宽高比在工程画面 frame 内接出最大整数像素尺寸并钳位到 MIN_CANVAS_EDGE 以上；参数非正时回落到钳位后的 frame 尺寸。",
+      "source_span": [
+        46,
+        53
+      ],
+      "tree_path": "fn.sizeForRatio",
+      "source_hash": "sha256:65c1e4b761adf4c9b923d557d183c8862e11f9db9558246dfd83e680a8086db0",
+      "source_anchor": "export function sizeForRatio(ratio: number, frame: Size): Size {"
+    },
+    {
+      "item": "withLockedAspect",
+      "reviewed": true,
+      "intent": "在锁定当前画布宽高比的前提下修改单边长度，按原比例重算另一边并钳位到最小边长；原尺寸非正时退化为正方形。",
+      "source_span": [
+        61,
+        67
+      ],
+      "tree_path": "fn.withLockedAspect",
+      "source_hash": "sha256:b4146c3b718bcf0963522d632a43a53ee1ccb72892355b49a04dfc927da8b352",
+      "source_anchor": "export function withLockedAspect(size: Size, edge: 'w' | 'h', v: number): Size {"
+    },
+    {
+      "item": "Footprint",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        70,
+        76
+      ],
+      "tree_path": "interface.Footprint",
+      "source_hash": "sha256:33e13c13e2f6299c60354a6070c388a93b0ce718010ce51d25cd2d9b8ff946d2",
+      "source_anchor": "export interface Footprint {"
+    },
+    {
+      "item": "footprintOf",
+      "reviewed": true,
+      "intent": "调用 engine/placement.frag.ts::drawSizeFor 计算排版画布在工程画面中的实际像素占位及占帧宽高的整数百分比，保证 UI 读数与合成摆放唯一同源。",
+      "source_span": [
+        85,
+        99
+      ],
+      "tree_path": "fn.footprintOf",
+      "source_hash": "sha256:ff3facc583bf549e10671bf9247a67beaac2dd82ce002c749e170005d416101d",
+      "source_anchor": "export function footprintOf("
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/stable-json.ts",
+  "specs": [
+    {
+      "item": "stableStringify",
+      "reviewed": true,
+      "intent": "生成跨进程与跨会话可复现的确定性 JSON 字符串：对象按键名字典序排序输出并忽略值为 undefined 的键，基础非对象值按 JSON 规则序列化（不可序列化值回退 'null'）。",
+      "source_span": [
+        14,
+        27
+      ],
+      "tree_path": "fn.stableStringify",
+      "source_hash": "sha256:b740729cd45a62f4d0087f5e9dfab5df8ad05787824b8b68848fc48b4096201d",
+      "source_anchor": "export function stableStringify(value: unknown): string {"
+    },
+    {
+      "item": "fnv1a",
+      "reviewed": true,
+      "intent": "计算字符串的 32 位 FNV-1a 哈希并格式化为 8 位小写十六进制串，用于缓存键摘要。",
+      "source_span": [
+        30,
+        37
+      ],
+      "tree_path": "fn.fnv1a",
+      "source_hash": "sha256:8f97a727aebdb4dbf92bb09f8d63cd60faa1da48d607016d1d14120b06920ca9",
+      "source_anchor": "export function fnv1a(s: string, seed = 0x811c9dc5): string {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "echo.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'echo'，与 glsl/echo.ts 配对注册回声拖尾特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ef29ed6b06a57aca3c2338c2de761dfe9243601aefb9b24b3576cab1dea01719",
+      "source_anchor": "export const id = 'echo';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.echo'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:538d155b66afb9cbb2ccd81871384801c7432070e69d443502fa35156298d0ac",
+      "source_anchor": "export const nameKey = 'fx.echo';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义帧间反馈回声拖尾特效参数表：decay（0..0.98 默认 0.82，历史帧衰减倍率）、floor（0..0.2 步长 0.005 默认 0.04，先于衰减扣除的历史暗部阈值以防残影无法归零）、weight（0..1 默认 0.9，历史层参与最大值混合的权重）、zoom（-0.05..0.05 步长 0.001 默认 0.01，历史帧逐帧中心缩放）与 spin（-0.05..0.05 步长 0.001 默认 0，历史帧逐帧旋转弧度）。",
+      "source_span": [
+        5,
+        11
+      ],
+      "source_hash": "sha256:e38a6b8c0910ac096c37bba2e7395ed2dd87e30db879fd01541ff39d0dc6c4ed",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

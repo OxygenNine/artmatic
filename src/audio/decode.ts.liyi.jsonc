@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "decode.ts",
+  "specs": [
+    {
+      "item": "WaveformData",
+      "reviewed": true,
+      "intent": "单声道混合后的离线波形桶数据结构，buckets 按 [min, max] 成对存储，并记录实际每桶秒数、桶数量与总时长。",
+      "source_span": [
+        9,
+        15
+      ],
+      "tree_path": "interface.WaveformData",
+      "source_hash": "sha256:bba807798a81b8758cfc9f2ea1e851b94fd77c01bf9173595c45f43e5b1e3088",
+      "source_anchor": "export interface WaveformData {"
+    },
+    {
+      "item": "decodeAudio",
+      "reviewed": true,
+      "intent": "使用临时 OfflineAudioContext(1, 1, 44100) 将编码音频字节异步解码为 AudioBuffer。",
+      "source_span": [
+        17,
+        20
+      ],
+      "tree_path": "fn.decodeAudio",
+      "source_hash": "sha256:ae8bd0f7293c80c1b22eeac2196339eaa97d6d895be1e006e419228099a7864a",
+      "source_anchor": "export async function decodeAudio(data: ArrayBuffer): Promise<AudioBuffer> {"
+    },
+    {
+      "item": "computeWaveform",
+      "reviewed": true,
+      "intent": "将 AudioBuffer 按 bucketSec 对齐到整数样本步长（双声道取均值，单声道直接读取），分块（每 64 桶用 setTimeout(0) 让出主线程）归约每桶 min/max 极值；空桶回落为 0。",
+      "source_span": [
+        23,
+        50
+      ],
+      "tree_path": "fn.computeWaveform",
+      "source_hash": "sha256:d08cefee53ef4086d4bf304bf2ebf539eacf160a16d8fdbc087e328fcd8fcbca",
+      "source_anchor": "export async function computeWaveform(buffer: AudioBuffer, bucketSec = 0.05): Promise<WaveformData> {"
+    },
+    {
+      "item": "waveformRange",
+      "reviewed": true,
+      "intent": "将时间区间 [t0, t1] 映射并钳位到有效桶下标区间，扫描返回覆盖桶的全局 min/max；无有效桶时返回 { min: 0, max: 0 }。",
+      "source_span": [
+        53,
+        67
+      ],
+      "tree_path": "fn.waveformRange",
+      "source_hash": "sha256:0abe60a3bd96f678552eb7ca4d1bcbdcc2366785a15636388e543d1cfba448a3",
+      "source_anchor": "export function waveformRange("
+    }
+  ]
+}

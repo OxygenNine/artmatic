@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "templates.ts",
+  "specs": [
+    {
+      "item": "ScriptTemplate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        20
+      ],
+      "tree_path": "interface.ScriptTemplate",
+      "source_hash": "sha256:3cbeeeeb569140f28dd5d7386476a2ccf237fc1ffa0b05fb83e38e842ba81ad6",
+      "source_anchor": "export interface ScriptTemplate {"
+    },
+    {
+      "item": "SCRIPT_TEMPLATES",
+      "reviewed": true,
+      "intent": "内置的三条可编辑示例脚本模板表（逐字打字机、SVG 路径变形、确定性 Canvas 粒子场），各自声明所需预处理能力与文案键。",
+      "source_span": [
+        76,
+        80
+      ],
+      "source_hash": "sha256:63025657110ca9ec50df7b5af70e43228043df1adfaa3c84eba372192b7191ab",
+      "source_anchor": "export const SCRIPT_TEMPLATES: ScriptTemplate[] = ["
+    }
+  ]
+}

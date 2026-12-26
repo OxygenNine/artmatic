@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/clip-key-sync.ts",
+  "specs": [
+    {
+      "item": "canSyncKeyframes",
+      "reviewed": true,
+      "intent": "判断片段是否同时具备有效的 keySyncAt 基准与至少一条关键帧曲线，从而允许执行关键帧同步。",
+      "source_span": [
+        19,
+        21
+      ],
+      "tree_path": "fn.canSyncKeyframes",
+      "source_hash": "sha256:1a89d79e074d8e37a5985edce24b8e6b7445461b996346ba85dd5026f3eab1e6",
+      "source_anchor": "export function canSyncKeyframes(clip: AnyClip): boolean {"
+    },
+    {
+      "item": "anchoredCurveCount",
+      "reviewed": true,
+      "intent": "统计片段中带有有效 beatAnchor 的曲线数量。",
+      "source_span": [
+        24,
+        30
+      ],
+      "tree_path": "fn.anchoredCurveCount",
+      "source_hash": "sha256:ca0838abc0fc784e2646a25200a378a38cf1b4ddcc43d07476f1c46ec1299b50",
+      "source_anchor": "export function anchoredCurveCount(clip: AnyClip): number {"
+    },
+    {
+      "item": "KeySyncResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        37
+      ],
+      "tree_path": "interface.KeySyncResult",
+      "source_hash": "sha256:44fa070556ed249ad4255932fa62865abc7c15557241311bd64b635fded21d0d",
+      "source_anchor": "export interface KeySyncResult {"
+    },
+    {
+      "item": "syncClipKeyframes",
+      "reviewed": true,
+      "intent": "按片段当前起点与 keySyncAt 的时间差平移所有锚定到拍（beatAnchor）的曲线并更新 keySyncAt；严禁平移普通相对曲线，差值小于 1e-6 时不作修改。",
+      "source_span": [
+        45,
+        61
+      ],
+      "tree_path": "fn.syncClipKeyframes",
+      "source_hash": "sha256:bad337e4d9b62f4ed775874f78f27248578c2acdadecc4a202df3bf55ead6a61",
+      "source_anchor": "export function syncClipKeyframes(clip: AnyClip, grid: BeatGrid): KeySyncResult {"
+    }
+  ]
+}

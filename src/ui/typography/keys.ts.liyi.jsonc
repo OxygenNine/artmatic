@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "keys.ts",
+  "specs": [
+    {
+      "item": "handleTypographyKey",
+      "reviewed": true,
+      "intent": "在排版编辑器激活时完全接管键盘快捷键：Space 播放/暂停（让位给自有按钮）、Delete 优先删选中关键帧再删非锁定元素、Esc 按待绘图形→画笔→格式/动画刷→文本编辑→裁剪→四角→顶点编辑→清空选区逐层退出，以及全选/复制/剪切/粘贴/再制/组合解组/撤销重做/方向键微移。",
+      "source_span": [
+        27,
+        182
+      ],
+      "tree_path": "fn.handleTypographyKey",
+      "source_hash": "sha256:d60db78f4924fc5cde95734d04b6cfb27563ae928bb5635d97e730f4c6fd211b",
+      "source_anchor": "export function handleTypographyKey(e: KeyboardEvent): void {"
+    },
+    {
+      "item": "handleTypingFormatKey",
+      "reviewed": true,
+      "intent": "在全局 isExempt 拦截之前处理文本编辑态下的行内格式快捷键（Ctrl+B/I/U 与 Ctrl+\\ 清除格式），先调用注册的选区刷新器确认存在非空行内选区才消费事件。",
+      "source_span": [
+        194,
+        222
+      ],
+      "tree_path": "fn.handleTypingFormatKey",
+      "source_hash": "sha256:17e9d075b6e26ab50c152fc17c7f5189bef7c87b17017011279be3b6f70cadb9",
+      "source_anchor": "export function handleTypingFormatKey(e: KeyboardEvent): boolean {"
+    },
+    {
+      "item": "registerTextRangeRefresher",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        234,
+        236
+      ],
+      "tree_path": "fn.registerTextRangeRefresher",
+      "source_hash": "sha256:dd4339834ad9e5e167fac41454ee04e94bbe75e3178c37a09ac79d4f64dc5dd5",
+      "source_anchor": "export function registerTextRangeRefresher(fn: (() => void) | null): void {"
+    }
+  ]
+}

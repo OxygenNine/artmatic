@@ -1,0 +1,150 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "clip-pick.svelte.ts",
+  "specs": [
+    {
+      "item": "ClipPickIntent",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        16,
+        20
+      ],
+      "tree_path": "type.ClipPickIntent",
+      "source_hash": "sha256:60e4beb020e6a2e3b5ddbc15983c836cfd942c287ed4c0be8b883ff055ef3c6d",
+      "source_anchor": "export type ClipPickIntent ="
+    },
+    {
+      "item": "ClipPick",
+      "reviewed": true,
+      "intent": "管理时间轴片段拾取模式的状态与候选集计算，统一服务于特效绑定片段与外部蒙版引用两类交互。",
+      "source_span": [
+        22,
+        137
+      ],
+      "tree_path": "class.ClipPick",
+      "source_hash": "sha256:788180cb5dc7e60d1cfb36c5bcd814c1bfbf0d5eeb5654feb07ffeb10bdfa747",
+      "source_anchor": "class ClipPick {"
+    },
+    {
+      "item": "ClipPick::candidates",
+      "reviewed": true,
+      "intent": "订阅 appState.version 并按版本号与当前拾取意图键缓存可选片段 ID 集合，避免时间轴每个片段重复重建依赖图。",
+      "source_span": [
+        36,
+        46
+      ],
+      "tree_path": "class.ClipPick::method.candidates",
+      "source_hash": "sha256:be13f19a39be45389a5a144546bc01ecc61be5ebe09d66d04c7d598d3d98ca6e",
+      "source_anchor": "  get candidates(): Set<string> {"
+    },
+    {
+      "item": "ClipPick::computeCandidates",
+      "reviewed": true,
+      "intent": "依据当前意图计算可选片段集：bind 模式收集异轨视觉 source 片段；mask 模式收集所有视觉 source 片段并利用 maskEdges 与 maskPathExists 排除成环目标。",
+      "source_span": [
+        48,
+        78
+      ],
+      "tree_path": "class.ClipPick::method.computeCandidates",
+      "source_hash": "sha256:05fed11c389e0168edb7367e5f56d654bf51ab947e88f2911231c79f6fdc9e06",
+      "source_anchor": "  private computeCandidates(it: ClipPickIntent | null): Set<string> {"
+    },
+    {
+      "item": "ClipPick::isCandidate",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        80,
+        82
+      ],
+      "tree_path": "class.ClipPick::method.isCandidate",
+      "source_hash": "sha256:5d6021b752b7301696c1fb547f6f7576a9636e9a4dbca524cc8c1d102588c645",
+      "source_anchor": "  isCandidate(clipId: string): boolean {"
+    },
+    {
+      "item": "ClipPick::isPickingBind",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        87
+      ],
+      "tree_path": "class.ClipPick::method.isPickingBind",
+      "source_hash": "sha256:02bd35d56643b8450beda14066cdf913b79496ec18fc1075f89c5f53889d91d9",
+      "source_anchor": "  isPickingBind(ownerId: string): boolean {"
+    },
+    {
+      "item": "ClipPick::isPickingMask",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        89,
+        92
+      ],
+      "tree_path": "class.ClipPick::method.isPickingMask",
+      "source_hash": "sha256:103cb18a01a0cfc2b6ac15985227a5da06d2772dc33bc7bb6fefce09808333f8",
+      "source_anchor": "  isPickingMask(ownerId: string, instanceId: string): boolean {"
+    },
+    {
+      "item": "ClipPick::toggleBind",
+      "reviewed": true,
+      "intent": "切换指定特效片段的绑定拾取模式，若已在为该特效拾取则取消。",
+      "source_span": [
+        95,
+        97
+      ],
+      "tree_path": "class.ClipPick::method.toggleBind",
+      "source_hash": "sha256:06052b8171ecb9362f8b40acb5aea7dd6f27c311bc793a9d439da39eddf5ac25",
+      "source_anchor": "  toggleBind(ownerId: string): void {"
+    },
+    {
+      "item": "ClipPick::toggleMask",
+      "reviewed": true,
+      "intent": "切换指定特效实例的外部蒙版拾取模式并记录通道与反相配置，若已在为该实例拾取则取消。",
+      "source_span": [
+        100,
+        104
+      ],
+      "tree_path": "class.ClipPick::method.toggleMask",
+      "source_hash": "sha256:34bd97c0ce45a125cd57a606d2ea6386b563bea221fba5263ccae9acebb4ac89",
+      "source_anchor": "  toggleMask(ownerId: string, instanceId: string, channel: MaskChannel, invert = false): void {"
+    },
+    {
+      "item": "ClipPick::disarm",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        106,
+        108
+      ],
+      "tree_path": "class.ClipPick::method.disarm",
+      "source_hash": "sha256:76112c378026b014c4aca2cd9894613f31e72e0856ad1841bc3e2222256ba5b3",
+      "source_anchor": "  disarm(): void {"
+    },
+    {
+      "item": "ClipPick::pick",
+      "reviewed": true,
+      "intent": "校验被点片段属于候选集后写入绑定目标或蒙版引用（成环失败时闪现提示并保留拾取模式），写入成功后切回发起拾取片段的选中状态并退出拾取。",
+      "source_span": [
+        114,
+        136
+      ],
+      "tree_path": "class.ClipPick::method.pick",
+      "source_hash": "sha256:532f9c677b84aeae367d390b945abc4102f3491f18a71a1df3738b0aeb25ee34",
+      "source_anchor": "  pick(clipId: string): boolean {"
+    },
+    {
+      "item": "clipPick",
+      "reviewed": true,
+      "intent": "导出的 ClipPick 全局响应式单例，使时间轴片段与检查器控件共用同一拾取意图与候选集。",
+      "source_span": [
+        139,
+        139
+      ],
+      "source_hash": "sha256:44c99fabb361a8ae44d19a0aed8191576b3a045cb745623e4837731ffbf6a681",
+      "source_anchor": "export const clipPick = new ClipPick();"
+    }
+  ]
+}

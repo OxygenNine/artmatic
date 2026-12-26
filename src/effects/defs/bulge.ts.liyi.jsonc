@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bulge.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'bulge'，与 glsl/bulge.ts 配对注册凸起畸变特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:a84f9d5bf021d848f905e6eca1c58e69a57f2feb007bdc377236381b63f7514f",
+      "source_anchor": "export const id = 'bulge';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.bulge'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f45280299161cbce4567a68a1e370b52e55ca8f6e98eca8e14d0d7de5e79cdb0",
+      "source_anchor": "export const nameKey = 'fx.bulge';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义局部凸起畸变特效参数表：amount（range -1..1 步长 0.01 默认 0.5，正值中心凸起放大、负值凹陷收缩，0 为无畸变）与 radius（0.01..1 步长 0.01 默认 0.5，以画面中心为原点的归一化圆形作用半径）。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:a4d2010b3a5f9bada2b2847af20b8ce330a68348122f21a1568fe6bb9209303c",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

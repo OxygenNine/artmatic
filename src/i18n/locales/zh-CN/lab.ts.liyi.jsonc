@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "lab.ts",
+  "specs": [
+    {
+      "item": "lab",
+      "reviewed": true,
+      "intent": "/lab/ 试炼场独立入口中文文案表（lab.*），涵盖源与特效分组及烘焙/模拟/实时/内置标识、播放与帧步进控制、旁路对比、全量着色器编译检查、参数重置/随机与编译日志、内置测试图，以及单帧截图和批量缩略图导出文案。",
+      "source_span": [
+        11,
+        81
+      ],
+      "source_hash": "sha256:b27b93bb4f025190b563deef51304af9aadabb5beda9fd7df16939b54f1bd70f",
+      "source_anchor": "export const lab = {"
+    }
+  ]
+}

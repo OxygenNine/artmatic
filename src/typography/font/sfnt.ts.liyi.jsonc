@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sfnt.ts",
+  "specs": [
+    {
+      "item": "tagAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        19,
+        21
+      ],
+      "tree_path": "fn.tagAt",
+      "source_hash": "sha256:d4810d80fdb9287072b3aaeb21b43c54dc9c6cb5de4a8fa588098da11d264c4d",
+      "source_anchor": "function tagAt(u8: Uint8Array, p: number): string {"
+    },
+    {
+      "item": "fontHasWeightAxis",
+      "reviewed": true,
+      "intent": "只读解析 SFNT（支持 ttcf 字体集合首 face）表目录与 fvar 表，检测字体是否包含 wght 可变字重轴，越界或缺失时安全返回 false。",
+      "source_span": [
+        30,
+        64
+      ],
+      "tree_path": "fn.fontHasWeightAxis",
+      "source_hash": "sha256:4b228d645a46f0860b8dd7eb7b2464e5780599e13e090169ef20abd81d445cc9",
+      "source_anchor": "export function fontHasWeightAxis(bytes: ArrayBuffer): boolean {"
+    }
+  ]
+}

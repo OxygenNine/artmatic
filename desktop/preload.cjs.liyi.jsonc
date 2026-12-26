@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "preload.cjs",
+  "specs": [
+    {
+      "item": "api",
+      "reviewed": true,
+      "intent": "构造沙箱安全的 Electron 渲染层白名单桥接对象：涵盖文件选择器、按范围读与文件监听、拖拽 File 同步路径授权（pathForFile）、本机路径工程文件系统（fs.*）、机器容量探测及窗口级单向壳动作（shell.*）。",
+      "source_span": [
+        17,
+        97
+      ],
+      "source_hash": "sha256:7e2e0257be2af86506dcfb55c3cac53aebe842a9fc024fd9f774c7182b5a9efe",
+      "source_anchor": "const api = {"
+    },
+    {
+      "item": "exposeHostBridge",
+      "reviewed": true,
+      "intent": "在检测到 --artmatic-smoke 参数时附加冒烟专用路径与目录授权方法，并通过 contextBridge 将 api 暴露为 window.artmaticHost。",
+      "source_span": [
+        99,
+        106
+      ],
+      "source_hash": "sha256:7cba6074c446b2a4c82112dfaa55490ec81e19f417c6b10bb489cf6d76317ee7",
+      "source_anchor": "if (SMOKE) {"
+    }
+  ]
+}

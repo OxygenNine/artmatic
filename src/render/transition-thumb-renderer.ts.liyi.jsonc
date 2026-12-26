@@ -1,0 +1,216 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/transition-thumb-renderer.ts",
+  "specs": [
+    {
+      "item": "THUMB_SEED",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        53
+      ],
+      "source_hash": "sha256:d2cc2dd7f48e94843b54467cd3105670569e013b4ff25be0ca5903777f57d835",
+      "source_anchor": "const THUMB_SEED = 0x71ab33;"
+    },
+    {
+      "item": "THUMB_FPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        55,
+        55
+      ],
+      "source_hash": "sha256:18335b192e7af4b3db37ad78796ad9a99baf85065a25633559425d5f73a9e8c3",
+      "source_anchor": "const THUMB_FPS = 30;"
+    },
+    {
+      "item": "THUMB_SPAN",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        60,
+        60
+      ],
+      "source_hash": "sha256:b70d3d8e4d5e075cc4368450db58bf32f0506924a2c746d3bcc88bf378fe4525",
+      "source_anchor": "const THUMB_SPAN = 1;"
+    },
+    {
+      "item": "WINDOW_START",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        62,
+        62
+      ],
+      "source_hash": "sha256:fcbb0a2f9903b8071a6d36a2c080d889faab66b4bbc023377a0d740415c4f9a0",
+      "source_anchor": "const WINDOW_START = THUMB_SPAN - THUMB_SPAN / 2;"
+    },
+    {
+      "item": "TRANSITION_THUMB_PROGRESS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        76
+      ],
+      "source_hash": "sha256:ea06354e7c85b2bd8bc1fd12063f4b9d8bb95298186e35b40ca88b74538b242b",
+      "source_anchor": "export const TRANSITION_THUMB_PROGRESS = 0.5;"
+    },
+    {
+      "item": "PROGRESS_CANDIDATES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        77,
+        77
+      ],
+      "source_hash": "sha256:60c94323e42dbcb22d52ef5333800582d6ded4565ad6cc7f4a6619abb55dfad8",
+      "source_anchor": "const PROGRESS_CANDIDATES = [TRANSITION_THUMB_PROGRESS, 0.45, 0.55, 0.4, 0.6, 0.35, 0.65];"
+    },
+    {
+      "item": "FLAT_RANGE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        79,
+        79
+      ],
+      "source_hash": "sha256:2bb26c84964331e2e55e5fdab2552b0a5db68866f27107ba208d63303b8e16aa",
+      "source_anchor": "const FLAT_RANGE = 24;"
+    },
+    {
+      "item": "BaseImages",
+      "reviewed": true,
+      "intent": "管理并池化渲染转场缩略图所用前后两张合成底图的离屏目标。",
+      "source_span": [
+        82,
+        108
+      ],
+      "tree_path": "class.BaseImages",
+      "source_hash": "sha256:833c71c50f512ad392eca44fdf0d390e36136f4e50c4cf486faf941513b8f8f6",
+      "source_anchor": "class BaseImages {"
+    },
+    {
+      "item": "BaseImages.render",
+      "reviewed": true,
+      "intent": "按当前尺寸从池中获取或创建 Target，并运行对应 trthumb 底图片元着色器。",
+      "source_span": [
+        87,
+        102
+      ],
+      "tree_path": "class.BaseImages::method.render",
+      "source_hash": "sha256:98e5827d02621341a7fec645762a2680c9bcf4f64308ab531c8a585c397aeafc",
+      "source_anchor": "  render(id: string): SourceTexture | null {"
+    },
+    {
+      "item": "BaseImages.dispose",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        104,
+        107
+      ],
+      "tree_path": "class.BaseImages::method.dispose",
+      "source_hash": "sha256:347efbd1704880a79f6b08fda0533addbe9c33a8c3eb0583df9445503a17895a",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "thumbProject",
+      "reviewed": true,
+      "intent": "构造用于转场缩略图渲染的最小双片段工程：同轨紧邻两个 stretch 铺满的 trthumb 源片段，在剪切点挂载目标转场。",
+      "source_span": [
+        116,
+        165
+      ],
+      "tree_path": "fn.thumbProject",
+      "source_hash": "sha256:b83e5714ffc4126970476a7e8fe5a607d6b2857978b99724862dab779194799e",
+      "source_anchor": "function thumbProject(defId: string, values: Record<string, number>, size: ThumbSize): Project {"
+    },
+    {
+      "item": "luminanceRange",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        168,
+        177
+      ],
+      "tree_path": "fn.luminanceRange",
+      "source_hash": "sha256:9080a759621a7ccc355c52ea52e20f9e644ba8f19dafead2de451dccff5a7bc4",
+      "source_anchor": "function luminanceRange(data: Uint8Array): number {"
+    },
+    {
+      "item": "TransitionThumbShot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        180,
+        184
+      ],
+      "tree_path": "interface.TransitionThumbShot",
+      "source_hash": "sha256:54460f181df225b7d31adece2952dc13a9b048184f305c3be6f3feb0ea5deb33",
+      "source_anchor": "export interface TransitionThumbShot {"
+    },
+    {
+      "item": "TransitionThumbRenderer",
+      "reviewed": true,
+      "intent": "转场缩略图离屏渲染器，惰性创建独立 RenderCore 并在主转场中点（或退化时邻近候选进度）采样生成可复现的缩略图画布。",
+      "source_span": [
+        192,
+        266
+      ],
+      "tree_path": "class.TransitionThumbRenderer",
+      "source_hash": "sha256:f0ced27e626c4b6db754cbed0bb036bb4735161833dfa63fda18dc130f17648b",
+      "source_anchor": "export class TransitionThumbRenderer {"
+    },
+    {
+      "item": "TransitionThumbRenderer.renderShot",
+      "reviewed": true,
+      "intent": "按 PROGRESS_CANDIDATES 从 0.5 起依次清历史渲染并回读转场画面，命中非纯色帧即刻返回；若全为纯色则返回亮度极差最大的一帧，上下文或转场缺失时返回 null。",
+      "source_span": [
+        202,
+        222
+      ],
+      "tree_path": "class.TransitionThumbRenderer::method.renderShot",
+      "source_hash": "sha256:bee6aa99ad39363ebdf3e9ebec4a688b8ce828a3acb06d271eef31ce5dbbdb81",
+      "source_anchor": "  renderShot(defId: string, size: ThumbSize): TransitionThumbShot | null {"
+    },
+    {
+      "item": "TransitionThumbRenderer.dispose",
+      "reviewed": true,
+      "intent": "调用 WEBGL_lose_context 释放离屏 WebGL 上下文名额并清空引用。",
+      "source_span": [
+        224,
+        229
+      ],
+      "tree_path": "class.TransitionThumbRenderer::method.dispose",
+      "source_hash": "sha256:68a5c41b9efa266552061b8918c9c0e70d2a7b0bd2e6100d3b64420d2911ddb2",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "TransitionThumbRenderer.ensureCore",
+      "reviewed": true,
+      "intent": "惰性获取离屏 RenderCore，在非浏览器环境或上下文创建失败时降级返回 null。",
+      "source_span": [
+        231,
+        241
+      ],
+      "tree_path": "class.TransitionThumbRenderer::method.ensureCore",
+      "source_hash": "sha256:3ed126b6dafeef526a64b84527872a62a5e6d7d0af63864ffb53b320ebc87d7b",
+      "source_anchor": "  private ensureCore(): RenderCore | null {"
+    },
+    {
+      "item": "TransitionThumbRenderer.createCore",
+      "reviewed": true,
+      "intent": "创建离屏 RenderCore 并注入拦截 trthumb: 前缀伪生成器的 resolver，将两侧伪源映射为 BaseImages 底图。",
+      "source_span": [
+        243,
+        265
+      ],
+      "tree_path": "class.TransitionThumbRenderer::method.createCore",
+      "source_hash": "sha256:6543dbd8bab4a1f7766cf522c0ce5189d3a250bea6a1efb2109b5f705f74e524",
+      "source_anchor": "  private createCore(): RenderCore {"
+    }
+  ]
+}

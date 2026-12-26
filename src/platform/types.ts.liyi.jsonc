@@ -1,0 +1,127 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "PickedFile",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        11,
+        14
+      ],
+      "tree_path": "interface.PickedFile",
+      "source_hash": "sha256:9b58b148d3312d798c124d0f4b7f1ee309d6bdcc4ee0938c88273918a42f9719",
+      "source_anchor": "export interface PickedFile {"
+    },
+    {
+      "item": "SaveStream",
+      "reviewed": true,
+      "intent": "流式落盘输出接口，同时适配 mediabunny StreamTarget 所需的 WritableStream 与流式打包器的分块 write/close/abort 回调。",
+      "source_span": [
+        30,
+        41
+      ],
+      "tree_path": "interface.SaveStream",
+      "source_hash": "sha256:29e29176abc4669ff9ceac37d69c711fb918374764c9c8fbbb29ed40acaa5ade",
+      "source_anchor": "export interface SaveStream {"
+    },
+    {
+      "item": "PickedVideo",
+      "reviewed": true,
+      "intent": "选中的视频文件描述，仅保留磁盘背书的 File 句柄而不预读 ArrayBuffer，避免大视频文件撑爆内存。",
+      "source_span": [
+        52,
+        56
+      ],
+      "tree_path": "interface.PickedVideo",
+      "source_hash": "sha256:364a62d347724d16580cc8b967385aa81cb288bf0ce651b754e98d05fdc87c0f",
+      "source_anchor": "export interface PickedVideo {"
+    },
+    {
+      "item": "PickedLinked",
+      "reviewed": true,
+      "intent": "引用式外部素材描述，记录浏览器 FileSystemFileHandle 或桌面本机路径 path，用于不拷贝字节进工程目录的素材引用。",
+      "source_span": [
+        65,
+        76
+      ],
+      "tree_path": "interface.PickedLinked",
+      "source_hash": "sha256:64b2c5eead9f5ffe5f3d9962b2d90fbfe5a50cd4212f0664243972ca8e3afd56",
+      "source_anchor": "export interface PickedLinked {"
+    },
+    {
+      "item": "ClipboardWriteResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        86,
+        86
+      ],
+      "tree_path": "type.ClipboardWriteResult",
+      "source_hash": "sha256:25784720f15de84b3b42ed157e8e2c55c98c0c817d3f8729a5cbf28a8c41b2e6",
+      "source_anchor": "export type ClipboardWriteResult = 'ok' | 'unsupported' | 'denied' | 'failed';"
+    },
+    {
+      "item": "ShellActions",
+      "reviewed": true,
+      "intent": "桌面宿主窗口级控制接口（标题栏按钮配色、开发者工具、重载、退出与系统浏览器外链打开），在浏览器宿主的 Platform 中缺席。",
+      "source_span": [
+        95,
+        118
+      ],
+      "tree_path": "interface.ShellActions",
+      "source_hash": "sha256:4b43df6c316701089517aa1383bb670fcb0357c2c545f9f3b3ca646d0d482586",
+      "source_anchor": "export interface ShellActions {"
+    },
+    {
+      "item": "Platform",
+      "reviewed": true,
+      "intent": "宿主平台能力抽象接口，隔离浏览器与桌面壳的文件选择、流式保存、剪贴板写入、容量探测、本机路径读取及窗口动作。",
+      "source_span": [
+        120,
+        238
+      ],
+      "tree_path": "interface.Platform",
+      "source_hash": "sha256:4cf57d6669724676077ab8709751071b1b12eb07e491de2932cad3afb8c8081a",
+      "source_anchor": "export interface Platform {"
+    },
+    {
+      "item": "NodeFsEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        242,
+        242
+      ],
+      "tree_path": "type.NodeFsEntry",
+      "source_hash": "sha256:4c9af82d35b43289c6c8aa642e773d0839c5fc4c8c8df79bf624fa8f5dcb57ea",
+      "source_anchor": "export type NodeFsEntry = { name: string; kind: 'file' | 'directory' };"
+    },
+    {
+      "item": "NodeFsStat",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        243,
+        243
+      ],
+      "tree_path": "type.NodeFsStat",
+      "source_hash": "sha256:08fc5e1d9889a036a749752fbdbcdfae481647027db7a64133ace3515b85d1af",
+      "source_anchor": "export type NodeFsStat = { size: number; mtime: number; kind: 'file' | 'directory' };"
+    },
+    {
+      "item": "NodeFs",
+      "reviewed": true,
+      "intent": "桌面壳提供的受限本机路径文件系统接口，仅允许读写用户选中或经 admitRoot 准入的工程根目录，并通过临时文件原子重命名落盘。",
+      "source_span": [
+        251,
+        285
+      ],
+      "tree_path": "interface.NodeFs",
+      "source_hash": "sha256:b7d274e420aa748963f171e5572b0288f025c5560c22f7bf7bd42eea73c7be82",
+      "source_anchor": "export interface NodeFs {"
+    }
+  ]
+}

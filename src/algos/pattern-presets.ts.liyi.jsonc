@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pattern-presets.ts",
+  "specs": [
+    {
+      "item": "PatternPreset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        19
+      ],
+      "tree_path": "interface.PatternPreset",
+      "source_hash": "sha256:1236ba28c025f831045bd5022a5f26f162d3bbc26d16adb9241d9f346f82c9fe",
+      "source_anchor": "export interface PatternPreset {"
+    },
+    {
+      "item": "PATTERN_PRESETS",
+      "reviewed": true,
+      "intent": "Conway 生命游戏标准种子预设表（滑翔机、Gosper 滑翔机枪、脉冲星、R-五连体、橡实、Diehard），以可读 ASCII 网格字面量存储。",
+      "source_span": [
+        21,
+        82
+      ],
+      "source_hash": "sha256:0a07b68747effe28b0ada9a9f397ca28dc344bb97247f2faa09f2e9656db076a",
+      "source_anchor": "export const PATTERN_PRESETS: readonly PatternPreset[] = ["
+    },
+    {
+      "item": "getPatternPreset",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        86,
+        88
+      ],
+      "tree_path": "fn.getPatternPreset",
+      "source_hash": "sha256:008e13be8de113eb5284253dc6762625de6744eb476c7bb9b6b1b5393546dd1a",
+      "source_anchor": "export function getPatternPreset(id: string): PatternPreset | null {"
+    },
+    {
+      "item": "presetBitmap",
+      "reviewed": true,
+      "intent": "按预设 id 解析 ASCII 行构造并返回对应 Bitmap，未知 id 返回 null。",
+      "source_span": [
+        91,
+        94
+      ],
+      "tree_path": "fn.presetBitmap",
+      "source_hash": "sha256:a1c8b7461dfa4e0074ab03c020b2f190759805961ae321eb6f673725e3b1cc15",
+      "source_anchor": "export function presetBitmap(id: string): Bitmap | null {"
+    },
+    {
+      "item": "presetParamValue",
+      "reviewed": true,
+      "intent": "按预设 id 生成可存入参数表的 \"<w>x<h>:<base64>\" 编码串，未知 id 返回空串。",
+      "source_span": [
+        97,
+        100
+      ],
+      "tree_path": "fn.presetParamValue",
+      "source_hash": "sha256:3aaa3a46b3aea25c25133403dd4e2c6cd2ca70e842f195f2775e4c946323aa45",
+      "source_anchor": "export function presetParamValue(id: string): string {"
+    }
+  ]
+}

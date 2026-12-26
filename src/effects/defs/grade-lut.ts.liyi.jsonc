@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-lut.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        15,
+        15
+      ],
+      "source_hash": "sha256:b8d6aa5a789df4d2053095e3076e9ec9fbb24827ddc68d46052b08f14d7b4181",
+      "source_anchor": "export const id = 'grade-lut';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        16,
+        16
+      ],
+      "source_hash": "sha256:4b5847af06b578ac1ea5cc1fe482dce5105b07b841daa0b48bd072d2d952b326",
+      "source_anchor": "export const nameKey: MessageKey = 'fx.gradeLut';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义 3D LUT 调色参数表：仅声明查找表期望的输入色彩空间 space（srgb / linear / logc，默认 srgb）；.cube 素材 id 通过保留键 values['lutAssetId'] 传递。",
+      "source_span": [
+        17,
+        29
+      ],
+      "source_hash": "sha256:18d64a333ecb3602adfdb8d369296e45e70508a95634d9b4f4a871f8490f58d5",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

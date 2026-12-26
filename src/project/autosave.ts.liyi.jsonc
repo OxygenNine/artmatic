@@ -1,0 +1,211 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "autosave.ts",
+  "specs": [
+    {
+      "item": "AutosaveStatus",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        26
+      ],
+      "tree_path": "type.AutosaveStatus",
+      "source_hash": "sha256:b9695f41bb9eeaff54bb5ccf64b07249634e56f1cc815bfa9f5f3e6f8b29ac47",
+      "source_anchor": "export type AutosaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'degraded' | 'error';"
+    },
+    {
+      "item": "AutosaveSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        28,
+        37
+      ],
+      "tree_path": "interface.AutosaveSnapshot",
+      "source_hash": "sha256:694146ac4c27654759ff4e667f23ea49487070fd03ec017451b0674a3477e09f",
+      "source_anchor": "export interface AutosaveSnapshot {"
+    },
+    {
+      "item": "AutosaveDeps",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        62
+      ],
+      "tree_path": "interface.AutosaveDeps",
+      "source_hash": "sha256:2d73385bc9b6a0287cdf82e9241ddf72ba7911672a2b14b32d01a68222cd09dc",
+      "source_anchor": "export interface AutosaveDeps {"
+    },
+    {
+      "item": "AutosaveTimer",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        64,
+        67
+      ],
+      "tree_path": "interface.AutosaveTimer",
+      "source_hash": "sha256:5e297b2122970d168ea4e658f3f79b5892547c79d6d7fcd41fd7a4f78f52d6bb",
+      "source_anchor": "export interface AutosaveTimer {"
+    },
+    {
+      "item": "Autosave",
+      "reviewed": true,
+      "intent": "自动保存编排器：以防抖与单飞互斥执行写入、支持手动保存取消让路，并在正式写失败时降级到草稿写盘且通知状态。",
+      "source_span": [
+        74,
+        232
+      ],
+      "tree_path": "class.Autosave",
+      "source_hash": "sha256:0707da41882a6bad25dfbd8b7e4a3566d7ded2bb299bf1a5fb57d5145f837c6b",
+      "source_anchor": "export class Autosave {"
+    },
+    {
+      "item": "Autosave::constructor",
+      "reviewed": true,
+      "intent": "初始化防抖间隔（默认 2000 ms）与可注入的定时器适配。",
+      "source_span": [
+        90,
+        93
+      ],
+      "tree_path": "class.Autosave::method.constructor",
+      "source_hash": "sha256:507180283113baa8a08ab5d74a2084802476d08662bae68504faeffd265594de",
+      "source_anchor": "  constructor(private readonly deps: AutosaveDeps) {"
+    },
+    {
+      "item": "Autosave::schedule",
+      "reviewed": true,
+      "intent": "未销毁时检查 shouldWrite：无须写入则 cancel；正在写入则置 again 合并后到请求；否则设 'pending' 并重置防抖定时器。",
+      "source_span": [
+        102,
+        118
+      ],
+      "tree_path": "class.Autosave::method.schedule",
+      "source_hash": "sha256:c1fb5091bb45d583e3431879fc29fb607df7551754b68b5fd980345a4c155f8d",
+      "source_anchor": "  schedule(): void {"
+    },
+    {
+      "item": "Autosave::cancel",
+      "reviewed": true,
+      "intent": "清除挂起定时器、清空 again 并置 cancelled=true 阻止在途循环继续续写，未运行且处于 'pending' 时状态回退 'idle'。",
+      "source_span": [
+        124,
+        129
+      ],
+      "tree_path": "class.Autosave::method.cancel",
+      "source_hash": "sha256:6f0d2e18bd2d8a2cc3fa2673ad44236998db869929ca20050d6859b37597387d",
+      "source_anchor": "  cancel(): void {"
+    },
+    {
+      "item": "Autosave::idle",
+      "reviewed": true,
+      "intent": "若当前未运行则立即返回已兑现 Promise，否则排队等待本轮写入完成。",
+      "source_span": [
+        132,
+        135
+      ],
+      "tree_path": "class.Autosave::method.idle",
+      "source_hash": "sha256:14f3e4bdfa9b4ce94683edf6984530325f1f5554ba9e2930468454bd25d5a0b8",
+      "source_anchor": "  idle(): Promise<void> {"
+    },
+    {
+      "item": "Autosave::flushNow",
+      "reviewed": true,
+      "intent": "清除防抖定时器并立即触发保存；若已有写入在途则等待其结束，避免重复叠加一轮。",
+      "source_span": [
+        138,
+        147
+      ],
+      "tree_path": "class.Autosave::method.flushNow",
+      "source_hash": "sha256:5aa2c1e25f4e6cf8246a6642256e437d4188bed759a09f5f3942d8e61985dbe1",
+      "source_anchor": "  async flushNow(): Promise<void> {"
+    },
+    {
+      "item": "Autosave::dispose",
+      "reviewed": true,
+      "intent": "标记已销毁并调用 cancel 停止后续调度与定时器。",
+      "source_span": [
+        149,
+        152
+      ],
+      "tree_path": "class.Autosave::method.dispose",
+      "source_hash": "sha256:6e201b447629dd590052319b609673b16343813242994dc7212effe4e940dcc4",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "Autosave::shouldWrite",
+      "reviewed": true,
+      "intent": "判断是否同时存在有效快照且 dirty() 为真。",
+      "source_span": [
+        156,
+        159
+      ],
+      "tree_path": "class.Autosave::method.shouldWrite",
+      "source_hash": "sha256:843b4fbe382444c8c59e9f3a812f2e4d030399fcb80a3fdc66641985e22a7edd",
+      "source_anchor": "  private shouldWrite(): boolean {"
+    },
+    {
+      "item": "Autosave::run",
+      "reviewed": true,
+      "intent": "单飞执行保存循环：若 canWrite() 为假则置 deferred 并在 finally（未取消时）重新 schedule；期间收到 again 且未取消则循环使用最新快照重写；结束后唤醒所有 idle 等待者。",
+      "source_span": [
+        161,
+        191
+      ],
+      "tree_path": "class.Autosave::method.run",
+      "source_hash": "sha256:b4acd79997cc5ce88288c50ce59975ac148667358212913c72ee782fdcb565a1",
+      "source_anchor": "  private async run(): Promise<void> {"
+    },
+    {
+      "item": "Autosave::write",
+      "reviewed": true,
+      "intent": "formal 为真时优先调用 writeFormal，成功设 'saved'；失败或非 formal 时退回 writeDraft，按是否存在 formalError 置 'degraded' 或 'saved'，两者皆败设 'error' 并记录详情。",
+      "source_span": [
+        193,
+        219
+      ],
+      "tree_path": "class.Autosave::method.write",
+      "source_hash": "sha256:168cad2adc5ecb14664c997a51735f6205d9eb8b0eaa252a3673370c43328f40",
+      "source_anchor": "  private async write(snap: AutosaveSnapshot): Promise<void> {"
+    },
+    {
+      "item": "Autosave::setStatus",
+      "reviewed": true,
+      "intent": "更新状态与仅在 'degraded'/'error' 保留的 detail，并触发 deps.onStatus 回调。",
+      "source_span": [
+        221,
+        225
+      ],
+      "tree_path": "class.Autosave::method.setStatus",
+      "source_hash": "sha256:035c7f74860426bd6a8198cbd4d5e74391c3dc8ace498627935c68ed31494df5",
+      "source_anchor": "  private setStatus(status: AutosaveStatus, detail?: string): void {"
+    },
+    {
+      "item": "Autosave::clearTimer",
+      "reviewed": true,
+      "intent": "若存在活动定时器句柄则调用 timer.clear 并置空。",
+      "source_span": [
+        227,
+        231
+      ],
+      "tree_path": "class.Autosave::method.clearTimer",
+      "source_hash": "sha256:e6149bb33b11fdc91be47ca25985d39763b92c55df42ed792d551b59b546ee48",
+      "source_anchor": "  private clearTimer(): void {"
+    },
+    {
+      "item": "errText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        234,
+        236
+      ],
+      "tree_path": "fn.errText",
+      "source_hash": "sha256:87ebaf98de6a85d421e52de0e307f2ea1739527ed078b115381f51aac1c68202",
+      "source_anchor": "function errText(e: unknown): string {"
+    }
+  ]
+}

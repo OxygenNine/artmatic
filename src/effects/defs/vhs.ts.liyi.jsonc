@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "vhs.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:04942ba2b6ec6f0a0c9341a37d41fb8b17e485bc03286957f1aa6d73d5ce84ee",
+      "source_anchor": "export const id = 'vhs';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:ed05ec62543ca7bfe79581333a3fe900f5ec068cf356bad552ba2e7c6c1a37b5",
+      "source_anchor": "export const nameKey = 'fx.vhs';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义 VHS 磁带特效参数：静态噪点与失真强度 static（0..1，默认 0.5）、时间速率 speed（0.1..5，默认 1）与跟踪条强度 tracking（0..1，默认 0.5）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:cd3f3fcbf7d45ec1750d11afeef3aa6f8cee4d28bbf9ef25b343a7307fc5a0a7",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

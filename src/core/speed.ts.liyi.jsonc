@@ -1,0 +1,150 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/speed.ts",
+  "specs": [
+    {
+      "item": "SPEED_CURVE_KEY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:dfb1ad3a8c48296b7663baf25cab13a53d07784a07b79e189aec313e80b880bb",
+      "source_anchor": "export const SPEED_CURVE_KEY = 'speed';"
+    },
+    {
+      "item": "SpeedCarrier",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        38,
+        43
+      ],
+      "tree_path": "interface.SpeedCarrier",
+      "source_hash": "sha256:2988462ccec78b28546ad8a0028a22e44c9b53f1d03a54fccaa660ba9eeff82e",
+      "source_anchor": "export interface SpeedCarrier {"
+    },
+    {
+      "item": "baseSpeedOf",
+      "reviewed": true,
+      "intent": "返回无曲线时的静态播放速率；非视频源或非正/非有限值一律按 1 处理（负速只能通过速度曲线表达）。",
+      "source_span": [
+        51,
+        55
+      ],
+      "tree_path": "fn.baseSpeedOf",
+      "source_hash": "sha256:ca6ce54c6538926bbffb064b7de768d2c4c9aab9d4c7f4b72512fbbc5b83df34",
+      "source_anchor": "export function baseSpeedOf(clip: SpeedCarrier): number {"
+    },
+    {
+      "item": "speedCurveOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        57,
+        59
+      ],
+      "tree_path": "fn.speedCurveOf",
+      "source_hash": "sha256:14523618f0b2d27954a3346277439a1e3c0180724a63a9a4aeac2a3290821496",
+      "source_anchor": "export function speedCurveOf(clip: SpeedCarrier): Curve | undefined {"
+    },
+    {
+      "item": "hasSpeedCurve",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        61,
+        63
+      ],
+      "tree_path": "fn.hasSpeedCurve",
+      "source_hash": "sha256:07601990bc07385d6e830bbec5ea807c0f9654787b5a667313a4448a6c4b673e",
+      "source_anchor": "export function hasSpeedCurve(clip: SpeedCarrier): boolean {"
+    },
+    {
+      "item": "speedAt",
+      "reviewed": true,
+      "intent": "求值片段在绝对时刻 tAbs 的瞬时速度（支持负值倒放）；存在速度曲线时以曲线为唯一真源，结果非有限时回落静态速度。",
+      "source_span": [
+        66,
+        71
+      ],
+      "tree_path": "fn.speedAt",
+      "source_hash": "sha256:e71e565405945ce2a852e4ec9b72cdf3f4c664e5e8bb7b5b1d3126355894f68d",
+      "source_anchor": "export function speedAt(clip: SpeedCarrier, tAbs: number, grid?: BeatGrid): number {"
+    },
+    {
+      "item": "speedIntegralOf",
+      "reviewed": true,
+      "intent": "计算时间区间 [from, to] 内速度的定积分（消耗素材秒数，反向区间为负）；无曲线或曲线产生非有限值时退回常速乘法。",
+      "source_span": [
+        78,
+        91
+      ],
+      "tree_path": "fn.speedIntegralOf",
+      "source_hash": "sha256:61e296686aa1f60d2f803346156c45536917327c24ff68b796e1dd580a1c5d1f",
+      "source_anchor": "export function speedIntegralOf("
+    },
+    {
+      "item": "mediaOffsetOf",
+      "reviewed": true,
+      "intent": "计算从片段起点到 tAbs 消耗的素材偏移秒数；tAbs 早于 clip.start 时返回 0 以呈现首帧而非负时间。",
+      "source_span": [
+        99,
+        103
+      ],
+      "tree_path": "fn.mediaOffsetOf",
+      "source_hash": "sha256:49f4dcbc6c84190e952601add4970bd0ed81e4c38767a3dac0821c310b530a28",
+      "source_anchor": "export function mediaOffsetOf(clip: SpeedCarrier, tAbs: number, grid?: BeatGrid): number {"
+    },
+    {
+      "item": "mediaTimeOf",
+      "reviewed": true,
+      "intent": "计算片段在绝对时刻 tAbs 对应的素材内时间（srcIn + 积分偏移），作为取帧与音轨读取的唯一映射。",
+      "source_span": [
+        106,
+        108
+      ],
+      "tree_path": "fn.mediaTimeOf",
+      "source_hash": "sha256:0c96f3323f00b544ec0de8c609143f473aa3321925c96f948b7a0426c072d2e8",
+      "source_anchor": "export function mediaTimeOf(clip: SpeedCarrier, tAbs: number, grid?: BeatGrid): number {"
+    },
+    {
+      "item": "sourceRangeOf",
+      "reviewed": true,
+      "intent": "计算整段片段覆盖的素材时间极值区间 [from, to]（from ≤ to），通过固定步长与 key 点采样捕获负速倒放折返点。",
+      "source_span": [
+        117,
+        139
+      ],
+      "tree_path": "fn.sourceRangeOf",
+      "source_hash": "sha256:6c86d7cca08bb373f48ddb62864ee7d41b49ea895fa9ebfa09f2034a993306ff",
+      "source_anchor": "export function sourceRangeOf("
+    },
+    {
+      "item": "minSpeedOf",
+      "reviewed": true,
+      "intent": "采样估算片段区间内的最小瞬时速度，供音频规划判断内嵌音轨是否因含 ≤0 速度而必须静音。",
+      "source_span": [
+        148,
+        158
+      ],
+      "tree_path": "fn.minSpeedOf",
+      "source_hash": "sha256:9e750d62b44db17da0284a78ab0083d088c66100c4644edf8ba6720d66795829",
+      "source_anchor": "export function minSpeedOf(clip: SpeedCarrier, grid?: BeatGrid): number {"
+    },
+    {
+      "item": "sampleTimes",
+      "reviewed": true,
+      "intent": "生成确定性的片段内采样时刻（固定网格、首尾端及所有换算后的 key 落点），用于捕获 step/负速折返极值。",
+      "source_span": [
+        166,
+        184
+      ],
+      "tree_path": "fn.sampleTimes",
+      "source_hash": "sha256:ba850ce6bab05c66c2760046129919692965e5cfc1b56406beee63d44ea3f266",
+      "source_anchor": "function sampleTimes(clip: SpeedCarrier, dur: number, grid?: BeatGrid): number[] {"
+    }
+  ]
+}

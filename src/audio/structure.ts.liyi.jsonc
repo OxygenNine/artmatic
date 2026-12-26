@@ -1,0 +1,329 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "structure.ts",
+  "specs": [
+    {
+      "item": "STRUCTURE_VERSION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:ec57c15632f3512ff80a86e40ac8fb192b9b108a05f04e4edca824a88f5b37ce",
+      "source_anchor": "export const STRUCTURE_VERSION = 1 as const;"
+    },
+    {
+      "item": "MusicRole",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        43,
+        43
+      ],
+      "tree_path": "type.MusicRole",
+      "source_hash": "sha256:8752781f0af3ebac104edf1701b90cf1a821e51c84c67b5dd549581d062705cf",
+      "source_anchor": "export type MusicRole = 'intro' | 'build' | 'drop' | 'breakdown' | 'outro' | 'section';"
+    },
+    {
+      "item": "DEFAULT_MIN_SECTION_BARS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        63,
+        63
+      ],
+      "source_hash": "sha256:c7b979b2fc3377fc1a9a0f6e6e6ded7f4c1ef5220869ff665d6900d36dec7a90",
+      "source_anchor": "export const DEFAULT_MIN_SECTION_BARS = 4;"
+    },
+    {
+      "item": "BarRow",
+      "reviewed": true,
+      "intent": "单个小节的离线声学与结构度量，含工程时刻起止、特征均值、五段能量占比、p10/p90 能量（0..3）、多尺度 novelty（0..1）、12 维 chroma 中位数与静音标识。",
+      "source_span": [
+        94,
+        118
+      ],
+      "tree_path": "interface.BarRow",
+      "source_hash": "sha256:2a0a2d528d8311870e5534851bca462fe48a985a81cb3d296d9b7efe302d4105",
+      "source_anchor": "export interface BarRow {"
+    },
+    {
+      "item": "MusicSection",
+      "reviewed": true,
+      "intent": "聚类与标注后的音乐段落描述，含稳定段落 id、字母标签、工程时间与小节跨度、能量均值及与前段差值、亮度/噪度、入口新奇度、角色推断与簇号。",
+      "source_span": [
+        120,
+        151
+      ],
+      "tree_path": "interface.MusicSection",
+      "source_hash": "sha256:816f042d01ae0c721495974315d59a6a793d96e9577999745599547f3a54da64",
+      "source_anchor": "export interface MusicSection {"
+    },
+    {
+      "item": "DropRow",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        153,
+        162
+      ],
+      "tree_path": "interface.DropRow",
+      "source_hash": "sha256:d6a37912386be053a874270a47d0f8251a3b2d97670dbec91355c397e3d3207f",
+      "source_anchor": "export interface DropRow {"
+    },
+    {
+      "item": "MusicMap",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        164,
+        179
+      ],
+      "tree_path": "interface.MusicMap",
+      "source_hash": "sha256:0483b93d5102ac66082435f5d092386aca81208e8c657b256919a5118a806954",
+      "source_anchor": "export interface MusicMap {"
+    },
+    {
+      "item": "StructureInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        181,
+        195
+      ],
+      "tree_path": "interface.StructureInput",
+      "source_hash": "sha256:91748dc77004a2d13308ee6bb8817b789ad6b60dd27044b9f87a69f624c8d8b8",
+      "source_anchor": "export interface StructureInput {"
+    },
+    {
+      "item": "buildMusicMap",
+      "reviewed": true,
+      "intent": "确定性小节级结构分析：将窗内整数小节聚合为 10 维 z-score+L2 音色向量与逐音级 chroma 中位数，用可分离 2L 项多尺度（2/4/8 小节）Foote 核计算 novelty 并按局部极大、z>=0.5 与 minSectionBars 贪心挑界（最多 24 段），映射 p10/p90 能量后对段落聚类并推断角色与 drop 列表。",
+      "source_span": [
+        197,
+        502
+      ],
+      "tree_path": "fn.buildMusicMap",
+      "source_hash": "sha256:937f914a317f726cdcfcc2e947e2e203e985d52c04399b5f9e28f967185d457d",
+      "source_anchor": "export function buildMusicMap(input: StructureInput): MusicMap {"
+    },
+    {
+      "item": "SectionSeed",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        506,
+        517
+      ],
+      "tree_path": "interface.SectionSeed",
+      "source_hash": "sha256:15baaeaaed47ebac58bc6141d608bc68ed6ef3c056fed272b80e0c8e30f0a0f2",
+      "source_anchor": "interface SectionSeed {"
+    },
+    {
+      "item": "aggregateSection",
+      "reviewed": true,
+      "intent": "按小节时长加权平均段落声学指标，并生成聚类特征向量：存在有效 chroma 时将音级均值 L2 归一与音色均值 L2 归一各乘 0.7 拼接（22 维），否则仅用 10 维音色向量。",
+      "source_span": [
+        521,
+        598
+      ],
+      "tree_path": "fn.aggregateSection",
+      "source_hash": "sha256:eddd4f92ae445d58f504fb97ff64643d8e4127e2a4f425f0bae4ca2e82af7e9a",
+      "source_anchor": "function aggregateSection("
+    },
+    {
+      "item": "clusterByContent",
+      "reviewed": true,
+      "intent": "按时间顺序贪心合并段落至相似度最高的现有簇（含音高用 0.8 阈值、纯音色用 0.9 阈值，平局取小簇号），簇数超过 8 时迭代合并最相似簇对，最后按首次出现重排簇号。",
+      "source_span": [
+        606,
+        671
+      ],
+      "tree_path": "fn.clusterByContent",
+      "source_hash": "sha256:88d020e9d7ecc5afc6221f941e36477c3ad201dcdd9f4cf2484694d603c750ea",
+      "source_anchor": "function clusterByContent(seeds: SectionSeed[]): number[] {"
+    },
+    {
+      "item": "recomputeCentroid",
+      "reviewed": true,
+      "intent": "对簇内成员的 clusterVec 逐维求和并原地 L2 归一，更新簇质心。",
+      "source_span": [
+        673,
+        682
+      ],
+      "tree_path": "fn.recomputeCentroid",
+      "source_hash": "sha256:9c612fda68a1193a902445581ec2d1be24ef1b0da91a40c628655a4f8aae6ab1",
+      "source_anchor": "function recomputeCentroid(target: { members: number[]; centroid: Float64Array }, seeds: SectionSeed[]): void {"
+    },
+    {
+      "item": "similarity",
+      "reviewed": true,
+      "intent": "计算两向量的内容相似度：含 12 维音高块时枚举 12 次循环移位取最大以实现移调不变并累加音色块点积，纯音色向量直接点乘。",
+      "source_span": [
+        690,
+        703
+      ],
+      "tree_path": "fn.similarity",
+      "source_hash": "sha256:b09ba47cc67aa6deca0dc54caca49fd13df5ffe416828253ef1dab3c263b03f0",
+      "source_anchor": "function similarity(a: Float64Array, b: Float64Array): number {"
+    },
+    {
+      "item": "lettersFor",
+      "reviewed": true,
+      "intent": "按簇号最大值生成从 'A' 起递增的大写字母表（封顶 'Z'）。",
+      "source_span": [
+        705,
+        711
+      ],
+      "tree_path": "fn.lettersFor",
+      "source_hash": "sha256:1c6869b83a2e4322b818923620de17edb03da3f1568f99f4e106a48e6d656cb2",
+      "source_anchor": "function lettersFor(assign: readonly number[]): string[] {"
+    },
+    {
+      "item": "classifyRole",
+      "reviewed": true,
+      "intent": "按能量、前后能量跃迁、入口新奇度、段落小节数与首尾位置启发式判定角色（依次检查 drop、intro、outro、breakdown、build、默认 section）及 0..0.9 置信度。",
+      "source_span": [
+        715,
+        746
+      ],
+      "tree_path": "fn.classifyRole",
+      "source_hash": "sha256:d375ca3ca9f33dc772cd030adc0fdb8199c61fbe0829ea0e552453d3efa73c15",
+      "source_anchor": "function classifyRole("
+    },
+    {
+      "item": "noveltyCurve",
+      "reviewed": true,
+      "intent": "用半宽 half、共 2*half 项的可分离高斯棋盘核沿小节特征序列（边界反射钳位）计算未归一 Foote novelty 曲线，按 (Σ|c|)² 归一化使不同尺度幅值可比。",
+      "source_span": [
+        760,
+        793
+      ],
+      "tree_path": "fn.noveltyCurve",
+      "source_hash": "sha256:e4af1f682c8abd68cd64b51d98b038bb5f33d797ad6cf8ca148849d28c924cfb",
+      "source_anchor": "function noveltyCurve("
+    },
+    {
+      "item": "reflect",
+      "reviewed": true,
+      "intent": "将越界整数下标以周期 2*(n-1) 对称反射折回 [0, n-1]，n <= 1 时返回 0。",
+      "source_span": [
+        796,
+        802
+      ],
+      "tree_path": "fn.reflect",
+      "source_hash": "sha256:0520bfbb3687ab326ecc7adf6061424a8628d6b6a75a65c603a84d71a200bb1e",
+      "source_anchor": "function reflect(i: number, n: number): number {"
+    },
+    {
+      "item": "zNormalize",
+      "reviewed": true,
+      "intent": "计算数组 z-score 并将负值压为 0；标准差 <= 1e-9 时返回全 0。",
+      "source_span": [
+        805,
+        821
+      ],
+      "tree_path": "fn.zNormalize",
+      "source_hash": "sha256:eca2855789ac2b2618c21634c434a2854ee2446ab8658290b649609780fe8fb1",
+      "source_anchor": "function zNormalize(a: Float64Array): Float64Array {"
+    },
+    {
+      "item": "dot",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        824,
+        829
+      ],
+      "tree_path": "fn.dot",
+      "source_hash": "sha256:e5a05550162382bae9507daaa3d5bfeae0162d65bcec22ca6aac1577073ff5bf",
+      "source_anchor": "function dot(a: Float64Array, b: Float64Array): number {"
+    },
+    {
+      "item": "l2Normalize",
+      "reviewed": true,
+      "intent": "就地对向量做 L2 归一化；范数 <= 1e-12 时保持原样。",
+      "source_span": [
+        831,
+        837
+      ],
+      "tree_path": "fn.l2Normalize",
+      "source_hash": "sha256:c51d88bb689dd9f2eddc951233c13f6964b21ed95260e263a9e12e97ae7ab61f",
+      "source_anchor": "function l2Normalize(v: Float64Array): void {"
+    },
+    {
+      "item": "barChroma",
+      "reviewed": true,
+      "intent": "在帧区间 [f0, f1] 内按步长抽样最多 64 帧，逐音级取排序中位数后 L2 归一并冻结返回；无有效能量或空区间返回 ZERO_CHROMA。",
+      "source_span": [
+        844,
+        865
+      ],
+      "tree_path": "fn.barChroma",
+      "source_hash": "sha256:b6c01459fb2644f59346f63eac1ee780b347554af13815535bfd990271fbec22",
+      "source_anchor": "function barChroma(chroma: Float32Array, f0: number, f1: number): readonly number[] {"
+    },
+    {
+      "item": "onsetsIn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        868,
+        871
+      ],
+      "tree_path": "fn.onsetsIn",
+      "source_hash": "sha256:110ae5f9b03077106438ce2067d725eda73129b02d76b598c49f6fc997a57ec1",
+      "source_anchor": "function onsetsIn(onsets: Float32Array, a0: number, a1: number): number {"
+    },
+    {
+      "item": "lowerBound",
+      "reviewed": true,
+      "intent": "二分查找升序 Float32Array 中第一个 >= t 的下标。",
+      "source_span": [
+        874,
+        883
+      ],
+      "tree_path": "fn.lowerBound",
+      "source_hash": "sha256:9e061c6e5c31bf75c21665fe2b084c80312005755b91b27abe8b87bcb77090fa",
+      "source_anchor": "function lowerBound(sorted: Float32Array, t: number): number {"
+    },
+    {
+      "item": "percentile",
+      "reviewed": true,
+      "intent": "不修改原数组地拷贝排序后取 round(p * (n - 1)) 位置的分位值；空数组返回 0。",
+      "source_span": [
+        886,
+        892
+      ],
+      "tree_path": "fn.percentile",
+      "source_hash": "sha256:82ea5770009a4b1f870dc1d51a5743e4ee4541d60ac31bca3d5b0b53fd7e41da",
+      "source_anchor": "function percentile(a: Float64Array, p: number): number {"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        894,
+        896
+      ],
+      "tree_path": "fn.clamp01",
+      "source_hash": "sha256:aa46e7ee0d74bc602c774450544526e6b64d88c02407833e3753a28e105732fe",
+      "source_anchor": "function clamp01(v: number): number {"
+    },
+    {
+      "item": "clampInt",
+      "reviewed": true,
+      "intent": "将数值夹入 [lo, hi]，非有限值回落到 lo。",
+      "source_span": [
+        898,
+        901
+      ],
+      "tree_path": "fn.clampInt",
+      "source_hash": "sha256:6be8a5545962b3329fe9101913a186f86e85b3c1d8928288a6345f24b5a14c8d",
+      "source_anchor": "function clampInt(v: number, lo: number, hi: number): number {"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "focus.ts",
+  "specs": [
+    {
+      "item": "isTextEditable",
+      "reviewed": true,
+      "intent": "判断目标元素是否为原生 INPUT/SELECT/TEXTAREA 或 contentEditable 可编辑元素。",
+      "source_span": [
+        13,
+        17
+      ],
+      "tree_path": "fn.isTextEditable",
+      "source_hash": "sha256:e6c3a3d535b3a5747eebe3edc3ae4260befa28dd9de45a5a05b0b4b5b63bb823",
+      "source_anchor": "export function isTextEditable(el: Element | null): boolean {"
+    },
+    {
+      "item": "isExempt",
+      "reviewed": true,
+      "intent": "判断事件目标是否位于文本输入控件或带 data-exempt 标记的自研控件内，指示全局快捷键让路。",
+      "source_span": [
+        20,
+        24
+      ],
+      "tree_path": "fn.isExempt",
+      "source_hash": "sha256:eb44478a6d5c603235522dc0b0f5a65ac40f24f5e12bab7b1edaccfd8defc9bb",
+      "source_anchor": "export function isExempt(target: EventTarget | null): boolean {"
+    },
+    {
+      "item": "ownsSpaceKey",
+      "reviewed": true,
+      "intent": "判断元素是否属于自行消费 Space 键的 ARIA 角色，显式放行原生 BUTTON 与 role=button 以避免阻塞全局 Space 播放。",
+      "source_span": [
+        51,
+        57
+      ],
+      "tree_path": "fn.ownsSpaceKey",
+      "source_hash": "sha256:67abf73f64465b591d86a08feacba30e5bca4662157bace247f7e9f7fe519ad0",
+      "source_anchor": "export function ownsSpaceKey(el: Element | null): boolean {"
+    },
+    {
+      "item": "activeElementOwnsSpace",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        60,
+        63
+      ],
+      "tree_path": "fn.activeElementOwnsSpace",
+      "source_hash": "sha256:96881e945816a78f0b27ef553f727ba74d69e6c751f2d760b68bb94eec07d10f",
+      "source_anchor": "export function activeElementOwnsSpace(): boolean {"
+    },
+    {
+      "item": "shiftDigitOf",
+      "reviewed": true,
+      "intent": "仅在单按 Shift（不含 Ctrl/Alt/Meta）且 code 匹配 Digit1..9 或 Numpad1..9 时解析返回对应数字，否则返回 null。",
+      "source_span": [
+        74,
+        78
+      ],
+      "tree_path": "fn.shiftDigitOf",
+      "source_hash": "sha256:7e1d731a09ee5231153cd2b58ecd522494afc57d398683b86c0a1a0654141e95",
+      "source_anchor": "export function shiftDigitOf(e: KeyboardEvent): number | null {"
+    },
+    {
+      "item": "focusablesIn",
+      "reviewed": true,
+      "intent": "按 DOM 顺序收集 root 内可用可聚焦节点，通过 getClientRects().length > 0 过滤隐藏元素以兼容 position:fixed 浮层。",
+      "source_span": [
+        101,
+        105
+      ],
+      "tree_path": "fn.focusablesIn",
+      "source_hash": "sha256:5b2d01044f8f839d44093a0d0f4928b80161358fe9f154ea7cf03ff1de216ac7",
+      "source_anchor": "export function focusablesIn(root: HTMLElement): HTMLElement[] {"
+    }
+  ]
+}

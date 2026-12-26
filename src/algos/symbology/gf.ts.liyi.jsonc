@@ -1,0 +1,112 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "gf.ts",
+  "specs": [
+    {
+      "item": "GaloisField",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        13,
+        22
+      ],
+      "tree_path": "interface.GaloisField",
+      "source_hash": "sha256:36e65c9bcd0b439f2b4396d09328e84c31e3987d6d4b5f0a55abac901aceb6a7",
+      "source_anchor": "export interface GaloisField {"
+    },
+    {
+      "item": "galoisField",
+      "reviewed": true,
+      "intent": "按本原多项式 prim 与指数 m 构造 GF(2^m) 有限域对数/反对数查找表（exp 双倍长度免取模）及 mul/div 运算（除零抛异常）。",
+      "source_span": [
+        29,
+        58
+      ],
+      "tree_path": "fn.galoisField",
+      "source_hash": "sha256:faa62fa904874c04c11332ebe7661bc69bc4f9ddb0f49e08154b301800ed8cd3",
+      "source_anchor": "export function galoisField(prim: number, m: number): GaloisField {"
+    },
+    {
+      "item": "galoisField::mul",
+      "reviewed": true,
+      "intent": "查 log/exp 表完成有限域乘法，任一操作数为 0 返回 0。",
+      "source_span": [
+        47,
+        50
+      ],
+      "tree_path": "fn.galoisField::method.mul",
+      "source_hash": "sha256:bec5253866ced89ee31b81e8f713d58b6eaa00500d64aa659f49b71897d5b43d",
+      "source_anchor": "    mul(a: number, b: number): number {"
+    },
+    {
+      "item": "galoisField::div",
+      "reviewed": true,
+      "intent": "查 log/exp 表完成有限域除法（b===0 抛 Error，a===0 返回 0）。",
+      "source_span": [
+        51,
+        56
+      ],
+      "tree_path": "fn.galoisField::method.div",
+      "source_hash": "sha256:2fa07d434dffdf2551c1209742ba9aa31896c7a403512ade974a91ba598085e8",
+      "source_anchor": "    div(a: number, b: number): number {"
+    },
+    {
+      "item": "GF256_QR",
+      "reviewed": true,
+      "intent": "QR Code 使用的 8 位有限域实例 GF(256)（本原多项式 0x11d）。",
+      "source_span": [
+        69,
+        69
+      ],
+      "source_hash": "sha256:3a8ace161b7c08d13e4b7becdc26efea5cf447dfde4454987036798ecd82d132",
+      "source_anchor": "export const GF256_QR = galoisField(0x11d, 8);"
+    },
+    {
+      "item": "GF256_DM",
+      "reviewed": true,
+      "intent": "Data Matrix 与通用 8 位结构码使用的有限域实例 GF(256)（本原多项式 0x12d）。",
+      "source_span": [
+        70,
+        70
+      ],
+      "source_hash": "sha256:59cf773b9dcf635dae8fd7813eddd0a96e5ce40032799fa9e531aea40d953eb9",
+      "source_anchor": "export const GF256_DM = galoisField(0x12d, 8);"
+    },
+    {
+      "item": "GF16",
+      "reviewed": true,
+      "intent": "Aztec 4 位模式消息使用的有限域实例 GF(16)（本原多项式 0x13）。",
+      "source_span": [
+        71,
+        71
+      ],
+      "source_hash": "sha256:591e31908d0781f05f82914be1186e93864081f73c9416ac0f091a736e1fb06c",
+      "source_anchor": "export const GF16 = galoisField(0x13, 4);"
+    },
+    {
+      "item": "rsGeneratorPolynomial",
+      "reviewed": true,
+      "intent": "在指定有限域上构造 degree 阶 Reed-Solomon 生成多项式 Π(x-α^i)，系数按高次到常数排列。",
+      "source_span": [
+        78,
+        90
+      ],
+      "tree_path": "fn.rsGeneratorPolynomial",
+      "source_hash": "sha256:ebaba4d228d66ac2da5bbe18b5755633ca5aea3ae8b6e6ffbedda98d98c2fa90",
+      "source_anchor": "export function rsGeneratorPolynomial(gf: GaloisField, degree: number): Uint8Array {"
+    },
+    {
+      "item": "rsParity",
+      "reviewed": true,
+      "intent": "使用线性反馈移位寄存器算法在指定有限域上为输入码字计算 degree 个 Reed-Solomon 纠错码字。",
+      "source_span": [
+        97,
+        109
+      ],
+      "tree_path": "fn.rsParity",
+      "source_hash": "sha256:9cdc1a3f4ef333523fd8f0fd645d158f284c015c5c98b198d20907b596da2de7",
+      "source_anchor": "export function rsParity(gf: GaloisField, data: ArrayLike<number>, degree: number): Uint8Array {"
+    }
+  ]
+}

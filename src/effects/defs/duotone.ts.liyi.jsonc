@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "duotone.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'duotone'，与 glsl/duotone.ts 配对注册双色调特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:0c63d6a7ab1f51ebc4227f938c8e88bdb38a8472e03234089a9dc6075dd8e996",
+      "source_anchor": "export const id = 'duotone';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.duotone'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:df2039631ff14e93b827f1d9fcb8062f9abd6f25d3cc4f0ef735d8b4e90d15cb",
+      "source_anchor": "export const nameKey = 'fx.duotone';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义双色调特效参数表：shadowColor（color 默认 #00194d，暗部映射色）、highlightColor（color 默认 #ffaa00，亮部映射色）与 intensity（0..1 默认 1，双色调映射结果与原图的混合比例）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:9fdcc271ea3ab1df366e49f7b7e84699134604a47ff40f2364136376a0721271",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

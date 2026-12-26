@@ -1,0 +1,196 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scrub.ts",
+  "specs": [
+    {
+      "item": "Modifiers",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        23,
+        27
+      ],
+      "tree_path": "interface.Modifiers",
+      "source_hash": "sha256:f84b9218af237aaed64ff97b17d9a8f715af3c2a94f450455eb5c65c50ff9813",
+      "source_anchor": "export interface Modifiers {"
+    },
+    {
+      "item": "NO_MODIFIERS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:063729652a03e2f7fa16b73b51694959e8981786277261918a5a718b05485e88",
+      "source_anchor": "export const NO_MODIFIERS: Modifiers = { ctrl: false, alt: false, shift: false };"
+    },
+    {
+      "item": "ScrubConfig",
+      "reviewed": true,
+      "intent": "数字输入框横向拖拽微调配置，定义基础步长、可选上下界及每步像素数。",
+      "source_span": [
+        31,
+        37
+      ],
+      "tree_path": "interface.ScrubConfig",
+      "source_hash": "sha256:4de5effcf9266a076030c38646791cb27b98373b28c22c8ec18c32e3f3ebf74b",
+      "source_anchor": "export interface ScrubConfig {"
+    },
+    {
+      "item": "DEFAULT_PX_PER_STEP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:6c1a426a5a44c076f25f55b087019b0ada999737c03b23b18ccbbd6cfd796869",
+      "source_anchor": "export const DEFAULT_PX_PER_STEP = 4;"
+    },
+    {
+      "item": "SCRUB_THRESHOLD_PX",
+      "reviewed": true,
+      "intent": "判定拖拽进入数字框 scrub 模式的最小像素位移阈值（3px）。",
+      "source_span": [
+        42,
+        42
+      ],
+      "source_hash": "sha256:35123fa602876f9561daa0defcbd998a32b344d6f977bb0a3ef4655eac034744",
+      "source_anchor": "export const SCRUB_THRESHOLD_PX = 3;"
+    },
+    {
+      "item": "sensitivity",
+      "reviewed": true,
+      "intent": "根据 Alt（0.1 倍精细，优先）或 Shift（10 倍粗调）返回拖拽灵敏度倍率。",
+      "source_span": [
+        45,
+        50
+      ],
+      "tree_path": "fn.sensitivity",
+      "source_hash": "sha256:3e03c133522587038b1672f6900b89170627ecb8811f2df496a09fa66ba22fb2",
+      "source_anchor": "export function sensitivity(mods: Modifiers): number {"
+    },
+    {
+      "item": "effectiveStep",
+      "reviewed": true,
+      "intent": "计算修饰键倍率作用后的有效步长并保留 6 位小数以消除浮点尾差。",
+      "source_span": [
+        52,
+        57
+      ],
+      "tree_path": "fn.effectiveStep",
+      "source_hash": "sha256:8bca6bd72db41c6a38189f0a421c701b5a70e9da7ff3ce84a1c80f552f05f480",
+      "source_anchor": "export function effectiveStep(cfg: ScrubConfig, mods: Modifiers): number {"
+    },
+    {
+      "item": "modifiersEqual",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        59,
+        61
+      ],
+      "tree_path": "fn.modifiersEqual",
+      "source_hash": "sha256:948fc4d886f838750af9c3a83a24af2f0026eee50fabb4deb5d93d1a60a7fcab",
+      "source_anchor": "export function modifiersEqual(a: Modifiers, b: Modifiers): boolean {"
+    },
+    {
+      "item": "ScrubSession",
+      "reviewed": true,
+      "intent": "数字框单次拖拽手势会话状态，记录初始值、修饰键切换重设后的增量锚点及激活标记。",
+      "source_span": [
+        63,
+        71
+      ],
+      "tree_path": "interface.ScrubSession",
+      "source_hash": "sha256:f2ed19eaf68d2b3101f201d64474f24c9d1ac0ab159e46ee94211b0aa26c0c06",
+      "source_anchor": "export interface ScrubSession {"
+    },
+    {
+      "item": "beginScrub",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        73,
+        75
+      ],
+      "tree_path": "fn.beginScrub",
+      "source_hash": "sha256:5cc5c335e4c6d600d030bfe27d94dc9513f7eec1b78ba35e3c3a76115387a000",
+      "source_anchor": "export function beginScrub(value: number): ScrubSession {"
+    },
+    {
+      "item": "rebase",
+      "reviewed": true,
+      "intent": "修饰键变更时将增量锚点重置为当前数值与当前位移，保证灵敏度切换连续不跳值。",
+      "source_span": [
+        78,
+        80
+      ],
+      "tree_path": "fn.rebase",
+      "source_hash": "sha256:377aecf2a32d50638e49b2fd74545259ae8a4ce90d6835997ecbce951dded480",
+      "source_anchor": "export function rebase(s: ScrubSession, currentValue: number, dx: number): ScrubSession {"
+    },
+    {
+      "item": "shouldBeginScrub",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        82,
+        84
+      ],
+      "tree_path": "fn.shouldBeginScrub",
+      "source_hash": "sha256:9036dbe4a4eacb00dd8b375cfb134e792d82b0dec8406e1e172c3af3cec85950",
+      "source_anchor": "export function shouldBeginScrub(dx: number, threshold = SCRUB_THRESHOLD_PX): boolean {"
+    },
+    {
+      "item": "scrubValue",
+      "reviewed": true,
+      "intent": "根据相对锚点位移、修饰键倍率及 Ctrl 吸附规则计算新数值，按上下界钳制并随有效步长保留精度。",
+      "source_span": [
+        90,
+        110
+      ],
+      "tree_path": "fn.scrubValue",
+      "source_hash": "sha256:3c1f1b0f4377bb89a71e5f29d41e066c799ef9083f1b07b5454dc5d8fbf17976",
+      "source_anchor": "export function scrubValue("
+    },
+    {
+      "item": "commitValue",
+      "reviewed": true,
+      "intent": "对输入或调整后的原始数值执行范围钳制、可选步长量化及小数精度收口。",
+      "source_span": [
+        121,
+        135
+      ],
+      "tree_path": "fn.commitValue",
+      "source_hash": "sha256:cbbe1efd0f92f4315f9a3761ad3ab9c526e2d6fd37a3bbb3d6e9ce4885cfa79e",
+      "source_anchor": "export function commitValue("
+    },
+    {
+      "item": "parseValue",
+      "reviewed": true,
+      "intent": "将用户键入文本（兼容逗号小数点）解析为有限数值，未输入完的空串/负号/小数点返回 null。",
+      "source_span": [
+        138,
+        143
+      ],
+      "tree_path": "fn.parseValue",
+      "source_hash": "sha256:c44f1682fafd9d50824296626755847d2e36a6e4452216b8136773a68da4ea24",
+      "source_anchor": "export function parseValue(text: string): number | null {"
+    },
+    {
+      "item": "formatValue",
+      "reviewed": true,
+      "intent": "按指定小数位数四舍五入并格式化为定长小数串，非有限数值返回空串。",
+      "source_span": [
+        145,
+        148
+      ],
+      "tree_path": "fn.formatValue",
+      "source_hash": "sha256:d58c8919e9cda70d1ca0d8cbc3041eca0fcf644a2d0f1b3637c5b66797953c22",
+      "source_anchor": "export function formatValue(v: number, precision: number): string {"
+    }
+  ]
+}

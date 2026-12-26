@@ -1,0 +1,114 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-ops.ts",
+  "specs": [
+    {
+      "item": "WheelSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        34
+      ],
+      "tree_path": "interface.WheelSpec",
+      "source_hash": "sha256:c1356c3f1a81300796c062fb379230ffa52c17c68d8b0f7248844017ff2cbe59",
+      "source_anchor": "export interface WheelSpec {"
+    },
+    {
+      "item": "WHEELS",
+      "reviewed": true,
+      "intent": "定义 lift/gamma/gain/offset 四个调色轮盘的静态元数据（参数组前缀、i18n 键、数值范围、步长、中性基准值与可选 EV 单位）。",
+      "source_span": [
+        36,
+        76
+      ],
+      "source_hash": "sha256:2b6caa4cc74da2d51a00bca4387ca88197ac00530a68c2a21bb99e52ca54b612",
+      "source_anchor": "export const WHEELS: readonly WheelSpec[] = ["
+    },
+    {
+      "item": "readDirection",
+      "reviewed": true,
+      "intent": "从 EffectInstance.values 读取指定轮盘组的 r/g/b 三个方向分量，非有限值按 0 回退。",
+      "source_span": [
+        84,
+        86
+      ],
+      "tree_path": "fn.readDirection",
+      "source_hash": "sha256:1ab1b936b6163f9a93c8fffec6d4d3f199b170501e67f93b68f0c8a040edb63b",
+      "source_anchor": "export function readDirection(inst: EffectInstance, group: WheelSpec['group']): Rgb3 {"
+    },
+    {
+      "item": "readWheel",
+      "reviewed": true,
+      "intent": "读取指定轮盘组的方向分量并换算为色轮极坐标（angle 0..1、radius 钳制到 0..1 供手柄显示）。",
+      "source_span": [
+        89,
+        94
+      ],
+      "tree_path": "fn.readWheel",
+      "source_hash": "sha256:7d88f16314245f924391ce6468cc5f0e50bf5d5fb859d1fd083acb3e28677411",
+      "source_anchor": "export function readWheel(inst: EffectInstance, group: WheelSpec['group']): { angle: number; radius: number } {"
+    },
+    {
+      "item": "writeWheel",
+      "reviewed": true,
+      "intent": "将轮盘极坐标换算为三分量方向向量，保留四位小数并同步写入 EffectInstance.values 的 #r/#g/#b 键。",
+      "source_span": [
+        97,
+        106
+      ],
+      "tree_path": "fn.writeWheel",
+      "source_hash": "sha256:713c16a92e1aee402c817b620e054aa8dc71e8360586e18f8bacab8f04d7232a",
+      "source_anchor": "export function writeWheel("
+    },
+    {
+      "item": "round4",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        109,
+        111
+      ],
+      "tree_path": "fn.round4",
+      "source_hash": "sha256:f95ec8f63e06881fa79cf635fc62e5ce81bff65c488f0bfccf00634695b62e52",
+      "source_anchor": "function round4(v: number): number {"
+    },
+    {
+      "item": "isBasic",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        114,
+        116
+      ],
+      "tree_path": "fn.isBasic",
+      "source_hash": "sha256:9f769906a7d47839ab846c6a524fa8e806b137084a8c7c80cd24d1da76760cf6",
+      "source_anchor": "export function isBasic(inst: EffectInstance): boolean {"
+    },
+    {
+      "item": "resetBasic",
+      "reviewed": true,
+      "intent": "遍历 grade-basic 参数定义表，将实例的所有带默认值的参数（含四个轮盘与五个滑杆）重置为 defaultValue。",
+      "source_span": [
+        125,
+        129
+      ],
+      "tree_path": "fn.resetBasic",
+      "source_hash": "sha256:9a2400e572e3cfbaf159f7a8ad0eab53f4d5afe618b7942e90fc05d4720adde9",
+      "source_anchor": "export function resetBasic(inst: EffectInstance): void {"
+    },
+    {
+      "item": "gradeInstances",
+      "reviewed": true,
+      "intent": "按链顺序筛选出所有调色类特效实例（isGradeDef 为真）。",
+      "source_span": [
+        132,
+        134
+      ],
+      "tree_path": "fn.gradeInstances",
+      "source_hash": "sha256:af58fa3e21c137e2a4544f3c2c769b70bdf91d93ae425085dc8b317a028a0c15",
+      "source_anchor": "export function gradeInstances(chain: readonly EffectInstance[]): EffectInstance[] {"
+    }
+  ]
+}

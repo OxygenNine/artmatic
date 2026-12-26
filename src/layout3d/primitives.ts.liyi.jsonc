@@ -1,0 +1,138 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "primitives.ts",
+  "specs": [
+    {
+      "item": "ShapeType",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        25
+      ],
+      "tree_path": "type.ShapeType",
+      "source_hash": "sha256:1d70d43b98188fdcc1b72c0bf5cff351725e406e9ed918cdf0d31bd0a45bf569",
+      "source_anchor": "export type ShapeType ="
+    },
+    {
+      "item": "ParamKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        27
+      ],
+      "tree_path": "type.ParamKind",
+      "source_hash": "sha256:124c99c5620512ddc41a3e0d7717ba13001f3a7a0743e95902dafe7d2a91d330",
+      "source_anchor": "export type ParamKind = 'range' | 'int' | 'select';"
+    },
+    {
+      "item": "ParamSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        39
+      ],
+      "tree_path": "interface.ParamSpec",
+      "source_hash": "sha256:13ca0ab5680c11142696acad2ed0e761fe4726cf418f49daffe7ae4e5421264b",
+      "source_anchor": "export interface ParamSpec {"
+    },
+    {
+      "item": "ShapeGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        41
+      ],
+      "tree_path": "type.ShapeGroup",
+      "source_hash": "sha256:9515e11450319d1e22e97be91cfb16e1e666c7348c0f1fecc1c6d2577afdf683",
+      "source_anchor": "export type ShapeGroup = 'simple' | 'complex' | 'model' | 'outline';"
+    },
+    {
+      "item": "ShapeDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        43,
+        48
+      ],
+      "tree_path": "interface.ShapeDef",
+      "source_hash": "sha256:6c704437f606f419d0d440f026ad8ca4c7bd35b09a6d8467215304327098dfa3",
+      "source_anchor": "export interface ShapeDef {"
+    },
+    {
+      "item": "SHAPES",
+      "reviewed": true,
+      "intent": "定义 30 种参数化形状（simple/complex/model/outline 四组）的参数规格、取值范围、选项及默认值的目录真源。",
+      "source_span": [
+        64,
+        398
+      ],
+      "source_hash": "sha256:4db0aa63fd757d798366d7a6680c9d3b35bee6ef58f305d8c0d9168ed20fbd5b",
+      "source_anchor": "export const SHAPES: readonly ShapeDef[] = ["
+    },
+    {
+      "item": "shapeDef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        402,
+        404
+      ],
+      "tree_path": "fn.shapeDef",
+      "source_hash": "sha256:18ed8efb378b18a0ae3f675d0036ddca2eee1f9546118388da7e8791936d1fd2",
+      "source_anchor": "export function shapeDef(type: string): ShapeDef | undefined {"
+    },
+    {
+      "item": "isShapeType",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        406,
+        408
+      ],
+      "tree_path": "fn.isShapeType",
+      "source_hash": "sha256:0120d6dec6c7af1008a23ead65cf52c738f82188fb1b2ecac348b67073d181f4",
+      "source_anchor": "export function isShapeType(type: string): type is ShapeType {"
+    },
+    {
+      "item": "defaultShapeParams",
+      "reviewed": true,
+      "intent": "按形状目录抽取指定类型全部参数键的默认值映射。",
+      "source_span": [
+        410,
+        415
+      ],
+      "tree_path": "fn.defaultShapeParams",
+      "source_hash": "sha256:26d0c45c5981fb4c1362e0046948ee336eed3919014a1bdeebc517ca752cd6c9",
+      "source_anchor": "export function defaultShapeParams(type: ShapeType): Record<string, number | string> {"
+    },
+    {
+      "item": "mergeShapeParams",
+      "reviewed": true,
+      "intent": "按形状目录丢弃未知键、校验 select 选项并夹紧数值到 [min, max]，非法或缺失项回退默认值。",
+      "source_span": [
+        418,
+        435
+      ],
+      "tree_path": "fn.mergeShapeParams",
+      "source_hash": "sha256:73c081c4751f3863d6d4796bbcf87bed1c7dfa1cea9e900102b71f1a4b51a1c5",
+      "source_anchor": "export function mergeShapeParams("
+    },
+    {
+      "item": "shapeSignature",
+      "reviewed": true,
+      "intent": "按形状类型、seed 与目录参数顺序拼接几何缓存键签名。",
+      "source_span": [
+        438,
+        443
+      ],
+      "tree_path": "fn.shapeSignature",
+      "source_hash": "sha256:1cff51c0f0a419170c1df9f89e100cbbd52a16f692310adfd91c70fb5ac802c6",
+      "source_anchor": "export function shapeSignature(type: string, params: Record<string, number | string>, seed: number): string {"
+    }
+  ]
+}

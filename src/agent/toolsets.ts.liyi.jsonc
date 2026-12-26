@@ -1,0 +1,172 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "toolsets.ts",
+  "specs": [
+    {
+      "item": "ToolsetId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        15
+      ],
+      "tree_path": "type.ToolsetId",
+      "source_hash": "sha256:d5dbfdf167941f289683b510145d38cdfe9b32caea6a3a1fe0a1c330a7be0820",
+      "source_anchor": "export type ToolsetId = 'core' | 'typography' | 'plugin' | 'layout3d' | 'look';"
+    },
+    {
+      "item": "TOOLSET_IDS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        17,
+        23
+      ],
+      "source_hash": "sha256:5f7807004c188d192d3d3ef1d67051300c61cc144c42843466e77fa54caa465b",
+      "source_anchor": "export const TOOLSET_IDS: readonly ToolsetId[] = ["
+    },
+    {
+      "item": "TOOLSET_LABEL_KEYS",
+      "reviewed": true,
+      "intent": "五个工具集 id 到 i18n 显示文案键的映射表。",
+      "source_span": [
+        25,
+        31
+      ],
+      "source_hash": "sha256:e5273f25be48a3e962a3c031098b39e032f7f8267e3ede4b4b14784165fe95ac",
+      "source_anchor": "export const TOOLSET_LABEL_KEYS: Record<ToolsetId, MessageKey> = {"
+    },
+    {
+      "item": "META_TOOL_NAMES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:1225420028ae8abe7541ef15d4fc073b316d3892dadee4cb4420d8ea5833fa3e",
+      "source_anchor": "export const META_TOOL_NAMES = new Set(['toolsets', 'use_toolset']);"
+    },
+    {
+      "item": "isMetaTool",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        55,
+        57
+      ],
+      "tree_path": "fn.isMetaTool",
+      "source_hash": "sha256:39ef1771ac8eafa5e424bd4a10fa8704c6675ca76bad6f3f77559b4de9ba4571",
+      "source_anchor": "export function isMetaTool(name: string): boolean {"
+    },
+    {
+      "item": "toolsetOf",
+      "reviewed": true,
+      "intent": "按工具名前缀（typo_/plugin_/layout3d_）及 LOOK_TOOLS 集合判定工具所属工具集，未匹配者归入 core（与 MCP 网关对齐）。",
+      "source_span": [
+        60,
+        66
+      ],
+      "tree_path": "fn.toolsetOf",
+      "source_hash": "sha256:b68c24b1ca24835ad1e7ba15bcabaa022f7f8fefe8bb0272363400fb76c248e0",
+      "source_anchor": "export function toolsetOf(name: string): ToolsetId {"
+    },
+    {
+      "item": "initialToolsets",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        68,
+        70
+      ],
+      "tree_path": "fn.initialToolsets",
+      "source_hash": "sha256:ff4a5ffe51bef3bc0ca92c6ef5c9c2339d0e877df3ebec27ad42875d14d639e2",
+      "source_anchor": "export function initialToolsets(): Set<ToolsetId> {"
+    },
+    {
+      "item": "ToolsetToolLike",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        72,
+        75
+      ],
+      "tree_path": "interface.ToolsetToolLike",
+      "source_hash": "sha256:27b3d3d3c5e707d43be8324aa425f7be9dc436956f55e045a6e474608e29d87d",
+      "source_anchor": "export interface ToolsetToolLike {"
+    },
+    {
+      "item": "advertiseTools",
+      "reviewed": true,
+      "intent": "从可用工具中筛出本轮实际公布给模型的子集：meta 工具恒保留，其余仅保留已挂载工具集内的条目。",
+      "source_span": [
+        78,
+        83
+      ],
+      "tree_path": "fn.advertiseTools",
+      "source_hash": "sha256:c0d0e783a89718d39c7fb478c1078e4616153928ec0a668cb4a6751d8a31b934",
+      "source_anchor": "export function advertiseTools<T extends ToolsetToolLike>("
+    },
+    {
+      "item": "toolsInToolset",
+      "reviewed": true,
+      "intent": "返回指定工具集内非 meta 工具的名称列表。",
+      "source_span": [
+        86,
+        93
+      ],
+      "tree_path": "fn.toolsInToolset",
+      "source_hash": "sha256:23204db874bd1fa3d47f4fb9d0c2ca010a0fb1082c9a9971e3ffba6dff8bfbd5",
+      "source_anchor": "export function toolsInToolset<T extends ToolsetToolLike>("
+    },
+    {
+      "item": "ToolsetSummary",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        95,
+        106
+      ],
+      "tree_path": "interface.ToolsetSummary",
+      "source_hash": "sha256:4665762c60feeeee0a08ecea9a5527984421d708140a47e92f600cae4910451b",
+      "source_anchor": "export interface ToolsetSummary {"
+    },
+    {
+      "item": "summarizeToolsets",
+      "reviewed": true,
+      "intent": "生成供 toolsets 元工具返回的各工具集挂载状态、工具数量与工具名清单摘要。",
+      "source_span": [
+        108,
+        129
+      ],
+      "tree_path": "fn.summarizeToolsets",
+      "source_hash": "sha256:fcca18574e6ef7aca645d7d5b319e554003546ab80218f89b90a61170d1dec59",
+      "source_anchor": "export function summarizeToolsets<T extends ToolsetToolLike>("
+    },
+    {
+      "item": "ToolsetChange",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        131,
+        144
+      ],
+      "tree_path": "type.ToolsetChange",
+      "source_hash": "sha256:5aa7e0675b47bc2107685e2b5e667027f7a61dceb860b29c7fba13127bee60df",
+      "source_anchor": "export type ToolsetChange ="
+    },
+    {
+      "item": "applyToolsetChange",
+      "reviewed": true,
+      "intent": "计算挂载或卸载指定工具集（或 all）后的新激活集合与增删工具差异，仅作用于会话内下次工具公布而不写工程。",
+      "source_span": [
+        147,
+        176
+      ],
+      "tree_path": "fn.applyToolsetChange",
+      "source_hash": "sha256:a76afa1052f97c02aa6c0eca223a832766455feb8f6afd0e7eb545ac573a4cb7",
+      "source_anchor": "export function applyToolsetChange<T extends ToolsetToolLike>("
+    }
+  ]
+}

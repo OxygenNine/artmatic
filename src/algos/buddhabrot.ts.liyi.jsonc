@@ -1,0 +1,102 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "buddhabrot.ts",
+  "specs": [
+    {
+      "item": "BuddhabrotView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        83,
+        87
+      ],
+      "tree_path": "interface.BuddhabrotView",
+      "source_hash": "sha256:1e70e8ff1bf1ac8982adb179cd7cd01249137b15ff0038fb83b344b6529716d0",
+      "source_anchor": "export interface BuddhabrotView {"
+    },
+    {
+      "item": "OrbitScratch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        90,
+        93
+      ],
+      "tree_path": "interface.OrbitScratch",
+      "source_hash": "sha256:c8a7cb3b0bbf5226f4d3262f82e747166dd8ea62e0a5b1b3f861b074f5dad323",
+      "source_anchor": "export interface OrbitScratch {"
+    },
+    {
+      "item": "makeOrbitScratch",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        95,
+        97
+      ],
+      "tree_path": "fn.makeOrbitScratch",
+      "source_hash": "sha256:ae7f09a9d79c2d5ee2f6efee7ca4672bdc52917cf14181b1946c4a4588616479",
+      "source_anchor": "export function makeOrbitScratch(maxIter: number): OrbitScratch {"
+    },
+    {
+      "item": "buddhaSample",
+      "reviewed": true,
+      "intent": "随机采样一个复数 c 并以 z=0 迭代，若在 maxIter 内逃逸（|z|²>4），将暂存整条轨道的像素落点饱和累加（上限 65535）到 Uint16Array 直方图，未逃逸则整条丢弃。",
+      "source_span": [
+        105,
+        147
+      ],
+      "tree_path": "fn.buddhaSample",
+      "source_hash": "sha256:7d7ec741dca734d26c6575302e38a99a5cabbcb0e78abb3dce2a029630484aa1",
+      "source_anchor": "export function buddhaSample("
+    },
+    {
+      "item": "createBuddhabrot",
+      "reviewed": true,
+      "intent": "构建 Buddhabrot 蒙特卡洛显影模拟句柄：使用固定种子 mulberry32 序列与 Uint16Array 直方图快照环，以固定每步采样批数实现确定性渐进显影。",
+      "source_span": [
+        149,
+        205
+      ],
+      "tree_path": "fn.createBuddhabrot",
+      "source_hash": "sha256:1c5064d5fae330777abb14309f69e3f9f43efee409de3f93adef80c0cdeaa524",
+      "source_anchor": "export function createBuddhabrot(params: Record<string, number | string>, seed: number): SimHandle {"
+    },
+    {
+      "item": "createBuddhabrot::seek",
+      "reviewed": true,
+      "intent": "定位到目标步数：回退时从最近快照恢复直方图（因色调映射仅依赖直方图均值），再按每步 batch 个样本推进并周期存快照。",
+      "source_span": [
+        169,
+        185
+      ],
+      "tree_path": "fn.createBuddhabrot::method.seek",
+      "source_hash": "sha256:f787ccc3d590a06391c70a763be8842c03f7b30cb856b6c3a70b90d3122ad012",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createBuddhabrot::current",
+      "reviewed": true,
+      "intent": "自适应高通色调映射：以全图直方图均值的 0.65 倍为黑点、4 倍为白点，乘以 exposure 线性拉伸并钳制输出到 R8 字节数组（全 0 时直接填 0 防除零）。",
+      "source_span": [
+        186,
+        203
+      ],
+      "tree_path": "fn.createBuddhabrot::method.current",
+      "source_hash": "sha256:f4b2168cf0613b900430298867971accc8a6095326e64883be4edb7070e75d36",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "buddhabrotDef",
+      "reviewed": true,
+      "intent": "Buddhabrot（buddhabrot）sim 生成器定义：方形网格、最大迭代、每步样本数、显示缩放/曝光及透明底配色（zoom/exposure/rate 归入 volatile）。",
+      "source_span": [
+        207,
+        231
+      ],
+      "source_hash": "sha256:0080f7b4f890cd552709350019a6a9adab5b0c5cb49f86d8af6b858ccd41e348",
+      "source_anchor": "export const buddhabrotDef: GeneratorDef = {"
+    }
+  ]
+}

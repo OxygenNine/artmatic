@@ -1,0 +1,115 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "diagnostics.ts",
+  "specs": [
+    {
+      "item": "ScriptDiagnosticCode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        12,
+        20
+      ],
+      "tree_path": "type.ScriptDiagnosticCode",
+      "source_hash": "sha256:4525a4f8231d38b307b5372f8e0097e5c09f3ee5af3398bf3485e4afc032686c",
+      "source_anchor": "export type ScriptDiagnosticCode ="
+    },
+    {
+      "item": "ScriptDiagnostic",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        22,
+        36
+      ],
+      "tree_path": "interface.ScriptDiagnostic",
+      "source_hash": "sha256:93a2481ada8883b3f6c2cb92b3331c5de69f973e00bfeb1e4ad099e2bd085db6",
+      "source_anchor": "export interface ScriptDiagnostic {"
+    },
+    {
+      "item": "bump",
+      "reviewed": true,
+      "intent": "递增诊断修订号并向所有已注册监听器的快照广播变更通知。",
+      "source_span": [
+        43,
+        46
+      ],
+      "tree_path": "fn.bump",
+      "source_hash": "sha256:16ff987b63f8b60d43b5a00ffdaab8a5caa9ae354d4517f1f7f1fe07b349f900",
+      "source_anchor": "function bump(): void {"
+    },
+    {
+      "item": "reportScriptDiagnostic",
+      "reviewed": true,
+      "intent": "按 scriptId 写入运行期诊断（上限 64 条，溢出淘汰最早项）；若错误码与详情未变则只累加 repeats 而跳过 bump 通知。",
+      "source_span": [
+        48,
+        68
+      ],
+      "tree_path": "fn.reportScriptDiagnostic",
+      "source_hash": "sha256:b2530111565b7dba168861bffc39d7efaeb1b3d7eecf4f7c5e129cbc8576f6ea",
+      "source_anchor": "export function reportScriptDiagnostic("
+    },
+    {
+      "item": "clearScriptDiagnostic",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        70,
+        72
+      ],
+      "tree_path": "fn.clearScriptDiagnostic",
+      "source_hash": "sha256:feab721333df56ca6b4c396f26044313cd134a772971990804f4f73981a3ab72",
+      "source_anchor": "export function clearScriptDiagnostic(scriptId: string): void {"
+    },
+    {
+      "item": "scriptDiagnosticsFor",
+      "reviewed": true,
+      "intent": "按传入 scriptIds 列表提取当前文档关联脚本的运行期诊断记录。",
+      "source_span": [
+        75,
+        82
+      ],
+      "tree_path": "fn.scriptDiagnosticsFor",
+      "source_hash": "sha256:ebe552f011c1db9e3bd6d97239cff85a8f506d3d99e98ca1416540bc091a44bd",
+      "source_anchor": "export function scriptDiagnosticsFor(scriptIds: readonly string[]): ScriptDiagnostic[] {"
+    },
+    {
+      "item": "scriptDiagnosticsRevision",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        86
+      ],
+      "tree_path": "fn.scriptDiagnosticsRevision",
+      "source_hash": "sha256:8bfd18db4ebefec15698d5afbbabc6245452bcedabf415d8edae63f2c18c0555",
+      "source_anchor": "export function scriptDiagnosticsRevision(): number {"
+    },
+    {
+      "item": "subscribeScriptDiagnostics",
+      "reviewed": true,
+      "intent": "订阅诊断变更通知并返回对应的取消订阅函数。",
+      "source_span": [
+        88,
+        93
+      ],
+      "tree_path": "fn.subscribeScriptDiagnostics",
+      "source_hash": "sha256:3f02b982418238c9c0324fef14819c11f775b0618330b8d019efc96dbdc4c942",
+      "source_anchor": "export function subscribeScriptDiagnostics(fn: () => void): () => void {"
+    },
+    {
+      "item": "resetScriptDiagnostics",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        96,
+        99
+      ],
+      "tree_path": "fn.resetScriptDiagnostics",
+      "source_hash": "sha256:07408032f3b6f9838b999a0ceca304856fe97aafaad36b603cf3f2dc82d26517",
+      "source_anchor": "export function resetScriptDiagnostics(): void {"
+    }
+  ]
+}

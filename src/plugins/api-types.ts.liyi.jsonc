@@ -1,0 +1,305 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "api-types.ts",
+  "specs": [
+    {
+      "item": "DeepReadonly",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        33
+      ],
+      "tree_path": "type.DeepReadonly",
+      "source_hash": "sha256:b1148fd3cc7967a5af51e9965185ff29e145333c98fb46763d383e2de3d34e58",
+      "source_anchor": "export type DeepReadonly<T> = T extends (infer U)[]"
+    },
+    {
+      "item": "PluginSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        36
+      ],
+      "tree_path": "type.PluginSnapshot",
+      "source_hash": "sha256:89aa06333f6f3eb604e0e076de27a189b10f9673c19f54ce4fd66b58bf7f8b05",
+      "source_anchor": "export type PluginSnapshot = DeepReadonly<Project>;"
+    },
+    {
+      "item": "PluginDocSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        37
+      ],
+      "tree_path": "type.PluginDocSnapshot",
+      "source_hash": "sha256:52e5bb9c618f0fd867498adc4bc7215c271e13792f1522f3effe21b65e9e8f3f",
+      "source_anchor": "export type PluginDocSnapshot = DeepReadonly<TypographyDocument>;"
+    },
+    {
+      "item": "PluginPanelKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        47,
+        47
+      ],
+      "tree_path": "type.PluginPanelKind",
+      "source_hash": "sha256:e2d662f342e599925b9fcd59fe1f6260062f396e2e7645a28c35a162c4a1e3cb",
+      "source_anchor": "export type PluginPanelKind = 'float' | 'modal' | 'dock';"
+    },
+    {
+      "item": "PluginDockSide",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        54
+      ],
+      "tree_path": "type.PluginDockSide",
+      "source_hash": "sha256:12f73ebb1831ffb41396d5e8f1f2160fa5f5fe66c262610b32a9d2bf9451d876",
+      "source_anchor": "export type PluginDockSide = 'left' | 'right';"
+    },
+    {
+      "item": "PluginPanelRender",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        67,
+        67
+      ],
+      "tree_path": "type.PluginPanelRender",
+      "source_hash": "sha256:85672a14c8232b9c889a513e524259a180af0cabe7dd5bf45ffc05a7917c4fe8",
+      "source_anchor": "export type PluginPanelRender = (host: HTMLElement, api: PluginApi) => unknown;"
+    },
+    {
+      "item": "PluginPanelDef",
+      "reviewed": true,
+      "intent": "插件声明面板的归一化定义（id、Label、图标名、形态 float/modal/dock、停靠侧、尺寸与 Shadow DOM 渲染回调）。",
+      "source_span": [
+        69,
+        89
+      ],
+      "tree_path": "interface.PluginPanelDef",
+      "source_hash": "sha256:694d1c3264bb1f3955d2a850d73cc66be283292f38a41f5cbacca9f6dc69b2e4",
+      "source_anchor": "export interface PluginPanelDef {"
+    },
+    {
+      "item": "PluginActionParamType",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        100,
+        100
+      ],
+      "tree_path": "type.PluginActionParamType",
+      "source_hash": "sha256:c31d152efe014d9d25f12f2026af700127bf8adc6262d988e714d362a6527ba4",
+      "source_anchor": "export type PluginActionParamType = 'range' | 'select' | 'checkbox' | 'color' | 'text';"
+    },
+    {
+      "item": "PluginActionOption",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        102,
+        105
+      ],
+      "tree_path": "interface.PluginActionOption",
+      "source_hash": "sha256:0dad948fdb2483a517e8a74f3de10b5fc6e20453c4c1343c7f47bc8ecff503b4",
+      "source_anchor": "export interface PluginActionOption {"
+    },
+    {
+      "item": "PluginActionParam",
+      "reviewed": true,
+      "intent": "插件动作参数声明接口，限定为可无损序列化进 Agent 工具 schema 的五种标量参数类型。",
+      "source_span": [
+        107,
+        122
+      ],
+      "tree_path": "interface.PluginActionParam",
+      "source_hash": "sha256:aaed2468498d6ef371db405f3e8f28b08553e2ae25df9163b599806e678c8554",
+      "source_anchor": "export interface PluginActionParam {"
+    },
+    {
+      "item": "PluginActionArg",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        125,
+        125
+      ],
+      "tree_path": "type.PluginActionArg",
+      "source_hash": "sha256:fd65b214e2348b0b833ffe93691122383f25ad0b28e0977771f61d056b7438c6",
+      "source_anchor": "export type PluginActionArg = string | number | boolean;"
+    },
+    {
+      "item": "PluginActionArgs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        126,
+        126
+      ],
+      "tree_path": "type.PluginActionArgs",
+      "source_hash": "sha256:ff7b9eb706b48d1dabdd6c926f9773a6196ed27d009d0931772f14a00d1c6840",
+      "source_anchor": "export type PluginActionArgs = Record<string, PluginActionArg>;"
+    },
+    {
+      "item": "PluginActionRun",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        135,
+        135
+      ],
+      "tree_path": "type.PluginActionRun",
+      "source_hash": "sha256:844e735b6784253160c476df621319797b493472a4ce8c90f2fedef869f40d5c",
+      "source_anchor": "export type PluginActionRun = (api: PluginApi, args: PluginActionArgs) => unknown;"
+    },
+    {
+      "item": "PluginActionDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        137,
+        143
+      ],
+      "tree_path": "interface.PluginActionDef",
+      "source_hash": "sha256:4fb9def9b89dc638caea40d5334792e1397e50f69cf622c4be29e139f00ddcd3",
+      "source_anchor": "export interface PluginActionDef {"
+    },
+    {
+      "item": "PLUGIN_COMMANDS",
+      "reviewed": true,
+      "intent": "插件 api.typography.command 允许调用的排版控制平面命令白名单。",
+      "source_span": [
+        148,
+        154
+      ],
+      "source_hash": "sha256:9524fa4b47df1ca097ebf8fc9dec74455f723b3f8601acdebd7a88c201d45525",
+      "source_anchor": "export const PLUGIN_COMMANDS = ["
+    },
+    {
+      "item": "PluginCommandName",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        156,
+        156
+      ],
+      "tree_path": "type.PluginCommandName",
+      "source_hash": "sha256:b49024b9de5ec7db182a75fefb4bbe2b384065a75102664ea5dede62d32c9b7f",
+      "source_anchor": "export type PluginCommandName = (typeof PLUGIN_COMMANDS)[number];"
+    },
+    {
+      "item": "PLUGIN_TIMELINE_COMMANDS",
+      "reviewed": true,
+      "intent": "插件 api.timeline.command 允许调用的时间轴控制平面命令白名单。",
+      "source_span": [
+        164,
+        164
+      ],
+      "source_hash": "sha256:af104325b6bc2079fded3a858afdbac2ae3194ea0358a6c6a75f87ae6c81e537",
+      "source_anchor": "export const PLUGIN_TIMELINE_COMMANDS = ['set_params', 'set_clip_props', 'set_generator'] as const;"
+    },
+    {
+      "item": "PluginTimelineCommandName",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        166,
+        166
+      ],
+      "tree_path": "type.PluginTimelineCommandName",
+      "source_hash": "sha256:f8f98f75ecab123f5ce25969794793347a0d70280aa1fb6b76012afabb8464da",
+      "source_anchor": "export type PluginTimelineCommandName = (typeof PLUGIN_TIMELINE_COMMANDS)[number];"
+    },
+    {
+      "item": "PluginNotifyKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        168,
+        168
+      ],
+      "tree_path": "type.PluginNotifyKind",
+      "source_hash": "sha256:0d8ab1f5e707743d7a016178cc1921d5cc92f2094fcab1f9a6102d08ba274f9d",
+      "source_anchor": "export type PluginNotifyKind = 'info' | 'success' | 'error';"
+    },
+    {
+      "item": "PluginEventType",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        171,
+        171
+      ],
+      "tree_path": "type.PluginEventType",
+      "source_hash": "sha256:58b5c6a7b7d811de23cccd6d511997ce77b65c2db28feacc924c1b3e139099bb",
+      "source_anchor": "export type PluginEventType = 'project' | 'typography' | 'save';"
+    },
+    {
+      "item": "PluginTextClip",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        173,
+        177
+      ],
+      "tree_path": "interface.PluginTextClip",
+      "source_hash": "sha256:b24230d2e8f31bda56d4833b3f80f9629fb0786fd009b600c2bdedcefaeeae00",
+      "source_anchor": "export interface PluginTextClip {"
+    },
+    {
+      "item": "PluginApi",
+      "reviewed": true,
+      "intent": "按 (plugin, project) 隔离注入给插件的宿主能力契约：读工程/排版只读冻结快照、写只走受控命令、读写插件私有状态及订阅内容变更事件。",
+      "source_span": [
+        185,
+        239
+      ],
+      "tree_path": "interface.PluginApi",
+      "source_hash": "sha256:a2306c7665af30571ffc70eda645f7822da9cd37fb1d27f68665c9899441d483",
+      "source_anchor": "export interface PluginApi {"
+    },
+    {
+      "item": "PluginApiHandle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        250,
+        253
+      ],
+      "tree_path": "interface.PluginApiHandle",
+      "source_hash": "sha256:a58ae69c645b1e09bd694876858c5384fe3e8ea6721037b1da31171c3ac5b4b5",
+      "source_anchor": "export interface PluginApiHandle {"
+    },
+    {
+      "item": "PluginRuntime",
+      "reviewed": true,
+      "intent": "由 UI 层注入给 PluginHost 的运行期接口，负责异步构造（含状态读盘）PluginApiHandle 与校验图标名白名单。",
+      "source_span": [
+        261,
+        272
+      ],
+      "tree_path": "interface.PluginRuntime",
+      "source_hash": "sha256:d486933c5cd00d2449c173ef926de2eff0002a6ac0784334a5dceb32fe613586",
+      "source_anchor": "export interface PluginRuntime {"
+    },
+    {
+      "item": "PluginActivate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        275,
+        275
+      ],
+      "tree_path": "type.PluginActivate",
+      "source_hash": "sha256:7ca8e1d10d645dfbe052a4517be97ef5cbf23d724e526a0c00bee925c1b46a67",
+      "source_anchor": "export type PluginActivate = (api: PluginApi) => unknown;"
+    }
+  ]
+}

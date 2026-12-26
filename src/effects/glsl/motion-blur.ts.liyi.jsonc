@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "motion-blur.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "动态模糊着色器定义（开启 feedback 与 hdrFeedback 以 16F 浮点历史避免 8bit 量化拖影色块，用 floats('length') 绑定）：采样当前帧 u_texture 与上一帧输出 u_feedback，按指数平滑系数 k = 1.0 / (1.0 + max(u_length, 0.0)) 执行 mix(prev, cur, k) 输出；u_length 为 0 时权重为 1 直接透传当前帧。",
+      "source_span": [
+        17,
+        30
+      ],
+      "source_hash": "sha256:ef644ed15228db5501356e79e1a452ec90546b935f62b724c5a641d5f51e11b3",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grid-dims.ts",
+  "specs": [
+    {
+      "item": "GridLimits",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        35
+      ],
+      "tree_path": "interface.GridLimits",
+      "source_hash": "sha256:4fac05c39cb6053fd1bc06dc77e52bb6dbb2cc32d9c1dbab346ce572ddea7e12",
+      "source_anchor": "export interface GridLimits {"
+    },
+    {
+      "item": "GridSize",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        42
+      ],
+      "tree_path": "interface.GridSize",
+      "source_hash": "sha256:b0b67acfe1d55d66b35b15de95da4f2d6be44c2dea5c281569b8c2d9e89d714c",
+      "source_anchor": "export interface GridSize {"
+    },
+    {
+      "item": "clampGridDim",
+      "reviewed": true,
+      "intent": "将任意单轴尺寸输入取整并钳制到 [min, max]，非有限值回退到 fallback。",
+      "source_span": [
+        45,
+        49
+      ],
+      "tree_path": "fn.clampGridDim",
+      "source_hash": "sha256:d41fd39b11a6f0f660d6b4b0d3263cee9ace96e8eb29797b60f76236d4722b3d",
+      "source_anchor": "export function clampGridDim(value: unknown, lim: GridLimits): number {"
+    },
+    {
+      "item": "gridSizeOf",
+      "reviewed": true,
+      "intent": "从参数表读取矩形模拟网格宽高：优先 width/height，单轴缺失时回退兼容老工程的 size 键，均缺省时用 lim.fallback。",
+      "source_span": [
+        58,
+        65
+      ],
+      "tree_path": "fn.gridSizeOf",
+      "source_hash": "sha256:8c64e199e3bb67a0f544ce39997e416f8888e94fc74f9d2ea35c2ef5ec81d162",
+      "source_anchor": "export function gridSizeOf("
+    },
+    {
+      "item": "gridSizeFromDefs",
+      "reviewed": true,
+      "intent": "基于生成器的 ParamDef 列表判断并反推当前网格尺寸（无 width range 参数时返回 null），供 UI 图案导入与 Agent 工具同源使用。",
+      "source_span": [
+        74,
+        89
+      ],
+      "tree_path": "fn.gridSizeFromDefs",
+      "source_hash": "sha256:07a2e6e8add0b87d591bd9dc05ab1aa78b8fbb08cd709d1529dc401f56b506e1",
+      "source_anchor": "export function gridSizeFromDefs("
+    }
+  ]
+}

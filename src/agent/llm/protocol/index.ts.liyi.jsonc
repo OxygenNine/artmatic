@@ -1,0 +1,52 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "ADAPTERS",
+      "reviewed": true,
+      "intent": "ProtocolId 到对应协议适配器实例（openAiAdapter、anthropicAdapter）的静态查找表。",
+      "source_span": [
+        15,
+        18
+      ],
+      "source_hash": "sha256:7b845b9a21b8e86ba0ca06bc5f71cf34ff64f279e4c4cb911b3c020c5c2d3f61",
+      "source_anchor": "const ADAPTERS: Record<ProtocolId, ProtocolAdapter> = {"
+    },
+    {
+      "item": "adapterFor",
+      "reviewed": true,
+      "intent": "按 ProtocolId 从 ADAPTERS 查找并返回对应的协议适配器实例。",
+      "source_span": [
+        20,
+        22
+      ],
+      "tree_path": "fn.adapterFor",
+      "source_hash": "sha256:602181e2aec4389d02720b230a26005263712d759f656e986d6693acadcfd50f",
+      "source_anchor": "export function adapterFor(protocol: ProtocolId): ProtocolAdapter {"
+    },
+    {
+      "item": "anthropicAdapter",
+      "reviewed": true,
+      "intent": "转出 Anthropic Messages 协议适配器实例。",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:cbb9929205c6b38605b6a52e172c4e58fc17a1b961055a7cab664f49324f7ba0",
+      "source_anchor": "export { anthropicAdapter, openAiAdapter };"
+    },
+    {
+      "item": "openAiAdapter",
+      "reviewed": true,
+      "intent": "转出 OpenAI Chat Completions 协议适配器实例。",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:cbb9929205c6b38605b6a52e172c4e58fc17a1b961055a7cab664f49324f7ba0",
+      "source_anchor": "export { anthropicAdapter, openAiAdapter };"
+    }
+  ]
+}

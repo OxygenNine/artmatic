@@ -1,0 +1,259 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "geometry.ts",
+  "specs": [
+    {
+      "item": "BuiltGeometry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        31
+      ],
+      "tree_path": "interface.BuiltGeometry",
+      "source_hash": "sha256:c0b5c2e1ccc102ead800edfc7c8557d94e32fa9fda07259789acb59f8cac606c",
+      "source_anchor": "export interface BuiltGeometry {"
+    },
+    {
+      "item": "GenSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        34,
+        37
+      ],
+      "tree_path": "interface.GenSpec",
+      "source_hash": "sha256:6a5fcf8a35c2dbf74eb63138213637bfbabc1ab6ba360ad63ec5e511b8597dfa",
+      "source_anchor": "export interface GenSpec {"
+    },
+    {
+      "item": "hash3",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        45
+      ],
+      "tree_path": "fn.hash3",
+      "source_hash": "sha256:ee97378ad97c491ea9278eb9b24808d858c59aa1f8c2fe3f0d3ca756b1cf59e1",
+      "source_anchor": "function hash3(x: number, y: number, z: number, seed: number): number {"
+    },
+    {
+      "item": "valueNoise3",
+      "reviewed": true,
+      "intent": "基于整数格点哈希与三线性平滑插值生成 [-1, 1] 范围的确定性三维值噪声。",
+      "source_span": [
+        50,
+        60
+      ],
+      "tree_path": "fn.valueNoise3",
+      "source_hash": "sha256:24c68d255880d5a49d6ad88534e49f23b57d88861fd076616bf80d0ae463e412",
+      "source_anchor": "function valueNoise3(x: number, y: number, z: number, seed: number): number {"
+    },
+    {
+      "item": "fbm3",
+      "reviewed": true,
+      "intent": "叠加多倍频 valueNoise3 生成归一化三维分形布朗运动噪声。",
+      "source_span": [
+        62,
+        74
+      ],
+      "tree_path": "fn.fbm3",
+      "source_hash": "sha256:cb4025be28523c1b3c704340a73f8f8353d2c1089bfef97d47f59794ada2cdb1",
+      "source_anchor": "function fbm3(x: number, y: number, z: number, seed: number, octaves = 4): number {"
+    },
+    {
+      "item": "flat",
+      "reviewed": true,
+      "intent": "将几何转为非索引形式（释放原索引几何）并重算逐面法线。",
+      "source_span": [
+        79,
+        84
+      ],
+      "tree_path": "fn.flat",
+      "source_hash": "sha256:c74c575856c150bfb8f5281c790941d0cd85f93266447ca689173da86602b94c",
+      "source_anchor": "function flat(geo: THREE.BufferGeometry): THREE.BufferGeometry {"
+    },
+    {
+      "item": "mergeNonIndexed",
+      "reviewed": true,
+      "intent": "展开并合并多份几何的 position 与 normal 属性，统一重算法线后释放输入几何。",
+      "source_span": [
+        87,
+        107
+      ],
+      "tree_path": "fn.mergeNonIndexed",
+      "source_hash": "sha256:5eb4ff21825ba58fec72f1588241bc0f2ef4c9142e367646673b9adbb9dbf885",
+      "source_anchor": "function mergeNonIndexed(list: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {"
+    },
+    {
+      "item": "centered",
+      "reviewed": true,
+      "intent": "计算几何包围盒中心并将其平移对齐到坐标原点。",
+      "source_span": [
+        109,
+        119
+      ],
+      "tree_path": "fn.centered",
+      "source_hash": "sha256:afab46650f227503d38f9c13fa7acc774fab2e68065bfb04b153a20a502baada",
+      "source_anchor": "function centered(geo: THREE.BufferGeometry): THREE.BufferGeometry {"
+    },
+    {
+      "item": "polygonArea",
+      "reviewed": true,
+      "intent": "用鞋带公式计算二维多边形的绝对面积。",
+      "source_span": [
+        137,
+        145
+      ],
+      "tree_path": "fn.polygonArea",
+      "source_hash": "sha256:10d8041e08c760413f4c28e99c61ee4c047653840231afb9639df57967351996",
+      "source_anchor": "function polygonArea(pts: readonly THREE.Vector2[]): number {"
+    },
+    {
+      "item": "pointInPolygon",
+      "reviewed": true,
+      "intent": "用射线法判定二维点是否位于多边形内部。",
+      "source_span": [
+        148,
+        158
+      ],
+      "tree_path": "fn.pointInPolygon",
+      "source_hash": "sha256:433b41279f7a509db23fdf840e8a19b221440ddda15496e2570f6674ecf755f7",
+      "source_anchor": "function pointInPolygon(pt: THREE.Vector2, poly: readonly THREE.Vector2[]): boolean {"
+    },
+    {
+      "item": "shapesFromPath",
+      "reviewed": true,
+      "intent": "解析 SVG path 为保留原生 curves 的 Shape 列表与归一化参数（k/cx/cy）：用三等分探针点奇偶包含层数而非绕向判洞，且不翻转 y。",
+      "source_span": [
+        173,
+        249
+      ],
+      "tree_path": "fn.shapesFromPath",
+      "source_hash": "sha256:a719cdbb781756d17af8f631b776febc574baf52a02c7a9b20c5391cbdac4c73",
+      "source_anchor": "export function shapesFromPath(d: string): { shapes: THREE.Shape[]; k: number; cx: number; cy: number } {"
+    },
+    {
+      "item": "shapesFromPath::Sub",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        184,
+        188
+      ],
+      "tree_path": "fn.shapesFromPath::interface.Sub",
+      "source_hash": "sha256:01be0c6b2d0140325c0d1e996d3f1e862454e350aecaa51893d0aa666f0cf5cf",
+      "source_anchor": "  interface Sub {"
+    },
+    {
+      "item": "extrudeShapes",
+      "reviewed": true,
+      "intent": "沿 +Z 挤出 Shape 列表（倒角厚度上限 0.45 * depth）并将几何沿 Z 轴居中到原点。",
+      "source_span": [
+        251,
+        272
+      ],
+      "tree_path": "fn.extrudeShapes",
+      "source_hash": "sha256:b226f12d7d324a6191090a590cbdeca3af840e37dcfb7969d9b57821a010d8f2",
+      "source_anchor": "function extrudeShapes("
+    },
+    {
+      "item": "axisVector",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        278,
+        280
+      ],
+      "tree_path": "fn.axisVector",
+      "source_hash": "sha256:6dc04876dac630dc5f90e99c09cd1d0ee3b3daa692fd958e51ce718f4bebfe71",
+      "source_anchor": "function axisVector(axis: 0 | 1 | 2): THREE.Vector3 {"
+    },
+    {
+      "item": "triCountOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        282,
+        286
+      ],
+      "tree_path": "fn.triCountOf",
+      "source_hash": "sha256:5fde8fa01ae85ab0c88a371fd7cf3662def42b9cc482fd9df49dcdde960fb2d2",
+      "source_anchor": "function triCountOf(geo: THREE.BufferGeometry): number {"
+    },
+    {
+      "item": "concatNonIndexed",
+      "reviewed": true,
+      "intent": "展开并拼接多个几何的 position 与既有 normal（不重算法线以保留平滑信息），同时释放输入几何。",
+      "source_span": [
+        294,
+        324
+      ],
+      "tree_path": "fn.concatNonIndexed",
+      "source_hash": "sha256:860031303d8aedfad1f74b14fa513a0d6b6fe4eddd585df6e3c3ed5b42fa5c06",
+      "source_anchor": "function concatNonIndexed(parts: readonly THREE.BufferGeometry[]): THREE.BufferGeometry {"
+    },
+    {
+      "item": "twistGeometry",
+      "reviewed": true,
+      "intent": "按指定轴包围盒范围线性扭转截面（中点零角）并按 taper 缩放远端截面，更新法线与包围体。",
+      "source_span": [
+        327,
+        357
+      ],
+      "tree_path": "fn.twistGeometry",
+      "source_hash": "sha256:f36859a132323f62a1da6240e4af7ec99fa270ea5df90db2161508925927bfd1",
+      "source_anchor": "function twistGeometry(geo: THREE.BufferGeometry, p: Record<string, number | string>): THREE.BufferGeometry {"
+    },
+    {
+      "item": "arrayGeometry",
+      "reviewed": true,
+      "intent": "沿指定轴生成 n 份线性等距或环形极坐标分布的几何副本（含自转与指数缩放），合并后释放原几何。",
+      "source_span": [
+        360,
+        404
+      ],
+      "tree_path": "fn.arrayGeometry",
+      "source_hash": "sha256:71851e08e94176d1205121b95de02b9efeefed1a922cf3ef59c2f3196f215a8f",
+      "source_anchor": "function arrayGeometry("
+    },
+    {
+      "item": "applyGenerators",
+      "reviewed": true,
+      "intent": "依次执行 twist/bevel/wireframe/array 生成器，受 GEN_MAX_INSTANCES 与 GEN_MAX_TRIS 约束截断或降级时置位 genClipped。",
+      "source_span": [
+        410,
+        452
+      ],
+      "tree_path": "fn.applyGenerators",
+      "source_hash": "sha256:740c14e3acb6d04fe1d9974e0414b26f6eb3715951ca50447cd2cd84564d8dfb",
+      "source_anchor": "function applyGenerators(base: BuiltGeometry, gens: readonly GenSpec[]): BuiltGeometry {"
+    },
+    {
+      "item": "buildShapeGeometry",
+      "reviewed": true,
+      "intent": "先构建基础形状几何，若存在生成器则按序应用后返回 BuiltGeometry。",
+      "source_span": [
+        462,
+        471
+      ],
+      "tree_path": "fn.buildShapeGeometry",
+      "source_hash": "sha256:f0672bc3870544fa865ce958165a3a50c1b55b23bbd0aaac7129321c2b28154c",
+      "source_anchor": "export function buildShapeGeometry("
+    },
+    {
+      "item": "buildBaseGeometry",
+      "reviewed": true,
+      "intent": "按 ShapeType 分发生成 30 种基础几何（简单几何、复杂曲面/曲线、确定性程序化建模及轮廓/3D 文本挤出），未知类型回退单位立方体。",
+      "source_span": [
+        473,
+        864
+      ],
+      "tree_path": "fn.buildBaseGeometry",
+      "source_hash": "sha256:48cef86a4dd3a10487ea702a935463c43bf93544cd770b2bf5daa2eebfa8ab98",
+      "source_anchor": "function buildBaseGeometry("
+    }
+  ]
+}

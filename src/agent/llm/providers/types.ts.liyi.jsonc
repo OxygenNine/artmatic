@@ -1,0 +1,151 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "ProtocolId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        14
+      ],
+      "tree_path": "type.ProtocolId",
+      "source_hash": "sha256:8ce7051df54bf071de49a90017f9121a1ec1ee2c18cbf98f74722eee450a47a4",
+      "source_anchor": "export type ProtocolId = 'openai' | 'anthropic';"
+    },
+    {
+      "item": "ReasoningStyle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        33
+      ],
+      "tree_path": "type.ReasoningStyle",
+      "source_hash": "sha256:c4233700f9d65730002d54687b700a4137ecb9b8b7724464dc170ee4046bc91d",
+      "source_anchor": "export type ReasoningStyle ="
+    },
+    {
+      "item": "ReasoningField",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        41
+      ],
+      "tree_path": "type.ReasoningField",
+      "source_hash": "sha256:d5fe4ceba832677dd6939955eaf322e9d95fc2d3c22b73f0873151fc46548465",
+      "source_anchor": "export type ReasoningField ="
+    },
+    {
+      "item": "EchoPolicy",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        50,
+        50
+      ],
+      "tree_path": "type.EchoPolicy",
+      "source_hash": "sha256:2eb1fc6bf0fd5736bce08e3b81265b2707b7c0de77492960189840cf0705ca2e",
+      "source_anchor": "export type EchoPolicy = 'required' | 'optional' | 'never';"
+    },
+    {
+      "item": "Compat",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        59,
+        72
+      ],
+      "tree_path": "interface.Compat",
+      "source_hash": "sha256:b008c58f4c6ca1449ef056bc8e3ce93d106522a52ea5fdf9f6ed813e284366e2",
+      "source_anchor": "export interface Compat {"
+    },
+    {
+      "item": "CompatOverrides",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        75,
+        75
+      ],
+      "tree_path": "type.CompatOverrides",
+      "source_hash": "sha256:a731a000a87b50119406c185ace242bfd39546cd2d2c97134d1451c6b3378c4f",
+      "source_anchor": "export type CompatOverrides = Partial<Compat>;"
+    },
+    {
+      "item": "AuthSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        82,
+        85
+      ],
+      "tree_path": "type.AuthSpec",
+      "source_hash": "sha256:62aed34aa4488122a0c23ed14eb834371fff1bf9d3a0672d7d11fa34f6dce376",
+      "source_anchor": "export type AuthSpec ="
+    },
+    {
+      "item": "ModelRule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        88,
+        119
+      ],
+      "tree_path": "interface.ModelRule",
+      "source_hash": "sha256:998409340dae2013c8a8dae3830904ef3bb47ab4d094f94e44e5b7ff79124436",
+      "source_anchor": "export interface ModelRule {"
+    },
+    {
+      "item": "ThinkingPolicy",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        121,
+        131
+      ],
+      "tree_path": "interface.ThinkingPolicy",
+      "source_hash": "sha256:6159b6efbae23aa2c8865e38452444381bb2fc89aad72526740d8276fe39bd0d",
+      "source_anchor": "export interface ThinkingPolicy {"
+    },
+    {
+      "item": "ProviderApis",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        145,
+        158
+      ],
+      "tree_path": "interface.ProviderApis",
+      "source_hash": "sha256:6f37055d379c0d2571183b7d4a1ccfe98e6ce614ba60f9ef1f2028b6b1cd971a",
+      "source_anchor": "export interface ProviderApis {"
+    },
+    {
+      "item": "TransportPolicy",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        160,
+        168
+      ],
+      "tree_path": "interface.TransportPolicy",
+      "source_hash": "sha256:9d7c7c176ffe2fb24986d84e002f3d8eb5be5b418b157e31089c144e5588f8ea",
+      "source_anchor": "export interface TransportPolicy {"
+    },
+    {
+      "item": "ProviderDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        170,
+        208
+      ],
+      "tree_path": "interface.ProviderDef",
+      "source_hash": "sha256:254793ded98aa97a3db98cd3e1b8a3d5cc1de8be4c8b1b9811f322945963a018",
+      "source_anchor": "export interface ProviderDef {"
+    }
+  ]
+}

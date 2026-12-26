@@ -1,0 +1,41 @@
+# Dependencies & VCS
+node_modules/
+.git/
+
+# Build outputs & caches
+dist/
+release/
+.astro/
+.stryker-tmp/
+.stryker-reports/
+playwright-report/
+test-results/
+scratch/
+.tmp/
+.tmp-*
+
+# Static assets & binary/generated files
+public/
+src/assets/thumbs/
+**/*.webp
+**/*.png
+**/*.svg
+**/*.ico
+**/*.woff2
+**/*.ttf
+**/*.wasm
+**/*.cube
+
+# Generated docs & site
+site/
+
+# Derivative test suites (rule 8: exclude clearly-derivative tests unless novel invariants exist)
+tests/
+**/*.test.ts
+**/*.spec.ts
+
+# Generated type definitions & declarations
+**/*.d.ts
+
+# Svelte components (unsupported by liyi 0.1.0 AST parser; excluded per scope)
+**/*.svelte

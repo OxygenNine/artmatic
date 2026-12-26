@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ghosting.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "两 pass 镜头鬼影着色器：prePasses[0]（linearFilter: true）执行 max(0, tex + u_bias) * u_scale 亮部提取；主 pass 从对称中心 1 - vec2(u_dirX, u_dirY) 沿 (dir - vUv) * u_dispersal 累加最多 5 层 fract 采样并乘 u_lensColor 着色，再按 u_additive 将鬼影与 u_original 相加或相乘，保留 orig.a。",
+      "source_span": [
+        13,
+        49
+      ],
+      "source_hash": "sha256:02754d70d6e07ac0b959481d9a8730ae00c524a13b707b9a561fdfa5e3f3cb89",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

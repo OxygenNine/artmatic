@@ -1,0 +1,184 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ribbon-defs.ts",
+  "specs": [
+    {
+      "item": "CANVAS_SIZE_TESTID",
+      "reviewed": true,
+      "intent": "「设计」页画布大小按钮及画布尺寸浮层锚点共用的稳定 testid 常量。",
+      "source_span": [
+        60,
+        60
+      ],
+      "source_hash": "sha256:5a142db1805ef43e034dac9d5ae60c6a92c95c5f09e62b6183a09694eb7e5f91",
+      "source_anchor": "export const CANVAS_SIZE_TESTID = 'ribbon-canvas-size';"
+    },
+    {
+      "item": "CAMERA_TESTID",
+      "reviewed": true,
+      "intent": "「设计」页镜头按钮及镜头浮层锚点共用的稳定 testid 常量。",
+      "source_span": [
+        67,
+        67
+      ],
+      "source_hash": "sha256:9d603e92db9bd0ae4c7031245d1b049b377bac5a1b919f1bfbde91333024c82e",
+      "source_anchor": "export const CAMERA_TESTID = 'ribbon-camera';"
+    },
+    {
+      "item": "ImageToolId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        76,
+        76
+      ],
+      "tree_path": "type.ImageToolId",
+      "source_hash": "sha256:1100323570f66206f0c1eed7f7d095e7782e730ae2325e56d4fb7d32367738d6",
+      "source_anchor": "export type ImageToolId = 'adjust' | 'recolor' | 'filter' | 'size';"
+    },
+    {
+      "item": "IMAGE_TOOL_TESTIDS",
+      "reviewed": true,
+      "intent": "「图片格式」四个弹出工具（色彩校正/重新着色/滤镜/调整大小）共用的按钮与浮层锚点 testid 映射表。",
+      "source_span": [
+        78,
+        83
+      ],
+      "source_hash": "sha256:5a2012f126721fd1340880c86cdd69f05cd0217834ad05b27d415bd729d47e7a",
+      "source_anchor": "export const IMAGE_TOOL_TESTIDS: Record<ImageToolId, string> = {"
+    },
+    {
+      "item": "TypographyRibbonInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        85,
+        187
+      ],
+      "tree_path": "interface.TypographyRibbonInput",
+      "source_hash": "sha256:5c70dd23a068561fffc1789beb0f77810f8d91d7ed6e8bd0b53c35040dc0a7fa",
+      "source_anchor": "export interface TypographyRibbonInput {"
+    },
+    {
+      "item": "firstText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        222,
+        224
+      ],
+      "tree_path": "fn.firstText",
+      "source_hash": "sha256:f2c428a019c2a2ca72fa32ab52fbb30ad070e5550776ef6e387f63e3ea102aa5",
+      "source_anchor": "function firstText(sel: TypographyElement[]): TextElement | null {"
+    },
+    {
+      "item": "firstShape",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        225,
+        227
+      ],
+      "tree_path": "fn.firstShape",
+      "source_hash": "sha256:59d0bf7992e61031e21b4e060eb03c00b0dce8751a9363ae4713df75c7c6c532",
+      "source_anchor": "function firstShape(sel: TypographyElement[]): ShapeElement | null {"
+    },
+    {
+      "item": "firstImage",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        228,
+        230
+      ],
+      "tree_path": "fn.firstImage",
+      "source_hash": "sha256:6142e0b21503266cb0e1d414613ca7951c33642595ead304217a2caaf292b80b",
+      "source_anchor": "function firstImage(sel: TypographyElement[]): ImageElement | null {"
+    },
+    {
+      "item": "shapeCards",
+      "reviewed": true,
+      "intent": "基于 SHAPE_PRESETS 直接调用 shapeGeometry 在 100×100 盒内生成图形面板缩略图卡片列表，直线等无面积预设标为 outline。",
+      "source_span": [
+        239,
+        261
+      ],
+      "tree_path": "fn.shapeCards",
+      "source_hash": "sha256:bef4e3fd8d6ee63986d6c1b7d93ba4611fc8cb6e32b5bc551ad5442e6ae0eb20",
+      "source_anchor": "function shapeCards(): GalleryCard[] {"
+    },
+    {
+      "item": "fontOptions",
+      "reviewed": true,
+      "intent": "合并已注册字体、本机字体及文档正在使用的字体族名，按最近字体置顶排序后为每项生成带 cssFamily 转义的字体预览选项。",
+      "source_span": [
+        270,
+        280
+      ],
+      "tree_path": "fn.fontOptions",
+      "source_hash": "sha256:7cacf1b583ebc2acc2d439b9b57dd7a71417854086c32b77ff57139b01da9ea8",
+      "source_anchor": "function fontOptions(input: TypographyRibbonInput, current: string): SelectOption<string>[] {"
+    },
+    {
+      "item": "buildTypographyTabs",
+      "reviewed": true,
+      "intent": "纯函数编译排版编辑器的完整 Ribbon Tab 描述（开始/设计/插入/手绘/动画/视图及图形/组合/图片三个 contextual Tab），保持填充与图片格式组控件数恒定并统一经 injectTheme 注入解析后的当前配色方案对象。",
+      "source_span": [
+        282,
+        2369
+      ],
+      "tree_path": "fn.buildTypographyTabs",
+      "source_hash": "sha256:366bc2d6492ddb572e65f5621b1dd41910c4d358298c5d0bab3c501a42cdc085",
+      "source_anchor": "export function buildTypographyTabs("
+    },
+    {
+      "item": "buildTypographyTabs::tv",
+      "reviewed": true,
+      "intent": "读取文本属性生效值：有行内选区且区间一致时取区间统一值，否则回落到首个选中文本元素的元素级样式。",
+      "source_span": [
+        332,
+        340
+      ],
+      "tree_path": "fn.buildTypographyTabs::fn.tv",
+      "source_hash": "sha256:eb8850e0bc13e6c9ab6b100c5f76d821a0820db21dcee894756961ecacaaf9af",
+      "source_anchor": "  function tv<K extends SpanStyleKey>(key: K): TextStyle[K] | null {"
+    },
+    {
+      "item": "buildTypographyTabs::tvUniform",
+      "reviewed": true,
+      "intent": "读取文本属性及区间内是否一致的 uniform 标志，用于混合字号显示 '${min}+' 模糊值。",
+      "source_span": [
+        349,
+        357
+      ],
+      "tree_path": "fn.buildTypographyTabs::fn.tvUniform",
+      "source_hash": "sha256:a8ac52aec98098d64cdb122db2419e32d4a32e37c0d83d834c2ae81463462ee2",
+      "source_anchor": "  function tvUniform<K extends SpanStyleKey>("
+    },
+    {
+      "item": "injectTheme",
+      "reviewed": true,
+      "intent": "遍历所有 Tab 的 groups（含 items 与 rows），为未显式指定 theme 的 kind='color' 控件统一注入当前文档解析后的完整 TypographyTheme 对象（覆盖自定义方案）。",
+      "source_span": [
+        2384,
+        2395
+      ],
+      "tree_path": "fn.injectTheme",
+      "source_hash": "sha256:d12d1ae52b41056ee43b2855e444080d69396fe16857cc9dd04e452c4fda18ba",
+      "source_anchor": "function injectTheme(tabs: RibbonTabDef[], theme: TypographyTheme): RibbonTabDef[] {"
+    },
+    {
+      "item": "effectsGroup",
+      "reviewed": true,
+      "intent": "构建图形格式与图片格式上下文选项卡共用的「艺术效果」分组（混合模式下拉与不透明度数字框）。",
+      "source_span": [
+        2398,
+        2426
+      ],
+      "tree_path": "fn.effectsGroup",
+      "source_hash": "sha256:6d3a92643416b8d5fac23351ee994dbbc437f3b3d4e4c20ccb7d0f18d30c7199",
+      "source_anchor": "function effectsGroup(blend: MixBlend, opacity: number, a: TypographyActions) {"
+    }
+  ]
+}

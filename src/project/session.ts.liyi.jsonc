@@ -1,0 +1,246 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "session.ts",
+  "specs": [
+    {
+      "item": "SESSION_FORMAT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:10f4e86242603782fbf6fec283c597a57188e0fe6dc233176f91bf7a480f49f9",
+      "source_anchor": "export const SESSION_FORMAT = 1;"
+    },
+    {
+      "item": "SessionViewKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        41
+      ],
+      "tree_path": "type.SessionViewKind",
+      "source_hash": "sha256:070f665239ef75f9d33af0edbf4aea35ae3b54ab4084b89a23f9c610346ab953",
+      "source_anchor": "export type SessionViewKind = 'timeline' | 'typography' | 'grade' | 'particles' | 'layout3d';"
+    },
+    {
+      "item": "SessionView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        43,
+        47
+      ],
+      "tree_path": "interface.SessionView",
+      "source_hash": "sha256:91eaf10618b0e113e803d735540b67ba0fac391b96666a56ee0f939c54353a8e",
+      "source_anchor": "export interface SessionView {"
+    },
+    {
+      "item": "SessionPanelBox",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        50,
+        55
+      ],
+      "tree_path": "interface.SessionPanelBox",
+      "source_hash": "sha256:5bfc6e32b2cc58fd4669aa0f4de3068c970fca52db47b707cf1025cab512866e",
+      "source_anchor": "export interface SessionPanelBox {"
+    },
+    {
+      "item": "SessionPanels",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        63,
+        83
+      ],
+      "tree_path": "interface.SessionPanels",
+      "source_hash": "sha256:f715bfa9018a8c879570a8f19f1e2545b50eaf2005f4f0ce34834fef00e1079e",
+      "source_anchor": "export interface SessionPanels {"
+    },
+    {
+      "item": "defaultSessionPanels",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        87
+      ],
+      "tree_path": "fn.defaultSessionPanels",
+      "source_hash": "sha256:67cd121947bc0b2378c8b53b6479820a4a4dfb0ddfe5556d5f41a0b5f7be0644",
+      "source_anchor": "export function defaultSessionPanels(): SessionPanels {"
+    },
+    {
+      "item": "ProjectSession",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        89,
+        100
+      ],
+      "tree_path": "interface.ProjectSession",
+      "source_hash": "sha256:3f47d5bb7856e9b2870d4f1968d4474fe5d622c12bb34fc7db9ad8819a7a9f74",
+      "source_anchor": "export interface ProjectSession {"
+    },
+    {
+      "item": "defaultSession",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        103,
+        105
+      ],
+      "tree_path": "fn.defaultSession",
+      "source_hash": "sha256:8f25a6ef052d86f1f81d60fb311a767a3c11f46ae6f38add82f17fd88853ad1d",
+      "source_anchor": "export function defaultSession(): ProjectSession {"
+    },
+    {
+      "item": "roundPlayT",
+      "reviewed": true,
+      "intent": "将播放头时间截断到毫秒精度（1/1000 s），消除浮点尾数导致的无意义字节差异。",
+      "source_span": [
+        108,
+        110
+      ],
+      "tree_path": "fn.roundPlayT",
+      "source_hash": "sha256:f345e120bf49c45849f5cc924a5951502e6a70baa317c13f0295c7b93f1d4eb4",
+      "source_anchor": "function roundPlayT(v: number): number {"
+    },
+    {
+      "item": "finite",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        112,
+        114
+      ],
+      "tree_path": "fn.finite",
+      "source_hash": "sha256:019709d16b6b5c8095a83a8cb48583f809659eb8627f265b2d97dff492ca9c85",
+      "source_anchor": "function finite(v: unknown): number | null {"
+    },
+    {
+      "item": "parseBox",
+      "reviewed": true,
+      "intent": "解析并校验浮窗几何，要求四坐标均为有限数且 w/h 不小于 MIN_BOX（120），返回取整后的对象或 null。",
+      "source_span": [
+        119,
+        129
+      ],
+      "tree_path": "fn.parseBox",
+      "source_hash": "sha256:31767026115c61c640d3dc01c0d2a5a7e908fd6ec6cf8c0cf549f87537de860d",
+      "source_anchor": "function parseBox(raw: unknown): SessionPanelBox | null {"
+    },
+    {
+      "item": "parsePanels",
+      "reviewed": true,
+      "intent": "宽容解析插件面板状态：缺失或非对象返回 undefined，存在时逐项过滤去重 open/collapsed、校验 boxes 并交由 parseOrder 解析顺序。",
+      "source_span": [
+        135,
+        153
+      ],
+      "tree_path": "fn.parsePanels",
+      "source_hash": "sha256:889382aa9a04fdd0e073320c9fa098321403a85d81a24975d32641bcff376970",
+      "source_anchor": "function parsePanels(raw: unknown): SessionPanels | undefined {"
+    },
+    {
+      "item": "parseOrder",
+      "reviewed": true,
+      "intent": "分别解析并按先出现顺序去重左右分节排列数组，单侧损坏时仅该侧降级为空数组。",
+      "source_span": [
+        156,
+        162
+      ],
+      "tree_path": "fn.parseOrder",
+      "source_hash": "sha256:7fbff8928c2ed02770fe5aa9a4bc919850ff645a8468b4e027f31911318576ff",
+      "source_anchor": "function parseOrder(raw: unknown): { left: string[]; right: string[] } {"
+    },
+    {
+      "item": "parseView",
+      "reviewed": true,
+      "intent": "校验视图类型，非 'timeline' 视图必须携带非空字符串 clipId，否则回退至 { kind: 'timeline' }。",
+      "source_span": [
+        164,
+        173
+      ],
+      "tree_path": "fn.parseView",
+      "source_hash": "sha256:0db6e41ce5725322cb5bc716686b78e370832aa9ee942ef90d241914ea647190",
+      "source_anchor": "function parseView(raw: unknown): SessionView {"
+    },
+    {
+      "item": "parseSession",
+      "reviewed": true,
+      "intent": "容错解析原始会话对象：非对象返回 null，各字段独立清洗降级（playT 非负毫秒精度、选中 id 去重、view 与 panels 各自回退）。",
+      "source_span": [
+        181,
+        200
+      ],
+      "tree_path": "fn.parseSession",
+      "source_hash": "sha256:da84733698c5ebd1ef4c80d2e2b43a6d3a53a407010c105bd8fbf14d928e77b0",
+      "source_anchor": "export function parseSession(raw: unknown): ProjectSession | null {"
+    },
+    {
+      "item": "normalizePanels",
+      "reviewed": true,
+      "intent": "写盘前归一面板状态：对 boxes 键与 collapsed 排序、清洗无效盒子、对 order.left/right 保序去重，确保序列化字节稳定。",
+      "source_span": [
+        208,
+        224
+      ],
+      "tree_path": "fn.normalizePanels",
+      "source_hash": "sha256:7f62ab24ef10da296278da3c61d0b714fbe4d59d0dc6e7eba37a076e0ba398aa",
+      "source_anchor": "function normalizePanels(p: SessionPanels): SessionPanels {"
+    },
+    {
+      "item": "serializeSession",
+      "reviewed": true,
+      "intent": "按固定键顺序将 ProjectSession 序列化为带换行符的格式化 JSON 文本，供写入端做内容相等跳过优化。",
+      "source_span": [
+        227,
+        239
+      ],
+      "tree_path": "fn.serializeSession",
+      "source_hash": "sha256:76210868f2e53409a8d4dbc0f1ec9de5b0573f623ee01a1e1e36bbcb0e43849a",
+      "source_anchor": "export function serializeSession(s: ProjectSession): string {"
+    },
+    {
+      "item": "applySession",
+      "reviewed": true,
+      "intent": "将可空会话状态对齐到指定工程：将 playT 钳进 [0, duration]、过滤已不存在的选中片段、若当前视图绑定的片段已删则退回时间轴。",
+      "source_span": [
+        247,
+        266
+      ],
+      "tree_path": "fn.applySession",
+      "source_hash": "sha256:db31b895f9a7ee44370cef26ae12816be2e6c321788645761b07900da9a72754",
+      "source_anchor": "export function applySession(project: Project, session: ProjectSession | null): ProjectSession {"
+    },
+    {
+      "item": "readSessionFile",
+      "reviewed": true,
+      "intent": "从工程目录读取并解析 session.json，缺失、损坏或异常均静默返回 null。",
+      "source_span": [
+        269,
+        277
+      ],
+      "tree_path": "fn.readSessionFile",
+      "source_hash": "sha256:dfbe87f74967e2ebb86e6f0afd3839b7270a92083f3d50456f516051cf6dc70f",
+      "source_anchor": "export async function readSessionFile(dir: FsDirHandle): Promise<ProjectSession | null> {"
+    },
+    {
+      "item": "writeSessionFile",
+      "reviewed": true,
+      "intent": "序列化会话并以 verify:false 原子写入 session.json，失败静默返回 false 不阻塞主流程。",
+      "source_span": [
+        284,
+        291
+      ],
+      "tree_path": "fn.writeSessionFile",
+      "source_hash": "sha256:7c6bdb1a0be6634ce4aae4a2b7bad457800811641e8e296b5a176f2eaca55aa0",
+      "source_anchor": "export async function writeSessionFile(dir: FsDirHandle, session: ProjectSession): Promise<boolean> {"
+    }
+  ]
+}

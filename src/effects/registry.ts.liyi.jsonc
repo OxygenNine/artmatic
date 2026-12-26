@@ -1,0 +1,199 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "registry.ts",
+  "specs": [
+    {
+      "item": "EffectMeta",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        42
+      ],
+      "tree_path": "interface.EffectMeta",
+      "source_hash": "sha256:7d79839a22bc2804d6dc7874d84b2aab3bf52276acc0f6587335933e4c214bc0",
+      "source_anchor": "export interface EffectMeta {"
+    },
+    {
+      "item": "EffectEntry",
+      "reviewed": true,
+      "intent": "已注册特效条目结构，包含唯一 id、本地化或字面量名称 nameKey、参数表、着色器协议、插件展示元数据 meta（内置为 null）及提供者 pluginId。",
+      "source_span": [
+        44,
+        54
+      ],
+      "tree_path": "interface.EffectEntry",
+      "source_hash": "sha256:d5c83ba8258c7f787c466107bef245a67e3204fba5180c4d48933e9d1f088937",
+      "source_anchor": "export interface EffectEntry {"
+    },
+    {
+      "item": "DefModule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        60
+      ],
+      "tree_path": "interface.DefModule",
+      "source_hash": "sha256:9784e3dc86601ef97b6e631b07c77df59b47cbbcf047d1e8f7a0b759059911a6",
+      "source_anchor": "interface DefModule {"
+    },
+    {
+      "item": "GlslModule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        61,
+        63
+      ],
+      "tree_path": "interface.GlslModule",
+      "source_hash": "sha256:c07435eb9c803412216f7f93b4c1e4162db8ed1d464676580dcd1e17e605d1ef",
+      "source_anchor": "interface GlslModule {"
+    },
+    {
+      "item": "basename",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        68,
+        70
+      ],
+      "tree_path": "fn.basename",
+      "source_hash": "sha256:6758e93dcdf22b36734ae490112c90d39fbe53d28e9acb75b734b0644520737c",
+      "source_anchor": "function basename(path: string): string {"
+    },
+    {
+      "item": "effectRegistryRevision",
+      "reviewed": true,
+      "intent": "返回特效注册表当前版本号（仅插件挂载或卸载时递增），供 UI 派生与运行期 program 缓存失效检查使用。",
+      "source_span": [
+        107,
+        109
+      ],
+      "tree_path": "fn.effectRegistryRevision",
+      "source_hash": "sha256:3113d1914dee0970b10257327ff7528bfca220464695c03be53f394e2ccff221",
+      "source_anchor": "export function effectRegistryRevision(): number {"
+    },
+    {
+      "item": "onEffectRegistryChange",
+      "reviewed": true,
+      "intent": "注册特效注册表变更监听器并返回退订函数。",
+      "source_span": [
+        112,
+        117
+      ],
+      "tree_path": "fn.onEffectRegistryChange",
+      "source_hash": "sha256:1a2a15d42dcdf93418079ce4687d38c6601300900831102831a2a535871d9477",
+      "source_anchor": "export function onEffectRegistryChange(fn: () => void): () => void {"
+    },
+    {
+      "item": "bump",
+      "reviewed": true,
+      "intent": "递增注册表版本号并复制监听集合快照逐一通知（防止回调内退订跳过后续监听者）。",
+      "source_span": [
+        119,
+        123
+      ],
+      "tree_path": "fn.bump",
+      "source_hash": "sha256:105bd432dfba031ab7993dcf8d8ac6a4677af2b99c3b9f88ea2b86e7ca320da5",
+      "source_anchor": "function bump(): void {"
+    },
+    {
+      "item": "getEffect",
+      "reviewed": true,
+      "intent": "按 id 查询特效条目，优先查找插件层 PLUGIN，再回落内置层 BUILTIN，未命中返回 null。",
+      "source_span": [
+        127,
+        129
+      ],
+      "tree_path": "fn.getEffect",
+      "source_hash": "sha256:914dafb257535c228a6e1a02717d14b1f06885552dfc71c0c7db9360c28c5be5",
+      "source_anchor": "export function getEffect(id: string): EffectEntry | null {"
+    },
+    {
+      "item": "listEffects",
+      "reviewed": true,
+      "intent": "列出全部已注册特效摘要（内置在前、插件在后，携带 pluginId），供选择器单次遍历读取。",
+      "source_span": [
+        138,
+        143
+      ],
+      "tree_path": "fn.listEffects",
+      "source_hash": "sha256:95554a246a035a668ff50dfd188ae0a83f22819c3834fafb2e024422ffb2329d",
+      "source_anchor": "export function listEffects(): { id: string; nameKey: Label; pluginId: string | null }[] {"
+    },
+    {
+      "item": "listBuiltinEffects",
+      "reviewed": true,
+      "intent": "仅列出内置层 BUILTIN 中的全部特效（不含插件），供目录覆盖率单测使用。",
+      "source_span": [
+        146,
+        148
+      ],
+      "tree_path": "fn.listBuiltinEffects",
+      "source_hash": "sha256:6226eb5453c53b79e81b972dab321bf4c4a59051ef60641ff63e4d219a43dd9f",
+      "source_anchor": "export function listBuiltinEffects(): { id: string; nameKey: Label }[] {"
+    },
+    {
+      "item": "defaultEffectValues",
+      "reviewed": true,
+      "intent": "根据特效 id 返回其参数表默认值字典，未知 id 返回空对象。",
+      "source_span": [
+        150,
+        153
+      ],
+      "tree_path": "fn.defaultEffectValues",
+      "source_hash": "sha256:1b2716523d8d41c34262ef89ed3d98e54e239d1719b81e95938cc5e8bebedb2d",
+      "source_anchor": "export function defaultEffectValues(id: string): Record<string, number | string> {"
+    },
+    {
+      "item": "PluginEffectInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        158,
+        165
+      ],
+      "tree_path": "interface.PluginEffectInput",
+      "source_hash": "sha256:e542074b6ecf646118df8cfef66b4b8ad35b71cc2aa21fed8d6f938e40a477b8",
+      "source_anchor": "export interface PluginEffectInput {"
+    },
+    {
+      "item": "registerPluginEffects",
+      "reviewed": true,
+      "intent": "挂载插件特效：先卸载该 pluginId 旧条目实现热重载，再按 pluginDefId(pluginId, local) 命名空间校验空 id、重复 id 及内置冲突（坏条目记入 issues 并跳过），登记至 PLUGIN 与 PLUGIN_OWNED 并触发 bump。",
+      "source_span": [
+        174,
+        218
+      ],
+      "tree_path": "fn.registerPluginEffects",
+      "source_hash": "sha256:956cd9a4c65d105d552754f059447fc6a001f971113944495c4f4daaec1871a2",
+      "source_anchor": "export function registerPluginEffects("
+    },
+    {
+      "item": "unregisterPlugin",
+      "reviewed": true,
+      "intent": "依据 PLUGIN_OWNED 精确删除指定插件注册的所有特效条目并触发 bump，避免前缀误删其他插件。",
+      "source_span": [
+        225,
+        231
+      ],
+      "tree_path": "fn.unregisterPlugin",
+      "source_hash": "sha256:3b7264fe431e442fbc4fdff2a69a2380a35cbe32c46d06c1e793fa77a287f80b",
+      "source_anchor": "export function unregisterPlugin(pluginId: string): void {"
+    },
+    {
+      "item": "listPluginIds",
+      "reviewed": true,
+      "intent": "返回当前已在特效注册表中挂载了条目的所有插件 id。",
+      "source_span": [
+        234,
+        236
+      ],
+      "tree_path": "fn.listPluginIds",
+      "source_hash": "sha256:fd121f272024f9d9d2a7ece56dc5af6e52dfaf31f7d89a363609d5d74843de26",
+      "source_anchor": "export function listPluginIds(): string[] {"
+    }
+  ]
+}

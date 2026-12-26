@@ -1,0 +1,126 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "select-model.ts",
+  "specs": [
+    {
+      "item": "SelectOption",
+      "reviewed": true,
+      "intent": "自绘下拉控件选项模型，包含值、显示文本、禁用标记及可选的字体预览族或色带数组。",
+      "source_span": [
+        9,
+        25
+      ],
+      "tree_path": "interface.SelectOption",
+      "source_hash": "sha256:8aa63fc0289ffd387f9b24cf22fdd9b0d7b86992f98080ca6398e5008d53eb16",
+      "source_anchor": "export interface SelectOption<T = string> {"
+    },
+    {
+      "item": "TYPEAHEAD_RESET_MS",
+      "reviewed": true,
+      "intent": "下拉框打字快速定位的连续按键缓冲重置超时时间（600ms）。",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:9886f4eb5cdcf14812632b7966e6a3f6aa04f0b6a4ad874acc448f0598018660",
+      "source_anchor": "export const TYPEAHEAD_RESET_MS = 600;"
+    },
+    {
+      "item": "isSelectable",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        32
+      ],
+      "tree_path": "fn.isSelectable",
+      "source_hash": "sha256:7b1ecd19dce8d629873aa22c32a680feff5f4c09a16bfc75a12f71467f544a70",
+      "source_anchor": "export function isSelectable(o: SelectOption<unknown>): boolean {"
+    },
+    {
+      "item": "indexOfValue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        37
+      ],
+      "tree_path": "fn.indexOfValue",
+      "source_hash": "sha256:c77a0ed08a715f990fd55a8bfdc784896f94519e2fc61b18d020fb5d4ab73927",
+      "source_anchor": "export function indexOfValue<T>(options: SelectOption<T>[], value: T): number {"
+    },
+    {
+      "item": "stepIndex",
+      "reviewed": true,
+      "intent": "从指定位置按 delta 方向环绕查找下一个未禁用选项的下标，全部不可选时返回 -1。",
+      "source_span": [
+        43,
+        57
+      ],
+      "tree_path": "fn.stepIndex",
+      "source_hash": "sha256:2a59e601e09dbd389448f16a41a8dffc3a8b87887ce2c673cdaf9b9e0ee6e03a",
+      "source_anchor": "export function stepIndex("
+    },
+    {
+      "item": "edgeIndex",
+      "reviewed": true,
+      "intent": "查找下拉选项列表中首个或末个未禁用项的下标。",
+      "source_span": [
+        59,
+        69
+      ],
+      "tree_path": "fn.edgeIndex",
+      "source_hash": "sha256:ac26c70bbf0b4a73a8c9489896a7451a833f9bf7cf2c93a07ec6000bd680f082",
+      "source_anchor": "export function edgeIndex("
+    },
+    {
+      "item": "typeaheadIndex",
+      "reviewed": true,
+      "intent": "从当前高亮下一项起环绕检索标签以 buffer 前缀开头的未禁用项下标。",
+      "source_span": [
+        75,
+        90
+      ],
+      "tree_path": "fn.typeaheadIndex",
+      "source_hash": "sha256:b74cc4d9f4080c04d71ed4348156e82394b4703bffe14aac5f1bfa6410df4689",
+      "source_anchor": "export function typeaheadIndex("
+    },
+    {
+      "item": "SelectIntent",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        92,
+        100
+      ],
+      "tree_path": "type.SelectIntent",
+      "source_hash": "sha256:675bdcec6a32a6cb1615c670260a0fbbe2bda5dcf160a1dfa6adaa0806ad83f1",
+      "source_anchor": "export type SelectIntent ="
+    },
+    {
+      "item": "filterOptions",
+      "reviewed": true,
+      "intent": "按大小写不敏感子串过滤下拉选项；空查询原样返回原数组引用以避免冗余重算。",
+      "source_span": [
+        112,
+        119
+      ],
+      "tree_path": "fn.filterOptions",
+      "source_hash": "sha256:2858d8be5716b9a3735e28a163183c47b823ea01c0d9b6a2d83c81055a6c92a2",
+      "source_anchor": "export function filterOptions<T>("
+    },
+    {
+      "item": "keyIntent",
+      "reviewed": true,
+      "intent": "依据下拉菜单开关状态将键盘事件映射为打开、导航、提交、取消或打字检索意图。",
+      "source_span": [
+        125,
+        151
+      ],
+      "tree_path": "fn.keyIntent",
+      "source_hash": "sha256:44a39d7c2844947356950bd169ecfb0263f4229a9019134b2935204d4d785538",
+      "source_anchor": "export function keyIntent(key: string, open: boolean): SelectIntent | null {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "kino-feedback.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 视频反馈着色器（feedback: true）：以 u_scale 逐帧复合缩放中心坐标并按 radians(u_rotation) * u_delta 旋转、叠加 u_offsetX/Y 偏移采样 u_feedback；经 rgb2hsv/hsv2rgb 平移色相 u_hue 并乘 u_tint 得到残影 ghost，以 clamp(src.rgb + ghost * u_amount, 0, 1) 输出并保留 src.a。",
+      "source_span": [
+        25,
+        56
+      ],
+      "source_hash": "sha256:2f8cd617649d9d2b517810dc9359705fd0909713604335051a35336d237a9b4a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

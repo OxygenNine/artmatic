@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bokeh-defocus.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'bokeh-defocus'，与 glsl/bokeh-defocus.ts 配对注册失焦散景特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:36a60c74d031bd069e6fb68696afe73998aa0f093664540cbe88b25b6065b2e9",
+      "source_anchor": "export const id = 'bokeh-defocus';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.bokehDefocus'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:6a0853f984090eb775cdb87fd49a732ba2dc7005e67fcef9ef3c960860a87634",
+      "source_anchor": "export const nameKey = 'fx.bokehDefocus';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义失焦散景特效参数表：threshold（0..1 默认 0.65，孤立高光判定阈值）、bokeh（4..80 像素步长 1 默认 28，光斑圆盘输出像素半径并按 0.3 倍联动前置高斯模糊半径）、gain（0..4 步长 0.05 默认 1，光斑亮度增益）与 amount（0..1 默认 1，原图与散景失焦结果的混合比）。",
+      "source_span": [
+        5,
+        13
+      ],
+      "source_hash": "sha256:8136ab2f3f40b0ca707ae217afcaa1108c872ff6cb23d191001f97a25722f73e",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

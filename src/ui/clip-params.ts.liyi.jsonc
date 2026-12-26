@@ -1,0 +1,187 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "clip-params.ts",
+  "specs": [
+    {
+      "item": "BatchParamType",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        28,
+        28
+      ],
+      "tree_path": "type.BatchParamType",
+      "source_hash": "sha256:32ad1b344ef2a0884b57322f307528d9744ba3370f078a916e3e7c8ed2b59c2c",
+      "source_anchor": "export type BatchParamType = 'range' | 'select' | 'color' | 'checkbox' | 'font';"
+    },
+    {
+      "item": "BatchParamDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        41
+      ],
+      "tree_path": "interface.BatchParamDef",
+      "source_hash": "sha256:467cd521584210bb92b8efd0754112fa4a74d2217bf2f10b087893eb39894665",
+      "source_anchor": "export interface BatchParamDef {"
+    },
+    {
+      "item": "sameValue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        44,
+        46
+      ],
+      "tree_path": "fn.sameValue",
+      "source_hash": "sha256:ca8db5d5fd9f564d3fa3a223b9887862dd7a600a37f9e0e9df89e0d1f09cdca8",
+      "source_anchor": "export function sameValue(a: number | string, b: number | string): boolean {"
+    },
+    {
+      "item": "subtitleDefs",
+      "reviewed": true,
+      "intent": "从 SUBTITLE_PARAMS 筛选支持批量编辑的项，生成带 sub.<key>:<type> 签名及字幕样式读写器的 BatchParamDef 列表。",
+      "source_span": [
+        50,
+        75
+      ],
+      "tree_path": "fn.subtitleDefs",
+      "source_hash": "sha256:822637aa5c5b10ee9bf417597a343c1ddd25c8c21dc018f13d201ce276ddbe79",
+      "source_anchor": "function subtitleDefs(): BatchParamDef[] {"
+    },
+    {
+      "item": "algoDefs",
+      "reviewed": true,
+      "intent": "从算法生成器的参数表筛选 range/checkbox/select/color 项，生成不含生成器 ID 的 algo.<key>:<type> 签名表及参数读写器。",
+      "source_span": [
+        81,
+        111
+      ],
+      "tree_path": "fn.algoDefs",
+      "source_hash": "sha256:c8f48c5ff5808696b88912fb474ca02a37da11bae20a531b4808046ef18116b5",
+      "source_anchor": "function algoDefs(clip: SourceClip & { source: { type: 'algo' } }): BatchParamDef[] | null {"
+    },
+    {
+      "item": "solidDefs",
+      "reviewed": true,
+      "intent": "返回纯色源片段唯一的颜色批量参数定义（solid.color:color）及读写器。",
+      "source_span": [
+        115,
+        129
+      ],
+      "tree_path": "fn.solidDefs",
+      "source_hash": "sha256:d986d8f5cdc495aef244209080dcdc3649bcfae728e54374d78fff52b6c14f64",
+      "source_anchor": "function solidDefs(): BatchParamDef[] {"
+    },
+    {
+      "item": "paramShapeOf",
+      "reviewed": true,
+      "intent": "按 source.type（subtitle / algo / solid）分派构造单条片段的批量参数形状表，其余类型返回 null。",
+      "source_span": [
+        134,
+        140
+      ],
+      "tree_path": "fn.paramShapeOf",
+      "source_hash": "sha256:be014b5b92663b9e4dfb84107c2f2a607b642a5247f2c6653a6d7de8dfb95f21",
+      "source_anchor": "export function paramShapeOf(clip: AnyClip): BatchParamDef[] | null {"
+    },
+    {
+      "item": "batchParamsOf",
+      "reviewed": true,
+      "intent": "校验至少 2 条片段且各自 paramShapeOf 非空、参数数量/键/类型/顺序/枚举域签名完全一致时返回共享参数表，任一不一致返回 null（不做名称交集）。",
+      "source_span": [
+        147,
+        158
+      ],
+      "tree_path": "fn.batchParamsOf",
+      "source_hash": "sha256:771d4c25ec2de9166a84802eda737eb90b94659951495228a78576b61946cfdc",
+      "source_anchor": "export function batchParamsOf(clips: readonly AnyClip[]): BatchParamDef[] | null {"
+    },
+    {
+      "item": "anyParamBearing",
+      "reviewed": true,
+      "intent": "判断选中片段中是否至少有一条具备可批量参数，用于多选检查器区分“参数不一致”与“均无参数”。",
+      "source_span": [
+        161,
+        163
+      ],
+      "tree_path": "fn.anyParamBearing",
+      "source_hash": "sha256:2378be1fe84063b49d4eca7e40d8cedd379a87c9e987a08f5c2287e9ac0dfa46",
+      "source_anchor": "export function anyParamBearing(clips: readonly AnyClip[]): boolean {"
+    },
+    {
+      "item": "batchParamLabel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        166,
+        168
+      ],
+      "tree_path": "fn.batchParamLabel",
+      "source_hash": "sha256:f7e33cc775d119393cb92941eee7386daadc7aa9d98e8a3acfb39133c134d223",
+      "source_anchor": "export function batchParamLabel(def: BatchParamDef, tr: Translate): string {"
+    },
+    {
+      "item": "allSource",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        172,
+        174
+      ],
+      "tree_path": "fn.allSource",
+      "source_hash": "sha256:b06bb986aaa7296492a00187aa4289e1c07de205d987d2e2f3d7c68914c9c03c",
+      "source_anchor": "export function allSource(clips: readonly AnyClip[]): clips is readonly (SourceClip)[] {"
+    },
+    {
+      "item": "allAudio",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        176,
+        178
+      ],
+      "tree_path": "fn.allAudio",
+      "source_hash": "sha256:aa5062e06d512539435b34d64922746c27c536e8024612c2e8e902b14df82507",
+      "source_anchor": "export function allAudio(clips: readonly AnyClip[]): boolean {"
+    },
+    {
+      "item": "sharedNumber",
+      "reviewed": true,
+      "intent": "检查一组片段读取同一数值字段是否全部 Object.is 相等，相等返回该值，不一致或空集返回 null。",
+      "source_span": [
+        181,
+        186
+      ],
+      "tree_path": "fn.sharedNumber",
+      "source_hash": "sha256:8c7cc2ca6c07e6bbcac4654acf331458b8393f7a6207ef5f1e8f0025ee3cdae3",
+      "source_anchor": "export function sharedNumber(clips: readonly AnyClip[], read: (c: AnyClip) => number): number | null {"
+    },
+    {
+      "item": "sharedString",
+      "reviewed": true,
+      "intent": "检查一组片段读取同一字符串字段是否全部相等，相等返回该值，不一致或空集返回 null。",
+      "source_span": [
+        188,
+        193
+      ],
+      "tree_path": "fn.sharedString",
+      "source_hash": "sha256:e1e92a0a53cb12a301cbe2196c5f619c6cf95d2fda3f4b9fe7017f4c719ff341",
+      "source_anchor": "export function sharedString(clips: readonly AnyClip[], read: (c: AnyClip) => string): string | null {"
+    },
+    {
+      "item": "subtitleDefaultStyle",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        196,
+        198
+      ],
+      "tree_path": "fn.subtitleDefaultStyle",
+      "source_hash": "sha256:bd94014cadc11252367280a24773a6fa6192b720c56da3317e76b1fda9ceb1c7",
+      "source_anchor": "export function subtitleDefaultStyle() {"
+    }
+  ]
+}

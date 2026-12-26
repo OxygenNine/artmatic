@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "radial-blur.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:d60954d048b6756b862f2bd84dfc5dd449bbfb398c756a9a4ec513a34491ca51",
+      "source_anchor": "export const id = 'radial-blur';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:43484ed0c4bcc87d8ed61cb47ee74d15ae0a7840481f59ba8ef318e452e27b49",
+      "source_anchor": "export const nameKey = 'fx.radialBlur';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义径向模糊特效参数：模糊强度 strength（0..1，默认 0.4）。",
+      "source_span": [
+        5,
+        7
+      ],
+      "source_hash": "sha256:d6796b3af9196c117b88eab2f145e78f490b7e66a778730564db2b2ac661d10a",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

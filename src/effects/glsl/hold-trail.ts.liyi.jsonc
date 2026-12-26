@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hold-trail.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "闭式间隔定帧拖尾着色器（feedback: true）：由 u_time / u_delta 算出当前帧在 u_hold 周期内的偏移帧数 n；n < 0.5 的盖印帧按 u_mode 执行 straight-alpha over（stamp）、或当 prev.a >= 0.004 时取 max/min（lighten/darken）；非盖印帧原样输出 u_feedback 保持冻结残影。",
+      "source_span": [
+        27,
+        76
+      ],
+      "source_hash": "sha256:2f5fdbdae92d53104e65bf774d39c5a06c2db27f054db1ef70adc4125c349b7f",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

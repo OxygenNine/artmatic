@@ -1,0 +1,42 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "code.ts",
+  "specs": [
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "barcode 生成器 build 方法：基于 seed 确定性采样各条宽度与间隙后整体等比缩放到 0..100 盒宽、按 tall 居中生成闭合矩形条形码路径。",
+      "source_span": [
+        32,
+        63
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:30ff48cc739e05bdb650510faea3b0e0aa2f2813e5f9cf367ba8b13e7b278a04",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "hudticks 生成器 build 方法：在 y=50 绘制水平零线主轴，均匀生成带主次长度比例、斜切（slant）与随机扰动（jitter）的闭合四边形刻度条。",
+      "source_span": [
+        84,
+        126
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:9d1458e4c34cc348a472cce23fe1a1cc9d6e676961f487bbe9bcfef319eb8e9d",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "CODE_GENERATORS",
+      "reviewed": true,
+      "intent": "编码与工业刻度语汇生成器导出列表（条形码 barcode 与 HUD 刻度尺 hudticks）。",
+      "source_span": [
+        129,
+        129
+      ],
+      "source_hash": "sha256:cf01e32ea738d8298cd9e465cfb2eb1dbe6ab546b85bcb97f6601e4751f4e271",
+      "source_anchor": "export const CODE_GENERATORS: SvgGenSpec[] = [barcode, hudticks];"
+    }
+  ]
+}

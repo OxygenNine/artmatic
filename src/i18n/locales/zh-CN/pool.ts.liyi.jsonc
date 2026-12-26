@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pool.ts",
+  "specs": [
+    {
+      "item": "pool",
+      "reviewed": true,
+      "intent": "左侧媒体池抽屉中文文案表（pool.*），涵盖抽屉开关与调宽、视频/图片/音频分组、搜索/视图/排序、条目插入/重命名/预剪辑/置入画布、缺失与脱机占位、移除≠删文件确认与恢复、去重复用、本机引用式素材收集/重链接/源文件变更与大素材策略、剪贴板粘贴分发及拖拽空态提示。",
+      "source_span": [
+        15,
+        128
+      ],
+      "source_hash": "sha256:3806e726af5d77fad36895cd9ed5c9214682c6deffdec2213218b709963f20a6",
+      "source_anchor": "export const pool = {"
+    }
+  ]
+}

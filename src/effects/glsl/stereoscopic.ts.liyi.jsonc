@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "stereoscopic.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "红青立体/通道错位着色器：依 u_depthSource 取 Rec.601 亮度、四邻域亮度梯度模长或常量 1.0 作为深度 d，由 (d - (1 - u_focus)) * u_depth 沿 u_angle 计算像素偏移 dir；anaglyph 模式分别从 +dir 采 R 与 -dir 采 GB，color-split 模式分别从 +dir/0/-dir 采 R/G/B。",
+      "source_span": [
+        10,
+        54
+      ],
+      "source_hash": "sha256:196a1c8ef297c2a7fc43881fb011d654d6d7ccd35a43ead3a76bc2aec8cc5f77",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

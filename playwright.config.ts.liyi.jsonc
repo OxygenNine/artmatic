@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "playwright.config.ts",
+  "specs": [
+    {
+      "item": "default",
+      "reviewed": true,
+      "intent": "Playwright E2E 配置：指向 tests/e2e 目录，使用系统 Chrome 单 worker 串行访问 localhost:4173（预览服务由 scripts/e2e.mjs 托管，不配置 webServer）。",
+      "source_span": [
+        6,
+        20
+      ],
+      "source_hash": "sha256:b520f0c16143707a5f510e7801abd9374b6cde8dea7d8bd804649d061078df96",
+      "source_anchor": "export default defineConfig({"
+    }
+  ]
+}

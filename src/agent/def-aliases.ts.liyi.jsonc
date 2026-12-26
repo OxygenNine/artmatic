@@ -1,0 +1,138 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "def-aliases.ts",
+  "specs": [
+    {
+      "item": "DefKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        33
+      ],
+      "tree_path": "type.DefKind",
+      "source_hash": "sha256:acdc7b9be5b0f0a7c406048384812999248c5f7920d749bd8a93abfe345b7648",
+      "source_anchor": "export type DefKind = 'effect' | 'generator' | 'transition';"
+    },
+    {
+      "item": "DEF_SYNONYMS",
+      "reviewed": true,
+      "intent": "转导出 zh-CN 词表中针对特效、生成器与转场的手工同义词映射表。",
+      "source_span": [
+        45,
+        45
+      ],
+      "source_hash": "sha256:0cbdc63cb82f21b9f292bf374db62b20b01375e326516cd65281c0c0f71f83fc",
+      "source_anchor": "export { DEF_SYNONYMS };"
+    },
+    {
+      "item": "norm",
+      "reviewed": true,
+      "intent": "去除首尾及内部空白（含全角空格）并转小写，用于归一化别名查表。",
+      "source_span": [
+        48,
+        50
+      ],
+      "tree_path": "fn.norm",
+      "source_hash": "sha256:eca5ffc40a65732281c78777004fa7d7d914c047c0c25770959ca6ba4d26b726",
+      "source_anchor": "function norm(s: string): string {"
+    },
+    {
+      "item": "displayName",
+      "reviewed": true,
+      "intent": "根据 def 类别与 id 从对应注册表或转场目录解析当前语言的显示名，未命中返回 null。",
+      "source_span": [
+        53,
+        64
+      ],
+      "tree_path": "fn.displayName",
+      "source_hash": "sha256:bcf5408c556880929c233057df75a482cf46dc75074545aa23e499286069b1da",
+      "source_anchor": "function displayName(kind: DefKind, id: string): string | null {"
+    },
+    {
+      "item": "knownIds",
+      "reviewed": true,
+      "intent": "收集指定类别当前已注册的全部合法 defId 集合，用于保障真 id 优先级。",
+      "source_span": [
+        67,
+        71
+      ],
+      "tree_path": "fn.knownIds",
+      "source_hash": "sha256:6ec99344dc9f3f0b4b39f02445a97284737d1c0174f8e465a2c159de86fa4940",
+      "source_anchor": "function knownIds(kind: DefKind): Set<string> {"
+    },
+    {
+      "item": "AliasIndex",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        73,
+        80
+      ],
+      "tree_path": "interface.AliasIndex",
+      "source_hash": "sha256:503028ce8f247f45bbe543f64c65b19ba7919daaf920631d4fbf1be335f7ae9d",
+      "source_anchor": "interface AliasIndex {"
+    },
+    {
+      "item": "buildAll",
+      "reviewed": true,
+      "intent": "按当前注册表 id 序列缓存并构建特效、生成器、转场三类别名索引，将插件及归档条目标记为次级优先级。",
+      "source_span": [
+        84,
+        114
+      ],
+      "tree_path": "fn.buildAll",
+      "source_hash": "sha256:91a40fa341ddd958182e8b2251546cfc083c608a6c7212c2b0880db0049a1e4c",
+      "source_anchor": "function buildAll(): Record<DefKind, AliasIndex> {"
+    },
+    {
+      "item": "buildOne",
+      "reviewed": true,
+      "intent": "汇总显示名与手工同义词构建单类别名表：跳过与合法 id 冲突的别名，高优先级（内置在用）覆盖次级，同优先级多 id 冲突记入 ambiguous 并从可用映射中剔除。",
+      "source_span": [
+        116,
+        163
+      ],
+      "tree_path": "fn.buildOne",
+      "source_hash": "sha256:426e35fad1dbcad0f54623a96c3e1cfe2d6f20b1fcd3ae401a10f1b79a0a8ba5",
+      "source_anchor": "function buildOne(kind: DefKind, ids: readonly string[], secondary: Set<string>): AliasIndex {"
+    },
+    {
+      "item": "resolveDefId",
+      "reviewed": true,
+      "intent": "将输入的 defId 或中文别名解析为合法英文 id：若本身为已注册真 id 则直接放行，否则按归一化别名查表，未命中则原样返回以触发标准 not-found 报错。",
+      "source_span": [
+        171,
+        175
+      ],
+      "tree_path": "fn.resolveDefId",
+      "source_hash": "sha256:61652fcbcd98d6753f13c02b3479b6e7d92d09857276fb22846483764b01c175",
+      "source_anchor": "export function resolveDefId(kind: DefKind, input: string): string {"
+    },
+    {
+      "item": "defAliasTables",
+      "reviewed": true,
+      "intent": "返回供能力清单展示的三类原文别名到英文 id 的浅拷贝映射表。",
+      "source_span": [
+        178,
+        189
+      ],
+      "tree_path": "fn.defAliasTables",
+      "source_hash": "sha256:f74138d565be61ac952d0ece6db9ab2349e63360a314764b0cefccc7e578602e",
+      "source_anchor": "export function defAliasTables(): {"
+    },
+    {
+      "item": "ambiguousAliases",
+      "reviewed": true,
+      "intent": "汇总三类别名索引中存在歧义冲突的别名记录列表，供单测守卫断言。",
+      "source_span": [
+        192,
+        195
+      ],
+      "tree_path": "fn.ambiguousAliases",
+      "source_hash": "sha256:51d645797d0b6387e2bb516c3a3ae128f05bf5a4f31522e961c6dc992e52cf3c",
+      "source_anchor": "export function ambiguousAliases(): string[] {"
+    }
+  ]
+}

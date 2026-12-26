@@ -1,0 +1,123 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "catalog.ts",
+  "specs": [
+    {
+      "item": "AlgoGroupId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        72,
+        72
+      ],
+      "tree_path": "type.AlgoGroupId",
+      "source_hash": "sha256:1aad9e74255fc2481f794ddf210d317972eccd1e9312de8b42a7471fde9eaf8f",
+      "source_anchor": "export type AlgoGroupId = 'math' | 'geometry' | 'physics' | 'special' | 'archive';"
+    },
+    {
+      "item": "ALGO_GROUPS",
+      "reviewed": true,
+      "intent": "选择器主面板的四个浏览分组固定展示顺序（math / geometry / physics / special），刻意不包含末尾折叠的 archive 组。",
+      "source_span": [
+        82,
+        82
+      ],
+      "source_hash": "sha256:ebb9b6f4b71f942d1a9a53e272db44fe2d51d55b4845404067e35ca8731b144e",
+      "source_anchor": "export const ALGO_GROUPS: AlgoGroupId[] = ['math', 'geometry', 'physics', 'special'];"
+    },
+    {
+      "item": "ARCHIVE_ALGO_GROUP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        85
+      ],
+      "source_hash": "sha256:db6f4cd489e67109b6303d3a4b0b0d6ff59ab895e764cff512ed4046fee71160",
+      "source_anchor": "export const ARCHIVE_ALGO_GROUP: AlgoGroupId = 'archive';"
+    },
+    {
+      "item": "DEFAULT_ALGO_GROUP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        93,
+        93
+      ],
+      "source_hash": "sha256:2645b97dcefd58c46188be1c70c446f9ec38c312401af22f6133387a9a3db2df",
+      "source_anchor": "export const DEFAULT_ALGO_GROUP: AlgoGroupId = 'special';"
+    },
+    {
+      "item": "AlgoCatalogEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        95,
+        109
+      ],
+      "tree_path": "interface.AlgoCatalogEntry",
+      "source_hash": "sha256:ef7f0d5d569f3c43743195a1f36a2a52d2f25f3f1fd19530247814616a2d3dfd",
+      "source_anchor": "export interface AlgoCatalogEntry {"
+    },
+    {
+      "item": "rt",
+      "reviewed": true,
+      "intent": "构造 2D realtime 生成器目录条目：绑定分组、说明文案键、采样时刻（默认 4s）并固定将缩略图 intRes 提至 '720'。",
+      "source_span": [
+        125,
+        127
+      ],
+      "tree_path": "fn.rt",
+      "source_hash": "sha256:aad4c8dcf470e20f50b861964b92bf4daf5613b208b225b465ef922a2917198d",
+      "source_anchor": "function rt(group: AlgoGroupId, descKey: MessageKey, previewT: number = RT_TIME): AlgoCatalogEntry {"
+    },
+    {
+      "item": "rt3d",
+      "reviewed": true,
+      "intent": "构造 3D realtime 生成器目录条目：绑定分组与采样时刻，并将缩略图参数覆盖为 intRes: '720' 与 aa: 'off'。",
+      "source_span": [
+        133,
+        135
+      ],
+      "tree_path": "fn.rt3d",
+      "source_hash": "sha256:1b72015efc8ce3bb264cd1951d16f500887dd924c31578b47f40d8267aec471d",
+      "source_anchor": "function rt3d(group: AlgoGroupId, descKey: MessageKey, previewT: number = RT_TIME): AlgoCatalogEntry {"
+    },
+    {
+      "item": "ALGO_CATALOG",
+      "reviewed": true,
+      "intent": "内置算法生成器的展示信息与缩略图配方目录真源：为全部内置生成器登记一句话文案键、浏览分组、非零采样时刻（sim/bake 必填）与预览参数覆盖。",
+      "source_span": [
+        137,
+        351
+      ],
+      "source_hash": "sha256:09634107b9552ccef2f4d8dd620d2f02d0995d25a5ae33a7d22b1a46e0b0691e",
+      "source_anchor": "export const ALGO_CATALOG: Record<string, AlgoCatalogEntry> = {"
+    },
+    {
+      "item": "algoGroupOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        354,
+        356
+      ],
+      "tree_path": "fn.algoGroupOf",
+      "source_hash": "sha256:3369d5a65849b5e972cca98a682e44119a8032969bf4bd7319c2924b1a9b02ea",
+      "source_anchor": "export function algoGroupOf(id: string): AlgoGroupId {"
+    },
+    {
+      "item": "previewRecipe",
+      "reviewed": true,
+      "intent": "返回指定生成器的缩略图采样时刻（缺省 4s）与 previewParams 浅拷贝，未收录在目录中时返回 null。",
+      "source_span": [
+        365,
+        371
+      ],
+      "tree_path": "fn.previewRecipe",
+      "source_hash": "sha256:bf82951675349606f55867872b6ef66eb676633c727fe804b5fbc7817a973e09",
+      "source_anchor": "export function previewRecipe("
+    }
+  ]
+}

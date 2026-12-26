@@ -1,0 +1,102 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "action-args.ts",
+  "specs": [
+    {
+      "item": "ResolveActionResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        17,
+        17
+      ],
+      "tree_path": "type.ResolveActionResult",
+      "source_hash": "sha256:29f66ec4d69c48e9abd14ef51ad54624b79860ce495c41ffd6b665d40ad4b2ed",
+      "source_anchor": "export type ResolveActionResult = { ok: true; args: PluginActionArgs } | { ok: false; detail: string };"
+    },
+    {
+      "item": "isPlainObject",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        19,
+        21
+      ],
+      "tree_path": "fn.isPlainObject",
+      "source_hash": "sha256:9c9f5c1c07297a88eee7eb03fed7cd166c88694664bcf4b5b0e238dffbbbecfb",
+      "source_anchor": "function isPlainObject(v: unknown): v is Record<string, unknown> {"
+    },
+    {
+      "item": "defaultValueOf",
+      "reviewed": true,
+      "intent": "从 PluginActionParam 提取并转换默认值，其中 checkbox 统一转为 0/1 数值口径。",
+      "source_span": [
+        27,
+        34
+      ],
+      "tree_path": "fn.defaultValueOf",
+      "source_hash": "sha256:2a3e6cd498226a2d30e8d96227bb3569ad2cc3affd866eb01043c0fadb91164f",
+      "source_anchor": "function defaultValueOf(p: PluginActionParam): PluginActionArgs[string] {"
+    },
+    {
+      "item": "coerce",
+      "reviewed": true,
+      "intent": "按参数定义严格校验单条动作入参：拒绝隐式类型转换与越界数值，仅将 checkbox 布尔与 0/1 归一化为 0/1。",
+      "source_span": [
+        36,
+        67
+      ],
+      "tree_path": "fn.coerce",
+      "source_hash": "sha256:a3342b462a7a014b70c26ba534ab2398389abd144967f5b36ffcc6a3705fb26b",
+      "source_anchor": "function coerce(p: PluginActionParam, raw: unknown): { ok: true; value: PluginActionArgs[string] } | { ok: false } {"
+    },
+    {
+      "item": "resolveActionArgs",
+      "reviewed": true,
+      "intent": "校验并补全插件动作调用参数：拒绝非对象与未知键，缺失参数补默认值，确保返回包含全部声明键的对象。",
+      "source_span": [
+        76,
+        96
+      ],
+      "tree_path": "fn.resolveActionArgs",
+      "source_hash": "sha256:2c85be901aebec291508c5c3f1783959720332ca99a0e6177318e231bf37489d",
+      "source_anchor": "export function resolveActionArgs(def: PluginActionDef, raw: unknown): ResolveActionResult {"
+    },
+    {
+      "item": "ACTION_RESULT_MAX_BYTES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        99,
+        99
+      ],
+      "source_hash": "sha256:e3ac716346cf5a814fafe077c4f7d4aa918c6395203ffa32065baa7bdbac7aa5",
+      "source_anchor": "export const ACTION_RESULT_MAX_BYTES = 16 * 1024;"
+    },
+    {
+      "item": "ActionResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        101,
+        105
+      ],
+      "tree_path": "interface.ActionResult",
+      "source_hash": "sha256:1b463f9e74bc13c0bfeb3e9b3e2bb7211ac4c288b6eb9fd59d0dd23d258db4c8",
+      "source_anchor": "export interface ActionResult {"
+    },
+    {
+      "item": "formatActionResult",
+      "reviewed": true,
+      "intent": "将动作返回值序列化检验并限制体积在 maxBytes 内（超出则截断为字符串并标记 truncated），对循环引用/BigInt 等不可 JSON 化值降级为 String(value) 且不抛错。",
+      "source_span": [
+        113,
+        133
+      ],
+      "tree_path": "fn.formatActionResult",
+      "source_hash": "sha256:7342f1e6ea984bebe6a401a035a11f84f0347b0f3cba7ecfaee46cfcc350c566",
+      "source_anchor": "export function formatActionResult(value: unknown, maxBytes = ACTION_RESULT_MAX_BYTES): ActionResult {"
+    }
+  ]
+}

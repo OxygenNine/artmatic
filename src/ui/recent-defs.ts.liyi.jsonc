@@ -1,0 +1,87 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "recent-defs.ts",
+  "specs": [
+    {
+      "item": "RECENT_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        17,
+        17
+      ],
+      "source_hash": "sha256:07d4030b2038885c2aef91bff0d678a0f66999a78a0a328d97e68b891b4a5625",
+      "source_anchor": "export const RECENT_LIMIT = 5;"
+    },
+    {
+      "item": "RECENT_STORE_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:ddaa3ae8569b040f0efad3ea4daaeb0d5876d917ac72bc85d9bc21cd28b56719",
+      "source_anchor": "export const RECENT_STORE_LIMIT = 20;"
+    },
+    {
+      "item": "RECENT_EFFECTS_KEY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:68bbe01b4810edc8dc4799192841ea16820ad5b1983a3f0bb0a0db9df0ad05f5",
+      "source_anchor": "export const RECENT_EFFECTS_KEY = 'artmatic.recentEffects';"
+    },
+    {
+      "item": "RECENT_ALGOS_KEY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:82aa3912dd63a619999ca5ea1816dec0f07b8115a03279d4fc3ee80e5efde8c8",
+      "source_anchor": "export const RECENT_ALGOS_KEY = 'artmatic.recentAlgos';"
+    },
+    {
+      "item": "pushRecent",
+      "reviewed": true,
+      "intent": "纯函数：将非空 trim 后的 id 提到列表首位、去重并截断到 limit（至少 1），返回新数组以保持不可变比较语义。",
+      "source_span": [
+        38,
+        51
+      ],
+      "tree_path": "fn.pushRecent",
+      "source_hash": "sha256:ebe4d8ba02a1c66aaf25d9044482ce31040424f1944eef52f8d07c540acbca22",
+      "source_anchor": "export function pushRecent("
+    },
+    {
+      "item": "readRecent",
+      "reviewed": true,
+      "intent": "从存储安全解析最近使用 ID 数组，过滤非字符串、空白与重复项并截断到 limit；任意解析或读取异常均降级返回空数组。",
+      "source_span": [
+        57,
+        78
+      ],
+      "tree_path": "fn.readRecent",
+      "source_hash": "sha256:0e697f7873d79c477c81149e780f695f2427bf49ffb92abc6d6ccb27c64b40dc",
+      "source_anchor": "export function readRecent("
+    },
+    {
+      "item": "writeRecent",
+      "reviewed": true,
+      "intent": "将最近使用 ID 列表序列化写入存储，存储不可用或写入异常时静默忽略。",
+      "source_span": [
+        80,
+        91
+      ],
+      "tree_path": "fn.writeRecent",
+      "source_hash": "sha256:dc3bf3a6e277bafe4b7b9803eef040edffaa42d43e21d328a4151191832872bd",
+      "source_anchor": "export function writeRecent("
+    }
+  ]
+}
