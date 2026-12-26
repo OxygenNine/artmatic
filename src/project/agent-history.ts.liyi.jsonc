@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/project/agent-history.ts",
+  "specs": [
+    {
+      "item": "ReadAgentHistoryResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        38
+      ],
+      "tree_path": "interface.ReadAgentHistoryResult",
+      "source_hash": "sha256:cf34cc76f3d719337afcc335277c08deeaf0b904e60a9cc5d0c8ca9d73b23e44",
+      "source_anchor": "export interface ReadAgentHistoryResult {"
+    },
+    {
+      "item": "sessionsDir",
+      "reviewed": true,
+      "intent": "定位 agent/sessions 子目录句柄；按 create 决定是否自动建目录，任一步失败返回 null 而不抛错。",
+      "source_span": [
+        41,
+        47
+      ],
+      "tree_path": "fn.sessionsDir",
+      "source_hash": "sha256:27caede178fcddf0653ff7171b35c1591bf0d556b5c2ce0d418582257c967c1d",
+      "source_anchor": "async function sessionsDir(dir: FsDirHandle, create = false): Promise<FsDirHandle | null> {"
+    },
+    {
+      "item": "isSessionFileName",
+      "reviewed": true,
+      "intent": "仅匹配非隐藏（不以点开头）的大小写无关 .json 会话文件名。",
+      "source_span": [
+        50,
+        53
+      ],
+      "tree_path": "fn.isSessionFileName",
+      "source_hash": "sha256:7115d02f36e66c38f43b57a56c0e1a98447c7c69e2ea1ea910e80916043e60aa",
+      "source_anchor": "function isSessionFileName(name: string): boolean {"
+    },
+    {
+      "item": "readAgentHistory",
+      "reviewed": true,
+      "intent": "容错读取 agent/sessions/ 下有效会话并按更新时间倒序与上限清洗返回；目录缺失视为空集，列举或单文件损坏只记入 failed 而不阻塞工程打开。",
+      "source_span": [
+        62,
+        90
+      ],
+      "tree_path": "fn.readAgentHistory",
+      "source_hash": "sha256:4e55564ca2ca70af010a8fc46b959e3c663c39bd048b03277692278edf14ce36",
+      "source_anchor": "export async function readAgentHistory(dir: FsDirHandle): Promise<ReadAgentHistoryResult> {"
+    },
+    {
+      "item": "writeAgentSession",
+      "reviewed": true,
+      "intent": "确保 agent/sessions/ 存在后，将单条会话附带格式版本原子写入独立文件并执行回读校验，防止半截损坏。",
+      "source_span": [
+        93,
+        102
+      ],
+      "tree_path": "fn.writeAgentSession",
+      "source_hash": "sha256:5d167aecae661b0cb5a3a8e95f183ba174955462216cf42001e86fe6aa4cb6b4",
+      "source_anchor": "export async function writeAgentSession(dir: FsDirHandle, record: AgentSessionRecord): Promise<void> {"
+    },
+    {
+      "item": "removeAgentSession",
+      "reviewed": true,
+      "intent": "幂等删除指定会话文件；目录或文件不存在视作成功，其它 I/O 错误必须上抛。",
+      "source_span": [
+        105,
+        114
+      ],
+      "tree_path": "fn.removeAgentSession",
+      "source_hash": "sha256:e1298626269208317056e9f30ca99f91a2a2a8ecc3e9ab3010c45ba2910d38b2",
+      "source_anchor": "export async function removeAgentSession(dir: FsDirHandle, sessionId: string): Promise<void> {"
+    },
+    {
+      "item": "clearAgentHistory",
+      "reviewed": true,
+      "intent": "清空 agent/sessions/ 下所有非隐藏 .json 会话文件（忽略不存在错误），保留目录与其它文件并返回删除计数。",
+      "source_span": [
+        117,
+        132
+      ],
+      "tree_path": "fn.clearAgentHistory",
+      "source_hash": "sha256:1b9c3a42b0b4a6c7a494602f9c69a5b8e1e3274f0f9881c4d69897b3642e01b2",
+      "source_anchor": "export async function clearAgentHistory(dir: FsDirHandle): Promise<{ removed: number }> {"
+    },
+    {
+      "item": "errText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        134,
+        136
+      ],
+      "tree_path": "fn.errText",
+      "source_hash": "sha256:87ebaf98de6a85d421e52de0e307f2ea1739527ed078b115381f51aac1c68202",
+      "source_anchor": "function errText(e: unknown): string {"
+    }
+  ]
+}

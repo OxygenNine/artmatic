@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/lcd.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:04502787bba984f442282fea4f48f5a59c8192ccb6d3459cb379512385be6bc5",
+      "source_anchor": "export const id = 'lcd';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:519aad88d1b09941e9dc69edbe1303d2a71a3e1e0df62227ea7aa4b4fd7d941b",
+      "source_anchor": "export const nameKey = 'fx.lcd';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明液晶屏幕仿真参数表：distance 上限卡在 1（恰好铺满画框），pitch 为采样节距，gap 为黑矩阵占 pitch 百分比，panX/panY 为内容中心坐标偏移。",
+      "source_span": [
+        5,
+        22
+      ],
+      "source_hash": "sha256:0a09903978b3a6107e47abbfcfa124be6c61f332e0bbc43ea1c1db83736b83a0",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

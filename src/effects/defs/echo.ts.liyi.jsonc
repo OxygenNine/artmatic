@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/echo.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ef29ed6b06a57aca3c2338c2de761dfe9243601aefb9b24b3576cab1dea01719",
+      "source_anchor": "export const id = 'echo';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:538d155b66afb9cbb2ccd81871384801c7432070e69d443502fa35156298d0ac",
+      "source_anchor": "export const nameKey = 'fx.echo';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明带跨帧反馈（feedback: true）的回声拖尾参数表：控制历史衰减、先于衰减扣除的归零阈值 floor、历史权重与逐帧中心缩放/旋转 spin（弧度）。",
+      "source_span": [
+        5,
+        11
+      ],
+      "source_hash": "sha256:e38a6b8c0910ac096c37bba2e7395ed2dd87e30db879fd01541ff39d0dc6c4ed",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

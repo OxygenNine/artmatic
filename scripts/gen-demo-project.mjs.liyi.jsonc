@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scripts/gen-demo-project.mjs",
+  "specs": [
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "执行 demoProjectJson() 生成范例工程，确保父目录存在，仅当文本与现有 src/demo/builtin-default/project.json 不同时写盘以防 mtime 抖动，缺导出时退出 1。",
+      "source_span": [
+        19,
+        60
+      ],
+      "source_hash": "sha256:d3e8b1b9fe2a29de20be03f117e716393fc5ab307e0d25c9f504aceb41bbb376",
+      "source_anchor": "const REPO_ROOT = realpathSync.native(fileURLToPath(new URL('..', import.meta.url)));"
+    }
+  ]
+}

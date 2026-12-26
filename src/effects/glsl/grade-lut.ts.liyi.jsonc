@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/grade-lut.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "3D LUT 线性岛（toLinear→查表→toSrgb）：经 lut 钩子绑定 highp sampler3D，u_lutOn>0.5 时转入指定空间钳制查表再解回（LogC 含防负保护），无表则透传，不夹上界并保留 alpha。",
+      "source_span": [
+        25,
+        90
+      ],
+      "source_hash": "sha256:7d87fa0e2164de1d82d3b40f0e34aa56b6c802919c598b38a5816bdb83943897",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

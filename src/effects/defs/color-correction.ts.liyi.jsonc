@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/color-correction.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:47c7c8f5dedcd0afe069014231f40eee6870d01f526135030f19e62be01bf25e",
+      "source_anchor": "export const id = 'color-correction';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f6ce1937fd2e042464ee2f68d58e85d33827fa953831b7fdc7bfdf999664e0ba",
+      "source_anchor": "export const nameKey = 'fx.colorCorrection';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:8ebfa8c75aadbe6106eca41f93d9c791904644c96b3cf72ed095fea3d7496712",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

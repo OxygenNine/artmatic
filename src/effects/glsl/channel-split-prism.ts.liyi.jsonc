@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/channel-split-prism.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 径向/棱镜色散：径向按离中心距离分离 R/B，棱镜沿角度产生位置色散并随闭式时间漂移旋色（未知 mode 降级线性）；u_amount 归零透传，棱镜取各通道最大 alpha 防透明层裁边。",
+      "source_span": [
+        17,
+        81
+      ],
+      "source_hash": "sha256:df794fb74850140e89259cdc17adec2851bbb0cec90616e5974ab926b9d33208",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/gradient.ts",
+  "specs": [
+    {
+      "item": "FRAG",
+      "reviewed": true,
+      "intent": "渐变实时片元着色器：支持线性、径向与确定性时间驱动旋转锥形，按柔和度做对称平滑过渡，级数 >= 2 时量化色带，并在双色间插值输出。",
+      "source_span": [
+        18,
+        57
+      ],
+      "source_hash": "sha256:994b3f7bba288ade5773693ad1ed03800fbd953ed5e4a6a30cfe5b60b9316cf8",
+      "source_anchor": "const FRAG = `"
+    },
+    {
+      "item": "gradientDef",
+      "reviewed": true,
+      "intent": "渐变实时生成器定义：声明模式、角度、柔和度、色带级数、旋转速度、双色及内部分辨率，按整型派发模式与其余浮点/颜色 uniform。",
+      "source_span": [
+        61,
+        91
+      ],
+      "source_hash": "sha256:45e8f970150b8eb9446777c4debe8aaeda65902d1c6a4c8c6544b0c43d492aeb",
+      "source_anchor": "export const gradientDef: GeneratorDef = {"
+    }
+  ]
+}

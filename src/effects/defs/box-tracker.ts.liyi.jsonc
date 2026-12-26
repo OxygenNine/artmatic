@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/box-tracker.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:136df508c38f46f0a8b4ca15607fc792575138b53b148bacface9703ff0383d0",
+      "source_anchor": "export const id = 'box-tracker';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:2416558ef95d074b864c5860f68c63a90256dc221f6b79706550425fdd1b4a10",
+      "source_anchor": "export const nameKey = 'fx.boxTracker';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明带 CPU 跨帧追踪状态的方框跟踪参数表：由各开关经 visibleWhen 控制角标、装饰、标签与词库显隐，interior 默认 none 并联动蒙版叠层。",
+      "source_span": [
+        5,
+        410
+      ],
+      "source_hash": "sha256:a6fbf56e11f27454639ff0b287401b9a77a907b5658be5d8ca55d5851d01bf6c",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/channel-split.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 线性 RGB 错位：按弧度角与像素偏移量对称分离 R/B 通道；u_amount 归零时恒等透传，输出 alpha 取各通道采样最大值以保留透明与文字边缘。",
+      "source_span": [
+        4,
+        16
+      ],
+      "source_hash": "sha256:f3da0ba36a946112115b2c9933be61eea89626706f9be9abef233665e84f38a5",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

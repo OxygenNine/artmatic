@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/hint.ts",
+  "specs": [
+    {
+      "item": "hint",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        16,
+        64
+      ],
+      "source_hash": "sha256:1e024f1cdd08330e91e26cfce3a96008ca72714bf4d8358e73e06861370bf867",
+      "source_anchor": "export const hint = {"
+    }
+  ]
+}

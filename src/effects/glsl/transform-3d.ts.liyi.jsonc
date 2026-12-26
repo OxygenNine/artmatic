@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/transform-3d.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "启用 linearFilter 的 3D 平面逆投影：按欧拉角与闭式自转做射线求交（地平线退化或背面输出透明黑，求交前先算屏空间导数），依边界模式执行钳位、平铺、镜像或柔边透明裁切；默认支持链上蒙版。",
+      "source_span": [
+        15,
+        81
+      ],
+      "source_hash": "sha256:113bd2ae6b5349ebffb1f64957303ace824c099e861965550097284547c2afc1",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

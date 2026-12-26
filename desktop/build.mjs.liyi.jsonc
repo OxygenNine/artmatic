@@ -1,0 +1,54 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "desktop/build.mjs",
+  "specs": [
+    {
+      "item": "fail",
+      "reviewed": true,
+      "intent": "向 stderr 输出带叉号前缀的错误信息并以退出码 1 退出。",
+      "source_span": [
+        50,
+        53
+      ],
+      "tree_path": "fn.fail",
+      "source_hash": "sha256:08a61bd6dd26ae1996f347a8b9354f19b8fe3584692afa4fd10e4f3a6cce51b0",
+      "source_anchor": "function fail(msg) {"
+    },
+    {
+      "item": "patchExeIcon",
+      "reviewed": true,
+      "intent": "在 Windows 下将 desktop/icon.ico 替换进可执行文件全部图标组，并将版本信息资源重写为 Artmatic 及当前 package.json 版本。",
+      "source_span": [
+        69,
+        111
+      ],
+      "tree_path": "fn.patchExeIcon",
+      "source_hash": "sha256:a79dbcab3134dcd5a32b165e2010598a001485f64fa9387d991d820aac8453fc",
+      "source_anchor": "function patchExeIcon(exePath) {"
+    },
+    {
+      "item": "packagePortableApp",
+      "reviewed": true,
+      "intent": "校验 Electron 与 dist 后清理或移走被占旧目录，复制运行时、修补图标与版本、裁剪仅留 zh-CN/zh-TW/en-US locale，并打包应用入口、脚本、路由表、dist 与许可文件。",
+      "source_span": [
+        113,
+        173
+      ],
+      "source_hash": "sha256:2a32796a81b5dcf2574fe52bee50c91bf08dae5f5052f7ec475e18f2e4b9e90e",
+      "source_anchor": "if (!fs.existsSync(ELECTRON_DIST)) fail('找不到 node_modules/electron/dist，先跑 pnpm exec install-electron')"
+    },
+    {
+      "item": "size",
+      "reviewed": true,
+      "intent": "递归累加目录内全部常规文件的总字节数。",
+      "source_span": [
+        175,
+        182
+      ],
+      "tree_path": "fn.size",
+      "source_hash": "sha256:49aac3c13663747d7d8eeb9d0ef654808941a5150f1fa5e4ebc6eb31c32d0fcd",
+      "source_anchor": "function size(dir) {"
+    }
+  ]
+}

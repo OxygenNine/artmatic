@@ -1,0 +1,90 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/waveform-texture.ts",
+  "specs": [
+    {
+      "item": "WAVE_SAMPLES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        19,
+        19
+      ],
+      "source_hash": "sha256:f3897a71f4b4c19cfe9fc399bd5ec673bd46f2ce93dbf98b2e15ef41ba090b34",
+      "source_anchor": "export const WAVE_SAMPLES = 1024;"
+    },
+    {
+      "item": "WaveformSource",
+      "reviewed": true,
+      "intent": "向 GL 层注入某一时刻附近 WAVE_SAMPLES 个 0..255 单声道样本（静音=128）的抽象接口。",
+      "source_span": [
+        21,
+        33
+      ],
+      "tree_path": "interface.WaveformSource",
+      "source_hash": "sha256:0eae7119d4507e8555a8cb3a5c5984665ed2f15efceb55d2eb7f20057198f196",
+      "source_anchor": "export interface WaveformSource {"
+    },
+    {
+      "item": "makeTexture",
+      "reviewed": true,
+      "intent": "创建 R8 1D（W×1）LINEAR 过滤波形纹理，保证示波器曲线采样连续。",
+      "source_span": [
+        35,
+        46
+      ],
+      "tree_path": "fn.makeTexture",
+      "source_hash": "sha256:49d61ecbb5332b8f3c8d1c8df81ab03d20643502fc7655b1c50247d2c342faba",
+      "source_anchor": "function makeTexture(gl: WebGL2RenderingContext, w: number, bytes: Uint8Array): WebGLTexture {"
+    },
+    {
+      "item": "WaveformTextures",
+      "reviewed": true,
+      "intent": "管理 u_wave 波形纹理上传与绑定；新建与 texSubImage2D 上传前必须切到 scratchUnit，无数据时绑定 1×1 静音纹理（128）。",
+      "source_span": [
+        48,
+        100
+      ],
+      "tree_path": "class.WaveformTextures",
+      "source_hash": "sha256:64a6c954926ccd158f04a265ae5bccfaaba38813136c18dc3a4368b682f1251d",
+      "source_anchor": "export class WaveformTextures {"
+    },
+    {
+      "item": "WaveformTextures.constructor",
+      "reviewed": true,
+      "intent": "保留末尾纹理单元作为 scratchUnit 并创建 1×1 静音纹理。",
+      "source_span": [
+        63,
+        69
+      ],
+      "tree_path": "class.WaveformTextures::method.constructor",
+      "source_hash": "sha256:53a6c9a55a1a4231cd9793492b326c90c741c81116b38d5a158d32ddc9ef7135",
+      "source_anchor": "  constructor(private readonly kit: Kit) {"
+    },
+    {
+      "item": "WaveformTextures.setSource",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        71,
+        73
+      ],
+      "tree_path": "class.WaveformTextures::method.setSource",
+      "source_hash": "sha256:2266266334dba91d03d26d016c4ac50b841af5d86bf811a6e48e6bc0cac77a23",
+      "source_anchor": "  setSource(source: WaveformSource | null): void {"
+    },
+    {
+      "item": "WaveformTextures.bindTo",
+      "reviewed": true,
+      "intent": "若着色器声明 u_wave，切到 scratchUnit 创建或更新并绑定波形纹理（无可用数据时绑静音纹理），须在 prog.use() 后调用。",
+      "source_span": [
+        80,
+        99
+      ],
+      "tree_path": "class.WaveformTextures::method.bindTo",
+      "source_hash": "sha256:747aff6ca4a8c2ab12b8f526bb488ccae7bb4831c6590a9b6d411ab7f3d58430",
+      "source_anchor": "  bindTo(prog: Program, t: number): void {"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/capability-gate.ts",
+  "specs": [
+    {
+      "item": "CapabilityGap",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        19
+      ],
+      "tree_path": "type.CapabilityGap",
+      "source_hash": "sha256:9e81887703e311fa367e973ad2c3bbc9404ae887fb89a707e290e0da6a9b402e",
+      "source_anchor": "export type CapabilityGap = 'no-webgl2' | 'no-dir-picker';"
+    },
+    {
+      "item": "detectCapabilityGap",
+      "reviewed": true,
+      "intent": "启动能力闸门检测：依次检查 showDirectoryPicker 与 WebGL2 上下文创建（捕获异常视为缺失），任一不可用即返回对应缺口类型，均可用返回 null。",
+      "source_span": [
+        22,
+        34
+      ],
+      "tree_path": "fn.detectCapabilityGap",
+      "source_hash": "sha256:032bfc8d1dac25c96b291dcb9cd9bd2f0a356ebb013b7f156c2444967de4232f",
+      "source_anchor": "export function detectCapabilityGap(): CapabilityGap | null {"
+    },
+    {
+      "item": "renderCapabilityNotice",
+      "reviewed": true,
+      "intent": "清空 #app 并设置 data-capability-gap 标记后，仅用 DOM API 与 textContent 渲染能力缺失说明卡片，禁止拼接 HTML；无 #app 时静默返回。",
+      "source_span": [
+        51,
+        76
+      ],
+      "tree_path": "fn.renderCapabilityNotice",
+      "source_hash": "sha256:a9d002631a765277b6e290afec7acfdbcf6f02d3e8740b49444af7f175423ce2",
+      "source_anchor": "export function renderCapabilityNotice(gap: CapabilityGap): void {"
+    }
+  ]
+}

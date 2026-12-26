@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/issues/issue-actions.ts",
+  "specs": [
+    {
+      "item": "createIssueAt",
+      "reviewed": true,
+      "intent": "在当前播放头起止一帧时长及归一化坐标 (u, v) 处新建视觉正方形批注（颜色按已有数量轮换），随后选中并打开注释框；无工程返回 null。",
+      "source_span": [
+        22,
+        40
+      ],
+      "tree_path": "fn.createIssueAt",
+      "source_hash": "sha256:feeb063ef8a973dc3d09f42f0e0b94832bbb5813d4b245cb035c385e66dcb960",
+      "source_anchor": "export function createIssueAt(u: number, v: number): string | null {"
+    },
+    {
+      "item": "jumpToIssue",
+      "reviewed": true,
+      "intent": "选中指定批注并将播放头定位至其起点时刻。",
+      "source_span": [
+        43,
+        46
+      ],
+      "tree_path": "fn.jumpToIssue",
+      "source_hash": "sha256:3436bd353dc484382f3a157957e80dec0117b67104e14d53c6c647b504adf60c",
+      "source_anchor": "export function jumpToIssue(issue: Pick<IssueMarker, 'id' | 'start'>): void {"
+    },
+    {
+      "item": "resolveIssueColor",
+      "reviewed": true,
+      "intent": "将取色卡传入的主题色引用或颜色串解析为批注落库所需的裸 hex 值。",
+      "source_span": [
+        55,
+        57
+      ],
+      "tree_path": "fn.resolveIssueColor",
+      "source_hash": "sha256:2d361f0fa58a89ba79e04d4681bd52d13e019b49affabef3637eac88695fd275",
+      "source_anchor": "export function resolveIssueColor(v: string): string {"
+    }
+  ]
+}

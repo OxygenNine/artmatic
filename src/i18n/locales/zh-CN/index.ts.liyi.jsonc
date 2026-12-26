@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/index.ts",
+  "specs": [
+    {
+      "item": "zhCN",
+      "reviewed": true,
+      "intent": "汇总各业务域词表为单一扁平中文文案表（不含独立检索表 aliases 与 pinyin），跨文件键名不得重复以免静默覆盖，作为 MessageKey 联合类型及多语言键集完整性的基准真源。",
+      "source_span": [
+        37,
+        62
+      ],
+      "source_hash": "sha256:5953364c2d7f53250b3c3b63e5ae8270cdd9796eb42b09aac631a5b08f3fafe5",
+      "source_anchor": "export const zhCN = {"
+    }
+  ]
+}

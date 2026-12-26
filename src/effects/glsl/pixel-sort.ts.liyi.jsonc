@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/pixel-sort.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "近似像素排序拉丝：将亮度归一化至阈值区间（区间过窄归零），按选定轴向与正反方向偏移至多 u_range 像素重采样 RGBA；偏移量为零时透传输入，支持链上蒙版。",
+      "source_span": [
+        10,
+        35
+      ],
+      "source_hash": "sha256:a48479bb53fac207f6b9b6cd2bac5131d183597df35414c28415ec3881590646",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

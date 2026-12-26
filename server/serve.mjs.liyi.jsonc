@@ -1,0 +1,174 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "server/serve.mjs",
+  "specs": [
+    {
+      "item": "DEFAULT_PORT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:164f18725f542fbc2fe781d77cb5a023c2ad50a9a9f274674c33e7263a43ec14",
+      "source_anchor": "/** 端口被占（预览服务、E2E、另一个 artmatic）很常见，往后找几个而不是直接失败。 */"
+    },
+    {
+      "item": "mimeFor",
+      "reviewed": true,
+      "intent": "按扩展名返回 Content-Type（.wasm 必须映射为 application/wasm），未知扩展名回退为 application/octet-stream。",
+      "source_span": [
+        68,
+        70
+      ],
+      "tree_path": "fn.mimeFor",
+      "source_hash": "sha256:dd166d6876fa22e0eb1565eab8aec3077552a02088df7489622c07918df1d179",
+      "source_anchor": "export function mimeFor(file) {"
+    },
+    {
+      "item": "routePath",
+      "reviewed": true,
+      "intent": "纯函数分类请求路径：/lab 重定向至 /lab/，根与尾斜杠路径映射 index.html，含扩展名路径按文件查找，无扩展名路径回退至 SPA。",
+      "source_span": [
+        79,
+        85
+      ],
+      "tree_path": "fn.routePath",
+      "source_hash": "sha256:552913ba212dd3c2aa2c996daa55ab093dcb5d055cbfea3f0a5f0ac29c654ba1",
+      "source_anchor": "export function routePath(pathname) {"
+    },
+    {
+      "item": "resolveFile",
+      "reviewed": true,
+      "intent": "先解码 URL 路径再校验，拒绝含空字节或越出 root 的路径；目标为常规文件时返回绝对路径，否则返回 null。",
+      "source_span": [
+        92,
+        108
+      ],
+      "tree_path": "fn.resolveFile",
+      "source_hash": "sha256:8f0cda31cb6b0b2fdfdb705b528820d76cc8d79b583961f65df6e1308bf2e8c4",
+      "source_anchor": "export function resolveFile(root, urlPath) {"
+    },
+    {
+      "item": "cacheFor",
+      "reviewed": true,
+      "intent": "按路径返回缓存策略：带哈希的 /assets/ 长期不可变缓存，HTML 强制 no-cache，其余资源缓存 1 小时。",
+      "source_span": [
+        114,
+        118
+      ],
+      "tree_path": "fn.cacheFor",
+      "source_hash": "sha256:60d4636903659f0ab13373e46f96163c526693f9fa7e5652c5826da015d8eee4",
+      "source_anchor": "function cacheFor(urlPath) {"
+    },
+    {
+      "item": "send",
+      "reviewed": true,
+      "intent": "按字节长度写入 Content-Length 与响应头，非 HEAD 请求时发送响应体。",
+      "source_span": [
+        120,
+        124
+      ],
+      "tree_path": "fn.send",
+      "source_hash": "sha256:292bcb2fc0477ef2b7e1fd32df7b479f1d8741c8d53f13547bae4eef965f205d",
+      "source_anchor": "function send(res, status, body, headers = {}, headOnly = false) {"
+    },
+    {
+      "item": "sendText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        126,
+        128
+      ],
+      "tree_path": "fn.sendText",
+      "source_hash": "sha256:cc9d8c8eaee37c28cdc8eb451cf042695103c108b237d1733251f0a80791ab02",
+      "source_anchor": "function sendText(res, status, text, headOnly) {"
+    },
+    {
+      "item": "sendJson",
+      "reviewed": true,
+      "intent": "以 application/json 与 Cache-Control: no-store 发送 JSON 响应（HEAD 仅写头）。",
+      "source_span": [
+        130,
+        132
+      ],
+      "tree_path": "fn.sendJson",
+      "source_hash": "sha256:be6edf4ceabdaa8fe6255b2011a2877940affdeb153c7a1b3ef08cb2e34260bc",
+      "source_anchor": "function sendJson(res, status, body, headOnly) {"
+    },
+    {
+      "item": "sendFile",
+      "reviewed": true,
+      "intent": "校验文件存在后写入 MIME、长度、缓存与 nosniff 头并流式传输；读流出错时立即销毁响应以防截断。",
+      "source_span": [
+        134,
+        154
+      ],
+      "tree_path": "fn.sendFile",
+      "source_hash": "sha256:764d8345bc5e8a6ef4f8b7d8632bf8d798f0a21823d8c20d946e6edf7741d1c1",
+      "source_anchor": "function sendFile(res, abs, urlPath, headOnly) {"
+    },
+    {
+      "item": "capacityBody",
+      "reviewed": true,
+      "intent": "带 30s TTL 缓存获取机器硬件与覆盖配置 JSON；探测失败时不得抛错，应返回含 error 字段的降级空壳。",
+      "source_span": [
+        162,
+        174
+      ],
+      "tree_path": "fn.capacityBody",
+      "source_hash": "sha256:06627ad00021f9fe69ff8d46a8208343dcbb6b77d1346fa12b5fdb03e835262c",
+      "source_anchor": "async function capacityBody(configPath) {"
+    },
+    {
+      "item": "createHandler",
+      "reviewed": true,
+      "intent": "构造静态 HTTP 处理器：提供 /__capacity.json，优先对未知 /__* 路径返回 404 JSON，限制仅允许 GET/HEAD 并按 routePath 执行重定向、文件服务或 SPA 回退。",
+      "source_span": [
+        178,
+        234
+      ],
+      "tree_path": "fn.createHandler",
+      "source_hash": "sha256:4d0b494f7cef668467c94b7a8050401504dd65573d2c2cb03931f144e8059ea6",
+      "source_anchor": "function createHandler({ root, configPath }) {"
+    },
+    {
+      "item": "loadProxyRoutes",
+      "reviewed": true,
+      "intent": "同步读取并校验 server/llm-routes.json 代理白名单；文件缺失或结构非法时须直接抛错，不得静默降级为空表。",
+      "source_span": [
+        247,
+        258
+      ],
+      "tree_path": "fn.loadProxyRoutes",
+      "source_hash": "sha256:fb683ddc0270d476e8bce2250b442a83e61e4fdd2d375ff42079d225ca156476",
+      "source_anchor": "function loadProxyRoutes() {"
+    },
+    {
+      "item": "listenOnce",
+      "reviewed": true,
+      "intent": "将 http.Server.listen 封装为一次性成功或失败的 Promise。",
+      "source_span": [
+        262,
+        276
+      ],
+      "tree_path": "fn.listenOnce",
+      "source_hash": "sha256:5493cd732788895b5e78b84970c2ef078fd04390ca8e5776bee3acb8ecbefecb",
+      "source_anchor": "function listenOnce(server, port, host) {"
+    },
+    {
+      "item": "startServer",
+      "reviewed": true,
+      "intent": "先挂 /__llm/* 代理中间件再接静态服务启动 HTTP 服务；端口占用时依次递增最多重试 20 次，并返回监听地址、loopback 标志与关闭句柄。",
+      "source_span": [
+        284,
+        325
+      ],
+      "tree_path": "fn.startServer",
+      "source_hash": "sha256:5530b5601a96b3f0c7424c48b2934a11d96f7025a82271a0ffad2e0c5cf8764f",
+      "source_anchor": "export async function startServer(opts) {"
+    }
+  ]
+}

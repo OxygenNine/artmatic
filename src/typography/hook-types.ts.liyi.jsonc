@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/typography/hook-types.ts",
+  "specs": [
+    {
+      "item": "TypoHookPhase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        13,
+        13
+      ],
+      "tree_path": "type.TypoHookPhase",
+      "source_hash": "sha256:79acd6e4d987760c8c48c275e258496f39dc4e4079be45070a0fce0b002e543d",
+      "source_anchor": "export type TypoHookPhase = 'open' | 'render' | 'save';"
+    },
+    {
+      "item": "TypoHookContext",
+      "reviewed": true,
+      "intent": "排版文档钩子的上下文参数：phase 标识阶段，render 阶段附带本地秒 t、frame、fps 与 duration，seed 为确定性种子，clipId 为文本片段标识。",
+      "source_span": [
+        15,
+        26
+      ],
+      "tree_path": "interface.TypoHookContext",
+      "source_hash": "sha256:938d1355bef22c20ed485f78b07e0e15f96cb122eda8ae2a38276f4a1f25d9a5",
+      "source_anchor": "export interface TypoHookContext {"
+    },
+    {
+      "item": "TypoHookRun",
+      "reviewed": true,
+      "intent": "插件文档钩子函数签名：接收深拷贝并深度冻结的只读文档及上下文，须同步返回新文档对象（返回 undefined 或 null 表示不修改）。",
+      "source_span": [
+        29,
+        29
+      ],
+      "tree_path": "type.TypoHookRun",
+      "source_hash": "sha256:d057975b2dd092a7b0d2446d12d02c50833517d5c25a069116e7c409aef67719",
+      "source_anchor": "export type TypoHookRun = (doc: TypographyDocument, ctx: TypoHookContext) => unknown;"
+    },
+    {
+      "item": "TypoHookDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        36
+      ],
+      "tree_path": "interface.TypoHookDef",
+      "source_hash": "sha256:2be9099cad23c9646bb3a55f74b234bea1bf196ddd221d9438064248695e7078",
+      "source_anchor": "export interface TypoHookDef {"
+    },
+    {
+      "item": "TYPO_HOOK_PHASES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        38
+      ],
+      "source_hash": "sha256:aaec0883bc9609be18fcbccee4f4403bfe6f53ccc4d81abe3c06420a4e8ded30",
+      "source_anchor": "export const TYPO_HOOK_PHASES: readonly TypoHookPhase[] = ['open', 'render', 'save'];"
+    }
+  ]
+}

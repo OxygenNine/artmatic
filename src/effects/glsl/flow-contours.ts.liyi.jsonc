@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/flow-contours.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "feedback 流线等高线：依亮度分层与梯度使相邻层反向滑动并随时间旋色，以屏幕导数提取等高线叠定向高光，按 u_delta 衰减混入历史；边界 clamp 并混合输入与历史 alpha。",
+      "source_span": [
+        14,
+        69
+      ],
+      "source_hash": "sha256:8b52fd19e5074a4fdbe7938411c56a499eb4b55f1313deffb626519a80227617",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

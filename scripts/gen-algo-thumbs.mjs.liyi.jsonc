@@ -1,0 +1,54 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scripts/gen-algo-thumbs.mjs",
+  "specs": [
+    {
+      "item": "run",
+      "reviewed": true,
+      "intent": "直接派生子进程并继承 stdio，退出码非零时 reject。",
+      "source_span": [
+        65,
+        71
+      ],
+      "tree_path": "fn.run",
+      "source_hash": "sha256:21febb432762b8a3ef9b05060bb24162b4d748c8901997995ae58de3727d610a",
+      "source_anchor": "function run(cmd, args, opts = {}) {"
+    },
+    {
+      "item": "waitForPort",
+      "reviewed": true,
+      "intent": "轮询等待目标 URL 返回 2xx，超时（默认 30s）报错。",
+      "source_span": [
+        73,
+        83
+      ],
+      "tree_path": "fn.waitForPort",
+      "source_hash": "sha256:bc3c16984c799f88b02c788a45bb66a5d8cb190f1fa60d556c5b0fabacf205a4",
+      "source_anchor": "async function waitForPort(url, timeoutMs = 30_000) {"
+    },
+    {
+      "item": "decodeDataUrl",
+      "reviewed": true,
+      "intent": "校验并剥离 data URL 前缀，将 base64 负载解码为 Buffer。",
+      "source_span": [
+        86,
+        90
+      ],
+      "tree_path": "fn.decodeDataUrl",
+      "source_hash": "sha256:cb19c94fc0d3b1e60a899e85130419276cc3b746e62cd726d8a8091f93c714a2",
+      "source_anchor": "function decodeDataUrl(url) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "构建并起 preview 打开 /lab/，先探 WebGL 就绪防写空，按 __lab.thumbJobs()（支持 --only）轮询重试（至多 20×300ms）写出非空 WebP 至 src/assets/algo-thumbnails/，清理孤儿并关进程，失败退出 1。",
+      "source_span": [
+        92,
+        189
+      ],
+      "source_hash": "sha256:e63d6a962c9f78833ade78ec255509546bdf82476371d16f8cf66fb172ae4923",
+      "source_anchor": "let server = null;"
+    }
+  ]
+}

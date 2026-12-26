@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/petri.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:194c129710b776040239eb5946e1a30df1012e311f5abbff7db141be91c3733d",
+      "source_anchor": "export const id = 'petri';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:42de2e872d02d8c7817e4aa040d3108da5d9324bd2cedf6884bd6cd28fb460bb",
+      "source_anchor": "export const nameKey = 'fx.petri';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明带 hdrFeedback 跨帧反馈的培养皿反应参数表：reaction 默认下调至 0.3 以抑制离散步进失稳翻搅，超过阈值进入高活跃翻搅区。",
+      "source_span": [
+        5,
+        21
+      ],
+      "source_hash": "sha256:272c632ed3db75c7d35c21210e803c05d51aae3b6a6d1dcac37603a5a0395e97",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

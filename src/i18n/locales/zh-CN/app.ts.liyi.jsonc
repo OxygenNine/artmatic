@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/app.ts",
+  "specs": [
+    {
+      "item": "app",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        8,
+        446
+      ],
+      "source_hash": "sha256:ecc32d14017b2bd829edfbf636af5fe63bc60f328214d54443a24923c35a1528",
+      "source_anchor": "export const app = {"
+    }
+  ]
+}

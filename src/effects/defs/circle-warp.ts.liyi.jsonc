@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/circle-warp.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:a390ddb77f276cd69733c0aeb4bf95a9731816bee50812a479517dc747849fcb",
+      "source_anchor": "export const id = 'circle-warp';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:a9507100128e6fda34fe363f46436bfeb0c135a2709e0df1dda8745445676ef7",
+      "source_anchor": "export const nameKey = 'fx.circleWarp';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:87846aa86c891c4b5b24def07ebc6009663a9a9c8927ae5b227632046dfb22e3",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

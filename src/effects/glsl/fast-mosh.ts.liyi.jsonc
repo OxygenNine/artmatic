@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/fast-mosh.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "prePass 与主 pass 独立 feedback 融帧故障：prePass 维护可由 u_hold 冻结的分块关键帧历史；主 pass 对 u_original 与历史之差叠加关键帧并支持量化与锐化，钳制输出并保留输入 alpha。",
+      "source_span": [
+        19,
+        81
+      ],
+      "source_hash": "sha256:1e0a50712c565174c19e745bae98f9e2f0bbb2d9155619096a4283e3239facfc",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

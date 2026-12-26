@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/pixel-shifter.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ed68adcf02fed12eca9353d3585e9c4df2b212b7c89c10a5562963d720f99b72",
+      "source_anchor": "export const id = 'pixel-shifter';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:42c337a575a9ff891377ce2ba2d15079d6e938204b97225da69525173ec2cd59",
+      "source_anchor": "export const nameKey = 'fx.pixelShifter';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        14
+      ],
+      "source_hash": "sha256:8d8d13765077472f945d7e69164fce7c69957729200cf2671af943129be1a781",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

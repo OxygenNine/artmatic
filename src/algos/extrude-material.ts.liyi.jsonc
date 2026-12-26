@@ -1,0 +1,176 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/extrude-material.ts",
+  "specs": [
+    {
+      "item": "ExtrudeMaterial",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        61,
+        82
+      ],
+      "tree_path": "interface.ExtrudeMaterial",
+      "source_hash": "sha256:f8388e1993c8d02e822965b6d2b44edfc4daf3c858de29568ad02fdd6db11116",
+      "source_anchor": "export interface ExtrudeMaterial {"
+    },
+    {
+      "item": "EXTRUDE_MATERIALS",
+      "reviewed": true,
+      "intent": "材质预设物理系数查表：将金属度、折射、色散、虹彩与法线扰动参数化，使单套着色公式覆盖各材质表现而无需分支着色器。",
+      "source_span": [
+        95,
+        102
+      ],
+      "source_hash": "sha256:06ac1492874ec5fb9fc073360d59a552b9430ad558d06f8d30e9387e8c58b601",
+      "source_anchor": "export const EXTRUDE_MATERIALS: Record<string, ExtrudeMaterial> = {"
+    },
+    {
+      "item": "EXTRUDE_MATERIAL_FALLBACK",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        105,
+        105
+      ],
+      "source_hash": "sha256:47f86dc18304b90e5cce5c1f508db4c3f61af17395f3af61a19e3883e883b30c",
+      "source_anchor": "export const EXTRUDE_MATERIAL_FALLBACK = 'metal';"
+    },
+    {
+      "item": "EXTRUDE_MATERIAL_OPTIONS",
+      "reviewed": true,
+      "intent": "材质选择下拉选项表：须与 EXTRUDE_MATERIALS 的材质键保持一致，确保未知或旧键可安全回退至默认材质。",
+      "source_span": [
+        107,
+        114
+      ],
+      "source_hash": "sha256:0f25be3f468507462601b9b7f003b1c386996d63149feeed3dc759cfb37a8bc4",
+      "source_anchor": "export const EXTRUDE_MATERIAL_OPTIONS: SelectParam['options'] = ["
+    },
+    {
+      "item": "extrudeRoughness",
+      "reviewed": true,
+      "intent": "将 0..1 区间 gloss 滑杆值映射为基准粗糙度的衰减倍率并钳制于 [0.02, 1]，避免粗糙度归零破坏金属质感。",
+      "source_span": [
+        120,
+        123
+      ],
+      "tree_path": "fn.extrudeRoughness",
+      "source_hash": "sha256:a743d6d4dc1a503874a6a852b8b30667630d7ed7207a44055985353b90b0bf65",
+      "source_anchor": "export function extrudeRoughness(base: number, gloss: number): number {"
+    },
+    {
+      "item": "NOISE",
+      "reviewed": true,
+      "intent": "局部 3D 值噪声 GLSL 片段：基于无正弦哈希（HASH_FAST_GLSL）提供大坐标不抖动的连续三线性噪声。",
+      "source_span": [
+        132,
+        148
+      ],
+      "source_hash": "sha256:63312b056779dd41b30367f0715048a544376993d41628b65a9d0695c1558ac6",
+      "source_anchor": " */"
+    },
+    {
+      "item": "DECL",
+      "reviewed": true,
+      "intent": "挤出标牌着色器 uniform 声明块：涵盖距离场与贴图辅助纹理、世界尺度度量、挤出几何、材质物理系数、配色及运镜参数。",
+      "source_span": [
+        150,
+        197
+      ],
+      "source_hash": "sha256:a0d081ad128ae34078ab3aed9eb59726d162df1bff724b0603cff97b6ef226c7",
+      "source_anchor": "}"
+    },
+    {
+      "item": "SDF",
+      "reviewed": true,
+      "intent": "挤出体有符号距离场与解析法线 GLSL 块：留白外退回内容框距离下界，圆角挤出按约束力划分正面与侧壁材质，中心差分算轮廓梯度以免倒角跨像素跳变。",
+      "source_span": [
+        206,
+        271
+      ],
+      "source_hash": "sha256:fe57de05a35877135f27bb584de736ac0f7716ceec01c727e055de34dbb426b9",
+      "source_anchor": " *"
+    },
+    {
+      "item": "CAM",
+      "reviewed": true,
+      "intent": "挤出标牌运镜函数：绕原点公转并叠加俯仰浮动，必须按右手法则构造相机基，禁止沿用导致文字与标志左右镜像的左手坐标系。",
+      "source_span": [
+        273,
+        300
+      ],
+      "source_hash": "sha256:1b239c60fef843d915163837146ad3f3d112a852ea8545fdfc7e9e93999d5529",
+      "source_anchor": "  if (wy <= 0.0) return normalize(vec3(g, 0.0));"
+    },
+    {
+      "item": "LIGHT",
+      "reviewed": true,
+      "intent": "程序化影棚环境、背景共用折射天空及液金扰动 GLSL 块：玻璃须在实体内部步进至出射面完成双面折射与色散（全反射退回反射不留黑边），液金仅熔融低频扰动入法线而等距波纹调亮度防中轴接缝。",
+      "source_span": [
+        302,
+        431
+      ],
+      "source_hash": "sha256:e915d742c17098998b6cdacaeb095768206787681a2780028609330bbf29aff4",
+      "source_anchor": "  // 列 = 右 / 上 / 前（mat3 的构造是列优先）"
+    },
+    {
+      "item": "MAIN",
+      "reviewed": true,
+      "intent": "挤出标牌采样主流程：正面叠加原图纹理、以带宽门限淡出液金环纹抑制莫尔纹、按玻璃路径透明度在透明底模式下透出下层，纯色底压实不透明。",
+      "source_span": [
+        433,
+        593
+      ],
+      "source_hash": "sha256:a7d59e1c6ebe5f19fffb4061c64e871cb60b0f28c4ce6ed83158ce1975bbf870",
+      "source_anchor": "     为什么：距离场的梯度在中轴（三角形就是内心与三条角平分线）上不连续 ——"
+    },
+    {
+      "item": "EXTRUDE_FRAG",
+      "reviewed": true,
+      "intent": "拼装材质型步进内核、BRDF 原语、无正弦哈希、挤出几何光照主干及抗锯齿主入口的完整实时片元着色器。",
+      "source_span": [
+        595,
+        605
+      ],
+      "source_hash": "sha256:1e0bb10a88a07b58361325c7fcaabf3683b3b7f92a585f316162a68c0cf65ebb",
+      "source_anchor": "export const EXTRUDE_FRAG ="
+    },
+    {
+      "item": "range",
+      "reviewed": true,
+      "intent": "构造带可选显隐条件回调的 range 型参数定义。",
+      "source_span": [
+        610,
+        621
+      ],
+      "tree_path": "fn.range",
+      "source_hash": "sha256:688b9207f2eacc1e3e116321d49daccaf1c8051e26f8401c107085eafdcb8243",
+      "source_anchor": "function range("
+    },
+    {
+      "item": "qualityParams",
+      "reviewed": true,
+      "intent": "复用通用 3D 质量参数并覆盖适应远距离标牌观察的步进倍率、最大距离与容差默认值。",
+      "source_span": [
+        629,
+        638
+      ],
+      "tree_path": "fn.qualityParams",
+      "source_hash": "sha256:dbcca9248cf2f11451fb4b10142e3a298726160a37781996051677feacf21a90",
+      "source_anchor": "function qualityParams(): ParamDef[] {"
+    },
+    {
+      "item": "extrudeMaterialDef",
+      "reviewed": true,
+      "intent": "已归档的 SDF 版 3D 格式化实时生成器定义：标记 archived 但保持完整渲染与导出；未绑定素材时退回占位轮廓，有素材才暴露贴图混合滑杆，依据辅助纹理尺寸反推世界尺度并同步材质与运镜 uniform。",
+      "source_span": [
+        640,
+        800
+      ],
+      "source_hash": "sha256:01722a9c4a6893c18337b6b3e245b4b33c6e3b5dd3fa2b43a690e123ddbb8e30",
+      "source_anchor": "export const extrudeMaterialDef: GeneratorDef = {"
+    }
+  ]
+}

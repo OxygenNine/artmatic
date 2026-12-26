@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/bleach.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:3dc8a6046a6bd24157b5fa8ed545eeac47022c215080c31a59ebb8496a8f0cf9",
+      "source_anchor": "export const id = 'bleach';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:46bad898cb1e10d21a7820840bb8c0bac5aad863e7b4032f317dc1652fce2f94",
+      "source_anchor": "export const nameKey = 'fx.bleach';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        7
+      ],
+      "source_hash": "sha256:fcf921f3de43ffb5dac008c9c9f45c0367b106e308a22c90570465c2575172fa",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/apollonian.ts",
+  "specs": [
+    {
+      "item": "CAM",
+      "reviewed": true,
+      "intent": "阿波罗尼奥斯球堆叠运镜：穿梭模式应基于确定性时间与种子仅在 XZ 平面周期穿行并从空隙角点出发推出表面；环绕模式按速率与推进量计算轨道并生成射线。",
+      "source_span": [
+        28,
+        64
+      ],
+      "source_hash": "sha256:cfd4c4c3b514c6e8e86a2410d4a4784d655b69eefefe780aa7c77bdf53817e86",
+      "source_anchor": "import type { GeneratorDef } from './types';"
+    },
+    {
+      "item": "APOLLONIAN_FRAG",
+      "reviewed": true,
+      "intent": "阿波罗尼奥斯实时片元着色器：应组合球反演几何距离场与专属运镜，经统一 SDF 光照与透明底管线逐像素求值输出颜色。",
+      "source_span": [
+        66,
+        66
+      ],
+      "source_hash": "sha256:8d629b5ceed6cf5b5b88935d2424e57a75a70d70b40b12f21d141bf53a29ba62",
+      "source_anchor": "export const APOLLONIAN_FRAG = sdfFrag(APOLLONIAN_GEOM, { src: CAM, call: 'apollCam(eye, rd);' });"
+    },
+    {
+      "item": "apollonianDef",
+      "reviewed": true,
+      "intent": "阿波罗尼奥斯球堆叠生成器定义：应声明迭代、缩放、相机及光影透明底参数（非穿梭模式才暴露轨道参数），将角度转为弧度并同步 SDF、着色与运镜 uniform。",
+      "source_span": [
+        68,
+        127
+      ],
+      "source_hash": "sha256:b474ddffa6e34360188d22c8ac36b698c7d8e99a06a04be75fba99898a0428b6",
+      "source_anchor": "export const apollonianDef: GeneratorDef = {"
+    }
+  ]
+}

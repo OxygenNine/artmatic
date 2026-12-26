@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/emboss.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:da8ae920d8c82c273b12b628cbc8e2f68c74e73a550fcc82c16fa2b1ad82662c",
+      "source_anchor": "export const id = 'emboss';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:9807ed5701999a72cc8e500720b537087f7f733a66ae4fd37d8e4439010d0288",
+      "source_anchor": "export const nameKey = 'fx.emboss';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:20311b920d5db4fd2035fafe385657084872a5b2f4bcddcda3f90c36385564a5",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

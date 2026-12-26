@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/shake.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "整帧随机抖动：按时间与速度量化离散刻度，以确定性哈希生成像素级 XY 偏移平移整帧采样（保留采样 alpha），幅度为零时透传输入；默认支持链上蒙版。",
+      "source_span": [
+        11,
+        26
+      ],
+      "source_hash": "sha256:4f87c192941c0220ed1eb10c965e2a373c044dafc9d9911cb58a2a5e826fe4ee",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

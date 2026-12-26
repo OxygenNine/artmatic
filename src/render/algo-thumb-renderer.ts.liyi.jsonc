@@ -1,0 +1,149 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/algo-thumb-renderer.ts",
+  "specs": [
+    {
+      "item": "THUMB_SEED",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        41
+      ],
+      "source_hash": "sha256:4be4f64cda8d3a9cf07666b76b635fcd110faeea1fbda142f3e4e90be3c65620",
+      "source_anchor": "const THUMB_SEED = 0x5eed11;"
+    },
+    {
+      "item": "THUMB_FPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        43,
+        43
+      ],
+      "source_hash": "sha256:18335b192e7af4b3db37ad78796ad9a99baf85065a25633559425d5f73a9e8c3",
+      "source_anchor": "const THUMB_FPS = 30;"
+    },
+    {
+      "item": "AlgoThumbResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        49,
+        55
+      ],
+      "tree_path": "interface.AlgoThumbResult",
+      "source_hash": "sha256:ee04b27a8dbac59642a59934b2db2bfac3087625142512ce9a68a4341618a7f1",
+      "source_anchor": "export interface AlgoThumbResult {"
+    },
+    {
+      "item": "staticSpectrum",
+      "reviewed": true,
+      "intent": "构造低频偏重带双峰的固定合成频谱，供生成缩略图时驱动依赖频谱的算法生成器。",
+      "source_span": [
+        61,
+        73
+      ],
+      "tree_path": "fn.staticSpectrum",
+      "source_hash": "sha256:09c6c3f613c7eb1aa492d8e175a7683d67fd35cd16882b766d5af854e658c08a",
+      "source_anchor": "function staticSpectrum(): SpectrumSource {"
+    },
+    {
+      "item": "staticWaveform",
+      "reviewed": true,
+      "intent": "构造包络衰减的三重正弦合成波形，防止示波器类生成器在缩略图中退化为静止中线。",
+      "source_span": [
+        84,
+        99
+      ],
+      "tree_path": "fn.staticWaveform",
+      "source_hash": "sha256:a320e05a9aad24444cab4a7ba0379d8b1a96f5767c0f9168cb74454f964a09f9",
+      "source_anchor": "function staticWaveform(): WaveformSource {"
+    },
+    {
+      "item": "staticFeatures",
+      "reviewed": true,
+      "intent": "构造中等强度的合成音频特征源并就地填充 ages 数组与积分 travel，使音频响应类场景生成器的缩略图呈现脉冲感。",
+      "source_span": [
+        110,
+        128
+      ],
+      "tree_path": "fn.staticFeatures",
+      "source_hash": "sha256:f25ad53c2dcbcadc53493d77683ce7342de4d7051efd5cf119c9fd73005af314",
+      "source_anchor": "function staticFeatures(rms: number): AudioFeatureSource {"
+    },
+    {
+      "item": "thumbProject",
+      "reviewed": true,
+      "intent": "构造单源轨 stretch 铺满的最小缩略图工程；遇到 recall 型生成器时额外后移片段起点并在下方垫入 scene-flow 底轨，保证其过去窗口有可回放内容。",
+      "source_span": [
+        140,
+        210
+      ],
+      "tree_path": "fn.thumbProject",
+      "source_hash": "sha256:7630eb72edac0ac244e76164a954827bbbca9ee52d0286038597e381705715be",
+      "source_anchor": "function thumbProject("
+    },
+    {
+      "item": "AlgoThumbRenderer",
+      "reviewed": true,
+      "intent": "算法生成器缩略图离屏渲染器：惰性创建带静态音频注入的 RenderCore，提供幂等 renderOnce 返回非零像素计数 lit 以支持宿主轮询异步 bake 就绪。",
+      "source_span": [
+        219,
+        296
+      ],
+      "tree_path": "class.AlgoThumbRenderer",
+      "source_hash": "sha256:0f9697bc1f4e1cb6ce77a70dbeef1603b3c77f6ca4b3c2282a7dc64a56a8771d",
+      "source_anchor": "export class AlgoThumbRenderer {"
+    },
+    {
+      "item": "AlgoThumbRenderer.renderOnce",
+      "reviewed": true,
+      "intent": "在导出尺寸下将步进预算置 0 并清历史，阻塞编译执行单帧渲染后回读统计非零像素数 lit，仅当 lit > 0 时翻行编成 WebP dataUrl 返回。",
+      "source_span": [
+        230,
+        263
+      ],
+      "tree_path": "class.AlgoThumbRenderer::method.renderOnce",
+      "source_hash": "sha256:58b85e443db12dd76cdbe8561de48a1f12ab4b2c9ea803b45b4341a21e859a17",
+      "source_anchor": "  renderOnce("
+    },
+    {
+      "item": "AlgoThumbRenderer.dispose",
+      "reviewed": true,
+      "intent": "主动触发 WEBGL_lose_context 释放离屏 WebGL 上下文并清空画布引用。",
+      "source_span": [
+        265,
+        270
+      ],
+      "tree_path": "class.AlgoThumbRenderer::method.dispose",
+      "source_hash": "sha256:0a698151b068e00e03ae6a75c791b52da56aa9035354f90ef81ceb9795c8f546",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "AlgoThumbRenderer.ensureCore",
+      "reviewed": true,
+      "intent": "惰性获取离屏 RenderCore，非浏览器环境或上下文创建失败时降级返回 null。",
+      "source_span": [
+        272,
+        282
+      ],
+      "tree_path": "class.AlgoThumbRenderer::method.ensureCore",
+      "source_hash": "sha256:b726229c99e4ca65dc2059c3cefe1eb96b4138180f18bb5e97ed83e194a6085a",
+      "source_anchor": "  private ensureCore(): RenderCore | null {"
+    },
+    {
+      "item": "AlgoThumbRenderer.createCore",
+      "reviewed": true,
+      "intent": "创建注入静态频谱、波形与音频特征的离屏 RenderCore，确保缩略图代表生成器真实面貌。",
+      "source_span": [
+        284,
+        295
+      ],
+      "tree_path": "class.AlgoThumbRenderer::method.createCore",
+      "source_hash": "sha256:63bf93d5e3501a1afcb9cbf939dac2a2f4636e8f18becf3501c965b331d542f4",
+      "source_anchor": "  private createCore(): RenderCore {"
+    }
+  ]
+}

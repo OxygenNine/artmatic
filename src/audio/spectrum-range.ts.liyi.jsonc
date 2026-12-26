@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/audio/spectrum-range.ts",
+  "specs": [
+    {
+      "item": "approach",
+      "reviewed": true,
+      "intent": "按时间常数 tau 与步长 step 执行一阶指数平滑逼近，保证不同帧率下收敛行为一致。",
+      "source_span": [
+        24,
+        26
+      ],
+      "tree_path": "fn.approach",
+      "source_hash": "sha256:69d084c3646a3748619399394906653c0714463de139fa31944bbc5ac07ee1da",
+      "source_anchor": "function approach(current: number, target: number, tau: number, step: number): number {"
+    },
+    {
+      "item": "stepOf",
+      "reviewed": true,
+      "intent": "将帧时间差 dt 钳位到 [0, 0.25] s，防止卡顿、后台恢复或异常跳帧拉穿包络。",
+      "source_span": [
+        32,
+        34
+      ],
+      "tree_path": "fn.stepOf",
+      "source_hash": "sha256:918e0f97fcc133662353587ac867a85180593625e038a1c298cfed9347c0746d",
+      "source_anchor": "function stepOf(dt: number): number {"
+    },
+    {
+      "item": "followerTaus",
+      "reviewed": true,
+      "intent": "将夹入 [0, 1] 的平滑度映射为非对称包络时间常数：attack 为 0.02..0.10 s，release 为 0.05..1.00 s。",
+      "source_span": [
+        42,
+        45
+      ],
+      "tree_path": "fn.followerTaus",
+      "source_hash": "sha256:faa13fb22c93f69a402e628cd60f04565b930724f1e08e3b5aa8f70edc2bd751",
+      "source_anchor": "export function followerTaus(smoothing: number): { attack: number; release: number } {"
+    },
+    {
+      "item": "SpectrumRange",
+      "reviewed": true,
+      "intent": "有状态的帧率无关频谱动态范围归一化器：逐 bin 追踪滚动低点地板，跨 bin 共享最小下限为 0.15 的滚动天花板，并按实例键维护独立攻放平滑包络。",
+      "source_span": [
+        77,
+        209
+      ],
+      "tree_path": "class.SpectrumRange",
+      "source_hash": "sha256:9feb278179847216d78521d5dce3aa8915ed6470e5522dcb86d0a901bcc94d37",
+      "source_anchor": "export class SpectrumRange {"
+    },
+    {
+      "item": "SpectrumRange::reset",
+      "reviewed": true,
+      "intent": "清除所有内部滚动缓冲与逐实例包络状态，并将窗口计时归零、天花板复位为 0.15。",
+      "source_span": [
+        93,
+        102
+      ],
+      "tree_path": "class.SpectrumRange::method.reset",
+      "source_hash": "sha256:4c9b72bceca20e487f86519648b3246adba0032148fde6151bf603fee14dc03c",
+      "source_anchor": "  reset(): void {"
+    },
+    {
+      "item": "SpectrumRange::drop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        105,
+        107
+      ],
+      "tree_path": "class.SpectrumRange::method.drop",
+      "source_hash": "sha256:302ac89ca393314387974c5dcf14257a475e4ac00a62f5ed0dd7e8600e58b386",
+      "source_anchor": "  drop(key: string): void {"
+    },
+    {
+      "item": "SpectrumRange::normalize",
+      "reviewed": true,
+      "intent": "就地输出复用字节缓冲：首帧或长度变化时以当前帧初始化双窗地板，扣减异步追踪地板后除以全局滚动天花板（下限 0.15）并钳位至 0..255；空输入原样返回。",
+      "source_span": [
+        113,
+        177
+      ],
+      "tree_path": "class.SpectrumRange::method.normalize",
+      "source_hash": "sha256:ab536d02f9120f401d1edd20e49a6504bedea348abb49236f6405990b2470325",
+      "source_anchor": "  normalize(src: Uint8Array | null, dt: number): Uint8Array | null {"
+    },
+    {
+      "item": "SpectrumRange::smooth",
+      "reviewed": true,
+      "intent": "按实例 key 维护并初始化包络状态，依据非对称攻放时间常数对归一化帧逐 bin 平滑并写入 dest。",
+      "source_span": [
+        185,
+        208
+      ],
+      "tree_path": "class.SpectrumRange::method.smooth",
+      "source_hash": "sha256:166db0d9f5c3642b4376901a9c23e93f43aecda175fe355bdb6a1289c2500a90",
+      "source_anchor": "  smooth("
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mcp/render-driver.mjs",
+  "specs": [
+    {
+      "item": "parse",
+      "reviewed": true,
+      "intent": "解析渲染子命令的位置参数与 --key=val / --key val / 布尔标志。",
+      "source_span": [
+        27,
+        42
+      ],
+      "tree_path": "fn.parse",
+      "source_hash": "sha256:87de2d78250e9f4347575f8252cf5415cf56159a2e198b3e9469a2d114c7b5f3",
+      "source_anchor": "function parse(argv) {"
+    },
+    {
+      "item": "die",
+      "reviewed": true,
+      "intent": "向 stderr 输出错误信息并以退出码 1 退出。",
+      "source_span": [
+        44,
+        47
+      ],
+      "tree_path": "fn.die",
+      "source_hash": "sha256:aa2778e35b720427bf858125a835670a9f253a4ef4be57bef0d685b1b29f89c7",
+      "source_anchor": "function die(msg) {"
+    },
+    {
+      "item": "cliArgs",
+      "reviewed": true,
+      "intent": "提取工程目录、目标格式（mp4/png/gif）与必填输出路径 --out，缺参或未知格式时退出 1。",
+      "source_span": [
+        49,
+        56
+      ],
+      "source_hash": "sha256:db3fe225d2f0735a26ca18b353adff8730197e696933a4497a9a8d96f09e8140",
+      "source_anchor": "const args = parse(process.argv.slice(2));"
+    },
+    {
+      "item": "frameRange",
+      "reviewed": true,
+      "intent": "解析并校验左闭右开整数帧号区间 from:to，格式非法时退出 1。",
+      "source_span": [
+        59,
+        64
+      ],
+      "tree_path": "fn.frameRange",
+      "source_hash": "sha256:7d08f2e72b27bfa3213f1c182638d0a028e1d0e69e4764a35c2c2bd5bd49f2b3",
+      "source_anchor": "function frameRange(raw) {"
+    },
+    {
+      "item": "size",
+      "reviewed": true,
+      "intent": "解析并校验 WxH 或 W×H 整数导出尺寸，格式非法时退出 1。",
+      "source_span": [
+        66,
+        71
+      ],
+      "tree_path": "fn.size",
+      "source_hash": "sha256:bf7090326ab33491c0188e5d13c3edafd6ac542c211b50811e292a8be576bd8e",
+      "source_anchor": "function size(raw) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "读取 project.json 后经 Bridge 连接浏览器控制平面，禁止在 Node 侧渲染；依次 loadScene、异步导出并按整 10% 间隔向 stderr 报告进度，最终写盘产物并关闭桥接。",
+      "source_span": [
+        73,
+        126
+      ],
+      "source_hash": "sha256:e52620dc0a0d5bf0e03a42542a8434c70ffef761a3caa61a7c7b359f65523b17",
+      "source_anchor": "const projectFile = isAbsolute(dir) ? join(dir, 'project.json') : join(resolve(dir), 'project.json');"
+    }
+  ]
+}

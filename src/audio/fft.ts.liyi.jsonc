@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/audio/fft.ts",
+  "specs": [
+    {
+      "item": "Fft",
+      "reviewed": true,
+      "intent": "定长 2 的幂迭代式复数就地 FFT 引擎，预计算旋转因子与位反转表，并以零帧间分配方式计算单边幅度谱。",
+      "source_span": [
+        16,
+        99
+      ],
+      "tree_path": "class.Fft",
+      "source_hash": "sha256:037664dfd78f1e63943c7b5b00ac221ff97b6f97ff46757448c722d65a269218",
+      "source_anchor": "export class Fft {"
+    },
+    {
+      "item": "Fft::constructor",
+      "reviewed": true,
+      "intent": "校验长度 n >= 2 且为 2 的幂（否则抛错），预分配位反转表、旋转因子查找表与内部复数工作缓冲。",
+      "source_span": [
+        23,
+        43
+      ],
+      "tree_path": "class.Fft::method.constructor",
+      "source_hash": "sha256:3606d782e848253156fc45db13b968e22ffdc945fe5c64d54361f4e63f8c8120",
+      "source_anchor": "  constructor(readonly n: number) {"
+    },
+    {
+      "item": "Fft::transform",
+      "reviewed": true,
+      "intent": "就地执行 n 点复数正向 DFT；要求传入 re 与 im 长度均不少于 n。",
+      "source_span": [
+        46,
+        81
+      ],
+      "tree_path": "class.Fft::method.transform",
+      "source_hash": "sha256:cc0bdf41ca17f7db0b96ec85b73447eef6099e9d0dc976453fb2b6dcc599a383",
+      "source_anchor": "  transform(re: Float32Array, im: Float32Array): void {"
+    },
+    {
+      "item": "Fft::magnitude",
+      "reviewed": true,
+      "intent": "在不分配新内存的前提下计算长度为 n 实数帧的 0..n/2 单边幅度谱并写入 out；输入/输出缓冲长度须分别满足 n 与 n/2 + 1。",
+      "source_span": [
+        87,
+        98
+      ],
+      "tree_path": "class.Fft::method.magnitude",
+      "source_hash": "sha256:11c846354546556f38cacbe62ada6c5b2af363a6cdce5330648a4b74c6f38bfc",
+      "source_anchor": "  magnitude(frame: Float32Array, out: Float32Array): void {"
+    },
+    {
+      "item": "hannWindow",
+      "reviewed": true,
+      "intent": "返回长度为 n 的对称 Hann 窗系数数组（周期分母 n - 1），用于频谱加窗归一化。",
+      "source_span": [
+        102,
+        106
+      ],
+      "tree_path": "fn.hannWindow",
+      "source_hash": "sha256:b6e07f1f0d31b640b7fb28a419cdf552c23c3f1bc0ac66e234f13c2d47a2e073",
+      "source_anchor": "export function hannWindow(n: number): Float32Array {"
+    }
+  ]
+}

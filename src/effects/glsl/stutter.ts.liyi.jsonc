@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/stutter.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "带 16F 跨帧反馈（feedback、hdrFeedback）的确定性抽帧：由 u_time 闭式推导冻结窗与窗内帧序（首帧权重恒为 1），按快门在纯顿帧与箱式平均间插值混合 RGBA；支持链上蒙版。",
+      "source_span": [
+        31,
+        55
+      ],
+      "source_hash": "sha256:fe45f7c5c127a899d29f1e426595044f6aa4b8a2ea8f597a239221c3fea0b759",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

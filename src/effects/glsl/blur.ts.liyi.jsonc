@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/blur.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "prePasses（开 linearFilter）半分辨率水平/垂直高斯模糊，主 pass 透传；参数派发至 prePass，u_radius 归零退化为半分辨率无模糊采样，保留 alpha。",
+      "source_span": [
+        12,
+        22
+      ],
+      "source_hash": "sha256:860fd8a5193e03e684916b5305d3b59786ad2802eac814da2929b462c487e151",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

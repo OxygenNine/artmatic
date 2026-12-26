@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/grade-qualifier.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        23
+      ],
+      "source_hash": "sha256:438d0f1a17edde9d6c0a9fc475e134723ad7cfd8ec9a95e20ec754fe753a2234",
+      "source_anchor": "export const id = 'grade-qualifier';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:ba8352a20a7612b4eeb1d2159b12a3a5172951a0890271787501819eed9c5315",
+      "source_anchor": "export const nameKey: MessageKey = 'fx.gradeQualifier';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明限定器局部调色参数表：键选区参数在编码域求值并与 u_mask（mask: 'input'）相乘收窄，校正参数在 grade-* 线性岛内执行；单一 softness 在色相支按 180° 换算。",
+      "source_span": [
+        25,
+        125
+      ],
+      "source_hash": "sha256:cc467bebd3a5efb5485d933185725d8036d94344e3421843144a713d1718d17f",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

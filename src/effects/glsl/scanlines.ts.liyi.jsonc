@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/scanlines.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "周期正弦扫描线：行相位先归约至 [0, 2π) 消除大参数三角函数精度漂移，按间距与强度周期压暗 RGB 并完整保留输入 alpha，强度为零时透传输入；默认支持链上蒙版。",
+      "source_span": [
+        26,
+        37
+      ],
+      "source_hash": "sha256:b2091b56e721ce0f0960027071d25d57da675dfff44439759ebc11dfc8a65156",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

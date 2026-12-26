@@ -1,0 +1,148 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/game-of-life.ts",
+  "specs": [
+    {
+      "item": "LifeRule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        63
+      ],
+      "tree_path": "interface.LifeRule",
+      "source_hash": "sha256:5004114583c74ec07b324792a25e48270ba88250019f2f6da61562d82ea48725",
+      "source_anchor": "export interface LifeRule {"
+    },
+    {
+      "item": "CONWAY_BIRTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        66,
+        66
+      ],
+      "source_hash": "sha256:af29d7aed107ba02ca747bffe1bfeefc65f25d1a44042a5ee95ad976a64cfa28",
+      "source_anchor": "export const CONWAY_BIRTH = 1 << 3;"
+    },
+    {
+      "item": "CONWAY_SURVIVE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        67
+      ],
+      "source_hash": "sha256:644a4e6ee02eb1396324bf5f4199f4644965a07c87d7a58b3381bee0d4eec0e2",
+      "source_anchor": "export const CONWAY_SURVIVE = (1 << 2) | (1 << 3);"
+    },
+    {
+      "item": "lifeStepRule",
+      "reviewed": true,
+      "intent": "按给定 B/S 规则与边界模式（环面回绕或固定死边界）执行单步元胞更新。",
+      "source_span": [
+        69,
+        71
+      ],
+      "tree_path": "fn.lifeStepRule",
+      "source_hash": "sha256:7d60cd1ca5adb963fdf0913bb0f952495c24e375f81992585ce0e5b63159584f",
+      "source_anchor": "export function lifeStepRule(cur: Uint8Array, w: number, h: number, cfg: LifeRule): Uint8Array {"
+    },
+    {
+      "item": "stepWrap",
+      "reviewed": true,
+      "intent": "环面边界下的 B/S 规则同步单步更新：两轴分别按宽度与高度环绕取模统计 4 或 8 邻域活细胞数并查位掩码。",
+      "source_span": [
+        74,
+        95
+      ],
+      "tree_path": "fn.stepWrap",
+      "source_hash": "sha256:0baeba6bac94239c314c1af80450854251d7089d1f154cc9db847e426cb0eceb",
+      "source_anchor": "function stepWrap(cur: Uint8Array, w: number, h: number, cfg: LifeRule): Uint8Array {"
+    },
+    {
+      "item": "stepFixed",
+      "reviewed": true,
+      "intent": "固定边界下的 B/S 规则同步单步更新：越界格一律视为死细胞，按 4 或 8 邻域活细胞数查出生/存活位掩码。",
+      "source_span": [
+        98,
+        135
+      ],
+      "tree_path": "fn.stepFixed",
+      "source_hash": "sha256:88741e529e864e36e7641df90d9e7eb2a89968d1774a5c3b6092065cc7314bf5",
+      "source_anchor": "function stepFixed(cur: Uint8Array, w: number, h: number, cfg: LifeRule): Uint8Array {"
+    },
+    {
+      "item": "lifeStep",
+      "reviewed": true,
+      "intent": "标准 Conway 生命游戏正方形环面同步单步函数，语义等价于经典 B3/S23 Moore 规则。",
+      "source_span": [
+        142,
+        149
+      ],
+      "tree_path": "fn.lifeStep",
+      "source_hash": "sha256:cf1de387808b9ee04d8de8748c6e2f8bf16a2c3dbb5a727789bd7fc034d2bd41",
+      "source_anchor": "export function lifeStep(cur: Uint8Array, n: number): Uint8Array {"
+    },
+    {
+      "item": "initAlive",
+      "reviewed": true,
+      "intent": "初始化生命游戏 0/1 活性网格：pattern 模式居中盖印且不消耗 RNG（坏图案串静默回退随机）；随机模式仅在中心 60% 矩形区域按带种子 PRNG 撒种以避免贴边碰撞。",
+      "source_span": [
+        154,
+        181
+      ],
+      "tree_path": "fn.initAlive",
+      "source_hash": "sha256:29f865b113e79c28f9aa6d91d28395cb93173d870c08d53e67227d1ec0e39a5b",
+      "source_anchor": "function initAlive("
+    },
+    {
+      "item": "createLife",
+      "reviewed": true,
+      "intent": "构建生命类 CA 模拟句柄：解析 18 位 B/S 位掩码、边界及余温拖尾，SnapshotRing 必须存 0/1 内部精度与余温而非量化输出以防止误差累积。",
+      "source_span": [
+        183,
+        259
+      ],
+      "tree_path": "fn.createLife",
+      "source_hash": "sha256:18e091c7550452899df6269b0e0e11cf7ec21a45681c44a3d2189b5e61ab2153",
+      "source_anchor": "export function createLife(params: Record<string, number | string>, seed: number): SimHandle {"
+    },
+    {
+      "item": "createLife::seek",
+      "reviewed": true,
+      "intent": "定位至目标步：回退时恢复最近快照（含活性与余温状态）并顺序补齐，确保任意跳帧与从零顺序推进等价。",
+      "source_span": [
+        238,
+        248
+      ],
+      "tree_path": "fn.createLife::method.seek",
+      "source_hash": "sha256:32b06c6154f94b39a459db4aed8fec6560649660cf31b0b0b1363c8e127767f9",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createLife::current",
+      "reviewed": true,
+      "intent": "输出当前帧 R8 活性字节：活细胞输出 LIVE（255），死细胞在开启拖尾时输出余温、关闭时输出 0。",
+      "source_span": [
+        249,
+        257
+      ],
+      "tree_path": "fn.createLife::method.current",
+      "source_hash": "sha256:a5bbfc7a877e28d02bc25de40a3bc2ee172575f0963bc51ad5573f49ea7c3159",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "gameOfLifeDef",
+      "reviewed": true,
+      "intent": "生命游戏模拟生成器定义：声明矩形网格、18 位 B/S 位掩码与经典规则预设、手绘/随机种子及透明底配色；速率与渲染期调色归入 volatile。",
+      "source_span": [
+        280,
+        354
+      ],
+      "source_hash": "sha256:7325371b6e260a4a7ade6f2aa0ca0879568d14da62021d770896a7226763fdb3",
+      "source_anchor": "export const gameOfLifeDef: GeneratorDef = {"
+    }
+  ]
+}

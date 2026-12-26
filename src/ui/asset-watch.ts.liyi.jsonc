@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/asset-watch.ts",
+  "specs": [
+    {
+      "item": "watchProjectAssets",
+      "reviewed": true,
+      "intent": "仅监听工程内非 fsa: 前缀的本机路径 linked 素材；注册前必须先注销旧监听，宿主无 watchPaths 时静默跳过。",
+      "source_span": [
+        17,
+        31
+      ],
+      "tree_path": "fn.watchProjectAssets",
+      "source_hash": "sha256:2af6781693784fb2339c349aa7b6766f61400cd3a0d991c6eda4778c69a55841",
+      "source_anchor": "export function watchProjectAssets(p: OpenProject): void {"
+    },
+    {
+      "item": "checkOne",
+      "reviewed": true,
+      "intent": "仅当工程仍为当前活跃工程且路径内容指纹确有变更时，将对应素材标为 stale 并触发重绘与提示；严禁自动重读内容或使工程变脏。",
+      "source_span": [
+        33,
+        52
+      ],
+      "tree_path": "fn.checkOne",
+      "source_hash": "sha256:5efbced5d175b1a2e36de3c8b43631e1c1b1ae106d184932309e7f18706554be",
+      "source_anchor": "async function checkOne(p: OpenProject, path: string): Promise<void> {"
+    }
+  ]
+}

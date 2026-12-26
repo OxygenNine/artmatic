@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/clock.ts",
+  "specs": [
+    {
+      "item": "frameOf",
+      "reviewed": true,
+      "intent": "将确定性时间 t 按 fps 四舍五入还原为帧号。",
+      "source_span": [
+        14,
+        16
+      ],
+      "tree_path": "fn.frameOf",
+      "source_hash": "sha256:5cfdd858ad2e26060048dcb406b97acb115fbbc19d444e6022acc82c89217fa1",
+      "source_anchor": "export function frameOf(t: number, fps: number): number {"
+    },
+    {
+      "item": "timeOf",
+      "reviewed": true,
+      "intent": "全渲染入口唯一时间换算：t = frame / fps（禁止使用墙钟时间）。",
+      "source_span": [
+        19,
+        21
+      ],
+      "tree_path": "fn.timeOf",
+      "source_hash": "sha256:ad32c39e4b2decf5ea85a8bac3a32cb062fc710e4c43d06a432da90145917d53",
+      "source_anchor": "export function timeOf(frame: number, fps: number): number {"
+    },
+    {
+      "item": "seedFor",
+      "reviewed": true,
+      "intent": "由工程种子、实例 ID 与帧号确定性派生 32 位实例帧级种子，保证预览与导出同一随机序列。",
+      "source_span": [
+        27,
+        29
+      ],
+      "tree_path": "fn.seedFor",
+      "source_hash": "sha256:f9f95741955d7cf3581ed3aeb7dbc1229250f987dce27c2f52a6ddf61d1b49a3",
+      "source_anchor": "export function seedFor(projectSeed: number, instanceId: string, frame: number): number {"
+    }
+  ]
+}

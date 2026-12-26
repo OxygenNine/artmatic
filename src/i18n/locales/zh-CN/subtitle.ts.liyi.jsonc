@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/subtitle.ts",
+  "specs": [
+    {
+      "item": "subtitle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        6,
+        50
+      ],
+      "source_hash": "sha256:d36bb8b5ac2074f63a734a1eecff1626c145501c69dcbd31c07c8e5b44d2a978",
+      "source_anchor": "export const subtitle = {"
+    }
+  ]
+}

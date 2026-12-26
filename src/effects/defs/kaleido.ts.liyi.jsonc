@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/kaleido.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ac9c1b6c415c0720305cbef86fd934911e69042dfc6af0325a4ddf4540ba4d3e",
+      "source_anchor": "export const id = 'kaleido';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:a98e02d4253b32c9a6c43a9e5e24ae9cddcb9364e8a3b4bfa093be75d298557f",
+      "source_anchor": "export const nameKey = 'fx.kaleido';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        15
+      ],
+      "source_hash": "sha256:3601d6238772b3d09fa44fad7f5d04dc2739d1bad92cbe8a9863fdbf95b10d68",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/godray.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 平行体积光：沿 u_angle 方向以闭式时间驱动周期 3D 湍流生成雾状光束，经纵向渐隐与 u_alpha 调制加性叠回输入；u_alpha 归零时透传，alpha 取原图与光雾较大者。",
+      "source_span": [
+        21,
+        121
+      ],
+      "source_hash": "sha256:526f9aa843c8a2aac7d7588eba755453b6e9fc2320b0bb7a0953975a9594e00a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

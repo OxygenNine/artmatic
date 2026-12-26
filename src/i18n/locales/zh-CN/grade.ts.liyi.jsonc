@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/grade.ts",
+  "specs": [
+    {
+      "item": "grade",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        7,
+        77
+      ],
+      "source_hash": "sha256:98f9467fc74b51ec67dcccb218838ad2eed09a11b8c732cde4a353e0adff584b",
+      "source_anchor": "export const grade = {"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scripts/extract-theme-colors.mjs",
+  "specs": [
+    {
+      "item": "decodePng",
+      "reviewed": true,
+      "intent": "零依赖解码 8-bit 非隔行 PNG（灰度/RGB/RGBA/调色板与 tRNS），还原扫描线滤波并返回含尺寸与边界安全读取器 at(x, y) 的图像对象。",
+      "source_span": [
+        29,
+        114
+      ],
+      "tree_path": "fn.decodePng",
+      "source_hash": "sha256:1a32234da91f3f967e93fc6e657ed0407d40854cc0613e41ccf9301e5ef127c2",
+      "source_anchor": "export function decodePng(buf) {"
+    },
+    {
+      "item": "probe",
+      "reviewed": true,
+      "intent": "沿指定扫描线输出颜色变化超过阈值的坐标与 hex 值，用于标定截图网格几何。",
+      "source_span": [
+        123,
+        143
+      ],
+      "tree_path": "fn.probe",
+      "source_hash": "sha256:1ea08fe26d2c6c2ae24e5d5ebb0449061bec0f0d12a0c5095ad9c675a1dbc206",
+      "source_anchor": "function probe(img, { row, col, thr = 24 }) {"
+    },
+    {
+      "item": "samplePalette",
+      "reviewed": true,
+      "intent": "按 483×758 基准比例缩放采样网格，取各格 3×3 像素的亮度中位色以避开描边抗锯齿，提取 10×6 主题色矩阵。",
+      "source_span": [
+        153,
+        169
+      ],
+      "tree_path": "fn.samplePalette",
+      "source_hash": "sha256:504ad20a5d9a1ba0fa10173e07b0686f0746847b0c772d709e631e6eca3d752b",
+      "source_anchor": "function samplePalette(img) {"
+    },
+    {
+      "item": "toHsl",
+      "reviewed": true,
+      "intent": "将 8-bit RGB 转换为 HSL（h 为 0..360 角度，s/l 为 0..1）。",
+      "source_span": [
+        178,
+        193
+      ],
+      "tree_path": "fn.toHsl",
+      "source_hash": "sha256:800d50dd86d406509ffcc8590e31a6d08d5f3a07f295fcd2497af10388016b1a",
+      "source_anchor": "function toHsl({ r, g, b }) {"
+    },
+    {
+      "item": "fromHsl",
+      "reviewed": true,
+      "intent": "将 HSL 还原为四舍五入的 8-bit RGB。",
+      "source_span": [
+        195,
+        210
+      ],
+      "tree_path": "fn.fromHsl",
+      "source_hash": "sha256:cd53df9b6d63ed678617ea8ae3709f6b758d4b3b5f98535b22b5f788abd133e8",
+      "source_anchor": "function fromHsl(h, s, l) {"
+    },
+    {
+      "item": "SHADES",
+      "reviewed": true,
+      "intent": "定义 Office 明暗变体（l80/l60/l40/d25/d50）及其亮度变换规则。",
+      "source_span": [
+        213,
+        219
+      ],
+      "source_hash": "sha256:c8fe76807fbce019ccd84d2f34953ec09b9db23d92b25c2b62fde6dc202f816b",
+      "source_anchor": "export const SHADES = ["
+    },
+    {
+      "item": "analyzePalette",
+      "reviewed": true,
+      "intent": "对比网格实测变体色与基于原色 HSL 亮度变换的预测值，输出 RGB 偏差对照。",
+      "source_span": [
+        222,
+        240
+      ],
+      "tree_path": "fn.analyzePalette",
+      "source_hash": "sha256:d5ba1c187624ce00cfc4b6c14fd06b59143dadd9ffe22d9f8e206b5cddaa05d3",
+      "source_anchor": "function analyzePalette(img) {"
+    },
+    {
+      "item": "sampleSchemes",
+      "reviewed": true,
+      "intent": "按 407×970 基准比例从配色方案列表截图中采样各方案色槽的 hex 值。",
+      "source_span": [
+        274,
+        285
+      ],
+      "tree_path": "fn.sampleSchemes",
+      "source_hash": "sha256:aca53195d3a8ae8526e4381a5f41dc29a107daaec12a9208ed6fc582b7d57f8d",
+      "source_anchor": "function sampleSchemes(img) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "解析 probe/analyze/grid/schemes 子命令与参数，解码输入 PNG 并输出对应采样或分析结果，参数或命令无效时退出 1。",
+      "source_span": [
+        289,
+        313
+      ],
+      "source_hash": "sha256:d0886b39979d23fa76586f5821223c3c00d82fb8d8587c13c8e6689bde70401a",
+      "source_anchor": "const [cmd, file, ...rest] = process.argv.slice(2);"
+    }
+  ]
+}

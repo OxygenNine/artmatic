@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/sharpen.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "带噪点阈值的反锐化掩模：以 u_radius 步长模糊提取高频细节，仅在细节幅值不低于阈值处按强度锐化，RGB 限幅至 [0,1] 并保留输入 alpha，强度为零时透传；默认支持链上蒙版。",
+      "source_span": [
+        7,
+        34
+      ],
+      "source_hash": "sha256:43209bcfc36a5e494c3a7a55966bd64067965122555f89e80b709590fd634f89",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

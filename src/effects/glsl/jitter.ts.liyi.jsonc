@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/jitter.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 行列抖动：以闭式量化时间与不带种子的行列哈希产生随机像素偏移采样 u_texture；u_amount 归零时恒等透传，保留采样 alpha。",
+      "source_span": [
+        15,
+        30
+      ],
+      "source_hash": "sha256:736b422fd496a12f704939647d4ecb6d19f21e5b28febb95f90530488578b9df",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

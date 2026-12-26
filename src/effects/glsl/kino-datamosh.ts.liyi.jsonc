@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/kino-datamosh.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "运动融毁：prePass（delayedInput+feedback）对比 u_original 与上帧输入估光流；主 pass（feedback）沿位移 clamp 采历史按块噪与质量混回原图，保留 alpha。",
+      "source_span": [
+        36,
+        99
+      ],
+      "source_hash": "sha256:bdd2dab6813d9c46971c2b4f38ede26dca4132a8056094d3d89941bed98302cb",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

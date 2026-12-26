@@ -1,0 +1,63 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/polyhedron.ts",
+  "specs": [
+    {
+      "item": "FALLBACK_SOLID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        49
+      ],
+      "source_hash": "sha256:1061674d697944b78c68ef0b611e28872d00f1d0956a429b3ea72cf5becd3a1b",
+      "source_anchor": "const FALLBACK_SOLID = 'icosa';"
+    },
+    {
+      "item": "FALLBACK_CELL",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        50,
+        50
+      ],
+      "source_hash": "sha256:85130de4e3077c4736fc01481120dd855a4b8a69067b258f82fd9798ede055d9",
+      "source_anchor": "const FALLBACK_CELL = 'cell8';"
+    },
+    {
+      "item": "BODY",
+      "reviewed": true,
+      "intent": "正多面体线框着色器：在 MAX_SHAPE_EDGES/VERTS 界内闭式双平面旋转并经 project4 投影，逐棱算线段距离、虚线、辉光与顶点圆点，先除覆盖度归一化色相防过曝，按 u_bgMode 输出直通 alpha。",
+      "source_span": [
+        52,
+        227
+      ],
+      "source_hash": "sha256:d16c8ae8c6f76cf14a595c87873d2535016472f85e4729cf26aa8d808316be87",
+      "source_anchor": "const BODY = `"
+    },
+    {
+      "item": "solidSelect",
+      "reviewed": true,
+      "intent": "构造三维正多面体（tetra/cube/octa/dodeca/icosa）的下拉参数定义，仅在 dim !== \"4d\" 时显示。",
+      "source_span": [
+        231,
+        246
+      ],
+      "tree_path": "fn.solidSelect",
+      "source_hash": "sha256:d2c3d031ccd4908298d32f75656cf5a642d22c0318245da5f1287b5e1a66b549",
+      "source_anchor": "function solidSelect(): SelectParam {"
+    },
+    {
+      "item": "polyhedronDef",
+      "reviewed": true,
+      "intent": "注册正多面体线框 realtime 生成器（id: polyhedron）：按 3D/4D 切换形体与旋转轴可见性；setUniforms 须将未知形体 id 回退缺省值，映射 SHAPE_RANGE、rotPlanes 与弧度转换后派发。",
+      "source_span": [
+        248,
+        401
+      ],
+      "source_hash": "sha256:6e9a0b16ef622a3d7ae36e3f43526b3cc7336f29feebf21639aa6066dd81a004",
+      "source_anchor": "export const polyhedronDef: GeneratorDef = {"
+    }
+  ]
+}

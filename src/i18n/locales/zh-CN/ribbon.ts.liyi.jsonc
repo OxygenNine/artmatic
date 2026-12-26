@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/ribbon.ts",
+  "specs": [
+    {
+      "item": "ribbon",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        13,
+        422
+      ],
+      "source_hash": "sha256:12a64d14f94d6877d1399ffd6a90ab45022042c4eb3dbd9a8156c10c3480a1e2",
+      "source_anchor": "export const ribbon = {"
+    }
+  ]
+}

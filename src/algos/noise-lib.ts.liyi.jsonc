@@ -1,0 +1,73 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/noise-lib.ts",
+  "specs": [
+    {
+      "item": "NOISE_FAMILIES",
+      "reviewed": true,
+      "intent": "噪声族名到 u_family 整型枚举的唯一映射表（value:0, gradient:1, voronoi:2），未知键须回退为 0。",
+      "source_span": [
+        60,
+        60
+      ],
+      "source_hash": "sha256:0b1cf1a8b8bebb6c67209fae7e9a20c0603446149a584c2be73459053b6f802c",
+      "source_anchor": "export const NOISE_FAMILIES: Record<string, number> = { value: 0, gradient: 1, voronoi: 2 };"
+    },
+    {
+      "item": "NOISE_SPACES",
+      "reviewed": true,
+      "intent": "噪声空间维数到 u_space 整型枚举的唯一映射表（2d:0, 3d:1）。",
+      "source_span": [
+        63,
+        63
+      ],
+      "source_hash": "sha256:fb3845e6156d193bbfc9de9428d87740a0e1931b7405277dbe2a084fd4d01d00",
+      "source_anchor": "export const NOISE_SPACES: Record<string, number> = { '2d': 0, '3d': 1 };"
+    },
+    {
+      "item": "NOISE_VORONOI",
+      "reviewed": true,
+      "intent": "Voronoi 采样形态到 u_voronoi 整型枚举的唯一映射表（cells:0, edges:1）。",
+      "source_span": [
+        66,
+        66
+      ],
+      "source_hash": "sha256:df5db946386b232c207e0158af32ca04fe4301ce5bce1cada049937c2e175f9c",
+      "source_anchor": "export const NOISE_VORONOI: Record<string, number> = { cells: 0, edges: 1 };"
+    },
+    {
+      "item": "NZ_MAX_OCTAVES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        69,
+        69
+      ],
+      "source_hash": "sha256:0866cf22009d176c203d9a9fce5b91ad576b59d3ce23590e4021e90b7245046c",
+      "source_anchor": "export const NZ_MAX_OCTAVES = 6;"
+    },
+    {
+      "item": "NOISE_BODY_GLSL",
+      "reviewed": true,
+      "intent": "不含 hash 的 2D/3D 噪声 GLSL 库（nz 前缀防冲突）：基元须输出 [0,1]，梯度缩放 0.9 防截平且 3D 零向量回退防 NaN，fbm 按幅度和归一化，含 nzCentered 与域扭曲。",
+      "source_span": [
+        76,
+        280
+      ],
+      "source_hash": "sha256:97fc70aae842358eae38aa6c71772831977e04bc8d8585c87c168579bc0ccb13",
+      "source_anchor": "export const NOISE_BODY_GLSL = `"
+    },
+    {
+      "item": "NOISE_GLSL",
+      "reviewed": true,
+      "intent": "自包含噪声库常量，拼接无 sin 的 HASH_FAST_GLSL 与 NOISE_BODY_GLSL；已引入其他 hash 库的片元禁止拼入本常量而须改用 NOISE_BODY_GLSL。",
+      "source_span": [
+        286,
+        286
+      ],
+      "source_hash": "sha256:d93aadf1916f179c5b5b70b801f560ed7b8bc4d618f76f4a71cb543454a95c2e",
+      "source_anchor": "export const NOISE_GLSL = HASH_FAST_GLSL + NOISE_BODY_GLSL;"
+    }
+  ]
+}

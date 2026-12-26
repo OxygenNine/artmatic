@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/duotone.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:0c63d6a7ab1f51ebc4227f938c8e88bdb38a8472e03234089a9dc6075dd8e996",
+      "source_anchor": "export const id = 'duotone';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:df2039631ff14e93b827f1d9fcb8062f9abd6f25d3cc4f0ef735d8b4e90d15cb",
+      "source_anchor": "export const nameKey = 'fx.duotone';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:9fdcc271ea3ab1df366e49f7b7e84699134604a47ff40f2364136376a0721271",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

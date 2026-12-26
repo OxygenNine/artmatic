@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/ribbon/anim-pick.svelte.ts",
+  "specs": [
+    {
+      "item": "animPick",
+      "reviewed": true,
+      "intent": "动画常驻条与添加动画弹层共享的最近选中高亮状态；仅读写 .last 同步高亮当前预设，不入工程与撤销栈。",
+      "source_span": [
+        15,
+        15
+      ],
+      "source_hash": "sha256:05c9191ea615b32654b71339610748912c295f87389ac0d447228e0dd42bea41",
+      "source_anchor": "export const animPick = $state<{ last: AnimPreset | null }>({ last: null });"
+    }
+  ]
+}

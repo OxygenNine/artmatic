@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/petri.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "带 16F 跨帧反馈（feedback、hdrFeedback）的循环化学反应：经邻域平滑与手性输运执行总浓度守恒的 RGB 反应及起核微扰，按接管率与帧步长向当前帧回渗，RGBA 钳位至 [0,1]；支持链上蒙版。",
+      "source_span": [
+        23,
+        75
+      ],
+      "source_hash": "sha256:7a1247a5bd10db0e2507b91d5b88a59229511c880a0a050635c72b5d4443ea94",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

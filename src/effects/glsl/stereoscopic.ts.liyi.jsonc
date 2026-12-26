@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/stereoscopic.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "立体视差通道分离：按亮度、边缘或平面求深度并依对焦与景深沿角度计算像素偏移，分别以红青立体或分色模式偏移采样通道并保留中心像素 alpha，景深为零时透传；默认支持链上蒙版。",
+      "source_span": [
+        10,
+        54
+      ],
+      "source_hash": "sha256:196a1c8ef297c2a7fc43881fb011d654d6d7ccd35a43ead3a76bc2aec8cc5f77",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

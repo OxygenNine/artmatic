@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/registry-revision.svelte.ts",
+  "specs": [
+    {
+      "item": "registryRevision",
+      "reviewed": true,
+      "intent": "监听特效与算法注册表变更事件并读取组合响应式版本号，用于感知插件动态增删；数值本身不作比较含义。",
+      "source_span": [
+        42,
+        44
+      ],
+      "tree_path": "fn.registryRevision",
+      "source_hash": "sha256:8280612ac0e9870b26fa6f0c813f905c427eacd4a843bf966c29b473bb95305e",
+      "source_anchor": "export function registryRevision(): number {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/mirror.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "沿轴向分割线对称折返画面：按选定方向将线外像素经 bounce 折叠采样并保持在帧内，与原图 RGBA 按强度线性混合，强度为零时透传输入；默认支持链上蒙版。",
+      "source_span": [
+        10,
+        25
+      ],
+      "source_hash": "sha256:80c412de1ede5b1ce52923df5a420518a31a6d5b30bb2716bdf0847525c604d8",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

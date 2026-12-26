@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/polar.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "笛卡尔与极坐标变换：以中心计算极角（随角度偏移环绕）与半径（越界经 bounce 折返），与原图 RGBA 按强度线性混合，强度为零时透传输入；默认支持链上蒙版。",
+      "source_span": [
+        7,
+        20
+      ],
+      "source_hash": "sha256:a616d6cd9237ccaa7752de6ae39e800ceced1796914b4a593db32f0cce2ca1ff",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scripts/fonts-woff2-to-sfnt.mjs",
+  "specs": [
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "处理 public/fonts/*.woff2：默认无损解压为同名 .ttf 供 HarfBuzz；--check 仅校验 .ttf 存在且具 0x00010000 或 OTTO 魔数（不比 mtime），缺失或非法退出 1。",
+      "source_span": [
+        27,
+        67
+      ],
+      "source_hash": "sha256:51a4bdf5d537d15a138a6ec190e0005f981a136e0447234768d18d254112ce85",
+      "source_anchor": "const DIR = 'public/fonts';"
+    }
+  ]
+}

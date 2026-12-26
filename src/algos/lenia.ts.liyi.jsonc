@@ -1,0 +1,102 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/lenia.ts",
+  "specs": [
+    {
+      "item": "LeniaRule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        48,
+        52
+      ],
+      "tree_path": "interface.LeniaRule",
+      "source_hash": "sha256:d6c8fb0fcec766801f4f07ec1272637fb22488832c1650335052cd9fc5447cbe",
+      "source_anchor": "export interface LeniaRule {"
+    },
+    {
+      "item": "growth",
+      "reviewed": true,
+      "intent": "Lenia 高斯生长核函数：在目标邻域均值 μ 处取峰值 +1、远离处趋向 -1，提供连续非线性生长响应。",
+      "source_span": [
+        55,
+        58
+      ],
+      "tree_path": "fn.growth",
+      "source_hash": "sha256:889ef9941e54108c42504428b72d42b416a85303386d754b95b3415700de9653",
+      "source_anchor": "function growth(u: number, mu: number, sigma: number): number {"
+    },
+    {
+      "item": "leniaStep",
+      "reviewed": true,
+      "intent": "Lenia 连续元胞自动机同步单步更新：经 TorusField 完成整场环状核卷积后再逐格施加非线性生长与 [0, 1] 钳制，禁止就地更新破坏对称性。",
+      "source_span": [
+        70,
+        83
+      ],
+      "tree_path": "fn.leniaStep",
+      "source_hash": "sha256:07c83c31eb16dad237f5324bf9ec54aa37514bed1482bd0d71a96d06005d45e3",
+      "source_anchor": "export function leniaStep("
+    },
+    {
+      "item": "createLenia",
+      "reviewed": true,
+      "intent": "构建 Lenia 模拟句柄：预计算半径 R 环状核与矩形环面卷积场，支持多种种子模式及基于 Float32Array 内部精度的抽稀快照环。",
+      "source_span": [
+        85,
+        154
+      ],
+      "tree_path": "fn.createLenia",
+      "source_hash": "sha256:f17fbebd90d779a97084f5ace07b0bf739646f10465409eadfc6999419d93fc6",
+      "source_anchor": "export function createLenia(params: Record<string, number | string>, seed: number): SimHandle {"
+    },
+    {
+      "item": "createLenia::seek",
+      "reviewed": true,
+      "intent": "定位至目标步：回退时恢复最近连续场快照并顺序补步至目标帧，确保任意回退与从零顺序演化等价。",
+      "source_span": [
+        136,
+        144
+      ],
+      "tree_path": "fn.createLenia::method.seek",
+      "source_hash": "sha256:3cc2c12d6b2c274b767c78a4fc4b369d0b083d4676de33736015ed8ebf210635",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createLenia::current",
+      "reviewed": true,
+      "intent": "将内部 [0, 1] 浮点连续场钳制并量化为 R8 字节输出（只读不改内部状态）。",
+      "source_span": [
+        145,
+        152
+      ],
+      "tree_path": "fn.createLenia::method.current",
+      "source_hash": "sha256:c1d108ea46ddb4c80979a8d49ee477208ff2b70063712f7dda124dd7d664e14d",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "seedBlob",
+      "reviewed": true,
+      "intent": "在矩形网格中心填充实心圆盘初始浓度（值为 1），半径取整并保底至少 2 格。",
+      "source_span": [
+        156,
+        168
+      ],
+      "tree_path": "fn.seedBlob",
+      "source_hash": "sha256:c64f0267cadc157b8eacb83455957e387c7fbdc3c8f9cea579be25eb349d8865",
+      "source_anchor": "function seedBlob(a: Float32Array, w: number, h: number, radius: number): void {"
+    },
+    {
+      "item": "leniaDef",
+      "reviewed": true,
+      "intent": "Lenia 模拟生成器定义：默认 R=10、σ=0.03 以适配非环形种子防一步熄灭，支持矩形网格、条件种子参数及透明底配色，速率与渲染期配色归入 volatile。",
+      "source_span": [
+        170,
+        240
+      ],
+      "source_hash": "sha256:f0a1b5bb903d7bdad173f1eb9ad54202178a17d4063ef5d6e53c32d0bde4c088",
+      "source_anchor": "export const leniaDef: GeneratorDef = {"
+    }
+  ]
+}

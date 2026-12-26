@@ -1,0 +1,163 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/audio/player.ts",
+  "specs": [
+    {
+      "item": "AudioPlayer",
+      "reviewed": true,
+      "intent": "WebAudio 预览播放器：按 audioSpans 与共享响度包络同步排程音频及未静音视频音轨，提供 AudioContext 时钟映射与扣除输出延迟的打点时刻，不作为渲染时钟源。",
+      "source_span": [
+        20,
+        203
+      ],
+      "tree_path": "class.AudioPlayer",
+      "source_hash": "sha256:6db3dd6bf0d61dc5c75383ffa93f6ed234437b88de0be9f19950b9c567a8ec7f",
+      "source_anchor": "export class AudioPlayer {"
+    },
+    {
+      "item": "AudioPlayer::setMusicSampler",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        37
+      ],
+      "tree_path": "class.AudioPlayer::method.setMusicSampler",
+      "source_hash": "sha256:4e76405efde69eee3d76a5d1847d05f08832f6f96d3bcd2e1c199af9011c8731",
+      "source_anchor": "  setMusicSampler(music: MusicSampler | null): void {"
+    },
+    {
+      "item": "AudioPlayer::register",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        41
+      ],
+      "tree_path": "class.AudioPlayer::method.register",
+      "source_hash": "sha256:92a5b33e54eb6534902dbdd43775fcb04ef5655d8aa46946afb5c14565fdec10",
+      "source_anchor": "  register(assetId: string, buffer: AudioBuffer): void {"
+    },
+    {
+      "item": "AudioPlayer::forget",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        50,
+        52
+      ],
+      "tree_path": "class.AudioPlayer::method.forget",
+      "source_hash": "sha256:d799890ca0f36eccd8a57cb60e342c8dcf9704fa7d1e195be737a0f9a849ed40",
+      "source_anchor": "  forget(assetId: string): void {"
+    },
+    {
+      "item": "AudioPlayer::has",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        54,
+        56
+      ],
+      "tree_path": "class.AudioPlayer::method.has",
+      "source_hash": "sha256:4e6ed4fc78aaa81c4a729212df607cddbb63360fd0a8833cf853ff6e4e6823f9",
+      "source_anchor": "  has(assetId: string): boolean {"
+    },
+    {
+      "item": "AudioPlayer::buffer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        66,
+        68
+      ],
+      "tree_path": "class.AudioPlayer::method.buffer",
+      "source_hash": "sha256:a3571c6e0e308b83d6982149707e9ed06880c408b9718de686ded834de0d051d",
+      "source_anchor": "  buffer(assetId: string): AudioBuffer | null {"
+    },
+    {
+      "item": "AudioPlayer::isPlaying",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        70,
+        72
+      ],
+      "tree_path": "class.AudioPlayer::method.isPlaying",
+      "source_hash": "sha256:6e5ef9ba72d441fc73caa99bbf13340cb766d7b341b6997296852931953b001a",
+      "source_anchor": "  get isPlaying(): boolean {"
+    },
+    {
+      "item": "AudioPlayer::play",
+      "reviewed": true,
+      "intent": "先停止旧播放并确保 AudioContext 就绪（通过 epoch 防止异步恢复期间被重入或 stop 覆盖），随后排程全部非倒放启用音频段的同步包络与变速曲线。",
+      "source_span": [
+        75,
+        153
+      ],
+      "tree_path": "class.AudioPlayer::method.play",
+      "source_hash": "sha256:0aba82d4df1d7a628efe721253bba6117bc6bc8edf57e236cb4905f2d6345a24",
+      "source_anchor": "  async play(project: Project, fromT: number): Promise<void> {"
+    },
+    {
+      "item": "AudioPlayer::currentT",
+      "reviewed": true,
+      "intent": "播放中返回基于 AudioContext 时钟推算的当前工程秒数（下限为 startT），未播放或无上下文时返回 null。",
+      "source_span": [
+        156,
+        159
+      ],
+      "tree_path": "class.AudioPlayer::method.currentT",
+      "source_hash": "sha256:0f8ccdcf5854c7ec8b1c53a3113e3e502adf80f5ea68285d2f264ace77163d89",
+      "source_anchor": "  currentT(): number | null {"
+    },
+    {
+      "item": "AudioPlayer::audioContext",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        162,
+        164
+      ],
+      "tree_path": "class.AudioPlayer::method.audioContext",
+      "source_hash": "sha256:9a4a7a29e00a0e20db619e0518adb9cff344beff3fe736f08e3e8db07323fd49",
+      "source_anchor": "  get audioContext(): AudioContext | null {"
+    },
+    {
+      "item": "AudioPlayer::audioTimeOf",
+      "reviewed": true,
+      "intent": "播放中将工程时刻 t 线性换算为 AudioContext 绝对调度时间，供外部同一时钟预排程；未播放时返回 null。",
+      "source_span": [
+        173,
+        176
+      ],
+      "tree_path": "class.AudioPlayer::method.audioTimeOf",
+      "source_hash": "sha256:c5782711adb5f628a286c955ba763d5d826769472b8f95aee0279568ff863de5",
+      "source_anchor": "  audioTimeOf(t: number): number | null {"
+    },
+    {
+      "item": "AudioPlayer::currentTapT",
+      "reviewed": true,
+      "intent": "返回扣除 AudioContext 输出延迟（回落 baseLatency）且下钳至 0 的当前听觉工程时刻，专供手动打点对齐听感。",
+      "source_span": [
+        186,
+        191
+      ],
+      "tree_path": "class.AudioPlayer::method.currentTapT",
+      "source_hash": "sha256:18e0445ad60dee8d99d687fbc4c703a2fac70c1a7b0fd95c3d09a62de4e12f02",
+      "source_anchor": "  currentTapT(): number | null {"
+    },
+    {
+      "item": "AudioPlayer::stop",
+      "reviewed": true,
+      "intent": "递增 epoch 作废在途异步播放，容错停止所有活动音源节点并清空引用，将播放状态置为 false。",
+      "source_span": [
+        193,
+        202
+      ],
+      "tree_path": "class.AudioPlayer::method.stop",
+      "source_hash": "sha256:e52401bf1586db9a2df8f30ab1c3bda64cbc7cd37a570cd51e50638473b7c54e",
+      "source_anchor": "  stop(): void {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/beat-pulse.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 节拍脉冲：用 clockUniforms 闭式求拍相位，按拍号确定每拍随机抖动方向并叠加衰减闪白；越界采样镜像折返防拉边，amount 与 shake 归零时恒等透传，保留输入 alpha。",
+      "source_span": [
+        24,
+        61
+      ],
+      "source_hash": "sha256:bea1aeb76ef12502da2a876694747a384b9712bcce19817fec15b5ee73c44b8b",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

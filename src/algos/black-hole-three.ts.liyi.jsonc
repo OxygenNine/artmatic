@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/black-hole-three.ts",
+  "specs": [
+    {
+      "item": "blackHoleThreeDef",
+      "reviewed": true,
+      "intent": "新版引力透镜黑洞 three 生成器定义：以内置 three 程序为实现并由其派生参数表，保持独立 id 以避免覆盖旧版归档黑洞工程。",
+      "source_span": [
+        23,
+        27
+      ],
+      "source_hash": "sha256:f2e548159dca856b820c7992f27529d3d96eb03a0d77c7d8688e21060ad854f1",
+      "source_anchor": "export const blackHoleThreeDef: GeneratorDef = defineThreeGenerator({"
+    }
+  ]
+}

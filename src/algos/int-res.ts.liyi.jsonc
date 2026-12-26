@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/int-res.ts",
+  "specs": [
+    {
+      "item": "intResSize",
+      "reviewed": true,
+      "intent": "将 intRes 参数（'auto' 或高度值）结合渲染目标实际宽高比换算为内部渲染尺寸，高度钳制在 [240, 1440]（非法回退 480，未知宽高比回退 16:9），避免竖屏工程被按 16:9 渲染加黑边。",
+      "source_span": [
+        27,
+        33
+      ],
+      "tree_path": "fn.intResSize",
+      "source_hash": "sha256:33069aafb8dada73032255d29eefd7632aba2c5a43922f8d4005bea3f6793aa0",
+      "source_anchor": "export function intResSize(v: string, renderW: number, renderH: number): { w: number; h: number } {"
+    }
+  ]
+}

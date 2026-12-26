@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/tile.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "镜像平铺效果：以画面中心旋转并缩放 UV，叠加固定偏置与闭式时变水平滚动，按网格奇偶在各格内做镜像对称平铺并保留采样 alpha；默认支持链上蒙版。",
+      "source_span": [
+        12,
+        30
+      ],
+      "source_hash": "sha256:913651e1c6c3d7789dfbe3499eabcfe1a213ceef7b17a4a96b97e8ebe064624a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

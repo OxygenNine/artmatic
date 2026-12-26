@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/fiber-displace.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "linearFilter 单 pass 纤维位移：按角度与抗锯齿噪声场折返采样产生拉丝色散，叠加柱面高光、油膜虹彩与峰值柔化；强度与虹彩归零时退化为原图，输出加权 alpha。",
+      "source_span": [
+        16,
+        115
+      ],
+      "source_hash": "sha256:4e4ddc405af787be935ac629c10ee33b18977d33f55c3d7fb51490d26c08a827",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

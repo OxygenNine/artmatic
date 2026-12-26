@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/exporters/export-runner.ts",
+  "specs": [
+    {
+      "item": "ExportCancelled",
+      "reviewed": true,
+      "intent": "导出循环响应 AbortSignal 取消时抛出的专用取消异常，用于区分正常失败与主动中止。",
+      "source_span": [
+        23,
+        28
+      ],
+      "tree_path": "class.ExportCancelled",
+      "source_hash": "sha256:d2a677e1157518c9c127080a6e29bb4d53265c9e5e3942dd483c58d8c2ca43c2",
+      "source_anchor": "export class ExportCancelled extends Error {"
+    },
+    {
+      "item": "ExportCancelled::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        27
+      ],
+      "tree_path": "class.ExportCancelled::method.constructor",
+      "source_hash": "sha256:338d438417a153ea385055bf27d6b6c32861420c4ef8b02489995ec2e7757d6f",
+      "source_anchor": "  constructor() {"
+    },
+    {
+      "item": "ExportOptions",
+      "reviewed": true,
+      "intent": "导出控制选项：绑定目标 FrameSink、codec、可选尺寸覆盖、抽帧步长（按绝对帧号求值）、左闭右开帧号区间、单视觉轨过滤、让渡周期、进度/耗时回调与取消信号。",
+      "source_span": [
+        30,
+        86
+      ],
+      "tree_path": "interface.ExportOptions",
+      "source_hash": "sha256:d45b6ee5d145c539cc33bb9a9a0d9b07d70181f6b1f3a8c6acde351cff1f2dcb",
+      "source_anchor": "export interface ExportOptions {"
+    },
+    {
+      "item": "runExport",
+      "reviewed": true,
+      "intent": "克隆工程快照并将渲染器切换至导出尺寸与模式（早于 sink.configure）且预热字体后，以非 rAF 紧循环逐帧渲染并按 sink.submit 背压推进，异常或取消时必然 cancel 释放资源并恢复渲染器状态。",
+      "source_span": [
+        88,
+        157
+      ],
+      "tree_path": "fn.runExport",
+      "source_hash": "sha256:187bbe949912929145e5c4c07e2392b09f40b740aefd970c6cdda4a216f32d3e",
+      "source_anchor": "export async function runExport("
+    }
+  ]
+}

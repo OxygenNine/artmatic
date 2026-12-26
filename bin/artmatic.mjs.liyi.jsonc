@@ -1,0 +1,54 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bin/artmatic.mjs",
+  "specs": [
+    {
+      "item": "die",
+      "reviewed": true,
+      "intent": "向 stderr 输出错误消息并以退出码 1 退出。",
+      "source_span": [
+        30,
+        33
+      ],
+      "tree_path": "fn.die",
+      "source_hash": "sha256:aa2778e35b720427bf858125a835670a9f253a4ef4be57bef0d685b1b29f89c7",
+      "source_anchor": "function die(msg) {"
+    },
+    {
+      "item": "parse",
+      "reviewed": true,
+      "intent": "解析 -p/--port、--host、--no-open、-v/--version 与 -h/--help；参数缺值或出现未知参数时调用 die 退出 1。",
+      "source_span": [
+        35,
+        54
+      ],
+      "tree_path": "fn.parse",
+      "source_hash": "sha256:503957b5723448be6d560d8d025936bc16d38dc52f1f5a1efdeb8b73fe3b44d9",
+      "source_anchor": "function parse(argv) {"
+    },
+    {
+      "item": "openBrowser",
+      "reviewed": true,
+      "intent": "按平台以分离进程静默打开系统默认浏览器，拉起失败不得中断服务。",
+      "source_span": [
+        57,
+        69
+      ],
+      "tree_path": "fn.openBrowser",
+      "source_hash": "sha256:9d7e98766b525b605ad9564035e281d9aa312ee9b734f4a7380c1c7c767926d4",
+      "source_anchor": "function openBrowser(url) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "npm CLI 主入口：响应帮助与版本输出，校验端口（1..65535）与 dist/index.html 存在后启动服务；非 loopback 监听时提示 Secure Context 限制，按需开浏览器并绑定信号优雅退出。",
+      "source_span": [
+        71,
+        114
+      ],
+      "source_hash": "sha256:9ea95ebf1616dce4b2c7ede5776cc07f35686f1c4827bd8fd14489de6312e3a7",
+      "source_anchor": "const args = parse(process.argv.slice(2));"
+    }
+  ]
+}

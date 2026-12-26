@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/sobel-neon.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:c099a1f5fd74ec8af785b14f1f73c9adc6bad95345a4faf476e069e376d9d048",
+      "source_anchor": "export const id = 'sobel-neon';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:cd35f080133e67939c458e1d6c3a4b86883a8b9cdcb1309c894061f861ff597c",
+      "source_anchor": "export const nameKey = 'fx.sobelNeon';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        11
+      ],
+      "source_hash": "sha256:5e8a8b135b938e6b372049bed8af6325b71134bc68060f974910c4e3be0b47c0",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

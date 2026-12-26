@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/thermal.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "热成像伪彩色映射：将输入亮度经所选伪彩色带平滑插值后与原图 RGB 按强度混合，完整保留输入 alpha，强度为零时透传输入；默认支持链上蒙版。",
+      "source_span": [
+        8,
+        65
+      ],
+      "source_hash": "sha256:f38cc8f5dc07cea7cc3e0fd04a087fc6b8547f89f3724b66862fab9b8be630dd",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

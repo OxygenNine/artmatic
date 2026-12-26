@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/ghosting.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "linearFilter prePass 镜头鬼影：首环阈值放大提取亮部，主 pass 沿对称轴累加多层着色鬼影并与 u_original 相加或相乘；输出钳制至 [0,1]，保留原图 alpha。",
+      "source_span": [
+        13,
+        49
+      ],
+      "source_hash": "sha256:02754d70d6e07ac0b959481d9a8730ae00c524a13b707b9a561fdfa5e3f3cb89",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

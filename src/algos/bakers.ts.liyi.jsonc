@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/bakers.ts",
+  "specs": [
+    {
+      "item": "BAKERS",
+      "reviewed": true,
+      "intent": "内置 bake 型生成器的纯 TS 烘焙函数只读注册表：必须收录所有声明为 bake 型的内置生成器，确保后台 Worker 与离线校验共享同一无 GL 依赖真源。",
+      "source_span": [
+        31,
+        35
+      ],
+      "source_hash": "sha256:24876bf082bcd1a2c6a8f7c35e937d75f260dfcbbba41a260bf7428e7dd21326",
+      "source_anchor": "export const BAKERS: Readonly<Record<string, BakeFn>> = Object.freeze("
+    }
+  ]
+}

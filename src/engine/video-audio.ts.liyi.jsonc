@@ -1,0 +1,102 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/video-audio.ts",
+  "specs": [
+    {
+      "item": "PAD_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        32
+      ],
+      "source_hash": "sha256:712c69916a01e84bb20b8d7a9082c6fd5132425f8b012c13e80587905b7fb125",
+      "source_anchor": "const PAD_SEC = 0.25;"
+    },
+    {
+      "item": "cachedBytes",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        55
+      ],
+      "tree_path": "fn.cachedBytes",
+      "source_hash": "sha256:ff1ee18b9e454c6da9d5866b49e564bcb3928b3ae4a1040354490bd0833b7fa2",
+      "source_anchor": "function cachedBytes(): number {"
+    },
+    {
+      "item": "forgetVideoAudio",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        58,
+        61
+      ],
+      "tree_path": "fn.forgetVideoAudio",
+      "source_hash": "sha256:2f6fe103bec46b4836db96e5e40d5c302a2ea8b704e437d2f1483fc04296b8e3",
+      "source_anchor": "export function forgetVideoAudio(assetId: string): void {"
+    },
+    {
+      "item": "warnOnce",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        63,
+        67
+      ],
+      "tree_path": "fn.warnOnce",
+      "source_hash": "sha256:ee64e75d65dba55f007d5bb3be57e270dcc0f735fed4769bfb894e1375c4a4e7",
+      "source_anchor": "function warnOnce(key: string, detail: string): void {"
+    },
+    {
+      "item": "decodeRange",
+      "reviewed": true,
+      "intent": "通过 mediabunny 仅解码视频主音轨 [start, end) 源区间为 AudioBuffer；无音轨或解码异常安全降级返回 null 并在 finally 释放 Input。",
+      "source_span": [
+        74,
+        117
+      ],
+      "tree_path": "fn.decodeRange",
+      "source_hash": "sha256:ddd68cac731ef50e735955bb2314abc3db13f6256b459229e7785498a348c9ad",
+      "source_anchor": "async function decodeRange("
+    },
+    {
+      "item": "ensureVideoAudio",
+      "reviewed": true,
+      "intent": "按需缓存并扩展视频素材已解码音频区间（带 PAD_SEC 余量），对并发请求复用同一 promise，超 videoAudioMB 预算时降级静音且只记一次 warn。",
+      "source_span": [
+        125,
+        177
+      ],
+      "tree_path": "fn.ensureVideoAudio",
+      "source_hash": "sha256:db5c4782656568ca4e63a63ac1deace9c6958acbc0585fc263aea427138caa15",
+      "source_anchor": "export async function ensureVideoAudio("
+    },
+    {
+      "item": "sourceRangeFor",
+      "reviewed": true,
+      "intent": "经 audioSpans 汇总指定视频素材实际使用的源时间区间并集（含负速折返极值）；未发声或未引用返回 null。",
+      "source_span": [
+        180,
+        196
+      ],
+      "tree_path": "fn.sourceRangeFor",
+      "source_hash": "sha256:096dfb9a6921cc6bbfc59934c0e44b828ae53f183625ea80c9e5b5df1dd802b4",
+      "source_anchor": "export function sourceRangeFor(project: Project, assetId: string): { start: number; end: number } | null {"
+    },
+    {
+      "item": "prepareProjectVideoAudio",
+      "reviewed": true,
+      "intent": "非阻塞预热工程中所有发声视频素材的内嵌音轨并注册到播放器，跳过独立音频与明确无音轨素材。",
+      "source_span": [
+        204,
+        228
+      ],
+      "tree_path": "fn.prepareProjectVideoAudio",
+      "source_hash": "sha256:5bc4e3b7e148e760cd747daa5952188e3309cc87462431d9aa3841aae45d593b",
+      "source_anchor": "export async function prepareProjectVideoAudio("
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/strobe.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "时钟驱动的周期频闪：当 clockPhase 小数相位落在占空比内时，按模式将 RGB 向黑、白、反相或灰度按强度混合并保留输入 alpha，强度为零时透传；默认支持链上蒙版。",
+      "source_span": [
+        11,
+        36
+      ],
+      "source_hash": "sha256:37d9878b89ff5b9a9a6058b338234a07fba3c4b6b1ba44c010e35aa19e3ec295",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

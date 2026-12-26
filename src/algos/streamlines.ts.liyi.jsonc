@@ -1,0 +1,75 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/streamlines.ts",
+  "specs": [
+    {
+      "item": "MAX_LINES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        76
+      ],
+      "source_hash": "sha256:9aa3370a18b9036fa9f2a9afe1a9ce4f54c1323d1d35d1b60e3735503ee00f95",
+      "source_anchor": "const MAX_LINES = 512;"
+    },
+    {
+      "item": "SEGS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        84
+      ],
+      "source_hash": "sha256:b56f9c47ccf8879acf37c267c688e93442eae0515084b06868869ea3066d5407",
+      "source_anchor": "const SEGS = 28;"
+    },
+    {
+      "item": "STREAM_FRAG",
+      "reviewed": true,
+      "intent": "闭式无状态流线着色器：在 SL_MAX 界内迭代三次贝塞尔曲线，经包围圆剔除后沿可见弧段求脊线最近距离与平滑法线，叠加限频摆动、弧长线宽、世界渐变与虚线，软饱和输出直通 alpha。",
+      "source_span": [
+        86,
+        392
+      ],
+      "source_hash": "sha256:f965db73361ea0cd2ca6f02c141e06040a7a0749c7758c44733cdeef4eafbaec",
+      "source_anchor": "const STREAM_FRAG = `"
+    },
+    {
+      "item": "PointLabels",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        406,
+        406
+      ],
+      "tree_path": "type.PointLabels",
+      "source_hash": "sha256:9610476388c9c244a24c80c9717d32823649aff4353a03ed12e39164ba045458",
+      "source_anchor": "type PointLabels = readonly [MessageKey, MessageKey, MessageKey];"
+    },
+    {
+      "item": "pointParams",
+      "reviewed": true,
+      "intent": "为第 n 个发射点或接受点生成归一化 UV 坐标 (x, y) 与权重 w 范围参数并绑定可见性条件。",
+      "source_span": [
+        409,
+        449
+      ],
+      "tree_path": "fn.pointParams",
+      "source_hash": "sha256:a62e32b7bffbb4993fa3991e9cd0e88db123bb366ed404186cc9176614de07f6",
+      "source_anchor": "function pointParams("
+    },
+    {
+      "item": "streamlinesDef",
+      "reviewed": true,
+      "intent": "注册流线 realtime 生成器（id: streamlines）：默认发射与接受点坐标互不重合防退化；暴露加权发射/接受点、density(4..512)、运动寿命与摆动；setUniforms 安全收口非有限值并作下界钳制。",
+      "source_span": [
+        465,
+        593
+      ],
+      "source_hash": "sha256:8fa8506973db3f964770ff7db84b62af196a6b56216d64d7562ae826b4d9b797",
+      "source_anchor": "export const streamlinesDef: GeneratorDef = {"
+    }
+  ]
+}

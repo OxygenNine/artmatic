@@ -1,0 +1,175 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/audio/features.ts",
+  "specs": [
+    {
+      "item": "BandKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        35
+      ],
+      "tree_path": "type.BandKey",
+      "source_hash": "sha256:d135432debd113fb7ad7d2aacb238c8d38994b2ad209b3eac76a4a14d3d984e1",
+      "source_anchor": "type BandKey = (typeof BANDS)[number]['key'];"
+    },
+    {
+      "item": "FeatureTrack",
+      "reviewed": true,
+      "intent": "继承 AudioFeatureSource 的确定性离线特征轨：暴露帧率、总帧数、升序 onset 秒表及可选帧行优先 chroma，at(t) 必须无分配且可任意 seek 复现。",
+      "source_span": [
+        59,
+        72
+      ],
+      "tree_path": "interface.FeatureTrack",
+      "source_hash": "sha256:6b0b87236a8eebc5ac597eee27b3812196cdb8de65f7886add6994dcd4ee3a7c",
+      "source_anchor": "export interface FeatureTrack extends AudioFeatureSource {"
+    },
+    {
+      "item": "FeatureAccumulator",
+      "reviewed": true,
+      "intent": "离线特征流式累加器：push 须当场消费复用幅度谱 mag 且调用次数匹配预分配帧数，finish 完成整轨归一化并返回只读 FeatureTrack。",
+      "source_span": [
+        74,
+        78
+      ],
+      "tree_path": "interface.FeatureAccumulator",
+      "source_hash": "sha256:f2d32b6e29bd234eb0ad59dcb9b183b08087d26011ec2a28a266eeaa02f88c28",
+      "source_anchor": "export interface FeatureAccumulator {"
+    },
+    {
+      "item": "FeatureOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        80,
+        88
+      ],
+      "tree_path": "interface.FeatureOptions",
+      "source_hash": "sha256:fd1aa3e863d1cad4005d0f6201ae5eb034f648f1c98bb868c59a8817532caae8",
+      "source_anchor": "export interface FeatureOptions {"
+    },
+    {
+      "item": "createFeatureAccumulator",
+      "reviewed": true,
+      "intent": "按指定 bin 数、帧步长与总帧数预分配标量特征与频段缓冲（可选同步累积 chroma），返回逐帧累加器；帧数与步长须与频谱规划同源。",
+      "source_span": [
+        90,
+        209
+      ],
+      "tree_path": "fn.createFeatureAccumulator",
+      "source_hash": "sha256:6b866818770404c0a134195fa0147925a4cc3f8ef08cbb8034bce41b2c29b51b",
+      "source_anchor": "export function createFeatureAccumulator(opts: FeatureOptions): FeatureAccumulator {"
+    },
+    {
+      "item": "createFeatureAccumulator::push",
+      "reviewed": true,
+      "intent": "同步推进可选 chroma，并计算单帧 RMS、正向前半差分 flux、归一化谱重心、对数谱平坦度及各频段 RMS；超出预设 frames 后忽略。",
+      "source_span": [
+        123,
+        172
+      ],
+      "tree_path": "fn.createFeatureAccumulator::method.push",
+      "source_hash": "sha256:bf125697452a8424ca2d40a4f93226a84d1d183bdb5c79c1663e7d79b7bbe39a",
+      "source_anchor": "    push(mag: Float32Array, rms: number): void {"
+    },
+    {
+      "item": "createFeatureAccumulator::finish",
+      "reviewed": true,
+      "intent": "将 RMS、flux 与各频段按整轨峰值归一到 [0, 1]，对归一 RMS 积分（增益 8）得 travel，并基于原始 flux 检测 onsets 生成 FeatureTrack。",
+      "source_span": [
+        174,
+        207
+      ],
+      "tree_path": "fn.createFeatureAccumulator::method.finish",
+      "source_hash": "sha256:2e78bfbab9ca9cc1399b40cfad91bd5058a62e717b2a2bcaabb424486c8b68ed",
+      "source_anchor": "    finish(): FeatureTrack {"
+    },
+    {
+      "item": "norm",
+      "reviewed": true,
+      "intent": "原地将数组按全局正峰值缩放到 [0, 1]；峰值 <= 1e-12 时保持原值，避免将底噪放大为有效信号。",
+      "source_span": [
+        212,
+        217
+      ],
+      "tree_path": "fn.norm",
+      "source_hash": "sha256:3a2747ee539d15f60cb4944c19bd0b31851ac915bfc2e94718e5e7676fff5673",
+      "source_anchor": "function norm(a: Float32Array): Float32Array {"
+    },
+    {
+      "item": "detectOnsets",
+      "reviewed": true,
+      "intent": "基于原始 flux 检测升序 onset 秒表：须同时满足 >= 全曲峰值 5%、> 0.25 s 邻域均值 1.55 倍、局部极大且间隔 >= 0.09 s。",
+      "source_span": [
+        225,
+        254
+      ],
+      "tree_path": "fn.detectOnsets",
+      "source_hash": "sha256:91c83d98fce627dde5b9434db902c9f39cfbb7e3bffa36f50c4e73d7df1a312b",
+      "source_anchor": "function detectOnsets(flux: Float32Array, hopSec: number, frames: number): Float32Array {"
+    },
+    {
+      "item": "TrackData",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        256,
+        268
+      ],
+      "tree_path": "interface.TrackData",
+      "source_hash": "sha256:3e6a1e60199eeec0807f669d453b29d0ad3e8aa51e8e275896e35a2cf8bf91e0",
+      "source_anchor": "interface TrackData {"
+    },
+    {
+      "item": "makeTrack",
+      "reviewed": true,
+      "intent": "将预计算的特征数组与 onset 表封装为确定性、无额外分配的 FeatureTrack 查表对象。",
+      "source_span": [
+        270,
+        307
+      ],
+      "tree_path": "fn.makeTrack",
+      "source_hash": "sha256:62e2e0e4d153c48fe6a6a5ec8a08da1702507c89ab7456d74aeb48746378dd68",
+      "source_anchor": "function makeTrack(d: TrackData): FeatureTrack {"
+    },
+    {
+      "item": "makeTrack::at",
+      "reviewed": true,
+      "intent": "纯函数采样时刻 t 的特征并复用 out 输出：有效范围内对标量曲线线性插值并填充最近 4 个 onset 年龄，空轨或越界时全部清零（ages 填哨兵）。",
+      "source_span": [
+        293,
+        305
+      ],
+      "tree_path": "fn.makeTrack::method.at",
+      "source_hash": "sha256:2bad127f511f9dfce71ff88591c16c9dd878e20d98263e422241c7156f43cd4f",
+      "source_anchor": "    at(t: number, out: AudioFeatures): void {"
+    },
+    {
+      "item": "fillAges",
+      "reviewed": true,
+      "intent": "二分查找 <= t 的最近最多 4 个 onset，写入距 t 的非负秒数；不足时其余槽位填充 AGE_SENTINEL。",
+      "source_span": [
+        310,
+        322
+      ],
+      "tree_path": "fn.fillAges",
+      "source_hash": "sha256:66a57218acaad4add7f9797a50e97f401944338a88cd443a87b41cf6c4b32a8b",
+      "source_anchor": "function fillAges(onsets: Float32Array, t: number, out: Float32Array): void {"
+    },
+    {
+      "item": "frameRms",
+      "reviewed": true,
+      "intent": "计算样本切片 [from, from + n) 的均方根幅度，越界样本按 0 处理。",
+      "source_span": [
+        325,
+        332
+      ],
+      "tree_path": "fn.frameRms",
+      "source_hash": "sha256:b691aa1205f284539f86156d18e4d462a83d52c7481f30d9e63bcc7bc85a2275",
+      "source_anchor": "export function frameRms(samples: Float32Array, from: number, n: number): number {"
+    }
+  ]
+}

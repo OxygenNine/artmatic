@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/effect-picker/thumb-assets.ts",
+  "specs": [
+    {
+      "item": "thumbUrl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        8,
+        11
+      ],
+      "source_hash": "sha256:9b4fc9c7ff324c3691fe127c8183974232f30b3217b04dc95aa052e66cd698c7",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "thumbAssetIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        8,
+        11
+      ],
+      "source_hash": "sha256:9b4fc9c7ff324c3691fe127c8183974232f30b3217b04dc95aa052e66cd698c7",
+      "source_anchor": "export {"
+    }
+  ]
+}

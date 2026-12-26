@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/vignette.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "径向暗角效果：围绕画幅中心生成平滑径向衰减，按 u_transparent 切换为边缘透明遮罩（衰减 alpha）或边缘压暗（衰减 RGB），强度为零时透传输入；默认支持链上蒙版。",
+      "source_span": [
+        11,
+        25
+      ],
+      "source_hash": "sha256:23351a119f2ef6a8c8995590f4672be8b056d6c9d535f9c23530c4797a09a3f8",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

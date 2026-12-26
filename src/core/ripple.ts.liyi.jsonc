@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/ripple.ts",
+  "specs": [
+    {
+      "item": "RemovedSpan",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        23
+      ],
+      "tree_path": "interface.RemovedSpan",
+      "source_hash": "sha256:523dcae39a9ec95f7c7c23d58a563bb777304f8d65006f542620f77e591243d6",
+      "source_anchor": "export interface RemovedSpan {"
+    },
+    {
+      "item": "rippleShift",
+      "reviewed": true,
+      "intent": "计算同轨道波纹删除后的时间前移量：仅累加结束时间不晚于目标起点（r.end <= start）且长度为正的被删区间时长，不合并原有空隙。",
+      "source_span": [
+        32,
+        40
+      ],
+      "tree_path": "fn.rippleShift",
+      "source_hash": "sha256:46227b88a4ff83924ce2e13cd36d71a1bf14822f341171cb4dae05949ca50a80",
+      "source_anchor": "export function rippleShift(start: number, removals: readonly RemovedSpan[]): number {"
+    }
+  ]
+}

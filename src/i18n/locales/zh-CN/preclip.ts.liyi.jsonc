@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/preclip.ts",
+  "specs": [
+    {
+      "item": "preclip",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        11,
+        47
+      ],
+      "source_hash": "sha256:b8660468dfd62713e56aa6e76b629b54ee976b815b5dc425faed165a014995aa",
+      "source_anchor": "export const preclip = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/relief.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "视差浮雕效果：以输入亮度作高度场，沿给定方向做定步长遮蔽步进并对交点线性插值后重采样 RGBA；幅度为零时步长为零等同透传输入；默认支持链上蒙版。",
+      "source_span": [
+        12,
+        51
+      ],
+      "source_hash": "sha256:5d000aa6368da3604cf4990ccec11b503ba8e0883ffe07f1f6f5e153739fd900",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

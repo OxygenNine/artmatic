@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/glow.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "半分辨率 linearFilter prePasses 辉光：依次完成亮度阈值提取加横向模糊与纵向模糊；主 pass 将光晕按 u_amount 叠回 u_original，归零透传，alpha 取原图与光晕较大者以支持透明溢光。",
+      "source_span": [
+        18,
+        65
+      ],
+      "source_hash": "sha256:31420a4f9a0f144bb2482d3d063c310204181058cc2871b54256102151cb6d22",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/kino-feedback.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "feedback 视频反馈：对 u_feedback 做缩放、u_delta 无关帧率旋转与偏移 clamp 采样，经色相平移和染色后按 u_amount 加性叠回输入并钳制；u_amount 归零退化透传，保留输入 alpha。",
+      "source_span": [
+        25,
+        56
+      ],
+      "source_hash": "sha256:2f8cd617649d9d2b517810dc9359705fd0909713604335051a35336d237a9b4a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

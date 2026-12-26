@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/exporters/gif-plan.ts",
+  "specs": [
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        25
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:c1bb169eb2b23b688ec6a89e14f1441b9f71f48212ac4584a5b276ff5b07f654",
+      "source_anchor": "function clamp(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "GifPlanInput",
+      "reviewed": true,
+      "intent": "GIF 导出规划输入：含源分辨率、源帧率、总时长、可选未夹紧秒级导出区间 [start, end)、目标宽度与目标帧率（宜整除 100）。",
+      "source_span": [
+        27,
+        45
+      ],
+      "tree_path": "interface.GifPlanInput",
+      "source_hash": "sha256:83a6d4a936edc29e838cffff2e3c14ec4cf27af156a3074e21bdb917e98c2e46",
+      "source_anchor": "export interface GifPlanInput {"
+    },
+    {
+      "item": "GifPlan",
+      "reviewed": true,
+      "intent": "GIF 导出规划结果：含等比输出尺寸、不插帧抽帧步长、实际帧数、夹紧至有效范围的左闭右开源帧区间、无漂移逐帧毫秒延迟表及确定性未压缩索引字节口径。",
+      "source_span": [
+        47,
+        71
+      ],
+      "tree_path": "interface.GifPlan",
+      "source_hash": "sha256:9480fa5174660a8126f49345c79837148744dcc4cc47178849696b6e96e27266",
+      "source_anchor": "export interface GifPlan {"
+    },
+    {
+      "item": "gifFrameDelays",
+      "reviewed": true,
+      "intent": "在 100 cs/s 厘秒网格上对每帧边界累计四舍五入后求相邻差并转为毫秒，避免单帧取整导致的累计音画漂移。",
+      "source_span": [
+        90,
+        104
+      ],
+      "tree_path": "fn.gifFrameDelays",
+      "source_hash": "sha256:d6b6852ba2f8cd24748e18bc3aa4928c01ecf28fad6287a73ef9ea3a2e8a1310",
+      "source_anchor": "export function gifFrameDelays("
+    },
+    {
+      "item": "gifFrameStep",
+      "reviewed": true,
+      "intent": "按四舍五入计算工程帧率到目标帧率的抽帧步长并下钳至 1（严禁插帧；无效目标帧率回落为 1）。",
+      "source_span": [
+        114,
+        117
+      ],
+      "tree_path": "fn.gifFrameStep",
+      "source_hash": "sha256:381ef6e9e795d6ecdf802b0604197716ce2a1995834c18d7c0d4176bb029fd0f",
+      "source_anchor": "export function gifFrameStep(srcFps: number, fps: number): number {"
+    },
+    {
+      "item": "planGif",
+      "reviewed": true,
+      "intent": "唯一真源换算 GIF 参数：宽度下钳 2 并等比算高，将秒区间夹紧为至少含 1 帧的源帧号区间，同步生成步长、帧数、无漂移延迟与未压缩字节数。",
+      "source_span": [
+        119,
+        146
+      ],
+      "tree_path": "fn.planGif",
+      "source_hash": "sha256:989901f88bfbecebf027cf532e6349147bb23927d9c8af418ed04110d1f8541a",
+      "source_anchor": "export function planGif(input: GifPlanInput): GifPlan {"
+    }
+  ]
+}

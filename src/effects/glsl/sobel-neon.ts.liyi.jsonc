@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/sobel-neon.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "彩色 Sobel 霓虹描边：按步长对 RGB 各通道独立求梯度模长以保留边缘色彩，在混合底色与彩色边缘间插值并乘亮度系数，RGB 钳位至 [0,1] 且保留输入 alpha；默认支持链上蒙版。",
+      "source_span": [
+        13,
+        44
+      ],
+      "source_hash": "sha256:5c918e7c7eec03449a4c70bfa1ac6747bad5184dba643de64be5d29c4a704edd",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

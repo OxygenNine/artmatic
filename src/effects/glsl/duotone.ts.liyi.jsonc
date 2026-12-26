@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/duotone.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 双色调映射：依输入亮度在阴影色与高光色间线性插值，并按 u_intensity 与原图混合；u_intensity 归零时恒等透传，完整保留输入 alpha。",
+      "source_span": [
+        7,
+        19
+      ],
+      "source_hash": "sha256:13bcdfd611b229b788903f15a387814ecfe1249c63ffd56a959565a4ce7b7283",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

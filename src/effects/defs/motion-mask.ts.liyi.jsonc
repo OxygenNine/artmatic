@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/motion-mask.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:97e029683f9676ea557185d9cdc7e669ca98d7cf3840c5fd02645c24ab46cb09",
+      "source_anchor": "export const id = 'motion-mask';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:68be15a008a964711e22f3283232ade935770a5ce6dac627e80506d82b1bffc9",
+      "source_anchor": "export const nameKey = 'fx.motionMask';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明带多环 pre-pass 与背景反馈的运动遮罩参数表：控制运动阈值、背景沉降 persistence、草稿分辨率腐蚀/模糊半径与静止区透出比例。",
+      "source_span": [
+        5,
+        13
+      ],
+      "source_hash": "sha256:6402508a43ad5423d61aa63a50085a6f58470c852b4eab63b68a734cfeec9136",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

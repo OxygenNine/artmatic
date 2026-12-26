@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/index.svelte.ts",
+  "specs": [
+    {
+      "item": "initialLocale",
+      "reviewed": true,
+      "intent": "启动时从 localStorage（键 artmatic.locale）读取语言偏好，仅当该值属于 LOCALES 已注册语言时采用；未命中、非法或存储不可访问时回落为默认语言 zh-CN，且不得抛出异常。",
+      "source_span": [
+        42,
+        50
+      ],
+      "tree_path": "fn.initialLocale",
+      "source_hash": "sha256:dadf7276fadc6ba54b48138abd3162f681e45e8369b68ee6f8e5d6591cd40330",
+      "source_anchor": "function initialLocale(): LocaleId {"
+    },
+    {
+      "item": "locale",
+      "reviewed": true,
+      "intent": "返回当前激活的语言标识，并在读取时建立对底层 $state 语言状态的响应式依赖。",
+      "source_span": [
+        55,
+        57
+      ],
+      "tree_path": "fn.locale",
+      "source_hash": "sha256:2a18da0b9390a3ebd745240383e618b4995698f82e3c2ce8bc63bb1561be2abd",
+      "source_anchor": "export function locale(): LocaleId {"
+    },
+    {
+      "item": "setLocale",
+      "reviewed": true,
+      "intent": "更新响应式语言状态以触发所有依赖视图重渲，并尽力将语言标识持久化至 localStorage（键 artmatic.locale）；存储写入失败不得抛错或阻断内存状态切换。",
+      "source_span": [
+        60,
+        67
+      ],
+      "tree_path": "fn.setLocale",
+      "source_hash": "sha256:61f32d0bd468c447506df7a37579cf49cdca70cc52c40e7bdeef05d62ed58fde",
+      "source_anchor": "export function setLocale(id: LocaleId): void {"
+    },
+    {
+      "item": "tr",
+      "reviewed": true,
+      "intent": "全项目唯一翻译入口（禁止命名为 t）：每次调用须读取响应式语言状态以建立 Svelte 依赖；从当前语言表（缺失时回落 zh-CN）查取 key，键不存在时原样返回 key 而非空串，并按缺参保留占位符语义完成 vars 插值。",
+      "source_span": [
+        76,
+        79
+      ],
+      "tree_path": "fn.tr",
+      "source_hash": "sha256:6f596acb69c619eab1ff411fdc1da7258a4cacee75c63f0c2aa2dc46ae50ab98",
+      "source_anchor": "export function tr(key: MessageKey, vars?: MessageVars): string {"
+    }
+  ]
+}

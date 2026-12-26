@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/ascii.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:f914f94c4ca57ff26b5eeb011daf0d13d07ebf8ca5e2e90fc2e4856424f0fb48",
+      "source_anchor": "export const id = 'ascii';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f8b2b6fc5cc293442c3a6edac47ea70607c0772f4c13759764c35e77f2351c98",
+      "source_anchor": "export const nameKey = 'fx.ascii';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明 ASCII 参数表：columns 按每行字符数计量保网格一致；keepOriginal 开启时屏蔽背景色；visibleWhen 约束 custom、逐字背景与抖动频率项。",
+      "source_span": [
+        5,
+        96
+      ],
+      "source_hash": "sha256:f03c748aeac8f05d67d7de7ef1808efe5895669034ec016af2a41e6190f7b203",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

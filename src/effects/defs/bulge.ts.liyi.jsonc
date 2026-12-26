@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/bulge.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:a84f9d5bf021d848f905e6eca1c58e69a57f2feb007bdc377236381b63f7514f",
+      "source_anchor": "export const id = 'bulge';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f45280299161cbce4567a68a1e370b52e55ca8f6e98eca8e14d0d7de5e79cdb0",
+      "source_anchor": "export const nameKey = 'fx.bulge';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:a4d2010b3a5f9bada2b2847af20b8ce330a68348122f21a1568fe6bb9209303c",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

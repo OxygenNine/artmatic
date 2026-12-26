@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/project.ts",
+  "specs": [
+    {
+      "item": "project",
+      "reviewed": true,
+      "intent": "工程生命周期与状态提示中文文案表（proj.*），包含单测/E2E 断言的保存与目录校验反馈、降级写校验提示，以及区分浏览器清空目录（proj.deleteBody）与桌面删除目录（proj.deleteBodyPath）的语义边界。",
+      "source_span": [
+        10,
+        70
+      ],
+      "source_hash": "sha256:4183dd42078312c951af378279ba6d47b27fb657e96039874e7476dd39522085",
+      "source_anchor": "export const project = {"
+    }
+  ]
+}

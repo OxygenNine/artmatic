@@ -1,0 +1,88 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/qr-code.ts",
+  "specs": [
+    {
+      "item": "TINT",
+      "reviewed": true,
+      "intent": "机器可读符号着色器：按 containUv 与模块尺寸还原网格坐标，低圆角时仅对相邻白格边做 fwidth(q) 空间抗锯齿防网格缝，高圆角时逐格求圆角/圆点 SDF，按 u_bgMode 输出直通 alpha 或底色混合。",
+      "source_span": [
+        46,
+        106
+      ],
+      "source_hash": "sha256:7699f61d49da6854093c3bd1c87a6884f1dd44cfe4779a3ba72b80c87b8c2e72",
+      "source_anchor": "const TINT = `"
+    },
+    {
+      "item": "MEMO_MAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        119,
+        119
+      ],
+      "source_hash": "sha256:ce84b2d3552c4171182cf92d3419d09d8667ce4cf58542cb255923b7780b4d8c",
+      "source_anchor": "const MEMO_MAX = 4;"
+    },
+    {
+      "item": "EC_LEVELS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        122,
+        122
+      ],
+      "source_hash": "sha256:9163013530870b0e0aaaf611e3b7eed182b09968eb781d8cb0488c466f7f453e",
+      "source_anchor": "const EC_LEVELS: readonly QrEcLevel[] = ['L', 'M', 'Q', 'H'];"
+    },
+    {
+      "item": "matrixOf",
+      "reviewed": true,
+      "intent": "依符号类型、内容、纠错级、静区与条高查询或写入容量 4 的 FIFO 编码缓存返回 CodeMatrix，保证 sim 创建与每帧 tint uniform 获取一致的模块尺寸。",
+      "source_span": [
+        124,
+        140
+      ],
+      "tree_path": "fn.matrixOf",
+      "source_hash": "sha256:b8ffd7370812dbaa1cbe84cf900b8d6875c799d1bba29b27ec53928f4703f9f0",
+      "source_anchor": "function matrixOf(v: Record<string, number | string>): CodeMatrix {"
+    },
+    {
+      "item": "qrCodeDef",
+      "reviewed": true,
+      "intent": "注册机器可读符号 sim 生成器（id: qr-code）：展示参数（round/colorBg/colorLive/bgMode）标 volatile 防重编；提供文本(<=256 默认 ARTMATIC)、符号、纠错、静区与条高。",
+      "source_span": [
+        142,
+        253
+      ],
+      "tree_path": "method.create",
+      "source_hash": "sha256:dce8b8aa3fa9a13168e345f9480cbd44607b6a8fcc7cc102255d0cc521017c9a",
+      "source_anchor": "export const qrCodeDef: GeneratorDef = {"
+    },
+    {
+      "item": "create",
+      "reviewed": true,
+      "intent": "实现 sim 型创建接口：调用 matrixOf 一次编码生成只读模块矩阵，seek 设为无操作（静态内容无需步进），current 返回模块字节数据。",
+      "source_span": [
+        233,
+        243
+      ],
+      "tree_path": "method.create",
+      "source_hash": "sha256:d57e8409e2419537d894c3a159ceb9f3dc5bf5fb9c167ce7a1ff10bb5c79b5d6",
+      "source_anchor": "  create(params) {"
+    },
+    {
+      "item": "create::seek",
+      "reviewed": true,
+      "intent": "空操作：静态符号无逐帧步进状态，seek(f) ≡ 顺序 step f 次天然成立。",
+      "source_span": [
+        240,
+        240
+      ],
+      "tree_path": "method.create::method.seek",
+      "source_hash": "sha256:7a66a508e6c3649f0371cd45b7b61bb3d8e169ad8898023a7f0d13c647d54038",
+      "source_anchor": "      seek() {},"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/audio-plan.ts",
+  "specs": [
+    {
+      "item": "AudioSpan",
+      "reviewed": true,
+      "intent": "描述单条参与混音的声音事件（独立音频或视频内嵌音轨）的结构；区间内含速度 ≤ 0 时须标 reversed 为 true。",
+      "source_span": [
+        26,
+        65
+      ],
+      "tree_path": "interface.AudioSpan",
+      "source_hash": "sha256:0e7e09f47e92ca05a09e41bdbb416e5bf19f3ef01c9548084c287d46c2e7ef0b",
+      "source_anchor": "export interface AudioSpan {"
+    },
+    {
+      "item": "spanFromAudioClip",
+      "reviewed": true,
+      "intent": "将独立 AudioClip 转换为默认播放速率 1 的 AudioSpan。",
+      "source_span": [
+        68,
+        82
+      ],
+      "tree_path": "fn.spanFromAudioClip",
+      "source_hash": "sha256:e2f61dd2e8d99cca878651fc8cc77435449baaa4572c59c67bdcea16213a46c0",
+      "source_anchor": "export function spanFromAudioClip(clip: AudioClip): AudioSpan {"
+    },
+    {
+      "item": "spanFromVideoClip",
+      "reviewed": true,
+      "intent": "将视频 SourceClip 转为内嵌音轨 AudioSpan；非视频源、缺 assetId、hidden、内嵌静音或 hasAudio===false 返回 null，并计算倒放标记与素材读取区间。",
+      "source_span": [
+        91,
+        121
+      ],
+      "tree_path": "fn.spanFromVideoClip",
+      "source_hash": "sha256:8b46bbe79534d47322731fee4dd1bcced61dc78dd0385d8b812e811889f387a7",
+      "source_anchor": "export function spanFromVideoClip("
+    },
+    {
+      "item": "audioSpans",
+      "reviewed": true,
+      "intent": "按轨道顺序收集工程中所有发声的 AudioSpan，过滤禁用轨道、静音视觉轨、隐藏片段及静音的视频内嵌音轨。",
+      "source_span": [
+        132,
+        151
+      ],
+      "tree_path": "fn.audioSpans",
+      "source_hash": "sha256:98c74c370a2aab2ab97104a54510e0946c6740ff663456877a17cf45459d7789",
+      "source_anchor": "export function audioSpans(project: Project): AudioSpan[] {"
+    },
+    {
+      "item": "videoAudioAssetIds",
+      "reviewed": true,
+      "intent": "去重收集工程中存在未禁用、未隐藏且未静音视频内嵌音轨的素材 assetId（不含独立音频素材）。",
+      "source_span": [
+        159,
+        169
+      ],
+      "tree_path": "fn.videoAudioAssetIds",
+      "source_hash": "sha256:48efe87a7fb01c97c15f89e9b5356823d6578b25b9ffb8499641f30a286c633a",
+      "source_anchor": "export function videoAudioAssetIds(project: Project): string[] {"
+    }
+  ]
+}

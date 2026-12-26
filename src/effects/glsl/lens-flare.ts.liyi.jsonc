@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/lens-flare.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "linearFilter prePass 光晕：prePass 于 (0,0) 归约最亮质心（全暗居中）；主 pass 合成光晕鬼影并按余量叠回 u_original，u_intensity 归零透传，alpha 取原图与覆盖较大者。",
+      "source_span": [
+        48,
+        295
+      ],
+      "source_hash": "sha256:becda90f13b1e2f6d3e555f195055256a309bb28e177c3149ea0c61037bd1c49",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/mod.ts",
+  "specs": [
+    {
+      "item": "mod",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        12,
+        94
+      ],
+      "source_hash": "sha256:4ee52567056a7e814424e733d854d52184fe6967e208234bfc7576ed7f98055c",
+      "source_anchor": "export const mod = {"
+    }
+  ]
+}

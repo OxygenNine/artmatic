@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scripts/cli.mjs",
+  "specs": [
+    {
+      "item": "buildCli",
+      "reviewed": true,
+      "intent": "将 cli/main.ts 编译至 node_modules/.cache/artmatic-cli/cli.mjs（仅输出 warn 以上日志免污染终端），返回产物 file URL。",
+      "source_span": [
+        40,
+        61
+      ],
+      "tree_path": "fn.buildCli",
+      "source_hash": "sha256:8705a35d27b5477cfc6e3a529893be201ab9375d32791cc01c5c940cc6ab20b2",
+      "source_anchor": "async function buildCli() {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "CLI 命令路由器：render 子命令直接透传参数交由 mcp/render-driver.mjs 执行以跳过多余构建，其余子命令按需编译后调用 runCli。",
+      "source_span": [
+        63,
+        74
+      ],
+      "source_hash": "sha256:0c31701550bfc982567852618bfbc7840c73401791587d1aa7648bdbac92f0d3",
+      "source_anchor": "const argv = process.argv.slice(2);"
+    }
+  ]
+}

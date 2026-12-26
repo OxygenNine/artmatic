@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/audio/decode.ts",
+  "specs": [
+    {
+      "item": "WaveformData",
+      "reviewed": true,
+      "intent": "离线波形极值数据结构：buckets 按 [min, max] 交错存储各桶经单声道均值化后的幅值极值，bucketSec 为对齐整数样本后的实际桶时长。",
+      "source_span": [
+        9,
+        15
+      ],
+      "tree_path": "interface.WaveformData",
+      "source_hash": "sha256:bba807798a81b8758cfc9f2ea1e851b94fd77c01bf9173595c45f43e5b1e3088",
+      "source_anchor": "export interface WaveformData {"
+    },
+    {
+      "item": "decodeAudio",
+      "reviewed": true,
+      "intent": "将编码音频二进制数据异步解码为 PCM AudioBuffer；数据损坏或格式不受支持时拒绝。",
+      "source_span": [
+        17,
+        20
+      ],
+      "tree_path": "fn.decodeAudio",
+      "source_hash": "sha256:ae8bd0f7293c80c1b22eeac2196339eaa97d6d895be1e006e419228099a7864a",
+      "source_anchor": "export async function decodeAudio(data: ArrayBuffer): Promise<AudioBuffer> {"
+    },
+    {
+      "item": "computeWaveform",
+      "reviewed": true,
+      "intent": "按对齐整数样本步长将音频归约为每桶 min/max 极值（双声道取均值），分块让出主线程以避免阻塞 UI；空桶极值取 0。",
+      "source_span": [
+        23,
+        50
+      ],
+      "tree_path": "fn.computeWaveform",
+      "source_hash": "sha256:d08cefee53ef4086d4bf304bf2ebf539eacf160a16d8fdbc087e328fcd8fcbca",
+      "source_anchor": "export async function computeWaveform(buffer: AudioBuffer, bucketSec = 0.05): Promise<WaveformData> {"
+    },
+    {
+      "item": "waveformRange",
+      "reviewed": true,
+      "intent": "查询时间区间 [t0, t1] 覆盖的波形桶全局 min/max；索引钳位到有效范围，无覆盖桶时返回 { min: 0, max: 0 }。",
+      "source_span": [
+        53,
+        67
+      ],
+      "tree_path": "fn.waveformRange",
+      "source_hash": "sha256:0abe60a3bd96f678552eb7ca4d1bcbdcc2366785a15636388e543d1cfba448a3",
+      "source_anchor": "export function waveformRange("
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/typography/animation-presets/enter.ts",
+  "specs": [
+    {
+      "item": "defs",
+      "reviewed": true,
+      "intent": "进入组动画预设定义表，为每个入场 id 绑定唯一文案键、默认时长、缓动及参数（如 cut-in 以 0.01s 线性过渡实现硬切，避免使用 steps()）。",
+      "source_span": [
+        16,
+        57
+      ],
+      "source_hash": "sha256:169060dfd50d59274521d45f43070075baa1a5f83ae7aea923e75cfed66b2330",
+      "source_anchor": "const defs: PresetModule['defs'] = ["
+    },
+    {
+      "item": "keyframes",
+      "reviewed": true,
+      "intent": "进入组预设的关键帧体生成表；所有入场预设末帧必须收敛至稳态（opacity:1、恒等变换或满框 clip-path），且确保可无损展开为独立轨道。",
+      "source_span": [
+        59,
+        172
+      ],
+      "source_hash": "sha256:33fac376e1f5cea55754d6838b43d14e225907760bffc2e4bc81b3eea4519f45",
+      "source_anchor": "const keyframes: PresetModule['keyframes'] = {"
+    },
+    {
+      "item": "ENTER_PRESETS",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        174,
+        174
+      ],
+      "source_hash": "sha256:ea94f130533f53fcf229dc7f1034dfa448d33fb2391c5dd1da7e817f6365cc95",
+      "source_anchor": "export const ENTER_PRESETS: PresetModule = { defs, keyframes };"
+    }
+  ]
+}

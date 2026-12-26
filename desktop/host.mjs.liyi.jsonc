@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "desktop/host.mjs",
+  "specs": [
+    {
+      "item": "TITLEBAR_H",
+      "reviewed": true,
+      "intent": "声明 TitleBarOverlay 首帧默认高度（30px）；渲染层挂载后须回传 --topbar-h 覆盖以对齐实际顶栏。",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:2fe7885aa2677ed79f479bf3673cad1981231f03e19e25e918e8d4125568061d",
+      "source_anchor": "export const ASSET_SCHEME = {"
+    },
+    {
+      "item": "ASSET_SCHEME",
+      "reviewed": true,
+      "intent": "声明 artmatic-asset:// 为 standard、secure、支持 Fetch/流式且启用 CORS 的特权协议，以允许 app:// 发起 Range 请求。",
+      "source_span": [
+        40,
+        49
+      ],
+      "source_hash": "sha256:133c1b773a90190f5d74a96a9b6212a2497ee29f9ec021ff0b0e0ff080700ef0",
+      "source_anchor": "    standard: true,"
+    },
+    {
+      "item": "loadLlmProxy",
+      "reviewed": true,
+      "intent": "按开发与打包路径探测并惰性缓存 llm-proxy 模块与路由表；路由表缺失时须告警并仅保留 custom 上游。",
+      "source_span": [
+        91,
+        118
+      ],
+      "tree_path": "fn.loadLlmProxy",
+      "source_hash": "sha256:0005eb503016e6cc92d0ba0d88195b95b45036348d7ed899a3077c3f4d1ce78a",
+      "source_anchor": "async function loadLlmProxy() {"
+    },
+    {
+      "item": "jsonError",
+      "reviewed": true,
+      "intent": "构造含 { error: { code, message } } 结构的 JSON 错误 Response（默认 code 为 not-found）。",
+      "source_span": [
+        120,
+        125
+      ],
+      "tree_path": "fn.jsonError",
+      "source_hash": "sha256:f92429aed044e3177bf5ab891b642ab02d2586c33f052e8e00a4205b24be51d8",
+      "source_anchor": "function jsonError(status, message, code = 'not-found') {"
+    },
+    {
+      "item": "handleLlmProxy",
+      "reviewed": true,
+      "intent": "代理 /__llm/* 请求：仅放行 GET/POST，校验目标 origin 与上游一致以防路径逃逸；仅透传白名单头并以 no-store 流式转发上游响应。",
+      "source_span": [
+        127,
+        166
+      ],
+      "tree_path": "fn.handleLlmProxy",
+      "source_hash": "sha256:5707740c16b6bc7bb3563346373952cc2bb1c8d9674f1e11ad5ac3a69bb53291",
+      "source_anchor": "export async function handleLlmProxy(request) {"
+    },
+    {
+      "item": "installHost",
+      "reviewed": true,
+      "intent": "安装受控宿主：PermitBook 持久化自选路径，拒绝未放行读写监视；artmatic-asset:// 仅认 token 并支持 Range(206)/HEAD/CORS；写入原子重命名；外链限 http/https，冒烟后门仅测试标志注册。",
+      "source_span": [
+        168,
+        641
+      ],
+      "tree_path": "fn.installHost",
+      "source_hash": "sha256:9bd390f9f2622d4620e335733ccc03127f5a8d22f19373a77e1b246abe0ad206",
+      "source_anchor": "export function installHost({ app, protocol, ipcMain, dialog, shell }) {"
+    },
+    {
+      "item": "toggleDevTools",
+      "reviewed": true,
+      "intent": "以独立窗口（mode: 'detach'）切换 DevTools，防止停靠底部挤压固定像素布局的舞台与时间轴。",
+      "source_span": [
+        649,
+        654
+      ],
+      "tree_path": "fn.toggleDevTools",
+      "source_hash": "sha256:6b56939a6dc6a66862a3d732b5329f918ad3dc558f5a96547b4ff52cd2b78836",
+      "source_anchor": "export function toggleDevTools(win) {"
+    },
+    {
+      "item": "installWindowShell",
+      "reviewed": true,
+      "intent": "注册无返回值窗口动作 IPC：在非 macOS 容错更新 TitleBarOverlay 外观，响应独立 DevTools、重载与退出请求，不得暴露 BrowserWindow。",
+      "source_span": [
+        671,
+        699
+      ],
+      "tree_path": "fn.installWindowShell",
+      "source_hash": "sha256:60a49b601e56b81b8311e3d296874481f8d7f3d515829c042a51541e8bc9ac3d",
+      "source_anchor": "export function installWindowShell({ app, ipcMain, getWindow }) {"
+    }
+  ]
+}

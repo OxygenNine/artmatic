@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/liquid-light.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "feedback+linearFilter 流体光：闭式时间驱动 fbm 域扭曲与法线折射产生 RGB 色散和虹彩，再沿切向偏移 u_feedback 并按 u_delta 指数愈合回当前结果；边界 clamp，输出钳制并混合 alpha。",
+      "source_span": [
+        13,
+        60
+      ],
+      "source_hash": "sha256:bbf9a9c6bbe44fedc3a06b91e2802a664d562d526bc917d02a686cc8f496fb5c",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

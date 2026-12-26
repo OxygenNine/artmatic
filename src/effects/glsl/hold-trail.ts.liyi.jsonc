@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/hold-trail.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "feedback 定帧拖尾：依帧号闭式判定 u_hold 盖印帧，stamp 模式做 straight alpha over 累积副本，亮/暗模式在有效历史时取极值（空历史退回本帧），非盖印帧透传 u_feedback。",
+      "source_span": [
+        27,
+        76
+      ],
+      "source_hash": "sha256:2f5fdbdae92d53104e65bf774d39c5a06c2db27f054db1ef70adc4125c349b7f",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/resize-glitch.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "时钟驱动的缩放故障：按 clockPhase 量化帧拍并确定性判定触发概率与随机中心/倍率（下限 0.01）重缩放画幅，超出 [0,1] 边界输出透明黑，界内保留采样 alpha；默认支持链上蒙版。",
+      "source_span": [
+        11,
+        57
+      ],
+      "source_hash": "sha256:f9f277d83ddbed135ff1a96dcd95767aea55ef2e7525e0358a8c709ef87b7da6",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

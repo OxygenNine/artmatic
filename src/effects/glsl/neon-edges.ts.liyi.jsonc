@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/neon-edges.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 霓虹描边：对预平滑亮度求 Sobel 边缘，将原图色相转为高饱和霓虹线条与邻域辉光，叠在按背景系数压暗的原图上，RGB 限幅至 [0,1] 并保留输入 alpha；默认支持链上蒙版。",
+      "source_span": [
+        15,
+        70
+      ],
+      "source_hash": "sha256:26aed37fe8c75c234a80554a901ec74526c68185eb3e2e44473864c2d76dc588",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

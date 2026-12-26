@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/nested-shrink.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:0d785dc1dd169d6cfbea57cf41ea4fbffbf7f4050b5e992a1e6aec7fe5e04817",
+      "source_anchor": "export const id = 'nested-shrink';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:1a88a5b4eb41d473781118b13fb932071199dc798aa564de04d95507bef05bf3",
+      "source_anchor": "export const nameKey = 'fx.nestedShrink';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明缩小嵌套参数表：由 visibleWhen 在 ratio（倍率 scale）与 inset（帧高占比 inset）间互斥显隐以隔离不同量纲，配合层数、衰减与偏移参数。",
+      "source_span": [
+        5,
+        42
+      ],
+      "source_hash": "sha256:7abb615987885c1ad4c12a6a3f089426a1f25c3d77149038c1071b92a9e131d4",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

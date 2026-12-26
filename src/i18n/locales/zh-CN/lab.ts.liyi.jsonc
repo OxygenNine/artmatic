@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/lab.ts",
+  "specs": [
+    {
+      "item": "lab",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        11,
+        81
+      ],
+      "source_hash": "sha256:b27b93bb4f025190b563deef51304af9aadabb5beda9fd7df16939b54f1bd70f",
+      "source_anchor": "export const lab = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/rgb-strobe.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "时钟驱动的分通道频闪：按 clockPhase 与通道错位角判定各通道是否落在占空比内，对已启用通道执行反相并保留输入 alpha；默认支持链上蒙版。",
+      "source_span": [
+        11,
+        34
+      ],
+      "source_hash": "sha256:7a29d7ce153f748e3ca1c10445077d36ff00cc2ddf548c72f950aab6dcf7b374",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

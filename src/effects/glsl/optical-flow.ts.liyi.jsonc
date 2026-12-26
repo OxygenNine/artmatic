@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/optical-flow.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "基于亮度梯度旋度与闭式时变漂移（u_time * u_speed）构造流场，沿流线逆向加权积分形成颜料拖影并适度提饱和；输出 RGB 钳位至 [0,1]、保留加权采样 alpha，默认支持链上蒙版。",
+      "source_span": [
+        15,
+        72
+      ],
+      "source_hash": "sha256:2d547e34b689819c2a7aba557d28988153e7a86d4ff1ab2f47e4f321b1b52c08",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

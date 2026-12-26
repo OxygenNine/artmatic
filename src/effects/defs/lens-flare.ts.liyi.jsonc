@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/lens-flare.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:34d16ed44013882d24de14ef72ed0c4c336d6f798025f97b0f8056760b30ca71",
+      "source_anchor": "export const id = 'lens-flare';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:b4ff00bebd951465dd8215eb141508327514ccbbe0b826b5ae8e4e33c9649860",
+      "source_anchor": "export const nameKey = 'fx.lensFlare';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明镜头光晕参数表：由 visibleWhen 区分 auto（显示 threshold）与 manual（显示 points 及对应手动光源坐标）；x*/y* 采用原点在顶部的屏幕坐标并在着色器内翻转 Y 轴。",
+      "source_span": [
+        22,
+        120
+      ],
+      "source_hash": "sha256:1ad9033d4b1d4a840fa44dcf7afed254ddeb9a160aef41c166d093c87c252ca5",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

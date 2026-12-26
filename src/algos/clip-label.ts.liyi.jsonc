@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/clip-label.ts",
+  "specs": [
+    {
+      "item": "defaultAlgoLabel",
+      "reviewed": true,
+      "intent": "解析生成器的默认显示名：存在定义时取当前语言译名，否则退回生成器 id 本身（不返回空串）。",
+      "source_span": [
+        22,
+        25
+      ],
+      "tree_path": "fn.defaultAlgoLabel",
+      "source_hash": "sha256:ebed50a9fdc9ff8d0003a7e4a82887ca9a427b506a80bc33434e70382c4d89ac",
+      "source_anchor": "export function defaultAlgoLabel(genId: string, tr: Translate): string {"
+    },
+    {
+      "item": "isDefaultAlgoLabel",
+      "reviewed": true,
+      "intent": "判断片段标签是否仍为默认名（匹配当前语言默认译名或原始生成器 id 之一），语言切换导致译名不匹配时应保守判为已自定义以免覆盖用户命名。",
+      "source_span": [
+        37,
+        39
+      ],
+      "tree_path": "fn.isDefaultAlgoLabel",
+      "source_hash": "sha256:75b81ad74aceab6dae833d00cdf794d08f588aa331488c3ae7fa1ad49c43bd1d",
+      "source_anchor": "export function isDefaultAlgoLabel(genId: string, label: string, tr: Translate): boolean {"
+    },
+    {
+      "item": "labelAfterGeneratorChange",
+      "reviewed": true,
+      "intent": "切换生成器时计算新标签：仅当旧标签仍属旧生成器的默认名时替换为新默认名，用户已自定义的标签必须原样保留。",
+      "source_span": [
+        47,
+        54
+      ],
+      "tree_path": "fn.labelAfterGeneratorChange",
+      "source_hash": "sha256:13888d4c56a97cf17a1c3b347ddd7fe2c62727823b2a9d85fe880b00f7591759",
+      "source_anchor": "export function labelAfterGeneratorChange("
+    }
+  ]
+}

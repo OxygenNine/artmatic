@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/pinyin.ts",
+  "specs": [
+    {
+      "item": "pinyinHaystack",
+      "reviewed": true,
+      "intent": "将已收录于 PINYIN_NAMES 的中文名称展开为包含空格分隔音节、无空格全拼与首字母缩写的空白分隔检索串；未收录或无音节条目返回空串，不得抛错或影响拉丁名与插件搜索。",
+      "source_span": [
+        19,
+        30
+      ],
+      "tree_path": "fn.pinyinHaystack",
+      "source_hash": "sha256:baae95db2f66118e2a6abcc88b6aa295f9b04110a5afb7e2dafda317f13b4f0f",
+      "source_anchor": "export function pinyinHaystack(text: string): string {"
+    }
+  ]
+}

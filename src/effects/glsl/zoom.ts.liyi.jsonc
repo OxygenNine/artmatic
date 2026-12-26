@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/zoom.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "中心幂次缩放：以画幅中心按 2^u_amount 缩放坐标，越界采样经 bounce 镜像折返消除黑边并保留采样 alpha，缩放量为零时恒等透传输入；默认支持链上蒙版。",
+      "source_span": [
+        9,
+        20
+      ],
+      "source_hash": "sha256:a3cd7ced163df03fa84da181d4342252a1294470059091fce31512beed9ab784",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

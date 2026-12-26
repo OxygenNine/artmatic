@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/effects.ts",
+  "specs": [
+    {
+      "item": "effects",
+      "reviewed": true,
+      "intent": "特效目录中文文案表（fx.*），含意图分组、归档与插件角标、界面短说明与 Agent 详细说明；其中 fx.boxTracker.words* 须维持英文逗号分隔词表以供运行期切分。",
+      "source_span": [
+        18,
+        345
+      ],
+      "source_hash": "sha256:8622c07c31b3210be50f5f2896b94c9248169ac03a2fb4c16257ddea3257e645",
+      "source_anchor": "export const effects = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/agent.ts",
+  "specs": [
+    {
+      "item": "agent",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        760
+      ],
+      "source_hash": "sha256:56d4be3724a5177ec70eb038f118cde4098216d31d8b353db78ac77edaab3302",
+      "source_anchor": "export const agent = {"
+    }
+  ]
+}

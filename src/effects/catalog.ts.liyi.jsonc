@@ -1,0 +1,65 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/catalog.ts",
+  "specs": [
+    {
+      "item": "ARCHIVE_EFFECT_GROUP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:2080524979b13b65250e65e4885b8bc92b7baf343c615f62826067002959df73",
+      "source_anchor": "export const ARCHIVE_EFFECT_GROUP = 'archive' as const;"
+    },
+    {
+      "item": "EffectGroupId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        29
+      ],
+      "tree_path": "type.EffectGroupId",
+      "source_hash": "sha256:0ed0ca846e13c66b8def196a5976f9b7bec60d9774870161aa40240a40039149",
+      "source_anchor": "export type EffectGroupId = EffectIntentId | typeof ARCHIVE_EFFECT_GROUP;"
+    },
+    {
+      "item": "EffectCatalogEntry",
+      "reviewed": true,
+      "intent": "内置特效目录条目：声明缩略图底图、界面短说明与 Agent 能力说明（须涵盖输入条件与参数质变），可选 archived（仅折叠归组并隐藏于 Agent 清单，不阻断渲染）及有效参数键构成的 previewParams。",
+      "source_span": [
+        31,
+        71
+      ],
+      "tree_path": "interface.EffectCatalogEntry",
+      "source_hash": "sha256:8bab55c8b7bdbe27b4a22a2b0d5279fdfa8eb2e02bd878a60788bd6fcf957607",
+      "source_anchor": "export interface EffectCatalogEntry {"
+    },
+    {
+      "item": "EFFECT_CATALOG",
+      "reviewed": true,
+      "intent": "全量内置特效展示目录表（键为内置 defId，须与注册表一一覆盖且无孤儿项），提供缩略图底图、界面与 Agent 说明键及可选归档与预览覆盖参数。",
+      "source_span": [
+        80,
+        226
+      ],
+      "source_hash": "sha256:460ee6b816bde7a7dd8be6cbe5614f7f9734aee0f60ea1e3dddf3e7770de06d8",
+      "source_anchor": "export const EFFECT_CATALOG: Record<string, EffectCatalogEntry> = {"
+    },
+    {
+      "item": "isEffectArchived",
+      "reviewed": true,
+      "intent": "判定特效 id 是否在内置目录中被标记为已归档，未收录项（含插件）恒返回 false。",
+      "source_span": [
+        229,
+        231
+      ],
+      "tree_path": "fn.isEffectArchived",
+      "source_hash": "sha256:7c6381cdd1ae3d4a5daba6feec240df0f2ca0ce5cc5afb83867b6d28e7f5dc84",
+      "source_anchor": "export function isEffectArchived(id: string): boolean {"
+    }
+  ]
+}
