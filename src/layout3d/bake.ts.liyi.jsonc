@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bake.ts",
+  "specs": [
+    {
+      "item": "BakeResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        35
+      ],
+      "tree_path": "interface.BakeResult",
+      "source_hash": "sha256:7f916fd9fdea3859c40fa3c3546186391adf1273339d300bae97528bb8788db3",
+      "source_anchor": "export interface BakeResult {"
+    },
+    {
+      "item": "canBake",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        40
+      ],
+      "tree_path": "fn.canBake",
+      "source_hash": "sha256:4bfd426625c75f62197f27bab4770c578768b3b9d386965b4e2dd42ae8291182",
+      "source_anchor": "export function canBake(node: LayoutNode | null | undefined): boolean {"
+    },
+    {
+      "item": "bakeNode",
+      "reviewed": true,
+      "intent": "在临时 GeometryCache(8) 中构建目标节点几何，经 geometryToSoup 焊点与共面合并成多边形汤并校验 MESH_MAX_VERTS/MESH_MAX_FACES 后，原位替换为保留名称、变换、材质与显隐状态的 mesh 节点。",
+      "source_span": [
+        46,
+        80
+      ],
+      "tree_path": "fn.bakeNode",
+      "source_hash": "sha256:1469e61a5db0ab39af0a8e6304ea510215db035e91cfd142bc7d1540c0e12021",
+      "source_anchor": "export function bakeNode(doc: Layout3DDoc, nodeId: string): BakeResult {"
+    }
+  ]
+}

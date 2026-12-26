@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "agent.ts",
+  "specs": [
+    {
+      "item": "agent",
+      "reviewed": true,
+      "intent": "Agent 控制平面、内置对话抽屉与工具系统的中文文案表（agent.*），涵盖上下文/片段/生成器/媒体池/媒体导入/节拍与音乐/段落/批注/轨道/参数校验/落点/转场/曲线/事务/视图/排版/插件操作错误、LLM 请求与压缩/计费余额状态、对话面板/设置/计划分镜/自动审查/上下文标注/插话与历史会话，以及工具显示名、调制器、three 片段、感知拼图、范例库与工具集文案。",
+      "source_span": [
+        20,
+        760
+      ],
+      "source_hash": "sha256:56d4be3724a5177ec70eb038f118cde4098216d31d8b353db78ac77edaab3302",
+      "source_anchor": "export const agent = {"
+    }
+  ]
+}

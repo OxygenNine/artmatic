@@ -1,0 +1,235 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hand-drawn.ts",
+  "specs": [
+    {
+      "item": "HandDrawnOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        37
+      ],
+      "tree_path": "interface.HandDrawnOptions",
+      "source_hash": "sha256:eea863b6c8beca4137b32bce30cefd324d8f6c947c5176441d82009efe4b131b",
+      "source_anchor": "export interface HandDrawnOptions {"
+    },
+    {
+      "item": "Polyline",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        47,
+        50
+      ],
+      "tree_path": "interface.Polyline",
+      "source_hash": "sha256:74c0f36d7828dc95b78aa51d9bbafc7027813f6d26c96591c8d8495cc1c231b4",
+      "source_anchor": "interface Polyline {"
+    },
+    {
+      "item": "cubicAt",
+      "reviewed": true,
+      "intent": "按三次贝塞尔节点 a/b 及出入手柄求参数 t 处的采样点坐标。",
+      "source_span": [
+        52,
+        64
+      ],
+      "tree_path": "fn.cubicAt",
+      "source_hash": "sha256:219d5d54d047268e1c113be31fbcb90eab7608aae158d78ea04c59355552d80f",
+      "source_anchor": "function cubicAt(a: PathNode, b: PathNode, t: number): FreehandPoint {"
+    },
+    {
+      "item": "flattenSubPath",
+      "reviewed": true,
+      "intent": "按弦长步长 step 离散子路径为折线（每段采样 1..96 步），点数不足有效折线返回 null。",
+      "source_span": [
+        67,
+        82
+      ],
+      "tree_path": "fn.flattenSubPath",
+      "source_hash": "sha256:cac9c14a8e3b0a0d98b83cedcc73823b39d75bd7150361433996459c81c0e34f",
+      "source_anchor": "function flattenSubPath(sp: SubPath, step: number): Polyline | null {"
+    },
+    {
+      "item": "polylineLength",
+      "reviewed": true,
+      "intent": "计算折线（含闭合首尾边）的总弧长。",
+      "source_span": [
+        84,
+        93
+      ],
+      "tree_path": "fn.polylineLength",
+      "source_hash": "sha256:7607863bef2bd6f8765217ec95836d5bb42b157eaff73cba41b13071d3fef58a",
+      "source_anchor": "function polylineLength(pts: readonly FreehandPoint[], closed: boolean): number {"
+    },
+    {
+      "item": "resample",
+      "reviewed": true,
+      "intent": "按固定弧长间距 spacing 对折线重采样（闭合路径不重复首点，开放路径保留终点）。",
+      "source_span": [
+        96,
+        121
+      ],
+      "tree_path": "fn.resample",
+      "source_hash": "sha256:3a168c3e6f2abde827891aacb8140e7f9269e36541c80b5a2898e8c0ee149d37",
+      "source_anchor": "function resample(pts: readonly FreehandPoint[], closed: boolean, spacing: number): FreehandPoint[] {"
+    },
+    {
+      "item": "hash2",
+      "reviewed": true,
+      "intent": "由整数格点坐标与 seed 经整数乘法混洗生成 [0,1) 伪随机哈希。",
+      "source_span": [
+        125,
+        129
+      ],
+      "tree_path": "fn.hash2",
+      "source_hash": "sha256:54d5a5f470afd215912c27a65053c2a608716dc0ec5e68b7934941f4d5b83df6",
+      "source_anchor": "function hash2(ix: number, iy: number, seed: number): number {"
+    },
+    {
+      "item": "valueNoise2D",
+      "reviewed": true,
+      "intent": "基于 hash2 与 smoothstep 的无 sin 二维值噪声，输出 [-1, 1] 空间连续扰动。",
+      "source_span": [
+        137,
+        151
+      ],
+      "tree_path": "fn.valueNoise2D",
+      "source_hash": "sha256:662516b87670d5b115b502d32eb0204937ad5ddf69329ac7d9020ffac85ca14f",
+      "source_anchor": "export function valueNoise2D(x: number, y: number, seed: number): number {"
+    },
+    {
+      "item": "segmentDistance",
+      "reviewed": true,
+      "intent": "计算点 p 到线段 ab 的最短欧氏距离。",
+      "source_span": [
+        155,
+        163
+      ],
+      "tree_path": "fn.segmentDistance",
+      "source_hash": "sha256:de9f003ac9a7a02a9d63660f2f8ab57597ce73048e1df68a51a5f32f2ea4dca3",
+      "source_anchor": "function segmentDistance(p: FreehandPoint, a: FreehandPoint, b: FreehandPoint): number {"
+    },
+    {
+      "item": "Segment",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        165,
+        174
+      ],
+      "tree_path": "interface.Segment",
+      "source_hash": "sha256:403e20d1bb069d7fff03ceab32d750e6833c1fcfca2e66f58b0a79ad297d76b0",
+      "source_anchor": "interface Segment {"
+    },
+    {
+      "item": "segmentsOf",
+      "reviewed": true,
+      "intent": "将多条折线展开为带子路径索引、段下标及 AABB 包围盒的线段列表。",
+      "source_span": [
+        176,
+        197
+      ],
+      "tree_path": "fn.segmentsOf",
+      "source_hash": "sha256:07c5b92cb5c4df3030d989c694a73eeafe15be5a0c10309c26d2c0618667b9f5",
+      "source_anchor": "function segmentsOf(lines: readonly Polyline[]): Segment[] {"
+    },
+    {
+      "item": "SegmentGrid",
+      "reviewed": true,
+      "intent": "用于加速最近线段查询的二维均匀空间网格（只查周围 3×3 邻格）。",
+      "source_span": [
+        206,
+        241
+      ],
+      "tree_path": "class.SegmentGrid",
+      "source_hash": "sha256:24dcb7a483392b976f1e83d03ef4083bc75800bfa8e15a1aedb57d9d9bad663b",
+      "source_anchor": "class SegmentGrid {"
+    },
+    {
+      "item": "SegmentGrid::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        210,
+        212
+      ],
+      "tree_path": "class.SegmentGrid::method.constructor",
+      "source_hash": "sha256:8d80a6705f22fa5d770e7e8509a2969443c0ff323c821d401bb69b4f29b4f9a6",
+      "source_anchor": "  constructor(cell: number) {"
+    },
+    {
+      "item": "SegmentGrid::add",
+      "reviewed": true,
+      "intent": "将线段注册到其 AABB 覆盖的所有网格单元中。",
+      "source_span": [
+        214,
+        227
+      ],
+      "tree_path": "class.SegmentGrid::method.add",
+      "source_hash": "sha256:5dd9d93e97c41a987f04119773b16ad524ad6f07cfa38d0fc62e98e3a71aff62",
+      "source_anchor": "  add(seg: Segment): void {"
+    },
+    {
+      "item": "SegmentGrid::near",
+      "reviewed": true,
+      "intent": "收集点 (x, y) 所在格及周围 3×3 邻格内的候选线段列表。",
+      "source_span": [
+        229,
+        240
+      ],
+      "tree_path": "class.SegmentGrid::method.near",
+      "source_hash": "sha256:a7fe1712673ac08f3c209c72fe405bbafc2599e17ac95ec461140381415438e8",
+      "source_anchor": "  near(x: number, y: number): Segment[] {"
+    },
+    {
+      "item": "clearanceAt",
+      "reviewed": true,
+      "intent": "借助 SegmentGrid 在 cap 半径内求采样点到最近非相邻边的安全距离，跳过同一子路径邻近边及方向近乎平行（|cos|>0.92）的同向边，防止直边中段幅度被自锁为零。",
+      "source_span": [
+        249,
+        290
+      ],
+      "tree_path": "fn.clearanceAt",
+      "source_hash": "sha256:2c1d5aa3eb13d5901fb7d964ffd4bba7f20ae9484a27bc62a71583cd1a2ed214",
+      "source_anchor": "function clearanceAt("
+    },
+    {
+      "item": "flattenPath",
+      "reviewed": true,
+      "intent": "解析路径 d 并将各子路径分别扁平化为折线数组。",
+      "source_span": [
+        294,
+        301
+      ],
+      "tree_path": "fn.flattenPath",
+      "source_hash": "sha256:fc01e43e4c22ef0f8d90336cf654f77a8f765df22756804d8f8416ec9958754d",
+      "source_anchor": "function flattenPath(d: string, step: number): Polyline[] {"
+    },
+    {
+      "item": "localOutline",
+      "reviewed": true,
+      "intent": "经 shapeGeometry 读取任意图形的未扰动轮廓路径、0..100 换算比例及 evenOdd 洞规则。",
+      "source_span": [
+        309,
+        328
+      ],
+      "tree_path": "fn.localOutline",
+      "source_hash": "sha256:2653c966cd37ffdfa6671f1aa5e538afe52ae8d51a8143646594c8e4d9c499ed",
+      "source_anchor": "export function localOutline(el: ShapeElement): { d: string; scale: { x: number; y: number }; evenOdd: boolean } {"
+    },
+    {
+      "item": "handDrawnShape",
+      "reviewed": true,
+      "intent": "就地将图形轮廓转为手绘风格路径：逐子路径扁平化并重采样（每条上限 140 点），按空间二维值噪声沿法线扰动并用 clearance×0.42 钳制防自交，再用 smoothSubPath 拟合平滑曲线；四边等扩 frame 以容纳溢出并保持旋转中心不变，重置参数化属性并保留 evenOdd。",
+      "source_span": [
+        335,
+        446
+      ],
+      "tree_path": "fn.handDrawnShape",
+      "source_hash": "sha256:088357912537234243f4da214e651d3841177a039710b8d681e6924d8d260f3e",
+      "source_anchor": "export function handDrawnShape(el: ShapeElement, opts: HandDrawnOptions = {}): boolean {"
+    }
+  ]
+}

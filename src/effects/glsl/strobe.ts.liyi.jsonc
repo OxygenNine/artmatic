@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "strobe.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "频闪着色器：计算 fract(clockPhase) <= u_duty 的脉冲门控 on，按 u_mode 切换全黑、全白、反相或 Rec.601 灰度目标色，再按 on * u_amount 与原图线性混合；通过 compose 绑定标量、selectInt 与 clockUniforms。",
+      "source_span": [
+        11,
+        36
+      ],
+      "source_hash": "sha256:37d9878b89ff5b9a9a6058b338234a07fba3c4b6b1ba44c010e35aa19e3ec295",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

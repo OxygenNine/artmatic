@@ -1,0 +1,150 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "llm-proxy.mjs",
+  "specs": [
+    {
+      "item": "UPSTREAM_HEADER",
+      "reviewed": true,
+      "intent": "自定义上游端点请求头名（x-artmatic-upstream），仅当 providerId 为 custom 时生效。",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:eff1751b64c1bb15ae799499bba91cdd5c5609ceda81c1760ff79c364134d752",
+      "source_anchor": "const DYNAMIC_PROVIDER = 'custom';"
+    },
+    {
+      "item": "parseProxyPath",
+      "reviewed": true,
+      "intent": "解析代理请求路径为 { providerId, tail }，缺少 providerId 或端点尾路径时返回 null。",
+      "source_span": [
+        54,
+        64
+      ],
+      "tree_path": "fn.parseProxyPath",
+      "source_hash": "sha256:865470dc4367f42fef67b9d7453046cab96bac2d751db68928834a37c157ef2d",
+      "source_anchor": "export function parseProxyPath(url, prefix = DEFAULT_PREFIX) {"
+    },
+    {
+      "item": "pickForwardHeaders",
+      "reviewed": true,
+      "intent": "按白名单提取可透传给上游 LLM API 的字符串请求头（鉴权与内容类型等），剥离 cookie/referer/origin。",
+      "source_span": [
+        67,
+        74
+      ],
+      "tree_path": "fn.pickForwardHeaders",
+      "source_hash": "sha256:5dd54786b4477fcd441c3727c8a9a468b08b2da909b6c0ac723fac8a58d54914",
+      "source_anchor": "export function pickForwardHeaders(headers) {"
+    },
+    {
+      "item": "headerValue",
+      "reviewed": true,
+      "intent": "大小写不敏感地读取请求头字符串值，兼容 Node 小写键与 Electron Headers 映射。",
+      "source_span": [
+        83,
+        90
+      ],
+      "tree_path": "fn.headerValue",
+      "source_hash": "sha256:18e3adaaaabae677bc6ff23578c19fce9edf58c41573c56e343cab44e3e96425",
+      "source_anchor": "function headerValue(headers, name) {"
+    },
+    {
+      "item": "resolveUpstream",
+      "reviewed": true,
+      "intent": "解析目标上游 origin：优先查固定白名单 routes，仅 custom 允许从 UPSTREAM_HEADER 读取并校验 http/https 且无内置凭据的基址。",
+      "source_span": [
+        101,
+        119
+      ],
+      "tree_path": "fn.resolveUpstream",
+      "source_hash": "sha256:d6f65388a8f0365329f4791d3d8e5e29d5a6a88ffce98a4dbbb7e371b9d2412c",
+      "source_anchor": "export function resolveUpstream({ routes, providerId, headers }) {"
+    },
+    {
+      "item": "readBody",
+      "reviewed": true,
+      "intent": "流式收集 HTTP 请求体分片并拼接为单个 Buffer。",
+      "source_span": [
+        121,
+        128
+      ],
+      "tree_path": "fn.readBody",
+      "source_hash": "sha256:56e93c6fa85fe87d097655879e3bbb89007fa4387c662a922a701cbb4d80de36",
+      "source_anchor": "function readBody(req) {"
+    },
+    {
+      "item": "fail",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        130,
+        134
+      ],
+      "tree_path": "fn.fail",
+      "source_hash": "sha256:d58178226519169fc7f6a109f9eba266397188f3c1c3687c8bf816695c695dc1",
+      "source_anchor": "function fail(res, status, code, message) {"
+    },
+    {
+      "item": "proxyTargetUrl",
+      "reviewed": true,
+      "intent": "通过字符串拼接保留 baseUrl 既有路径前缀构造最终上游 URL，避免 new URL(tail, base) 丢弃路径段。",
+      "source_span": [
+        143,
+        145
+      ],
+      "tree_path": "fn.proxyTargetUrl",
+      "source_hash": "sha256:1d587c555a92f10f1bfb4bf707d8045d2fb4f656610484ca6d628d27471e2057",
+      "source_anchor": "export function proxyTargetUrl(base, tail) {"
+    },
+    {
+      "item": "createLlmProxyHandler",
+      "reviewed": true,
+      "intent": "构造同源 LLM 代理 Connect 中间件：校验路径与 GET/POST 方法、解析上游并拦截 origin 越界、转发白名单请求头并在禁缓存模式下流式回写上游 SSE/JSON 响应。",
+      "source_span": [
+        155,
+        222
+      ],
+      "tree_path": "fn.createLlmProxyHandler",
+      "source_hash": "sha256:208bfb78acb37dba1cf4d99be083d05d196852e118930e7c4bd0b610fd3aabbc",
+      "source_anchor": "export function createLlmProxyHandler({ routes = {}, prefix = DEFAULT_PREFIX } = {}) {"
+    },
+    {
+      "item": "llmProxy",
+      "reviewed": true,
+      "intent": "Vite 插件封装，在 dev 与 preview 两侧挂载同一份 createLlmProxyHandler 中间件。",
+      "source_span": [
+        225,
+        236
+      ],
+      "tree_path": "fn.llmProxy",
+      "source_hash": "sha256:2698ae9bf4cf6c684b00999b3b021df20b2046ce4fab96e81f4b81208ad03077",
+      "source_anchor": "export function llmProxy(options) {"
+    },
+    {
+      "item": "llmProxy::configureServer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        229,
+        231
+      ],
+      "tree_path": "fn.llmProxy::method.configureServer",
+      "source_hash": "sha256:91f39a522ecfadf6514d45cdfb7c0224b8b3126f414928e957fc507a23c8647b",
+      "source_anchor": "    configureServer(server) {"
+    },
+    {
+      "item": "llmProxy::configurePreviewServer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        232,
+        234
+      ],
+      "tree_path": "fn.llmProxy::method.configurePreviewServer",
+      "source_hash": "sha256:354288bf8b97f33a6b557be2ff41ce2e3ae23743d364bb2f8130c3cbe6946a75",
+      "source_anchor": "    configurePreviewServer(server) {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "fiber-displace.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:78572eae6699b10aaa2deba12cb692029972ceb05ce0e60dd714134fc3bde829",
+      "source_anchor": "export const id = 'fiber-displace';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:798b763fe0774e730648452cbe34bdaaf8d3ff5ca94f4c8b97e57645fe9c5b94",
+      "source_anchor": "export const nameKey = 'fx.fiberDisplace';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义纤维位移参数表：拉丝强度 strength（0..1，默认 0.4）、织纹密度 density（2..80，默认 30）、梳散权重曲线 comb（0..1，默认 0.55）、纤维角度 angle（0..360 度，默认 0）、色散与光泽虹彩强度 chrome（0..1，默认 0.4）及丝绸连续噪声混合比 smoothness（0..1，默认 0.3）。",
+      "source_span": [
+        5,
+        12
+      ],
+      "source_hash": "sha256:b92b29ecdf4b74a951b511232c45f3cc9852bfd0f3319a09046daa3483a3ba43",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

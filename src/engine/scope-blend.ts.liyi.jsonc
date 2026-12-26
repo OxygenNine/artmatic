@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/scope-blend.ts",
+  "specs": [
+    {
+      "item": "bottomScopeBlend",
+      "reviewed": true,
+      "intent": "提取影响深度作用域组内最底层 source 或 transition op 自身的混合模式，供组贴回主背景时使用；空作用域回退 'normal'。",
+      "source_span": [
+        20,
+        26
+      ],
+      "tree_path": "fn.bottomScopeBlend",
+      "source_hash": "sha256:33988b9ea41682306db99fe57bfa27479e04e4d1ca651f15934639c49f484ee5",
+      "source_anchor": "export function bottomScopeBlend(scope: readonly RenderOp[]): BlendMode {"
+    },
+    {
+      "item": "neutralizeBottomBlend",
+      "reviewed": true,
+      "intent": "仅将作用域组内最底层第一个 source op 的混合模式改写为 'normal'（跳过 transition），防止其在透明组底板上算出黑块，而保留组内其余上层 op 的原混合模式。",
+      "source_span": [
+        35,
+        42
+      ],
+      "tree_path": "fn.neutralizeBottomBlend",
+      "source_hash": "sha256:0d3784727fa8a686c308fef2e584b9fa86e27fbdd37286664d2a9110b6f8a627",
+      "source_anchor": "export function neutralizeBottomBlend(scope: readonly RenderOp[]): RenderOp[] {"
+    }
+  ]
+}

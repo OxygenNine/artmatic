@@ -1,0 +1,77 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/video-budget.ts",
+  "specs": [
+    {
+      "item": "CacheUsage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        49
+      ],
+      "tree_path": "interface.CacheUsage",
+      "source_hash": "sha256:7865b7941e700265e8b3ccb948e106d267fc15421d528e29b84474823b8d8c3d",
+      "source_anchor": "export interface CacheUsage {"
+    },
+    {
+      "item": "EvictionPlan",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        51,
+        56
+      ],
+      "tree_path": "interface.EvictionPlan",
+      "source_hash": "sha256:c1a788e26e69260acb1db85ce6ca8701cc654e73785fc8210a0f0ebfa9c455bb",
+      "source_anchor": "export interface EvictionPlan {"
+    },
+    {
+      "item": "remainOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        59,
+        63
+      ],
+      "tree_path": "fn.remainOf",
+      "source_hash": "sha256:e503b94f9a6b68140230e4a83372306290fb03dc906c588a8e70ca48c5ce33e9",
+      "source_anchor": "function remainOf(c: CacheUsage, drop: number): number {"
+    },
+    {
+      "item": "allBytes",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        65,
+        65
+      ],
+      "source_hash": "sha256:164fdf773b8a9851b1eefa225613dec7e0139d5a66a82bd72b719eadb71d0b2b",
+      "source_anchor": "const allBytes = (c: CacheUsage): number => remainOf(c, 0);"
+    },
+    {
+      "item": "droppable",
+      "reviewed": true,
+      "intent": "计算单条缓存最多可淘汰的帧数（每条缓存至少保留最后 1 帧在用画面）。",
+      "source_span": [
+        67,
+        67
+      ],
+      "source_hash": "sha256:21d9811ea7a5223114cd1bba7fb4432bb80b9b17b9db67d4850763f8878a684a",
+      "source_anchor": "const droppable = (c: CacheUsage): number => Math.max(0, c.sizes.length - 1);"
+    },
+    {
+      "item": "planEviction",
+      "reviewed": true,
+      "intent": "两级视频纹理缓存淘汰纯决策：先逐素材夹回 perAssetBytes，再按缓存最近使用时间 used 升序跨素材逐帧淘汰至不超过 totalBytes；每条至少留 1 帧，仍超限则停手并置 overBudget=true。",
+      "source_span": [
+        76,
+        113
+      ],
+      "tree_path": "fn.planEviction",
+      "source_hash": "sha256:e99c8cc59648d3d16fef8875098723bcd24ef0ce82563eff1418a3ce8b049cec",
+      "source_anchor": "export function planEviction("
+    }
+  ]
+}

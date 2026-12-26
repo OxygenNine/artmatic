@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "electron.ts",
+  "specs": [
+    {
+      "item": "ElectronHostBridge",
+      "reviewed": true,
+      "intent": "桌面壳 preload.cjs 暴露给渲染层的 IPC 桥接接口契约，涵盖原生选文件、路径读写/监视、硬件探测及可选的 shell 与 fs 能力。",
+      "source_span": [
+        21,
+        51
+      ],
+      "tree_path": "interface.ElectronHostBridge",
+      "source_hash": "sha256:f9ddba43e07a812106cda7eb25543a0ba6210a0a5a8fc5a00b5bd6c7b19220cd",
+      "source_anchor": "export interface ElectronHostBridge {"
+    },
+    {
+      "item": "mimeOf",
+      "reviewed": true,
+      "intent": "根据文件名后缀查表返回图片或音视频 MIME 类型，未知后缀回退 application/octet-stream。",
+      "source_span": [
+        72,
+        75
+      ],
+      "tree_path": "fn.mimeOf",
+      "source_hash": "sha256:f37bed1d062229ec0be3e681853f3753732b1ce167d2fe150cf55acb9c0e819c",
+      "source_anchor": "function mimeOf(name: string): string {"
+    },
+    {
+      "item": "createElectronPlatform",
+      "reviewed": true,
+      "intent": "以 browserPlatform 为基底构建桌面版 Platform 实现，覆盖原生引用选择、按范围/整文件读盘、路径监视、资源管理器定位、IPC 容量探测与可选的 shell/fs。",
+      "source_span": [
+        77,
+        148
+      ],
+      "tree_path": "fn.createElectronPlatform",
+      "source_hash": "sha256:7b6ca662b342b25d0f33190a22089a8151e434d6832bf1fa757eb5442453e269",
+      "source_anchor": "export function createElectronPlatform(host: ElectronHostBridge): Platform {"
+    },
+    {
+      "item": "createElectronPlatform::pickLinkedFile",
+      "reviewed": true,
+      "intent": "调用桌面原生选择器选取引用式素材：视频仅保留路径以避开大文件整份进堆，图片与音频则读入字节构造 File。",
+      "source_span": [
+        82,
+        110
+      ],
+      "tree_path": "fn.createElectronPlatform::method.pickLinkedFile",
+      "source_hash": "sha256:03b89c3093281a417260ddb8bfb5d3a997f753c973b8480891ac7e6c498be37c",
+      "source_anchor": "    async pickLinkedFile(kind): Promise<PickedLinked | null> {"
+    },
+    {
+      "item": "createElectronPlatform::probeCapacity",
+      "reviewed": true,
+      "intent": "通过 ElectronHostBridge.capacity 从主进程获取硬件容量信息，失败或缺少 machine 字段时静默返回 null。",
+      "source_span": [
+        121,
+        128
+      ],
+      "tree_path": "fn.createElectronPlatform::method.probeCapacity",
+      "source_hash": "sha256:c4f0c9a0f7de1151fd79a1cefdd633c59b227a3926dde7022738916042c3fe75",
+      "source_anchor": "    async probeCapacity() {"
+    },
+    {
+      "item": "createElectronPlatform::watchPaths",
+      "reviewed": true,
+      "intent": "启动主进程对指定路径列表的文件变更监听并注册回调，返回同时移除监听与停止 watch 的清理函数。",
+      "source_span": [
+        130,
+        137
+      ],
+      "tree_path": "fn.createElectronPlatform::method.watchPaths",
+      "source_hash": "sha256:6a43ea3c107c6acaf2b78efa405286c3a98f0fc6544a306c956d906248653699",
+      "source_anchor": "    watchPaths(paths, onChange) {"
+    }
+  ]
+}

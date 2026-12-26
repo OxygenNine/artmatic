@@ -1,0 +1,499 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "api.ts",
+  "specs": [
+    {
+      "item": "ScriptApiErrorCode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        29
+      ],
+      "tree_path": "type.ScriptApiErrorCode",
+      "source_hash": "sha256:a9d5762c23973d142fc28e3a84c3ca15112ce72e8593a50c769e85ce9a6c638c",
+      "source_anchor": "export type ScriptApiErrorCode = 'writes' | 'time' | 'no-canvas' | 'bad-var' | 'path-only';"
+    },
+    {
+      "item": "ScriptApiError",
+      "reviewed": true,
+      "intent": "脚本误用或超预算时抛出的异常类，携带 ScriptApiErrorCode 供 runScripts 归类诊断。",
+      "source_span": [
+        32,
+        40
+      ],
+      "tree_path": "class.ScriptApiError",
+      "source_hash": "sha256:9fbf70096910b71fff0aea501621146e543c826369464d8707971e6808db05fd",
+      "source_anchor": "export class ScriptApiError extends Error {"
+    },
+    {
+      "item": "ScriptApiError::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        39
+      ],
+      "tree_path": "class.ScriptApiError::method.constructor",
+      "source_hash": "sha256:fe1cccf753777ae38f6c1de87f5920dc3c09ddf47daffe0f7c2300cd65d874d6",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "ScriptBudget",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        49
+      ],
+      "tree_path": "interface.ScriptBudget",
+      "source_hash": "sha256:51f1bdeac36a6ed1e2455def6206f4a52a4882a947192d62cc95b6c86163abfa",
+      "source_anchor": "export interface ScriptBudget {"
+    },
+    {
+      "item": "createBudget",
+      "reviewed": true,
+      "intent": "构造单脚本每帧的写入次数与墙钟超时熔断器（performance.now 仅用于预算护栏，不参与画面求值）。",
+      "source_span": [
+        51,
+        67
+      ],
+      "tree_path": "fn.createBudget",
+      "source_hash": "sha256:0d98917358125db4e40bf2066cf0b5ad15633c097c524bb11870b231aa909efd",
+      "source_anchor": "export function createBudget(maxWrites: number, hardMs: number): ScriptBudget {"
+    },
+    {
+      "item": "createBudget::check",
+      "reviewed": true,
+      "intent": "累加写入计数并在超过 maxWrites 或 deadline 时立即抛出对应的 ScriptApiError。",
+      "source_span": [
+        56,
+        64
+      ],
+      "tree_path": "fn.createBudget::method.check",
+      "source_hash": "sha256:386d009adbf12cb3b43e7d8d2ea4c3abd428eedbfbc21a99fa638777d3603a4f",
+      "source_anchor": "    check(): void {"
+    },
+    {
+      "item": "ScriptTransform",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        69,
+        75
+      ],
+      "tree_path": "interface.ScriptTransform",
+      "source_hash": "sha256:2222e703e93c522640251883d0dda8f42e97dd0e9141cedc4abb59c9b48693ad",
+      "source_anchor": "export interface ScriptTransform {"
+    },
+    {
+      "item": "DeclValue",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        77,
+        77
+      ],
+      "tree_path": "type.DeclValue",
+      "source_hash": "sha256:541ee7f66b29934d03b996fe34026356cd5a5e224e70cbaae84a3ccaaf84b2f4",
+      "source_anchor": "export type DeclValue = string | number | null | undefined;"
+    },
+    {
+      "item": "ScriptElHandle",
+      "reviewed": true,
+      "intent": "脚本可访问的单个排版元素只写表现层句柄，暴露样式、变换、透明度、可见性、节点属性、SVG 路径、CSS 变量、预建 Canvas 与只读位置框。",
+      "source_span": [
+        79,
+        102
+      ],
+      "tree_path": "interface.ScriptElHandle",
+      "source_hash": "sha256:7d5cc9a212692be8a55d692b65393a43e3c38b88bb24c8f7c7818a1995fdea60",
+      "source_anchor": "export interface ScriptElHandle {"
+    },
+    {
+      "item": "ScriptCharHandle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        104,
+        112
+      ],
+      "tree_path": "interface.ScriptCharHandle",
+      "source_hash": "sha256:b61954f8f6d68aef351d4e53c627863360cdcf7d2815508a833ecf0c2c935e59",
+      "source_anchor": "export interface ScriptCharHandle {"
+    },
+    {
+      "item": "ScriptContext",
+      "reviewed": true,
+      "intent": "脚本作用域内注入的唯一运行时上下文 ctx，提供确定性时间与种子、元素/逐字句柄查询、确定性随机、插值缓动、路径变形与调试日志方法。",
+      "source_span": [
+        114,
+        143
+      ],
+      "tree_path": "interface.ScriptContext",
+      "source_hash": "sha256:2768ce3aadd84686b842e053b8e26e1aedfbeb3f9846017c2786690329b7738d",
+      "source_anchor": "export interface ScriptContext {"
+    },
+    {
+      "item": "ScriptContextOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        145,
+        156
+      ],
+      "tree_path": "interface.ScriptContextOptions",
+      "source_hash": "sha256:a5397566a27de9b1bf8135defdfb0cbd11d22cd18fad5d2077372b3002c25f68",
+      "source_anchor": "export interface ScriptContextOptions {"
+    },
+    {
+      "item": "declValue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        158,
+        161
+      ],
+      "tree_path": "fn.declValue",
+      "source_hash": "sha256:749d0024404ea2e6ff0e06e09f22e84ca04c7940eacaf02e2f35eee7c7ea9f02",
+      "source_anchor": "function declValue(v: DeclValue): string | null {"
+    },
+    {
+      "item": "transformCss",
+      "reviewed": true,
+      "intent": "将 ScriptTransform 按平移（px）、旋转（deg）、缩放、斜切（deg）顺序拼装为 CSS transform 字符串，省略恒等分量。",
+      "source_span": [
+        163,
+        188
+      ],
+      "tree_path": "fn.transformCss",
+      "source_hash": "sha256:55b9b712c836a706e4348d8026806adf529d0700f75559ea0a8d88d94a69c86a",
+      "source_anchor": "function transformCss(t: ScriptTransform): string {"
+    },
+    {
+      "item": "createScriptContext",
+      "reviewed": true,
+      "intent": "为单条脚本构建只读冻结的 ScriptContext，索引文档元素与 DOM 壳层并把所有表现层写入经预算检查后导向 ScriptWriteLog。",
+      "source_span": [
+        190,
+        362
+      ],
+      "tree_path": "fn.createScriptContext",
+      "source_hash": "sha256:ccf4c009d6ec2aa24416bcb29352760ece4a263ce5287a9d6e23e69eccfaffc3",
+      "source_anchor": "export function createScriptContext(opts: ScriptContextOptions): ScriptContext {"
+    },
+    {
+      "item": "createScriptContext::layerOf",
+      "reviewed": true,
+      "intent": "查找元素壳层内带 SCRIPT_LAYER_ATTR 的脚本作用层节点，缺省时回退壳层节点本身。",
+      "source_span": [
+        203,
+        207
+      ],
+      "tree_path": "fn.createScriptContext::fn.layerOf",
+      "source_hash": "sha256:771d5b72b0ad43e3730a4ea7708d2245b38be790f56fa88e8b55cdf6f836d3ba",
+      "source_anchor": "  function layerOf(id: string): HTMLElement | null {"
+    },
+    {
+      "item": "createScriptContext::contentOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        209,
+        211
+      ],
+      "tree_path": "fn.createScriptContext::fn.contentOf",
+      "source_hash": "sha256:b120d1fe0acd2344447560c875939466736dfc9126c284b178a74aed07ff2c97",
+      "source_anchor": "  function contentOf(layer: HTMLElement): HTMLElement | null {"
+    },
+    {
+      "item": "createScriptContext::writeStyle",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        213,
+        216
+      ],
+      "tree_path": "fn.createScriptContext::fn.writeStyle",
+      "source_hash": "sha256:5cdbaf280b58a936b71561de439c1e10d809b660f4a6a437db4b9d66c8a998c0",
+      "source_anchor": "  function writeStyle(el: HTMLElement, prop: string, value: DeclValue): void {"
+    },
+    {
+      "item": "createScriptContext::handleOf",
+      "reviewed": true,
+      "intent": "根据元素 id 创建 ScriptElHandle，绑定该元素的样式、路径修改、CSS 变量校验及每帧首次访问自动重置画布的 Canvas 上下文接口。",
+      "source_span": [
+        218,
+        276
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf",
+      "source_hash": "sha256:0aa43d8360085fec509a61e64a97047b308c709907a29464a8341ccd9ad121ff",
+      "source_anchor": "  function handleOf(id: string): ScriptElHandle | null {"
+    },
+    {
+      "item": "handleOf::style",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        229,
+        231
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf::method.style",
+      "source_hash": "sha256:2e63fd10e99342e4672c55b619d120412801cbb28c27165d8bd0347d438e643c",
+      "source_anchor": "      style(decls): void {"
+    },
+    {
+      "item": "handleOf::transform",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        232,
+        234
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf::method.transform",
+      "source_hash": "sha256:bd63d8df03f961c51c3a71ac20484d2924d63ab533b7314a25fe78dee60864fd",
+      "source_anchor": "      transform(t): void {"
+    },
+    {
+      "item": "handleOf::opacity",
+      "reviewed": true,
+      "intent": "将透明度钳制至 [0, 1] 后写入脚本层内联 opacity 样式。",
+      "source_span": [
+        235,
+        237
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf::method.opacity",
+      "source_hash": "sha256:0ff64feb3643ea73b77d96654bb11962839b248a1917df9db57e93022746ad54",
+      "source_anchor": "      opacity(v): void {"
+    },
+    {
+      "item": "handleOf::visible",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        238,
+        240
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf::method.visible",
+      "source_hash": "sha256:c0b527478111dd417d321f55793c53882b2b9584c5de3f2141a783c2ddf4f49b",
+      "source_anchor": "      visible(v): void {"
+    },
+    {
+      "item": "handleOf::attr",
+      "reviewed": true,
+      "intent": "消耗预算并通过日志写或移除内容 DOM 节点的指定属性。",
+      "source_span": [
+        241,
+        245
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf::method.attr",
+      "source_hash": "sha256:d559507b07953001ab8f47412f96c4c564ab0c0fe744fcc39dbd9366aa775ed3",
+      "source_anchor": "      attr(name, value): void {"
+    },
+    {
+      "item": "handleOf::path",
+      "reviewed": true,
+      "intent": "查找元素内容节点中的 <path> 并重写 d 属性，非路径元素抛出 path-only 错误。",
+      "source_span": [
+        246,
+        255
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf::method.path",
+      "source_hash": "sha256:950d0be443a152100cc78e038993fcaa7e85df82835b6733e0c761ca73c6c443",
+      "source_anchor": "      path(d): void {"
+    },
+    {
+      "item": "handleOf::var",
+      "reviewed": true,
+      "intent": "校验变量名以 -- 开头后写入 CSS 自定义属性，不合法时抛出 bad-var 错误。",
+      "source_span": [
+        256,
+        259
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf::method.var",
+      "source_hash": "sha256:9e498f85010f2aeea58a0f5cae3aea9ccebf987d4e879c8fb4a1ad631a6d87a9",
+      "source_anchor": "      var(name, value): void {"
+    },
+    {
+      "item": "handleOf::canvas",
+      "reviewed": true,
+      "intent": "获取元素内预建的 SCRIPT_CANVAS_ATTR 画布 2D 上下文，并在本帧首次访问时重设 width 以清空像素及绘制状态。",
+      "source_span": [
+        260,
+        271
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf::method.canvas",
+      "source_hash": "sha256:f2183d874dd42d83e41ba93933b567efef8bbf8542b9a587fc9f3bf8cc184691",
+      "source_anchor": "      canvas(): CanvasRenderingContext2D | null {"
+    },
+    {
+      "item": "handleOf::box",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        272,
+        274
+      ],
+      "tree_path": "fn.createScriptContext::fn.handleOf::method.box",
+      "source_hash": "sha256:5f674465a5e42037142a925829cc724cc0df448aa707b3c7850d758b13b19087",
+      "source_anchor": "      box(): { x: number; y: number; w: number; h: number; rot: number } {"
+    },
+    {
+      "item": "createScriptContext::charsOf",
+      "reviewed": true,
+      "intent": "查询元素脚本层内全部带 SCRIPT_CHAR_ATTR 的逐字节点并按索引升序排列，返回各字形表现层控制句柄数组。",
+      "source_span": [
+        278,
+        301
+      ],
+      "tree_path": "fn.createScriptContext::fn.charsOf",
+      "source_hash": "sha256:4998654931c1ab58d31679370f48fe48f21390ddd5a864d6346408dd73f9ac14",
+      "source_anchor": "  function charsOf(elId: string): ScriptCharHandle[] {"
+    },
+    {
+      "item": "charsOf::style",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        291,
+        293
+      ],
+      "tree_path": "fn.createScriptContext::fn.charsOf::method.style",
+      "source_hash": "sha256:a685efa7ae9616279f3d1e0632e4b5f1fa4089961328f5686ac5b38316ab54ec",
+      "source_anchor": "      style(decls): void {"
+    },
+    {
+      "item": "charsOf::transform",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        294,
+        296
+      ],
+      "tree_path": "fn.createScriptContext::fn.charsOf::method.transform",
+      "source_hash": "sha256:cc8cf8e50693ae236a8121a1817d8916b21640253a493ed7d1b484f21b8492de",
+      "source_anchor": "      transform(t): void {"
+    },
+    {
+      "item": "charsOf::opacity",
+      "reviewed": true,
+      "intent": "将透明度钳制至 [0, 1] 后写入单字节点内联 opacity 样式。",
+      "source_span": [
+        297,
+        299
+      ],
+      "tree_path": "fn.createScriptContext::fn.charsOf::method.opacity",
+      "source_hash": "sha256:fe2cac38eb30488c433b5cd242708c7d3aa2afccc684f1e0c172c8715b964617",
+      "source_anchor": "      opacity(v): void {"
+    },
+    {
+      "item": "createScriptContext::els",
+      "reviewed": true,
+      "intent": "返回文档中所有可见（且符合可选 kind 过滤）元素的表现层句柄数组。",
+      "source_span": [
+        312,
+        321
+      ],
+      "tree_path": "fn.createScriptContext::method.els",
+      "source_hash": "sha256:4254b8234f34cf8e3b2ffd8bb79ea1c0de67f1c73f1760571369e9b6e8e27afb",
+      "source_anchor": "    els(kind): ScriptElHandle[] {"
+    },
+    {
+      "item": "createScriptContext::rand",
+      "reviewed": true,
+      "intent": "基于 (seed, frame, scriptIndex, i) 通过 hashSeed 与 mulberry32 返回确定性的 [0, 1) 随机数。",
+      "source_span": [
+        323,
+        325
+      ],
+      "tree_path": "fn.createScriptContext::method.rand",
+      "source_hash": "sha256:68f4109f434f743378b2443c1623fc166e5bff334f65d9db61c1fe4b7d391922",
+      "source_anchor": "    rand(i = 0): number {"
+    },
+    {
+      "item": "createScriptContext::ease",
+      "reviewed": true,
+      "intent": "将进度 x 钳制到 [0, 1] 后计算 linear/in/out/in-out 缓动值。",
+      "source_span": [
+        326,
+        338
+      ],
+      "tree_path": "fn.createScriptContext::method.ease",
+      "source_hash": "sha256:f1e8cdb4be50a9abbd09ac5e6572a62a24243c1a726d798be096611b62f4bb46",
+      "source_anchor": "    ease(name, x): number {"
+    },
+    {
+      "item": "createScriptContext::clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        339,
+        341
+      ],
+      "tree_path": "fn.createScriptContext::method.clamp",
+      "source_hash": "sha256:efa109764810fa58015049742b8fb3402dcc0df6d4850f13ed5a8e3d7e340d66",
+      "source_anchor": "    clamp(v, min, max): number {"
+    },
+    {
+      "item": "createScriptContext::lerp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        342,
+        344
+      ],
+      "tree_path": "fn.createScriptContext::method.lerp",
+      "source_hash": "sha256:0bd84f80a23e50e6e97e817e8349b8c9917a182e42c3159bf6cab29532799fb1",
+      "source_anchor": "    lerp(a, b, k): number {"
+    },
+    {
+      "item": "createScriptContext::smoothstep",
+      "reviewed": true,
+      "intent": "计算 [edge0, edge1] 区间的 Hermite 平滑插值，边界重合时退化为阶跃函数避免除零。",
+      "source_span": [
+        345,
+        349
+      ],
+      "tree_path": "fn.createScriptContext::method.smoothstep",
+      "source_hash": "sha256:9eb43c8ae972353bfef8d00c43bce6c82769ea231b4ef833d59e38de1913a5ac",
+      "source_anchor": "    smoothstep(edge0, edge1, x): number {"
+    },
+    {
+      "item": "createScriptContext::morph",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        350,
+        352
+      ],
+      "tree_path": "fn.createScriptContext::method.morph",
+      "source_hash": "sha256:76d9e02a5f376b621f740d47c846860ed5667c9a21a489d725b3c0f564cfcb74",
+      "source_anchor": "    morph(from, to, k): string {"
+    },
+    {
+      "item": "createScriptContext::hsl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        353,
+        355
+      ],
+      "tree_path": "fn.createScriptContext::method.hsl",
+      "source_hash": "sha256:bba2b42a9ea0171af3a81a4b7c9953b7ff5f532d4ed179cb23e2c762da33fdbd",
+      "source_anchor": "    hsl(h, s, l): string {"
+    },
+    {
+      "item": "createScriptContext::log",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        356,
+        358
+      ],
+      "tree_path": "fn.createScriptContext::method.log",
+      "source_hash": "sha256:ac7074631e9cab213fbc57c82f9e273a0b7d7b303d975aaf9fa132070aa8ffe4",
+      "source_anchor": "    log(...args): void {"
+    }
+  ]
+}

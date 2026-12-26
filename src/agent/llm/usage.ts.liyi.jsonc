@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "usage.ts",
+  "specs": [
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "校验并返回非负有限数值，否则返回 undefined。",
+      "source_span": [
+        22,
+        24
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:8c196410a1072a3caf867f05371283b16bf8f07a324d54030597a0b751ef9c54",
+      "source_anchor": "function num(v: unknown): number | undefined {"
+    },
+    {
+      "item": "cacheStatsOf",
+      "reviewed": true,
+      "intent": "将各厂商 LlmUsage 归一为 CacheStats（支持 DeepSeek、OpenAI 嵌套/顶层及 Anthropic 减法口径）；未上报任何缓存字段或总输入 <= 0 时返回 null，并将命中数钳位不超过总输入。",
+      "source_span": [
+        27,
+        67
+      ],
+      "tree_path": "fn.cacheStatsOf",
+      "source_hash": "sha256:3dff56f3a6f9587bade55eedf5522ff64107cb3626a3d650c74435411b1c75df",
+      "source_anchor": "export function cacheStatsOf(usage: LlmUsage | null | undefined): CacheStats | null {"
+    },
+    {
+      "item": "mergeCacheStats",
+      "reviewed": true,
+      "intent": "累加两次请求的缓存命中、总输入与写入数，并按总和重算命中率 rate。",
+      "source_span": [
+        70,
+        85
+      ],
+      "tree_path": "fn.mergeCacheStats",
+      "source_hash": "sha256:057b6ce264b0339d56c8d07680b4d59ceca91ca885979c687a009ceb0524370a",
+      "source_anchor": "export function mergeCacheStats("
+    }
+  ]
+}

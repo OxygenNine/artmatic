@@ -1,0 +1,199 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "runtime.ts",
+  "specs": [
+    {
+      "item": "LayoutResolver",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        27
+      ],
+      "tree_path": "type.LayoutResolver",
+      "source_hash": "sha256:ff674d1c2e84f654155529461ec964867f6bfdb109d8ef9209a0170c397c5f5c",
+      "source_anchor": "export type LayoutResolver = (clip: SourceClip, t: number, frame: number) => SourceTexture | null;"
+    },
+    {
+      "item": "LayoutRuntime",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        34
+      ],
+      "tree_path": "interface.LayoutRuntime",
+      "source_hash": "sha256:c3967c17076066012fb9cb5e254b8b3f8a06d375d8b2f8b42ccf09d4a15d90d5",
+      "source_anchor": "export interface LayoutRuntime {"
+    },
+    {
+      "item": "Slot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        42
+      ],
+      "tree_path": "interface.Slot",
+      "source_hash": "sha256:085daf87fb7a444474a6d315361fdad577e5cf934602291c9c708437ea1a2101",
+      "source_anchor": "interface Slot {"
+    },
+    {
+      "item": "Inst",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        44,
+        53
+      ],
+      "tree_path": "interface.Inst",
+      "source_hash": "sha256:79d177fd38236892d5e37336c5e13517bd437ad3ad0794ecc37642b8243403a4",
+      "source_anchor": "interface Inst {"
+    },
+    {
+      "item": "ThreeModule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        55,
+        55
+      ],
+      "tree_path": "type.ThreeModule",
+      "source_hash": "sha256:b025ab2357c9d10505a1da4eb71be98ccd85d9ca520bef4856ae5d4ae18fc7d0",
+      "source_anchor": "type ThreeModule = typeof import('three');"
+    },
+    {
+      "item": "BuildModule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        56
+      ],
+      "tree_path": "type.BuildModule",
+      "source_hash": "sha256:c1a17b0456d373f1a9a3f3ab66d25a0037e17ddec95362be8c85738085ed0b57",
+      "source_anchor": "type BuildModule = typeof import('./build');"
+    },
+    {
+      "item": "createLayoutRuntime",
+      "reviewed": true,
+      "intent": "创建 3D 草稿片段运行时：动态懒加载 three 与 build.ts，维护独立直通 alpha 的 WebGLRenderer 与按片段/消费方隔离的纹理槽，供合成链同步取帧。",
+      "source_span": [
+        58,
+        236
+      ],
+      "tree_path": "fn.createLayoutRuntime",
+      "source_hash": "sha256:80a7ae0b9b85bbbe9caf60b877ea5b26adc0e7c373335c7fbb13aac786555b32",
+      "source_anchor": "export function createLayoutRuntime(kit: Kit, opts: { onReady: () => void }): LayoutRuntime {"
+    },
+    {
+      "item": "createLayoutRuntime::ensure",
+      "reviewed": true,
+      "intent": "并发动态导入 three 与 ./build，失败时置位 loadFailed 避免逐帧重试。",
+      "source_span": [
+        67,
+        82
+      ],
+      "tree_path": "fn.createLayoutRuntime::fn.ensure",
+      "source_hash": "sha256:36fcaefd0e91480069217361b5cec86d174ae406c1b6de9bb3a8dc7d6f383af6",
+      "source_anchor": "  function ensure(): Promise<boolean> {"
+    },
+    {
+      "item": "createLayoutRuntime::ensureRenderer",
+      "reviewed": true,
+      "intent": "惰性创建离屏 canvas 与直通 alpha、抗锯齿的 THREE.WebGLRenderer（pixelRatio=1）。",
+      "source_span": [
+        84,
+        105
+      ],
+      "tree_path": "fn.createLayoutRuntime::fn.ensureRenderer",
+      "source_hash": "sha256:9a095314605e2fc56d30128687834d389a3fc5b1560de78c72fce38bef294fce",
+      "source_anchor": "  function ensureRenderer(): any {"
+    },
+    {
+      "item": "createLayoutRuntime::dropInst",
+      "reviewed": true,
+      "intent": "销毁片段构建树、释放几何/材质缓存并删除各消费方对应的 WebGL 纹理。",
+      "source_span": [
+        107,
+        112
+      ],
+      "tree_path": "fn.createLayoutRuntime::fn.dropInst",
+      "source_hash": "sha256:4f211c057f62e59fa11ea55ea8d99d69ceaf6a4ba42b73f52a107c5d5ff1a5cc",
+      "source_anchor": "  function dropInst(inst: Inst): void {"
+    },
+    {
+      "item": "createLayoutRuntime::build",
+      "reviewed": true,
+      "intent": "为文档创建独立 GeometryCache 与 THREE.Scene 宿主，构建对象树并初始化尺寸跟踪。",
+      "source_span": [
+        114,
+        130
+      ],
+      "tree_path": "fn.createLayoutRuntime::fn.build",
+      "source_hash": "sha256:68f2535a473d87105e4841f48fd107f6fcd20c3603705b5f054acb4e4105b98b",
+      "source_anchor": "  function build(doc: Layout3DDoc, w: number, h: number): Inst {"
+    },
+    {
+      "item": "createLayoutRuntime::syncCamera",
+      "reviewed": true,
+      "intent": "按目标分辨率宽高比同步更新正交相机边界或透视相机 aspect 并刷新投影矩阵。",
+      "source_span": [
+        132,
+        143
+      ],
+      "tree_path": "fn.createLayoutRuntime::fn.syncCamera",
+      "source_hash": "sha256:d71955fbbe2ea7bd6dac85a6a13486ce27470d26b2be51dcacb536e68bdc0d07",
+      "source_anchor": "  function syncCamera(inst: Inst, doc: Layout3DDoc, w: number, h: number): void {"
+    },
+    {
+      "item": "createLayoutRuntime::upload",
+      "reviewed": true,
+      "intent": "为消费方分配或复用 LINEAR 纹理，开启 UNPACK_FLIP_Y_WEBGL 上传渲染 canvas 为 RGBA8 后复位翻转状态。",
+      "source_span": [
+        145,
+        168
+      ],
+      "tree_path": "fn.createLayoutRuntime::fn.upload",
+      "source_hash": "sha256:7168332fb71bfa517549aacc0f43957b06bed89848d8a35a3062d5a314fc1d40",
+      "source_anchor": "  function upload(consumer: string, inst: Inst, src: HTMLCanvasElement, w: number, h: number, sig: string): SourceTexture {"
+    },
+    {
+      "item": "createLayoutRuntime::bind",
+      "reviewed": true,
+      "intent": "生成绑定到特定消费方的同步 LayoutResolver：未就绪时触发 ensure 并回调 onReady，按 docSignature 复用或重建场景并渲染上传纹理。",
+      "source_span": [
+        170,
+        218
+      ],
+      "tree_path": "fn.createLayoutRuntime::fn.bind",
+      "source_hash": "sha256:86c0920404ff5820b8ff034c02ee92dfa8f4c3201ce71593247bb62019c4108d",
+      "source_anchor": "  function bind(consumer: string): LayoutResolver {"
+    },
+    {
+      "item": "createLayoutRuntime::forget",
+      "reviewed": true,
+      "intent": "释放并移除指定 clipId 的草稿构建实例与纹理资源。",
+      "source_span": [
+        222,
+        227
+      ],
+      "tree_path": "fn.createLayoutRuntime::method.forget",
+      "source_hash": "sha256:1b8d4a3e91b242ddcd410f90cf4d0f418bfb9efb558f6fe6ece37c2de1bb8b82",
+      "source_anchor": "    forget(clipId) {"
+    },
+    {
+      "item": "createLayoutRuntime::dispose",
+      "reviewed": true,
+      "intent": "清空并销毁所有草稿实例与共享的 WebGLRenderer 及离屏 canvas。",
+      "source_span": [
+        228,
+        234
+      ],
+      "tree_path": "fn.createLayoutRuntime::method.dispose",
+      "source_hash": "sha256:fa063ac0489b03d2a08bc5ba000622f343ae47e290b76944e52f8f03344defd6",
+      "source_anchor": "    dispose() {"
+    }
+  ]
+}

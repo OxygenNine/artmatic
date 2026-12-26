@@ -1,0 +1,124 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shortcuts.ts",
+  "specs": [
+    {
+      "item": "Shortcut",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        16,
+        20
+      ],
+      "tree_path": "interface.Shortcut",
+      "source_hash": "sha256:24f47755293c32b040c81f4decade726ca633b8ceb80a641afefcc5dc6b50f70",
+      "source_anchor": "export interface Shortcut {"
+    },
+    {
+      "item": "ShortcutGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        22,
+        25
+      ],
+      "tree_path": "interface.ShortcutGroup",
+      "source_hash": "sha256:8126dd37d659056535f6e2dd8e2b297762e43a6e01ffba92e5c3ae86188a4f58",
+      "source_anchor": "export interface ShortcutGroup {"
+    },
+    {
+      "item": "SHORTCUT_GROUPS",
+      "reviewed": true,
+      "intent": "全应用分组快捷键定义表（回放、片段、3D草稿、焦点面板、排版、参数、工程与通用），全部字段使用 MessageKey 以随语言切换实时更新。",
+      "source_span": [
+        27,
+        124
+      ],
+      "source_hash": "sha256:97fecb445b6c81c7f536ca9cc3ee80dc10b2c5e504389171cd952aea75d94683",
+      "source_anchor": "export const SHORTCUT_GROUPS: ShortcutGroup[] = ["
+    },
+    {
+      "item": "SHORTCUT_BY_LABEL",
+      "reviewed": true,
+      "intent": "由 SHORTCUT_GROUPS 展平构建的用途键（labelKey）到按键展示键（keysKey）的反向查找表。",
+      "source_span": [
+        133,
+        135
+      ],
+      "source_hash": "sha256:e39a4567266db0298581964c5cd92b89745e05c4265f2aa5c11e2bc2440c4b2f",
+      "source_anchor": "export const SHORTCUT_BY_LABEL: Partial<Record<MessageKey, MessageKey>> = Object.fromEntries("
+    },
+    {
+      "item": "shortcutOf",
+      "reviewed": true,
+      "intent": "按 labelKey 从 SHORTCUT_BY_LABEL 查回 Shortcut 记录；未登记时立即抛错以在开发期捕获悬空提示引用。",
+      "source_span": [
+        145,
+        149
+      ],
+      "tree_path": "fn.shortcutOf",
+      "source_hash": "sha256:f419074f9573a301d4d908ba7c1bd91a1074ef7132dc0b6728946f95d45f572b",
+      "source_anchor": "export function shortcutOf(labelKey: MessageKey): Shortcut {"
+    },
+    {
+      "item": "ShortcutScheme",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        165,
+        165
+      ],
+      "tree_path": "type.ShortcutScheme",
+      "source_hash": "sha256:05be22d2cec05834078e6ca6d6a4fbcd9bb21a764168bf0fdbcf68fd2f3ee4ea",
+      "source_anchor": "export type ShortcutScheme = 'artmatic' | 'premiere' | 'aftereffects' | 'davinci';"
+    },
+    {
+      "item": "SchemeDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        167,
+        181
+      ],
+      "tree_path": "interface.SchemeDef",
+      "source_hash": "sha256:376d9c56a40cb11138c079ba47fb146b2831a93969e70a74b4a3de59073a22b7",
+      "source_anchor": "export interface SchemeDef {"
+    },
+    {
+      "item": "SHORTCUT_SCHEMES",
+      "reviewed": true,
+      "intent": "内置四套剪辑操作习惯方案表（Artmatic / Premiere Pro / After Effects / DaVinci Resolve），仅区分各自的切分片段快捷键。",
+      "source_span": [
+        183,
+        188
+      ],
+      "source_hash": "sha256:ddeef80751f5ca57980d6cb27a410d4f9c76f476cb3b03b464fd8d146a708e51",
+      "source_anchor": "export const SHORTCUT_SCHEMES: SchemeDef[] = ["
+    },
+    {
+      "item": "splitKeysKeyOf",
+      "reviewed": true,
+      "intent": "返回指定操作方案对应的切分按键展示文案键，找不到时回退默认方案。",
+      "source_span": [
+        191,
+        193
+      ],
+      "tree_path": "fn.splitKeysKeyOf",
+      "source_hash": "sha256:6137788c236e4b5578e799950e648b69168fe2c7742265f8ef4f8d3d8b8b78a8",
+      "source_anchor": "export function splitKeysKeyOf(scheme: ShortcutScheme): MessageKey {"
+    },
+    {
+      "item": "isSplitKey",
+      "reviewed": true,
+      "intent": "判断键盘事件是否匹配非默认操作方案（Premiere Ctrl+K / AE Ctrl+Shift+D / DaVinci Ctrl+B）的切分按键；默认方案返回 false 交由常规 S 键分支处理以免重复切分。",
+      "source_span": [
+        201,
+        214
+      ],
+      "tree_path": "fn.isSplitKey",
+      "source_hash": "sha256:a112920f4de6d6c885afb7980f6a74ec334937a7fdc08c03197cd7e1c44d1481",
+      "source_anchor": "export function isSplitKey(e: KeyboardEvent, scheme: ShortcutScheme): boolean {"
+    }
+  ]
+}

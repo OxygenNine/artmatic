@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-lut.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "3D LUT 线性岛着色器：通过 lut 钩子提取 values['lutAssetId'] 供服务绑定 highp sampler3D u_lut 与 u_lutOn；片元先 toLinear，当 u_lutOn > 0.5 时按 u_space（0 sRGB、1 linear、2 ARRI LogC3）转入 LUT 空间并钳制查表，再解码回线性域经 toSrgb 输出，保留 texel.a；setUniforms 派发 u_space 并将 u_lutOn 初始置 0 交由 LUT 服务覆盖。",
+      "source_span": [
+        25,
+        90
+      ],
+      "source_hash": "sha256:7d87fa0e2164de1d82d3b40f0e34aa56b6c802919c598b38a5816bdb83943897",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

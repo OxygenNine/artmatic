@@ -1,0 +1,246 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pattern-codec.ts",
+  "specs": [
+    {
+      "item": "MAX_PATTERN_DIM",
+      "reviewed": true,
+      "intent": "手绘与导入图案的单边最大像素尺寸（512），用于限制编码后的 base64 体积并对齐模拟网格上限。",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:d2c106b50a58f058ea4f3561d933e4f123073c9fed285e6ef6c6425cf944994a",
+      "source_anchor": "export const MAX_PATTERN_DIM = 512;"
+    },
+    {
+      "item": "Bitmap",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        44
+      ],
+      "tree_path": "interface.Bitmap",
+      "source_hash": "sha256:1833a8f4acee9a70502d2fce7dc6526510359ac5a96c30daec6d19ae96219873",
+      "source_anchor": "export interface Bitmap {"
+    },
+    {
+      "item": "emptyBitmap",
+      "reviewed": true,
+      "intent": "创建尺寸钳制在 [1, MAX_PATTERN_DIM] 内的全零二值位图。",
+      "source_span": [
+        52,
+        56
+      ],
+      "tree_path": "fn.emptyBitmap",
+      "source_hash": "sha256:2c839112a5b230ae921e08f8eb329a7c7aa39299a11cd0a5d8076e1600980250",
+      "source_anchor": "export function emptyBitmap(w: number, h: number): Bitmap {"
+    },
+    {
+      "item": "cloneBitmap",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        58,
+        60
+      ],
+      "tree_path": "fn.cloneBitmap",
+      "source_hash": "sha256:796efcff1d05b9d2336c32593081fb8d707fa4d270a6e15ec617c34420c9630f",
+      "source_anchor": "export function cloneBitmap(bm: Bitmap): Bitmap {"
+    },
+    {
+      "item": "bitmapFromRows",
+      "reviewed": true,
+      "intent": "从 ASCII 文本行构造二值位图：忽略 \".\"、空格、\"-\"、\"0\"，其余字符记为 1，并按最长行对齐宽度。",
+      "source_span": [
+        66,
+        80
+      ],
+      "tree_path": "fn.bitmapFromRows",
+      "source_hash": "sha256:f341af3064aaca15ab190c8160af2ba6416010c507dbf0588400e40b425b381e",
+      "source_anchor": "export function bitmapFromRows(rows: readonly string[]): Bitmap {"
+    },
+    {
+      "item": "bitmapToRows",
+      "reviewed": true,
+      "intent": "将二值位图转换回由 \"#\"（活）与 \".\"（空）组成的字符串行数组，供测试与调试检查。",
+      "source_span": [
+        83,
+        91
+      ],
+      "tree_path": "fn.bitmapToRows",
+      "source_hash": "sha256:aecf33dbe624f14809117937001d5bf8c047769aa871b3c233b0502a8cec2934",
+      "source_anchor": "export function bitmapToRows(bm: Bitmap): string[] {"
+    },
+    {
+      "item": "clampDim",
+      "reviewed": true,
+      "intent": "将输入尺寸向下取整并钳制到 [1, MAX_PATTERN_DIM]，非有限数回退为 1。",
+      "source_span": [
+        94,
+        98
+      ],
+      "tree_path": "fn.clampDim",
+      "source_hash": "sha256:c8be6b51cedc91859c7bf7630e93637cf36c0e5b8f06c2360eba1c976774225d",
+      "source_anchor": "function clampDim(n: number): number {"
+    },
+    {
+      "item": "encodePattern",
+      "reviewed": true,
+      "intent": "将位图按行主序、字节内高位在前打包并编码为 \"<w>x<h>:<base64>\" 持久化字符串。",
+      "source_span": [
+        102,
+        111
+      ],
+      "tree_path": "fn.encodePattern",
+      "source_hash": "sha256:993fa9f0035ec210bbc082a869b40a4ec14e06dbacb3086c0d973c07c0888096",
+      "source_anchor": "export function encodePattern(bm: Bitmap): string {"
+    },
+    {
+      "item": "b64encode",
+      "reviewed": true,
+      "intent": "独立于宿主 btoa 的纯 JS Base64 编码器，将字节数组按 3 字节一组映射为带 \"=\" 填充的 ASCII 串，确保浏览器/Worker/Node 逐位一致。",
+      "source_span": [
+        113,
+        127
+      ],
+      "tree_path": "fn.b64encode",
+      "source_hash": "sha256:3797ccf5203f31aa5277baf3c892472ebf46bb189dcb39f6407751d13cfad2a3",
+      "source_anchor": "function b64encode(bytes: Uint8Array): string {"
+    },
+    {
+      "item": "decodePattern",
+      "reviewed": true,
+      "intent": "容错解码 \"<w>x<h>:<base64>\" 字符串为 Bitmap：格式非法、尺寸越界或空串一律返回 null 而不抛异常；载荷不足补 0、过长截断，跳过空白与未知字符。",
+      "source_span": [
+        146,
+        163
+      ],
+      "tree_path": "fn.decodePattern",
+      "source_hash": "sha256:51902e9141203b6ab803652ecfb243f48e55537b1be83c8dfd82e4a8b3b9ca8c",
+      "source_anchor": "export function decodePattern(s: string | undefined | null): Bitmap | null {"
+    },
+    {
+      "item": "b64decode",
+      "reviewed": true,
+      "intent": "独立于宿主 atob 的纯 JS Base64 解码器，遇到 \"=\" 终止，忽略换行/空格及非法字符并按 6 位重组字节流。",
+      "source_span": [
+        165,
+        182
+      ],
+      "tree_path": "fn.b64decode",
+      "source_hash": "sha256:9f4bc1481c568aa994b5598e77bc3e93ee5d3b377f76f244fca9af83fee7f7f4",
+      "source_anchor": "function b64decode(payload: string): Uint8Array {"
+    },
+    {
+      "item": "liveCount",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        187,
+        191
+      ],
+      "tree_path": "fn.liveCount",
+      "source_hash": "sha256:94ac46f8314ab79cdd7c6e3255ae3916d94f88913788cf70adecead6adf2bdd9",
+      "source_anchor": "export function liveCount(bm: Bitmap): number {"
+    },
+    {
+      "item": "invertBitmap",
+      "reviewed": true,
+      "intent": "复制位图并将所有格子的 0/1 状态逐格取反。",
+      "source_span": [
+        193,
+        197
+      ],
+      "tree_path": "fn.invertBitmap",
+      "source_hash": "sha256:dc469eb4d508035462d26d1669f40434afeb5d85783b6cfb1b32745f5509ab56",
+      "source_anchor": "export function invertBitmap(bm: Bitmap): Bitmap {"
+    },
+    {
+      "item": "resizeBitmap",
+      "reviewed": true,
+      "intent": "调整位图尺寸：以左上角为锚点拷贝重叠区域，超出旧尺寸的新增区域填 0，未变化时返回克隆副本。",
+      "source_span": [
+        207,
+        218
+      ],
+      "tree_path": "fn.resizeBitmap",
+      "source_hash": "sha256:8f77f6181e783e3206c6aaad2bb5fa855e7898e51077fb91159d5cbe8e1ee4d2",
+      "source_anchor": "export function resizeBitmap(bm: Bitmap, w: number, h: number): Bitmap {"
+    },
+    {
+      "item": "randomBitmap",
+      "reviewed": true,
+      "intent": "使用调用方传入的确定性 rng 按给定密度（默认 0.35）生成随机 0/1 位图。",
+      "source_span": [
+        221,
+        225
+      ],
+      "tree_path": "fn.randomBitmap",
+      "source_hash": "sha256:04162b4396b91c550b39430abe0668213bf26afef0c031893505a7ecdb87c942",
+      "source_anchor": "export function randomBitmap(w: number, h: number, rng: () => number, density = 0.35): Bitmap {"
+    },
+    {
+      "item": "stampCenteredInto",
+      "reviewed": true,
+      "intent": "通用居中盖印器：计算居中偏移 (gw-bm.w)/2 与 (gh-bm.h)/2，越界裁剪，对位图中每个活格调用 set(index) 写入目标线性数组。",
+      "source_span": [
+        237,
+        257
+      ],
+      "tree_path": "fn.stampCenteredInto",
+      "source_hash": "sha256:be0189a4483f5754511e648a4dcb3fa354ad4f79bcaea752296439203eb404f1",
+      "source_anchor": "export function stampCenteredInto("
+    },
+    {
+      "item": "stampCentered",
+      "reviewed": true,
+      "intent": "将 2D 位图居中裁剪盖印进 Uint8Array 网格，活格写入指定 value（默认 1）。",
+      "source_span": [
+        266,
+        276
+      ],
+      "tree_path": "fn.stampCentered",
+      "source_hash": "sha256:c938383a5bc849080c461f3942443e40e90573e799875fbb4dfaf77355445b0d",
+      "source_anchor": "export function stampCentered("
+    },
+    {
+      "item": "stampRowInto",
+      "reviewed": true,
+      "intent": "一维元胞自动机初始行通用盖印器：仅读取位图第 0 行居中映射进长度 w 的行内下标并触发 set 回调。",
+      "source_span": [
+        279,
+        287
+      ],
+      "tree_path": "fn.stampRowInto",
+      "source_hash": "sha256:a4ee32328ce7afad41d7f9a4ab75c8bc713876ea94a06712132cde0e408170e1",
+      "source_anchor": "export function stampRowInto(w: number, bm: Bitmap, set: (index: number) => void): void {"
+    },
+    {
+      "item": "stampRow",
+      "reviewed": true,
+      "intent": "将位图第 0 行居中裁剪盖印到一维 Uint8Array 初始行中，活格写入 value（默认 1）。",
+      "source_span": [
+        295,
+        299
+      ],
+      "tree_path": "fn.stampRow",
+      "source_hash": "sha256:037fcc9eed042c9a0a597ffdc155329ae990433b52aae152fe10fb29b21c4e52",
+      "source_anchor": "export function stampRow(row: Uint8Array, w: number, bm: Bitmap, value = 1): void {"
+    },
+    {
+      "item": "patternFromParam",
+      "reviewed": true,
+      "intent": "从参数值安全解析图案位图：非字符串、空串或非法串一律返回 null 而不抛异常。",
+      "source_span": [
+        310,
+        313
+      ],
+      "tree_path": "fn.patternFromParam",
+      "source_hash": "sha256:a01d72198983c6c9edcc848f70552c06d795f3ab142d3ef071d1c407c26a13a3",
+      "source_anchor": "export function patternFromParam(value: unknown): Bitmap | null {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "screen-jump.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:384f624804eb6f67e56a6b09e0cd451dea0c13073e40b2e415bf7ad9a47cd07b",
+      "source_anchor": "export const id = 'screen-jump';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:208026a9912dc820c3b4b48bfb0efee96cd29816225d175f85a1d53f8bac0f60",
+      "source_anchor": "export const nameKey = 'fx.screenJump';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义画面滚卷特效参数：滚卷方向 direction（vertical / horizontal）、位移混合强度 intensity（0..1，默认 0.5）、分段抽动幅度 jerk（0..0.5，curve 2，默认 0）、抽动速率 jerkRate（0.5..30，仅 jerk > 0 时可见）与 clockParams 滚卷速度 speed（0..5，默认 1）。",
+      "source_span": [
+        6,
+        46
+      ],
+      "source_hash": "sha256:81f9c83eb85eafa84ded592941de6e272e5be3a90c1a870247f63f727a508350",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

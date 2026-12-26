@@ -1,0 +1,343 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ledger.ts",
+  "specs": [
+    {
+      "item": "AssetMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        37
+      ],
+      "tree_path": "type.AssetMode",
+      "source_hash": "sha256:b812c054ff2d630be9d36c3edab8825b2ea60c48e957b1cda2bd4b9ae8d81e97",
+      "source_anchor": "export type AssetMode = 'linked' | 'bundled' | 'generated';"
+    },
+    {
+      "item": "LocationKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        38,
+        38
+      ],
+      "tree_path": "type.LocationKind",
+      "source_hash": "sha256:95d4f1265dccdb010a40a6f3558b93acde910894dc2ff78813bda525728f6b34",
+      "source_anchor": "export type LocationKind = 'project' | 'local';"
+    },
+    {
+      "item": "LocationSeen",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        45
+      ],
+      "tree_path": "interface.LocationSeen",
+      "source_hash": "sha256:5b7ab8b482eb4a875f64438533ba266a257f47a35a59e307818692dae8e77694",
+      "source_anchor": "export interface LocationSeen {"
+    },
+    {
+      "item": "AssetLocation",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        53,
+        58
+      ],
+      "tree_path": "interface.AssetLocation",
+      "source_hash": "sha256:fd61fca4dd205c3be8448fa055d675d1298709cb9d2bc7347526bda818d1ce33",
+      "source_anchor": "export interface AssetLocation {"
+    },
+    {
+      "item": "AssetEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        60,
+        77
+      ],
+      "tree_path": "interface.AssetEntry",
+      "source_hash": "sha256:574451a7525452899866074d108961c69792218f790f4ec461d3d260b354a6b4",
+      "source_anchor": "export interface AssetEntry {"
+    },
+    {
+      "item": "AssetLedger",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        79,
+        82
+      ],
+      "tree_path": "interface.AssetLedger",
+      "source_hash": "sha256:29b90f27b054a366ac7181734422c9dfb5db669c24f470c5b3017641e12942e8",
+      "source_anchor": "export interface AssetLedger {"
+    },
+    {
+      "item": "createLedger",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        86
+      ],
+      "tree_path": "fn.createLedger",
+      "source_hash": "sha256:d86bfcde7186c9371407011880ae8769f40f9a9fd314354f5105487acf222edf",
+      "source_anchor": "export function createLedger(): AssetLedger {"
+    },
+    {
+      "item": "locationOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        91,
+        93
+      ],
+      "tree_path": "fn.locationOf",
+      "source_hash": "sha256:9f473b03ec6407d308ffb1255d99342088b8213c43c483e6776b165a0bb0985e",
+      "source_anchor": "export function locationOf(entry: AssetEntry, kind: LocationKind): AssetLocation | null {"
+    },
+    {
+      "item": "projectPath",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        96,
+        98
+      ],
+      "tree_path": "fn.projectPath",
+      "source_hash": "sha256:946769bab893e9c773f8e140d53d89f7c51225b5d13209aac0d5787d2cad86e6",
+      "source_anchor": "export function projectPath(entry: AssetEntry): string | null {"
+    },
+    {
+      "item": "localPath",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        101,
+        103
+      ],
+      "tree_path": "fn.localPath",
+      "source_hash": "sha256:d90b5c68e74bf3698a2f916fc6cca5e326e27eb87dd09b1c532504b834c246d1",
+      "source_anchor": "export function localPath(entry: AssetEntry): string | null {"
+    },
+    {
+      "item": "parseLedger",
+      "reviewed": true,
+      "intent": "容错解析 assets.json：空文本、JSON 损坏或非对象返回空台账与警告；高版本号记警告但继续读取；逐条调用 normalizeEntry 清洗并丢弃无效条目。",
+      "source_span": [
+        113,
+        141
+      ],
+      "tree_path": "fn.parseLedger",
+      "source_hash": "sha256:e5602a3a4491d94ea545abeac7730d138f7ba584531144b84ef8f1456ef91b1b",
+      "source_anchor": "export function parseLedger(json: string | null | undefined): { ledger: AssetLedger; warnings: string[] } {"
+    },
+    {
+      "item": "normalizeEntry",
+      "reviewed": true,
+      "intent": "清洗单条台账数据：校验 kind 属于 audio/image/video（不符返回 null），归一化 mode、content 与 locations，仅在 retained===true 时输出该字段。",
+      "source_span": [
+        143,
+        167
+      ],
+      "tree_path": "fn.normalizeEntry",
+      "source_hash": "sha256:17fa4a7a3adf3fbf52a8b8b43499c1ab7a454bdd0012b2b670a2bde427772220",
+      "source_anchor": "function normalizeEntry(id: string, v: unknown): AssetEntry | null {"
+    },
+    {
+      "item": "normalizeContent",
+      "reviewed": true,
+      "intent": "校验内容身份具备数值 size 与非空字符串 fp，不符合则返回 null。",
+      "source_span": [
+        169,
+        174
+      ],
+      "tree_path": "fn.normalizeContent",
+      "source_hash": "sha256:30a1ca132c843327f683d40c3fc4cf9963c88ea3810aac09157e73ac3729b983",
+      "source_anchor": "function normalizeContent(v: unknown): AssetContent | null {"
+    },
+    {
+      "item": "normalizeLocations",
+      "reviewed": true,
+      "intent": "清洗 locations 数组（按 project/local 类型各最多保留一条），并把旧版顶层 path/bytes 兼容转换为 project 位置。",
+      "source_span": [
+        176,
+        206
+      ],
+      "tree_path": "fn.normalizeLocations",
+      "source_hash": "sha256:a8516038ffeea4e4e2eebf9248991f2f9e0f4f178b595f35cf47b3c642ad7ce6",
+      "source_anchor": "function normalizeLocations(o: {"
+    },
+    {
+      "item": "normalizeSeen",
+      "reviewed": true,
+      "intent": "规范化 LocationSeen 观测状态字段，缺失或类型不符的子项置 null，非对象返回 null。",
+      "source_span": [
+        208,
+        216
+      ],
+      "tree_path": "fn.normalizeSeen",
+      "source_hash": "sha256:5a92c5084c59ea5e528a7150ec753586333f9e0e2ee6b95f27ea9a030424cda0",
+      "source_anchor": "function normalizeSeen(v: unknown): LocationSeen | null {"
+    },
+    {
+      "item": "serializeLedger",
+      "reviewed": true,
+      "intent": "按条目 id 升序排列并规范化每条结构后输出格式化 JSON（带尾部换行），保证相同逻辑台账产生确定性字节。",
+      "source_span": [
+        222,
+        228
+      ],
+      "tree_path": "fn.serializeLedger",
+      "source_hash": "sha256:1e630a5f8268c63a9725503b5745e7c9b745f9b51ba643e25b8dc6765a74daa4",
+      "source_anchor": "export function serializeLedger(ledger: AssetLedger): string {"
+    },
+    {
+      "item": "canonical",
+      "reviewed": true,
+      "intent": "固定 AssetEntry 的字段输出顺序，并将 locations 固定按 local 在前、project 在后排序。",
+      "source_span": [
+        230,
+        242
+      ],
+      "tree_path": "fn.canonical",
+      "source_hash": "sha256:7c632376b472a2177bb21f2d7316216262b491be4e00095538acaa224e2743b5",
+      "source_anchor": "function canonical(e: AssetEntry): AssetEntry {"
+    },
+    {
+      "item": "LedgerDiff",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        246,
+        258
+      ],
+      "tree_path": "interface.LedgerDiff",
+      "source_hash": "sha256:b809b2fa5820f0315a54eaaba2a4ecfc8ec8bc2f9ffda6b77d3cafe7902b33ca",
+      "source_anchor": "export interface LedgerDiff {"
+    },
+    {
+      "item": "diffLedger",
+      "reviewed": true,
+      "intent": "对比前后台账条目，按存在性与 sameAsset 判据分为 added、removed、changed 与 unchanged 四组。",
+      "source_span": [
+        266,
+        282
+      ],
+      "tree_path": "fn.diffLedger",
+      "source_hash": "sha256:b9cd42401e79727f7235e95693f6aa00dd9891729118e90b234fa98f95fd5713",
+      "source_anchor": "export function diffLedger(prev: AssetLedger, next: AssetLedger): LedgerDiff {"
+    },
+    {
+      "item": "sameAsset",
+      "reviewed": true,
+      "intent": "判断两条台账在 mode、content 与各位置 kind/path 上是否一致（刻意忽略 retained 标志以避免无效重写文件）。",
+      "source_span": [
+        284,
+        298
+      ],
+      "tree_path": "fn.sameAsset",
+      "source_hash": "sha256:b63fe3275b59dfed47e40980b7e22af25f74c8bdc677d31012aef34f30f00640",
+      "source_anchor": "function sameAsset(a: AssetEntry, b: AssetEntry): boolean {"
+    },
+    {
+      "item": "sameContent",
+      "reviewed": true,
+      "intent": "比较两个内容身份：双方均有 fp 时比较 fp，否则比较 size；任一为 null 时要求同为空。",
+      "source_span": [
+        300,
+        304
+      ],
+      "tree_path": "fn.sameContent",
+      "source_hash": "sha256:ece9cc5d734110cb0e7b140f9ebc6e7198ec809b3283d44cab449afb6d9d1553",
+      "source_anchor": "function sameContent(a: AssetContent | null, b: AssetContent | null): boolean {"
+    },
+    {
+      "item": "detectPathConflicts",
+      "reviewed": true,
+      "intent": "扫描所有条目的工程内相对路径，找出被多个不同 assetId 共享的路径碰撞并上报。",
+      "source_span": [
+        313,
+        323
+      ],
+      "tree_path": "fn.detectPathConflicts",
+      "source_hash": "sha256:8a9fda4f069a1eeef7619d41d7b29e51b8af590a1c929316540986ca7978d91e",
+      "source_anchor": "export function detectPathConflicts(ledger: AssetLedger): { path: string; ids: string[] }[] {"
+    },
+    {
+      "item": "relinkPaths",
+      "reviewed": true,
+      "intent": "为含 project 位置的非 generated 条目按 assetRelPath 重算工程相对路径，保持 local 位置不变。",
+      "source_span": [
+        326,
+        341
+      ],
+      "tree_path": "fn.relinkPaths",
+      "source_hash": "sha256:d77888ee7ef98399f638195d3b55e9866454f665b2c5191a66bd8b7e28c7f029",
+      "source_anchor": "export function relinkPaths(ledger: AssetLedger): AssetLedger {"
+    },
+    {
+      "item": "DiskProbe",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        345,
+        349
+      ],
+      "tree_path": "interface.DiskProbe",
+      "source_hash": "sha256:94cf496f414493ce8366865d16f8ae285023d9c451766f97367770132a3d0f08",
+      "source_anchor": "export interface DiskProbe {"
+    },
+    {
+      "item": "IssueKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        351,
+        351
+      ],
+      "tree_path": "type.IssueKind",
+      "source_hash": "sha256:bcca4e16f7268eb06bfb2c55deefeec2d06cccb92cd3ea84ee255de62318ccc5",
+      "source_anchor": "export type IssueKind = 'missing' | 'changed' | 'unhashed' | 'untracked';"
+    },
+    {
+      "item": "IssueSeverity",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        352,
+        352
+      ],
+      "tree_path": "type.IssueSeverity",
+      "source_hash": "sha256:cfeb07575600f5fc6941ba981b5037782c8ebfc4ede6fea3dc60a68e7d34e656",
+      "source_anchor": "export type IssueSeverity = 'error' | 'warning' | 'info';"
+    },
+    {
+      "item": "AssetIssue",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        354,
+        360
+      ],
+      "tree_path": "interface.AssetIssue",
+      "source_hash": "sha256:2e62fb6dc426e6cbafd0834f836af48a4f0978ede13491894f52c0c1c2e3b62f",
+      "source_anchor": "export interface AssetIssue {"
+    },
+    {
+      "item": "auditLedger",
+      "reviewed": true,
+      "intent": "核对台账与磁盘探测结果：跳过 generated、无工程副本与 retained（仍计入已跟踪），按缺失/指纹或尺寸变更/无哈希生成问题，并把 diskPaths 中未跟踪文件报为 untracked。",
+      "source_span": [
+        376,
+        461
+      ],
+      "tree_path": "fn.auditLedger",
+      "source_hash": "sha256:c8d76cf382b76b39a695e8751ea74bc0c0b45d861f61d73b562ed85fdcac6de9",
+      "source_anchor": "export async function auditLedger("
+    }
+  ]
+}

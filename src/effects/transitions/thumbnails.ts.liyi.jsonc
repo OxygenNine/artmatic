@@ -1,0 +1,89 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "thumbnails.ts",
+  "specs": [
+    {
+      "item": "TRANSITION_THUMB_PREFIX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:90f7daa26a9e213717e4b6ae027c8c029ba57366f7bc5ad3e4ee52dab6577ed1",
+      "source_anchor": "export const TRANSITION_THUMB_PREFIX = 'trthumb:';"
+    },
+    {
+      "item": "TransitionThumbBaseId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        33
+      ],
+      "tree_path": "type.TransitionThumbBaseId",
+      "source_hash": "sha256:de9a68f6a430a647a993f83816513f673837144ea9c17b695d141f8f6f04e4f6",
+      "source_anchor": "export type TransitionThumbBaseId = 'from' | 'to';"
+    },
+    {
+      "item": "TransitionThumbBase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        95,
+        98
+      ],
+      "tree_path": "interface.TransitionThumbBase",
+      "source_hash": "sha256:1ba3501f24e69c3fffa08bf3f16eb347cbc6c599ad31e7e42bc99af31751357a",
+      "source_anchor": "export interface TransitionThumbBase {"
+    },
+    {
+      "item": "TRANSITION_THUMB_BASES",
+      "reviewed": true,
+      "intent": "转场选择器缩略图使用的冷暖双极底图定义数组（暖色出画图 from 与冷色栅格圆环入画图 to，均带亮边框以凸显位移与擦除）。",
+      "source_span": [
+        100,
+        103
+      ],
+      "source_hash": "sha256:3a7895b0d898885f38973debed0da01d0ce4a34e3ccf54c438b2e608b5d57e88",
+      "source_anchor": "export const TRANSITION_THUMB_BASES: TransitionThumbBase[] = ["
+    },
+    {
+      "item": "transitionThumbBase",
+      "reviewed": true,
+      "intent": "按底图 id 查找转场缩略图底图定义，未找到返回 null。",
+      "source_span": [
+        105,
+        107
+      ],
+      "tree_path": "fn.transitionThumbBase",
+      "source_hash": "sha256:7feec8f158665ef1fa619790baced211b25c91053b5c1bb29cb0d3e4a8283b7b",
+      "source_anchor": "export function transitionThumbBase(id: string): TransitionThumbBase | null {"
+    },
+    {
+      "item": "transitionThumbGeneratorId",
+      "reviewed": true,
+      "intent": "将 TransitionThumbBaseId 编码为带 trthumb: 前缀的伪生成器 id，供转场缩略图渲染器拦截。",
+      "source_span": [
+        110,
+        112
+      ],
+      "tree_path": "fn.transitionThumbGeneratorId",
+      "source_hash": "sha256:99224a121253d6f2812b8d5323c8dc10613e709a7db5436b7c9315ee48e62cab",
+      "source_anchor": "export function transitionThumbGeneratorId(id: TransitionThumbBaseId): string {"
+    },
+    {
+      "item": "isTransitionThumbGeneratorId",
+      "reviewed": true,
+      "intent": "判断给定 id 是否为带 trthumb: 前缀的转场缩略图伪生成器 id。",
+      "source_span": [
+        114,
+        116
+      ],
+      "tree_path": "fn.isTransitionThumbGeneratorId",
+      "source_hash": "sha256:eda7fa6eb75efc591a02984d2ddf7b39566203e0cf08d8aa793f2b7766a342e1",
+      "source_anchor": "export function isTransitionThumbGeneratorId(id: string): boolean {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "stylize-glitch.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:16ca6ef6625e5e17175954abc4a9f53d86e6e66059d6c3e60c47a7d3519c5a88",
+      "source_anchor": "export const id = 'stylize-glitch';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:e3e12bc56774aaa351c29c156baedb5cb6252edf1a86753847dc0f47225a910d",
+      "source_anchor": "export const nameKey = 'fx.stylizeGlitch';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义风格化故障特效参数：随机矩形最大尺寸比例 level（0..1，默认 0.5）、clockParams 重掷频率 rate（1..120，默认 30）、矩形数量 count（1..10，默认 4）与渲染样式 mode（random / invert / dither / hue）。",
+      "source_span": [
+        6,
+        22
+      ],
+      "source_hash": "sha256:cb567d3650e39098cec36694dac5872d4cd36a349c35aa3174dbd61c45c14fac",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

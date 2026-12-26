@@ -1,0 +1,89 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/lut-cube.ts",
+  "specs": [
+    {
+      "item": "ParsedLut",
+      "reviewed": true,
+      "intent": "解析后的 3D LUT 数据结构：每边节点数 2..64，按 OpenGL TEXTURE_3D（R 最快、G 次之、B 最慢）排列且值域归一化到 0..1。",
+      "source_span": [
+        23,
+        30
+      ],
+      "tree_path": "interface.ParsedLut",
+      "source_hash": "sha256:e00a4d91269a1f599398d3a168c1ad4808c2c21533e4ee1a71010f0273e2ad23",
+      "source_anchor": "export interface ParsedLut {"
+    },
+    {
+      "item": "LutParseError",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        32
+      ],
+      "tree_path": "type.LutParseError",
+      "source_hash": "sha256:12f7daad2bfb25521659e6f95ecd8604eca034264f482a6deb41c2fa5fddb8ab",
+      "source_anchor": "export type LutParseError = 'no-size' | 'bad-size' | 'bad-number' | 'short-data' | 'bad-domain';"
+    },
+    {
+      "item": "LutParseResult",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        34
+      ],
+      "tree_path": "type.LutParseResult",
+      "source_hash": "sha256:9cd7959fe0def42f7812432a606f9677208ff011875f7a37098a94f4c2d9f390",
+      "source_anchor": "export type LutParseResult = { ok: true; lut: ParsedLut } | { ok: false; reason: LutParseError };"
+    },
+    {
+      "item": "MAX_SIZE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:f4cf201182c8fb5c9faeba56cf2472399831a236e1693a8a1122815ce2c9d80e",
+      "source_anchor": "const MAX_SIZE = 64;"
+    },
+    {
+      "item": "parseCubeLut",
+      "reviewed": true,
+      "intent": "永不抛错地解析 Adobe .cube 文本（兼容 BOM、CRLF/LF、注释、扩展键及 1D/3D 定义），按 DOMAIN_MIN/MAX 归一化并将 1D LUT 精确展开为 3D RGBA Float32Array。",
+      "source_span": [
+        45,
+        134
+      ],
+      "tree_path": "fn.parseCubeLut",
+      "source_hash": "sha256:629c5b4d33fe9fe9a8623b7ceae0e837c2b86a93ffb5f02d1dd0e980bae30ca5",
+      "source_anchor": "export function parseCubeLut(text: string): LutParseResult {"
+    },
+    {
+      "item": "readTriple",
+      "reviewed": true,
+      "intent": "从单行文本跳过前导关键字后解析三个有限浮点数，支持空白或逗号分隔，不足或非法返回 null。",
+      "source_span": [
+        137,
+        145
+      ],
+      "tree_path": "fn.readTriple",
+      "source_hash": "sha256:3e91c8dfba75ba18401426f37ae129382d11cd30039d7b383953be22fcbd3ce6",
+      "source_anchor": "function readTriple(line: string, skip = 0): [number, number, number] | null {"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        147,
+        147
+      ],
+      "source_hash": "sha256:23673f53943fe79ae0d9e46421f0d1a25d1e7761106ae128c671904587f4d88e",
+      "source_anchor": "const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);"
+    }
+  ]
+}

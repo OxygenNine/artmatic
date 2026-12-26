@@ -1,0 +1,211 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "main.ts",
+  "specs": [
+    {
+      "item": "fail",
+      "reviewed": true,
+      "intent": "向 stderr 输出错误信息并以状态码 1 终止进程（返回 never 供 TS 控制流收窄）。",
+      "source_span": [
+        41,
+        44
+      ],
+      "tree_path": "fn.fail",
+      "source_hash": "sha256:e303bbae224cc6d68d883dcca0c7b2b42dd9a4337edb6ba63561ec9c7f841d9d",
+      "source_anchor": "function fail(msg: string): never {"
+    },
+    {
+      "item": "Args",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        48,
+        51
+      ],
+      "tree_path": "interface.Args",
+      "source_hash": "sha256:11acf43e6abb380f520a2d51a12de6fa33f70e0fabc0c31496ca8f8bcfce702c",
+      "source_anchor": "interface Args {"
+    },
+    {
+      "item": "parseArgs",
+      "reviewed": true,
+      "intent": "解析位置参数与 --key=val / --key val / 布尔 --flag 参数（下一项以 '-' 开头时视为布尔 true）。",
+      "source_span": [
+        53,
+        78
+      ],
+      "tree_path": "fn.parseArgs",
+      "source_hash": "sha256:e6f710798b8cac751e5fa1535b32ab9ffbe6c45128b05f9b942f00742f1b11f3",
+      "source_anchor": "function parseArgs(argv: string[]): Args {"
+    },
+    {
+      "item": "numberFlag",
+      "reviewed": true,
+      "intent": "读取数值型命令行标志并校验有限性，缺失时使用 fallback 或调用 fail 退出。",
+      "source_span": [
+        80,
+        89
+      ],
+      "tree_path": "fn.numberFlag",
+      "source_hash": "sha256:fb6e339043935b1c296aba769ab47cc03e8ee3664efa33d5276b798c009ca150",
+      "source_anchor": "function numberFlag(flags: Record<string, string>, name: string, fallback?: number): number {"
+    },
+    {
+      "item": "parseResolution",
+      "reviewed": true,
+      "intent": "解析形如 WxH 或 W×H 的分辨率字符串为 { w, h } 对象，格式不匹配时报错退出。",
+      "source_span": [
+        91,
+        95
+      ],
+      "tree_path": "fn.parseResolution",
+      "source_hash": "sha256:f2ce9c981c5c691a38d73867a076495bbe35bfba3cd0c7f2ae7ec050b64d55ff",
+      "source_anchor": "function parseResolution(raw: string): { w: number; h: number } {"
+    },
+    {
+      "item": "projectPath",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        102,
+        104
+      ],
+      "tree_path": "fn.projectPath",
+      "source_hash": "sha256:415c71781f22152c5fd2413630e1caa23f5473105edb48abd107f9bb7cb8bfc5",
+      "source_anchor": "function projectPath(dir: string): string {"
+    },
+    {
+      "item": "readProject",
+      "reviewed": true,
+      "intent": "读取工程目录下 project.json，解析 JSON 后通过 migrateProject 完成版本迁移与校验，异常时退出。",
+      "source_span": [
+        107,
+        122
+      ],
+      "tree_path": "fn.readProject",
+      "source_hash": "sha256:866e37fc9308e45bddec14a7ea4ee53474eed95222e71ced9f4b53c602779ac8",
+      "source_anchor": "function readProject(dir: string): { project: Project; fromVersion: number } {"
+    },
+    {
+      "item": "writeProject",
+      "reviewed": true,
+      "intent": "原子写出 project.json：若原文件存在先备份为 project.json.bak，再写临时文件并重命名覆盖。",
+      "source_span": [
+        131,
+        144
+      ],
+      "tree_path": "fn.writeProject",
+      "source_hash": "sha256:8bbdd914f7f237e50b62711f9f30836c318835e1fde0d4e07ee79b8c6782ede0",
+      "source_anchor": "function writeProject(dir: string, project: Project): void {"
+    },
+    {
+      "item": "editProject",
+      "reviewed": true,
+      "intent": "读取工程并构造 ProjectStore 执行回调修改，仅当序列化结果发生变化时写回磁盘。",
+      "source_span": [
+        147,
+        155
+      ],
+      "tree_path": "fn.editProject",
+      "source_hash": "sha256:a874836e3d3e47fc96e9228d79f0c6186284e62327ff751d9ea1ca5c99a0aca1",
+      "source_anchor": "function editProject(dir: string, fn: (store: ProjectStore) => void): boolean {"
+    },
+    {
+      "item": "cmdNew",
+      "reviewed": true,
+      "intent": "创建含默认视觉轨 V1 与音频轨 A1 的空白工程并写入目标目录（若已有 project.json 则拒绝覆盖）。",
+      "source_span": [
+        159,
+        176
+      ],
+      "tree_path": "fn.cmdNew",
+      "source_hash": "sha256:949a4d4f518ce990ef715a8802a7622d8a183574e08b16348c8b29b64463f736",
+      "source_anchor": "function cmdNew(args: Args): void {"
+    },
+    {
+      "item": "cmdValidate",
+      "reviewed": true,
+      "intent": "校验指定目录的工程文件并输出 schema 迁移状态、轨道/片段数量、分辨率、重叠策略与节拍信息。",
+      "source_span": [
+        180,
+        189
+      ],
+      "tree_path": "fn.cmdValidate",
+      "source_hash": "sha256:b47f74a047927fdd6f1fb44683600dcacae3607e8d7723f5ff1367eee815a0c4",
+      "source_anchor": "function cmdValidate(args: Args): void {"
+    },
+    {
+      "item": "cmdClip",
+      "reviewed": true,
+      "intent": "通过 ProjectStore 执行 clip add/rm/mv/split 子命令：新增纯色或算法片段、按 ID 删除、移动并结算重叠位置及按秒数切分片段。",
+      "source_span": [
+        193,
+        266
+      ],
+      "tree_path": "fn.cmdClip",
+      "source_hash": "sha256:70a10516cad4eb599af98e95d635322230d835accd27868f499b914cf89aa677",
+      "source_anchor": "function cmdClip(args: Args): void {"
+    },
+    {
+      "item": "Diff",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        270,
+        272
+      ],
+      "tree_path": "interface.Diff",
+      "source_hash": "sha256:c818ff6a9a7e3be77ea82a65a031930c2c344278d9e0003db1968ed7e62f89c8",
+      "source_anchor": "interface Diff {"
+    },
+    {
+      "item": "semanticDiff",
+      "reviewed": true,
+      "intent": "按对象 ID 与轨道顺序比对两份工程的语义差异（全局标量、片段区间/来源/变换/转场/特效链及轨道增删启停与合成层序），忽略键序与缩进差异。",
+      "source_span": [
+        281,
+        345
+      ],
+      "tree_path": "fn.semanticDiff",
+      "source_hash": "sha256:602569e657326216bf6f2c6b2be81c29c3c95d8a6477b80201d59e3935a78ead",
+      "source_anchor": "function semanticDiff(a: Project, b: Project, labelA: string, labelB: string): Diff {"
+    },
+    {
+      "item": "cmdDiff",
+      "reviewed": true,
+      "intent": "对比两个工程目录的语义差异并打印摘要，存在差异时以退出码 1 结束进程。",
+      "source_span": [
+        347,
+        361
+      ],
+      "tree_path": "fn.cmdDiff",
+      "source_hash": "sha256:d1b443c1c4f86df0e9fa0385fe557b785a10cebc6c73bd1349b45a9cf343d97b",
+      "source_anchor": "function cmdDiff(args: Args): void {"
+    },
+    {
+      "item": "printHelp",
+      "reviewed": true,
+      "intent": "向标准输出打印 Artmatic 工程 CLI 的子命令与选项说明。",
+      "source_span": [
+        365,
+        379
+      ],
+      "tree_path": "fn.printHelp",
+      "source_hash": "sha256:a4bdf648bfbc19ac25921a8be60e6386a29cda4b033ef1de7e77bc471f01a326",
+      "source_anchor": "function printHelp(): void {"
+    },
+    {
+      "item": "runCli",
+      "reviewed": true,
+      "intent": "CLI 主分发入口：解析 argv 并路由至 new、validate、clip、diff 或帮助输出。",
+      "source_span": [
+        383,
+        403
+      ],
+      "tree_path": "fn.runCli",
+      "source_hash": "sha256:565e40db657af1ed9fc813ee67057aa24fd29b9093a9de47798885a1993cdbb0",
+      "source_anchor": "export function runCli(argv: string[]): void {"
+    }
+  ]
+}

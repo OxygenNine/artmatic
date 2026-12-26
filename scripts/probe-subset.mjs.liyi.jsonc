@@ -1,0 +1,42 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "probe-subset.mjs",
+  "specs": [
+    {
+      "item": "loadHb",
+      "reviewed": true,
+      "intent": "读取并实例化 harfbuzz-subset.wasm，返回导出函数表。",
+      "source_span": [
+        14,
+        18
+      ],
+      "tree_path": "fn.loadHb",
+      "source_hash": "sha256:14c10f517ab0006bdb1dbf52cf60cc9da7b1f3a85874e42213462f2f935f53d6",
+      "source_anchor": "async function loadHb() {"
+    },
+    {
+      "item": "subset",
+      "reviewed": true,
+      "intent": "将字体字节拷入 HarfBuzz WASM 堆、写入字符码点集合执行子集化并拷出结果后释放全部 WASM 资源。",
+      "source_span": [
+        20,
+        49
+      ],
+      "tree_path": "fn.subset",
+      "source_hash": "sha256:65605cabc9f0f0cb3f829b581aaee9693f78a556c677d9f91b0271ff7b0b9793",
+      "source_anchor": "function subset(h, src /* Uint8Array */, glyphs) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "加载 HarfBuzz WASM 并检查关键导出，随后遍历命令行传入的字体文件执行固定中文混排文本子集化测试，打印体积压缩率、耗时与 SFNT 魔数。",
+      "source_span": [
+        51,
+        78
+      ],
+      "source_hash": "sha256:07aa97d1fa465d48e3d4a70c813f55553edd6e18c11cfc43b26d8e02b17afe1a",
+      "source_anchor": "const wasmSize = (await readFile(WASM)).byteLength;"
+    }
+  ]
+}

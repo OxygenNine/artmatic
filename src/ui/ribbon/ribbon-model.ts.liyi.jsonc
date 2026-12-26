@@ -1,0 +1,430 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ribbon-model.ts",
+  "specs": [
+    {
+      "item": "RibbonItemSize",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        31
+      ],
+      "tree_path": "type.RibbonItemSize",
+      "source_hash": "sha256:6eb026d10c5eaf8d05cc7e82b3f39a6d9b5819e06a39cb631987c43fa1545de9",
+      "source_anchor": "export type RibbonItemSize = 'large' | 'small' | 'icon';"
+    },
+    {
+      "item": "RibbonItemBase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        57
+      ],
+      "tree_path": "interface.RibbonItemBase",
+      "source_hash": "sha256:00d0905c636fe1e3275dfbe7f57f28c3126641556312e95cab179f2d57ae190f",
+      "source_anchor": "export interface RibbonItemBase {"
+    },
+    {
+      "item": "RibbonButtonSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        59,
+        70
+      ],
+      "tree_path": "interface.RibbonButtonSpec",
+      "source_hash": "sha256:37ab05c4275f789099cf3214a286aa0d261b2012f979791f32b5e624c2f7b574",
+      "source_anchor": "export interface RibbonButtonSpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonToggleSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        72,
+        79
+      ],
+      "tree_path": "interface.RibbonToggleSpec",
+      "source_hash": "sha256:654a6f4568d8d76642162718b91a565648b5a389fbe9f6ea322f2a90514a84dd",
+      "source_anchor": "export interface RibbonToggleSpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonSelectSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        81,
+        104
+      ],
+      "tree_path": "interface.RibbonSelectSpec",
+      "source_hash": "sha256:b34b7d2a20b8b769821abc17db2b537fc39183d294b6bc14c2e5f6b34fa1c231",
+      "source_anchor": "export interface RibbonSelectSpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonLiveHooks",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        107,
+        112
+      ],
+      "tree_path": "interface.RibbonLiveHooks",
+      "source_hash": "sha256:51f7c20e29862bdadedc2a9505cd5f984da1e780eab86cff758b2c12eca9f26b",
+      "source_anchor": "export interface RibbonLiveHooks {"
+    },
+    {
+      "item": "RibbonColorSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        114,
+        131
+      ],
+      "tree_path": "interface.RibbonColorSpec",
+      "source_hash": "sha256:c031d469b8a9c64881e9a8428a90e0bd81b068257226a054a953d112c58a7507",
+      "source_anchor": "export interface RibbonColorSpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonMenuItemSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        134,
+        142
+      ],
+      "tree_path": "interface.RibbonMenuItemSpec",
+      "source_hash": "sha256:700b00e39d23c5de7784ac1feee8943dbeb6dd5e4a61348bca3f0043df2dd780",
+      "source_anchor": "export interface RibbonMenuItemSpec {"
+    },
+    {
+      "item": "RibbonMenuSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        152,
+        164
+      ],
+      "tree_path": "interface.RibbonMenuSpec",
+      "source_hash": "sha256:af9966ff1d86908473b14caa97cdb14df2b011d37c0cd704ac0c21d95a99ab36",
+      "source_anchor": "export interface RibbonMenuSpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonMenuNumeric",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        166,
+        177
+      ],
+      "tree_path": "interface.RibbonMenuNumeric",
+      "source_hash": "sha256:1930136ae6063b163a98054b9800e67b12eaa18a8795373e699f8f8dbc932d9b",
+      "source_anchor": "export interface RibbonMenuNumeric extends RibbonLiveHooks {"
+    },
+    {
+      "item": "RibbonThemesSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        186,
+        203
+      ],
+      "tree_path": "interface.RibbonThemesSpec",
+      "source_hash": "sha256:40e5386c0efc7a725288f40ae8a7f209ea93a035cb9a8b965887d0befb762963",
+      "source_anchor": "export interface RibbonThemesSpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonSegmentSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        209,
+        214
+      ],
+      "tree_path": "interface.RibbonSegmentSpec",
+      "source_hash": "sha256:c149afd947c6ff7af8cd2c31664eb81766c090116c68a481c274abdca15b13f6",
+      "source_anchor": "export interface RibbonSegmentSpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonNumberSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        220,
+        229
+      ],
+      "tree_path": "interface.RibbonNumberSpec",
+      "source_hash": "sha256:a80c8a55b8650e8e406cbc3dd3a3ec9b82e433ef75bbf8a75c2b9a23fc7bedc8",
+      "source_anchor": "export interface RibbonNumberSpec extends RibbonItemBase, RibbonLiveHooks {"
+    },
+    {
+      "item": "GalleryCard",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        232,
+        250
+      ],
+      "tree_path": "interface.GalleryCard",
+      "source_hash": "sha256:54e67c66c0abea21f80766faad4c4dcbd13075825d8ec4742c3fc116efb12d1f",
+      "source_anchor": "export interface GalleryCard {"
+    },
+    {
+      "item": "RibbonGallerySpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        259,
+        265
+      ],
+      "tree_path": "interface.RibbonGallerySpec",
+      "source_hash": "sha256:6e3469186efe3ed0d0ccb74bb7b35e39a04b76c2b79522b38e310d03d16e97d0",
+      "source_anchor": "export interface RibbonGallerySpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonAnimGallerySpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        277,
+        280
+      ],
+      "tree_path": "interface.RibbonAnimGallerySpec",
+      "source_hash": "sha256:ce613c2613c036d474369466a5422ddb63a8c1ba7f92378a8bf8744ffcece920",
+      "source_anchor": "export interface RibbonAnimGallerySpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonAnimStripSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        288,
+        291
+      ],
+      "tree_path": "interface.RibbonAnimStripSpec",
+      "source_hash": "sha256:a2b7946a003b115ed43d735e122042bf238382c04ebdd11224bbcf837051f3b2",
+      "source_anchor": "export interface RibbonAnimStripSpec extends RibbonItemBase {"
+    },
+    {
+      "item": "RibbonSpacerSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        302,
+        305
+      ],
+      "tree_path": "interface.RibbonSpacerSpec",
+      "source_hash": "sha256:8bc0bea447a81ce02bd9762ee8640ff0a36ab591a251a17a843f4a68198dd8e4",
+      "source_anchor": "export interface RibbonSpacerSpec {"
+    },
+    {
+      "item": "RibbonItemSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        307,
+        319
+      ],
+      "tree_path": "type.RibbonItemSpec",
+      "source_hash": "sha256:345e74ea2dc7c078db8e2326da2698142c5f30865e034e23193e6aa2f9188d20",
+      "source_anchor": "export type RibbonItemSpec ="
+    },
+    {
+      "item": "RibbonGroupDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        321,
+        344
+      ],
+      "tree_path": "interface.RibbonGroupDef",
+      "source_hash": "sha256:62d37e99ba0ca28546695840ff75b7073fa97fc574d215dee477f18ff1440ce7",
+      "source_anchor": "export interface RibbonGroupDef {"
+    },
+    {
+      "item": "RibbonTabDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        346,
+        353
+      ],
+      "tree_path": "interface.RibbonTabDef",
+      "source_hash": "sha256:724650b3628831486271e395dd7021c048158d3ed04af065a734b2e0d7688eaa",
+      "source_anchor": "export interface RibbonTabDef {"
+    },
+    {
+      "item": "DEFAULT_ITEM_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        361,
+        361
+      ],
+      "source_hash": "sha256:c56e38e77692335874a7238415bcf79c8f0bae7ea85556f47aa012b5d4787426",
+      "source_anchor": "export const DEFAULT_ITEM_W = DENSITY.ribbonBtnW;"
+    },
+    {
+      "item": "SMALL_ITEM_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        362,
+        362
+      ],
+      "source_hash": "sha256:59670c1603b6388319be528ed9428cd4671569199fc6b6688d36931cb9f70bf5",
+      "source_anchor": "export const SMALL_ITEM_W = DENSITY.ribbonBtnSmallW;"
+    },
+    {
+      "item": "ICON_ITEM_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        364,
+        364
+      ],
+      "source_hash": "sha256:ef7414d6edd7ff8e1242e5e152d7a401ff1840ed98238b3b318945efaf4c1cd2",
+      "source_anchor": "export const ICON_ITEM_W = DENSITY.ribbonIconW;"
+    },
+    {
+      "item": "MENU_ICON_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        366,
+        366
+      ],
+      "source_hash": "sha256:7989ded5c19b921224e60eed5c5c2a8237eda93419ee9a9fc0e2a678447ce1ce",
+      "source_anchor": "export const MENU_ICON_W = DENSITY.ribbonIconW + 4;"
+    },
+    {
+      "item": "SELECT_ITEM_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        367,
+        367
+      ],
+      "source_hash": "sha256:6272307e766639509653039907bf3df8a6aa19998698ec8059fcfd817cf92e28",
+      "source_anchor": "export const SELECT_ITEM_W = 108;"
+    },
+    {
+      "item": "COLOR_ITEM_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        368,
+        368
+      ],
+      "source_hash": "sha256:22dc151b2f19814e1bca625666b454d1bc7c561820211cd4522b3688a02f0630",
+      "source_anchor": "export const COLOR_ITEM_W = DEFAULT_ITEM_W;"
+    },
+    {
+      "item": "NUMBER_ITEM_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        369,
+        369
+      ],
+      "source_hash": "sha256:0662faa36e217c71b1d31428931c415894d7c79a1430fd1b25126ddc7795ab3d",
+      "source_anchor": "export const NUMBER_ITEM_W = 88;"
+    },
+    {
+      "item": "SEGMENT_OPTION_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        371,
+        371
+      ],
+      "source_hash": "sha256:ef0ac5f54d077b4a7cffcade9fbeb089b31afd257c8e4d20f3c8d607f3bad0f6",
+      "source_anchor": "export const SEGMENT_OPTION_W = 34;"
+    },
+    {
+      "item": "ANIM_STRIP_W",
+      "reviewed": true,
+      "intent": "常驻动画预设条的默认布局宽度常量（640px，恰好露出十余张卡片并在末尾留半张提示可翻页）。",
+      "source_span": [
+        379,
+        379
+      ],
+      "source_hash": "sha256:0759366ebde481f713b0ef630eb991a011d3220bd24698ef544b88451a415101",
+      "source_anchor": "export const ANIM_STRIP_W = 640;"
+    },
+    {
+      "item": "labelWidthPx",
+      "reviewed": true,
+      "intent": "按中日韩全角 10.2px、空格 3px、其余字符 5.8px 乘以缩放系数 scale 并向上取整，估算 Ribbon 按钮标签文本像素宽度以保证组宽预算与渲染严格同源。",
+      "source_span": [
+        391,
+        408
+      ],
+      "tree_path": "fn.labelWidthPx",
+      "source_hash": "sha256:af0df97bfb7eb5a4212868fdd76fd5f51812967750980419f038d87fc0f4c4e5",
+      "source_anchor": "export function labelWidthPx(label: string, scale = 1): number {"
+    },
+    {
+      "item": "sizedWidth",
+      "reviewed": true,
+      "intent": "根据按钮尺寸档位（icon/small/large）及可选标签文本计算带缩放的控件像素宽度。",
+      "source_span": [
+        417,
+        422
+      ],
+      "tree_path": "fn.sizedWidth",
+      "source_hash": "sha256:272dfe17c66d209c26c698b7eeb752eaaa33c4699cbba8445ebc132b04fdce16",
+      "source_anchor": "function sizedWidth(size: RibbonItemSize | undefined, label?: string, scale = 1): number {"
+    },
+    {
+      "item": "itemWidth",
+      "reviewed": true,
+      "intent": "按控件 kind、显式 width、size 与字号缩放 scale 计算单个 Ribbon 控件在布局预算中占用的像素宽度（spacer 占 0）。",
+      "source_span": [
+        428,
+        457
+      ],
+      "tree_path": "fn.itemWidth",
+      "source_hash": "sha256:2cdbbbb1a5ffeb469b7e80c3259b5f884e1cb656a5c062c536cf2cf8f98468ca",
+      "source_anchor": "export function itemWidth(item: RibbonItemSpec, scale = 1): number {"
+    },
+    {
+      "item": "TabResolution",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        461,
+        465
+      ],
+      "tree_path": "interface.TabResolution",
+      "source_hash": "sha256:ddbf32b376a7aff07507c8c6faa57fe657f47649cf39d751b70ccb95fae9f23d",
+      "source_anchor": "export interface TabResolution {"
+    },
+    {
+      "item": "resolveVisibleTabs",
+      "reviewed": true,
+      "intent": "过滤出常驻 Tab 与当前激活的 contextual Tab 并按 order 排序；当原 activeId 不可见时回落至首个非 contextual Tab（否则取首项）。",
+      "source_span": [
+        475,
+        487
+      ],
+      "tree_path": "fn.resolveVisibleTabs",
+      "source_hash": "sha256:1cc62e755908d759ea3204712c765d151e109dd868ac2be198aad9c09d09f2b7",
+      "source_anchor": "export function resolveVisibleTabs("
+    },
+    {
+      "item": "contextualTabIds",
+      "reviewed": true,
+      "intent": "根据选区元素类型推导激活的上下文 Tab 集合（含图形→shape-format、含图片→image-format）；当 soleGroup 为真时排他性地仅保留 group-format。",
+      "source_span": [
+        490,
+        504
+      ],
+      "tree_path": "fn.contextualTabIds",
+      "source_hash": "sha256:3d9dd2d8cccdd4777ba3d0822049bb104aae298382989766d7c0154536c0ff49",
+      "source_anchor": "export function contextualTabIds("
+    }
+  ]
+}

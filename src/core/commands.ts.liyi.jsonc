@@ -1,0 +1,198 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/commands.ts",
+  "specs": [
+    {
+      "item": "snapshotBytes",
+      "reviewed": true,
+      "intent": "以 UTF-16 最坏情况（length * 2）估算 JSON 快照在 JS 堆中的字节上界。",
+      "source_span": [
+        22,
+        24
+      ],
+      "tree_path": "fn.snapshotBytes",
+      "source_hash": "sha256:0a3ce323eacf8affc779ad5b28144e41d1a7051b65253bff9f4f25ed36363e37",
+      "source_anchor": "export function snapshotBytes(json: string): number {"
+    },
+    {
+      "item": "MIN_KEPT_STEPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:d5da259883c490e643fac1bc82f41676c6b1b62704062672256804243ed54535",
+      "source_anchor": "const MIN_KEPT_STEPS = 2;"
+    },
+    {
+      "item": "CommandStack",
+      "reviewed": true,
+      "intent": "基于整工程 JSON 快照对换的事务式撤销/重做栈，增量跟踪栈字节占用并按动态容量预算裁剪。",
+      "source_span": [
+        33,
+        206
+      ],
+      "tree_path": "class.CommandStack",
+      "source_hash": "sha256:c5fe681dadbd112bebb881204c0ab1fefede090f00b1d5602c0a4e3461131cf1",
+      "source_anchor": "export class CommandStack {"
+    },
+    {
+      "item": "CommandStack.commit",
+      "reviewed": true,
+      "intent": "执行单次修改回调，仅在快照实际变化时触发：非事务期间压入 undo 并清空 redo，事务期间仅触发 onChange 重绘而不生成中间撤销记录。",
+      "source_span": [
+        66,
+        73
+      ],
+      "tree_path": "class.CommandStack::method.commit",
+      "source_hash": "sha256:63488a2644d3d85d806dc5fbde8453e59d5b0955937e8d50cbee149bdbacdedd",
+      "source_anchor": "  commit(label: string, fn: () => void): boolean {"
+    },
+    {
+      "item": "CommandStack.beginTx",
+      "reviewed": true,
+      "intent": "开启手势或复合操作事务并记录起点快照。",
+      "source_span": [
+        76,
+        79
+      ],
+      "tree_path": "class.CommandStack::method.beginTx",
+      "source_hash": "sha256:a0173d5faf87adb0aa3ec12afd143de682d5f636c9c7a72896fca2a1e7c99e41",
+      "source_anchor": "  beginTx(): string {"
+    },
+    {
+      "item": "CommandStack.endTx",
+      "reviewed": true,
+      "intent": "结束当前事务；若终态相对事务起点发生实质变化则合并为一条撤销记录并通知变更，无变化则不入栈。",
+      "source_span": [
+        82,
+        90
+      ],
+      "tree_path": "class.CommandStack::method.endTx",
+      "source_hash": "sha256:ade33eccc49b300a931a913206acdb1dc41ddee5be8512f113056fc737bcb065",
+      "source_anchor": "  endTx(label: string): boolean {"
+    },
+    {
+      "item": "CommandStack.cancelTx",
+      "reviewed": true,
+      "intent": "中止当前事务并回滚到 beginTx 捕获的起点快照。",
+      "source_span": [
+        93,
+        96
+      ],
+      "tree_path": "class.CommandStack::method.cancelTx",
+      "source_hash": "sha256:900f959104c3279e143cefefa4657bf0b7e52106f1f1ff8f4238005153ca978b",
+      "source_anchor": "  cancelTx(): void {"
+    },
+    {
+      "item": "CommandStack.inTx",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        98,
+        100
+      ],
+      "tree_path": "class.CommandStack::method.inTx",
+      "source_hash": "sha256:21e497c4fd6c0613482031bbd369161d0df9e521af95734e65356ce803091cad",
+      "source_anchor": "  get inTx(): boolean {"
+    },
+    {
+      "item": "CommandStack.reset",
+      "reviewed": true,
+      "intent": "清空 undo/redo 栈、字节计数与当前事务状态；切换工程时必须调用以防止跨工程快照污染。",
+      "source_span": [
+        108,
+        114
+      ],
+      "tree_path": "class.CommandStack::method.reset",
+      "source_hash": "sha256:dd9711b68c07b14b98a285ce7e628ed54ee9acf91c15e7de561768e26abdf3e6",
+      "source_anchor": "  reset(): void {"
+    },
+    {
+      "item": "CommandStack.canUndo",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        116,
+        118
+      ],
+      "tree_path": "class.CommandStack::method.canUndo",
+      "source_hash": "sha256:ae7a9beb4c95fadee1603c954b73c202b29beae3fbc65f5a7ba3cbf65b002bf7",
+      "source_anchor": "  canUndo(): boolean {"
+    },
+    {
+      "item": "CommandStack.canRedo",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        120,
+        122
+      ],
+      "tree_path": "class.CommandStack::method.canRedo",
+      "source_hash": "sha256:7a2f71f6fd86a3273112fd9896a5062005f927b9f43578b13ed0d788022ffcac",
+      "source_anchor": "  canRedo(): boolean {"
+    },
+    {
+      "item": "CommandStack.undo",
+      "reviewed": true,
+      "intent": "弹出最近一次 undo 快照恢复状态，将当前快照压入 redo 栈并执行容量裁剪与变更通知。",
+      "source_span": [
+        124,
+        135
+      ],
+      "tree_path": "class.CommandStack::method.undo",
+      "source_hash": "sha256:4e4a02c4efef41ead426b82590bf6debf2e38814a076cebbffdfaaaf9003e403",
+      "source_anchor": "  undo(): boolean {"
+    },
+    {
+      "item": "CommandStack.redo",
+      "reviewed": true,
+      "intent": "弹出最近一次 redo 快照恢复状态，将当前快照压回 undo 栈并执行容量裁剪与变更通知。",
+      "source_span": [
+        137,
+        148
+      ],
+      "tree_path": "class.CommandStack::method.redo",
+      "source_hash": "sha256:eedcb3b2a60e19d52ac75ae4ae7ae1de1ef8a60798aee2ec5cb57676b1946e24",
+      "source_anchor": "  redo(): boolean {"
+    },
+    {
+      "item": "CommandStack.pushUndo",
+      "reviewed": true,
+      "intent": "将快照压入 undo 栈、清空 redo 栈并按当前内存预算裁切栈深。",
+      "source_span": [
+        161,
+        167
+      ],
+      "tree_path": "class.CommandStack::method.pushUndo",
+      "source_hash": "sha256:8b16e9588c3555ebdbd4c7fa4236bc34eb4e12bd3987876bef46c965d856d69a",
+      "source_anchor": "  private pushUndo(before: string): void {"
+    },
+    {
+      "item": "CommandStack.trim",
+      "reviewed": true,
+      "intent": "每次入栈/出栈时读取实时容量上限（undoSteps 与 undoBudgetMB），从最老端淘汰快照，但各自至少保留 MIN_KEPT_STEPS 条。",
+      "source_span": [
+        177,
+        189
+      ],
+      "tree_path": "class.CommandStack::method.trim",
+      "source_hash": "sha256:ffe39049ee001bf1c180f68ab0d86c77a58742640d74254b0934d7f91c26ad2a",
+      "source_anchor": "  private trim(): void {"
+    },
+    {
+      "item": "CommandStack.depth",
+      "reviewed": true,
+      "intent": "返回当前 undo/redo 步数、步数上限、估算堆字节及字节预算的诊断读数。",
+      "source_span": [
+        197,
+        205
+      ],
+      "tree_path": "class.CommandStack::method.depth",
+      "source_hash": "sha256:bd93c3e2ee1e90589493f2e9bf5580e196ab523ad75f9daac4925030b97e3edc",
+      "source_anchor": "  depth(): { undo: number; redo: number; max: number; bytes: number; budgetBytes: number } {"
+    }
+  ]
+}

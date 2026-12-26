@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mesh-edit.ts",
+  "specs": [
+    {
+      "item": "MeshData",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        11,
+        14
+      ],
+      "tree_path": "interface.MeshData",
+      "source_hash": "sha256:0dece03a9dcf7fc419fe43caf22541d8a6a30ab9db37c87ceb0e15ffb700d66d",
+      "source_anchor": "export interface MeshData {"
+    },
+    {
+      "item": "faceNormal",
+      "reviewed": true,
+      "intent": "用 Newell 法计算任意多边形面的单位外法线，退化面返回 [0, 1, 0]。",
+      "source_span": [
+        17,
+        32
+      ],
+      "tree_path": "fn.faceNormal",
+      "source_hash": "sha256:dfd5772ee974a33975c9330c081604dec68ce66b07c0e10d4f3699dacc5358b6",
+      "source_anchor": "export function faceNormal(pos: readonly number[], face: readonly number[]): [number, number, number] {"
+    },
+    {
+      "item": "deleteFaces",
+      "reviewed": true,
+      "intent": "按有效索引集合删除多边形面，无有效目标或删光全部面时返回 null。",
+      "source_span": [
+        35,
+        41
+      ],
+      "tree_path": "fn.deleteFaces",
+      "source_hash": "sha256:78fd5d2d89f15262367db5236eaae0d7141bfdadc1b61f5e376f9e701be368b9",
+      "source_anchor": "export function deleteFaces(mesh: MeshData, faceIds: readonly number[]): MeshData | null {"
+    },
+    {
+      "item": "edgeKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        44,
+        46
+      ],
+      "tree_path": "fn.edgeKey",
+      "source_hash": "sha256:035cdb78089f62f4189e9e29aa2bf47f204a01f798deb53508f2fd86e43929b0",
+      "source_anchor": "function edgeKey(a: number, b: number): string {"
+    },
+    {
+      "item": "extrudeFaces",
+      "reviewed": true,
+      "intent": "按共享顶点平均法线将选中面抬升指定距离，仅沿选中区边界边生成四边侧壁并替换原顶面；参数无效或顶点数/面数超限返回 null。",
+      "source_span": [
+        54,
+        121
+      ],
+      "tree_path": "fn.extrudeFaces",
+      "source_hash": "sha256:cd3c2e23febd7bf623a6b63cf8a7044ee0fc2a1cd232e3bf315a8cc681fec2aa",
+      "source_anchor": "export function extrudeFaces("
+    },
+    {
+      "item": "compactMesh",
+      "reviewed": true,
+      "intent": "移除未被任何面引用的孤立顶点并重映射所有面的顶点索引。",
+      "source_span": [
+        124,
+        137
+      ],
+      "tree_path": "fn.compactMesh",
+      "source_hash": "sha256:abe0ce2ed70b77d2434ae2b99909c463a2b2e434208b3d32b098cc215b28c365",
+      "source_anchor": "export function compactMesh(mesh: MeshData): MeshData {"
+    },
+    {
+      "item": "meshDataOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        140,
+        142
+      ],
+      "tree_path": "fn.meshDataOf",
+      "source_hash": "sha256:c1b67b2920b24b6b0cbb8a3c7a9fee768bd4f092199aac5b5293b73951aa0b43",
+      "source_anchor": "export function meshDataOf(node: LayoutMesh): MeshData {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "lens-flare.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "两 pass 光学镜头光晕着色器：prePasses[0]（linearFilter: true）仅在片元 (0,0) 执行 32x32（每格 3x3 均值）粗搜 + 16x16 四次方加权质心细化输出最亮区 uv；主 pass 按 u_style 在 styleWeights 中选取 9 种分量权重，合成光球、拉丝、随 u_time * u_spin 旋转的星芒、圆环、六边形光圈 lfHex、雾霾与沿光心轴分布的色散鬼影 lfGhost，按 u_mode 取手动坐标或 texelFetch 自动光心求值，以余量收缩加性混合叠回 u_original 并扩展 alpha。",
+      "source_span": [
+        48,
+        295
+      ],
+      "source_hash": "sha256:becda90f13b1e2f6d3e555f195055256a309bb28e177c3149ea0c61037bd1c49",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

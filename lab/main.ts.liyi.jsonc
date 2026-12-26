@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "main.ts",
+  "specs": [
+    {
+      "item": "bootLab",
+      "reviewed": true,
+      "intent": "按主题、动效参数顺序初始化后挂载独立试炼场组件 LabApp 到 #lab，并创建算法、转场与特效三台模块级离屏缩略图渲染器。",
+      "source_span": [
+        32,
+        42
+      ],
+      "source_hash": "sha256:55aaea46bee1be00581560a4194033ce1924c01e52f6059752b252c16170225a",
+      "source_anchor": "installTheme(theme.spec);"
+    },
+    {
+      "item": "window.__lab",
+      "reviewed": true,
+      "intent": "向浏览器全局暴露试炼场 E2E 与构建期缩略图脚本接口，涵盖状态查询/控制、同步渲染、全量编译以及生成器/转场/特效 WebP data URL 离屏出图。",
+      "source_span": [
+        48,
+        160
+      ],
+      "source_hash": "sha256:e7d8edd0fdd9b29808381073da39c50b56162c0c7ae4aabf7189cc051ca8c2c9",
+      "source_anchor": "(window as unknown as { __lab: unknown }).__lab = {"
+    }
+  ]
+}

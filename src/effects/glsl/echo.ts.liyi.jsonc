@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "echo.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "开启 feedback: true 的跨帧回声拖尾着色器：将坐标围绕 (0.5,0.5) 经 rot(..., u_spin) 旋转并乘 (1-u_zoom) 缩放后采样历史帧 u_feedback，先扣除底噪 u_floor 归零再乘 u_decay 衰减，最后与当前帧 scene.rgb 取逐通道 max(scene.rgb, h*u_weight) 合成并保留 scene.a。",
+      "source_span": [
+        14,
+        33
+      ],
+      "source_hash": "sha256:9b13375ef3533345e46c06fc7984203c3bd7dbe7d784f107b46c08aabe9a9392",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

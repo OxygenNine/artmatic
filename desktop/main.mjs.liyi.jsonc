@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "main.mjs",
+  "specs": [
+    {
+      "item": "resolvePath",
+      "reviewed": true,
+      "intent": "将请求 pathname 解码并解析为 DIST 目录内的绝对路径，拦截包含 '..' 的越界路径。",
+      "source_span": [
+        97,
+        103
+      ],
+      "tree_path": "fn.resolvePath",
+      "source_hash": "sha256:75409fc67a9b776df9201892a1afef9d460a40779acc9f00993b5784a7d4c0a2",
+      "source_anchor": "function resolvePath(pathname) {"
+    },
+    {
+      "item": "serve",
+      "reviewed": true,
+      "intent": "处理 app://bundle/* 请求：优先拦截 /__llm/ 交由 handleLlmProxy，目录补全 index.html，带扩展名缺失文件返回 404，无扩展名路径按 SPA 回退 index.html 并映射 MIME 类型。",
+      "source_span": [
+        105,
+        135
+      ],
+      "tree_path": "fn.serve",
+      "source_hash": "sha256:f0b834d341fa0aa47d3d157c077fe1162cffe5d4ecc232c604b34d2e0cb1fbc9",
+      "source_anchor": "async function serve(request) {"
+    },
+    {
+      "item": "allowPermissions",
+      "reviewed": true,
+      "intent": "为 session 配置权限白名单（文件系统、本地字体、剪贴板、媒体、全屏、指针锁定）并放行受限 FSA 访问日志。",
+      "source_span": [
+        250,
+        261
+      ],
+      "tree_path": "fn.allowPermissions",
+      "source_hash": "sha256:8e2da30889f28e256577a23b7755e44f65afc3caeeffcd78f5c44b7411260ba7",
+      "source_anchor": "function allowPermissions(ses) {"
+    },
+    {
+      "item": "runHostSmoke",
+      "reviewed": true,
+      "intent": "在打包产物中执行宿主集成冒烟：验证 preload 桥、IPC readRange/stat、artmatic-asset:// 的 206/HEAD、本机路径工程读写与无 project.json 删目录守卫，以及可选 ARTMATIC_SMOKE_VIDEO 路径导入与打包链路。",
+      "source_span": [
+        269,
+        432
+      ],
+      "tree_path": "fn.runHostSmoke",
+      "source_hash": "sha256:38931606d175e80a81f0d1cc8db14589f220c0bfe517a9e95b82464df27de7c3",
+      "source_anchor": "async function runHostSmoke(win) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "Electron 主进程入口：隐藏非 macOS 应用菜单并补齐快捷键，注册 app:// 与宿主 IPC/权限白名单，创建无边框标题栏覆盖层窗口并挂载未保存改动关窗拦截（will-prevent-unload）及关窗宽限强退，加载应用后按命令行标志分支进入正常交互、宿主冒烟或能力探针/导出/关窗测试。",
+      "source_span": [
+        434,
+        723
+      ],
+      "tree_path": "fn.main",
+      "source_hash": "sha256:c315e9d848b6afdddbe554edea512eaf05dc461616570e46c7d2fa7be440fb09",
+      "source_anchor": "async function main() {"
+    },
+    {
+      "item": "driveExport",
+      "reviewed": true,
+      "intent": "探针模式下自动打开导出面板并点击 MP4 导出按钮，轮询等待下载完成事件并记录耗时（上限 180 秒）。",
+      "source_span": [
+        732,
+        759
+      ],
+      "tree_path": "fn.driveExport",
+      "source_hash": "sha256:d4e95f47bbe3ed59ee99dd77e374b57c010124566c02670509d7aac290c29ad4",
+      "source_anchor": "async function driveExport(win) {"
+    },
+    {
+      "item": "watchDownloads",
+      "reviewed": true,
+      "intent": "在探针或冒烟模式下拦截会话 will-download 事件并将产物重定向保存到 test-results 目录以记录字节数与状态。",
+      "source_span": [
+        763,
+        773
+      ],
+      "tree_path": "fn.watchDownloads",
+      "source_hash": "sha256:9656c2a1c514ebb3894890e1fdc29857cd545b449fa8837ef507c003a3c02ef8",
+      "source_anchor": "function watchDownloads() {"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "compile.ts",
+  "specs": [
+    {
+      "item": "CompiledScript",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        36
+      ],
+      "tree_path": "interface.CompiledScript",
+      "source_hash": "sha256:fdc89ff58c100c60adc407caa0f1ee941408b9e96229b17ec42e9397e8f30ed1",
+      "source_anchor": "export interface CompiledScript {"
+    },
+    {
+      "item": "CompileResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        38,
+        40
+      ],
+      "tree_path": "type.CompileResult",
+      "source_hash": "sha256:16cd4984593760c27ad25ae2809e43aa16c2738ba4a726053365e0cc7f77e208",
+      "source_anchor": "export type CompileResult ="
+    },
+    {
+      "item": "blocked",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        64,
+        68
+      ],
+      "tree_path": "fn.blocked",
+      "source_hash": "sha256:75f3aa2a710e3285a450cb47066e00b20f701ef58db672f948fc3e97f8e854dd",
+      "source_anchor": "function blocked(what: string): (...args: unknown[]) => never {"
+    },
+    {
+      "item": "sandboxMath",
+      "reviewed": true,
+      "intent": "构造冻结的 Math 代理对象，保留确定性数学函数并将 Math.random 替换为抛错函数。",
+      "source_span": [
+        70,
+        78
+      ],
+      "tree_path": "fn.sandboxMath",
+      "source_hash": "sha256:bc27d9cf87183a17ebce32c757bc32ad6507352932dccdd2b78b386c2863e287",
+      "source_anchor": "function sandboxMath(): Record<string, unknown> {"
+    },
+    {
+      "item": "sandboxDate",
+      "reviewed": true,
+      "intent": "构造冻结的 Date 代理函数，保留 parse/UTC 静态方法并禁止构造实例与调用 Date.now。",
+      "source_span": [
+        80,
+        88
+      ],
+      "tree_path": "fn.sandboxDate",
+      "source_hash": "sha256:1973fff99a63087e8c89b484d1000cd64db6e8d17fac5248f2fe5b29f4c6ad6c",
+      "source_anchor": "function sandboxDate(): unknown {"
+    },
+    {
+      "item": "errorDetail",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        127,
+        130
+      ],
+      "tree_path": "fn.errorDetail",
+      "source_hash": "sha256:b8972ec95d7209434a7fcdf2aac96bc413070ab6c3ba5d0c551aeec501671941",
+      "source_anchor": "function errorDetail(err: unknown): string {"
+    },
+    {
+      "item": "compileScript",
+      "reviewed": true,
+      "intent": "在严格模式下通过 new Function 编译脚本函数体并遮蔽非确定性/宿主全局（含将 console 重定向到 ctx.log），按代码哈希与长度缓存最多 32 条结果。",
+      "source_span": [
+        132,
+        166
+      ],
+      "tree_path": "fn.compileScript",
+      "source_hash": "sha256:243961a42407f238903ec8566bdf19a87b5199e3271ea9e4ffed0d7c38134c19",
+      "source_anchor": "export function compileScript(code: string): CompileResult {"
+    },
+    {
+      "item": "checkScriptSyntax",
+      "reviewed": true,
+      "intent": "调用 compileScript 对脚本代码做纯语法检查而不执行，用于写入前拦截语法错误。",
+      "source_span": [
+        172,
+        175
+      ],
+      "tree_path": "fn.checkScriptSyntax",
+      "source_hash": "sha256:45aa8960dc7cfca45aaaa3bd8f0a9d342487e8e2253444560a99f11a945b14c7",
+      "source_anchor": "export function checkScriptSyntax(code: string): { ok: true } | { ok: false; detail: string } {"
+    },
+    {
+      "item": "clearCompileCache",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        178,
+        180
+      ],
+      "tree_path": "fn.clearCompileCache",
+      "source_hash": "sha256:640a43a78a3ceddca562be029abb29def02a0034a5b9ce583bcd7ebc2ac1842e",
+      "source_anchor": "export function clearCompileCache(): void {"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/placement.frag.ts",
+  "specs": [
+    {
+      "item": "PLACEMENT_FRAG",
+      "reviewed": true,
+      "intent": "单次图层摆放片元着色器：在直通 alpha 语义下依次完成仿射 layerUv 映射、可选四角逆单应（带成对 v 翻转桥接）、解析抗锯齿边界/裁剪窗口覆盖率及与 CPU keyKeep 一致的 YCbCr 色键抠图；关闭各分支时须与历史路径逐位等价。",
+      "source_span": [
+        65,
+        198
+      ],
+      "source_hash": "sha256:c76f52d40ff6c623cefea99427c6c0d8beeedd4385247736792f6c7a9af8ea43",
+      "source_anchor": "export const PLACEMENT_FRAG = `#version 300 es"
+    },
+    {
+      "item": "drawSizeFor",
+      "reviewed": true,
+      "intent": "根据 fit 模式（contain / cover / stretch）、帧尺寸、源尺寸与额外缩放系数 sx/sy 计算图层绘制像素尺寸。",
+      "source_span": [
+        205,
+        222
+      ],
+      "tree_path": "fn.drawSizeFor",
+      "source_hash": "sha256:7fbd558b58f73ca6510548bfc9ac82f97c848266cd9f6c497a23c4195ee7bbd6",
+      "source_anchor": "export function drawSizeFor("
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "anthropic-stream.ts",
+  "specs": [
+    {
+      "item": "BlockState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        27
+      ],
+      "tree_path": "interface.BlockState",
+      "source_hash": "sha256:6af980e6c2078ad7554e9a0e19ef0bee9f65521c135e471562b7b7ee5c4f75e1",
+      "source_anchor": "interface BlockState {"
+    },
+    {
+      "item": "StreamEvent",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        44
+      ],
+      "tree_path": "interface.StreamEvent",
+      "source_hash": "sha256:996aa4e46231aa3a3a87618034318f10ce7792cbcdc8cae44674e9c09807f355",
+      "source_anchor": "interface StreamEvent {"
+    },
+    {
+      "item": "blank",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        48
+      ],
+      "tree_path": "fn.blank",
+      "source_hash": "sha256:42e02137488280084f2444e1dfc50c22adef8f6d6ac1a134bdff1fa30ad74c73",
+      "source_anchor": "function blank(kind: BlockState['kind']): BlockState {"
+    },
+    {
+      "item": "kindOf",
+      "reviewed": true,
+      "intent": "将 Anthropic 内容块 type 字符串映射为内部 BlockState.kind 枚举，未识别类型归为 other。",
+      "source_span": [
+        50,
+        63
+      ],
+      "tree_path": "fn.kindOf",
+      "source_hash": "sha256:c7c3c544cae204b58f059609c246c2dfb1d925f15e376a6a1c98d8c943ff0591",
+      "source_anchor": "function kindOf(type: string | undefined): BlockState['kind'] {"
+    },
+    {
+      "item": "createAnthropicReducer",
+      "reviewed": true,
+      "intent": "创建 Anthropic SSE 归约器：跟踪各 index 内容块的 text/thinking/signature/partial_json 增量并触发流式回调，累计 message_start 与 message_delta 用量及 stop_reason，遇 message_stop 返回 true，遇 error 事件抛 classifyStreamError，跳过坏 JSON 帧。",
+      "source_span": [
+        65,
+        207
+      ],
+      "tree_path": "fn.createAnthropicReducer",
+      "source_hash": "sha256:4e9b872c174ca80dc6a61ce0eb6c00fd5910ff8e395a33998879edacc8eb9c17",
+      "source_anchor": "export function createAnthropicReducer("
+    },
+    {
+      "item": "createAnthropicReducer::finish",
+      "reviewed": true,
+      "intent": "按 index 升序聚合正文、推理文本、供下轮原样回传的 anthropic-blocks 原始块数组及 toolCalls；任一 token 非零时构造含缓存读写字段的 LlmUsage 返回 ChatResult。",
+      "source_span": [
+        155,
+        205
+      ],
+      "tree_path": "fn.createAnthropicReducer::method.finish",
+      "source_hash": "sha256:427129e5a047caada4ab971f6a94ebd423be1da478cc8a582ef84883214dd54d",
+      "source_anchor": "    finish(): ChatResult {"
+    },
+    {
+      "item": "parseJson",
+      "reviewed": true,
+      "intent": "容错解析累积的 partial_json 为非 null 对象，空白、非对象或解析失败时返回 {}。",
+      "source_span": [
+        209,
+        217
+      ],
+      "tree_path": "fn.parseJson",
+      "source_hash": "sha256:4eedfb9c8196d8edb8db237a9a96de60481d424a36315d3a500c3d59ad02f320",
+      "source_anchor": "function parseJson(raw: string): unknown {"
+    }
+  ]
+}

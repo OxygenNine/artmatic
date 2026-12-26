@@ -1,0 +1,151 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "baseline.ts",
+  "specs": [
+    {
+      "item": "StyleEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        28
+      ],
+      "tree_path": "interface.StyleEntry",
+      "source_hash": "sha256:9913a67ca2cb875c61d4c8d75ef7510c7ab2e6124cd12de82ac994918d4664e3",
+      "source_anchor": "interface StyleEntry {"
+    },
+    {
+      "item": "AttrEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        37
+      ],
+      "tree_path": "interface.AttrEntry",
+      "source_hash": "sha256:9ec792fefca914b906596bc8fb7037f2cb7b499d812986885ca2d5e00f6cd2d8",
+      "source_anchor": "interface AttrEntry {"
+    },
+    {
+      "item": "Entry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        39
+      ],
+      "tree_path": "type.Entry",
+      "source_hash": "sha256:d3a8936cea8ceccbe67cc1fa0831836be88da987ee6fd3b683cf00e5fc338cc6",
+      "source_anchor": "type Entry = StyleEntry | AttrEntry;"
+    },
+    {
+      "item": "ScriptWriteLog",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        49
+      ],
+      "tree_path": "interface.ScriptWriteLog",
+      "source_hash": "sha256:804305b6b2be0a22c9f59d9879a99ec1f086d6058464e125b4f3c0adecac92d6",
+      "source_anchor": "export interface ScriptWriteLog {"
+    },
+    {
+      "item": "createWriteLog",
+      "reviewed": true,
+      "intent": "创建单帧脚本写入与撤销日志，仅对首次触及的样式/属性快照原始值并支持安全回滚，保证同一时刻重复求值确定性与舞台 DOM 复用的干净还原。",
+      "source_span": [
+        51,
+        123
+      ],
+      "tree_path": "fn.createWriteLog",
+      "source_hash": "sha256:fee9db3d2ade7892a19412d7776f1139820abc72a4912bfbb5c79f26c26cece1",
+      "source_anchor": "export function createWriteLog(): ScriptWriteLog {"
+    },
+    {
+      "item": "createWriteLog::style",
+      "reviewed": true,
+      "intent": "首次写入时保存元素内联样式的原始值与优先级，随后执行设置或移除并更新最新值与写入计数。",
+      "source_span": [
+        58,
+        82
+      ],
+      "tree_path": "fn.createWriteLog::method.style",
+      "source_hash": "sha256:42e779e894c0dd399ca1b061899c3982579e2099c215f185fbf8eeb69b1a761c",
+      "source_anchor": "    style(el, prop, value): void {"
+    },
+    {
+      "item": "createWriteLog::attr",
+      "reviewed": true,
+      "intent": "首次写入时保存元素属性的原始值，随后执行设置或移除并更新最新值与写入计数。",
+      "source_span": [
+        84,
+        101
+      ],
+      "tree_path": "fn.createWriteLog::method.attr",
+      "source_hash": "sha256:cf11fffef3628fa3c591351b5eaed34024eae19514d77d91eb17d4d2bc9eda4c",
+      "source_anchor": "    attr(el, name, value): void {"
+    },
+    {
+      "item": "createWriteLog::writes",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        103,
+        105
+      ],
+      "tree_path": "fn.createWriteLog::method.writes",
+      "source_hash": "sha256:282de0c02279be7da9655af73bd5d8a0ab8b6844b90b2b9790858e878689705d",
+      "source_anchor": "    writes(): number {"
+    },
+    {
+      "item": "createWriteLog::undo",
+      "reviewed": true,
+      "intent": "逆序回滚日志中记录的所有样式与属性；若当前 DOM 值已不等于上次脚本写入的 next（已被其他同步逻辑更新），则跳过以避免覆盖新状态。",
+      "source_span": [
+        107,
+        121
+      ],
+      "tree_path": "fn.createWriteLog::method.undo",
+      "source_hash": "sha256:94a563de31a7c80c315adf78f316ffabdcfd839dededd362fde0b7a2d7174671",
+      "source_anchor": "    undo(): void {"
+    },
+    {
+      "item": "undoScriptWrites",
+      "reviewed": true,
+      "intent": "查找文档根在 WeakMap 中保存的上一帧写入日志并执行回滚与清理。",
+      "source_span": [
+        128,
+        133
+      ],
+      "tree_path": "fn.undoScriptWrites",
+      "source_hash": "sha256:2d45f227889f95494a2b080d92acecd5292a48ddeddddcc9e76065a869a16500",
+      "source_anchor": "export function undoScriptWrites(root: HTMLElement): void {"
+    },
+    {
+      "item": "commitScriptWrites",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        136,
+        138
+      ],
+      "tree_path": "fn.commitScriptWrites",
+      "source_hash": "sha256:38552e1a21c9f984e4492595880d7ad5adb22909d30754fe2b7d8c303fc852da",
+      "source_anchor": "export function commitScriptWrites(root: HTMLElement, log: ScriptWriteLog): void {"
+    },
+    {
+      "item": "hasPendingScriptWrites",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        141,
+        143
+      ],
+      "tree_path": "fn.hasPendingScriptWrites",
+      "source_hash": "sha256:cb38ebf1ec96a49bddbbf7810ea13bf9e5cbbd36a77a8766e164338463834fb8",
+      "source_anchor": "export function hasPendingScriptWrites(root: HTMLElement): boolean {"
+    }
+  ]
+}

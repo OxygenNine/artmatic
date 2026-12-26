@@ -1,0 +1,135 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/beat-marks.ts",
+  "specs": [
+    {
+      "item": "MAX_BEAT_MARKS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        23
+      ],
+      "source_hash": "sha256:61e58aa384a48e98b70976a20fa710d116e1495b4f93a0286d307bff6c0d79f4",
+      "source_anchor": "export const MAX_BEAT_MARKS = 20000;"
+    },
+    {
+      "item": "BEAT_MARK_DEDUPE_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:d14d021734a4e0105f43745dbeada9d74b6dc50f0a32b5a7fdee0547b69947a9",
+      "source_anchor": "export const BEAT_MARK_DEDUPE_SEC = 0.001;"
+    },
+    {
+      "item": "BEAT_MARK_TAP_GUARD_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        32
+      ],
+      "source_hash": "sha256:9760610cc2923a447fb38e0a5ee957e784323fa9575c5b2c3614df71d95a4f79",
+      "source_anchor": "export const BEAT_MARK_TAP_GUARD_SEC = 0.03;"
+    },
+    {
+      "item": "BEAT_MARK_SNAP_SEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        42,
+        42
+      ],
+      "source_hash": "sha256:294fe0e3174cfdab1a663e6599133acd0f82fa80ec27fa2b789de4afb6a726e3",
+      "source_anchor": "export const BEAT_MARK_SNAP_SEC = 0.1;"
+    },
+    {
+      "item": "quantizeBeatTime",
+      "reviewed": true,
+      "intent": "将时刻量化到 1 ms 精度以消除浮点尾差，保证 UI 与写入方比对一致。",
+      "source_span": [
+        52,
+        54
+      ],
+      "tree_path": "fn.quantizeBeatTime",
+      "source_hash": "sha256:6e5e8e307e592c704eb61e855d4f07afbf08b4f14afcd05a1f98c4b152a5c00a",
+      "source_anchor": "export function quantizeBeatTime(t: number): number {"
+    },
+    {
+      "item": "validTime",
+      "reviewed": true,
+      "intent": "校验并量化非负有限时刻（支持数字字符串），非法值返回 null。",
+      "source_span": [
+        57,
+        61
+      ],
+      "tree_path": "fn.validTime",
+      "source_hash": "sha256:091be66dedf75d43d1fddc2a1a2aa1f1dfd09e4f399bb2fa548c31b4c31fd4d8",
+      "source_anchor": "function validTime(v: unknown): number | null {"
+    },
+    {
+      "item": "sanitizeBeatMarks",
+      "reviewed": true,
+      "intent": "永不抛错地清洗手动节奏点列表：丢弃非法与负值，量化到 1 ms，升序排序后按 < 1 ms 去重，并截断至 MAX_BEAT_MARKS 上限。",
+      "source_span": [
+        69,
+        86
+      ],
+      "tree_path": "fn.sanitizeBeatMarks",
+      "source_hash": "sha256:76915f4b3ffcf1d675379c31af0a2438a642e9dcb73bcd3037b5d05834d6d80c",
+      "source_anchor": "export function sanitizeBeatMarks(raw: unknown): number[] {"
+    },
+    {
+      "item": "insertBeatMark",
+      "reviewed": true,
+      "intent": "插入新的手动节奏点并重排去重；若时刻非法或已存在落在 guardSec 窗口内的点则原样返回新副本。",
+      "source_span": [
+        92,
+        101
+      ],
+      "tree_path": "fn.insertBeatMark",
+      "source_hash": "sha256:2578d66029fb322fd1c4ce1281f258c2d01aeb21ba8665a973c676e71dd497f6",
+      "source_anchor": "export function insertBeatMark("
+    },
+    {
+      "item": "removeBeatMark",
+      "reviewed": true,
+      "intent": "按索引删除手动节奏点；索引越界时原样返回副本，不抛错。",
+      "source_span": [
+        104,
+        107
+      ],
+      "tree_path": "fn.removeBeatMark",
+      "source_hash": "sha256:959aed314d6347bfce0b9488aa1b0dffe2b216ded4739a44990f28617e73ff06",
+      "source_anchor": "export function removeBeatMark(marks: readonly number[], index: number): number[] {"
+    },
+    {
+      "item": "moveBeatMark",
+      "reviewed": true,
+      "intent": "将指定索引的节奏点移动到新时刻（钳制为 ≥ 0）并重新排序清洗；索引或目标时刻非法时原样返回副本。",
+      "source_span": [
+        115,
+        123
+      ],
+      "tree_path": "fn.moveBeatMark",
+      "source_hash": "sha256:3aa071410581eb34611e939f6639c5f41d4e0f65ca040762f5cf10a46f8ef78a",
+      "source_anchor": "export function moveBeatMark(marks: readonly number[], index: number, t: number): number[] {"
+    },
+    {
+      "item": "mergeRecordedMarks",
+      "reviewed": true,
+      "intent": "合并一轮录制结果（保留点、未走到旧点与新录点）并统一清洗去重排序。",
+      "source_span": [
+        126,
+        132
+      ],
+      "tree_path": "fn.mergeRecordedMarks",
+      "source_hash": "sha256:c119f94b219a49ea541f47021bc4aab2c33f0d494f8f0f4862c06e68a186586c",
+      "source_anchor": "export function mergeRecordedMarks("
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "host.mjs",
+  "specs": [
+    {
+      "item": "TITLEBAR_H",
+      "reviewed": true,
+      "intent": "Windows 标题栏窗口控制按钮覆盖层（TitleBarOverlay）首帧默认高度（30px），随后由渲染层按 --topbar-h 同步更新。",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:2fe7885aa2677ed79f479bf3673cad1981231f03e19e25e918e8d4125568061d",
+      "source_anchor": "export const ASSET_SCHEME = {"
+    },
+    {
+      "item": "ASSET_SCHEME",
+      "reviewed": true,
+      "intent": "声明自定义媒体协议 artmatic-asset:// 的特权配置（standard、secure、fetch、stream、corsEnabled），使 app:// 页面可按 Range 请求本地媒体。",
+      "source_span": [
+        40,
+        49
+      ],
+      "source_hash": "sha256:133c1b773a90190f5d74a96a9b6212a2497ee29f9ec021ff0b0e0ff080700ef0",
+      "source_anchor": "    standard: true,"
+    },
+    {
+      "item": "loadLlmProxy",
+      "reviewed": true,
+      "intent": "按开发与打包两种目录布局惰性加载 scripts/llm-proxy.mjs 与 llm-routes.json 路由表并缓存。",
+      "source_span": [
+        91,
+        118
+      ],
+      "tree_path": "fn.loadLlmProxy",
+      "source_hash": "sha256:0005eb503016e6cc92d0ba0d88195b95b45036348d7ed899a3077c3f4d1ce78a",
+      "source_anchor": "async function loadLlmProxy() {"
+    },
+    {
+      "item": "jsonError",
+      "reviewed": true,
+      "intent": "构造带 { error: { code, message } } 结构的 JSON 错误 Response。",
+      "source_span": [
+        120,
+        125
+      ],
+      "tree_path": "fn.jsonError",
+      "source_hash": "sha256:f92429aed044e3177bf5ab891b642ab02d2586c33f052e8e00a4205b24be51d8",
+      "source_anchor": "function jsonError(status, message, code = 'not-found') {"
+    },
+    {
+      "item": "handleLlmProxy",
+      "reviewed": true,
+      "intent": "处理 app:///__llm/* 同源 LLM 代理请求：校验 GET/POST、解析上游地址并检查 origin 防越界，透传安全请求头并流式转发上游响应。",
+      "source_span": [
+        127,
+        166
+      ],
+      "tree_path": "fn.handleLlmProxy",
+      "source_hash": "sha256:5707740c16b6bc7bb3563346373952cc2bb1c8d9674f1e11ad5ac3a69bb53291",
+      "source_anchor": "export async function handleLlmProxy(request) {"
+    },
+    {
+      "item": "installHost",
+      "reviewed": true,
+      "intent": "在 Electron 主进程注册全套受控宿主能力：以 PermitBook 持久化用户授权文件与工程根目录集合，挂载支持 Range/HEAD/CORS 的 token 化 artmatic-asset:// 协议，提供文件/工程选择、按范围读取、原子写入事务、安全受限目录删除、文件监听、机器容量探测与外链过滤打开等 IPC，并在冒烟参数下注册测试用授权入口。",
+      "source_span": [
+        168,
+        641
+      ],
+      "tree_path": "fn.installHost",
+      "source_hash": "sha256:9bd390f9f2622d4620e335733ccc03127f5a8d22f19373a77e1b246abe0ad206",
+      "source_anchor": "export function installHost({ app, protocol, ipcMain, dialog, shell }) {"
+    },
+    {
+      "item": "toggleDevTools",
+      "reviewed": true,
+      "intent": "以独立窗口（detach 模式）切换给定窗口的开发者工具开关，避免挤压主界面像素布局。",
+      "source_span": [
+        649,
+        654
+      ],
+      "tree_path": "fn.toggleDevTools",
+      "source_hash": "sha256:6b56939a6dc6a66862a3d732b5329f918ad3dc558f5a96547b4ff52cd2b78836",
+      "source_anchor": "export function toggleDevTools(win) {"
+    },
+    {
+      "item": "installWindowShell",
+      "reviewed": true,
+      "intent": "注册窗口级单向 IPC：更新非 macOS 平台的 TitleBarOverlay 配色与高度、切换独立 DevTools、重载页面及退出应用。",
+      "source_span": [
+        671,
+        699
+      ],
+      "tree_path": "fn.installWindowShell",
+      "source_hash": "sha256:60a49b601e56b81b8311e3d296874481f8d7f3d515829c042a51541e8bc9ac3d",
+      "source_anchor": "export function installWindowShell({ app, ipcMain, getWindow }) {"
+    }
+  ]
+}

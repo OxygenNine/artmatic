@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "graph-layout.ts",
+  "specs": [
+    {
+      "item": "loadLayout",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        14,
+        16
+      ],
+      "tree_path": "fn.loadLayout",
+      "source_hash": "sha256:b8e529d533f37b8ff008ce9bc5db70417d325ac340482f0dc9365983f3d13b33",
+      "source_anchor": "export function loadLayout(key: string): Record<string, { x: number; y: number }> {"
+    },
+    {
+      "item": "saveLayout",
+      "reviewed": true,
+      "intent": "将非空的节点位置覆盖映射存入会话级内存 store，空对象时删除对应键。",
+      "source_span": [
+        18,
+        21
+      ],
+      "tree_path": "fn.saveLayout",
+      "source_hash": "sha256:b365495eb3c5df742773db38a8c43bb0f606b3ea0a30138b5a31dec86b99309b",
+      "source_anchor": "export function saveLayout(key: string, value: Record<string, { x: number; y: number }>): void {"
+    },
+    {
+      "item": "resetLayout",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        25
+      ],
+      "tree_path": "fn.resetLayout",
+      "source_hash": "sha256:3c0859268ac4f61f7d1a528b63389639fe50b19f7280f3bba0a7403d610e6f6e",
+      "source_anchor": "export function resetLayout(key: string): void {"
+    }
+  ]
+}

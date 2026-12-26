@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "strArray",
+      "reviewed": true,
+      "intent": "校验并提取字符串数组字段（undefined 返回空数组），存在非字符串项时抛出带字段名的错误。",
+      "source_span": [
+        32,
+        38
+      ],
+      "tree_path": "fn.strArray",
+      "source_hash": "sha256:094433a87039f6a039eb2424032cff76018b8c1b7d775096ffb807e691c2100a",
+      "source_anchor": "function strArray(raw: unknown, field: string, id: string): string[] {"
+    },
+    {
+      "item": "normalizeMeta",
+      "reviewed": true,
+      "intent": "校验并规范化单条 demo.json 元数据（强制 id 一致、标题非空、kind 合法及引用素材均存在于 SHARED_ASSETS）。",
+      "source_span": [
+        40,
+        67
+      ],
+      "tree_path": "fn.normalizeMeta",
+      "source_hash": "sha256:963d66d62e1bc07a0256157ac8fa6b3b1a21115fe1acbaf3f7cb76c0102497ee",
+      "source_anchor": "function normalizeMeta(id: string, raw: unknown): DemoMeta {"
+    },
+    {
+      "item": "entryKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        69,
+        71
+      ],
+      "tree_path": "fn.entryKey",
+      "source_hash": "sha256:e95811467fe10aa08fc1ea2a8f18224922e4e0aae8648c5b9a8f6eec97ac9205",
+      "source_anchor": "function entryKey(id: string, file: 'demo.json' | 'project.json'): string {"
+    },
+    {
+      "item": "listDemoMetas",
+      "reviewed": true,
+      "intent": "通过懒加载 glob 并发读取全部内置范例的 demo.json、校验并按 id 升序缓存结果（加载失败时清空缓存以允许重试）。",
+      "source_span": [
+        76,
+        94
+      ],
+      "tree_path": "fn.listDemoMetas",
+      "source_hash": "sha256:4d6d3a530927cc68973b97a8a72df7891b940e7ad3947ac2945067a5aa7bb4c7",
+      "source_anchor": "export function listDemoMetas(): Promise<DemoMeta[]> {"
+    },
+    {
+      "item": "listDemoIndex",
+      "reviewed": true,
+      "intent": "返回剥离了内部 assets 字段的范例公共索引视图列表。",
+      "source_span": [
+        97,
+        108
+      ],
+      "tree_path": "fn.listDemoIndex",
+      "source_hash": "sha256:828138fefa3b7b5d0946e297527ede34555ddcfdbe81b96e42d5d88056d4237e",
+      "source_anchor": "export async function listDemoIndex(): Promise<DemoMetaView[]> {"
+    },
+    {
+      "item": "loadDemo",
+      "reviewed": true,
+      "intent": "按 id 懒加载范例元数据与原始 project.json，经 parseProject 与 migrateProject 恢复迁移后校验工程素材均声明于 demo.json 并补全共享媒体池。",
+      "source_span": [
+        116,
+        141
+      ],
+      "tree_path": "fn.loadDemo",
+      "source_hash": "sha256:c05a8bf12f0ac0e584d8a5f186700090279587c1c4543cea66b15d9ace9bf725",
+      "source_anchor": "export async function loadDemo(id: string): Promise<LoadedDemo> {"
+    }
+  ]
+}

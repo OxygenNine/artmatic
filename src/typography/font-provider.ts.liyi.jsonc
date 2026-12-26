@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "font-provider.ts",
+  "specs": [
+    {
+      "item": "FontAsset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        27
+      ],
+      "tree_path": "interface.FontAsset",
+      "source_hash": "sha256:ca2f6bbfd0db5b07444fde78f3726bf6d3c8457bd6092f4d67a5e597ac633834",
+      "source_anchor": "export interface FontAsset {"
+    },
+    {
+      "item": "FontProvider",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        38
+      ],
+      "tree_path": "interface.FontProvider",
+      "source_hash": "sha256:3c2a3b14f18f446cf674776944d20a9f4cafe1d655bc89f0f7667424dc3b1846",
+      "source_anchor": "export interface FontProvider {"
+    }
+  ]
+}

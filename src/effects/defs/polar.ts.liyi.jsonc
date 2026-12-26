@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "polar.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ae4246a1f01299e4da0b15d808a8afafc8f9fa5911dfa6dd7bdd1a66ed511c58",
+      "source_anchor": "export const id = 'polar';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:fb8aa065f5d5db04cb2b09fb5434e741542cd4e054098f62fdcbb185d572b935",
+      "source_anchor": "export const nameKey = 'fx.polar';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明极坐标特效参数：amount（0..1，默认 1）控制极坐标采样结果与原图的混合比例；angle（0..360 整数，默认 0）设置极角映射的旋转偏移度数。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:d9f028ac1aaff61723a2e7de7f0eea84388e6fd42d6ad6d9e103035f89709f63",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

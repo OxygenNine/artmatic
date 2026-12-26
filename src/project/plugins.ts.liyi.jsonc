@@ -1,0 +1,198 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugins.ts",
+  "specs": [
+    {
+      "item": "PLUGIN_DISABLED_EXT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:1057f345ebaefd66f14bdd33b8425b767f3e2d043505fa17f7fbfb311dbdfb1f",
+      "source_anchor": "export const PLUGIN_DISABLED_EXT = '.disabled';"
+    },
+    {
+      "item": "PluginFileEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        33
+      ],
+      "tree_path": "interface.PluginFileEntry",
+      "source_hash": "sha256:971af6925293f9edfe55d9c66a519ce43433150d5192cfb101d22468499e7d8a",
+      "source_anchor": "export interface PluginFileEntry {"
+    },
+    {
+      "item": "ReadPluginsResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        45
+      ],
+      "tree_path": "interface.ReadPluginsResult",
+      "source_hash": "sha256:bf1f685aeacfc375bceb015bbb3173ea7e0a033285b3670a949e32e274f0156d",
+      "source_anchor": "export interface ReadPluginsResult {"
+    },
+    {
+      "item": "pluginsDir",
+      "reviewed": true,
+      "intent": "解析工程目录下的 plugins 子目录句柄，按 create 控制是否创建，失败返回 null。",
+      "source_span": [
+        48,
+        54
+      ],
+      "tree_path": "fn.pluginsDir",
+      "source_hash": "sha256:5495792d85e0c391af7b25da4fafc77a3e5bcbbd71d2c4b9de3e658f0ac3ae48",
+      "source_anchor": "export async function pluginsDir(dir: FsDirHandle, create = false): Promise<FsDirHandle | null> {"
+    },
+    {
+      "item": "isPluginFileName",
+      "reviewed": true,
+      "intent": "判断文件名（忽略大小写）是否为可加载的 .js 插件且非 .disabled 后缀。",
+      "source_span": [
+        57,
+        60
+      ],
+      "tree_path": "fn.isPluginFileName",
+      "source_hash": "sha256:ab132f767e00d66191354c2555ae6e9dd7bea1262c5e01c28134e39360c2042f",
+      "source_anchor": "export function isPluginFileName(name: string): boolean {"
+    },
+    {
+      "item": "isDisabledPluginFileName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        63,
+        65
+      ],
+      "tree_path": "fn.isDisabledPluginFileName",
+      "source_hash": "sha256:2f83f0f2ab80ed66257d4b558b9aa195f839510665060c44dae039432ba232a6",
+      "source_anchor": "export function isDisabledPluginFileName(name: string): boolean {"
+    },
+    {
+      "item": "readPluginFiles",
+      "reviewed": true,
+      "intent": "扫描 plugins/ 目录：分别收集 .js.disabled 名称与读取 .js 字节，单文件异常仅记录到 failed 不阻断加载，并对输出列表按字典序排序以保持加载顺序确定。",
+      "source_span": [
+        74,
+        106
+      ],
+      "tree_path": "fn.readPluginFiles",
+      "source_hash": "sha256:a07892becdf08893783e52b238530ac864906a78497fec1b5c63c3fcd360bfdb",
+      "source_anchor": "export async function readPluginFiles(dir: FsDirHandle): Promise<ReadPluginsResult> {"
+    },
+    {
+      "item": "writePluginFileByName",
+      "reviewed": true,
+      "intent": "确保 plugins/ 存在后以 verify:true 原子写入指定插件文件字节，防止半截代码落盘。",
+      "source_span": [
+        114,
+        121
+      ],
+      "tree_path": "fn.writePluginFileByName",
+      "source_hash": "sha256:04ae18ab7ac869a8c10145230579c69db05b59cdfe1fc4797135f5a5e65bab26",
+      "source_anchor": "export async function writePluginFileByName("
+    },
+    {
+      "item": "writePluginFile",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        124,
+        126
+      ],
+      "tree_path": "fn.writePluginFile",
+      "source_hash": "sha256:a510121357978d21d563bf4b404e3e70b0445a48f503e8b65caff1db0d1f8780",
+      "source_anchor": "export async function writePluginFile(dir: FsDirHandle, pluginId: string, bytes: Uint8Array): Promise<void> {"
+    },
+    {
+      "item": "readPluginFileByName",
+      "reviewed": true,
+      "intent": "从 plugins/ 读取指定文件名字节（含停用文件），目录或文件缺失返回 null，其它异常上抛。",
+      "source_span": [
+        135,
+        145
+      ],
+      "tree_path": "fn.readPluginFileByName",
+      "source_hash": "sha256:66b70c80eba41608e872173834b0ae8f1ae3ad8693e418625b663b2f84073cca",
+      "source_anchor": "export async function readPluginFileByName(dir: FsDirHandle, fileName: string): Promise<Uint8Array | null> {"
+    },
+    {
+      "item": "removePluginFileByName",
+      "reviewed": true,
+      "intent": "删除 plugins/ 中指定文件，目录不存在或 NotFoundError 视作幂等成功，其它异常上抛。",
+      "source_span": [
+        148,
+        157
+      ],
+      "tree_path": "fn.removePluginFileByName",
+      "source_hash": "sha256:1cc31c9a6f7def2116bcc5588c5c8377bffad1a8279348230c34cdf499639b99",
+      "source_anchor": "export async function removePluginFileByName(dir: FsDirHandle, fileName: string): Promise<void> {"
+    },
+    {
+      "item": "removePluginFile",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        160,
+        162
+      ],
+      "tree_path": "fn.removePluginFile",
+      "source_hash": "sha256:aaeb0c4bbff36f64f9b7f8a04e28fdec842f2d965c6fa18d0ff7871661932c6e",
+      "source_anchor": "export async function removePluginFile(dir: FsDirHandle, pluginId: string): Promise<void> {"
+    },
+    {
+      "item": "renamePluginFile",
+      "reviewed": true,
+      "intent": "通过读旧文件、写新文件、删旧文件三步完成重命名，保证中途失败时不丢失新目标。",
+      "source_span": [
+        171,
+        178
+      ],
+      "tree_path": "fn.renamePluginFile",
+      "source_hash": "sha256:75d05394f33594b58593a934da3a5a0e7084e62ba2ed41185406123e1f2b40b5",
+      "source_anchor": "export async function renamePluginFile(dir: FsDirHandle, from: string, to: string): Promise<void> {"
+    },
+    {
+      "item": "pluginIdFromFileName",
+      "reviewed": true,
+      "intent": "剥离路径前缀与 .js.disabled/.js/末级扩展名后交由 safePluginId 清洗，用于缺清单时的回退 id 推断。",
+      "source_span": [
+        185,
+        193
+      ],
+      "tree_path": "fn.pluginIdFromFileName",
+      "source_hash": "sha256:b8b8202b594cb235a375dde705228f77daa05c9e4358220932555f39caa879d9",
+      "source_anchor": "export function pluginIdFromFileName(name: string): string {"
+    },
+    {
+      "item": "isMissing",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        195,
+        197
+      ],
+      "tree_path": "fn.isMissing",
+      "source_hash": "sha256:0dfe435a70ba8ef762b1691d8950585b89804b787a78a1a0d88972fc8d839c69",
+      "source_anchor": "function isMissing(e: unknown): boolean {"
+    },
+    {
+      "item": "errText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        199,
+        201
+      ],
+      "tree_path": "fn.errText",
+      "source_hash": "sha256:87ebaf98de6a85d421e52de0e307f2ea1739527ed078b115381f51aac1c68202",
+      "source_anchor": "function errText(e: unknown): string {"
+    }
+  ]
+}

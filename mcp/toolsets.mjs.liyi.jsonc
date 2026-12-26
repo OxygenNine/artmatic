@@ -1,0 +1,88 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "toolsets.mjs",
+  "specs": [
+    {
+      "item": "TOOLSETS",
+      "reviewed": true,
+      "intent": "工具集分组定义表（core、typography、plugin、layout3d、look），通过前缀或显式名单将 MCP 工具划分为按需公布的子集。",
+      "source_span": [
+        25,
+        67
+      ],
+      "source_hash": "sha256:f42d1f038d881fb29f315175334f6611be5404e5e5442bfdea9093f44d2e73d9",
+      "source_anchor": "export const TOOLSETS = {"
+    },
+    {
+      "item": "TOOLSET_NAMES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        70,
+        70
+      ],
+      "source_hash": "sha256:011bf9f0c6585eaf2834fda2109023886b90e7478f3c8eba42166a4a704ef6f6",
+      "source_anchor": "export const TOOLSET_NAMES = Object.keys(TOOLSETS);"
+    },
+    {
+      "item": "META_TOOL_NAMES",
+      "reviewed": true,
+      "intent": "提取 kind 为 'meta' 的工具集切换元工具名称列表，在任何工具集配置下始终对外公布。",
+      "source_span": [
+        73,
+        73
+      ],
+      "source_hash": "sha256:c99d0749644e862bd3c2ac64fea17d53b9b16d573e9decd70b44f5c41b1b5bfd",
+      "source_anchor": "export const META_TOOL_NAMES = TOOLS.filter((t) => t.kind === 'meta').map((t) => t.name);"
+    },
+    {
+      "item": "toolsetOf",
+      "reviewed": true,
+      "intent": "按显式名单与前缀规则判定单个工具所属分组，未匹配项归入 core。",
+      "source_span": [
+        76,
+        82
+      ],
+      "tree_path": "fn.toolsetOf",
+      "source_hash": "sha256:e5e2405e6d48647e0b4889b931ea2736e20435fe1a34230508249d84d41a1e0d",
+      "source_anchor": "export function toolsetOf(toolName) {"
+    },
+    {
+      "item": "toolsInToolset",
+      "reviewed": true,
+      "intent": "返回指定分组内除 meta 之外的全部工具名称。",
+      "source_span": [
+        85,
+        87
+      ],
+      "tree_path": "fn.toolsInToolset",
+      "source_hash": "sha256:af34a08f2a15723462049f3985cb63ca755aea20874a0b10e7d104512c5ed036",
+      "source_anchor": "export function toolsInToolset(name) {"
+    },
+    {
+      "item": "parseToolsetSpec",
+      "reviewed": true,
+      "intent": "解析逗号分隔的 ARTMATIC_TOOLSET 配置（空值默认 core、all 展开全部），收集未知组名而不阻断启动。",
+      "source_span": [
+        95,
+        112
+      ],
+      "tree_path": "fn.parseToolsetSpec",
+      "source_hash": "sha256:12349dbf243ca1c747925e73b856c1ac74f15e326e290aaad5c7570a5cf50c10",
+      "source_anchor": "export function parseToolsetSpec(raw) {"
+    },
+    {
+      "item": "advertisedNames",
+      "reviewed": true,
+      "intent": "合并 META_TOOL_NAMES 与当前激活分组的工具列表，生成最终对客户端公布的工具名集合。",
+      "source_span": [
+        115,
+        119
+      ],
+      "tree_path": "fn.advertisedNames",
+      "source_hash": "sha256:34ce456594423589f35c71e2cf92ba5d633123f677255ee1dd32204161cd7e85",
+      "source_anchor": "export function advertisedNames(active) {"
+    }
+  ]
+}

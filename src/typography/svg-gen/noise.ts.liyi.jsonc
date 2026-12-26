@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "noise.ts",
+  "specs": [
+    {
+      "item": "Noise2D",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        14
+      ],
+      "tree_path": "type.Noise2D",
+      "source_hash": "sha256:09026b90fa6018e14822b878d6381ff35e45848f944b7f3db170eca6f79d81cb",
+      "source_anchor": "export type Noise2D = (x: number, y: number) => number;"
+    },
+    {
+      "item": "makeNoise2D",
+      "reviewed": true,
+      "intent": "使用 mulberry32(seed >>> 0) 确定性洗牌构造 256 项置换表，返回基于 5 次 fade 与 8 方向梯度的二维 Perlin 噪声求值函数（输出约在 [-1, 1]）。",
+      "source_span": [
+        17,
+        72
+      ],
+      "tree_path": "fn.makeNoise2D",
+      "source_hash": "sha256:d42df2fb286124be3539d494a3e52ee541ece63b73f3fb72e85305c4356aff9f",
+      "source_anchor": "export function makeNoise2D(seed: number): Noise2D {"
+    },
+    {
+      "item": "fbm2D",
+      "reviewed": true,
+      "intent": "以固定倍频因子 2 叠加 octaves 层 2D 噪声（按 gain 衰减振幅并归一化），输出 [0, 1] 分形布朗运动高度值。",
+      "source_span": [
+        80,
+        99
+      ],
+      "tree_path": "fn.fbm2D",
+      "source_hash": "sha256:f60a84eee74ca091c6ef9382058e502c3a6a12655421f17f2d6c0a976df7881b",
+      "source_anchor": "export function fbm2D("
+    }
+  ]
+}

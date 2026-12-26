@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "cache-key.ts",
+  "specs": [
+    {
+      "item": "hashableDoc",
+      "reviewed": true,
+      "intent": "构造用于内容哈希的文档视图：剥离 doc.camera、元素 depth 与空轨道；当 ignoreCamera 为真时进一步过滤 camera.* 轨道，无差异时直接返回原文档对象。",
+      "source_span": [
+        35,
+        55
+      ],
+      "tree_path": "fn.hashableDoc",
+      "source_hash": "sha256:180ad50423c2bab49620d238621ed418a60e09ebd81594eccb59b70ec0b20e8d",
+      "source_anchor": "function hashableDoc(doc: TypographyDocument, ignoreCamera = false): unknown {"
+    },
+    {
+      "item": "docHash",
+      "reviewed": true,
+      "intent": "对经 hashableDoc 过滤后的文档做稳定序列化并计算 FNV-1a 内容哈希。",
+      "source_span": [
+        58,
+        60
+      ],
+      "tree_path": "fn.docHash",
+      "source_hash": "sha256:1bbb4cfad11e6101f0a6a3f438e05aee24c4f3eaf085c9a0ad2ebe2444266eab",
+      "source_anchor": "export function docHash(doc: TypographyDocument, ignoreCamera = false): string {"
+    },
+    {
+      "item": "RasterKeyInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        95
+      ],
+      "tree_path": "interface.RasterKeyInput",
+      "source_hash": "sha256:f2da3227a5b1963ff86fe69c7cf1cecf8c3cc456ada15748f834780ee976101f",
+      "source_anchor": "export interface RasterKeyInput {"
+    },
+    {
+      "item": "modeSalt",
+      "reviewed": true,
+      "intent": "生成跨帧恒定的第 4 段模式盐，编码脚本开关、插件渲染钩子开关及（仅缺省时生效的）继承色板哈希。",
+      "source_span": [
+        103,
+        106
+      ],
+      "tree_path": "fn.modeSalt",
+      "source_hash": "sha256:4132672b90e2acd024caeb5018a882c8b4dc94d37c44884d7b0de8fc2d1912ae",
+      "source_anchor": "function modeSalt(i: RasterKeyInput): string {"
+    },
+    {
+      "item": "frameSalt",
+      "reviewed": true,
+      "intent": "生成独立于模式盐的逐帧盐段，编码视差签名摘要与大于 1 的超采样密度（两位小数精度），防止镜头动画期间破坏缺帧回退桶。",
+      "source_span": [
+        116,
+        120
+      ],
+      "tree_path": "fn.frameSalt",
+      "source_hash": "sha256:2bcb3af46ac91f5d5b83e5a7f6190f464b971db3aca8f9f7a54832c58da7c948",
+      "source_anchor": "function frameSalt(i: RasterKeyInput): string {"
+    },
+    {
+      "item": "rasterKey",
+      "reviewed": true,
+      "intent": "按 'docHash|WxH|frame|modeSalt[|frameSalt]' 格式拼接光栅化缓存键；静态文档 frame 以 '-' 占位。",
+      "source_span": [
+        122,
+        126
+      ],
+      "tree_path": "fn.rasterKey",
+      "source_hash": "sha256:86d48efedf79d498fb31542a6feae1998935e3d0494300c9b4dd461ccc099c36",
+      "source_anchor": "export function rasterKey(i: RasterKeyInput): string {"
+    },
+    {
+      "item": "rasterKeyForDoc",
+      "reviewed": true,
+      "intent": "根据文档、目标像素尺寸、帧号及渲染模式（脚本/钩子/是否应用或忽略镜头/超采样密度/继承默认色板）直接计算完整光栅化缓存键；文档已显式指定 doc.theme 时忽略继承色板。",
+      "source_span": [
+        129,
+        168
+      ],
+      "tree_path": "fn.rasterKeyForDoc",
+      "source_hash": "sha256:0fb83edbd1c4aaa698051a3543143fb7ba17536c6c663124e63bfc956351e26c",
+      "source_anchor": "export function rasterKeyForDoc("
+    },
+    {
+      "item": "frameKeyFor",
+      "reviewed": true,
+      "intent": "判断文档在给定模式下是否需要逐帧缓存：动态文档或启用渲染钩子时返回当前 frame，静态文档返回 null 以跨帧复用缓存。",
+      "source_span": [
+        180,
+        187
+      ],
+      "tree_path": "fn.frameKeyFor",
+      "source_hash": "sha256:8b5bc96a8e5220c6a46e8d5d9afc49a7fbdc6d3cace78c4734955333b2d96bea",
+      "source_anchor": "export function frameKeyFor("
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tool-args.ts",
+  "specs": [
+    {
+      "item": "parseToolArguments",
+      "reviewed": true,
+      "intent": "从 ToolCallResult 或 WireToolCall 提取参数 JSON 串并解析为键值对象，空白串返回 {}，非普通对象或数组时抛出 Error。",
+      "source_span": [
+        11,
+        19
+      ],
+      "tree_path": "fn.parseToolArguments",
+      "source_hash": "sha256:05878d097eb55d39e7fe2a4fd608f07268be87e06ca81f489ad45400a4634bd5",
+      "source_anchor": "export function parseToolArguments(call: ToolCallResult | WireToolCall): Record<string, unknown> {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "beat-pulse.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'beat-pulse'，与 glsl/beat-pulse.ts 配对注册节奏律动特效。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:c44f41c1d066ad3c2232e35f3a8abfbcb3e777a6e27dfeb5f6de33dbc69021e2",
+      "source_anchor": "export const id = 'beat-pulse';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.beatPulse'。",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:e98f0ef6a3bb9b06f3c84ae4efd4d6ee4df22ee523c800fb398e8a2f5d83fe16",
+      "source_anchor": "export const nameKey = 'fx.beatPulse';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义节奏脉冲特效参数表：通过 clockParams 展开节拍同步开关、节拍分频及 speed（0.25..8 步长 0.05 默认 2），并配置 amount（0..1 默认 0.35，每拍闪白混入强度）、decay（0.5..8 步长 0.1 默认 2.5，脉冲衰减幂指数）、shake（0..60 像素步长 1 默认 12，每拍方向性屏幕抖动幅度）与 offset（0..1 默认 0，拍相位偏移量）。",
+      "source_span": [
+        6,
+        14
+      ],
+      "source_hash": "sha256:f94089c35c251ecf5f10c8ac86eecd3c99d00ad2e3571ae4d6263d6864177a09",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "polar.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "极坐标着色器定义（引入 MATH_GLSL 的 bounce，用 floats('amount', 'angle') 绑定）：以画布中心为原点计算归一化半径 r = length(vUv - 0.5) * 2.0 与加上 u_angle / 360.0 旋转偏移的极角坐标 a，构造 vec2(fract(a), bounce(r)) 将越界半径镜像折返采样，并与原图采样按 u_amount 线性混合输出。",
+      "source_span": [
+        7,
+        20
+      ],
+      "source_hash": "sha256:a616d6cd9237ccaa7752de6ae39e800ceced1796914b4a593db32f0cce2ca1ff",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

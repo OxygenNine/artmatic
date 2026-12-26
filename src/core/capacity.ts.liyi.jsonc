@@ -1,0 +1,387 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/capacity.ts",
+  "specs": [
+    {
+      "item": "MachineCapacity",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        52,
+        63
+      ],
+      "tree_path": "interface.MachineCapacity",
+      "source_hash": "sha256:bbcbd9ebe4c0e8b6b72c2a4ccfcebda228174fc6eed9369fa704bb6ebafab585",
+      "source_anchor": "export interface MachineCapacity {"
+    },
+    {
+      "item": "CapacityLimits",
+      "reviewed": true,
+      "intent": "全仓库唯一容量预算结构，所有项均须对应实际消费方与显式降级或流式处理出口。",
+      "source_span": [
+        69,
+        151
+      ],
+      "tree_path": "interface.CapacityLimits",
+      "source_hash": "sha256:aed303df3c3bc9205f2b046c7f315fc2c119b9722db5da4816437fd103b68354",
+      "source_anchor": "export interface CapacityLimits {"
+    },
+    {
+      "item": "DEFAULT_LIMITS",
+      "reviewed": true,
+      "intent": "探测失败或静态部署时的保守默认预算集合。",
+      "source_span": [
+        160,
+        183
+      ],
+      "source_hash": "sha256:f34c30972508c45fbc516cfd1c916340d9c54db2adca1c5805f21555087fbab1",
+      "source_anchor": "export const DEFAULT_LIMITS: CapacityLimits = {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        185,
+        185
+      ],
+      "source_hash": "sha256:f9674e68b8ac1201611158da68776411fe3bf3c2d6ea52400d556988dc1d54f9",
+      "source_anchor": "const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));"
+    },
+    {
+      "item": "budget",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        188,
+        190
+      ],
+      "tree_path": "fn.budget",
+      "source_hash": "sha256:68cbd856fa1bb1ede1db1f1f0e5c835ef4c2dbee06a7750014abe8aaba8efef0",
+      "source_anchor": "function budget(share: number, floor: number, cap: number): number {"
+    },
+    {
+      "item": "VRAM_SHARE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        199,
+        199
+      ],
+      "source_hash": "sha256:b415ff4ab3b84dbdafdaa4c90cc42bc425b02de1819dc618408b0d88ea7d8b9e",
+      "source_anchor": "const VRAM_SHARE = 0.25;"
+    },
+    {
+      "item": "RAM_SHARE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        201,
+        201
+      ],
+      "source_hash": "sha256:725e721ec2deee69285b0281cf7275588b593565ef484370bf1cd9961ca85824",
+      "source_anchor": "const RAM_SHARE = 0.25;"
+    },
+    {
+      "item": "deriveLimits",
+      "reviewed": true,
+      "intent": "根据机器可用 RAM（受 totalRamMB 钳制）与总 VRAM 按保守份额并夹入 [floor, cap] 派生容量预算；显存未知时 GPU 侧退回 DEFAULT_LIMITS，内存侧仍按实测计算。",
+      "source_span": [
+        215,
+        258
+      ],
+      "tree_path": "fn.deriveLimits",
+      "source_hash": "sha256:ecae47d65cb549f1f7c5e253ad729b7d1c6fa779e8493a24d4a4daf5ac365002",
+      "source_anchor": "export function deriveLimits(machine: MachineCapacity): CapacityLimits {"
+    },
+    {
+      "item": "getLimits",
+      "reviewed": true,
+      "intent": "获取当前生效的容量预算（消费方须在每次使用时读取，禁止缓存到局部字段）。",
+      "source_span": [
+        271,
+        273
+      ],
+      "tree_path": "fn.getLimits",
+      "source_hash": "sha256:2a34cb6ca760380a7ca0bbcb87ec58f55fe4d645bc566608bc609679b9831f19",
+      "source_anchor": "export function getLimits(): CapacityLimits {"
+    },
+    {
+      "item": "CapacitySnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        275,
+        279
+      ],
+      "tree_path": "interface.CapacitySnapshot",
+      "source_hash": "sha256:1f3c964c4756515ff0e16dc956737c06b79366c78af0394c0141a9a3c7cf7bc0",
+      "source_anchor": "export interface CapacitySnapshot {"
+    },
+    {
+      "item": "currentCapacity",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        281,
+        283
+      ],
+      "tree_path": "fn.currentCapacity",
+      "source_hash": "sha256:20028f6f28d5972d9473bfbf8ce98fc5c833fc48793f9222d69a33320b767d5c",
+      "source_anchor": "export function currentCapacity(): CapacitySnapshot {"
+    },
+    {
+      "item": "setLimits",
+      "reviewed": true,
+      "intent": "以部分补丁更新并经 sanitize 清洗当前预算，随后通知所有订阅者。",
+      "source_span": [
+        291,
+        295
+      ],
+      "tree_path": "fn.setLimits",
+      "source_hash": "sha256:d7681626242959280c5da92f8359e0d966448d7eb899108f51abcd3676fcd827",
+      "source_anchor": "export function setLimits(patch: Partial<CapacityLimits>, from = 'runtime'): void {"
+    },
+    {
+      "item": "applyMachine",
+      "reviewed": true,
+      "intent": "应用探测到的机器能力派生预算并叠加可选覆盖项，更新来源并通知订阅者。",
+      "source_span": [
+        298,
+        303
+      ],
+      "tree_path": "fn.applyMachine",
+      "source_hash": "sha256:b28c28eb6206476c6b53683d4b74357e9a0c522bb8449902b1f2e40736ac7af5",
+      "source_anchor": "export function applyMachine(m: MachineCapacity, overrides?: Partial<CapacityLimits>): void {"
+    },
+    {
+      "item": "onLimitsChange",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        306,
+        309
+      ],
+      "tree_path": "fn.onLimitsChange",
+      "source_hash": "sha256:608d63387df7e69d52ffcaefc0e71c21543f6a7367537c399b3c2a9a10514ffa",
+      "source_anchor": "export function onLimitsChange(cb: () => void): () => void {"
+    },
+    {
+      "item": "resetCapacity",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        312,
+        317
+      ],
+      "tree_path": "fn.resetCapacity",
+      "source_hash": "sha256:a6de0e3d4ffe1665930c9206eb3b43b07629d7d58af34fb71f1fcb470add5187",
+      "source_anchor": "export function resetCapacity(): void {"
+    },
+    {
+      "item": "RANGE",
+      "reviewed": true,
+      "intent": "CapacityLimits 各字段的安全上下界表，用于兜底拦截极端人工配置。",
+      "source_span": [
+        326,
+        345
+      ],
+      "source_hash": "sha256:cab41d2546618372b9c884b3b03eccc21e160533380fb9c8c510dbe3f3396f8b",
+      "source_anchor": "export const RANGE: Record<keyof CapacityLimits, [number, number]> = {"
+    },
+    {
+      "item": "sanitize",
+      "reviewed": true,
+      "intent": "容错清洗部分 CapacityLimits 输入：忽略非正或非有限值（保留默认值），其余取整夹入 RANGE，绝不抛错。",
+      "source_span": [
+        353,
+        362
+      ],
+      "tree_path": "fn.sanitize",
+      "source_hash": "sha256:e155885aad23ce2321ed048d68d0dad5bbd8f650c67ef4fa707f31eafffea1a4",
+      "source_anchor": "export function sanitize(input: Partial<CapacityLimits>): CapacityLimits {"
+    },
+    {
+      "item": "mbToBytes",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        365,
+        367
+      ],
+      "tree_path": "fn.mbToBytes",
+      "source_hash": "sha256:9008dce4b63058093bf75ee7b7cb8d192b216504ffc067f343bac27c1816bf44",
+      "source_anchor": "export function mbToBytes(mb: number): number {"
+    },
+    {
+      "item": "PARTICLE_HARD_CAP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        375,
+        375
+      ],
+      "source_hash": "sha256:00742911a3c26e5f1015fea1b2356ea4828a94a211396a8b9b5a319f228d2f94",
+      "source_anchor": "export const PARTICLE_HARD_CAP = 262144;"
+    },
+    {
+      "item": "PARTICLE_STATE_BYTES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        377,
+        377
+      ],
+      "source_hash": "sha256:e6a6baf33662d1727f26cd0fe2f69b241dd77024a45230b12736b408f05f6ac7",
+      "source_anchor": "export const PARTICLE_STATE_BYTES = 64;"
+    },
+    {
+      "item": "PARTICLE_SNAPSHOT_BYTES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        379,
+        379
+      ],
+      "source_hash": "sha256:5e19f0c942ebbe9d74b7e6b206a5dc6218c1642f05e91402f4e02f2f71927a0b",
+      "source_anchor": "export const PARTICLE_SNAPSHOT_BYTES = 32;"
+    },
+    {
+      "item": "PARTICLE_SNAPSHOT_CAP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        381,
+        381
+      ],
+      "source_hash": "sha256:049d3a89590534c77df5716741ef736cd2e6a8f5ee4e70402eea2b965500c22e",
+      "source_anchor": "export const PARTICLE_SNAPSHOT_CAP = 12;"
+    },
+    {
+      "item": "PARTICLE_SNAPSHOT_EVERY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        383,
+        383
+      ],
+      "source_hash": "sha256:f274a0bd83ee9c2492f21deafc28f734fe4f2d8724d3b640ec3d12fc55d12644",
+      "source_anchor": "export const PARTICLE_SNAPSHOT_EVERY = 16;"
+    },
+    {
+      "item": "ParticleCapacity",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        385,
+        392
+      ],
+      "tree_path": "interface.ParticleCapacity",
+      "source_hash": "sha256:053855d68994733e26ab4eb4ee64475e6386373f186c8c3d7c9ed5816959901a",
+      "source_anchor": "export interface ParticleCapacity {"
+    },
+    {
+      "item": "particleCapacity",
+      "reviewed": true,
+      "intent": "全仓库唯一粒子上限派生点：按 simStateMB 一半除以单粒子常驻加快照环字节成本算出（下限 1024、对齐 64 倍数、上限 PARTICLE_HARD_CAP），低于上限时置 degraded=true。",
+      "source_span": [
+        402,
+        414
+      ],
+      "tree_path": "fn.particleCapacity",
+      "source_hash": "sha256:137819b93f56e92aa9e89f7b3c3f5cc1df1627d7723dc171e232d865e5cfe3c9",
+      "source_anchor": "export function particleCapacity(limits: CapacityLimits = getLimits()): ParticleCapacity {"
+    },
+    {
+      "item": "FLUID_SIM_HARD_MAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        422,
+        422
+      ],
+      "source_hash": "sha256:387f0e55883ff2ba4275aee5a00c89ec3fa8a6bb9cbbbbe5facae3c1cd13ce40",
+      "source_anchor": "export const FLUID_SIM_HARD_MAX = 512;"
+    },
+    {
+      "item": "FLUID_SIM_STEPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        424,
+        424
+      ],
+      "source_hash": "sha256:1ec9445b01644792be9838e711cce9365403668641c21377e8134271b4d8c6c0",
+      "source_anchor": "export const FLUID_SIM_STEPS = [96, 128, 192, 256, 384, 512] as const;"
+    },
+    {
+      "item": "FLUID_STATE_BYTES_PER_TEXEL",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        432,
+        432
+      ],
+      "source_hash": "sha256:924bc2659dd1fac92609f6363192a63459347fade5ccc6d34fe41e57426e9285",
+      "source_anchor": "export const FLUID_STATE_BYTES_PER_TEXEL = 8 * 8;"
+    },
+    {
+      "item": "FLUID_SNAPSHOT_BYTES_PER_TEXEL",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        439,
+        439
+      ],
+      "source_hash": "sha256:081e53ec0ff0f64f8ab4f5b143fd4beca6949efa45406564613a382238f1a172",
+      "source_anchor": "export const FLUID_SNAPSHOT_BYTES_PER_TEXEL = 2 * 4 * 4;"
+    },
+    {
+      "item": "FLUID_SNAPSHOT_CAP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        440,
+        440
+      ],
+      "source_hash": "sha256:4f86567c42a8e446fb831a52b4aea5d3baea8f539aecb2d037bb3b0508fd3936",
+      "source_anchor": "export const FLUID_SNAPSHOT_CAP = 8;"
+    },
+    {
+      "item": "FLUID_SNAPSHOT_EVERY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        441,
+        441
+      ],
+      "source_hash": "sha256:70ea62092adef9b5fef163f0cf54918a0b71412c1d4677ffa86edf97119740e8",
+      "source_anchor": "export const FLUID_SNAPSHOT_EVERY = 16;"
+    },
+    {
+      "item": "FluidCapacity",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        443,
+        450
+      ],
+      "tree_path": "interface.FluidCapacity",
+      "source_hash": "sha256:23cae31e413cd81a0ceff4e14fd3b9800426d3f170db2f5f3a3afb29896dd467",
+      "source_anchor": "export interface FluidCapacity {"
+    },
+    {
+      "item": "fluidCapacity",
+      "reviewed": true,
+      "intent": "全仓库唯一流体模拟分辨率派生点：按 simStateMB 一半与 16:9 域单 texel 常驻加快照成本选出不超过预算的最大 FLUID_SIM_STEPS 档位，低于设计上界时置 degraded=true。",
+      "source_span": [
+        458,
+        471
+      ],
+      "tree_path": "fn.fluidCapacity",
+      "source_hash": "sha256:9e6e850ac4f6ed0a8494771408f563c595887ced342191f2537235290b388336",
+      "source_anchor": "export function fluidCapacity(limits: CapacityLimits = getLimits()): FluidCapacity {"
+    }
+  ]
+}

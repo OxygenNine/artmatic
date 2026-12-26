@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "godray.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:9c56024f9bd0a3cb39d73bfcb4343319b95c2a19d228a744d787b3207c9521f9",
+      "source_anchor": "export const id = 'godray';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:d6e46c35b1af8063e55c79d43913e93b41c679f0efa81060c9c8d89256d9a111",
+      "source_anchor": "export const nameKey = 'fx.godray';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义体积光参数表：光线方向角 angle（0..360 度，默认 30）、分形倍频增益 gain（0.3..1，默认 0.6）、频率倍增 lacunarity（1..4，默认 2）、雾气强度 alpha（0..1，默认 0.4）、动画速度 speed（0..3，默认 1）及垂直衰减系数 fade（0..1，默认 1）。",
+      "source_span": [
+        5,
+        12
+      ],
+      "source_hash": "sha256:15143f52a71b9f3a9fba47825db08ed3c9c88d90e8b4e3a835ec70cd98553e16",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

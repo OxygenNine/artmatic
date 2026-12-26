@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "kino-feedback.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:8240f985b8a4edab9c9e11765f9762a0989010b8895419c64b359eb5ee6efe01",
+      "source_anchor": "export const id = 'kino-feedback';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:06261082d1cb25c0a5f324b6877f6d35b78748345b7e34f497f828208c8f4b92",
+      "source_anchor": "export const nameKey = 'fx.kinoFeedback';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义 Kino 视频反馈参数表：每秒旋转角速度 rotation（-180..180 度/秒，默认 15）、逐帧缩放因子 scale（0.9..1.1，默认 1.01）、平面偏移 offsetX/offsetY（-0.1..0.1，默认 0）、逐帧色相平移 hue（0..1，默认 0.02）、历史染色 tint（颜色，默认 #ffffff）及反馈注入强度 amount（0..0.95，默认 0.35）。",
+      "source_span": [
+        5,
+        14
+      ],
+      "source_hash": "sha256:20df7bd73e32bd754c26a1d92cedc76f1e8f2c376eb653f7effa618067d62a73",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

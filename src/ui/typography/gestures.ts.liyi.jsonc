@@ -1,0 +1,163 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "gestures.ts",
+  "specs": [
+    {
+      "item": "GestureEnv",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        54
+      ],
+      "tree_path": "interface.GestureEnv",
+      "source_hash": "sha256:1312612639c30665bb29e0e60dd6a353781795bc2ba11b43827a4a498fcb3dba",
+      "source_anchor": "export interface GestureEnv {"
+    },
+    {
+      "item": "attach",
+      "reviewed": true,
+      "intent": "在 window 上挂载 pointermove/pointerup/pointercancel 监听以防 DOM 重建丢指针捕获，并返回统一清理函数。",
+      "source_span": [
+        56,
+        66
+      ],
+      "tree_path": "fn.attach",
+      "source_hash": "sha256:93488cd3b42455dc9a0940998461906ebaebfd0ab8a62d538e0995119dce3eb7",
+      "source_anchor": "function attach(onMove: (e: PointerEvent) => void, onUp: () => void): () => void {"
+    },
+    {
+      "item": "unlockedRects",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        68,
+        70
+      ],
+      "tree_path": "fn.unlockedRects",
+      "source_hash": "sha256:cdf1135ceab118ba8912b017e11c3ee794421a382c76ba1659065daca9eabee7",
+      "source_anchor": "function unlockedRects(): Rect[] {"
+    },
+    {
+      "item": "MoveGestureOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        74,
+        84
+      ],
+      "tree_path": "interface.MoveGestureOptions",
+      "source_hash": "sha256:f80d7c378fd2bf6e250017a539441c58b96ac2af16af00c890d162ff504c3fb5",
+      "source_anchor": "export interface MoveGestureOptions {"
+    },
+    {
+      "item": "startMoveGesture",
+      "reviewed": true,
+      "intent": "启动画布元素移动手势：支持 Shift 锁单轴、Alt 禁吸附、首次真移动时 Ctrl 就地克隆整组拖副本、实时智能参考线/网格吸附及 live 写库；零位移松手则回滚事务并触发 onClick。",
+      "source_span": [
+        86,
+        164
+      ],
+      "tree_path": "fn.startMoveGesture",
+      "source_hash": "sha256:57655d433d47c442af648ccc04109a0eb70d6b2a37f5065c5530427165803ccf",
+      "source_anchor": "export function startMoveGesture("
+    },
+    {
+      "item": "cloneSelectionInPlace",
+      "reviewed": true,
+      "intent": "在手势事务内经 extractFragment/cloneFragment 就地零偏移复制选中元素及所属组合，并把新副本设为当前选区。",
+      "source_span": [
+        177,
+        189
+      ],
+      "tree_path": "fn.cloneSelectionInPlace",
+      "source_hash": "sha256:ef100be314daf1cd9db6053ea9cff47a06f8a3e75f758f6d33377a4622c45f9c",
+      "source_anchor": "function cloneSelectionInPlace(): { ids: string[]; rects: Rect[] } | null {"
+    },
+    {
+      "item": "startResizeGesture",
+      "reviewed": true,
+      "intent": "启动缩放手势：单选带旋转时走 resizeFramesRotated 在自身坐标系缩放并关闭智能参考线，未旋转走 scaleFramesGuided（网格优先、Shift 等比、Alt 中心缩放），保持原旋转角不变。",
+      "source_span": [
+        193,
+        266
+      ],
+      "tree_path": "fn.startResizeGesture",
+      "source_hash": "sha256:fab543bda748ea97968a1488231bb84cddd1cc136dcc77c91bb78fc62b50e171",
+      "source_anchor": "export function startResizeGesture("
+    },
+    {
+      "item": "startRotateGesture",
+      "reviewed": true,
+      "intent": "绕当前选区外接框中心旋转非锁定元素，支持 Shift 按 15° 倍数吸附并同步更新元素位移与 frame.rot。",
+      "source_span": [
+        270,
+        313
+      ],
+      "tree_path": "fn.startRotateGesture",
+      "source_hash": "sha256:a7e911fcb4a2567a358b6b78bfb1d2a74f89f092a204434fcdd6f414df0b3299",
+      "source_anchor": "export function startRotateGesture(env: GestureEnv, start: { x: number; y: number }): void {"
+    },
+    {
+      "item": "findShape",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        317,
+        320
+      ],
+      "tree_path": "fn.findShape",
+      "source_hash": "sha256:fa304ba10625cc45f2f5b7b56eea35cf63c22103c8474a4ac1ad69b1c036039c",
+      "source_anchor": "function findShape(id: string): ShapeElement | null {"
+    },
+    {
+      "item": "startShapeHandleDrag",
+      "reviewed": true,
+      "intent": "拖动参数化图形控制点：将指针经 docToLocal 转换到元素自身坐标系，由 handle.read 计算参数新值并通过 applyShapeParam 实时写入。",
+      "source_span": [
+        331,
+        369
+      ],
+      "tree_path": "fn.startShapeHandleDrag",
+      "source_hash": "sha256:1ee62777e4f82b2d5236c97962b589399fe3f588bce704972da07e3630d6f4bc",
+      "source_anchor": "export function startShapeHandleDrag("
+    },
+    {
+      "item": "toAuthored",
+      "reviewed": true,
+      "intent": "将元素局部像素坐标按 pathUnitScale 各轴缩放系数除以至少 1e-6 转换为路径 authored 坐标。",
+      "source_span": [
+        384,
+        389
+      ],
+      "tree_path": "fn.toAuthored",
+      "source_hash": "sha256:af7a9dc3e021ce4591980f8a827287843416d0b1a91ce5ff23412b0a54a6fbd0",
+      "source_anchor": "function toAuthored("
+    },
+    {
+      "item": "NodeDragTarget",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        391,
+        393
+      ],
+      "tree_path": "type.NodeDragTarget",
+      "source_hash": "sha256:909bd647a7f8d568449b490db04d54cd1a64b5b8eabaa51a0b63709e1b073093",
+      "source_anchor": "export type NodeDragTarget ="
+    },
+    {
+      "item": "startNodeDrag",
+      "reviewed": true,
+      "intent": "拖动路径锚点或控制手柄：基于按下时快照从局部像素换算 authored 坐标后重算子路径（Alt 断开手柄对称镜像），避免逐帧浮点累积误差。",
+      "source_span": [
+        405,
+        452
+      ],
+      "tree_path": "fn.startNodeDrag",
+      "source_hash": "sha256:c13695443fed7aa00b073e64ac30b0462fca0ceb94c345d9817b42f601438a3c",
+      "source_anchor": "export function startNodeDrag("
+    }
+  ]
+}

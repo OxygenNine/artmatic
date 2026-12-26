@@ -1,0 +1,774 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "layout-state.svelte.ts",
+  "specs": [
+    {
+      "item": "LayoutTool",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        53,
+        53
+      ],
+      "tree_path": "type.LayoutTool",
+      "source_hash": "sha256:350f6a69bed97cf5fd2a94e0c29e9b54a3fa67fb8b56956c6a93720dca73b33c",
+      "source_anchor": "export type LayoutTool = 'move' | 'rotate' | 'scale';"
+    },
+    {
+      "item": "SelectMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        54
+      ],
+      "tree_path": "type.SelectMode",
+      "source_hash": "sha256:85315c4db6b2803b05168143c29b5bee862caa92cfd8e0ecfd908e98005e01cf",
+      "source_anchor": "export type SelectMode = 'replace' | 'add' | 'toggle';"
+    },
+    {
+      "item": "EditMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        56
+      ],
+      "tree_path": "type.EditMode",
+      "source_hash": "sha256:416723cdafbc30984924ea295b9166c491152f40931d32e3b8d56d6f9bf76b1b",
+      "source_anchor": "export type EditMode = 'object' | 'vertex' | 'edge' | 'face';"
+    },
+    {
+      "item": "MeshSelection",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        59,
+        65
+      ],
+      "tree_path": "interface.MeshSelection",
+      "source_hash": "sha256:34b958b682f02fa2ab06bb856599fee1a1f2830ee026110bffbf6ccd43e2b20a",
+      "source_anchor": "export interface MeshSelection {"
+    },
+    {
+      "item": "LayoutState",
+      "reviewed": true,
+      "intent": "管理 3D 草稿编辑器的会话级 UI 状态（选中集、编辑模式、网格选择、面板折叠/宽、手势事务）并作为写入 Layout3DDoc 的唯一前端入口。",
+      "source_span": [
+        68,
+        875
+      ],
+      "tree_path": "class.LayoutState",
+      "source_hash": "sha256:61c7dfe6276f84f8215cbd39c2f1a02f2a58fd05ff6c3b465397619676a46328",
+      "source_anchor": "class LayoutState {"
+    },
+    {
+      "item": "LayoutState::clip",
+      "reviewed": true,
+      "intent": "按 clipId 从 appState.store 查找当前正在编辑的 kind='source' && source.type='layout' 片段，无效则返回 null。",
+      "source_span": [
+        119,
+        125
+      ],
+      "tree_path": "class.LayoutState::method.clip",
+      "source_hash": "sha256:37a3da8ec6c8475eff9627de0c70416b399ac9520144b54ba4338706317308c6",
+      "source_anchor": "  get clip(): SourceClip | null {"
+    },
+    {
+      "item": "LayoutState::doc",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        127,
+        129
+      ],
+      "tree_path": "class.LayoutState::method.doc",
+      "source_hash": "sha256:094a9a7c20113fa804adc0b04236ba3d7cdc0cd38b58c7e53a5b7f655fcf966e",
+      "source_anchor": "  get doc(): Layout3DDoc | null {"
+    },
+    {
+      "item": "LayoutState::docLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        141,
+        143
+      ],
+      "tree_path": "class.LayoutState::method.docLive",
+      "source_hash": "sha256:792ff0ee03723e2e3b58ae4067fda4cc066cc3170ff8a4a0ccbf834f46901232",
+      "source_anchor": "  get docLive(): Layout3DDoc | null {"
+    },
+    {
+      "item": "LayoutState::nodeById",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        145,
+        148
+      ],
+      "tree_path": "class.LayoutState::method.nodeById",
+      "source_hash": "sha256:9e286dc070468cb6c0fe51f40734b21db7edf2680ad49c47bbe9e1ea4490bcf9",
+      "source_anchor": "  nodeById(id: string): LayoutNode | null {"
+    },
+    {
+      "item": "LayoutState::selectedNodes",
+      "reviewed": true,
+      "intent": "按 selection 顺序从当前文档查找并过滤出存在的 LayoutNode 列表。",
+      "source_span": [
+        151,
+        157
+      ],
+      "tree_path": "class.LayoutState::method.selectedNodes",
+      "source_hash": "sha256:7f88e7191c1f4127b8607e6d5bd7e3c19b06ed28e0b7487c27de32ccf1371164",
+      "source_anchor": "  get selectedNodes(): LayoutNode[] {"
+    },
+    {
+      "item": "LayoutState::nodes",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        159,
+        161
+      ],
+      "tree_path": "class.LayoutState::method.nodes",
+      "source_hash": "sha256:c83f57b5f27df15f7c5224f3e33b905a00a70eb8da12cfa3d581e9ca68dc647f",
+      "source_anchor": "  get nodes(): LayoutNode[] {"
+    },
+    {
+      "item": "LayoutState::commit",
+      "reviewed": true,
+      "intent": "通过 store.updateClip 原子修改当前 3D 草稿文档并提交一笔带翻译标签的撤销记录，同时递增 revision 触发重绘。",
+      "source_span": [
+        166,
+        174
+      ],
+      "tree_path": "class.LayoutState::method.commit",
+      "source_hash": "sha256:c1f6dde7e7b505b3d2b3fa4b0fd55cdb5eb89ec8f7b8d04630e8a10fa84355f3",
+      "source_anchor": "  commit(label: MessageKey, fn: (doc: Layout3DDoc) => void): void {"
+    },
+    {
+      "item": "LayoutState::beginGesture",
+      "reviewed": true,
+      "intent": "开启 store 事务并向 appState 注册切页时的强制取消回调，防止连续拖拽中途产生多条撤销记录或事务悬空。",
+      "source_span": [
+        176,
+        181
+      ],
+      "tree_path": "class.LayoutState::method.beginGesture",
+      "source_hash": "sha256:b45d43323479d18d3a577aa88207dc5c3d6244d29b1676b3c5ccfdc3e9f1ff32",
+      "source_anchor": "  beginGesture(): void {"
+    },
+    {
+      "item": "LayoutState::live",
+      "reviewed": true,
+      "intent": "在手势事务期间就地修改文档并调用 store.touch() 与递增 revision，不入撤销栈。",
+      "source_span": [
+        184,
+        190
+      ],
+      "tree_path": "class.LayoutState::method.live",
+      "source_hash": "sha256:bf5912f5e29dcdeb7f1c914fab54d8a6d64cbec06d7f2113a483962a0d9b889e",
+      "source_anchor": "  live(fn: (doc: Layout3DDoc) => void): void {"
+    },
+    {
+      "item": "LayoutState::endGesture",
+      "reviewed": true,
+      "intent": "结束当前手势事务并结算为一笔撤销记录，注销取消回调并递增 revision。",
+      "source_span": [
+        192,
+        198
+      ],
+      "tree_path": "class.LayoutState::method.endGesture",
+      "source_hash": "sha256:e01a9b61a0aaa0450992bd515739988bcbdef9f876fac68a9df85bcf6ef35786",
+      "source_anchor": "  endGesture(label: MessageKey): void {"
+    },
+    {
+      "item": "LayoutState::cancelGesture",
+      "reviewed": true,
+      "intent": "回滚未结算的手势事务并注销取消回调，递增 revision。",
+      "source_span": [
+        200,
+        206
+      ],
+      "tree_path": "class.LayoutState::method.cancelGesture",
+      "source_hash": "sha256:18c92dd7aa20a61e6a142457f262aee6a46f938aaf106efd46a1e5f00d31c90c",
+      "source_anchor": "  cancelGesture(): void {"
+    },
+    {
+      "item": "LayoutState::setSelection",
+      "reviewed": true,
+      "intent": "按 replace/add/toggle 更新节点选区，自动清理失效的网格选择与网格编辑态（非 mesh 节点退回 object）、清除 special 选区，并自动展开所有选中节点的祖先容器。",
+      "source_span": [
+        210,
+        235
+      ],
+      "tree_path": "class.LayoutState::method.setSelection",
+      "source_hash": "sha256:ddb13cbb400eb006dc60cc826b6ff4017b685aa46c4da91d2b4e482d2fa10847",
+      "source_anchor": "  setSelection(ids: readonly string[], mode: SelectMode = 'replace'): void {"
+    },
+    {
+      "item": "LayoutState::isSelected",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        237,
+        239
+      ],
+      "tree_path": "class.LayoutState::method.isSelected",
+      "source_hash": "sha256:5b77ecffa1cb05538893e8569a64585d26dfad846fa40271bc9664ff9a7fb88c",
+      "source_anchor": "  isSelected(id: string): boolean {"
+    },
+    {
+      "item": "LayoutState::visibleIds",
+      "reviewed": true,
+      "intent": "按深度优先遍历大纲树当前可见行（跳过未展开的子树），返回与页面显示一致的节点 id 列表供 Shift 区间选择使用。",
+      "source_span": [
+        247,
+        260
+      ],
+      "tree_path": "class.LayoutState::method.visibleIds",
+      "source_hash": "sha256:7605c62226e980beb77f9b01f4fb184ed17188b05dfddc3ab956110270d5acac",
+      "source_anchor": "  visibleIds(): string[] {"
+    },
+    {
+      "item": "LayoutState::selectRange",
+      "reviewed": true,
+      "intent": "在 visibleIds 可见序列中从 anchorId 到 targetId 选取连续区间并保持锚点不变（支持 additive 追加选区）。",
+      "source_span": [
+        263,
+        278
+      ],
+      "tree_path": "class.LayoutState::method.selectRange",
+      "source_hash": "sha256:6fc18559df4aca37b61c62366531b6f0f702948a13cd454c7910fcd5a66a439f",
+      "source_anchor": "  selectRange(targetId: string, additive = false): void {"
+    },
+    {
+      "item": "LayoutState::toggleExpanded",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        280,
+        284
+      ],
+      "tree_path": "class.LayoutState::method.toggleExpanded",
+      "source_hash": "sha256:5858ee2ecccadd42fcc04587db11ffe324fb401db8d933a36ccf5c78cfda1d2a",
+      "source_anchor": "  toggleExpanded(id: string): void {"
+    },
+    {
+      "item": "LayoutState::expand",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        286,
+        288
+      ],
+      "tree_path": "class.LayoutState::method.expand",
+      "source_hash": "sha256:9c9fcdf6189bc5c124f46f3af4106fc61860209ef5ec1a35d1f94d38c6a17e48",
+      "source_anchor": "  expand(id: string): void {"
+    },
+    {
+      "item": "LayoutState::nodeBudgetLeft",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        292,
+        295
+      ],
+      "tree_path": "class.LayoutState::method.nodeBudgetLeft",
+      "source_hash": "sha256:0541d801a94060aed5a68ad5ceb760e67e0a0bdfc68796aa6f2d4a6286adb493",
+      "source_anchor": "  private get nodeBudgetLeft(): number {"
+    },
+    {
+      "item": "LayoutState::addShape",
+      "reviewed": true,
+      "intent": "受 LAYOUT_MAX_NODES 上限约束新建参数化基本体节点；未开启以原点为中心时采用落点 position，parent 为 shape 时改挂到根（shape 子级仅装生成器），提交后展开父级并单选新节点。",
+      "source_span": [
+        297,
+        331
+      ],
+      "tree_path": "class.LayoutState::method.addShape",
+      "source_hash": "sha256:714f3fbe33890f1ecdb0db60598af7528d8b6ba61f6a1651693dd62d7072dd6b",
+      "source_anchor": "  addShape("
+    },
+    {
+      "item": "LayoutState::addLight",
+      "reviewed": true,
+      "intent": "在全局节点预算内新建元素光源（仅可挂载到根或 group，非原点模式下默认放在 [2.2, 3.4, 2.2]），分配唯一名称并立即选中。",
+      "source_span": [
+        342,
+        364
+      ],
+      "tree_path": "class.LayoutState::method.addLight",
+      "source_hash": "sha256:6635ae9fa66c8f6b422aae58233069d85c608d2b8b6a3651de5e9da0e57c996e",
+      "source_anchor": "  addLight(type: LayoutLightType, opts: { parentId?: string | null } = {}): string | null {"
+    },
+    {
+      "item": "LayoutState::setLight",
+      "reviewed": true,
+      "intent": "局部更新指定光源节点参数（原样保留颜色引用或 hex），支持 live 手势写入或独立 commit。",
+      "source_span": [
+        367,
+        375
+      ],
+      "tree_path": "class.LayoutState::method.setLight",
+      "source_hash": "sha256:5010abf8e32dd2c393b0edede05f9c4734105db4473b344c7cd71428482cdee9",
+      "source_anchor": "  setLight(id: string, patch: Partial<LayoutLightSettings>, live = false): void {"
+    },
+    {
+      "item": "LayoutState::addGenerator",
+      "reviewed": true,
+      "intent": "在单形状 GEN_MAX_PER_SHAPE 与全局 LAYOUT_MAX_NODES 预算内为指定 shape 节点挂载生成器子节点，展开宿主并选中新生成器。",
+      "source_span": [
+        386,
+        412
+      ],
+      "tree_path": "class.LayoutState::method.addGenerator",
+      "source_hash": "sha256:334dc882eea14f8eb1fd5623adc5b7b4071a3106360cf442ca5b1a86a500ad38",
+      "source_anchor": "  addGenerator(shapeId: string, type: GenType): string | null {"
+    },
+    {
+      "item": "LayoutState::generatorHost",
+      "reviewed": true,
+      "intent": "若当前单选为 shape 或挂载于 shape 下的 gen，则返回其宿主 LayoutShape，否则返回 null。",
+      "source_span": [
+        415,
+        424
+      ],
+      "tree_path": "class.LayoutState::method.generatorHost",
+      "source_hash": "sha256:11817d02025f990f6b962f243d6b19557bf619ba5402db0d1c90638a44774316",
+      "source_anchor": "  get generatorHost(): LayoutShape | null {"
+    },
+    {
+      "item": "LayoutState::setGenParam",
+      "reviewed": true,
+      "intent": "校验参数键存在于 genDef(type).params 后经 mergeGenParams 合并更新生成器节点参数，支持 live 或 commit。",
+      "source_span": [
+        426,
+        437
+      ],
+      "tree_path": "class.LayoutState::method.setGenParam",
+      "source_hash": "sha256:1412f39894b520dfcf5672f6a94be397e6c4bd0be03bc6a269d575a7cce045af",
+      "source_anchor": "  setGenParam(id: string, key: string, value: number | string, live = false): void {"
+    },
+    {
+      "item": "LayoutState::meshNode",
+      "reviewed": true,
+      "intent": "返回当前单选的可编辑网格节点（kind === 'mesh'），否则返回 null。",
+      "source_span": [
+        442,
+        447
+      ],
+      "tree_path": "class.LayoutState::method.meshNode",
+      "source_hash": "sha256:bc9ad93c9e6c703708333451f0af7b728e3d95af01fec99ef54b31e9de10c4be",
+      "source_anchor": "  get meshNode(): LayoutMesh | null {"
+    },
+    {
+      "item": "LayoutState::setEditMode",
+      "reviewed": true,
+      "intent": "切换对象/顶点/棱/面编辑模式，清空网格特征选区 meshSel 并递增 revision。",
+      "source_span": [
+        449,
+        454
+      ],
+      "tree_path": "class.LayoutState::method.setEditMode",
+      "source_hash": "sha256:f76ce3021761d2ee6de24961cfc84ce5f6c4650b4473bdc5918b86f3098bb286",
+      "source_anchor": "  setEditMode(mode: EditMode): void {"
+    },
+    {
+      "item": "LayoutState::selectMeshFeature",
+      "reviewed": true,
+      "intent": "更新指定网格节点在编辑模式下的顶点/棱/面特征选区（支持 additive 去重合并）并递增 revision。",
+      "source_span": [
+        460,
+        477
+      ],
+      "tree_path": "class.LayoutState::method.selectMeshFeature",
+      "source_hash": "sha256:207d29f43a2694744d2a3bff4c37f217965e308b6d86595575e1ba6ff32e5095",
+      "source_anchor": "  selectMeshFeature("
+    },
+    {
+      "item": "LayoutState::setMeshVertices",
+      "reviewed": true,
+      "intent": "批量写入指定可编辑网格节点的顶点坐标（校验整数下标与数组越界），支持 live 拖拽或单笔 commit。",
+      "source_span": [
+        480,
+        498
+      ],
+      "tree_path": "class.LayoutState::method.setMeshVertices",
+      "source_hash": "sha256:b613d78444a970025738758158d94ceca35c07d4b0d443347424bbc2c2166447",
+      "source_anchor": "  setMeshVertices("
+    },
+    {
+      "item": "LayoutState::deleteMeshFaces",
+      "reviewed": true,
+      "intent": "调用 deleteFaces 删除选中面并在仍有剩余面时用 compactMesh 压缩孤立顶点写回文档，同时清空失效的 meshSel。",
+      "source_span": [
+        501,
+        520
+      ],
+      "tree_path": "class.LayoutState::method.deleteMeshFaces",
+      "source_hash": "sha256:8ab8dccb5044f1bbd1985fe33ad6c570088330416f4682c0d7ad3e99be797de9",
+      "source_anchor": "  deleteMeshFaces(): void {"
+    },
+    {
+      "item": "LayoutState::extrudeMeshFaces",
+      "reviewed": true,
+      "intent": "调用 extrudeFaces 沿法线挤出选中面并写回新拓扑，清空旧索引选区且保持 face 编辑模式。",
+      "source_span": [
+        523,
+        543
+      ],
+      "tree_path": "class.LayoutState::method.extrudeMeshFaces",
+      "source_hash": "sha256:abecdb2ead3f1be5ecd1f882fd40f4502b76e72ca22820aa31018784f6abc0ec",
+      "source_anchor": "  extrudeMeshFaces(distance: number): void {"
+    },
+    {
+      "item": "LayoutState::bakeSelected",
+      "reviewed": true,
+      "intent": "动态加载 layout3d/bake 将选中的 shape/bool/mesh 节点烘焙为可编辑网格，成功后切入 vertex 编辑模式并展示顶点数/面数提示。",
+      "source_span": [
+        549,
+        566
+      ],
+      "tree_path": "class.LayoutState::method.bakeSelected",
+      "source_hash": "sha256:505ee84a3b63a2b7687de6e6516aa665a46ce6f64314742c2b0ecc827c145dfe",
+      "source_anchor": "  async bakeSelected(nodeId?: string): Promise<void> {"
+    },
+    {
+      "item": "LayoutState::addGroupWith",
+      "reviewed": true,
+      "intent": "将指定节点数组通过 groupNodes 打组并选中新建的组节点。",
+      "source_span": [
+        568,
+        576
+      ],
+      "tree_path": "class.LayoutState::method.addGroupWith",
+      "source_hash": "sha256:a6695537f89241d98a4429132feb7be816755d4158fc6dff3084dd216a4dec3f",
+      "source_anchor": "  addGroupWith(nodes: readonly LayoutNode[], name?: string): string | null {"
+    },
+    {
+      "item": "LayoutState::remove",
+      "reviewed": true,
+      "intent": "从文档节点树中摘除指定 id 节点并同步过滤当前 selection。",
+      "source_span": [
+        578,
+        584
+      ],
+      "tree_path": "class.LayoutState::method.remove",
+      "source_hash": "sha256:ddde778798bf373c64b73c45b2ac1586caeb89fd6dd63d6f2d58fdc566ac4722",
+      "source_anchor": "  remove(ids: readonly string[]): void {"
+    },
+    {
+      "item": "LayoutState::duplicate",
+      "reviewed": true,
+      "intent": "深克隆选中节点（跳过 gen 生成器节点），赋予唯一名称并附加到原节点所属的同一父容器，最后选中新副本。",
+      "source_span": [
+        587,
+        606
+      ],
+      "tree_path": "class.LayoutState::method.duplicate",
+      "source_hash": "sha256:f2f97ebfb782e4c9f53fe1826a03080a044b00dae0431d2b07fe734951469c14",
+      "source_anchor": "  duplicate(ids: readonly string[]): void {"
+    },
+    {
+      "item": "LayoutState::solidSelection",
+      "reviewed": true,
+      "intent": "过滤当前 selection，剔除不具备独立几何体的 gen 生成器节点。",
+      "source_span": [
+        609,
+        613
+      ],
+      "tree_path": "class.LayoutState::method.solidSelection",
+      "source_hash": "sha256:f8450b60e9c25be211103dbd28e2ab4f62edd1ae3f6905a2d9b8c79d18faa0d6",
+      "source_anchor": "  private get solidSelection(): string[] {"
+    },
+    {
+      "item": "LayoutState::group",
+      "reviewed": true,
+      "intent": "将不少于 2 个非生成器选中节点通过 groupNodes 同级打组并选中新组；跨层级失败时通过 notice 提示。",
+      "source_span": [
+        615,
+        624
+      ],
+      "tree_path": "class.LayoutState::method.group",
+      "source_hash": "sha256:05f0233e6112de3b9fbaf6ad02e8d170f31f6a4992606f38149847b63f031472",
+      "source_anchor": "  group(): void {"
+    },
+    {
+      "item": "LayoutState::ungroup",
+      "reviewed": true,
+      "intent": "解除选中组或布尔节点并恢复其子节点列表，将选区更新为解出后的子节点。",
+      "source_span": [
+        626,
+        637
+      ],
+      "tree_path": "class.LayoutState::method.ungroup",
+      "source_hash": "sha256:fca0ccb2baad5c992482653757c00576fb3c1eee1552bfdf595f7fc0f1b17380",
+      "source_anchor": "  ungroup(id?: string): void {"
+    },
+    {
+      "item": "LayoutState::boolean",
+      "reviewed": true,
+      "intent": "排除生成器与光源后，将不少于 2 个同级几何节点通过 makeBoolean 组合为布尔节点并选中结果；不足或跨级时提示。",
+      "source_span": [
+        639,
+        657
+      ],
+      "tree_path": "class.LayoutState::method.boolean",
+      "source_hash": "sha256:f6f776ed1c25a59ccfd905edbac5dfc34119c0fa6fa9d38cf419784c6c6ac89e",
+      "source_anchor": "  boolean(op: LayoutBoolOp): void {"
+    },
+    {
+      "item": "LayoutState::fixSelection",
+      "reviewed": true,
+      "intent": "过滤 selection，剔除文档中已不存在的节点 id。",
+      "source_span": [
+        660,
+        665
+      ],
+      "tree_path": "class.LayoutState::method.fixSelection",
+      "source_hash": "sha256:78918234c64d8fe0952fa00b0851570bf08b04afd84a348ba8d6ed35c8a68cdf",
+      "source_anchor": "  private fixSelection(): void {"
+    },
+    {
+      "item": "LayoutState::rename",
+      "reviewed": true,
+      "intent": "裁剪空白并限制 64 字符上限后重命名指定节点（空名忽略）。",
+      "source_span": [
+        667,
+        674
+      ],
+      "tree_path": "class.LayoutState::method.rename",
+      "source_hash": "sha256:35c753b1e0190c81e85bcb4f8387226fbcd40a489c738326674f1e1611735786",
+      "source_anchor": "  rename(id: string, name: string): void {"
+    },
+    {
+      "item": "LayoutState::toggleHidden",
+      "reviewed": true,
+      "intent": "批量切换一组节点的 hidden 标记：只要存在可见节点则全部隐藏，否则全部取消 hidden 字段。",
+      "source_span": [
+        676,
+        688
+      ],
+      "tree_path": "class.LayoutState::method.toggleHidden",
+      "source_hash": "sha256:c53e3f7b7957655c4eadc4037516b1910d9d51bbe9ac01d06e77e511da56ec46",
+      "source_anchor": "  toggleHidden(ids: readonly string[]): void {"
+    },
+    {
+      "item": "LayoutState::setTransform",
+      "reviewed": true,
+      "intent": "局部更新非生成器节点的变换属性（pos/rot/scl），支持 live 拖拽或单笔 commit。",
+      "source_span": [
+        692,
+        700
+      ],
+      "tree_path": "class.LayoutState::method.setTransform",
+      "source_hash": "sha256:153ac5781fefffaa1810f0c96cac75e90e2329f1c310976707c634377b133af0",
+      "source_anchor": "  setTransform(id: string, patch: Partial<LayoutTransform>, live = false): void {"
+    },
+    {
+      "item": "LayoutState::liveWrite",
+      "reviewed": true,
+      "intent": "若未在手势事务中则自动调用 beginGesture，随后执行 live 写入。",
+      "source_span": [
+        703,
+        706
+      ],
+      "tree_path": "class.LayoutState::method.liveWrite",
+      "source_hash": "sha256:de15d2dae49f03ed71961bc5845ffda618dccb8b2fa51c1d229e9efa0bd91bd8",
+      "source_anchor": "  liveWrite(fn: (doc: Layout3DDoc) => void): void {"
+    },
+    {
+      "item": "LayoutState::endLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        709,
+        711
+      ],
+      "tree_path": "class.LayoutState::method.endLive",
+      "source_hash": "sha256:38adc1a86a6b4177e52e5d2aa96e3d3579123a4162c860af7adeb54b6de6a2a4",
+      "source_anchor": "  endLive(label: MessageKey): void {"
+    },
+    {
+      "item": "LayoutState::setMaterial",
+      "reviewed": true,
+      "intent": "批量更新选中节点材质（原样保留颜色引用或 hex）；遇到 group 时递归下发到后代节点，跳过 gen 与 light。",
+      "source_span": [
+        719,
+        739
+      ],
+      "tree_path": "class.LayoutState::method.setMaterial",
+      "source_hash": "sha256:915dfd483859ae7791cd503788d2eaae93271384014367cdbce137b77d06a71d",
+      "source_anchor": "  setMaterial(ids: readonly string[], patch: Partial<LayoutMaterial>, live = false): void {"
+    },
+    {
+      "item": "LayoutState::setShapeParam",
+      "reviewed": true,
+      "intent": "局部更新指定 shape 节点的参数字段（支持 live 实时写入或单笔 commit）。",
+      "source_span": [
+        741,
+        748
+      ],
+      "tree_path": "class.LayoutState::method.setShapeParam",
+      "source_hash": "sha256:9cf543986b1c9487ff2396c6c2371a727d9d2981161af9229b22efeb6d6c88f7",
+      "source_anchor": "  setShapeParam(id: string, key: string, value: number | string, live = false): void {"
+    },
+    {
+      "item": "LayoutState::setShapePath",
+      "reviewed": true,
+      "intent": "替换指定 shape 节点的自定义 SVG 路径字符串并提交一笔撤销。",
+      "source_span": [
+        750,
+        755
+      ],
+      "tree_path": "class.LayoutState::method.setShapePath",
+      "source_hash": "sha256:c7599cce3ba41dff4523577c1cc00ab7cb69cd250e0c0a9ad4417f7ad3efbc38",
+      "source_anchor": "  setShapePath(id: string, path: string): void {"
+    },
+    {
+      "item": "LayoutState::setShapeType",
+      "reviewed": true,
+      "intent": "切换指定 shape 节点的基本体类型，重置其 shape 参数并按 shapeDef 更新节点默认名称。",
+      "source_span": [
+        757,
+        766
+      ],
+      "tree_path": "class.LayoutState::method.setShapeType",
+      "source_hash": "sha256:452c45864cbbbdfc89da096a44dc77e25148adf7265c856a33727e66a3a2b56a",
+      "source_anchor": "  setShapeType(id: string, type: ShapeType): void {"
+    },
+    {
+      "item": "LayoutState::setScene",
+      "reviewed": true,
+      "intent": "局部更新文档 scene 设置（天空/环境光等），支持 live 或 commit。",
+      "source_span": [
+        770,
+        777
+      ],
+      "tree_path": "class.LayoutState::method.setScene",
+      "source_hash": "sha256:91c3bca5896554db0da3b050ed753737ab3224c5a68e4140bc89aa445cfcbc83",
+      "source_anchor": "  setScene(patch: Partial<LayoutSceneSettings>, live = false): void {"
+    },
+    {
+      "item": "LayoutState::setSun",
+      "reviewed": true,
+      "intent": "局部更新文档太阳光方向/强度/颜色，支持 live 或 commit。",
+      "source_span": [
+        779,
+        786
+      ],
+      "tree_path": "class.LayoutState::method.setSun",
+      "source_hash": "sha256:1f7fb8f9cfd012ce7a422ff9d884c3db65ca0f35ac8591adb3cd38bc3152863e",
+      "source_anchor": "  setSun(patch: Partial<LayoutSceneSettings['sun']>, live = false): void {"
+    },
+    {
+      "item": "LayoutState::setTransparent",
+      "reviewed": true,
+      "intent": "开关场景透明背景：开启时设 scene.transparent=true，关闭时删除该字段。",
+      "source_span": [
+        789,
+        794
+      ],
+      "tree_path": "class.LayoutState::method.setTransparent",
+      "source_hash": "sha256:2fb6b6d0004fa09fecf6da93082c7d046b369c0b122f7b68ad09a4c8c39ceb4b",
+      "source_anchor": "  setTransparent(on: boolean): void {"
+    },
+    {
+      "item": "LayoutState::setCamera",
+      "reviewed": true,
+      "intent": "局部更新文档相机参数（pos/target/fov/roll/ortho/orthoHeight），支持 live 或 commit。",
+      "source_span": [
+        796,
+        802
+      ],
+      "tree_path": "class.LayoutState::method.setCamera",
+      "source_hash": "sha256:b9c2d782744e9bb3ce19f5a5ee1b7b0898112006ebcf088e94ebe30725f2dd76",
+      "source_anchor": "  setCamera(patch: Partial<LayoutCameraSettings>, live = false): void {"
+    },
+    {
+      "item": "LayoutState::replaceDoc",
+      "reviewed": true,
+      "intent": "用导入或重置的新 Layout3DDoc 整体替换当前文档内容并清空选中集。",
+      "source_span": [
+        805,
+        813
+      ],
+      "tree_path": "class.LayoutState::method.replaceDoc",
+      "source_hash": "sha256:56a41c192069ec689e6b8f271685ad4f38d6585794d132c7af8f490e2ec1805f",
+      "source_anchor": "  replaceDoc(doc: Layout3DDoc): void {"
+    },
+    {
+      "item": "LayoutState::open",
+      "reviewed": true,
+      "intent": "切换打开指定 clipId 的 3D 草稿编辑器，若片段变化则重置选中、展开、编辑模式及弹窗状态。",
+      "source_span": [
+        818,
+        828
+      ],
+      "tree_path": "class.LayoutState::method.open",
+      "source_hash": "sha256:1e66e4d1e503e8b1757ac1195393a69dadf0059b604bb2f8fa8c7945822963b5",
+      "source_anchor": "  open(clipId: string): void {"
+    },
+    {
+      "item": "LayoutState::close",
+      "reviewed": true,
+      "intent": "取消未完成手势事务并重置 clipId 与编辑器各会话状态。",
+      "source_span": [
+        830,
+        838
+      ],
+      "tree_path": "class.LayoutState::method.close",
+      "source_hash": "sha256:1f55758a119cf2441e542b0c7cd4ab9850d336b5bb6781db0eeb14e7d624a682",
+      "source_anchor": "  close(): void {"
+    },
+    {
+      "item": "LayoutState::ensureDoc",
+      "reviewed": true,
+      "intent": "若当前 3D 草稿片段缺少有效 doc 或 nodes 数组，则用 createLayoutDoc 按工程种子补写默认文档。",
+      "source_span": [
+        841,
+        850
+      ],
+      "tree_path": "class.LayoutState::method.ensureDoc",
+      "source_hash": "sha256:4274133e29007646453a81c1e428a04c0afdd28dfc095518d1f769accce2001e",
+      "source_anchor": "  ensureDoc(): void {"
+    },
+    {
+      "item": "LayoutState::meshCount",
+      "reviewed": true,
+      "intent": "递归统计当前文档中可渲染表面节点（shape、bool、mesh）的总数。",
+      "source_span": [
+        853,
+        859
+      ],
+      "tree_path": "class.LayoutState::method.meshCount",
+      "source_hash": "sha256:4e62163ee5d3ba35d5714a1e5700399e15477ef8b25a6f3a0c90e6db77849648",
+      "source_anchor": "  get meshCount(): number {"
+    },
+    {
+      "item": "LayoutState::selectionParent",
+      "reviewed": true,
+      "intent": "返回当前单选容器节点所在的父容器 id（shape/gen/mesh 本身及 shape 父级均返回 null，防止将基本体添到形状下）。",
+      "source_span": [
+        867,
+        874
+      ],
+      "tree_path": "class.LayoutState::method.selectionParent",
+      "source_hash": "sha256:f68ccdf9ecf740577ff35a8affc6dae549d57ba253a908d33187d8fced104ee9",
+      "source_anchor": "  get selectionParent(): string | null {"
+    },
+    {
+      "item": "layoutUi",
+      "reviewed": true,
+      "intent": "导出 3D 草稿编辑器全局唯一的响应式状态与写入控制单例。",
+      "source_span": [
+        877,
+        877
+      ],
+      "source_hash": "sha256:74aaf4b74f0c1e23b48821b84197f1203734c9cded5be874eae8d353ccea7b8c",
+      "source_anchor": "export const layoutUi = new LayoutState();"
+    }
+  ]
+}

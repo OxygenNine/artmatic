@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "jitter.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:123c080e0fe8d04ec34f1fab1060eb30f4dddbae1785f652555f1e4c8d90472d",
+      "source_anchor": "export const id = 'jitter';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:94a660179299cc2f50b8e2e069b350b859fcfc1cb2d5cb017ac7a9526d4e241a",
+      "source_anchor": "export const nameKey = 'fx.jitter';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义逐行抖动参数表：最大像素错位幅度 amount（0..100 px，默认 20）及动画速度倍率 speed（0.1..5，默认 1）。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:71a2b3d368b1370dfd4c6dd8e0d3187bc084fe87b1c8aa7ccb8bb2c32c2bf043",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

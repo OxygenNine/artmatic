@@ -1,0 +1,151 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "context.ts",
+  "specs": [
+    {
+      "item": "ClipContextRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        25
+      ],
+      "tree_path": "interface.ClipContextRef",
+      "source_hash": "sha256:1be9c10a829e58650fa497b85ec807cd7956acc0026dcd6a9da0216ea3d7a68f",
+      "source_anchor": "export interface ClipContextRef {"
+    },
+    {
+      "item": "ElementContextRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        28,
+        34
+      ],
+      "tree_path": "interface.ElementContextRef",
+      "source_hash": "sha256:a83de1c95eb49591b01001c9abb155de6fe57bba284e420cbee30fbbb95105fd",
+      "source_anchor": "export interface ElementContextRef {"
+    },
+    {
+      "item": "ContextRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        36
+      ],
+      "tree_path": "type.ContextRef",
+      "source_hash": "sha256:795bc3af49a6dd7ff7c0faac7b0e516e7b8ebf07f1a9950013c06910280d0550",
+      "source_anchor": "export type ContextRef = ClipContextRef | ElementContextRef;"
+    },
+    {
+      "item": "contextRefKey",
+      "reviewed": true,
+      "intent": "生成用户标注引用的唯一去重键（clip:<id> 或 element:<clipId>/<id>）。",
+      "source_span": [
+        39,
+        41
+      ],
+      "tree_path": "fn.contextRefKey",
+      "source_hash": "sha256:6852daa9078dc6b21daebdc77036fa8fb186263a6810deda08605a729f1203b8",
+      "source_anchor": "export function contextRefKey(ref: ContextRef): string {"
+    },
+    {
+      "item": "mergeContextRefs",
+      "reviewed": true,
+      "intent": "按先入先保留顺序合并并去重用户标注引用，超出上限（默认 16）时截断新追加项。",
+      "source_span": [
+        49,
+        63
+      ],
+      "tree_path": "fn.mergeContextRefs",
+      "source_hash": "sha256:7530af2f06e97cc4c45ec4d2468ee1b0cb789ba48d3cc1092a5597fe1488d1a9",
+      "source_anchor": "export function mergeContextRefs("
+    },
+    {
+      "item": "labelOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        66,
+        69
+      ],
+      "tree_path": "fn.labelOf",
+      "source_hash": "sha256:8edda0cae13e41b9e496da80a0ad8fd011a9c537e775a6594c7f743ec1e8e090",
+      "source_anchor": "function labelOf(name: string, id: string): string {"
+    },
+    {
+      "item": "renderAttachedRefs",
+      "reviewed": true,
+      "intent": "将用户手动标注的片段与排版元素渲染为附在 user 消息尾部的纯文本块，元素按所属片段分组并同时输出显示名与精确 id。",
+      "source_span": [
+        86,
+        122
+      ],
+      "tree_path": "fn.renderAttachedRefs",
+      "source_hash": "sha256:645e8f49d972d3ed3af3c8401cb6396de48d8beb1ca0600db8facf8bf670cb0a",
+      "source_anchor": "export function renderAttachedRefs(refs: readonly ContextRef[]): string {"
+    },
+    {
+      "item": "UiObjectRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        127,
+        130
+      ],
+      "tree_path": "interface.UiObjectRef",
+      "source_hash": "sha256:09e9749bdcb960c54c7cfbd7c376fe41eb6c6f3285bf715c21a742027252b200",
+      "source_anchor": "export interface UiObjectRef {"
+    },
+    {
+      "item": "UiContextSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        138,
+        154
+      ],
+      "tree_path": "interface.UiContextSnapshot",
+      "source_hash": "sha256:f24a043b849ec6e1f0fdb77fc1760eb48696cf2cc402b43638e3d8ff37a3ba95",
+      "source_anchor": "export interface UiContextSnapshot {"
+    },
+    {
+      "item": "refLine",
+      "reviewed": true,
+      "intent": "将选中对象引用列表格式化为单行摘要，空列表返回 none。",
+      "source_span": [
+        156,
+        159
+      ],
+      "tree_path": "fn.refLine",
+      "source_hash": "sha256:9e9557d2e48f932dafc82ed51e5141aa333256209da0e525abc70aae38137498",
+      "source_anchor": "function refLine(label: string, items: readonly UiObjectRef[]): string {"
+    },
+    {
+      "item": "renderUiContext",
+      "reviewed": true,
+      "intent": "将当前页面视图、播放头（秒/帧号/小节拍）、排版活动片段与选区渲染为 user 消息尾部上下文块，避免修改系统提示破坏前缀缓存。",
+      "source_span": [
+        168,
+        195
+      ],
+      "tree_path": "fn.renderUiContext",
+      "source_hash": "sha256:78053f0ae3eef32bda79ba7eb5b52ecdde34e58954ce7e6bf144f29554e42e9e",
+      "source_anchor": "export function renderUiContext(snap: UiContextSnapshot): string {"
+    },
+    {
+      "item": "interjectionText",
+      "reviewed": true,
+      "intent": "为模型运行期间用户发出的插话加上前缀指令头，提示模型将其作为新要求并入当前任务。",
+      "source_span": [
+        206,
+        208
+      ],
+      "tree_path": "fn.interjectionText",
+      "source_hash": "sha256:ab44d36aa3f84cd1a298f15785a568823f9648a22bdb0f1956c28a91ad0e27b4",
+      "source_anchor": "export function interjectionText(text: string): string {"
+    }
+  ]
+}

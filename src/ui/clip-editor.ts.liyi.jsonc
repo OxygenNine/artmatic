@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "clip-editor.ts",
+  "specs": [
+    {
+      "item": "ClipEditorKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        28,
+        28
+      ],
+      "tree_path": "type.ClipEditorKind",
+      "source_hash": "sha256:7147ec1c22ce06e1642a90e6436b01d47811b70e48e08afa0243367ecd5e37fe",
+      "source_anchor": "export type ClipEditorKind = 'grade' | 'typography' | 'particles' | 'layout3d';"
+    },
+    {
+      "item": "hasFullscreenEditor",
+      "reviewed": true,
+      "intent": "判断指定生成器是否为 gpu-sim 且显式声明 fullscreenEditor === true，作为是否具备全屏编辑页的唯一判据。",
+      "source_span": [
+        31,
+        34
+      ],
+      "tree_path": "fn.hasFullscreenEditor",
+      "source_hash": "sha256:af6f467bbf2002966e811d6e1c4e392b93b993106ebfa103fcef1bd5e1beb5f1",
+      "source_anchor": "export function hasFullscreenEditor(generatorId: string): boolean {"
+    },
+    {
+      "item": "clipEditorOf",
+      "reviewed": true,
+      "intent": "计算片段应进入的全屏编辑页类型（text→typography、layout→layout3d、含 grade-* 链的 effect→grade、声明全屏编辑器的 algo→particles），无专用页时返回 null。",
+      "source_span": [
+        46,
+        56
+      ],
+      "tree_path": "fn.clipEditorOf",
+      "source_hash": "sha256:683d708f53d547301cd8b0d561d206582dd2e4a78d4ea8925a8385a6b180ef7e",
+      "source_anchor": "export function clipEditorOf(clip: AnyClip): ClipEditorKind | null {"
+    }
+  ]
+}

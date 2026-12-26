@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.svelte.ts",
+  "specs": [
+    {
+      "item": "initialLocale",
+      "reviewed": true,
+      "intent": "从 localStorage 读取 artmatic.locale 已保存语言标识，仅当该值存在于 LOCALES 注册表时采用，读写异常或未命中时回落为默认语言 zh-CN。",
+      "source_span": [
+        42,
+        50
+      ],
+      "tree_path": "fn.initialLocale",
+      "source_hash": "sha256:dadf7276fadc6ba54b48138abd3162f681e45e8369b68ee6f8e5d6591cd40330",
+      "source_anchor": "function initialLocale(): LocaleId {"
+    },
+    {
+      "item": "locale",
+      "reviewed": true,
+      "intent": "读取并返回当前激活的 Svelte $state 语言标识 active。",
+      "source_span": [
+        55,
+        57
+      ],
+      "tree_path": "fn.locale",
+      "source_hash": "sha256:2a18da0b9390a3ebd745240383e618b4995698f82e3c2ce8bc63bb1561be2abd",
+      "source_anchor": "export function locale(): LocaleId {"
+    },
+    {
+      "item": "setLocale",
+      "reviewed": true,
+      "intent": "切换响应式语言状态 active 触发订阅界面重渲，并尝试将新语言标识写入 localStorage（忽略非浏览器或隐私模式存储异常）。",
+      "source_span": [
+        60,
+        67
+      ],
+      "tree_path": "fn.setLocale",
+      "source_hash": "sha256:61f32d0bd468c447506df7a37579cf49cdca70cc52c40e7bdeef05d62ed58fde",
+      "source_anchor": "export function setLocale(id: LocaleId): void {"
+    },
+    {
+      "item": "tr",
+      "reviewed": true,
+      "intent": "全项目唯一翻译入口：读取响应式 active 选择 LOCALES 文案表（缺失时回落默认语言），查键缺失时原样返回 key 以便定位，再调用 interpolate 完成变量插值。",
+      "source_span": [
+        76,
+        79
+      ],
+      "tree_path": "fn.tr",
+      "source_hash": "sha256:6f596acb69c619eab1ff411fdc1da7258a4cacee75c63f0c2aa2dc46ae50ab98",
+      "source_anchor": "export function tr(key: MessageKey, vars?: MessageVars): string {"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "animation-insert.ts",
+  "specs": [
+    {
+      "item": "InsertResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        44
+      ],
+      "tree_path": "interface.InsertResult",
+      "source_hash": "sha256:02e5cf0601fe0912c92cb400c372338fa0f0b5b82231b74afabaa42548aa0c7e",
+      "source_anchor": "export interface InsertResult {"
+    },
+    {
+      "item": "insertionSpan",
+      "reviewed": true,
+      "intent": "计算一组待插入轨道的最大时间跨度（按首末归一化关键帧差值取最大值；不足两帧的轨道计为 0）。",
+      "source_span": [
+        47,
+        55
+      ],
+      "tree_path": "fn.insertionSpan",
+      "source_hash": "sha256:ee3be742c81b1faefe531cf7dbea5b74a2411f08d8a2df535b579dc7141de62c",
+      "source_anchor": "export function insertionSpan(incoming: readonly TracksAnimation[]): number {"
+    },
+    {
+      "item": "insertAnimationsAt",
+      "reviewed": true,
+      "intent": "纯函数：在指定时刻 atSec（钳位到非负）向现有动画列表增量插入轨道。同 (prop, target) 已存在轨道时，保留早于插入点的帧，并在前帧值与新首帧值不同且未显式设 ease 时补 steps(1, end) 防止渐变回弹；将原插入点及之后的帧整体右移 insertionSpan 并保证严格单调递增不压覆新动画末帧，最后重算轨道 timing。",
+      "source_span": [
+        64,
+        128
+      ],
+      "tree_path": "fn.insertAnimationsAt",
+      "source_hash": "sha256:94f413d730d32df52f4ce053b88d4cac02ff09c643fdf4be5f47412d07232fa7",
+      "source_anchor": "export function insertAnimationsAt("
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sandbox.ts",
+  "specs": [
+    {
+      "item": "SandboxAudioSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        32
+      ],
+      "tree_path": "type.SandboxAudioSource",
+      "source_hash": "sha256:750d466fd9adbe47f4e2f5bdad8e1c7d7fb1fb22649a012d099b7386cc177ba4",
+      "source_anchor": "export type SandboxAudioSource = SpectrumSource & WaveformSource & AudioFeatureSource;"
+    },
+    {
+      "item": "BrowserSandboxOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        34,
+        43
+      ],
+      "tree_path": "interface.BrowserSandboxOptions",
+      "source_hash": "sha256:6f1db8f16bed41383683d2f431470ea7f67ec9367b4eb277c9deaac47c313ce7",
+      "source_anchor": "export interface BrowserSandboxOptions {"
+    },
+    {
+      "item": "createBrowserSandbox",
+      "reviewed": true,
+      "intent": "在浏览器中为已加载范例创建完全隔离的无盘沙盒：登记共享素材、合成并预分析工程引用的共享音频、基于离屏 canvas 初始化独立 createRenderCore，并暴露 three probe 与资源句柄。",
+      "source_span": [
+        45,
+        138
+      ],
+      "tree_path": "fn.createBrowserSandbox",
+      "source_hash": "sha256:e67acfa6c1181a71231a1fda0b3bd6b82dcd1d9ceec2376e3374d7d7eb72a52c",
+      "source_anchor": "export async function createBrowserSandbox("
+    },
+    {
+      "item": "createBrowserSandbox::release",
+      "reviewed": true,
+      "intent": "幂等释放沙盒捕获面、three/layout/video 运行时，并主动触发 WEBGL_lose_context 回收离屏 WebGL2 上下文。",
+      "source_span": [
+        116,
+        136
+      ],
+      "tree_path": "fn.createBrowserSandbox::method.release",
+      "source_hash": "sha256:0fd14d38cfdf5afd7df059439e5df72d7d0c039eb37f06ce6baa5bfd37e32f1d",
+      "source_anchor": "    release() {"
+    }
+  ]
+}

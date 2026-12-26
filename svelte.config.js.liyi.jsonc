@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "svelte.config.js",
+  "specs": [
+    {
+      "item": "default",
+      "reviewed": true,
+      "intent": "Svelte 预处理配置，启用 vitePreprocess 支持 TypeScript 与样式预处理器。",
+      "source_span": [
+        3,
+        5
+      ],
+      "source_hash": "sha256:46b7362d9a2ab50f5dab38fc2632d70ea6c7521dc0af05930fe2f2f4952f65f2",
+      "source_anchor": "export default {"
+    }
+  ]
+}

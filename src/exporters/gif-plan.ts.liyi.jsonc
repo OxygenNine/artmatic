@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "gif-plan.ts",
+  "specs": [
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        25
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:c1bb169eb2b23b688ec6a89e14f1441b9f71f48212ac4584a5b276ff5b07f654",
+      "source_anchor": "function clamp(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "GifPlanInput",
+      "reviewed": true,
+      "intent": "GIF 导出规划的输入参数（工程分辨率与帧率、总时长、可选秒级导出区间、目标宽度与目标帧率）。",
+      "source_span": [
+        27,
+        45
+      ],
+      "tree_path": "interface.GifPlanInput",
+      "source_hash": "sha256:83a6d4a936edc29e838cffff2e3c14ec4cf27af156a3074e21bdb917e98c2e46",
+      "source_anchor": "export interface GifPlanInput {"
+    },
+    {
+      "item": "GifPlan",
+      "reviewed": true,
+      "intent": "GIF 导出规划输出，含等比输出尺寸、抽帧步长、实际帧数、已夹入的源帧号区间 [from, to)、逐帧毫秒延迟表及未压缩索引加块开销字节数。",
+      "source_span": [
+        47,
+        71
+      ],
+      "tree_path": "interface.GifPlan",
+      "source_hash": "sha256:9480fa5174660a8126f49345c79837148744dcc4cc47178849696b6e96e27266",
+      "source_anchor": "export interface GifPlan {"
+    },
+    {
+      "item": "gifFrameDelays",
+      "reviewed": true,
+      "intent": "将每帧边界在 100 cs/s 厘秒网格上累计四舍五入后求相邻差并乘 10，返回无累计漂移的逐帧毫秒延迟数组。",
+      "source_span": [
+        90,
+        104
+      ],
+      "tree_path": "fn.gifFrameDelays",
+      "source_hash": "sha256:d6b6852ba2f8cd24748e18bc3aa4928c01ecf28fad6287a73ef9ea3a2e8a1310",
+      "source_anchor": "export function gifFrameDelays("
+    },
+    {
+      "item": "gifFrameStep",
+      "reviewed": true,
+      "intent": "按 Math.round(srcFps / fps) 计算抽帧步长并下钳到 1（不插帧；无效 fps 返回 1）。",
+      "source_span": [
+        114,
+        117
+      ],
+      "tree_path": "fn.gifFrameStep",
+      "source_hash": "sha256:381ef6e9e795d6ecdf802b0604197716ce2a1995834c18d7c0d4176bb029fd0f",
+      "source_anchor": "export function gifFrameStep(srcFps: number, fps: number): number {"
+    },
+    {
+      "item": "planGif",
+      "reviewed": true,
+      "intent": "统一计算 GIF 导出参数：宽度下钳 2 并按源比例算高度，将秒级区间换算并夹入有效帧号 [0, total]（至少留 1 帧），派生 frameStep、frameCount、逐帧延迟与未压缩字节数。",
+      "source_span": [
+        119,
+        146
+      ],
+      "tree_path": "fn.planGif",
+      "source_hash": "sha256:989901f88bfbecebf027cf532e6349147bb23927d9c8af418ed04110d1f8541a",
+      "source_anchor": "export function planGif(input: GifPlanInput): GifPlan {"
+    }
+  ]
+}

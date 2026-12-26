@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "subtitle-doc.ts",
+  "specs": [
+    {
+      "item": "signature",
+      "reviewed": true,
+      "intent": "将 SubtitleSource 的文本与全部样式字段拼接为缓存签名，用于判定源对象内容是否发生变更。",
+      "source_span": [
+        48,
+        74
+      ],
+      "tree_path": "fn.signature",
+      "source_hash": "sha256:ba8e4c0aaed49c8fd8f2b7f0f54a4df480b737316325a131071dc591e4a912d6",
+      "source_anchor": "function signature(src: SubtitleSource): string {"
+    },
+    {
+      "item": "subtitleDocument",
+      "reviewed": true,
+      "intent": "将 SubtitleSource 按目标渲染高度相对 SUBTITLE_REF_HEIGHT(1080) 等比缩放并转换为单文本元素排版文档：按 vertical 选框位置与对齐方向，将 px 级文字阴影折算为字号倍数、启用居中字形描边与内层 textBackdrop 底板，并按源对象 WeakMap + 签名 + 最多 3 档尺寸变体缓存文档实例以稳定缓存键。",
+      "source_span": [
+        76,
+        157
+      ],
+      "tree_path": "fn.subtitleDocument",
+      "source_hash": "sha256:58e54fb6e1912fa59622935982763af42f28bf63f4eb01425dc6de8b4cec8107",
+      "source_anchor": "export function subtitleDocument(src: SubtitleSource, size: Size): TypographyDocument {"
+    }
+  ]
+}

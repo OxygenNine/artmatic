@@ -1,0 +1,135 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "reaction-diffusion.ts",
+  "specs": [
+    {
+      "item": "RD_V_SCALE",
+      "reviewed": true,
+      "intent": "v 浓度上传到 8 位 RG 纹理时的放大倍数（3），用于拉开 v(0..0.4) 的窄动态范围并在 RD_TINT_FRAG 中除回。",
+      "source_span": [
+        54,
+        54
+      ],
+      "source_hash": "sha256:737438094a89a8a9e46aca1418cd2b2384475a6890f1a4ba7118472430948cb4",
+      "source_anchor": "export const RD_V_SCALE = 3;"
+    },
+    {
+      "item": "RdFk",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        59
+      ],
+      "tree_path": "interface.RdFk",
+      "source_hash": "sha256:dc4bf3dba1e49739e23ae0a7a3eaf6d66ffa25bdad19057a4bf8c6020aaf106c",
+      "source_anchor": "export interface RdFk {"
+    },
+    {
+      "item": "RD_PRESETS",
+      "reviewed": true,
+      "intent": "针对 9 点模板（Du=1, Dv=0.5, dt=1）实测验证可生长的 7 组 Gray-Scott (F, k) 预设参数表（coral/spots/maze/stripes/mitosis/worms/holes）。",
+      "source_span": [
+        89,
+        97
+      ],
+      "source_hash": "sha256:9dfb08c90da3687c2b1a1b59d846d94bb1cd8fa2eab935b08e48a065db9ead50",
+      "source_anchor": "export const RD_PRESETS: Record<string, RdFk> = {"
+    },
+    {
+      "item": "rdStep",
+      "reviewed": true,
+      "intent": "执行一步双缓冲 Gray-Scott 反应扩散（9 点 Laplacian：边 0.2、角 0.05、中心 -1 保证权重和为 0 与质量守恒，环面回绕边界），更新 u/v 浓度场并拷贝回输入数组。",
+      "source_span": [
+        121,
+        161
+      ],
+      "tree_path": "fn.rdStep",
+      "source_hash": "sha256:4dca0704002fba938e66622d5bb37966f6e05d0fb52469d1fc70b1e20d898f1b",
+      "source_anchor": "export function rdStep("
+    },
+    {
+      "item": "RdInitOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        169,
+        177
+      ],
+      "tree_path": "interface.RdInitOptions",
+      "source_hash": "sha256:b7ce6b00d6b81ce51d5d9c391b8482c87cde886a6b8c1dc710d78f63d6cbf4f2",
+      "source_anchor": "export interface RdInitOptions {"
+    },
+    {
+      "item": "initRd",
+      "reviewed": true,
+      "intent": "初始化 Gray-Scott 浓度场（默认底质 u=1, v=0）：按 seedMode 分别支持居中手绘图案盖印（失败回退团块）、居中 60% 矩形区域内确定性随机撒点（防止全屏稀疏孤立点死灭或全饱和崩塌）、以及居中圆形团块注入 u=0.5/v=0.25 种子。",
+      "source_span": [
+        179,
+        234
+      ],
+      "tree_path": "fn.initRd",
+      "source_hash": "sha256:ff6a9d24a46edd8c701a56ef190061a316a3010bc61a9a994acef7e56c935aeb",
+      "source_anchor": "export function initRd(o: RdInitOptions): { u: Float32Array; v: Float32Array } {"
+    },
+    {
+      "item": "createReactionDiffusion",
+      "reviewed": true,
+      "intent": "构造 2 通道反应扩散 SimHandle（channels: 2）：按预设或自定义 f/k/du/dv 与网格尺寸初始化，维护每 32 步一张、上限 64 张内部 Float32 精度快照的 SnapshotRing 支持确定性 seek，current() 将 u 与放大 RD_V_SCALE 倍的 v 交错量化为 RG8 字节流。",
+      "source_span": [
+        238,
+        306
+      ],
+      "tree_path": "fn.createReactionDiffusion",
+      "source_hash": "sha256:034a8d6efb43eb94def958dd7b12e251decdd9bd3cd20b9d5b494e078e66eb1e",
+      "source_anchor": "export function createReactionDiffusion("
+    },
+    {
+      "item": "createReactionDiffusion::seek",
+      "reviewed": true,
+      "intent": "按目标帧号回溯最近内部浮点快照或步进推进到精确状态帧。",
+      "source_span": [
+        284,
+        294
+      ],
+      "tree_path": "fn.createReactionDiffusion::method.seek",
+      "source_hash": "sha256:b89db70be08bac660c3e72ecadcdd8babee0cbf8ea3809d88e6d7561410f17e1",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createReactionDiffusion::current",
+      "reviewed": true,
+      "intent": "将内部 Float32Array (u, v) 交错量化为 RG8（v 乘 RD_V_SCALE 拉开窄动态范围）。",
+      "source_span": [
+        295,
+        304
+      ],
+      "tree_path": "fn.createReactionDiffusion::method.current",
+      "source_hash": "sha256:a3b14017487960795e8970728f5ac552c597100e34c7602b527ebc0d106724fd",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "RD_TINT_FRAG",
+      "reviewed": true,
+      "intent": "反应扩散自定义双通道着色片段（拼在 TINT_HEAD 后）：读取 u_tex.r 与还原后的 v=u_tex.g/RD_V_SCALE，按 u_contrast 经 smoothstep 锐化为覆盖度 ink（可选 u_showU 显示被消耗的 u 场），支持 duotone/chemical/thermal/mono 四种调色板并按 u_bgMode 输出直通 alpha 或底色混合。",
+      "source_span": [
+        316,
+        362
+      ],
+      "source_hash": "sha256:4b8563554973df04b9155c1d6e4773e7c2a42255ace2312246cba38400c91c67",
+      "source_anchor": "export const RD_TINT_FRAG = `"
+    },
+    {
+      "item": "reactionDiffusionDef",
+      "reviewed": true,
+      "intent": "注册 Gray-Scott 反应扩散 2 通道 sim 生成器（id: reaction-diffusion）：将 rate/配色/调色板/contrast/showU/bgMode 标为 volatile；提供预设与自定义 feed/kill、扩散系数 du/dv、矩形网格 width/height、三种种子模式及对应参数、步频 rate 与自定义 tintFragment/setTintUniforms。",
+      "source_span": [
+        384,
+        527
+      ],
+      "source_hash": "sha256:bd64135c74db8372744f69bc1afc4f3e8ec9f3b25bb5eef5e73b720466a1bcfd",
+      "source_anchor": "export const reactionDiffusionDef: GeneratorDef = {"
+    }
+  ]
+}

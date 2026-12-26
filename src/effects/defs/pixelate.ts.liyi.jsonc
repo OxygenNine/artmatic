@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pixelate.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:93b9ba17886985fd86fa19645fdc86f9e12c7a366a1df6215e2ea2c9baad68e1",
+      "source_anchor": "export const id = 'pixelate';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:081bf0f2fcf2f33bfc1cf1ffe8b9d16f09e7b7a0ecacf04887730ddabd6e399b",
+      "source_anchor": "export const nameKey = 'fx.pixelate';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明像素化特效参数：size（1..64 整数，默认 8）设定马赛克采样网格的像素边长。",
+      "source_span": [
+        5,
+        7
+      ],
+      "source_hash": "sha256:c40e02bb0951a672f71ef7114a5a43f377095e4218c02785f58214dc3570e3c3",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

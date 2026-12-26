@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "data-bend.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "光栅宏块数据弯折单 pass 着色器（依赖 HASH_PLAIN_GLSL 与内置弧度色相旋转 hrot）。将画面划分为 40×gridH 宏块并按 t=floor(u_time*u_speed*0.8) 量化损坏布局；遍历 numZones=floor(2+u_corruption*10) 个光栅序连续坏块段，对坏块之后的块累计横向 rasterShift 模拟字节流错位，对坏块内部依哈希概率做 45% 跨块搬运、30% 首行拖尾涂抹（readLocal.y*0.08）或 25% 垃圾块标记（5 级量化+弧度 hrot+横向偏移）；最后按 u_channelShift*2.5/gridW 错位采样 R/G/B 与对应 alpha。",
+      "source_span": [
+        14,
+        100
+      ],
+      "source_hash": "sha256:f7bdc4aa94d08f196783b2ace7cd45c48f62753e62b34188e15e48eb9c97c21a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

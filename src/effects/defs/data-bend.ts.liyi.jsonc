@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "data-bend.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'data-bend'，与 glsl/data-bend.ts 配对注册数据弯折特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:c88a5720f1ccb9895b2f3db55cf44bd0d13c024689a95d905cdc1e29616ddbc7",
+      "source_anchor": "export const id = 'data-bend';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.dataBend'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:1f36de2792ff9a5ac4ddc2751a07f1022fddfe074ecc3651325ecf5adb5fc051",
+      "source_anchor": "export const nameKey = 'fx.dataBend';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义字节流损坏风格数据弯折特效参数表：intensity（0..100 整数默认 30，损坏区长度及后续宏块光栅侧移幅度）、corruption（0..1 默认 0.3，损坏区段数量）、channelShift（0..1 默认 0.2，RGB 通道横向错位量）与 speed（0.5..20 Hz 步长 0.5 默认 4，损坏布局刷新速率）。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:42b9e29a1b89796dc5f07ea7a5adbcb6192c3df7d3f353901f7eb35b68e9628f",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

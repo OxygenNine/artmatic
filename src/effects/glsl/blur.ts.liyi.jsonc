@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "blur.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "可分离高斯模糊着色器：prePasses 依次执行开启 linearFilter 的 BLUR_H_PASS 与 BLUR_V_PASS（均由 setUniforms 派发 u_radius），主 pass 直接采样并透传第二环输出的 u_texture。",
+      "source_span": [
+        12,
+        22
+      ],
+      "source_hash": "sha256:860fd8a5193e03e684916b5305d3b59786ad2802eac814da2929b462c487e151",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

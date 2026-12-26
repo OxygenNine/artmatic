@@ -1,0 +1,89 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "storage.ts",
+  "specs": [
+    {
+      "item": "LAYOUTS_DIR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        20,
+        20
+      ],
+      "source_hash": "sha256:c575445f3176172fbe86b59a5b6bca5a11202873eb9789e02387ef3c575f448c",
+      "source_anchor": "export const LAYOUTS_DIR = 'layouts';"
+    },
+    {
+      "item": "LAYOUT_FILE_EXT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:210606b9955ba7d1d493f1912f1fbf41b95b95a76db8601edf464c0c2aaed952",
+      "source_anchor": "export const LAYOUT_FILE_EXT = '.json';"
+    },
+    {
+      "item": "layoutFileName",
+      "reviewed": true,
+      "intent": "清洗草图名称（保留字母数字与 - _ 空格、截断至 60 字符、空名回退 scene）并拼接 .json 后缀。",
+      "source_span": [
+        24,
+        32
+      ],
+      "tree_path": "fn.layoutFileName",
+      "source_hash": "sha256:c2dffeff653cd456985ceb56346de5ef6fefc90c0e079f9d2949e7853ab95bf6",
+      "source_anchor": "export function layoutFileName(name: string): string {"
+    },
+    {
+      "item": "layoutDisplayName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        36
+      ],
+      "tree_path": "fn.layoutDisplayName",
+      "source_hash": "sha256:0e698b10f3aca5ae314c161692ae9311bcb0a424980cca8d14f2ffa7db67ffd2",
+      "source_anchor": "export function layoutDisplayName(fileName: string): string {"
+    },
+    {
+      "item": "saveLayout",
+      "reviewed": true,
+      "intent": "将 Layout3DDoc 序列化为缩进 JSON 并原子写入工程 layouts/ 目录，失败时捕获异常返回错误信息。",
+      "source_span": [
+        39,
+        53
+      ],
+      "tree_path": "fn.saveLayout",
+      "source_hash": "sha256:3ffa99e984244cd400effc4c15e9e7017c55c73f21e5454f728579b5e9329e5f",
+      "source_anchor": "export async function saveLayout("
+    },
+    {
+      "item": "listLayouts",
+      "reviewed": true,
+      "intent": "列出工程 layouts/ 目录下全部 .json 文件名并排序，目录不存在或读取异常时返回空数组。",
+      "source_span": [
+        56,
+        66
+      ],
+      "tree_path": "fn.listLayouts",
+      "source_hash": "sha256:f06b094e2d594ad4de6414065f667bf1538f53dae81489106b66a8ffa2c45352",
+      "source_anchor": "export async function listLayouts(dir: FsDirHandle): Promise<string[]> {"
+    },
+    {
+      "item": "loadLayout",
+      "reviewed": true,
+      "intent": "从 layouts/ 读取并解析草图 JSON（兼容直接文档或 {doc} 包装）经 sanitizeLayoutDoc 清洗返回，出错时返回 ok:false 与空场景。",
+      "source_span": [
+        72,
+        87
+      ],
+      "tree_path": "fn.loadLayout",
+      "source_hash": "sha256:b5bf469a524102285c6de6f7e17b55f377f54b13b13e10946ac4f29981c93cef",
+      "source_anchor": "export async function loadLayout("
+    }
+  ]
+}

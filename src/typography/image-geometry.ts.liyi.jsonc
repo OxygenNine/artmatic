@@ -1,0 +1,150 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "image-geometry.ts",
+  "specs": [
+    {
+      "item": "ImageCropRect",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        25
+      ],
+      "tree_path": "interface.ImageCropRect",
+      "source_hash": "sha256:5c3d15084c116044b33ac1add1d6cb18ebcb8763cb66a44530564c7b72faeff4",
+      "source_anchor": "export interface ImageCropRect {"
+    },
+    {
+      "item": "CROP_ASPECTS",
+      "reviewed": true,
+      "intent": "预设裁剪宽高比清单（原始比例 null 及 1:1、4:3、3:4、16:9、9:16、3:2、2:3）。",
+      "source_span": [
+        27,
+        36
+      ],
+      "source_hash": "sha256:746ee3283bcc6dbb41883afd6d6a0cbf74b27f866d4387fbaad6d4124e407002",
+      "source_anchor": "export const CROP_ASPECTS: { id: string; labelKey: MessageKey; ratio: number | null }[] = ["
+    },
+    {
+      "item": "cropForAspect",
+      "reviewed": true,
+      "intent": "根据源图原始像素尺寸 natural 与目标宽高比 ratio 计算居中 0..1 归一化裁剪窗（下限 0.02）；ratio 为 null 或尺寸非法返回 null。",
+      "source_span": [
+        47,
+        65
+      ],
+      "tree_path": "fn.cropForAspect",
+      "source_hash": "sha256:a2f9561a5ab1005439e3d62af111a0152e8a209cc0419ece552967716e898a21",
+      "source_anchor": "export function cropForAspect(natural: Size, ratio: number | null): ImageCropRect | null {"
+    },
+    {
+      "item": "ImageAlignMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        68,
+        68
+      ],
+      "tree_path": "type.ImageAlignMode",
+      "source_hash": "sha256:0c45d16a50dc3c9d2ef3871439e81573e44c62dde376c70103c3fc1c6e0af93e",
+      "source_anchor": "export type ImageAlignMode = 'center' | 'center-h' | 'center-v' | 'fit' | 'fill' | 'stretch';"
+    },
+    {
+      "item": "frameForAlign",
+      "reviewed": true,
+      "intent": "按居中（center/center-h/center-v）、等比适配画布（fit/fill）或拉伸铺满（stretch）计算图片元素框的目标位置与尺寸补丁。",
+      "source_span": [
+        76,
+        109
+      ],
+      "tree_path": "fn.frameForAlign",
+      "source_hash": "sha256:1ee0bc158cc55cec73952cada758590e25131d6ca6c4e1749dceb84345bc5878",
+      "source_anchor": "export function frameForAlign("
+    },
+    {
+      "item": "resizeFrameCentered",
+      "reviewed": true,
+      "intent": "围绕当前元素中心修改宽或高（最小 1px），lockAspect 为真时按原宽高比联动推导另一边并输出保持中心不动的坐标补丁。",
+      "source_span": [
+        117,
+        137
+      ],
+      "tree_path": "fn.resizeFrameCentered",
+      "source_hash": "sha256:7798f1dc4667dc60a86b0d7ee9384426dba6c9f3efd8e784255ae70b7e93bfe3",
+      "source_anchor": "export function resizeFrameCentered("
+    },
+    {
+      "item": "LocalCropBox",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        142,
+        147
+      ],
+      "tree_path": "interface.LocalCropBox",
+      "source_hash": "sha256:5a5bfa0670f3c3dff8391b7df0af28293f71d8f70c1b2e0fa22120ab49ef65cd",
+      "source_anchor": "export interface LocalCropBox {"
+    },
+    {
+      "item": "CropBoxResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        149,
+        156
+      ],
+      "tree_path": "interface.CropBoxResult",
+      "source_hash": "sha256:416ddb26e71129ebbe87a2b78b68e3f83549d4c13130ed89eeda2576dccbfa8f",
+      "source_anchor": "export interface CropBoxResult {"
+    },
+    {
+      "item": "cropImageToBox",
+      "reviewed": true,
+      "intent": "将元素局部坐标的拖拽裁剪框逆映射回源图 0..1 区域并夹到有效图像范围内（单轴不足 1% 返回 null），再映射回带旋转的世界坐标新 frame 与新 crop，并将 'none' 适配提升为 'cover'。",
+      "source_span": [
+        171,
+        277
+      ],
+      "tree_path": "fn.cropImageToBox",
+      "source_hash": "sha256:b37a0d3f8e0118cdda02fa45101ba1182e8ba34ce07e01dca89084c747cd53ee",
+      "source_anchor": "export function cropImageToBox("
+    },
+    {
+      "item": "setImageCropAspect",
+      "reviewed": true,
+      "intent": "就地按源图比例裁剪图片元素：ratio 为 null 时删掉 crop；非 null 需有效 natural 尺寸，成功后将 contain/none 提为 cover，返回是否实际变更。",
+      "source_span": [
+        288,
+        299
+      ],
+      "tree_path": "fn.setImageCropAspect",
+      "source_hash": "sha256:1fcc82461019992f4cea04b466de4715b02a87ea8e684293708550a9c60150dd",
+      "source_anchor": "export function setImageCropAspect(el: ImageElement, natural: Size | null, ratio: number | null): boolean {"
+    },
+    {
+      "item": "cropImageElementToBox",
+      "reviewed": true,
+      "intent": "调用 cropImageToBox 就地应用局部像素裁剪框到图片元素，退化或缺少原图尺寸返回 false。",
+      "source_span": [
+        305,
+        313
+      ],
+      "tree_path": "fn.cropImageElementToBox",
+      "source_hash": "sha256:4cd28c1fd8f11da5fa0ef736d51fa493cd51716dc85b41a33c97ef2a7b14ceae",
+      "source_anchor": "export function cropImageElementToBox(el: ImageElement, natural: Size | null, box: LocalCropBox): boolean {"
+    },
+    {
+      "item": "alignImageToCanvas",
+      "reviewed": true,
+      "intent": "就地按对齐方式调整图片元素 frame（保留 rot），并在 stretch/fit/fill 模式下同步更新 fit 属性，返回是否实际变更。",
+      "source_span": [
+        319,
+        334
+      ],
+      "tree_path": "fn.alignImageToCanvas",
+      "source_hash": "sha256:0418647ceb73ca8daaeccef2f4e04b4198bf5f6ae08ff44036ae2179066f5642",
+      "source_anchor": "export function alignImageToCanvas(el: ImageElement, canvas: Size, mode: ImageAlignMode): boolean {"
+    }
+  ]
+}

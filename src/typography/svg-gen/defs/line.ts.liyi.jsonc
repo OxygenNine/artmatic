@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "line.ts",
+  "specs": [
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "hatch 生成器 build 方法：按对角线跨度生成等距平行直线族，用 clipLineToBox 裁入 inset 内盒并按 dash 分割为虚线段，输出 strokeOnly: true 路径。",
+      "source_span": [
+        29,
+        69
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:aa7a40b130e3e2195769f11cf0145db9b26e692c0b066c2272417c3ca59051af",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "sine 生成器 build 方法：生成 rows 行带层间相位偏移的正弦样条波纹线，输出 strokeOnly: true 路径。",
+      "source_span": [
+        85,
+        108
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:9c7b247551469d3744d952887705cb0d44404ab22e41cdc7f7a47c70fd048a88",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "waveband 生成器 build 方法：为每条波浪带采样抖动正弦上沿与固定厚度下沿，以 connect:true 与 close 拼成单一闭合面子路径并约束波幅在各自槽高内。",
+      "source_span": [
+        123,
+        163
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:10590461b65ffc56921f17562428173f7afedc3a7a651ce0c1650ffabda0568c",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "squiggle 生成器 build 方法：生成 count 条正弦基线叠加逐采样点随机噪声的手绘感波纹样条线，输出 strokeOnly: true 路径。",
+      "source_span": [
+        178,
+        205
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:b50c9d92f0789391a348c2e801c12693578e2357c1f0374bf5f83da495eb9136",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "LINE_GENERATORS",
+      "reviewed": true,
+      "intent": "线族生成器导出列表（hatch、sine、waveband、squiggle）。",
+      "source_span": [
+        208,
+        208
+      ],
+      "source_hash": "sha256:7413e4cf30786e6052431c46b2382047a203ceefd194be1fff988c2d6be65f80",
+      "source_anchor": "export const LINE_GENERATORS: SvgGenSpec[] = [hatch, sine, waveband, squiggle];"
+    }
+  ]
+}

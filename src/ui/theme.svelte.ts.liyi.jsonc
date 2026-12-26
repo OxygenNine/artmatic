@@ -1,0 +1,329 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "theme.svelte.ts",
+  "specs": [
+    {
+      "item": "FONT_SCALE_STEPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:1cddd92c54dddb316f12fd7c272092d92cd59d688904a97e405934251d3d5900",
+      "source_anchor": "export const FONT_SCALE_STEPS = [0.9, 1, 1.1, 1.25] as const;"
+    },
+    {
+      "item": "FontScale",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        37
+      ],
+      "tree_path": "type.FontScale",
+      "source_hash": "sha256:31cb4817d13252efe062589651943819192ad8f14cc9bf430d2720a15abba5a0",
+      "source_anchor": "export type FontScale = (typeof FONT_SCALE_STEPS)[number];"
+    },
+    {
+      "item": "Persisted",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        46
+      ],
+      "tree_path": "interface.Persisted",
+      "source_hash": "sha256:ea1b25c33f9f50acd31d36bb3cb17ba07e1f50b0b84222809ee9225a1c508a93",
+      "source_anchor": "interface Persisted {"
+    },
+    {
+      "item": "isHex",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        48,
+        50
+      ],
+      "tree_path": "fn.isHex",
+      "source_hash": "sha256:660c6d8666b4d2752ab61f1ac4a78f67186e8c2b278ccbc62aafa22c297d5599",
+      "source_anchor": "function isHex(v: unknown): v is string {"
+    },
+    {
+      "item": "normalizeFontScale",
+      "reviewed": true,
+      "intent": "将未知字号缩放值校验并回退为 1。",
+      "source_span": [
+        52,
+        55
+      ],
+      "tree_path": "fn.normalizeFontScale",
+      "source_hash": "sha256:5310432430a4b45086c352bb90599af30b247bdde06957f8a54d6b8dbc635479",
+      "source_anchor": "function normalizeFontScale(v: unknown): FontScale {"
+    },
+    {
+      "item": "normalizeMotionSpeed",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        57,
+        59
+      ],
+      "tree_path": "fn.normalizeMotionSpeed",
+      "source_hash": "sha256:90c41bd785046ba3466bb7d97ebd093f3c99f8d6dbe6b63e4afc3ba1f105821d",
+      "source_anchor": "function normalizeMotionSpeed(v: unknown): MotionSpeed {"
+    },
+    {
+      "item": "normalizeMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        61,
+        63
+      ],
+      "tree_path": "fn.normalizeMode",
+      "source_hash": "sha256:f9be2a20ecad8df12116361337274ded1a8613f7de34f84ee2fdd40f763d1010",
+      "source_anchor": "function normalizeMode(v: unknown): ThemeMode {"
+    },
+    {
+      "item": "normalizeAccent",
+      "reviewed": true,
+      "intent": "校验并归一化落盘的品牌色配置（preset id 或合法 hex），非法输入返回 null。",
+      "source_span": [
+        65,
+        75
+      ],
+      "tree_path": "fn.normalizeAccent",
+      "source_hash": "sha256:fdf5f4566f22862319439953c74c0d9a7707a3505fe38d5a6533bea9428ceb77",
+      "source_anchor": "function normalizeAccent(raw: unknown): AccentSource | null {"
+    },
+    {
+      "item": "load",
+      "reviewed": true,
+      "intent": "从 localStorage 读取并归一化界面主题与偏好设置；解析失败或受限环境下安全回退亮色紫罗兰默认配置。",
+      "source_span": [
+        77,
+        110
+      ],
+      "tree_path": "fn.load",
+      "source_hash": "sha256:bc8976512f3ece3b8ded98d2dc1f57ce430e2b20d15125ef0f5f0c708014b753",
+      "source_anchor": "function load(): Persisted {"
+    },
+    {
+      "item": "ThemeState",
+      "reviewed": true,
+      "intent": "管理应用外观与界面偏好的响应式状态类（模式/品牌色/字号缩放/微动效/详情显示）并持久化到 localStorage。",
+      "source_span": [
+        112,
+        242
+      ],
+      "tree_path": "class.ThemeState",
+      "source_hash": "sha256:4f4d4bf58fd04c0018ebf5a169c4a886686b246f596331a84c3ad63c301b7c61",
+      "source_anchor": "class ThemeState {"
+    },
+    {
+      "item": "ThemeState::constructor",
+      "reviewed": true,
+      "intent": "初始化时调用 load() 从本地存储恢复主题与界面偏好。",
+      "source_span": [
+        121,
+        129
+      ],
+      "tree_path": "class.ThemeState::method.constructor",
+      "source_hash": "sha256:f43921e68495339eb9153aeb6f738f5cf84c90bf4a8ada841222631a0ef25ae0",
+      "source_anchor": "  constructor() {"
+    },
+    {
+      "item": "ThemeState::spec",
+      "reviewed": true,
+      "intent": "返回包含当前 mode 与 accent 的新 ThemeSpec 对象，供 $effect 感知变化。",
+      "source_span": [
+        132,
+        134
+      ],
+      "tree_path": "class.ThemeState::method.spec",
+      "source_hash": "sha256:804b3344159398266356ccba7b97815b293830f440557b01ff33e02689a03e02",
+      "source_anchor": "  get spec(): ThemeSpec {"
+    },
+    {
+      "item": "ThemeState::family",
+      "reviewed": true,
+      "intent": "返回当前外观模式所属的亮/暗基础族（gray 与 contrast 均归为 dark 族）。",
+      "source_span": [
+        140,
+        142
+      ],
+      "tree_path": "class.ThemeState::method.family",
+      "source_hash": "sha256:ec78a875d0a8da605811d2947e31f6eda083f8401056ae840f1f5e1583362e1a",
+      "source_anchor": "  get family(): ThemeFamily {"
+    },
+    {
+      "item": "ThemeState::ramp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        145,
+        147
+      ],
+      "tree_path": "class.ThemeState::method.ramp",
+      "source_hash": "sha256:a0da48552bd29bdc944e1b2255894f6ca6ddfd87f3187edaaefe18686613fab2",
+      "source_anchor": "  get ramp(): AccentRamp {"
+    },
+    {
+      "item": "ThemeState::accentLabel",
+      "reviewed": true,
+      "intent": "返回当前品牌色的本地化预设名称，自定义强调色直接返回其 hex 字符串。",
+      "source_span": [
+        150,
+        154
+      ],
+      "tree_path": "class.ThemeState::method.accentLabel",
+      "source_hash": "sha256:3ab486644a2c24c65cb787bd80db7a93828a24212034d7e220ff17f077409bb9",
+      "source_anchor": "  get accentLabel(): string {"
+    },
+    {
+      "item": "ThemeState::isCustom",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        156,
+        158
+      ],
+      "tree_path": "class.ThemeState::method.isCustom",
+      "source_hash": "sha256:8002a318b1152d844413cf53f47d38517f1cf9cdc5f24a12449a1ab2d1a41bcb",
+      "source_anchor": "  get isCustom(): boolean {"
+    },
+    {
+      "item": "ThemeState::setMode",
+      "reviewed": true,
+      "intent": "更新外观模式并在变化时持久化。",
+      "source_span": [
+        160,
+        164
+      ],
+      "tree_path": "class.ThemeState::method.setMode",
+      "source_hash": "sha256:8173f02e4f944e6d05fe6c48dc2e67b7601e854a090a273ccf44bb55bf58fa5c",
+      "source_anchor": "  setMode(mode: ThemeMode): void {"
+    },
+    {
+      "item": "ThemeState::setFontScale",
+      "reviewed": true,
+      "intent": "校验并更新界面字号缩放档位并持久化。",
+      "source_span": [
+        166,
+        170
+      ],
+      "tree_path": "class.ThemeState::method.setFontScale",
+      "source_hash": "sha256:f6df76bd56d6ce02aafbb16e4ebdea87d597ca79190d3981b8f37eb4bdbc939f",
+      "source_anchor": "  setFontScale(scale: FontScale): void {"
+    },
+    {
+      "item": "ThemeState::setMotionEnabled",
+      "reviewed": true,
+      "intent": "更新微动效开关状态并持久化。",
+      "source_span": [
+        172,
+        176
+      ],
+      "tree_path": "class.ThemeState::method.setMotionEnabled",
+      "source_hash": "sha256:a738b6799634971474670c742059407b186687fe98d9d5e00b7ff8a60a104760",
+      "source_anchor": "  setMotionEnabled(enabled: boolean): void {"
+    },
+    {
+      "item": "ThemeState::setMotionSpeed",
+      "reviewed": true,
+      "intent": "校验并更新微动效速度档位并持久化。",
+      "source_span": [
+        178,
+        182
+      ],
+      "tree_path": "class.ThemeState::method.setMotionSpeed",
+      "source_hash": "sha256:8e4f8b194780c0ae68a82e23007b622c4dccab3f37609f352f4e22e993edc792",
+      "source_anchor": "  setMotionSpeed(speed: MotionSpeed): void {"
+    },
+    {
+      "item": "ThemeState::setShowDetails",
+      "reviewed": true,
+      "intent": "更新界面详细信息显示开关并持久化。",
+      "source_span": [
+        184,
+        188
+      ],
+      "tree_path": "class.ThemeState::method.setShowDetails",
+      "source_hash": "sha256:1f946d098b1af902855e1a52e8c3fabbb5ce38af5b0b9f3c3aeaeaca5d64f239",
+      "source_anchor": "  setShowDetails(enabled: boolean): void {"
+    },
+    {
+      "item": "ThemeState::toggleMode",
+      "reviewed": true,
+      "intent": "二态明暗切换：仅在 light 与 dark 之间切换，当前处于 gray 或 contrast（dark 族）时切换回 light。",
+      "source_span": [
+        198,
+        200
+      ],
+      "tree_path": "class.ThemeState::method.toggleMode",
+      "source_hash": "sha256:37f7bbdfa9c47bb427e92036368c6c0beb271202eb7e0eb598a305abe1ecdd88",
+      "source_anchor": "  toggleMode(): void {"
+    },
+    {
+      "item": "ThemeState::setPreset",
+      "reviewed": true,
+      "intent": "切换为内置预设品牌色并持久化。",
+      "source_span": [
+        202,
+        205
+      ],
+      "tree_path": "class.ThemeState::method.setPreset",
+      "source_hash": "sha256:e5b29af69d6f613184c54f9c92198556846da318c3032d4945be6b6b1cab5831",
+      "source_anchor": "  setPreset(id: BrandId): void {"
+    },
+    {
+      "item": "ThemeState::setCustomAccent",
+      "reviewed": true,
+      "intent": "校验并补全 # 前缀后写入自定义强调色 hex，非法输入静默忽略。",
+      "source_span": [
+        208,
+        213
+      ],
+      "tree_path": "class.ThemeState::method.setCustomAccent",
+      "source_hash": "sha256:9a78982c31730105e5ea1ef4a0ee58e71b5531be444359c0ac067b20f66dccbc",
+      "source_anchor": "  setCustomAccent(hex: string): void {"
+    },
+    {
+      "item": "ThemeState::reset",
+      "reviewed": true,
+      "intent": "将外观模式、品牌色、字号缩放、微动效与详情显示全部恢复默认值并持久化。",
+      "source_span": [
+        215,
+        223
+      ],
+      "tree_path": "class.ThemeState::method.reset",
+      "source_hash": "sha256:a46d025619cf17d757accf88c8dc3d6a95a761c0decee3d922528f8c4f231343",
+      "source_anchor": "  reset(): void {"
+    },
+    {
+      "item": "ThemeState::persist",
+      "reviewed": true,
+      "intent": "将全部界面偏好序列化写入 localStorage，存储异常静默忽略。",
+      "source_span": [
+        225,
+        241
+      ],
+      "tree_path": "class.ThemeState::method.persist",
+      "source_hash": "sha256:fb3c76c942410865243237e8a85b256a6b51655d1b4b1a2ad9b7b1544a5c621d",
+      "source_anchor": "  private persist(): void {"
+    },
+    {
+      "item": "theme",
+      "reviewed": true,
+      "intent": "导出的 ThemeState 全局响应式单例。",
+      "source_span": [
+        244,
+        244
+      ],
+      "source_hash": "sha256:13cc211b8b6b4f5f3c32d2bbe2ad560e19107a383026189ce41e5069eb4d4ea5",
+      "source_anchor": "export const theme = new ThemeState();"
+    }
+  ]
+}

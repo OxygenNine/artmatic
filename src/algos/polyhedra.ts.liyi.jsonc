@@ -1,0 +1,335 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "polyhedra.ts",
+  "specs": [
+    {
+      "item": "Vec4",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        25
+      ],
+      "tree_path": "type.Vec4",
+      "source_hash": "sha256:0144721866d578a51fcc8436fb0cc12c37f4e800c65ae4a61df906f74dcf0d67",
+      "source_anchor": "export type Vec4 = readonly [number, number, number, number];"
+    },
+    {
+      "item": "PolyShape",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        32
+      ],
+      "tree_path": "interface.PolyShape",
+      "source_hash": "sha256:9b1501f0191a64f5e0a7401dd3b967e19a0f983b51a34ecc2a87e372f8f5c5d7",
+      "source_anchor": "export interface PolyShape {"
+    },
+    {
+      "item": "signedCube",
+      "reviewed": true,
+      "intent": "生成 (±1,±1,±1,0) 立方体 8 个顶点坐标。",
+      "source_span": [
+        40,
+        48
+      ],
+      "tree_path": "fn.signedCube",
+      "source_hash": "sha256:78097d32262c520fc57f5b541ff12d850e7963abfaf8bb2e10f8bda1c369b7c4",
+      "source_anchor": "function signedCube(): Vec4[] {"
+    },
+    {
+      "item": "tetra",
+      "reviewed": true,
+      "intent": "生成正四面体 4 个顶点坐标（w=0）。",
+      "source_span": [
+        51,
+        58
+      ],
+      "tree_path": "fn.tetra",
+      "source_hash": "sha256:c9730b289647377d89fbf885341f69c88d7ba23d63393b2e52887185e46d85ef",
+      "source_anchor": "function tetra(): Vec4[] {"
+    },
+    {
+      "item": "octa",
+      "reviewed": true,
+      "intent": "生成三根坐标轴上 ±1 的正八面体 6 个顶点坐标。",
+      "source_span": [
+        61,
+        71
+      ],
+      "tree_path": "fn.octa",
+      "source_hash": "sha256:35f3aedc3d3e27fa569231f0ef40a9eaa536e421761f8de45244dd15424a87cf",
+      "source_anchor": "function octa(): Vec4[] {"
+    },
+    {
+      "item": "dodeca",
+      "reviewed": true,
+      "intent": "生成正十二面体 20 个顶点（立方体 8 顶点加上含黄金比例 φ 与 1/φ 的三组循环排列）。",
+      "source_span": [
+        74,
+        84
+      ],
+      "tree_path": "fn.dodeca",
+      "source_hash": "sha256:1a28b2ec15b66fbdbeac7fa23ae4d48b2561002c7888f9728e80c218df67c0a3",
+      "source_anchor": "function dodeca(): Vec4[] {"
+    },
+    {
+      "item": "icosa",
+      "reviewed": true,
+      "intent": "生成正二十面体 12 个顶点（(0,±1,±φ) 的三组循环排列）。",
+      "source_span": [
+        87,
+        97
+      ],
+      "tree_path": "fn.icosa",
+      "source_hash": "sha256:894856df83427972c1d68f39f8b924d39916a0bb2e8fc0b512c87de02ed28f88",
+      "source_anchor": "function icosa(): Vec4[] {"
+    },
+    {
+      "item": "cell5",
+      "reviewed": true,
+      "intent": "生成四维五胞体（正单形）5 个顶点：以单位外接半径正四面体为底、在 w 轴抬起 sqrt(5/3) 后重新质心居中。",
+      "source_span": [
+        105,
+        115
+      ],
+      "tree_path": "fn.cell5",
+      "source_hash": "sha256:a40cf90fc16da0cd5e16224f359ba1f7ef83fa7a24de14d0d19d30f104cb16e2",
+      "source_anchor": "function cell5(): Vec4[] {"
+    },
+    {
+      "item": "cell8",
+      "reviewed": true,
+      "intent": "生成四维超立方体（8-cell）16 个 (±1,±1,±1,±1) 顶点。",
+      "source_span": [
+        118,
+        128
+      ],
+      "tree_path": "fn.cell8",
+      "source_hash": "sha256:6e43dac1723fa0230aa3a7108252437bf15c31e6f272a5fb062a978d8091eb53",
+      "source_anchor": "function cell8(): Vec4[] {"
+    },
+    {
+      "item": "cell16",
+      "reviewed": true,
+      "intent": "生成四维超八面体（16-cell）四根坐标轴上的 8 个 ±1 顶点。",
+      "source_span": [
+        131,
+        141
+      ],
+      "tree_path": "fn.cell16",
+      "source_hash": "sha256:1c208d9f3ce58e93f1d4856589f7ef70e964aebe1a3fa2d806f7d33a7723355a",
+      "source_anchor": "function cell16(): Vec4[] {"
+    },
+    {
+      "item": "cell24",
+      "reviewed": true,
+      "intent": "生成四维正二十四胞体（24-cell）的 24 个 (±1,±1,0,0) 全排列顶点。",
+      "source_span": [
+        144,
+        159
+      ],
+      "tree_path": "fn.cell24",
+      "source_hash": "sha256:5854798e3de2b4bf0957865877d36943ca56e987f294376ef98b019310546dc9",
+      "source_anchor": "function cell24(): Vec4[] {"
+    },
+    {
+      "item": "radiusOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        163,
+        165
+      ],
+      "tree_path": "fn.radiusOf",
+      "source_hash": "sha256:a020f9fadcc190e17fac874e6a9403bac75dc4727a0a39c41bfde4faaf4d0ebd",
+      "source_anchor": "function radiusOf(v: Vec4): number {"
+    },
+    {
+      "item": "unitRadius",
+      "reviewed": true,
+      "intent": "按最大欧氏半径将顶点集合统一缩放到单位外接超球面上。",
+      "source_span": [
+        168,
+        172
+      ],
+      "tree_path": "fn.unitRadius",
+      "source_hash": "sha256:cf011470b472a8da222a2206519d857d16e701f38c5cc618171e0ad1d1ae6eed",
+      "source_anchor": "function unitRadius(verts: readonly Vec4[]): Vec4[] {"
+    },
+    {
+      "item": "recenter",
+      "reviewed": true,
+      "intent": "计算顶点质心并平移回原点，消除 5-cell 等不对称构造的旋转偏心晃动。",
+      "source_span": [
+        175,
+        188
+      ],
+      "tree_path": "fn.recenter",
+      "source_hash": "sha256:8199974e361581e165b5fe3603a8977591bddb4e65ca381a27d8af91bc59dca3",
+      "source_anchor": "function recenter(verts: readonly Vec4[]): Vec4[] {"
+    },
+    {
+      "item": "edgesOf",
+      "reviewed": true,
+      "intent": "通过平方距离在 1e-6 相对容差内自动找出所有等长最短顶点对作为棱表，避免手写棱索引出错。",
+      "source_span": [
+        198,
+        221
+      ],
+      "tree_path": "fn.edgesOf",
+      "source_hash": "sha256:2dfa636f77339134c4f525cc927296feabc37e8fdeebbdc96f858ca9ca37aefb",
+      "source_anchor": "function edgesOf(verts: readonly Vec4[]): [number, number][] {"
+    },
+    {
+      "item": "shape",
+      "reviewed": true,
+      "intent": "将顶点规范化为单位外接半径并自动推导棱表，组装 PolyShape 描述对象。",
+      "source_span": [
+        225,
+        228
+      ],
+      "tree_path": "fn.shape",
+      "source_hash": "sha256:5a9cf675b1ac5198d421eb5c4d962c8bec49b1452020f2d34a277c7347b6a9b1",
+      "source_anchor": "function shape(id: string, dim: 3 | 4, verts: Vec4[]): PolyShape {"
+    },
+    {
+      "item": "POLY_SHAPES",
+      "reviewed": true,
+      "intent": "全部 9 个内置正多面体/四维正多胞体目录（tetra/cube/octa/dodeca/icosa 与 cell5/cell8/cell16/cell24），顺序直接决定平坦常量表布局。",
+      "source_span": [
+        234,
+        244
+      ],
+      "source_hash": "sha256:126abd9c9ecdd949981769662e667fd5297b36463c0151c53322f1ef368b39ff",
+      "source_anchor": "export const POLY_SHAPES: readonly PolyShape[] = ["
+    },
+    {
+      "item": "ShapeRange",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        246,
+        253
+      ],
+      "tree_path": "interface.ShapeRange",
+      "source_hash": "sha256:a8a623ac9ce321c9f23a2268feb81aff5dc3c0db1ef8c670cdc91eb1d1172d6d",
+      "source_anchor": "export interface ShapeRange {"
+    },
+    {
+      "item": "SHAPE_RANGE",
+      "reviewed": true,
+      "intent": "由 POLY_SHAPES 派生的形体 id 到平坦表偏移区间（vBase/vCount/eBase/eCount）的索引映射。",
+      "source_span": [
+        256,
+        266
+      ],
+      "source_hash": "sha256:29795d48f19336ea084347d9528dcf69b7e4a4534c8d56e6d0bfb9d8b5106bfe",
+      "source_anchor": "export const SHAPE_RANGE: Readonly<Record<string, ShapeRange>> = (() => {"
+    },
+    {
+      "item": "shapeById",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        268,
+        270
+      ],
+      "tree_path": "fn.shapeById",
+      "source_hash": "sha256:a5eea42eaf5983450bf1984576592e9e3caafa723513bab7522513dbed4f5a4b",
+      "source_anchor": "export function shapeById(id: string): PolyShape | null {"
+    },
+    {
+      "item": "VERTEX_COUNT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        273,
+        273
+      ],
+      "source_hash": "sha256:3d56b5a2ce769833f938592f2b17ba4553ce8f72b81229144c3b24cff712cdd0",
+      "source_anchor": "export const VERTEX_COUNT = POLY_SHAPES.reduce((n, s) => n + s.verts.length, 0);"
+    },
+    {
+      "item": "EDGE_COUNT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        275,
+        275
+      ],
+      "source_hash": "sha256:eb0c4010f4f8faabb5b2030e9da895500c1518cb03a31392edf32279dc4a5a67",
+      "source_anchor": "export const EDGE_COUNT = POLY_SHAPES.reduce((n, s) => n + s.edges.length, 0);"
+    },
+    {
+      "item": "MAX_SHAPE_VERTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        277,
+        277
+      ],
+      "source_hash": "sha256:393cbcf1e7b2248459acf2e34075e752fa482302539cd3965502a2619cefaf98",
+      "source_anchor": "export const MAX_SHAPE_VERTS = Math.max(...POLY_SHAPES.map((s) => s.verts.length));"
+    },
+    {
+      "item": "MAX_SHAPE_EDGES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        279,
+        279
+      ],
+      "source_hash": "sha256:47cd1f502e690331b6e666da38d127be0fa9c49c34a6ce6f7fb66f37b6c98517",
+      "source_anchor": "export const MAX_SHAPE_EDGES = Math.max(...POLY_SHAPES.map((s) => s.edges.length));"
+    },
+    {
+      "item": "POLY_AXES",
+      "reviewed": true,
+      "intent": "旋转轴名（x/y/z/w）到坐标索引（0..3）的持久化映射表。",
+      "source_span": [
+        288,
+        288
+      ],
+      "source_hash": "sha256:8336025c6a7c6864fcf9e7b0015ac23ea4b7c19edc20485c7114c6961dbd7ccd",
+      "source_anchor": "export const POLY_AXES: Record<string, number> = { x: 0, y: 1, z: 2, w: 3 };"
+    },
+    {
+      "item": "rotPlanes",
+      "reviewed": true,
+      "intent": "根据空间维度（3 或 4）与锁定轴名推导主旋转平面与进动次旋转平面的坐标索引四元组 [p1a,p1b,p2a,p2b]。",
+      "source_span": [
+        309,
+        316
+      ],
+      "tree_path": "fn.rotPlanes",
+      "source_hash": "sha256:c194849dda202d2bb6d38dfbf31a71eb852b267ce1c4142ed45c8d2b66cd5c3e",
+      "source_anchor": "export function rotPlanes(dim: 3 | 4, axis: string): [number, number, number, number] {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        321,
+        323
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:5230f6fa541e460e01bfb52f75c9889ed72a1eace67b1bf31a223856621cb591",
+      "source_anchor": "function num(x: number): string {"
+    },
+    {
+      "item": "POLY_GLSL",
+      "reviewed": true,
+      "intent": "将 POLY_SHAPES 编译期序列化为 GLSL 常量数组 PV（全部 vec4 顶点）、PE（全部 ivec2 棱端点）与 4D 单位基向量 AX[4]。",
+      "source_span": [
+        332,
+        359
+      ],
+      "source_hash": "sha256:93549a1ff2e18605162af2fd0193065f712cf765c07479032c66deb41ccdeaca",
+      "source_anchor": "export const POLY_GLSL = (() => {"
+    }
+  ]
+}

@@ -1,0 +1,2371 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "actions.ts",
+  "specs": [
+    {
+      "item": "selectedIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        177,
+        179
+      ],
+      "tree_path": "fn.selectedIds",
+      "source_hash": "sha256:1f147403ad875ed70b4162c81de90c21456b060ba4712c6d9abdb2656b4e1660",
+      "source_anchor": "function selectedIds(): Set<string> {"
+    },
+    {
+      "item": "writable",
+      "reviewed": true,
+      "intent": "筛选当前选区中未锁定的元素列表。",
+      "source_span": [
+        182,
+        185
+      ],
+      "tree_path": "fn.writable",
+      "source_hash": "sha256:d53e05ca27007043cd27c38d0fef6ef35ea687e896fb622b4094db12c0768a7f",
+      "source_anchor": "function writable(doc: TypographyDocument): TypographyElement[] {"
+    },
+    {
+      "item": "onlyText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        187,
+        189
+      ],
+      "tree_path": "fn.onlyText",
+      "source_hash": "sha256:8bb8027cec303a11e696bb73d713076df424583d116c0501b37b8a8884f92eab",
+      "source_anchor": "function onlyText(doc: TypographyDocument) {"
+    },
+    {
+      "item": "onlyShape",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        191,
+        193
+      ],
+      "tree_path": "fn.onlyShape",
+      "source_hash": "sha256:f9e37ab476bbc90e2916865a1443643eb149dd8116f2641708d66d4121e3f657",
+      "source_anchor": "function onlyShape(doc: TypographyDocument) {"
+    },
+    {
+      "item": "onlyGen",
+      "reviewed": true,
+      "intent": "筛选选中未锁定图形元素中带有 gen 元数据的生成器图形。",
+      "source_span": [
+        196,
+        198
+      ],
+      "tree_path": "fn.onlyGen",
+      "source_hash": "sha256:42d121760ae88dfe9dd9555ea5ba216038b2a316cb01d79e250ffa45f1670fb2",
+      "source_anchor": "function onlyGen(doc: TypographyDocument): ShapeElement[] {"
+    },
+    {
+      "item": "rebuildGen",
+      "reviewed": true,
+      "intent": "按元素存储的 gen 参数与种子重新运行 buildFromSpec 更新其 path 与 evenOdd；未知生成器 id 返回 false 并保留原路径。",
+      "source_span": [
+        207,
+        216
+      ],
+      "tree_path": "fn.rebuildGen",
+      "source_hash": "sha256:d58b11eeeafcdd9be2a1ee6e1579fdf61e3d2fc9095e0910990eb609f3f52040",
+      "source_anchor": "function rebuildGen(el: ShapeElement): boolean {"
+    },
+    {
+      "item": "generatedFrame",
+      "reviewed": true,
+      "intent": "按生成器 aspect 计算居中默认框并夹紧在画布宽高 80% 以内，rot 置 0。",
+      "source_span": [
+        219,
+        236
+      ],
+      "tree_path": "fn.generatedFrame",
+      "source_hash": "sha256:9e65c9582a18fe3bfe4fec5072556a64d279e094f7b5ee22a2aa46656f97d259",
+      "source_anchor": "function generatedFrame(size: { w: number; h: number }, aspect: number): TextureFrame {"
+    },
+    {
+      "item": "applyGenParam",
+      "reviewed": true,
+      "intent": "将参数键值对写入与首个选中生成器同 id 的全部选中元素，并逐个调用 rebuildGen 重算路径。",
+      "source_span": [
+        247,
+        255
+      ],
+      "tree_path": "fn.applyGenParam",
+      "source_hash": "sha256:c1df90641da1f4fd2b4afac66f41044f228a57b2d468f40b7eab641c0e847dc0",
+      "source_anchor": "function applyGenParam(doc: TypographyDocument, key: string, value: number | string): void {"
+    },
+    {
+      "item": "textOutlineFailureText",
+      "reviewed": true,
+      "intent": "将文字转路径的 TextOutlineFailure 错误码映射为可操作的用户本地化提示文案。",
+      "source_span": [
+        258,
+        283
+      ],
+      "tree_path": "fn.textOutlineFailureText",
+      "source_hash": "sha256:c42c358f5e9fcd9251b7bdb10f40301809ec5e7e571befb2e33f04ae2470ca81",
+      "source_anchor": "function textOutlineFailureText(failure: TextOutlineFailure): string {"
+    },
+    {
+      "item": "nodeEditShape",
+      "reviewed": true,
+      "intent": "按 editorState.nodeEditId 从文档中精确查找当前处于顶点编辑态的唯一 ShapeElement。",
+      "source_span": [
+        292,
+        297
+      ],
+      "tree_path": "fn.nodeEditShape",
+      "source_hash": "sha256:f917ea05bcf78c212dc44d3e885307e7d6c9727db3337a6f6d2725b82a8bcd69",
+      "source_anchor": "function nodeEditShape(doc: TypographyDocument): ShapeElement | null {"
+    },
+    {
+      "item": "onlyImage",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        299,
+        301
+      ],
+      "tree_path": "fn.onlyImage",
+      "source_hash": "sha256:317d2d55b99abc63bb57bbc81b6391228be8797a6073be3f8412930df2a785f3",
+      "source_anchor": "function onlyImage(doc: TypographyDocument) {"
+    },
+    {
+      "item": "anyElement",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        303,
+        305
+      ],
+      "tree_path": "fn.anyElement",
+      "source_hash": "sha256:9ce1384f369b2c513b8e2f405d85037f335df0ad6bc42e7f4f9d05cc9549b57f",
+      "source_anchor": "function anyElement(doc: TypographyDocument): TypographyElement[] {"
+    },
+    {
+      "item": "writeDepth",
+      "reviewed": true,
+      "intent": "将景深值钳制到 [0, 1] 写入所有选中可写元素；<= 0 时删除 depth 字段。",
+      "source_span": [
+        308,
+        314
+      ],
+      "tree_path": "fn.writeDepth",
+      "source_hash": "sha256:296485a28fa2f00f41e8c99c55a80727a6428d2338324a71b6558118af4b49b7",
+      "source_anchor": "function writeDepth(doc: TypographyDocument, value: number): void {"
+    },
+    {
+      "item": "writeCamera",
+      "reviewed": true,
+      "intent": "写入文档镜头参数：当给出 atSec 且通道已有关键帧时通过 upsertCameraKey 写入当前帧，其余通道合并基准值并在恒等时删除 doc.camera。",
+      "source_span": [
+        323,
+        341
+      ],
+      "tree_path": "fn.writeCamera",
+      "source_hash": "sha256:58995042e0e82e1dee50df2b2521e69fd4dad2afd1ab3dcf40de1d0903d39f0f",
+      "source_anchor": "function writeCamera(doc: TypographyDocument, patch: Partial<Camera>, atSec?: number): void {"
+    },
+    {
+      "item": "eachTrack",
+      "reviewed": true,
+      "intent": "在所有元素动画与文档级镜头轨道中按 animId 查找 kind='tracks' 的轨道并执行就地修改回调。",
+      "source_span": [
+        352,
+        363
+      ],
+      "tree_path": "fn.eachTrack",
+      "source_hash": "sha256:ba374cf5cad842b7a6e549550ea9c91e699cb7bbfc39b8166bde51ac192eef99",
+      "source_anchor": "function eachTrack("
+    },
+    {
+      "item": "allTracksOf",
+      "reviewed": true,
+      "intent": "收集文档级镜头轨道与全部元素的结构化轨道（kind='tracks'）列表。",
+      "source_span": [
+        366,
+        372
+      ],
+      "tree_path": "fn.allTracksOf",
+      "source_hash": "sha256:875ed4772690fdb48ca37c9348da6ec569b010711138422ca6393402c4448cc2",
+      "source_anchor": "function allTracksOf(doc: TypographyDocument): TracksAnimation[] {"
+    },
+    {
+      "item": "keyTargetMap",
+      "reviewed": true,
+      "intent": "将关键帧列表按 animId 归组为保留六位小数的时刻字符串集合，用于批量命中关键帧。",
+      "source_span": [
+        375,
+        386
+      ],
+      "tree_path": "fn.keyTargetMap",
+      "source_hash": "sha256:868e72b402d8c26d2c800e95ea5b76aff24fc10af67d45ed7c94a4addd0c422c",
+      "source_anchor": "function keyTargetMap(keys: readonly { animId: string; t: number }[]): Map<string, Set<string>> {"
+    },
+    {
+      "item": "liveWrite",
+      "reviewed": true,
+      "intent": "若未在手势事务中则懒开启 beginGesture，随后执行 editorState.live 就地更新。",
+      "source_span": [
+        395,
+        398
+      ],
+      "tree_path": "fn.liveWrite",
+      "source_hash": "sha256:7ad76ff9448058bd8c06247704d2ec647218b9545016461e48dce8c092788794",
+      "source_anchor": "function liveWrite(fn: (doc: TypographyDocument) => void): void {"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        400,
+        403
+      ],
+      "tree_path": "fn.clamp01",
+      "source_hash": "sha256:4bc2cbca2b11c821f6e38cae6893e3c01f3a72b5bc2ea0881af77a5a8d13bfbe",
+      "source_anchor": "function clamp01(v: number): number {"
+    },
+    {
+      "item": "writeImageAdjust",
+      "reviewed": true,
+      "intent": "将色彩校正补丁经 coerceImageAdjust 合并到图片元素，全为默认值时删除 el.adjust 字段。",
+      "source_span": [
+        411,
+        416
+      ],
+      "tree_path": "fn.writeImageAdjust",
+      "source_hash": "sha256:6869e9a17b2b681d53b551eaf37202a810b0655c92af0f90811cf696468fa104",
+      "source_anchor": "function writeImageAdjust(el: ImageElement, patch: ImageAdjustPatch): void {"
+    },
+    {
+      "item": "applyImageCurve",
+      "reviewed": true,
+      "intent": "更新选中图片指定通道的色调曲线点集（钳制 [0,1] 并按 x 升序排序），空曲线删除该通道，全默认时删除 el.adjust。",
+      "source_span": [
+        419,
+        440
+      ],
+      "tree_path": "fn.applyImageCurve",
+      "source_hash": "sha256:808b268a88fe1d034a0a2cc7d24fa5f3eb588c130926a19df17f5c7af18b8eb3",
+      "source_anchor": "function applyImageCurve("
+    },
+    {
+      "item": "applyImageFilter",
+      "reviewed": true,
+      "intent": "为选中图片设置或清除（经 coerceImageFilter 规范化后的）图片滤镜配置。",
+      "source_span": [
+        443,
+        449
+      ],
+      "tree_path": "fn.applyImageFilter",
+      "source_hash": "sha256:da894b7c6ebc77cd6c2b7f5290026267ecb32c50b065c7a59a6e3b5927c3dc5b",
+      "source_anchor": "function applyImageFilter(doc: TypographyDocument, filter: ImageFilterState | null): void {"
+    },
+    {
+      "item": "applyImageRecolor",
+      "reviewed": true,
+      "intent": "通过 coerceImageRecolor 合并并写入选中图片的重新着色参数（保留 amount=0 时的选色字段）。",
+      "source_span": [
+        458,
+        463
+      ],
+      "tree_path": "fn.applyImageRecolor",
+      "source_hash": "sha256:9f5b9bf5bde96fae9f7ca36fe1dc59d86443725253ce38ecae6e4fb8734bbcd6",
+      "source_anchor": "function applyImageRecolor(doc: TypographyDocument, patch: Partial<ImageRecolor>): void {"
+    },
+    {
+      "item": "applyFrame",
+      "reviewed": true,
+      "intent": "按 groupAwareIds 更新元素几何：位置变更在多选时以首元素为锚整体平移以保持相对布局，宽（>=1）/高（>=1）/旋转仅在单选时生效。",
+      "source_span": [
+        469,
+        490
+      ],
+      "tree_path": "fn.applyFrame",
+      "source_hash": "sha256:9165df575b3504c33b4dca1c6315b2dc505a91e051383eebda586e5bfc33e676",
+      "source_anchor": "function applyFrame(doc: TypographyDocument, patch: Partial<TextureFrame>): void {"
+    },
+    {
+      "item": "applyShapeStrokeWidth",
+      "reviewed": true,
+      "intent": "更新选中图形描边宽度（下限 0），原先无描边时以默认白色实线补建 Stroke。",
+      "source_span": [
+        498,
+        505
+      ],
+      "tree_path": "fn.applyShapeStrokeWidth",
+      "source_hash": "sha256:21bfc0b766d891b339de0b8ec825e5ab90e63dbe6a8df12f4620b0957b8692cb",
+      "source_anchor": "function applyShapeStrokeWidth(doc: TypographyDocument, width: number): void {"
+    },
+    {
+      "item": "applyTextBoxStroke",
+      "reviewed": true,
+      "intent": "局部更新选中文本框的 boxStroke（默认宽 2、白色实线），并透传保留既有的渐变/纹理边框 paint 字段。",
+      "source_span": [
+        508,
+        524
+      ],
+      "tree_path": "fn.applyTextBoxStroke",
+      "source_hash": "sha256:9d7b305812e3b9fcad2c6021927869745e390eaa0c5e5d74df53ed309332598f",
+      "source_anchor": "function applyTextBoxStroke(doc: TypographyDocument, patch: Partial<Stroke>): void {"
+    },
+    {
+      "item": "applyShadows",
+      "reviewed": true,
+      "intent": "过滤非有限值并钳制模糊半径非负后整表替换选中元素阴影，空数组删除 shadows 字段。",
+      "source_span": [
+        533,
+        544
+      ],
+      "tree_path": "fn.applyShadows",
+      "source_hash": "sha256:51c794749b69465b99c8286b6200e89afeb777d59faac69ce77473676d1db657",
+      "source_anchor": "function applyShadows(doc: TypographyDocument, list: ElementShadow[]): void {"
+    },
+    {
+      "item": "applyBlur",
+      "reviewed": true,
+      "intent": "钳制非负有限半径并写入选中元素的 blur 字段；<= 0 时删除该字段。",
+      "source_span": [
+        547,
+        553
+      ],
+      "tree_path": "fn.applyBlur",
+      "source_hash": "sha256:cb3627f635ce32a9fca8ebf8a47cb7005bdc412ee2a48286a353d888c41adb85",
+      "source_anchor": "function applyBlur(doc: TypographyDocument, value: number): void {"
+    },
+    {
+      "item": "applyTextShadows",
+      "reviewed": true,
+      "intent": "整表替换选中文本元素的 style.shadow，空数组时删除 shadow 字段。",
+      "source_span": [
+        556,
+        563
+      ],
+      "tree_path": "fn.applyTextShadows",
+      "source_hash": "sha256:d58b6e1b68de168b68cc239454b713cfea8f1edcbad7c754ed9705c8836820db",
+      "source_anchor": "function applyTextShadows(doc: TypographyDocument, list: TextStyleShadow[]): void {"
+    },
+    {
+      "item": "applyGlyphStroke",
+      "reviewed": true,
+      "intent": "局部更新选中文本元素的字形描边 glyphStroke（首次默认 3px 白色实线，宽度下限 0）。",
+      "source_span": [
+        566,
+        577
+      ],
+      "tree_path": "fn.applyGlyphStroke",
+      "source_hash": "sha256:ba3d580d975c653aa18a9aa39ced163bf2b717872ee3ea5134896045180ce9a5",
+      "source_anchor": "function applyGlyphStroke(doc: TypographyDocument, patch: Partial<Stroke>): void {"
+    },
+    {
+      "item": "applyStrokePaint",
+      "reviewed": true,
+      "intent": "将渐变/纹理填充补丁分别应用到图形 stroke 或文本框 boxStroke。",
+      "source_span": [
+        589,
+        605
+      ],
+      "tree_path": "fn.applyStrokePaint",
+      "source_hash": "sha256:2238dcd20244158344cc6a50c34b47a9329e24616f0bc134d028fc81587297fa",
+      "source_anchor": "function applyStrokePaint("
+    },
+    {
+      "item": "strokePaintNext",
+      "reviewed": true,
+      "intent": "计算单条描边的下一状态：仅渐变/纹理保留 paint 字段，none/solid 回退纯色并删除 paint（若原本无描边且结果无填充则返回 null 不创建幽灵描边）。",
+      "source_span": [
+        608,
+        616
+      ],
+      "tree_path": "fn.strokePaintNext",
+      "source_hash": "sha256:2bcd48c8314f1b5cd9cec027b79693b54a794bfd493486e26fda7ff0e28dafe0",
+      "source_anchor": "function strokePaintNext(cur: Stroke | null | undefined, patch: ShapePaintPatch): Stroke | null {"
+    },
+    {
+      "item": "applyTransform3d",
+      "reviewed": true,
+      "intent": "经 mergeTransform3D 将 3D 变换补丁合并写入全部选中可写元素。",
+      "source_span": [
+        619,
+        624
+      ],
+      "tree_path": "fn.applyTransform3d",
+      "source_hash": "sha256:74554a67f78a24148b0d7dd7c329866a27a5083e45ccdf510964166892ead60a",
+      "source_anchor": "function applyTransform3d(doc: TypographyDocument, patch: Transform3DPatch): void {"
+    },
+    {
+      "item": "writeTextProp",
+      "reviewed": true,
+      "intent": "更新选中文本的元素级样式属性（传 undefined 时删除该键）；若属性属于 SPAN_STYLE_KEYS，同时清除整段文本该键的旧行内覆盖确保元素级改动一致生效。",
+      "source_span": [
+        639,
+        661
+      ],
+      "tree_path": "fn.writeTextProp",
+      "source_hash": "sha256:ff431f2dbf63b35add0b9e536519f8609c0a76576360297e9ff4a2d4e01733e3",
+      "source_anchor": "function writeTextProp<K extends keyof TextStyle>("
+    },
+    {
+      "item": "targetRect",
+      "reviewed": true,
+      "intent": "按 appState.typoAlignTarget 返回对齐基准框：selection 外接框或文档画布矩形。",
+      "source_span": [
+        664,
+        671
+      ],
+      "tree_path": "fn.targetRect",
+      "source_hash": "sha256:41466f4f5561dd529f62f4812d17363c4a73bf82bc813b97378e29efb76458f4",
+      "source_anchor": "function targetRect(): Rect {"
+    },
+    {
+      "item": "insertImageElement",
+      "reviewed": true,
+      "intent": "按引擎已解码图片原始宽高比创建 ImageElement（可选指定中心点），一笔提交加入文档并选中。",
+      "source_span": [
+        683,
+        711
+      ],
+      "tree_path": "fn.insertImageElement",
+      "source_hash": "sha256:e7e285b2f34dc15da79282977206eaa2e88c47493bdf160a43c98dbb5b678101",
+      "source_anchor": "function insertImageElement("
+    },
+    {
+      "item": "placeImageBytesImpl",
+      "reviewed": true,
+      "intent": "对新图片字节执行三层登记（registerImageBytes 引擎解码、putImageBytes 排版 URL、assets.put 与 store 工程台账）并调用 insertImageElement 置入画布；解码失败时报错中止不污染台账。",
+      "source_span": [
+        722,
+        758
+      ],
+      "tree_path": "fn.placeImageBytesImpl",
+      "source_hash": "sha256:df999d1672954528347fa748c0ada1e5cccb237090846b0af4f51f5abefe90cc",
+      "source_anchor": "async function placeImageBytesImpl("
+    },
+    {
+      "item": "placeImageAssetImpl",
+      "reviewed": true,
+      "intent": "将已在册图片素材置入画布而不重复建资产；若排版 objectURL 缺失则同步从 assets.bytesOf 补建。",
+      "source_span": [
+        768,
+        784
+      ],
+      "tree_path": "fn.placeImageAssetImpl",
+      "source_hash": "sha256:8654a6688f41c5b9983cf8a4a9c441a606b4d5c73c61670b55edde313f36f7ee",
+      "source_anchor": "function placeImageAssetImpl("
+    },
+    {
+      "item": "TypographyActions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        788,
+        1307
+      ],
+      "tree_path": "interface.TypographyActions",
+      "source_hash": "sha256:c6140132f2b0501a0a645c2befbf9050710ea133f52be2ec6d69d440a02ee0c0",
+      "source_anchor": "export interface TypographyActions {"
+    },
+    {
+      "item": "writeClipboard",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1331,
+        1334
+      ],
+      "tree_path": "fn.writeClipboard",
+      "source_hash": "sha256:839fe4379b2ef7212ecd07b6c2323a4945534170ad87474d0bcf7f1bf7bb4a37",
+      "source_anchor": "function writeClipboard(frag: GroupedFragment): void {"
+    },
+    {
+      "item": "textSpanRange",
+      "reviewed": true,
+      "intent": "校验 editorState.textRange 对应的文本元素存在并将起止下标夹紧到纯文本长度，仅当 end > start 时返回有效区间。",
+      "source_span": [
+        1342,
+        1352
+      ],
+      "tree_path": "fn.textSpanRange",
+      "source_hash": "sha256:66b6d0f4212cef1ebe6300dd400656b0954a0816b5924a67985de6f2d502d457",
+      "source_anchor": "function textSpanRange(): { elId: string; start: number; end: number } | null {"
+    },
+    {
+      "item": "currentTextValue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1361,
+        1363
+      ],
+      "tree_path": "fn.currentTextValue",
+      "source_hash": "sha256:266fe2cbb64e48152a7357c11e93824d68e10b1257a031da1c17c8ebb72d9791",
+      "source_anchor": "function currentTextValue<K extends SpanStyleKey>(key: K): TextStyle[K] | null {"
+    },
+    {
+      "item": "currentTextUniform",
+      "reviewed": true,
+      "intent": "获取当前文本格式上下文的生效值与一致性标志（优先读取有效行内选区的 uniformSpanValue，否则读取首个选中文本元素的元素级样式）。",
+      "source_span": [
+        1373,
+        1386
+      ],
+      "tree_path": "fn.currentTextUniform",
+      "source_hash": "sha256:2b5b627a864b0cad213a50871709b4ca3b0373a2306042a6136db8e3162781fd",
+      "source_anchor": "function currentTextUniform<K extends SpanStyleKey>("
+    },
+    {
+      "item": "placeFragment",
+      "reviewed": true,
+      "intent": "通过 cloneFragment 深克隆带组片段并按 offset 偏移追加进文档，提交一笔撤销并在微任务中选中新副本。",
+      "source_span": [
+        1389,
+        1404
+      ],
+      "tree_path": "fn.placeFragment",
+      "source_hash": "sha256:093aae2508e1292fa672adc4a86453b2570754aea1a016f940f522ea22588384",
+      "source_anchor": "function placeFragment("
+    },
+    {
+      "item": "renderSelection",
+      "reviewed": true,
+      "intent": "将当前选区反向导出为独立素材：svg 格式仅对全图形走 shapesToSvg，png 格式按播放头时刻烘焙镜头视差经 textRaster.rasterizeOnce 栅格化编码。",
+      "source_span": [
+        1414,
+        1444
+      ],
+      "tree_path": "fn.renderSelection",
+      "source_hash": "sha256:da4358af6ad791818551cab324088ec95e98c11b9b0edcc942f48ea9bad0f3e1",
+      "source_anchor": "async function renderSelection("
+    },
+    {
+      "item": "exportBaseName",
+      "reviewed": true,
+      "intent": "为反向导出生成建议文件名（单选取元素名，多选取默认译名）并把非法文件名字符替换为下划线。",
+      "source_span": [
+        1456,
+        1460
+      ],
+      "tree_path": "fn.exportBaseName",
+      "source_hash": "sha256:1a4af609b20d0d23c1cb77e1ba74956603d914854d187b6e296ae9882ba3281d",
+      "source_anchor": "function exportBaseName(doc: TypographyDocument, ids: readonly string[]): string {"
+    },
+    {
+      "item": "createTypographyActions",
+      "reviewed": true,
+      "intent": "创建并返回排版编辑器全套语义动作对象，统一经 editorState.commit / liveWrite 维护撤销栈完整性。",
+      "source_span": [
+        1462,
+        3394
+      ],
+      "tree_path": "fn.createTypographyActions",
+      "source_hash": "sha256:882715712e92b0a7fc786b8659e4367423b517209888516b6dd18664f7f97248",
+      "source_anchor": "export function createTypographyActions(): TypographyActions {"
+    },
+    {
+      "item": "createTypographyActions::setTextProp",
+      "reviewed": true,
+      "intent": "写入元素级文本属性（若处于手势实时预览态则走 live 而不另开撤销记录）。",
+      "source_span": [
+        1472,
+        1480
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextProp",
+      "source_hash": "sha256:e56a72ec627d254a0e07a497cef44949b49bdb3660cd98ddbb7f413e112c17e2",
+      "source_anchor": "    setTextProp(key, value) {"
+    },
+    {
+      "item": "createTypographyActions::setTextStyle",
+      "reviewed": true,
+      "intent": "统一写入可覆盖文本属性：有局部行内选区时写 span 覆盖；全选整段时改为写元素级并清掉旧覆盖；无选区走元素级。",
+      "source_span": [
+        1482,
+        1514
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextStyle",
+      "source_hash": "sha256:6bf5d43099dc5ad652624cc77b8633235f76afa49cad36a16bc4aa220b221282",
+      "source_anchor": "    setTextStyle(key, value) {"
+    },
+    {
+      "item": "createTypographyActions::scaleFontSize",
+      "reviewed": true,
+      "intent": "按比例 factor 缩放字号（夹在 [8, 320]）：有行内选区（含全选）走 scaleSpanFontSize 逐段乘比例，无行内选区则同步缩放元素级字号与所有已覆盖 span 字号以保持相对字号比。",
+      "source_span": [
+        1516,
+        1565
+      ],
+      "tree_path": "fn.createTypographyActions::method.scaleFontSize",
+      "source_hash": "sha256:d7c885c91aac647a555d1b23a55f17d6667fc392a3f96542d24201b6b73192e0",
+      "source_anchor": "    scaleFontSize(factor) {"
+    },
+    {
+      "item": "createTypographyActions::canScaleFontSize",
+      "reviewed": true,
+      "intent": "判断当前选中文本能否按指定方向继续缩放字号（混排非一致选区恒允许）。",
+      "source_span": [
+        1567,
+        1572
+      ],
+      "tree_path": "fn.createTypographyActions::method.canScaleFontSize",
+      "source_hash": "sha256:820383b6e6778bd4ba3723374e52519c2c6f7bf2d520eebd748bda5465a79cef",
+      "source_anchor": "    canScaleFontSize(dir) {"
+    },
+    {
+      "item": "createTypographyActions::setSpanStyle",
+      "reviewed": true,
+      "intent": "对有效行内选区应用 SpanStylePatch 并提交一笔撤销。",
+      "source_span": [
+        1574,
+        1581
+      ],
+      "tree_path": "fn.createTypographyActions::method.setSpanStyle",
+      "source_hash": "sha256:39491751f9305e21a4d741a9c2655689c926f05db7d6d2ea916c1bbc8628cf50",
+      "source_anchor": "    setSpanStyle(patch) {"
+    },
+    {
+      "item": "createTypographyActions::clearSpanFormats",
+      "reviewed": true,
+      "intent": "清除当前有效行内选区上的全部样式覆盖。",
+      "source_span": [
+        1583,
+        1590
+      ],
+      "tree_path": "fn.createTypographyActions::method.clearSpanFormats",
+      "source_hash": "sha256:e360208956598ee12f5ce4b452a5969483f283f8bbbb7e705cebec678adbab84",
+      "source_anchor": "    clearSpanFormats() {"
+    },
+    {
+      "item": "createTypographyActions::hasSpanRange",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1592,
+        1594
+      ],
+      "tree_path": "fn.createTypographyActions::method.hasSpanRange",
+      "source_hash": "sha256:0e506435461b5d0cc0129a19d6fa0e38465f50a8f080fe88dfe2456f3c133b5e",
+      "source_anchor": "    hasSpanRange() {"
+    },
+    {
+      "item": "createTypographyActions::setTextPropLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1596,
+        1598
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextPropLive",
+      "source_hash": "sha256:1d2fc5f63063293400fdb8a5d3bf02d2e0eba1a19b2cab054d2a3b26b4c486b7",
+      "source_anchor": "    setTextPropLive(key, value) {      if (!editorState.gestureActive) editorState.beginGesture();"
+    },
+    {
+      "item": "createTypographyActions::endTextPropLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1600,
+        1603
+      ],
+      "tree_path": "fn.createTypographyActions::method.endTextPropLive",
+      "source_hash": "sha256:f6b4ea2c87ed7a36f8ecd73eb6b29082549f2dfa3ffc3e3a42006874030235e5",
+      "source_anchor": "    endTextPropLive() {"
+    },
+    {
+      "item": "createTypographyActions::setTextAlign",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1605,
+        1609
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextAlign",
+      "source_hash": "sha256:d429779100baa999d529b79fdf50d2e2b3393c777bae382ff9661355e704601a",
+      "source_anchor": "    setTextAlign(value) {"
+    },
+    {
+      "item": "createTypographyActions::setVAlign",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1611,
+        1615
+      ],
+      "tree_path": "fn.createTypographyActions::method.setVAlign",
+      "source_hash": "sha256:ef5ceb3a70ab78146df180d0882cf6e335e21f2323fc07e6305b65f68f59b5d5",
+      "source_anchor": "    setVAlign(value) {"
+    },
+    {
+      "item": "createTypographyActions::toggleTextFlag",
+      "reviewed": true,
+      "intent": "基于当前生效上下文（含混合状态判全量）翻转 bold/italic 或在 underline/line-through/none 间切换 textDecoration。",
+      "source_span": [
+        1617,
+        1648
+      ],
+      "tree_path": "fn.createTypographyActions::method.toggleTextFlag",
+      "source_hash": "sha256:47b61f05e5c30f3f4dc31713eb7c988d53e22a8d136cce6778ca8d46418a1282",
+      "source_anchor": "    toggleTextFlag(flag) {"
+    },
+    {
+      "item": "createTypographyActions::setTextShadow",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1650,
+        1654
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextShadow",
+      "source_hash": "sha256:bd7f511d639875853467fed3069c86be73459f6575adbb89395f7238ebb3b17d",
+      "source_anchor": "    setTextShadow(shadow) {"
+    },
+    {
+      "item": "createTypographyActions::setTextShadowLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1656,
+        1658
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextShadowLive",
+      "source_hash": "sha256:2f1bb7e13ca82c078b68ae09283c758893d11734a0564c998c7b04b39c4103e5",
+      "source_anchor": "    setTextShadowLive(shadow) {"
+    },
+    {
+      "item": "createTypographyActions::setTextHighlight",
+      "reviewed": true,
+      "intent": "设置或清除（传 undefined）文字高亮颜色：有行内选区写 span，无选区写元素级并清掉整段旧 highlight 覆盖。",
+      "source_span": [
+        1660,
+        1684
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextHighlight",
+      "source_hash": "sha256:23adf0bfcf5a9a058868654311acb09225b2c662657f171d3c3cb7e9e3d0ed12",
+      "source_anchor": "    setTextHighlight(color) {"
+    },
+    {
+      "item": "createTypographyActions::clearTextFormatting",
+      "reviewed": true,
+      "intent": "有行内选区时清局部覆盖；否则将选中文本字形格式（字体/字号/字重/字距/颜色/装饰/大小写/高亮/阴影/填充/描边）恢复默认并清空全部 runs 样式，保留段落版式与文本框外观。",
+      "source_span": [
+        1686,
+        1718
+      ],
+      "tree_path": "fn.createTypographyActions::method.clearTextFormatting",
+      "source_hash": "sha256:bc7ef5fa22122723eb4a1a34e0073fbf2d68ea3c9bf167072f70eaf5af2f2d02",
+      "source_anchor": "    clearTextFormatting() {"
+    },
+    {
+      "item": "createTypographyActions::setTheme",
+      "reviewed": true,
+      "intent": "切换当前文档配色方案，或当 scope='project' 时委托 applyProjectTheme 一次提交覆盖全工程所有文本片段及默认色板。",
+      "source_span": [
+        1720,
+        1738
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTheme",
+      "source_hash": "sha256:7f80d1ec3f127bf4eb7077c0ab99384a8edc2deafc9c1719f77a478ad730480e",
+      "source_anchor": "    setTheme(id, scope = 'clip') {"
+    },
+    {
+      "item": "createTypographyActions::saveCustomTheme",
+      "reviewed": true,
+      "intent": "在单笔撤销中将自定义配色方案新增或替换进 Project.customThemes，并立即设为当前排版文档的 doc.theme。",
+      "source_span": [
+        1747,
+        1766
+      ],
+      "tree_path": "fn.createTypographyActions::method.saveCustomTheme",
+      "source_hash": "sha256:913069cf959f9f971ca1493408a1d8358f7d321ac6e9c7cbe087c598c9d88782",
+      "source_anchor": "    saveCustomTheme(theme) {"
+    },
+    {
+      "item": "createTypographyActions::removeCustomTheme",
+      "reviewed": true,
+      "intent": "校验目标属于 Project.customThemes 后将其删除，并一并清除工程默认色板、所有文本片段 doc.theme 及非排版片段 palette 对该 id 的悬空引用。",
+      "source_span": [
+        1779,
+        1802
+      ],
+      "tree_path": "fn.createTypographyActions::method.removeCustomTheme",
+      "source_hash": "sha256:4663c8d7978a4c5e0d0f0c0264fe3842d80a8c13171d8622a08dab47e0700dd9",
+      "source_anchor": "    removeCustomTheme(id) {"
+    },
+    {
+      "item": "createTypographyActions::addText",
+      "reviewed": true,
+      "intent": "按当前文档尺寸创建默认文本框并选中。",
+      "source_span": [
+        1806,
+        1812
+      ],
+      "tree_path": "fn.createTypographyActions::method.addText",
+      "source_hash": "sha256:f0a6c2dfae430c44f027f3ba5e334af7c3e623929dea599f10f72a4258d2fd74",
+      "source_anchor": "    addText() {"
+    },
+    {
+      "item": "createTypographyActions::addShape",
+      "reviewed": true,
+      "intent": "按形状预设与可选坐标框创建 ShapeElement 加入文档并选中。",
+      "source_span": [
+        1814,
+        1828
+      ],
+      "tree_path": "fn.createTypographyActions::method.addShape",
+      "source_hash": "sha256:57d7de4d1150cb21c59017df303a1069e9c4fd09929a32af8235fc547f0f0794",
+      "source_anchor": "    addShape(preset, frame) {"
+    },
+    {
+      "item": "createTypographyActions::beginShapeDraw",
+      "reviewed": true,
+      "intent": "清空选区、退出手绘笔模式并把目标预设设为 pendingShape 以等待舞台拖绘或点击放置。",
+      "source_span": [
+        1830,
+        1837
+      ],
+      "tree_path": "fn.createTypographyActions::method.beginShapeDraw",
+      "source_hash": "sha256:4bcc03d3b170a5ba14dd619f7b87b8a1615d2f3ca3bbd6c1e516156939969477",
+      "source_anchor": "    beginShapeDraw(preset) {"
+    },
+    {
+      "item": "createTypographyActions::addGeneratedShape",
+      "reviewed": true,
+      "intent": "按生成器默认参数与默认种子构建 path 烘焙成 svg 图形（线族自动设为无填充+默认描边），保留 gen 元数据并选中。",
+      "source_span": [
+        1839,
+        1866
+      ],
+      "tree_path": "fn.createTypographyActions::method.addGeneratedShape",
+      "source_hash": "sha256:8a1945ac408f37ad024185d3f965ebadc4329310eb3ebc4277e3f3cde58177e6",
+      "source_anchor": "    addGeneratedShape(id) {"
+    },
+    {
+      "item": "createTypographyActions::setGeneratorType",
+      "reviewed": true,
+      "intent": "将所有选中生成器元素切换为新生成器类型及默认参数，同时保留各自的原随机种子并重算路径。",
+      "source_span": [
+        1868,
+        1879
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGeneratorType",
+      "source_hash": "sha256:cb4ff41532ff902a507e0fd43f42ec5c4e3e16f2d7c056998bc8ab07c20418d8",
+      "source_anchor": "    setGeneratorType(id) {"
+    },
+    {
+      "item": "createTypographyActions::setGeneratorParam",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1881,
+        1885
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGeneratorParam",
+      "source_hash": "sha256:0ea2b4fc122d50d294f48a4af30347c10c2d9ac28995e066b0a5e7ded9fc8426",
+      "source_anchor": "    setGeneratorParam(key, value) {"
+    },
+    {
+      "item": "createTypographyActions::setGeneratorParamLive",
+      "reviewed": true,
+      "intent": "开启手势事务并实时修改生成器参数、重算路径。",
+      "source_span": [
+        1887,
+        1892
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGeneratorParamLive",
+      "source_hash": "sha256:a219b131af24a24506a598341a02d9e6c81e65f2db7f9fea08fc0a05856a59c4",
+      "source_anchor": "    setGeneratorParamLive(key, value) {"
+    },
+    {
+      "item": "createTypographyActions::endGeneratorParamLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1894,
+        1896
+      ],
+      "tree_path": "fn.createTypographyActions::method.endGeneratorParamLive",
+      "source_hash": "sha256:77cfb0104da3fbe75ce8731b607e66b9c7144fb40dd2405bfcec66156a25d436",
+      "source_anchor": "    endGeneratorParamLive() {"
+    },
+    {
+      "item": "createTypographyActions::setGeneratorSeed",
+      "reviewed": true,
+      "intent": "将传入种子规范为 32 位无符号整数写入选中生成器元素并重算路径。",
+      "source_span": [
+        1898,
+        1906
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGeneratorSeed",
+      "source_hash": "sha256:428162fc7d54741e20814ab7f91b1757036725d89d20d3b78b856f796912008a",
+      "source_anchor": "    setGeneratorSeed(seed) {"
+    },
+    {
+      "item": "createTypographyActions::reseedGenerator",
+      "reviewed": true,
+      "intent": "通过 nextSeed 为所有选中生成器元素换取新种子并重算路径。",
+      "source_span": [
+        1908,
+        1915
+      ],
+      "tree_path": "fn.createTypographyActions::method.reseedGenerator",
+      "source_hash": "sha256:840739049fc13ab3bd030b625f4910f58b3e9ef97089ff1a89027f80bb5fddd1",
+      "source_anchor": "    reseedGenerator() {"
+    },
+    {
+      "item": "createTypographyActions::addIcons",
+      "reviewed": true,
+      "intent": "按 iconGridFrames 网格布局将一批矢量图标作为无填充描边 svg 图形插入文档并在单笔撤销后全部选中。",
+      "source_span": [
+        1925,
+        1942
+      ],
+      "tree_path": "fn.createTypographyActions::method.addIcons",
+      "source_hash": "sha256:b42b951b23268bfb57749b92cabe3dc3ac42bf90b22e956ab002e7b6cd289011",
+      "source_anchor": "    addIcons(items) {"
+    },
+    {
+      "item": "createTypographyActions::addImage",
+      "reviewed": true,
+      "intent": "调用 platform.pickImageFile 选择图片并通过 placeImageBytesImpl 三层登记后置入画布。",
+      "source_span": [
+        1944,
+        1950
+      ],
+      "tree_path": "fn.createTypographyActions::method.addImage",
+      "source_hash": "sha256:723c34510bfd7ed255fe44af5ad14f0bcdb58af38aa97c2e7153de87590623b7",
+      "source_anchor": "    addImage() {"
+    },
+    {
+      "item": "createTypographyActions::addFreehand",
+      "reviewed": true,
+      "intent": "根据手绘采样点与画笔类型构建矢量几何，作为带 freehand 标记的 svg 图形落库并选中。",
+      "source_span": [
+        1954,
+        1967
+      ],
+      "tree_path": "fn.createTypographyActions::method.addFreehand",
+      "source_hash": "sha256:e23efaa170b297037578f41144c977d01f627ead7e195ba3f90ab3a98c5f9bef",
+      "source_anchor": "    addFreehand(brush, points, width, color) {"
+    },
+    {
+      "item": "createTypographyActions::eraseFreehandAt",
+      "reviewed": true,
+      "intent": "按指针坐标与半径命中未锁定手绘元素，首次擦除时懒开手势事务并实时删元素，返回本次擦除数量。",
+      "source_span": [
+        1969,
+        1987
+      ],
+      "tree_path": "fn.createTypographyActions::method.eraseFreehandAt",
+      "source_hash": "sha256:2003826fcf6401eb940ee02d599c2bc915f240604fad5c4d4a54242f4128470d",
+      "source_anchor": "    eraseFreehandAt(p, radius) {"
+    },
+    {
+      "item": "createTypographyActions::finishErase",
+      "reviewed": true,
+      "intent": "结束橡皮擦手势：擦掉过元素则提交一笔撤销并清理选区中已删 id，否则回滚事务。",
+      "source_span": [
+        1989,
+        1999
+      ],
+      "tree_path": "fn.createTypographyActions::method.finishErase",
+      "source_hash": "sha256:acc7eb4145164e9ff9922fb00ac06f0e4718264eb6b04f42099262d73760d19f",
+      "source_anchor": "    finishErase() {"
+    },
+    {
+      "item": "createTypographyActions::handDrawnSelection",
+      "reviewed": true,
+      "intent": "对选中的未锁定图形按元素 id 与递增计数派生确定性种子，调用 handDrawnShape 转换为手绘抖动边缘。",
+      "source_span": [
+        2001,
+        2015
+      ],
+      "tree_path": "fn.createTypographyActions::method.handDrawnSelection",
+      "source_hash": "sha256:4d0478c32dec2ff2f13e37ffb6bab52e2d0bc4bd76040e5618622959f7278846",
+      "source_anchor": "    handDrawnSelection() {"
+    },
+    {
+      "item": "createTypographyActions::setBlend",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2023,
+        2027
+      ],
+      "tree_path": "fn.createTypographyActions::method.setBlend",
+      "source_hash": "sha256:34f9637962e487cda327baf44d5d1014d06b2f9dba66b2a0b7d09bdb62089218",
+      "source_anchor": "    setBlend(value) {"
+    },
+    {
+      "item": "createTypographyActions::setOpacity",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2029,
+        2033
+      ],
+      "tree_path": "fn.createTypographyActions::method.setOpacity",
+      "source_hash": "sha256:7430162962e8a6c803d6ee8244aeadc04c955ddaf925e2deb8f52ca1194865dd",
+      "source_anchor": "    setOpacity(value) {"
+    },
+    {
+      "item": "createTypographyActions::toggleFlip",
+      "reviewed": true,
+      "intent": "批量翻转选中可写元素的水平（flipX）或垂直（flipY）镜像标记。",
+      "source_span": [
+        2035,
+        2042
+      ],
+      "tree_path": "fn.createTypographyActions::method.toggleFlip",
+      "source_hash": "sha256:ad1c1e30e342cb725a36afc016e0ac90bdb65f8ba694b79249c90561b948dcd7",
+      "source_anchor": "    toggleFlip(axis) {"
+    },
+    {
+      "item": "createTypographyActions::setDepth",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2044,
+        2046
+      ],
+      "tree_path": "fn.createTypographyActions::method.setDepth",
+      "source_hash": "sha256:381e619a358f67c741a37b41de03ebd5d8c507d69db77f26f28e625caef7e11a",
+      "source_anchor": "    setDepth(value) {"
+    },
+    {
+      "item": "createTypographyActions::setDepthLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2048,
+        2050
+      ],
+      "tree_path": "fn.createTypographyActions::method.setDepthLive",
+      "source_hash": "sha256:5ac4804121bc81160b2c4dbe4b473f500f494c1a89740081b5c2af78260c4a54",
+      "source_anchor": "    setDepthLive(value) {"
+    },
+    {
+      "item": "createTypographyActions::setCamera",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2052,
+        2054
+      ],
+      "tree_path": "fn.createTypographyActions::method.setCamera",
+      "source_hash": "sha256:981a5bfdaab1f139fe412584d8f25ff381cd3b03af17759e03d17328e15085e2",
+      "source_anchor": "    setCamera(patch, atSec) {"
+    },
+    {
+      "item": "createTypographyActions::setCameraLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2056,
+        2058
+      ],
+      "tree_path": "fn.createTypographyActions::method.setCameraLive",
+      "source_hash": "sha256:8ebbf7e9402e134721f3f47ab89bb3659a70fb775e2a59ff8d6f3f2c44e1b85d",
+      "source_anchor": "    setCameraLive(patch, atSec) {"
+    },
+    {
+      "item": "createTypographyActions::resetCamera",
+      "reviewed": true,
+      "intent": "删除文档镜头基准参数 doc.camera 与全部文档级镜头关键帧轨道 doc.animations。",
+      "source_span": [
+        2060,
+        2067
+      ],
+      "tree_path": "fn.createTypographyActions::method.resetCamera",
+      "source_hash": "sha256:72615c6e1307a289e61dd2ca34ca45713c0eab111826debe4e4b679e5ca9762c",
+      "source_anchor": "    resetCamera() {"
+    },
+    {
+      "item": "createTypographyActions::setTransform3dEnabled",
+      "reviewed": true,
+      "intent": "开关选中可写元素的 3D 变换（开启补默认参数，关闭删除 transform3d 字段）。",
+      "source_span": [
+        2069,
+        2077
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTransform3dEnabled",
+      "source_hash": "sha256:7cc787ecd98d13404a18adfa78709517d5c69acf8e7a70db110b2686bd9e86e4",
+      "source_anchor": "    setTransform3dEnabled(enable) {"
+    },
+    {
+      "item": "createTypographyActions::patchTransform3d",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2079,
+        2081
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchTransform3d",
+      "source_hash": "sha256:fc769f9db5d402bdd3daccb91b2f151b532a0199a44a63a98c4c5f28bb6808d3",
+      "source_anchor": "    patchTransform3d(patch) {"
+    },
+    {
+      "item": "createTypographyActions::patchTransform3dLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2083,
+        2085
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchTransform3dLive",
+      "source_hash": "sha256:e99e2b1884f389c611b080e3ffe63bdf066b8557070d4384908d14d2313e4bf7",
+      "source_anchor": "    patchTransform3dLive(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setShadows",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2087,
+        2089
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShadows",
+      "source_hash": "sha256:485de3b7133ca2a5f748ba9ad3dec98899b92ff6c8a98eeea068ab2ed4dd0d1d",
+      "source_anchor": "    setShadows(list) {"
+    },
+    {
+      "item": "createTypographyActions::setShadowsLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2091,
+        2093
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShadowsLive",
+      "source_hash": "sha256:31b044d0a2e19f8b2c86d0b9771e92c88dace9238208615b14fa32c8254cb680",
+      "source_anchor": "    setShadowsLive(list) {"
+    },
+    {
+      "item": "createTypographyActions::setBlur",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2095,
+        2097
+      ],
+      "tree_path": "fn.createTypographyActions::method.setBlur",
+      "source_hash": "sha256:c674b2f4029e1344069949c8177f8d5ef2ca61a536e6dcdfcfc2f35532c790e2",
+      "source_anchor": "    setBlur(value) {"
+    },
+    {
+      "item": "createTypographyActions::setBlurLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2099,
+        2101
+      ],
+      "tree_path": "fn.createTypographyActions::method.setBlurLive",
+      "source_hash": "sha256:d5b128eed8c9da50a2ead14312c7b0822d0885100e4a03fa5144718a65cb5e4f",
+      "source_anchor": "    setBlurLive(value) {"
+    },
+    {
+      "item": "createTypographyActions::setImageKey",
+      "reviewed": true,
+      "intent": "开启或关闭选中图片的色键抠图（开启补 defaultKeySettings，关闭删 el.key）。",
+      "source_span": [
+        2103,
+        2114
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageKey",
+      "source_hash": "sha256:f69da80e11eac3152e13c674d5434a75aa03c52933d9e86c9992fdfea5c74617",
+      "source_anchor": "    setImageKey(enable) {"
+    },
+    {
+      "item": "createTypographyActions::patchImageKey",
+      "reviewed": true,
+      "intent": "局部更新选中图片的抠图参数（缺失时先补默认绿幕参数）。",
+      "source_span": [
+        2116,
+        2123
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchImageKey",
+      "source_hash": "sha256:b412f717ba8f57df8fc5cd6b321f8a634d4e3e203a26b7de847c5d3559d744d9",
+      "source_anchor": "    patchImageKey(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setImageQuad",
+      "reviewed": true,
+      "intent": "开启或关闭选中图片的四角透视变形（开启补 identityQuad，关闭删 el.quad）。",
+      "source_span": [
+        2125,
+        2132
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageQuad",
+      "source_hash": "sha256:71440203a9a29a980ae1309b2c0b5e522bf1f81e120f3fd3f5c902af84167916",
+      "source_anchor": "    setImageQuad(enable) {"
+    },
+    {
+      "item": "createTypographyActions::resetImageQuad",
+      "reviewed": true,
+      "intent": "将已开启四角变形的选中图片复位为恒等四角矩阵（保留开启状态）。",
+      "source_span": [
+        2134,
+        2140
+      ],
+      "tree_path": "fn.createTypographyActions::method.resetImageQuad",
+      "source_hash": "sha256:77c40ec2cd2902a98074654d5ddf1216cd5e064bb9ff44b78826d9f7004d03e4",
+      "source_anchor": "    resetImageQuad() {"
+    },
+    {
+      "item": "createTypographyActions::setFrame",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2142,
+        2144
+      ],
+      "tree_path": "fn.createTypographyActions::method.setFrame",
+      "source_hash": "sha256:feaefbf450b4b317e7ce39a3b37b1789ccdfa28693967b6fc30f1f659e8894bd",
+      "source_anchor": "    setFrame(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setFrameLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2146,
+        2148
+      ],
+      "tree_path": "fn.createTypographyActions::method.setFrameLive",
+      "source_hash": "sha256:8825c9e68de107046b4faec1c00a019ef4158aa8f1adc846e8f0d8eb68031b00",
+      "source_anchor": "    setFrameLive(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setOpacityLive",
+      "reviewed": true,
+      "intent": "在手势事务中实时写入选中可写元素钳制到 [0, 1] 的不透明度。",
+      "source_span": [
+        2150,
+        2155
+      ],
+      "tree_path": "fn.createTypographyActions::method.setOpacityLive",
+      "source_hash": "sha256:2c82e77e58b1049f80203340630d4748cc124209ea66deb141488e00fd9c2dc5",
+      "source_anchor": "    setOpacityLive(value) {"
+    },
+    {
+      "item": "createTypographyActions::endLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2157,
+        2160
+      ],
+      "tree_path": "fn.createTypographyActions::method.endLive",
+      "source_hash": "sha256:f9d23f3d343c5ae235369818db1ed1165e97436df57a793d48bd26d76dcbfb18",
+      "source_anchor": "    endLive(label) {"
+    },
+    {
+      "item": "createTypographyActions::toggleFlag",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2162,
+        2166
+      ],
+      "tree_path": "fn.createTypographyActions::method.toggleFlag",
+      "source_hash": "sha256:d405dde934fa4d1f8fbf8e507bd885d70a874669d88710b7be334dadd5a9a57a",
+      "source_anchor": "    toggleFlag(key) {"
+    },
+    {
+      "item": "createTypographyActions::duplicateSelection",
+      "reviewed": true,
+      "intent": "提取组感知选区片段并以 24px 偏移克隆插入文档及选中。",
+      "source_span": [
+        2168,
+        2174
+      ],
+      "tree_path": "fn.createTypographyActions::method.duplicateSelection",
+      "source_hash": "sha256:3b2a1e52b21ef5b69b02b217cbb000c957e8dd63db08226b019f78cbb3740459",
+      "source_anchor": "    duplicateSelection() {"
+    },
+    {
+      "item": "createTypographyActions::deleteSelection",
+      "reviewed": true,
+      "intent": "从文档中移除选中的非锁定元素并清空编辑器选区。",
+      "source_span": [
+        2176,
+        2183
+      ],
+      "tree_path": "fn.createTypographyActions::method.deleteSelection",
+      "source_hash": "sha256:9f5f3853711793b9883359eff68408390dc6b376bacd7d9cd2c172395a65240f",
+      "source_anchor": "    deleteSelection() {"
+    },
+    {
+      "item": "createTypographyActions::order",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2185,
+        2188
+      ],
+      "tree_path": "fn.createTypographyActions::method.order",
+      "source_hash": "sha256:3dffa06f8791e7038650b408ba7544ff795c537eb347437b8409ae2be21dac9a",
+      "source_anchor": "    order(op) {"
+    },
+    {
+      "item": "createTypographyActions::copySelection",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2192,
+        2196
+      ],
+      "tree_path": "fn.createTypographyActions::method.copySelection",
+      "source_hash": "sha256:ef0f9b0dbd0943d8405ca83917bda645b7b612695bd4709d8f1c646574ad229c",
+      "source_anchor": "    copySelection() {"
+    },
+    {
+      "item": "createTypographyActions::cutSelection",
+      "reviewed": true,
+      "intent": "提取组感知选区存入编辑器内部剪贴板并删除选中元素。",
+      "source_span": [
+        2198,
+        2205
+      ],
+      "tree_path": "fn.createTypographyActions::method.cutSelection",
+      "source_hash": "sha256:e8129af9ec20207c8763fb893fe93b92cd90529120bb57e1c6debe8fb6d40d96",
+      "source_anchor": "    cutSelection() {"
+    },
+    {
+      "item": "createTypographyActions::pasteClipboard",
+      "reviewed": true,
+      "intent": "从内部剪贴板按 PASTE_OFFSET * pasteCount 递增偏移克隆插入文档并递增粘贴计数。",
+      "source_span": [
+        2207,
+        2215
+      ],
+      "tree_path": "fn.createTypographyActions::method.pasteClipboard",
+      "source_hash": "sha256:ccb61229a8f43fe87aeece884ce90497491161da185d8e6cc78f85431dbfd2bd",
+      "source_anchor": "    pasteClipboard() {"
+    },
+    {
+      "item": "createTypographyActions::hasClipboard",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2217,
+        2219
+      ],
+      "tree_path": "fn.createTypographyActions::method.hasClipboard",
+      "source_hash": "sha256:ff6380083e247d6d2ddf71c2eb6df050923af12e0586a8daa5118d54e3319646",
+      "source_anchor": "    hasClipboard() {"
+    },
+    {
+      "item": "createTypographyActions::groupSelection",
+      "reviewed": true,
+      "intent": "将不少于 2 个选中元素打组（调用 groupElements）并在微任务中选中新建整组。",
+      "source_span": [
+        2223,
+        2240
+      ],
+      "tree_path": "fn.createTypographyActions::method.groupSelection",
+      "source_hash": "sha256:e0e594c3e489e458e9728edb3b1c0eea51adc24caa097486786da728bee8252e",
+      "source_anchor": "    groupSelection() {"
+    },
+    {
+      "item": "createTypographyActions::ungroupSelection",
+      "reviewed": true,
+      "intent": "对选区涉及的组合调用 ungroupElements 解除组合并提交一笔撤销。",
+      "source_span": [
+        2242,
+        2252
+      ],
+      "tree_path": "fn.createTypographyActions::method.ungroupSelection",
+      "source_hash": "sha256:04def81aacca7670781e4ce08eed75fbd29944a01335e3862ecf74209cb2cba7",
+      "source_anchor": "    ungroupSelection() {"
+    },
+    {
+      "item": "createTypographyActions::canGroup",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2254,
+        2256
+      ],
+      "tree_path": "fn.createTypographyActions::method.canGroup",
+      "source_hash": "sha256:8bb6580e7dfeb5ef0555e96a1f6d5240e43218f42ee13d93d3a896862babac6c",
+      "source_anchor": "    canGroup() {"
+    },
+    {
+      "item": "createTypographyActions::canUngroup",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2258,
+        2261
+      ],
+      "tree_path": "fn.createTypographyActions::method.canUngroup",
+      "source_hash": "sha256:0f9cdc7980700711c2edebf0681be6874b97cb52b239725d86885eacd0fccd38",
+      "source_anchor": "    canUngroup() {"
+    },
+    {
+      "item": "createTypographyActions::setGroupPaint",
+      "reviewed": true,
+      "intent": "对唯一完整选中的组合应用背景填充补丁。",
+      "source_span": [
+        2263,
+        2270
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGroupPaint",
+      "source_hash": "sha256:0fcc6160cd4d1cd53122774a56a997dc13f732d7e8775cbbd5deb91723b81c35",
+      "source_anchor": "    setGroupPaint(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setGroupStrokeColor",
+      "reviewed": true,
+      "intent": "修改唯一完整选中的组合边框颜色（无边框时默认补建 2px 实线）。",
+      "source_span": [
+        2272,
+        2282
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGroupStrokeColor",
+      "source_hash": "sha256:f92844f8c693e5c2e92144268f45915f01fee0c2857cacea39aa3017c0fe54aa",
+      "source_anchor": "    setGroupStrokeColor(color) {"
+    },
+    {
+      "item": "createTypographyActions::setGroupStrokeWidth",
+      "reviewed": true,
+      "intent": "修改唯一完整选中的组合边框宽度（下限 0）。",
+      "source_span": [
+        2284,
+        2291
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGroupStrokeWidth",
+      "source_hash": "sha256:b8ed2458d8dba31c0230a738c13ccc4ee7b45e3ff45d4486557ee3cbaae4897d",
+      "source_anchor": "    setGroupStrokeWidth(width) {"
+    },
+    {
+      "item": "createTypographyActions::setGroupNumber",
+      "reviewed": true,
+      "intent": "修改唯一完整选中的组合圆角半径（radius）或内边距（padding，下限 0）。",
+      "source_span": [
+        2293,
+        2300
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGroupNumber",
+      "source_hash": "sha256:b4ffa4b20714bbbc20d8ea5b1f66a70c8c1d7dcc3075eaadffa5d66b820197f6",
+      "source_anchor": "    setGroupNumber(key, value) {"
+    },
+    {
+      "item": "createTypographyActions::togglePainter",
+      "reviewed": true,
+      "intent": "开关格式刷或动画刷：同刷非双击再点收起；启用或双击切 sticky 时保留原源元素 id。",
+      "source_span": [
+        2304,
+        2324
+      ],
+      "tree_path": "fn.createTypographyActions::method.togglePainter",
+      "source_hash": "sha256:4f8712c9b540c7ff5d833d89a418556df5dd6c38393def6de2f78905167879bb",
+      "source_anchor": "    togglePainter(kind, sticky) {"
+    },
+    {
+      "item": "createTypographyActions::cancelPainter",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2326,
+        2328
+      ],
+      "tree_path": "fn.createTypographyActions::method.cancelPainter",
+      "source_hash": "sha256:cba9854508724176d482e327c768b4d9521d598d981675263d0f2c1833025906",
+      "source_anchor": "    cancelPainter() {"
+    },
+    {
+      "item": "createTypographyActions::applyPainterTo",
+      "reviewed": true,
+      "intent": "先以 structuredClone 试跑格式或动画刷，确认确实产生变更后再提交撤销；刷完选中目标元素并在非 sticky 时收起刷子。",
+      "source_span": [
+        2330,
+        2363
+      ],
+      "tree_path": "fn.createTypographyActions::method.applyPainterTo",
+      "source_hash": "sha256:20eeb18e668bc547feff74bf59252423b124096acf5c33652708443a13ed6b27",
+      "source_anchor": "    applyPainterTo(targetId) {"
+    },
+    {
+      "item": "createTypographyActions::canPaint",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2365,
+        2369
+      ],
+      "tree_path": "fn.createTypographyActions::method.canPaint",
+      "source_hash": "sha256:633371b569b68f554c67983b6695237dcbc3e3d617a77b65c572b27b2c761353",
+      "source_anchor": "    canPaint(kind) {"
+    },
+    {
+      "item": "createTypographyActions::setShapeFill",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2373,
+        2377
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapeFill",
+      "source_hash": "sha256:c34ece4c5aaff0f84fd144ac76c1562f53c66a7a5ca8db83ae5f8dadc60466c4",
+      "source_anchor": "    setShapeFill(color) {"
+    },
+    {
+      "item": "createTypographyActions::setShapePaint",
+      "reviewed": true,
+      "intent": "通过 applyPaintPatch 更新选中图形填充，且在补丁显式更换 kind 时自动删除互斥的 imageFill。",
+      "source_span": [
+        2379,
+        2391
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapePaint",
+      "source_hash": "sha256:5ee15963a230a7e3280a5bcfd3d1f56df1d891fefb3b127f5f1702ccf97e9f95",
+      "source_anchor": "    setShapePaint(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setShapePaintLive",
+      "reviewed": true,
+      "intent": "实时预览更新选中图形填充，更换 kind 时同样删除 imageFill。",
+      "source_span": [
+        2393,
+        2400
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapePaintLive",
+      "source_hash": "sha256:1becd1b2cc703941573d94a7b555e9ee725ee96e72f4fa3917a28c2024659c2d",
+      "source_anchor": "    setShapePaintLive(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setTextFill",
+      "reviewed": true,
+      "intent": "局部更新选中文本的字形填充（el.fill，缺失时以默认纯色为底再应用补丁）。",
+      "source_span": [
+        2402,
+        2410
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextFill",
+      "source_hash": "sha256:312619936e896f432c0a0f32874441c6fa0136993b716046eaf4db609872ca76",
+      "source_anchor": "    setTextFill(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setTextFillLive",
+      "reviewed": true,
+      "intent": "实时预览更新选中文本的字形填充。",
+      "source_span": [
+        2412,
+        2418
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextFillLive",
+      "source_hash": "sha256:72834e26dd37f99ae59a0f535f2ec53dc94662921fb392c9984594dd6ed028c3",
+      "source_anchor": "    setTextFillLive(patch) {"
+    },
+    {
+      "item": "createTypographyActions::clearTextFill",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2420,
+        2424
+      ],
+      "tree_path": "fn.createTypographyActions::method.clearTextFill",
+      "source_hash": "sha256:714bd3bb6454a703553a3ae2c4087007b0cdef9064e601a1764fc7507f9a2f91",
+      "source_anchor": "    clearTextFill() {"
+    },
+    {
+      "item": "createTypographyActions::setTextBoxFill",
+      "reviewed": true,
+      "intent": "局部更新选中文本框外壳背景填充（el.boxFill，缺失时以默认纯色为底）。",
+      "source_span": [
+        2426,
+        2433
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextBoxFill",
+      "source_hash": "sha256:3e9e11fa671977f2d0d0a150ca9e8dcfd175653de7a8b9774c3acbdd718abeee",
+      "source_anchor": "    setTextBoxFill(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setTextBoxFillLive",
+      "reviewed": true,
+      "intent": "实时预览更新选中文本框外壳背景填充。",
+      "source_span": [
+        2435,
+        2441
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextBoxFillLive",
+      "source_hash": "sha256:c20c9fe94e2ff55b8cd30743accc2e26d6613166a197314864397f32f8687e5c",
+      "source_anchor": "    setTextBoxFillLive(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setTextBoxStroke",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2443,
+        2445
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextBoxStroke",
+      "source_hash": "sha256:d7c3ab3a19a229da82b4fcaca3de00f382edad3379d5968e4d6fd57ec12c663d",
+      "source_anchor": "    setTextBoxStroke(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setTextBoxStrokeLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2447,
+        2449
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTextBoxStrokeLive",
+      "source_hash": "sha256:9074bef4183ee64152e97e738e25e618a88df6baade1347a4a4f61abeff77075",
+      "source_anchor": "    setTextBoxStrokeLive(patch) {"
+    },
+    {
+      "item": "createTypographyActions::patchStrokePaint",
+      "reviewed": true,
+      "intent": "按图形描边或文本框边框分支提交渐变/纹理填充补丁并记对应撤销文案。",
+      "source_span": [
+        2451,
+        2456
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchStrokePaint",
+      "source_hash": "sha256:99f6674fc76983d83d3309232c14f1be233f4bb33aeed6b987c1389f2acd3916",
+      "source_anchor": "    patchStrokePaint(target, patch) {"
+    },
+    {
+      "item": "createTypographyActions::patchStrokePaintLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2458,
+        2460
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchStrokePaintLive",
+      "source_hash": "sha256:76f1259f058e3b7a3b8f2b9035f04d63d1a8d84794e57653ea87ac6216d0067c",
+      "source_anchor": "    patchStrokePaintLive(target, patch) {"
+    },
+    {
+      "item": "createTypographyActions::setGlyphStroke",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2462,
+        2464
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGlyphStroke",
+      "source_hash": "sha256:de6bd0574e1f3065d606655284acda75c73f6b6e10e1411a0729c5d2a6b56d0c",
+      "source_anchor": "    setGlyphStroke(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setGlyphStrokeLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2466,
+        2468
+      ],
+      "tree_path": "fn.createTypographyActions::method.setGlyphStrokeLive",
+      "source_hash": "sha256:45d97af0034cfb8800109a185d4528f024ed820bd73ccd35925648a799f928ac",
+      "source_anchor": "    setGlyphStrokeLive(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setShapeStroke",
+      "reviewed": true,
+      "intent": "设置选中图形描边颜色（无描边时默认补建 4px 实线）。",
+      "source_span": [
+        2470,
+        2476
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapeStroke",
+      "source_hash": "sha256:10acc881fc1080f9cbb7f01f75815d5cb1a29cb72213cb5293a2a20e22e4d37c",
+      "source_anchor": "    setShapeStroke(color) {"
+    },
+    {
+      "item": "createTypographyActions::setShapeStrokeWidth",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2478,
+        2480
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapeStrokeWidth",
+      "source_hash": "sha256:572e41e30d74c38dcbe20c84a9fad31363984948908f95fcbbde20ed22c94777",
+      "source_anchor": "    setShapeStrokeWidth(width) {"
+    },
+    {
+      "item": "createTypographyActions::setShapeStrokeWidthLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2482,
+        2484
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapeStrokeWidthLive",
+      "source_hash": "sha256:e0e2d0dd975727a170590197128c9fce00c5a866fc933614ec0ee05c13b36293",
+      "source_anchor": "    setShapeStrokeWidthLive(width) {"
+    },
+    {
+      "item": "createTypographyActions::setShapeStrokeStyle",
+      "reviewed": true,
+      "intent": "设置选中图形描边线型（solid/dashed/dotted，无描边时补建 4px 白色）。",
+      "source_span": [
+        2486,
+        2492
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapeStrokeStyle",
+      "source_hash": "sha256:34f5aff21d581707769890c43fe2b2d3bf0e0db7666ae529fed288924b2f8918",
+      "source_anchor": "    setShapeStrokeStyle(style) {"
+    },
+    {
+      "item": "createTypographyActions::setShapeRadius",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2494,
+        2498
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapeRadius",
+      "source_hash": "sha256:3a9c9ee7714d1c5f65719d0951928a22e33d9b8f8e4d6574581d08dfc2853965",
+      "source_anchor": "    setShapeRadius(radius) {"
+    },
+    {
+      "item": "createTypographyActions::setShapeParam",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2500,
+        2504
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapeParam",
+      "source_hash": "sha256:4d6fc30ceb87c3ef32d48de666b0d7b0edf445d44f44c174cd4f8a1be6859dc2",
+      "source_anchor": "    setShapeParam(key, value) {"
+    },
+    {
+      "item": "createTypographyActions::setShapeCorner",
+      "reviewed": true,
+      "intent": "更新选中图形四角独立圆角数组的指定角索引（缺失 corners 时先以统一 radius 补齐四角防重置其余角）。",
+      "source_span": [
+        2506,
+        2522
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapeCorner",
+      "source_hash": "sha256:fdb67e1a7c589287445d731d6a594d39f8a10a3866d0ea98c3eada8b6526cd91",
+      "source_anchor": "    setShapeCorner(index, value) {"
+    },
+    {
+      "item": "createTypographyActions::toggleNodeEdit",
+      "reviewed": true,
+      "intent": "进入或退出首个选中图形的顶点编辑态；若目标尚未转路径或仍挂着 gen 生成器，先在单笔撤销中转为普通 svg 路径再激活 nodeEditId。",
+      "source_span": [
+        2526,
+        2551
+      ],
+      "tree_path": "fn.createTypographyActions::method.toggleNodeEdit",
+      "source_hash": "sha256:bb30476d4676696b33dae2c1210ee68d25c747465044154618f9118bd92fbe07",
+      "source_anchor": "    toggleNodeEdit() {"
+    },
+    {
+      "item": "createTypographyActions::convertToPath",
+      "reviewed": true,
+      "intent": "将选中图形转为路径（生成器图形仅删除 gen 脱离生成器，参数化图形走 convertShapeToPath）。",
+      "source_span": [
+        2553,
+        2561
+      ],
+      "tree_path": "fn.createTypographyActions::method.convertToPath",
+      "source_hash": "sha256:a2e330f50a8b18b8d859c42beed6921c5c699f3d30ee0851ae22f50b0bd14427",
+      "source_anchor": "    convertToPath() {"
+    },
+    {
+      "item": "createTypographyActions::convertTextToPath",
+      "reviewed": true,
+      "intent": "先结束文本编辑并克隆元素快照，异步调用 outlineTextElement 提取各字形轮廓（需读本机字体时先提示），落库前逐个核对整元素快照未发生并发改动后再原位替换为形状或组合。",
+      "source_span": [
+        2563,
+        2661
+      ],
+      "tree_path": "fn.createTypographyActions::method.convertTextToPath",
+      "source_hash": "sha256:65d15e2fa74251b02b6614261088fb82f5adcfbd0e68bc6cccc3457587685deb",
+      "source_anchor": "    convertTextToPath() {"
+    },
+    {
+      "item": "createTypographyActions::addPathNode",
+      "reviewed": true,
+      "intent": "在处于顶点编辑态图形的指定子路径分段位置通过 de Casteljau 细分插入锚点。",
+      "source_span": [
+        2663,
+        2673
+      ],
+      "tree_path": "fn.createTypographyActions::method.addPathNode",
+      "source_hash": "sha256:1530360883312c15cd8bb622145ee7522e0dc97052c440bea807be02e0c0a5ea",
+      "source_anchor": "    addPathNode(hit) {"
+    },
+    {
+      "item": "createTypographyActions::deletePathNode",
+      "reviewed": true,
+      "intent": "删除顶点编辑态图形主子路径上的指定节点（仅当 removeNode 未因点数下限拒绝时提交修改）。",
+      "source_span": [
+        2675,
+        2688
+      ],
+      "tree_path": "fn.createTypographyActions::method.deletePathNode",
+      "source_hash": "sha256:5f29662ee1984c62612a84fe8fdf127aacfaca2a31b7e539dd8af5f7c2d3a153",
+      "source_anchor": "    deletePathNode(index) {"
+    },
+    {
+      "item": "createTypographyActions::canBoolean",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2692,
+        2694
+      ],
+      "tree_path": "fn.createTypographyActions::method.canBoolean",
+      "source_hash": "sha256:e36cc63cb60d4c9d762fdd21f933249b7a899384f79728a449723d833ccc0ad1",
+      "source_anchor": "    canBoolean() {"
+    },
+    {
+      "item": "createTypographyActions::booleanShapes",
+      "reviewed": true,
+      "intent": "对按 z 序排列的不少于 2 个选中未锁定图形执行布尔运算（并/差/交/异或），成功则微任务选中结果图形，空结果提示错误。",
+      "source_span": [
+        2696,
+        2715
+      ],
+      "tree_path": "fn.createTypographyActions::method.booleanShapes",
+      "source_hash": "sha256:ce2da295ab474b7c189f175e6104b491a0e3d3cbc5e5f860201505683b482068",
+      "source_anchor": "    booleanShapes(op) {"
+    },
+    {
+      "item": "createTypographyActions::divideShapes",
+      "reviewed": true,
+      "intent": "对按 z 序排列的不少于 2 个选中未锁定图形执行路径分割为多个独立面图形，成功则全选所有拆分结果。",
+      "source_span": [
+        2717,
+        2736
+      ],
+      "tree_path": "fn.createTypographyActions::method.divideShapes",
+      "source_hash": "sha256:7a9a645fcebbfeb5c9686f76115e1c637218f2168831389f7ae5ec7b7ec675ea",
+      "source_anchor": "    divideShapes() {"
+    },
+    {
+      "item": "createTypographyActions::setImageFit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2740,
+        2744
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageFit",
+      "source_hash": "sha256:006cc68ef3509280c3cbe4574522dcc5c9a27a80f2572b747d53c1b9b911f23a",
+      "source_anchor": "    setImageFit(value) {"
+    },
+    {
+      "item": "createTypographyActions::setImageRadius",
+      "reviewed": true,
+      "intent": "设置选中图片圆角半径（<= 0 时删除 radius 字段以保持默认直角干净）。",
+      "source_span": [
+        2746,
+        2755
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageRadius",
+      "source_hash": "sha256:d2f83c259ada1ef2bbfab04cb7e9b7683bba1fc0cda763f3bc5236a2c2a9b718",
+      "source_anchor": "    setImageRadius(value) {"
+    },
+    {
+      "item": "createTypographyActions::patchImageAdjust",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2757,
+        2761
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchImageAdjust",
+      "source_hash": "sha256:699c45d9e256dfca0b7ce210a370fd4d56b9c58df08fc263b6976005d185b5d4",
+      "source_anchor": "    patchImageAdjust(patch) {"
+    },
+    {
+      "item": "createTypographyActions::patchImageAdjustLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2763,
+        2767
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchImageAdjustLive",
+      "source_hash": "sha256:cb4b1dc623f7820a10f680f86bdb298649b4ce0c3873f778a697ac80c2438783",
+      "source_anchor": "    patchImageAdjustLive(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setImageCurve",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2769,
+        2771
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageCurve",
+      "source_hash": "sha256:a7ebb421e5fc4c02eebb87be2518fdb1e0efe8c334f9ebe7be7e9052dff02bc1",
+      "source_anchor": "    setImageCurve(channel, points) {"
+    },
+    {
+      "item": "createTypographyActions::setImageCurveLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2773,
+        2775
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageCurveLive",
+      "source_hash": "sha256:b83c26405b4b5e6b7f0e0bc3f7457f715e609f1ddc2f07e601043a53b5fdde12",
+      "source_anchor": "    setImageCurveLive(channel, points) {"
+    },
+    {
+      "item": "createTypographyActions::setImageFilter",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2777,
+        2779
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageFilter",
+      "source_hash": "sha256:761a13c013d11726b58f5dca40366c830a7966685de3616f7da37877404dcc2d",
+      "source_anchor": "    setImageFilter(filter) {"
+    },
+    {
+      "item": "createTypographyActions::setImageFilterLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2781,
+        2783
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageFilterLive",
+      "source_hash": "sha256:48693981c3a71d04d9a6df1f9a9f787e69613bf12422b74b72e88957d9533de3",
+      "source_anchor": "    setImageFilterLive(filter) {"
+    },
+    {
+      "item": "createTypographyActions::patchImageRecolor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2785,
+        2787
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchImageRecolor",
+      "source_hash": "sha256:28a9aaa639fe14be433c74805f804f18a5b03ccd354d4c3a85492705a8924952",
+      "source_anchor": "    patchImageRecolor(patch) {"
+    },
+    {
+      "item": "createTypographyActions::patchImageRecolorLive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2789,
+        2791
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchImageRecolorLive",
+      "source_hash": "sha256:8c9c69dea3cef3cb5521cd55e7e1df3815b91c7b85ef43d6ed037232930dc5de",
+      "source_anchor": "    patchImageRecolorLive(patch) {"
+    },
+    {
+      "item": "createTypographyActions::patchImageBorder",
+      "reviewed": true,
+      "intent": "合并更新选中图片边框，宽度 <= 0 时删除 el.border 字段。",
+      "source_span": [
+        2793,
+        2803
+      ],
+      "tree_path": "fn.createTypographyActions::method.patchImageBorder",
+      "source_hash": "sha256:ada712f3b398d389daa459fbe3a0046abbf0bee95d613d2f9c71c75e1131d9b7",
+      "source_anchor": "    patchImageBorder(patch) {"
+    },
+    {
+      "item": "createTypographyActions::setImageCropAspect",
+      "reviewed": true,
+      "intent": "按指定纵横比（或 null 复位）对选中图片调用 setImageCropAspectOn 计算居中裁剪窗口。",
+      "source_span": [
+        2805,
+        2812
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageCropAspect",
+      "source_hash": "sha256:59ec9f924123c65e0aaf87da08cd565926f50d830495db437cae520d68f69c12",
+      "source_anchor": "    setImageCropAspect(ratio) {"
+    },
+    {
+      "item": "createTypographyActions::setImageCrop",
+      "reviewed": true,
+      "intent": "直接写入钳制后的 0..1 归一化裁剪矩形或传 null 删除 crop 字段。",
+      "source_span": [
+        2814,
+        2829
+      ],
+      "tree_path": "fn.createTypographyActions::method.setImageCrop",
+      "source_hash": "sha256:4a815f9d2ab54bb92a668670d10f46502ba2aa4faea118c4bc9581ee5e982a1c",
+      "source_anchor": "    setImageCrop(rect) {"
+    },
+    {
+      "item": "createTypographyActions::applyImageCropBox",
+      "reviewed": true,
+      "intent": "获取图片原始宽高后调用 cropImageElementToBox 将画布拖拽框转为新 crop 与收缩后的 frame。",
+      "source_span": [
+        2831,
+        2839
+      ],
+      "tree_path": "fn.createTypographyActions::method.applyImageCropBox",
+      "source_hash": "sha256:047970ecff6017fb8fe903c4b10064afdb3fb0d354be5686286d031032df62f4",
+      "source_anchor": "    applyImageCropBox(elId, box) {"
+    },
+    {
+      "item": "createTypographyActions::alignImagesToCanvas",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2841,
+        2845
+      ],
+      "tree_path": "fn.createTypographyActions::method.alignImagesToCanvas",
+      "source_hash": "sha256:7e3837f42c45eeb6ecbdf1dcbf921c23e66cc5b1dea4b9e2421e4ff2f49e1d86",
+      "source_anchor": "    alignImagesToCanvas(mode) {"
+    },
+    {
+      "item": "createTypographyActions::resizeImages",
+      "reviewed": true,
+      "intent": "调用 resizeFrameCentered 保持中心不动调整选中图片尺寸（支持锁宽高比），四舍五入至两位小数且宽高不小于 1px。",
+      "source_span": [
+        2847,
+        2860
+      ],
+      "tree_path": "fn.createTypographyActions::method.resizeImages",
+      "source_hash": "sha256:3bcfca04d395e5c5a065d3552b3c8f83d25cfd91941de85b014843e8f7958843",
+      "source_anchor": "    resizeImages(next, lockAspect) {"
+    },
+    {
+      "item": "createTypographyActions::clipImagesToShape",
+      "reviewed": true,
+      "intent": "校验 presetKey 属于 SHAPE_PRESETS 后调用 clipImagesToShapeOp 将选中图片就地转为带 imageFill 的图形。",
+      "source_span": [
+        2862,
+        2868
+      ],
+      "tree_path": "fn.createTypographyActions::method.clipImagesToShape",
+      "source_hash": "sha256:9aca0ef0d2c465d21ff2db3cb2df246727e14ef71d63e288586cff991e28a346",
+      "source_anchor": "    clipImagesToShape(presetKey) {"
+    },
+    {
+      "item": "createTypographyActions::setShapeImageFill",
+      "reviewed": true,
+      "intent": "为选中图形设置或移除 imageFill；移除时若图形 fill 为 none 则回填默认纯色以防图形变透明消失。",
+      "source_span": [
+        2870,
+        2887
+      ],
+      "tree_path": "fn.createTypographyActions::method.setShapeImageFill",
+      "source_hash": "sha256:9a86a9655a4749b77a73bb5a20c4393ccd1418355fcd62ea07b49b7312056dde",
+      "source_anchor": "    setShapeImageFill(fill) {"
+    },
+    {
+      "item": "createTypographyActions::align",
+      "reviewed": true,
+      "intent": "经 selectionUnits 按完整组合打包计算对齐或等距分布位移，统一按单位取整后平移组内全部成员以保持组内相对位置不变。",
+      "source_span": [
+        2891,
+        2947
+      ],
+      "tree_path": "fn.createTypographyActions::method.align",
+      "source_hash": "sha256:e89756912be37e55477693658b4f2f28d78b9c825d04e4e95550423f27a5614c",
+      "source_anchor": "    align(axis) {"
+    },
+    {
+      "item": "createTypographyActions::setAlignTarget",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2949,
+        2951
+      ],
+      "tree_path": "fn.createTypographyActions::method.setAlignTarget",
+      "source_hash": "sha256:08c4f89850af3c850df710b6574650aeb44b36c52cee5cf48a2900f97b204e7e",
+      "source_anchor": "    setAlignTarget(target) {"
+    },
+    {
+      "item": "createTypographyActions::applyPreset",
+      "reviewed": true,
+      "intent": "在夹紧于片段时长内的播放头相对时刻处，将预设迁移为结构化轨道并调用 insertAnimationsAt 增量插入各选中元素，选中首条轨道并 flash 提示。",
+      "source_span": [
+        2955,
+        2990
+      ],
+      "tree_path": "fn.createTypographyActions::method.applyPreset",
+      "source_hash": "sha256:7f7e6543c0df2e7afbb15e708359831a11f26cd1cacd231384b6dc1481f99f9b",
+      "source_anchor": "    applyPreset(preset) {"
+    },
+    {
+      "item": "createTypographyActions::clearAnimations",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2992,
+        2996
+      ],
+      "tree_path": "fn.createTypographyActions::method.clearAnimations",
+      "source_hash": "sha256:690d2aaf2f77d380fbfce7f65db35b120df3307e44251bd22bb8c3cd9b6d762c",
+      "source_anchor": "    clearAnimations() {"
+    },
+    {
+      "item": "createTypographyActions::applyCustomCss",
+      "reviewed": true,
+      "intent": "先用 parseCustomCss 校验并清洗手写 keyframes，失败返回 false；成功则继承前轨时序替换关键帧面板当前轨道（无命中则追加）并提交一笔撤销。",
+      "source_span": [
+        2998,
+        3031
+      ],
+      "tree_path": "fn.createTypographyActions::method.applyCustomCss",
+      "source_hash": "sha256:bdfca903de3736c3a8731c938fee6dafae20fe4552b84bcf2c9b8080e9c123d3",
+      "source_anchor": "    applyCustomCss(css) {"
+    },
+    {
+      "item": "createTypographyActions::addTrack",
+      "reviewed": true,
+      "intent": "为选中元素新增指定 (prop, target) 的结构化动画轨道（同层同属性已存在时跳过），起始插入一对零变化帧形成可拖拽时长并显式记录 target。",
+      "source_span": [
+        3035,
+        3073
+      ],
+      "tree_path": "fn.createTypographyActions::method.addTrack",
+      "source_hash": "sha256:c7689b6bb20b80faeee2950d9871df03b53c851f982cc74ffd55f2c211102645",
+      "source_anchor": "    addTrack(prop, initial, atSec, target: AnimTarget = 'box') {"
+    },
+    {
+      "item": "createTypographyActions::removeTrack",
+      "reviewed": true,
+      "intent": "从选中元素动画及文档级镜头轨道中删除指定 animId 轨道（镜头轨道清零时移除 doc.animations）。",
+      "source_span": [
+        3075,
+        3085
+      ],
+      "tree_path": "fn.createTypographyActions::method.removeTrack",
+      "source_hash": "sha256:bfa27e10900ce86a2802fec5d64561ae7907a4ce3d8e71da603232e965007af2",
+      "source_anchor": "    removeTrack(animId) {"
+    },
+    {
+      "item": "createTypographyActions::setTrackTarget",
+      "reviewed": true,
+      "intent": "切换动画轨道的作用层（box 或 content）；对于结构化轨道若目标层已存在同 prop 轨道则替换掉以防 CSS 同层覆盖冲突。",
+      "source_span": [
+        3087,
+        3114
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTrackTarget",
+      "source_hash": "sha256:0b73167bb7155a9766d31ce6aaaf3f6dd4885d38f79dac41f76fa4e2f5cd5e6a",
+      "source_anchor": "    setTrackTarget(animId, target) {"
+    },
+    {
+      "item": "createTypographyActions::setTrackLoop",
+      "reviewed": true,
+      "intent": "切换指定动画轨道的循环标志（iterations = Infinity 或 1）。",
+      "source_span": [
+        3116,
+        3122
+      ],
+      "tree_path": "fn.createTypographyActions::method.setTrackLoop",
+      "source_hash": "sha256:14e0cd889fd503270e1944923974f1cd04af540b2df617ac6e235ac180d6baf2",
+      "source_anchor": "    setTrackLoop(animId, loop) {"
+    },
+    {
+      "item": "createTypographyActions::addKey",
+      "reviewed": true,
+      "intent": "在时刻 at 插入关键帧：若 animId 为虚拟镜头行（cam:<通道>）则按当前取景采样值物化为文档级轨道，否则按缓动/线性采样补帧并重算时序。",
+      "source_span": [
+        3124,
+        3145
+      ],
+      "tree_path": "fn.createTypographyActions::method.addKey",
+      "source_hash": "sha256:966cb5830671e4e7d9fcc33a5e0e13fda300ff9563f619f18172e965b58c15de",
+      "source_anchor": "    addKey(animId, t, v) {"
+    },
+    {
+      "item": "createTypographyActions::setKeyValue",
+      "reviewed": true,
+      "intent": "按 (animId, t) 容差 1e-6 定位关键帧并更新其值。",
+      "source_span": [
+        3147,
+        3154
+      ],
+      "tree_path": "fn.createTypographyActions::method.setKeyValue",
+      "source_hash": "sha256:b6f7c7294cc8a3d5d689441d30a4e0a0ac40715c1230b528f81cdfc0311bbadb",
+      "source_anchor": "    setKeyValue(animId, t, v) {"
+    },
+    {
+      "item": "createTypographyActions::setKeyTime",
+      "reviewed": true,
+      "intent": "精确修改指定关键帧时刻（夹紧 >= 0）并调用 applyTrackTiming 重排轨道时长。",
+      "source_span": [
+        3156,
+        3166
+      ],
+      "tree_path": "fn.createTypographyActions::method.setKeyTime",
+      "source_hash": "sha256:d8ed87d4307fbf955b01f1f6029e6c6f04498ba2e9c9a465840af45acd181bcf",
+      "source_anchor": "    setKeyTime(animId, t, nextT) {"
+    },
+    {
+      "item": "createTypographyActions::setKeyEase",
+      "reviewed": true,
+      "intent": "设置指定关键帧的出向缓动函数并提交撤销。",
+      "source_span": [
+        3168,
+        3175
+      ],
+      "tree_path": "fn.createTypographyActions::method.setKeyEase",
+      "source_hash": "sha256:a854c76e48573cb923397a28a140876bcd4d7c152fdcdb9a2790f7c4f8e38dfc",
+      "source_anchor": "    setKeyEase(animId, t, ease) {"
+    },
+    {
+      "item": "createTypographyActions::liveKeyEase",
+      "reviewed": true,
+      "intent": "在缓动浮层拖拽期间实时修改指定关键帧缓动，不入撤销栈。",
+      "source_span": [
+        3177,
+        3184
+      ],
+      "tree_path": "fn.createTypographyActions::method.liveKeyEase",
+      "source_hash": "sha256:b608abb004c32c8a16ab75844f5697eddad23bb79768a7e6e54ad9fcbbd1fb2f",
+      "source_anchor": "    liveKeyEase(animId, t, ease) {"
+    },
+    {
+      "item": "createTypographyActions::setKeysColor",
+      "reviewed": true,
+      "intent": "在全文档元素与镜头轨道范围内批量设置或清除选中关键帧的展示标记色（经 normalizeKeyColor 校验），合成一笔撤销。",
+      "source_span": [
+        3186,
+        3206
+      ],
+      "tree_path": "fn.createTypographyActions::method.setKeysColor",
+      "source_hash": "sha256:d00cc1216f0550207f698d5b3b7f9e505c122efa373e978acadf713f9aec8dde",
+      "source_anchor": "    setKeysColor(keys, color) {"
+    },
+    {
+      "item": "createTypographyActions::setKeysValue",
+      "reviewed": true,
+      "intent": "在全文档轨道中批量更新多选关键帧的值（数值通道校验有限数转化），合成一笔撤销。",
+      "source_span": [
+        3208,
+        3227
+      ],
+      "tree_path": "fn.createTypographyActions::method.setKeysValue",
+      "source_hash": "sha256:61ae433e58d4e00f47c1cbcd93c9284df375aa64141b07492bae487c5a35b177",
+      "source_anchor": "    setKeysValue(keys, v) {"
+    },
+    {
+      "item": "createTypographyActions::setKeysEase",
+      "reviewed": true,
+      "intent": "在全文档轨道中批量更新多选关键帧的出向缓动并提交一笔撤销。",
+      "source_span": [
+        3229,
+        3241
+      ],
+      "tree_path": "fn.createTypographyActions::method.setKeysEase",
+      "source_hash": "sha256:163125f2b94d93dfab2616dd20e117f519266114e339a9c4190f1d4ebbc5f758",
+      "source_anchor": "    setKeysEase(keys, ease) {"
+    },
+    {
+      "item": "createTypographyActions::liveKeysEase",
+      "reviewed": true,
+      "intent": "在批量缓动浮层拖拽期间实时修改多选关键帧的缓动，不入撤销栈。",
+      "source_span": [
+        3243,
+        3255
+      ],
+      "tree_path": "fn.createTypographyActions::method.liveKeysEase",
+      "source_hash": "sha256:dd2e6bedf8ebf7d3f6a4ab8b62785e76911d6cb17627bb5683ec28f7bc9f7042",
+      "source_anchor": "    liveKeysEase(keys, ease) {"
+    },
+    {
+      "item": "createTypographyActions::moveKey",
+      "reviewed": true,
+      "intent": "在关键帧拖拽手势中实时移动指定关键帧至 nextT（>= 0）并重排轨道时序。",
+      "source_span": [
+        3257,
+        3267
+      ],
+      "tree_path": "fn.createTypographyActions::method.moveKey",
+      "source_hash": "sha256:1d47b597e2c77468303ef0c18a1296fc74967757042ec8e68294cac07d03ecdd",
+      "source_anchor": "    moveKey(animId, t, nextT) {"
+    },
+    {
+      "item": "createTypographyActions::removeKey",
+      "reviewed": true,
+      "intent": "从指定轨道移除时刻匹配 t 的关键帧并调用 applyTrackTiming 重算轨道。",
+      "source_span": [
+        3269,
+        3276
+      ],
+      "tree_path": "fn.createTypographyActions::method.removeKey",
+      "source_hash": "sha256:e57966db04de9983b25f136ab1152b1a66bc842d9e08dd6c3c68eb86956b0a75",
+      "source_anchor": "    removeKey(animId, t) {"
+    },
+    {
+      "item": "createTypographyActions::loadLocalFonts",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3278,
+        3281
+      ],
+      "tree_path": "fn.createTypographyActions::method.loadLocalFonts",
+      "source_hash": "sha256:28c210fad3d38223bdbe465e3b91215c73f431b8849b3d48115feac23585662c",
+      "source_anchor": "    loadLocalFonts() {"
+    },
+    {
+      "item": "createTypographyActions::importFont",
+      "reviewed": true,
+      "intent": "通过 platform.pickFontFiles 选择字体文件逐个注册进 FontRegistry，刷新字体家族列表并 flash 导入计数提示。",
+      "source_span": [
+        3283,
+        3303
+      ],
+      "tree_path": "fn.createTypographyActions::method.importFont",
+      "source_hash": "sha256:7c00ab9daea3b9bf50f869a50c5bea4696354ee2f1745b0be6514144feed840e",
+      "source_anchor": "    importFont() {"
+    },
+    {
+      "item": "createTypographyActions::flattenToImage",
+      "reviewed": true,
+      "intent": "将当前排版文档在 localSec 时刻 1:1 光栅化为 PNG，以单笔事务合并登记图片素材并将片段源替换为 image 后关闭排版视图。",
+      "source_span": [
+        3305,
+        3349
+      ],
+      "tree_path": "fn.createTypographyActions::method.flattenToImage",
+      "source_hash": "sha256:f18ddde2dd71210c1a6693a3301d34a4c110394f411b25568fda2ac4fb77e46b",
+      "source_anchor": "    flattenToImage(localSec) {"
+    },
+    {
+      "item": "createTypographyActions::saveSelectionToFile",
+      "reviewed": true,
+      "intent": "调用 renderSelection 将选区渲染为 PNG 或 SVG 后经 platform.download 触发本机下载并 flash 成功提示。",
+      "source_span": [
+        3366,
+        3377
+      ],
+      "tree_path": "fn.createTypographyActions::method.saveSelectionToFile",
+      "source_hash": "sha256:f1510d58d85775f3acce7c1c1960d6e3295614986482ea8b855cb14996ce84b6",
+      "source_anchor": "    saveSelectionToFile(localSec, format) {"
+    },
+    {
+      "item": "createTypographyActions::sendSelectionToPool",
+      "reviewed": true,
+      "intent": "调用 renderSelection 将选区渲染为 PNG 或 SVG 后经 importImageBlob 去重导入工程媒体池。",
+      "source_span": [
+        3379,
+        3392
+      ],
+      "tree_path": "fn.createTypographyActions::method.sendSelectionToPool",
+      "source_hash": "sha256:aac51ee2c0aed5de1761efea2c38c4a64dc8162b93ad6c6c5b480c2002e91f66",
+      "source_anchor": "    sendSelectionToPool(localSec, format) {"
+    }
+  ]
+}

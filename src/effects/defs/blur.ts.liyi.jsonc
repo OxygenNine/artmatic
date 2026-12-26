@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "blur.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'blur'，与 glsl/blur.ts 配对注册高斯模糊特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:764f664cf24695ec81e36e892a2d5e54c4aa5475b40a9596f071a453bd7cfc01",
+      "source_anchor": "export const id = 'blur';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.blur'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:6641eb9162c4791b9341f8f1a022fa79009772016b840ff0039f3220800f5dc5",
+      "source_anchor": "export const nameKey = 'fx.blur';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义高斯模糊特效参数表：仅含 radius（range 0..20 步长 0.5 默认 5），传递给横纵两级 pre-pass 控制模糊采样半径。",
+      "source_span": [
+        5,
+        7
+      ],
+      "source_hash": "sha256:2cedc537b51b4099a97dd9e1190cd2f8605e923e6c1c9aa3f568e3a326ad1504",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

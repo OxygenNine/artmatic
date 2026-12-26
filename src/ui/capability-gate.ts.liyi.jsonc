@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "capability-gate.ts",
+  "specs": [
+    {
+      "item": "CapabilityGap",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        19
+      ],
+      "tree_path": "type.CapabilityGap",
+      "source_hash": "sha256:9e81887703e311fa367e973ad2c3bbc9404ae887fb89a707e290e0da6a9b402e",
+      "source_anchor": "export type CapabilityGap = 'no-webgl2' | 'no-dir-picker';"
+    },
+    {
+      "item": "detectCapabilityGap",
+      "reviewed": true,
+      "intent": "检测运行环境是否缺少 showDirectoryPicker 或无法创建 WebGL2 上下文（捕获硬件禁用/黑名单抛错），依次返回缺失类型或 null。",
+      "source_span": [
+        22,
+        34
+      ],
+      "tree_path": "fn.detectCapabilityGap",
+      "source_hash": "sha256:032bfc8d1dac25c96b291dcb9cd9bd2f0a356ebb013b7f156c2444967de4232f",
+      "source_anchor": "export function detectCapabilityGap(): CapabilityGap | null {"
+    },
+    {
+      "item": "renderCapabilityNotice",
+      "reviewed": true,
+      "intent": "检测到能力缺失时清空 #app、设置 data-capability-gap 标记，并仅使用 textContent 构建静态提示卡片，不加载主应用模块也不拼接 HTML。",
+      "source_span": [
+        51,
+        76
+      ],
+      "tree_path": "fn.renderCapabilityNotice",
+      "source_hash": "sha256:a9d002631a765277b6e290afec7acfdbcf6f02d3e8740b49444af7f175423ce2",
+      "source_anchor": "export function renderCapabilityNotice(gap: CapabilityGap): void {"
+    }
+  ]
+}

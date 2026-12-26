@@ -1,0 +1,434 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "extrude-three.js",
+  "specs": [
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明 3D 格式化（three 版）的参数表：轮廓素材 logoAsset、八种物理材质选择、面色、五项液态金属专用波纹/流动/色散参数、厚度/倒角/轮廓精度(rebuild:true)、光泽/环境反射/边缘光、自转/浮动/相机姿态与背景模式及配色。",
+      "source_span": [
+        34,
+        94
+      ],
+      "tree_path": "fn.params",
+      "source_hash": "sha256:6a9f2eb437379e98a50c415f099a588e23bd875de5a91f22c4ed0699ea4868e2",
+      "source_anchor": "function params() {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        98,
+        102
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:084d521f0bbe200268642fb64e8b3a54deffeda0163f83f1f783defab5a63a93",
+      "source_anchor": "function num(p, k, d) {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        104,
+        106
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:7cf7daa8fb59a5aad55b626259537fdcea49f3938b654dae4559686a637424fb",
+      "source_anchor": "function clamp(v, a, b) {"
+    },
+    {
+      "item": "traceImage",
+      "reviewed": true,
+      "intent": "将位图按最长边 detail 重采样至 2D canvas（有 >1% 透明像素取 alpha>=128，否则按平均亮度区分黑底/白底取墨色），经 marching squares 追踪并做两轮 [1,2,1] 平滑与 RDP 折线简化、过滤噪点小环。",
+      "source_span": [
+        118,
+        175
+      ],
+      "tree_path": "fn.traceImage",
+      "source_hash": "sha256:f10fe93b64d84428c595b6fa61d3afc9cb4036340e0c6015523dedcbc7d1be70",
+      "source_anchor": "function traceImage(img, detail) {"
+    },
+    {
+      "item": "traceMask",
+      "reviewed": true,
+      "intent": "对加了 1 像素零边框的二值掩码执行 16-case marching squares（鞍点 5/10 拆分为不自交的两段），用边哈希表缝合为闭合像素折线。",
+      "source_span": [
+        189,
+        321
+      ],
+      "tree_path": "fn.traceMask",
+      "source_hash": "sha256:de16e95aeed25666f3995307e965b41630e27d576a85ea37ea5117a279b951d3",
+      "source_anchor": "function traceMask(mask, w, h) {"
+    },
+    {
+      "item": "smoothLoop",
+      "reviewed": true,
+      "intent": "对闭合折线顶点执行指定轮数的 [0.25, 0.5, 0.25] 加权平均平滑，消除像素阶梯锯齿。",
+      "source_span": [
+        323,
+        337
+      ],
+      "tree_path": "fn.smoothLoop",
+      "source_hash": "sha256:3fbd6290a2a70da190bbce1cb534b83c4d53fbeefc4999342e826ed274ad0455",
+      "source_anchor": "function smoothLoop(pts, iterations) {"
+    },
+    {
+      "item": "rdpOpen",
+      "reviewed": true,
+      "intent": "使用迭代栈对开放折线执行 Ramer-Douglas-Peucker 距离简化。",
+      "source_span": [
+        339,
+        381
+      ],
+      "tree_path": "fn.rdpOpen",
+      "source_hash": "sha256:631376afc92879594b2f85a8a8ec6cc4cfa1362af73a2d43b8bd7a1a125bbade",
+      "source_anchor": "function rdpOpen(pts, eps) {"
+    },
+    {
+      "item": "rdpClosed",
+      "reviewed": true,
+      "intent": "从首点到最远点对半拆分为两段开放折线分别 RDP 简化再拼接，完成闭合多边形简化。",
+      "source_span": [
+        384,
+        402
+      ],
+      "tree_path": "fn.rdpClosed",
+      "source_hash": "sha256:a2c7e0e686f5aeb21a6c3b14bf0cf4c3ce04d42af4ebeb8d0f2dcca1065d6c6f",
+      "source_anchor": "function rdpClosed(pts, eps) {"
+    },
+    {
+      "item": "polyArea",
+      "reviewed": true,
+      "intent": "使用鞋带公式计算多边形有符号面积（判别面积阈值与环绕方向）。",
+      "source_span": [
+        404,
+        410
+      ],
+      "tree_path": "fn.polyArea",
+      "source_hash": "sha256:b53dd0fd32ca0409565487a3d4206ee3a4e362680f2a5d9c7ba21961e6a33751",
+      "source_anchor": "function polyArea(pts) {"
+    },
+    {
+      "item": "pointInPoly",
+      "reviewed": true,
+      "intent": "使用射线法判断点是否在多边形内部（用于构建实体与镂空洞的嵌套父子层级）。",
+      "source_span": [
+        412,
+        424
+      ],
+      "tree_path": "fn.pointInPoly",
+      "source_hash": "sha256:857c81573ca1940f34728f4d7daad18f29976b01f25c1a02c14129ff6571c456",
+      "source_anchor": "function pointInPoly(pt, poly) {"
+    },
+    {
+      "item": "normalizeLoops",
+      "reviewed": true,
+      "intent": "计算所有闭合折线联合包围盒，将其居中并按最长边缩放到 2 世界单位且翻转 Y 轴至三维向上坐标系（非幂等）。",
+      "source_span": [
+        434,
+        464
+      ],
+      "tree_path": "fn.normalizeLoops",
+      "source_hash": "sha256:9cffd9b73f1322a4fc452dcd8c39c54255774ca05be3358f7566ef9b6f1c8137",
+      "source_anchor": "function normalizeLoops(loops) {"
+    },
+    {
+      "item": "shapesFromLoops",
+      "reviewed": true,
+      "intent": "先调用 normalizeLoops 归一化再转换为 THREE.Shape 列表。",
+      "source_span": [
+        473,
+        475
+      ],
+      "tree_path": "fn.shapesFromLoops",
+      "source_hash": "sha256:6fd1d9e0fe351e7c342b45bb1609b29c25443a70e44f25dbc4a45c5f86ede430",
+      "source_anchor": "function shapesFromLoops(THREE, loops) {"
+    },
+    {
+      "item": "shapesFromNormalized",
+      "reviewed": true,
+      "intent": "按面积降序与点包含关系计算环嵌套深度：偶数深度作为逆时针 THREE.Shape 实体，奇数深度作为顺时针 THREE.Path 孔洞挂载到父实体。",
+      "source_span": [
+        478,
+        520
+      ],
+      "tree_path": "fn.shapesFromNormalized",
+      "source_hash": "sha256:1b0384ab19c369343dc771825843f2d7e8410c3ba849ef29e7a9a7c417770aa5",
+      "source_anchor": "function shapesFromNormalized(THREE, norm) {"
+    },
+    {
+      "item": "emblemLoops",
+      "reviewed": true,
+      "intent": "生成未绑定素材时的默认三层嵌套占位轮廓（外圆角方牌、内镂空圆环与中心四角星）。",
+      "source_span": [
+        530,
+        569
+      ],
+      "tree_path": "fn.emblemLoops",
+      "source_hash": "sha256:a990ea0163c6e024b8389592cc13557d52cf2a72136aa7565fd403efe907b089",
+      "source_anchor": "function emblemLoops() {"
+    },
+    {
+      "item": "latticeHash",
+      "reviewed": true,
+      "intent": "可平铺周期格点确定性整型哈希（输出 [0,1)），用于生成无缝法线与薄膜纹理。",
+      "source_span": [
+        579,
+        586
+      ],
+      "tree_path": "fn.latticeHash",
+      "source_hash": "sha256:e43ae57b58c6884a57773d3bd2a60da9b4c7f92472b7b4059aabbde3f8bc5e36",
+      "source_anchor": "function latticeHash(ix, iy, period) {"
+    },
+    {
+      "item": "tileNoise",
+      "reviewed": true,
+      "intent": "按整数周期 period 双线性插值构造可无缝平铺的 2D value noise。",
+      "source_span": [
+        588,
+        602
+      ],
+      "tree_path": "fn.tileNoise",
+      "source_hash": "sha256:5e9dd92e0f4385bcae56e6412bed31318dc4292bdb203afe3815d9a9effd0b8a",
+      "source_anchor": "function tileNoise(x, y, period) {"
+    },
+    {
+      "item": "makeLiquidNormalPair",
+      "reviewed": true,
+      "intent": "生成 256×256 低频 3 阶可平铺高度场并中心差分求得法线，打包成两张独立 DataTexture（分别用于本体 normalMap 与清漆 clearcoatNormalMap 反向滚动）。",
+      "source_span": [
+        613,
+        662
+      ],
+      "tree_path": "fn.makeLiquidNormalPair",
+      "source_hash": "sha256:d154ef7d1fdb3e7ff4c9146188fc98e5327db8aedba95caed3e54de35cb9abff",
+      "source_anchor": "function makeLiquidNormalPair(THREE) {"
+    },
+    {
+      "item": "makeFilmThickness",
+      "reviewed": true,
+      "intent": "生成 128×128 可平铺多频灰度厚度图作为虹彩材质 iridescenceThicknessMap，产生空间变化的油膜干涉条纹。",
+      "source_span": [
+        672,
+        696
+      ],
+      "tree_path": "fn.makeFilmThickness",
+      "source_hash": "sha256:86fa6e747b77f321f4c30d5a30bcc2fe9e20bbae45886455aa0e4d45c01daaed",
+      "source_anchor": "function makeFilmThickness(THREE) {"
+    },
+    {
+      "item": "RIPPLE_SIZE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        699,
+        699
+      ],
+      "source_hash": "sha256:1cca934d1c6488acb052552770594feb531e0131c04dab53084c713da8b5aa68",
+      "source_anchor": "const RIPPLE_SIZE = 192;"
+    },
+    {
+      "item": "RIPPLE_RANGE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        701,
+        701
+      ],
+      "source_hash": "sha256:a31e3cc07ae8a4da1702aa50444a02d40b3b5214d6d346bccf1caa8d97e172d9",
+      "source_anchor": "const RIPPLE_RANGE = 2.4;"
+    },
+    {
+      "item": "chamferDistance",
+      "reviewed": true,
+      "intent": "对二值种子掩码执行前向/后向两遍 8 邻域倒角距离变换（对角步长 √2），估算平面有符号距离场。",
+      "source_span": [
+        710,
+        742
+      ],
+      "tree_path": "fn.chamferDistance",
+      "source_hash": "sha256:0603cb26028335d405de3dc89d8a60a2a9118017147847fffd0e50c889986ae1",
+      "source_anchor": "function chamferDistance(seed, size) {"
+    },
+    {
+      "item": "makeRippleTexture",
+      "reviewed": true,
+      "intent": "每次烘焙新建 192×192 ClampToEdge 线性过滤 RGBA DataTexture 承载有符号距离，规避复用纹理数据修改不刷新的问题。",
+      "source_span": [
+        749,
+        757
+      ],
+      "tree_path": "fn.makeRippleTexture",
+      "source_hash": "sha256:023dc860fdcb94ca300a0918d73cd8d201587db10b739fb0bebec0f4ae56500d",
+      "source_anchor": "function makeRippleTexture(THREE, data) {"
+    },
+    {
+      "item": "fillRipple",
+      "reviewed": true,
+      "intent": "使用 Path2D evenodd 填充归一化世界折线并分别计算内外倒角距离，将 [-1.2, +1.2] 有符号距离编码进 0..255 纹理供液金波纹片元采样。",
+      "source_span": [
+        766,
+        818
+      ],
+      "tree_path": "fn.fillRipple",
+      "source_hash": "sha256:fae89a790e09b54b1cceb4dfcffbe5e73707a595d780152b2913a55b91b95e01",
+      "source_anchor": "function fillRipple(THREE, loops) {"
+    },
+    {
+      "item": "RIPPLE_CHUNK",
+      "reviewed": true,
+      "intent": "注入 MeshPhysicalMaterial opaque_fragment 前的 GLSL 波纹与边缘色散代码段：采样 uRipple 有符号距离调制明暗脊谷并沿菲涅尔掠射角叠加彩虹细边。",
+      "source_span": [
+        820,
+        837
+      ],
+      "source_hash": "sha256:06c0568157fb83a5985ae0e79bb9f7b06aa53bc783177b4bc8d2e84b4e665927",
+      "source_anchor": "const RIPPLE_CHUNK = `"
+    },
+    {
+      "item": "enableRipple",
+      "reviewed": true,
+      "intent": "通过 onBeforeCompile 与自定义 cache key 为液态金属 MeshPhysicalMaterial 注入基于轮廓距离场的同心波纹亮度调制与边缘菲涅尔彩虹色散。",
+      "source_span": [
+        850,
+        869
+      ],
+      "tree_path": "fn.enableRipple",
+      "source_hash": "sha256:ea5ea1cfaac07cc454d241896b4fa2c98d7913daaee20d2c73f7b428f7df2864",
+      "source_anchor": "function enableRipple(mat, fx) {"
+    },
+    {
+      "item": "makeMaterial",
+      "reviewed": true,
+      "intent": "根据 8 种材质预设（polished/brushed/liquid/liquidSoft/holo/glass/ceramic/velvet）构造对应 MeshPhysicalMaterial，绑定 envMap 并记录各自粗糙度区间与环境倍率。",
+      "source_span": [
+        883,
+        969
+      ],
+      "tree_path": "fn.makeMaterial",
+      "source_hash": "sha256:9d80862d9c3a9c7e7d23d056aa2f857b0875a111fbc332ef244ee19794e0ad52",
+      "source_anchor": "function makeMaterial(THREE, kind, fx) {"
+    },
+    {
+      "item": "makeEnvTexture",
+      "reviewed": true,
+      "intent": "在 512×256 等距柱状画布上绘制硬边明暗纬度条带与三块柔光箱，提供金属与玻璃的高反差影棚反射贴图。",
+      "source_span": [
+        974,
+        1033
+      ],
+      "tree_path": "fn.makeEnvTexture",
+      "source_hash": "sha256:ad4323119e529bdab7aa49dde97f732dbc16ab0c925e09ce2eada732cbeaa61e",
+      "source_anchor": "function makeEnvTexture(THREE) {"
+    },
+    {
+      "item": "SKY_VERT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1035,
+        1040
+      ],
+      "source_hash": "sha256:82632031d298b226c9cd9ba9afffb91427f5e2a8ac809bed5c3d35e343b5e22b",
+      "source_anchor": "const SKY_VERT = `"
+    },
+    {
+      "item": "SKY_FRAG",
+      "reviewed": true,
+      "intent": "背景球面着色器：按视线方向竖直插值 uTop/uLow，在物体背后叠加柔光分离度并施加随方向衰减的暗角。",
+      "source_span": [
+        1042,
+        1056
+      ],
+      "source_hash": "sha256:dabbb4b31a592148c5f9e99105a44c8cccf2e5f91ccb42198172b4987f583de1",
+      "source_anchor": "const SKY_FRAG = `"
+    },
+    {
+      "item": "create",
+      "reviewed": true,
+      "intent": "装配 three 版 3D 格式化完整场景：初始化透视相机、影棚环境与三盏方向光（含主光阴影）、接影地面、天空球与异步素材监听，返回 scene/camera/update/resize/dispose。",
+      "source_span": [
+        1060,
+        1334
+      ],
+      "tree_path": "fn.create",
+      "source_hash": "sha256:155df0601943c06eb22cad8e2fe766d25d9f4b24193050582e0f0df8d81f0b1a",
+      "source_anchor": "function create(THREE, ctx) {"
+    },
+    {
+      "item": "create::materialFor",
+      "reviewed": true,
+      "intent": "按材质种类懒创建并缓存 MeshPhysicalMaterial 实例。",
+      "source_span": [
+        1153,
+        1160
+      ],
+      "tree_path": "fn.create::fn.materialFor",
+      "source_hash": "sha256:0028eb538e128a42569a963c0cc48bc69296d3c3b36771454930ff494cec8be2",
+      "source_anchor": "  function materialFor(kind) {"
+    },
+    {
+      "item": "create::rebuild",
+      "reviewed": true,
+      "intent": "从异步就绪纹理（或占位徽标）追踪轮廓、归一化一次并重建 ExtrudeGeometry 倒角网格与液金波纹距离场纹理。",
+      "source_span": [
+        1162,
+        1202
+      ],
+      "tree_path": "fn.create::fn.rebuild",
+      "source_hash": "sha256:b4e33abd2dd1671fa5905732b7ace22d9088712137182d80476b4013e13ffc7e",
+      "source_anchor": "  function rebuild(tex) {"
+    },
+    {
+      "item": "create::syncMaterial",
+      "reviewed": true,
+      "intent": "切换材质实例、按 gloss 与预设 tune 区间更新粗糙度/透明度/环境反射强度，并按 t 闭式驱动液金双层法线滚动、波纹相位与虹彩厚度偏移。",
+      "source_span": [
+        1204,
+        1245
+      ],
+      "tree_path": "fn.create::fn.syncMaterial",
+      "source_hash": "sha256:a32a1b2df66fcff5fa0a9c368228ab1e37d307578a67429d5a76f2a313465896",
+      "source_anchor": "  function syncMaterial(t) {"
+    },
+    {
+      "item": "create::syncCamera",
+      "reviewed": true,
+      "intent": "同步透视相机 fov/aspect 与绕 X 轴俯角机位并朝向原点。",
+      "source_span": [
+        1247,
+        1255
+      ],
+      "tree_path": "fn.create::fn.syncCamera",
+      "source_hash": "sha256:4653292cad6b37775e8dfe67caeb201d55b4421cf8f4b7ce82cd73659948f622",
+      "source_anchor": "  function syncCamera() {"
+    },
+    {
+      "item": "create::syncBackdrop",
+      "reviewed": true,
+      "intent": "按 bgMode 控制天空球与接触阴影地面显隐及渐变顶底色与阴影透明度。",
+      "source_span": [
+        1257,
+        1266
+      ],
+      "tree_path": "fn.create::fn.syncBackdrop",
+      "source_hash": "sha256:07dda4f68c7e8b47502329e4b4fbc7e111b7dd05e371d3825ab90f289a1f92ac",
+      "source_anchor": "  function syncBackdrop() {"
+    },
+    {
+      "item": "create::update",
+      "reviewed": true,
+      "intent": "每帧检测 logoAsset id 或纹理对象变化触发几何重建，更新材质/相机/背景及旋转浮动动画，并在 depth/bevel 变化时重造几何体。",
+      "source_span": [
+        1268,
+        1303
+      ],
+      "tree_path": "fn.create::fn.update",
+      "source_hash": "sha256:e49d89f29fea81d0d29169b2f6a7884b3f9aa96d7db41a192e100ec95c484a4c",
+      "source_anchor": "  function update(t) {"
+    }
+  ]
+}

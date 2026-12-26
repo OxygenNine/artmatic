@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "rgb-burst.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "RGB 爆发着色器：以 clockPhase 驱动 64 倍频 4 维值噪声 noise4，经 pow(n, 8.0) 抑制常规波动仅保留爆发尖峰，乘以 u_amplitude 与双极方向符号后对 R/G/B 分别施加交叉二维偏移采样并保留原 alpha。",
+      "source_span": [
+        10,
+        42
+      ],
+      "source_hash": "sha256:c29c65faae2daa8f17c5b4d0634ef73d5439e3d9c16c0a0e25dd7d7d403426e5",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

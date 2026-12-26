@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "jerk.ts",
+  "specs": [
+    {
+      "item": "jerkOffset",
+      "reviewed": true,
+      "intent": "基于时刻 t 所属抽动刻度 floor(t * rate) 与种子（hashSeed + withSeededRandom）闭式生成 [-amount, +amount] 范围的分段常量位移；当 amount ≤ 0、rate ≤ 0 或 t 非有限时恒返回 0。",
+      "source_span": [
+        27,
+        33
+      ],
+      "tree_path": "fn.jerkOffset",
+      "source_hash": "sha256:e2dfa13fce5bfd3b90afc1e6b6c33abd0b9eefadfb914576f3fc0917613b748e",
+      "source_anchor": "export function jerkOffset(t: number, rate: number, amount: number, seed: number | string): number {"
+    }
+  ]
+}

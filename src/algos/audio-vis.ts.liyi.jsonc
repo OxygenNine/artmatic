@@ -1,0 +1,62 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "audio-vis.ts",
+  "specs": [
+    {
+      "item": "FRAG",
+      "reviewed": true,
+      "intent": "五态合一的音频可视化片元着色器：前 4 态（bars/line/ring/blob）从 u_spectrum 平方拉伸低频并按 u_punch/u_gain/u_floor 整形，第 5 态（scope）从 u_wave 读原始波形并按斜率修正线宽；支持直通 alpha 透明底。",
+      "source_span": [
+        38,
+        238
+      ],
+      "source_hash": "sha256:9ef559dfaf007fba5ad143446dac10fc28424842d918265cc119141f6f4a3a22",
+      "source_anchor": ""
+    },
+    {
+      "item": "isBars",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        242,
+        242
+      ],
+      "source_hash": "sha256:a08f95d24ec877e32ad37c1d32ffb28ea18c025ee1999e437deb79edd2f375ca",
+      "source_anchor": "const isBars = (v: Record<string, number | string>): boolean => v.style === 'bars';"
+    },
+    {
+      "item": "isRadial",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        243,
+        243
+      ],
+      "source_hash": "sha256:cfe0654d961325afccde6c5a6d6b853568b490d0b9017db112f983b20955f530",
+      "source_anchor": "const isRadial = (v: Record<string, number | string>): boolean => v.style === 'ring' || v.style === 'blob';"
+    },
+    {
+      "item": "isScope",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        244,
+        244
+      ],
+      "source_hash": "sha256:2864c5874b9825d54b74071173d7747335f0855c0eaa1fa2bd711903e5703055",
+      "source_anchor": "const isScope = (v: Record<string, number | string>): boolean => v.style === 'scope';"
+    },
+    {
+      "item": "audioVisDef",
+      "reviewed": true,
+      "intent": "音频可视化（audio-vis）realtime 生成器定义：声明五种样式与各自条件可见参数、透明底及 intRes，并在 setUniforms 中将 punch 线性映射到 0.5..3.0 指数、rot 转弧度、style 映射为整型、mirror 写整型及派发 WAVE_SAMPLES 与 u_rms。",
+      "source_span": [
+        246,
+        359
+      ],
+      "source_hash": "sha256:5510f871b40a4129e55875be722db111c69d6636b5f41891cf933087308d2f09",
+      "source_anchor": "export const audioVisDef: GeneratorDef = {"
+    }
+  ]
+}

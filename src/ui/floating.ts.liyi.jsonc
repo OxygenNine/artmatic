@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "floating.ts",
+  "specs": [
+    {
+      "item": "FloatingPos",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        17
+      ],
+      "tree_path": "interface.FloatingPos",
+      "source_hash": "sha256:b5cb06f86d42da148f10035d49b5d1502241c2fed65d233607efc54149f8b4e0",
+      "source_anchor": "export interface FloatingPos {"
+    },
+    {
+      "item": "FloatingSize",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        22
+      ],
+      "tree_path": "interface.FloatingSize",
+      "source_hash": "sha256:e48fb3d746de26a3e234942e02250776b21a3e394d72b4b7db69edcc9b6213b3",
+      "source_anchor": "export interface FloatingSize {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        29
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:c1bb169eb2b23b688ec6a89e14f1441b9f71f48212ac4584a5b276ff5b07f654",
+      "source_anchor": "function clamp(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "listen",
+      "reviewed": true,
+      "intent": "在 window 上挂载 pointermove/pointerup/pointercancel 监听，松手或取消时自动移除全部监听并执行收尾回调。",
+      "source_span": [
+        31,
+        41
+      ],
+      "tree_path": "fn.listen",
+      "source_hash": "sha256:aed798b49f4b246bb5404c987377672310fcf84797a077d0942b860dfd9b25f7",
+      "source_anchor": "function listen(onMove: (e: PointerEvent) => void, onEnd: () => void): void {"
+    },
+    {
+      "item": "FloatingMoveOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        43,
+        48
+      ],
+      "tree_path": "interface.FloatingMoveOptions",
+      "source_hash": "sha256:893415d13b353e0ee12f07a3106472933fb9c26cf0a3177a6366e336bda70f16",
+      "source_anchor": "export interface FloatingMoveOptions {"
+    },
+    {
+      "item": "startFloatingMove",
+      "reviewed": true,
+      "intent": "仅处理左键拖动浮层：以初始 boundingRect 与指针位移计算位置并夹取在视口 4px 内边距范围内，持续回调 onMove 并在结束时回调 onEnd。",
+      "source_span": [
+        54,
+        72
+      ],
+      "tree_path": "fn.startFloatingMove",
+      "source_hash": "sha256:c3102c1e5d6325f3760dc5fe6b7691cbdfbc68afc640fa2506dc9e9794d3c7b1",
+      "source_anchor": "export function startFloatingMove(opt: FloatingMoveOptions): void {"
+    },
+    {
+      "item": "FloatingResizeOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        74,
+        83
+      ],
+      "tree_path": "interface.FloatingResizeOptions",
+      "source_hash": "sha256:cafc93f374216663f5556d409b3c88f522f675aab3ca3dc657f8ea552a127603",
+      "source_anchor": "export interface FloatingResizeOptions {"
+    },
+    {
+      "item": "startFloatingResize",
+      "reviewed": true,
+      "intent": "仅处理左键右下角缩放（阻止默认与冒泡）：在 [minW/minH, 视口剩余 8px] 范围内调整宽高并依次触发 onStart、onMove 与 onEnd。",
+      "source_span": [
+        86,
+        108
+      ],
+      "tree_path": "fn.startFloatingResize",
+      "source_hash": "sha256:de067a2ebe367eab59cfbdb83db251a96b7326199b410493cb38e241be7574c0",
+      "source_anchor": "export function startFloatingResize(opt: FloatingResizeOptions): void {"
+    }
+  ]
+}

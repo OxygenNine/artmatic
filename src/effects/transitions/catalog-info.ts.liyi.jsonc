@@ -1,0 +1,42 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "catalog-info.ts",
+  "specs": [
+    {
+      "item": "TransitionCatalogEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        37
+      ],
+      "tree_path": "interface.TransitionCatalogEntry",
+      "source_hash": "sha256:fa0c6c96bcae09807f1bb645ccd0e5d83ba161e20b0b392f994d42cb920f7430",
+      "source_anchor": "export interface TransitionCatalogEntry {"
+    },
+    {
+      "item": "TRANSITION_CATALOG",
+      "reviewed": true,
+      "intent": "全量已准入转场的展示信息目录表，将上游转场 id 映射为中文名（nameKey）与一句话说明（descKey）。",
+      "source_span": [
+        43,
+        166
+      ],
+      "source_hash": "sha256:3fcc72858110129f2e4f0a484cb2aa74e79ab9962a480bbbb40b1c2e4e8fc195",
+      "source_anchor": "export const TRANSITION_CATALOG: Record<string, TransitionCatalogEntry> = {"
+    },
+    {
+      "item": "transitionCatalogInfo",
+      "reviewed": true,
+      "intent": "按转场 id 查询展示信息条目，未知 id（如来自更新版本工程）返回 null 由 UI 回退显示原 id。",
+      "source_span": [
+        169,
+        171
+      ],
+      "tree_path": "fn.transitionCatalogInfo",
+      "source_hash": "sha256:2db2bd2b4b3804eba9e9664574b98e63015ad4072eacdb7dcd4d4bbaf3be8f6d",
+      "source_anchor": "export function transitionCatalogInfo(id: string): TransitionCatalogEntry | null {"
+    }
+  ]
+}

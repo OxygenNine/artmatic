@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "beat-pulse.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "节奏闪白与抖动单 pass 着色器（依赖 CLOCK_GLSL 与 HASH_FAST_GLSL）。以 clockPhase(u_time,u_sync,u_speed,u_division,u_beat)+u_offset 求闭式拍相位，计算衰减包络 pulse=pow(1-fract(phase), max(u_decay,0.05))；对 mod(floor(phase),4096) 做 hash11 生成每拍固定的 [-1,1] 方向，按 dir*u_shake*pulse*pulse/u_resolution 偏移采样坐标并经 mirrorUV（1-abs(1-mod(uv,2))）镜像折返边界采样 u_texture；最后按 clamp(u_amount*pulse,0,1) 向纯白混色并保留 c.a。",
+      "source_span": [
+        24,
+        61
+      ],
+      "source_hash": "sha256:bea1aeb76ef12502da2a876694747a384b9712bcce19817fec15b5ee73c44b8b",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

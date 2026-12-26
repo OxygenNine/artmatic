@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "neon-edges.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "霓虹边缘着色器定义（引入 HSV_GLSL，用 floats('strength', 'glow', 'bg') 绑定）：单 pass 内用宏 SLUM 对每个 Sobel 采样点取 2×2 子像素（±0.5px）亮度均值预模糊，以 1.5px 步长求 Sobel 梯度幅值并乘 u_strength 截断为边缘权重 edge；将原图与 5×5 邻域（步长 3px）采样转 HSV 后置 S=1、V=1 生成霓虹色 neon 与平均辉光 glowAccum，合成 neon * edge + glowAccum * sqrt(edge) * u_glow * 0.4 + orig.rgb * u_bg * (1.0 - edge) 并保留原 Alpha。",
+      "source_span": [
+        15,
+        70
+      ],
+      "source_hash": "sha256:26aed37fe8c75c234a80554a901ec74526c68185eb3e2e44473864c2d76dc588",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

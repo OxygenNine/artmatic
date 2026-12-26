@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "project-session.ts",
+  "specs": [
+    {
+      "item": "sessionOf",
+      "reviewed": true,
+      "intent": "从 OpenProject 提取需要落盘的会话态（playT、selectedClipIds、归一化后的 view 与 pluginPanels）。",
+      "source_span": [
+        54,
+        63
+      ],
+      "tree_path": "fn.sessionOf",
+      "source_hash": "sha256:a6f9dbd0a9ef13b7026f91e390193209ca362f2f9d1a98e0516bd0ed9aceb792",
+      "source_anchor": "function sessionOf(p: OpenProject): ProjectSession {"
+    },
+    {
+      "item": "scheduleProjectSession",
+      "reviewed": true,
+      "intent": "为拥有目录句柄的工程登记待写会话态，每次触发重置 900ms 防抖计时器（不设上限）以在操作停止后落盘。",
+      "source_span": [
+        66,
+        75
+      ],
+      "tree_path": "fn.scheduleProjectSession",
+      "source_hash": "sha256:6126ddcf5b5801592e73d58122c1bc5295eeb957ddaa009156fc96440e623d8c",
+      "source_anchor": "export function scheduleProjectSession(p: OpenProject): void {"
+    },
+    {
+      "item": "flushProjectSession",
+      "reviewed": true,
+      "intent": "取消防抖计时器并单飞串行写出所有排队工程的 session.json，若已有写入在进行则排队并在其完成后再冲刷一轮。",
+      "source_span": [
+        85,
+        101
+      ],
+      "tree_path": "fn.flushProjectSession",
+      "source_hash": "sha256:d8940876ac67a9f8f92fd8015b5436afd0d6eb87cf665221b18076d758443883",
+      "source_anchor": "export function flushProjectSession(): Promise<void> {"
+    },
+    {
+      "item": "writeOne",
+      "reviewed": true,
+      "intent": "序列化工程当前会话态并与 lastWritten 比对去重，仅在内容变化且 writeSessionFile 成功后更新已写文本缓存。",
+      "source_span": [
+        103,
+        111
+      ],
+      "tree_path": "fn.writeOne",
+      "source_hash": "sha256:8de0ebd54a1cc13ca03301b7c01d5da1416223c3863c5e7cfcf54929310d9c84",
+      "source_anchor": "async function writeOne(p: OpenProject): Promise<void> {"
+    },
+    {
+      "item": "primeProjectSession",
+      "reviewed": true,
+      "intent": "打开工程时将初始会话文本写入 lastWritten，避免未改动时触发无谓写盘。",
+      "source_span": [
+        119,
+        121
+      ],
+      "tree_path": "fn.primeProjectSession",
+      "source_hash": "sha256:7a4c69f6bcc98dff5540dfefb4610fba6cbd47edcafc116414a11e3a0b939a33",
+      "source_anchor": "export function primeProjectSession(p: OpenProject): void {"
+    },
+    {
+      "item": "attachProjectSession",
+      "reviewed": true,
+      "intent": "工程新挂接或切换目录时作废旧的 lastWritten 缓存并立即触发一次防抖调度与冲刷落盘。",
+      "source_span": [
+        127,
+        132
+      ],
+      "tree_path": "fn.attachProjectSession",
+      "source_hash": "sha256:09154fff20cf4cff7c1708e61f2363f6e7e24f59461cbe9fd614f93529d0b654",
+      "source_anchor": "export function attachProjectSession(p: OpenProject): void {"
+    },
+    {
+      "item": "startProjectSession",
+      "reviewed": true,
+      "intent": "在应用启动阶段订阅 appState.onSessionChange，将工程会话变动接入防抖落盘调度。",
+      "source_span": [
+        135,
+        137
+      ],
+      "tree_path": "fn.startProjectSession",
+      "source_hash": "sha256:1f2cd20a5b6f9a0d8dcb2d0394f67a5f9a781840f9995c7367d457380d630d5d",
+      "source_anchor": "export function startProjectSession(): void {"
+    }
+  ]
+}

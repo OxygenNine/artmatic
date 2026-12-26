@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "reflection.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "水面倒影着色器：vUv.y < u_boundary 时原样透传；其下按纵向深度比 k 线性插值振幅、波长与亮度衰减，依 u_mirror 决定是否沿分界线纵向镜像折返 y，并以余弦行波扰动 x（振幅按宽度归一化、波长按高度归一化、u_time * u_speed 驱动相位），采样后乘亮度衰减 al 并保留源 alpha；通过 floats 绑定全部参数。",
+      "source_span": [
+        17,
+        62
+      ],
+      "source_hash": "sha256:f1477ad4ea0a747103aa143dd60c29752a257b1c61a7a9bdbb73590739a38199",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

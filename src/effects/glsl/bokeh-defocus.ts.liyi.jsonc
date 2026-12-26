@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bokeh-defocus.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "五环 pre-pass 失焦散景着色器（pre-pass 均开 linearFilter）。第 1-2 环用 BLUR_H_PASS/BLUR_V_PASS（setUniforms 将 u_radius 设为 max(0.5, bokeh*0.3)）生成失焦底图兼局部均值；第 3 环在以黄金角 2.399963 分布的 40 个 u_bokeh 半径样本上分别取 u_original 与 u_texture 的 RGB 最大通道 hi/lo，以 shape=clamp((lo-u_threshold*0.55)*3,0,1) 与孤立度 isolated=clamp((hi-lo)*4,0,1) 的乘积筛选孤立小光源并保留最大权重处的锐利颜色 best，经 smoothstep(0,0.25,bestW)*u_gain 缩放后仅在峰值超过失焦底时替换；第 4-5 环以 r=max(u_bokeh*0.3,1) 做横纵各 6 tap 可分离平均软化 40 tap 圆盘锯齿；主 pass 按 clamp(u_amount,0,1) 在 u_original 与散景结果间混合并保留 src.a。",
+      "source_span": [
+        30,
+        146
+      ],
+      "source_hash": "sha256:a7c7f5adfd5214455c442005efd1673d2a153a5c42d98bcfdcf61a818d0639d8",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,337 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "graph-model.ts",
+  "specs": [
+    {
+      "item": "HEAD_H",
+      "reviewed": true,
+      "intent": "表达式节点头行固定像素高度（24px）。",
+      "source_span": [
+        22,
+        22
+      ],
+      "source_hash": "sha256:e2e701b2c838f7b399bd9ce6343f51749c89c9200613dec82d029c9156198a69",
+      "source_anchor": "export const HEAD_H = 24;"
+    },
+    {
+      "item": "ROW_H",
+      "reviewed": true,
+      "intent": "表达式节点单个输入槽行的固定像素高度（22px）。",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:d4cd6c61c18dcce1d13691f8718a55ebf29687c52e6bbe3640394f2aceb14e9e",
+      "source_anchor": "export const ROW_H = 22;"
+    },
+    {
+      "item": "PAD",
+      "reviewed": true,
+      "intent": "表达式节点盒内边距像素（4px）。",
+      "source_span": [
+        25,
+        25
+      ],
+      "source_hash": "sha256:919a40f75123e456b7172a71a14046f77e2b4ad77d3ef00b1201ff1deb288d22",
+      "source_anchor": "export const PAD = 4;"
+    },
+    {
+      "item": "GAP_X",
+      "reviewed": true,
+      "intent": "节点分层布局水平层间距像素（52px）。",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:40ff290826b2c9ce86b9bea9facf855ec7ff2fb7306b76c78fb00531dc9823d3",
+      "source_anchor": "export const GAP_X = 52;"
+    },
+    {
+      "item": "GAP_Y",
+      "reviewed": true,
+      "intent": "节点同层相邻子树垂直间距像素（12px）。",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:58e120024df19a5d67437744fdbab31b93de691c5cd68d025fb26943125bfc31",
+      "source_anchor": "export const GAP_Y = 12;"
+    },
+    {
+      "item": "BORDER",
+      "reviewed": true,
+      "intent": "表达式节点描边宽度（1px，须计入 border-box 总宽高以防端口偏移）。",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:974b27d5023aa0a1cfe2d5bea940da8e14621156599d25748eea56bb89e68559",
+      "source_anchor": "export const BORDER = 1;"
+    },
+    {
+      "item": "NodeSize",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        38
+      ],
+      "tree_path": "interface.NodeSize",
+      "source_hash": "sha256:2a3614265c4b911af6a93d52fd29d01b7dd534c6965afddbbba80e1d5e44bed2",
+      "source_anchor": "export interface NodeSize {"
+    },
+    {
+      "item": "chipWidth",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        48
+      ],
+      "tree_path": "fn.chipWidth",
+      "source_hash": "sha256:58d6f6170a958b690d3a37c6ca20409d6e699e78df508a9892ae5d3e2d48ac11",
+      "source_anchor": "function chipWidth(text: string): number {"
+    },
+    {
+      "item": "nodeSize",
+      "reviewed": true,
+      "intent": "依据节点类型、标签文本与输入槽行数计算与渲染严格一致的 border-box 节点宽高。",
+      "source_span": [
+        50,
+        88
+      ],
+      "tree_path": "fn.nodeSize",
+      "source_hash": "sha256:01294cccc32f1ff06d5aef40dd2de8a69a5af8fb984c187b8cbb7b23f9b0121b",
+      "source_anchor": "export function nodeSize(node: ExprNode): NodeSize {"
+    },
+    {
+      "item": "pathKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        90,
+        92
+      ],
+      "tree_path": "fn.pathKey",
+      "source_hash": "sha256:c732d724bdbad4d0040e481f33eed96ab2c142e4624ee192746432d2de75f866",
+      "source_anchor": "export function pathKey(path: readonly number[]): string {"
+    },
+    {
+      "item": "GraphNode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        94,
+        104
+      ],
+      "tree_path": "interface.GraphNode",
+      "source_hash": "sha256:4ecf086dad0964a8bfa567efda5d624ac3b45cfd8a68de5f9443369e242884d6",
+      "source_anchor": "export interface GraphNode {"
+    },
+    {
+      "item": "GraphEdge",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        113,
+        117
+      ],
+      "tree_path": "interface.GraphEdge",
+      "source_hash": "sha256:ccb45955ac901a8cb501822103786557fd4d16887d0b21854a2075e4fbf4ee21",
+      "source_anchor": "export interface GraphEdge {"
+    },
+    {
+      "item": "portOutKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        120,
+        122
+      ],
+      "tree_path": "fn.portOutKey",
+      "source_hash": "sha256:80579119e501fa0abc5621c96d45209ed61c218456588b26b1f259b8a8cf2a8c",
+      "source_anchor": "export function portOutKey(nodeKey: string): string {"
+    },
+    {
+      "item": "portInKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        124,
+        126
+      ],
+      "tree_path": "fn.portInKey",
+      "source_hash": "sha256:ded64623ac4d2485e432b8a54561513ba38e80a8b77706e25e1e151844da567a",
+      "source_anchor": "export function portInKey(nodeKey: string, slot: number): string {"
+    },
+    {
+      "item": "GraphLayout",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        128,
+        137
+      ],
+      "tree_path": "interface.GraphLayout",
+      "source_hash": "sha256:5843d64cf27a639a56afd0bc0a8eab393c37625b341a6b4584e75c601a2d5306",
+      "source_anchor": "export interface GraphLayout {"
+    },
+    {
+      "item": "outAnchor",
+      "reviewed": true,
+      "intent": "计算节点右侧输出端口在 DOM 量测前的兜底坐标。",
+      "source_span": [
+        145,
+        147
+      ],
+      "tree_path": "fn.outAnchor",
+      "source_hash": "sha256:de1e31ee5192ce656b0bdc2eeb83931b8945664bdda7a9c8de8ede2bd42d2bfd",
+      "source_anchor": "export function outAnchor(n: GraphNode): { x: number; y: number } {"
+    },
+    {
+      "item": "inAnchor",
+      "reviewed": true,
+      "intent": "计算节点第 slot 个输入端口在 DOM 量测前的兜底坐标。",
+      "source_span": [
+        149,
+        154
+      ],
+      "tree_path": "fn.inAnchor",
+      "source_hash": "sha256:84a9b4d7ad3d281b7f4f288898d6d050fd6f3b14d02b3e0c05fb8f7c1c932624",
+      "source_anchor": "export function inAnchor(n: GraphNode, slot: number): { x: number; y: number } {"
+    },
+    {
+      "item": "layoutGraph",
+      "reviewed": true,
+      "intent": "对 ExprNode 执行从左向右的树形分层布局（支持保留用户拖拽位置覆盖），生成归一化节点集合、子节点输出到父节点槽位的有向边及画布包围盒。",
+      "source_span": [
+        163,
+        262
+      ],
+      "tree_path": "fn.layoutGraph",
+      "source_hash": "sha256:0dd15627ae9926c1edac3db5f0ec1e4fd12dec7a70e021118d900b8dedf7b89c",
+      "source_anchor": "export function layoutGraph("
+    },
+    {
+      "item": "layoutGraph::ownHeight",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        171,
+        173
+      ],
+      "tree_path": "fn.layoutGraph::fn.ownHeight",
+      "source_hash": "sha256:6cf1ad4138eb0f5edad2230a8ba5f343f1c992e84d5c17a6d5575fb470392393",
+      "source_anchor": "  function ownHeight(node: ExprNode): number {"
+    },
+    {
+      "item": "layoutGraph::subtreeHeight",
+      "reviewed": true,
+      "intent": "递归计算并缓存节点子树在布局中占用的总垂直高度。",
+      "source_span": [
+        175,
+        191
+      ],
+      "tree_path": "fn.layoutGraph::fn.subtreeHeight",
+      "source_hash": "sha256:4daa6fb8cedc1aeea7195474ead8b60431f4fd2c91b671a9298aab06eb5f723e",
+      "source_anchor": "  function subtreeHeight(node: ExprNode, path: number[]): number {"
+    },
+    {
+      "item": "layoutGraph::place",
+      "reviewed": true,
+      "intent": "以右缘对齐递归放置当前节点及其各输入槽子树，并使父节点在子树高度带内垂直居中。",
+      "source_span": [
+        194,
+        209
+      ],
+      "tree_path": "fn.layoutGraph::fn.place",
+      "source_hash": "sha256:978c6aa35dd4ca3daaaa636234197ed7794640bfaeb80b61eb4937e84f133715",
+      "source_anchor": "  function place(node: ExprNode, path: number[], right: number, top: number): void {"
+    },
+    {
+      "item": "MoveReason",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        266,
+        266
+      ],
+      "tree_path": "type.MoveReason",
+      "source_hash": "sha256:85889b04233a7439670e543328b358b8b15afbe0fd6ffea61bdb21ca33f12aa6",
+      "source_anchor": "export type MoveReason = 'same' | 'cycle' | 'missing';"
+    },
+    {
+      "item": "MoveResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        268,
+        272
+      ],
+      "tree_path": "interface.MoveResult",
+      "source_hash": "sha256:3f7a32e5a4c33b91ae4d8a06b4d4dff207c63e0df4335630fe9bd4669c3a650a",
+      "source_anchor": "export interface MoveResult {"
+    },
+    {
+      "item": "moveSubtree",
+      "reviewed": true,
+      "intent": "将 from 子树改接到 to 节点的第 slot 个输入口（原位置置 0），校验并拒绝同节点、成环或越界/缺失路径的非法改接。",
+      "source_span": [
+        282,
+        303
+      ],
+      "tree_path": "fn.moveSubtree",
+      "source_hash": "sha256:c4eeeef8131b68ac26de8f02cc52c22faeced7711fd1325b8c3b14813738f0a9",
+      "source_anchor": "export function moveSubtree("
+    },
+    {
+      "item": "clearNode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        306,
+        308
+      ],
+      "tree_path": "fn.clearNode",
+      "source_hash": "sha256:487e1c72c830bc3ae4fcba81e77d90b6eb5fd5f60ccf68a6e287dfc7382d608d",
+      "source_anchor": "export function clearNode(root: ExprNode, path: readonly number[]): ExprNode {"
+    },
+    {
+      "item": "atPath",
+      "reviewed": true,
+      "intent": "沿数字索引路径递归下钻获取 ExprNode 子树，越界或为空时返回 null。",
+      "source_span": [
+        310,
+        317
+      ],
+      "tree_path": "fn.atPath",
+      "source_hash": "sha256:84eea4a5e86a038b998562472a6a88d6fca90bd0a416f17fff1d1f2dd3ae6f67",
+      "source_anchor": "function atPath(root: ExprNode, path: readonly number[]): ExprNode | null {"
+    },
+    {
+      "item": "replaceAt",
+      "reviewed": true,
+      "intent": "不可变替换 ExprNode 树中指定路径位置的子节点。",
+      "source_span": [
+        319,
+        325
+      ],
+      "tree_path": "fn.replaceAt",
+      "source_hash": "sha256:c6f0c85f666a941e9c2da849848615d4bca4ba9fee58b2f3d34ff9e6603e5423",
+      "source_anchor": "function replaceAt(root: ExprNode, path: readonly number[], next: ExprNode): ExprNode {"
+    },
+    {
+      "item": "wirePath",
+      "reviewed": true,
+      "intent": "生成水平出入端口之间的三次贝塞尔连线 SVG 路径。",
+      "source_span": [
+        328,
+        331
+      ],
+      "tree_path": "fn.wirePath",
+      "source_hash": "sha256:6d28279d8e6ba7d7847253061b2c857867a7bf42e900d4092544fe56155a364d",
+      "source_anchor": "export function wirePath(x1: number, y1: number, x2: number, y2: number): string {"
+    }
+  ]
+}

@@ -1,0 +1,536 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/expr.ts",
+  "specs": [
+    {
+      "item": "BinOp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        42
+      ],
+      "tree_path": "type.BinOp",
+      "source_hash": "sha256:d499812f7297f485763d9c79a1c21364c592307bb31f31d1c367a4139e1479e7",
+      "source_anchor": "export type BinOp ="
+    },
+    {
+      "item": "ExprNode",
+      "reviewed": true,
+      "intent": "调制器表达式 AST 唯一真源，文本解析与积木视图均直接读写并双向映射此结构。",
+      "source_span": [
+        44,
+        60
+      ],
+      "tree_path": "type.ExprNode",
+      "source_hash": "sha256:b69a20b941d34101e0dcae525fd6e8013093ecdfc853da58bbfd5ee5073a54a2",
+      "source_anchor": "export type ExprNode ="
+    },
+    {
+      "item": "MUSIC_VARS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        69,
+        85
+      ],
+      "source_hash": "sha256:307fbe7293de0a74906e3ec5efd934cc086c7a2b2866fdbc5f68da84d4607e7f",
+      "source_anchor": "export const MUSIC_VARS = ["
+    },
+    {
+      "item": "MusicVar",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        87,
+        87
+      ],
+      "tree_path": "type.MusicVar",
+      "source_hash": "sha256:b388866d552c1d399ea1894d633105d9d0ac9287a34ed1213a28371e5ae194ff",
+      "source_anchor": "export type MusicVar = (typeof MUSIC_VARS)[number];"
+    },
+    {
+      "item": "MusicSample",
+      "reviewed": true,
+      "intent": "某一时刻的音频与段落采样全集，所有字段必须为有限数（缺失时用 ZERO_MUSIC 兜底）；bar 与 beatInBar 必须由拍网格算出。",
+      "source_span": [
+        93,
+        120
+      ],
+      "tree_path": "interface.MusicSample",
+      "source_hash": "sha256:e19e195c549fca7ac2a94134bce6ccef1dca3af1d1c45ec30b244d59c1f90f1b",
+      "source_anchor": "export interface MusicSample {"
+    },
+    {
+      "item": "MusicAudioSample",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        123,
+        123
+      ],
+      "tree_path": "type.MusicAudioSample",
+      "source_hash": "sha256:7a7b3ef48d338c254223349b8d1ef26d7e9c1346a3b3e3c43cdb675dc733323e",
+      "source_anchor": "export type MusicAudioSample = Omit<MusicSample, 'bar' | 'beatInBar'>;"
+    },
+    {
+      "item": "ZERO_MUSIC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        125,
+        141
+      ],
+      "source_hash": "sha256:fdefb357e4b0b945c5d2946ac903f4a77325ea8dc5dae9292ffb7c8db6ebb90d",
+      "source_anchor": "export const ZERO_MUSIC: Readonly<MusicSample> = Object.freeze({"
+    },
+    {
+      "item": "isMusicVar",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        143,
+        145
+      ],
+      "tree_path": "fn.isMusicVar",
+      "source_hash": "sha256:489876a192c7ce97f4769d076f312e677213a49e08192fd3ed447cd40ffbaa7e",
+      "source_anchor": "export function isMusicVar(name: string): name is MusicVar {"
+    },
+    {
+      "item": "EXPR_FUNCS",
+      "reviewed": true,
+      "intent": "固定参数个数的内建表达式函数表，确保文本语法与积木固定插槽数严格对齐。",
+      "source_span": [
+        154,
+        180
+      ],
+      "source_hash": "sha256:11761e1eddad957e511c78c8267841942f33cc29aa94ffaf86d413cd5e2121e7",
+      "source_anchor": "export const EXPR_FUNCS = {"
+    },
+    {
+      "item": "ExprFn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        182,
+        182
+      ],
+      "tree_path": "type.ExprFn",
+      "source_hash": "sha256:569969ed33fd35c135abd8f7f4e1c3562637de66f09ff0cfceef8ec82d31e3fd",
+      "source_anchor": "export type ExprFn = keyof typeof EXPR_FUNCS;"
+    },
+    {
+      "item": "isExprFn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        184,
+        186
+      ],
+      "tree_path": "fn.isExprFn",
+      "source_hash": "sha256:1d2434574ec2c6abde8ae02b1b756e3561beba5282d95a93205ce6a65674de71",
+      "source_anchor": "export function isExprFn(name: string): name is ExprFn {"
+    },
+    {
+      "item": "ExprErrorCode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        198,
+        208
+      ],
+      "tree_path": "type.ExprErrorCode",
+      "source_hash": "sha256:6e1d9114e3d3a597cf3921ffc7acd3f61e97e8a46eea70feda79c806c8123bf9",
+      "source_anchor": "export type ExprErrorCode ="
+    },
+    {
+      "item": "ExprError",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        210,
+        214
+      ],
+      "tree_path": "interface.ExprError",
+      "source_hash": "sha256:ea165439cf4f8ad7a40de526f27b236f9ccd34b9571e0feee3350689813b85ed",
+      "source_anchor": "export interface ExprError {"
+    },
+    {
+      "item": "ParseResult",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        216,
+        216
+      ],
+      "tree_path": "type.ParseResult",
+      "source_hash": "sha256:30f005a1ae0a65fa21bd75eeaa61c7db672ad93528a462b69a10a77f07efa856",
+      "source_anchor": "export type ParseResult = { ok: true; ast: ExprNode } | { ok: false; error: ExprError };"
+    },
+    {
+      "item": "MAX_DEPTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        219,
+        219
+      ],
+      "source_hash": "sha256:4ed7816564e0d786362422c40a12b5ad81fa76e56d25a38151232a3fc03992c0",
+      "source_anchor": "const MAX_DEPTH = 32;"
+    },
+    {
+      "item": "OPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        221,
+        221
+      ],
+      "source_hash": "sha256:eddd2d6e18132b1a9730f8f56ddd7785ca83f69502314590ba8a47ea5f86c1ac",
+      "source_anchor": "const OPS = ['<=', '>=', '==', '!=', '+', '-', '*', '/', '%', '^', '<', '>', '(', ')', ',', '?', ':'];"
+    },
+    {
+      "item": "tokenize",
+      "reviewed": true,
+      "intent": "将表达式文本切分为带源码下标 Token 序列；遇到非法字符、未闭合引号或非有限数字立即返回精准位置错误。",
+      "source_span": [
+        223,
+        292
+      ],
+      "tree_path": "fn.tokenize",
+      "source_hash": "sha256:bddae800d5a64bf1da781a6d8a61aab6876ebed48d947b17c147eac90926fe35",
+      "source_anchor": "function tokenize(src: string): Token[] | ExprError {"
+    },
+    {
+      "item": "CONSTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        296,
+        300
+      ],
+      "source_hash": "sha256:ba7f15f8bd9687840d82324315c5d36e746473785102c245e33f8bd4df01740a",
+      "source_anchor": "const CONSTS: Record<string, number> = {"
+    },
+    {
+      "item": "CMP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        302,
+        302
+      ],
+      "source_hash": "sha256:53438e5ae13a6abd451ce6fd84e566aa6033f1ce55449cae5edb8c2a90a7d85d",
+      "source_anchor": "const CMP: ReadonlySet<string> = new Set(['<', '<=', '>', '>=', '==', '!=']);"
+    },
+    {
+      "item": "ParseFail",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        304,
+        306
+      ],
+      "tree_path": "class.ParseFail",
+      "source_hash": "sha256:a408c73e446ad13a8413e22cba0f37405d9612101e477a11e99ee9320893b6bf",
+      "source_anchor": "class ParseFail {"
+    },
+    {
+      "item": "parseExpr",
+      "reviewed": true,
+      "intent": "递归下降解析表达式文本为 AST，限制嵌套深度 MAX_DEPTH，要求 param/modulator 仅接受字符串字面量并严格校验函数名、参数个数与未知标识符。",
+      "source_span": [
+        308,
+        457
+      ],
+      "tree_path": "fn.parseExpr",
+      "source_hash": "sha256:23a17cab2f8cf3c96ce9b1586ea0895aa3bb396f922146cf79e6ce128fe3ca1b",
+      "source_anchor": "function parseExpr(src: string): ParseResult {"
+    },
+    {
+      "item": "CACHE_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        462,
+        462
+      ],
+      "source_hash": "sha256:9536d65b732258fb903b8a2098e512f4515a05ed6d9f0bf5fa12ada0dbb8571c",
+      "source_anchor": "const CACHE_LIMIT = 256;"
+    },
+    {
+      "item": "parseCached",
+      "reviewed": true,
+      "intent": "带容量上限（FIFO 淘汰）的表达式解析结果缓存，避免同一帧多参数重复解析。",
+      "source_span": [
+        465,
+        476
+      ],
+      "tree_path": "fn.parseCached",
+      "source_hash": "sha256:578a75a2ffa5430a1bfbe60a88eca032a92053fd596a26fd8cebda8bd092e6da",
+      "source_anchor": "export function parseCached(src: string): ParseResult {"
+    },
+    {
+      "item": "PREC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        480,
+        493
+      ],
+      "source_hash": "sha256:89808552ff8044032337d3317733c8b844deca0885e586bc55833d7106c8894b",
+      "source_anchor": "const PREC: Record<BinOp, number> = {"
+    },
+    {
+      "item": "numText",
+      "reviewed": true,
+      "intent": "将数值打印为可无损往返的表达式文本：pi/tau/e 还原为符号名以免小数截断漂移，极值保留科学计数法。",
+      "source_span": [
+        495,
+        511
+      ],
+      "tree_path": "fn.numText",
+      "source_hash": "sha256:85deae03768578addd7667b924868930e1518c063bd65ecff768fe32f1980ba3",
+      "source_anchor": "function numText(v: number): string {"
+    },
+    {
+      "item": "printExpr",
+      "reviewed": true,
+      "intent": "将 AST 打印为表达式文本，配合操作符优先级加括号，保证再解析后能无损还原同一棵 AST。",
+      "source_span": [
+        514,
+        537
+      ],
+      "tree_path": "fn.printExpr",
+      "source_hash": "sha256:d33c939104a479ce118577f6ab2d39562125ebf9185e5381510a34deed78365c",
+      "source_anchor": "export function printExpr(node: ExprNode): string {"
+    },
+    {
+      "item": "wrap",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        539,
+        543
+      ],
+      "tree_path": "fn.wrap",
+      "source_hash": "sha256:68159c33b7416ae1bd092de65ac003d1568d98cba26d4b1e4eeec7046b940424",
+      "source_anchor": "function wrap(node: ExprNode, minPrec: number): string {"
+    },
+    {
+      "item": "precedence",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        545,
+        556
+      ],
+      "tree_path": "fn.precedence",
+      "source_hash": "sha256:5324765018b5923936c950c70d772d64d5a1913963db610ca06bdc49ee79b539",
+      "source_anchor": "function precedence(node: ExprNode): number {"
+    },
+    {
+      "item": "ExprCtx",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        560,
+        577
+      ],
+      "tree_path": "interface.ExprCtx",
+      "source_hash": "sha256:76203d38cfc73fdc8cd05784f07e74202bd9c3ee87d5fa54698348ac7a27c450",
+      "source_anchor": "export interface ExprCtx {"
+    },
+    {
+      "item": "hashU32",
+      "reviewed": true,
+      "intent": "无 sin 的 32 位整数确定性混合哈希，避免大参数三角函数精度不稳造成帧间闪烁。",
+      "source_span": [
+        580,
+        588
+      ],
+      "tree_path": "fn.hashU32",
+      "source_hash": "sha256:b05a4c3a4ad07f5ebf85092f6c6c08e1764488dc3d4ad5b79d8b8b3187f529bf",
+      "source_anchor": "function hashU32(x: number): number {"
+    },
+    {
+      "item": "valueNoise",
+      "reviewed": true,
+      "intent": "基于 hashU32 的一维平滑值噪声，返回 [-1, 1]。",
+      "source_span": [
+        591,
+        598
+      ],
+      "tree_path": "fn.valueNoise",
+      "source_hash": "sha256:3d89b1a57e7c145db5584dc8f237fc2622293f3c4faab785d6ea9956c09788a5",
+      "source_anchor": "function valueNoise(x: number, seed: number): number {"
+    },
+    {
+      "item": "SHAPES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        600,
+        600
+      ],
+      "source_hash": "sha256:01271bf2fcea0f4985a3bffdee63d492faaf0032e0a4bd357500d32681e71b93",
+      "source_anchor": "const SHAPES = 5;"
+    },
+    {
+      "item": "lfoShape",
+      "reviewed": true,
+      "intent": "闭式 LFO 波形求值（0:正弦、1:三角、2:锯齿、3:方波、4:周期随机保持），输出 [-1, 1]。",
+      "source_span": [
+        608,
+        622
+      ],
+      "tree_path": "fn.lfoShape",
+      "source_hash": "sha256:5c2f1f1744838ff85c2083c3e1c8089f0d2ccf97abbee96c23e567c229381b3b",
+      "source_anchor": "function lfoShape(phase: number, shape: number): number {"
+    },
+    {
+      "item": "callFn",
+      "reviewed": true,
+      "intent": "闭式且确定性的内建函数求值（含 rand 格点混合、mod/map 除零保护、1..8 倍频 fbm 及 LFO），不持有跨帧状态。",
+      "source_span": [
+        624,
+        712
+      ],
+      "tree_path": "fn.callFn",
+      "source_hash": "sha256:9a1f0647154a75b228bf799ebb73aa7d3cb9873e26dc4177bd041124efaa2613",
+      "source_anchor": "function callFn(fn: string, args: number[], ctx: ExprCtx): number {"
+    },
+    {
+      "item": "evalExpr",
+      "reviewed": true,
+      "intent": "闭式确定性求值 AST：只依赖 ctx（t/beat/seed/music/params/mod），除零/模零安全返回 0，不对输出做区间钳制。",
+      "source_span": [
+        720,
+        782
+      ],
+      "tree_path": "fn.evalExpr",
+      "source_hash": "sha256:08b1514aa64605f81506edca2ed0c6683bfb5992f8840ef71a8a24dcfba2a4c4",
+      "source_anchor": "export function evalExpr(node: ExprNode, ctx: ExprCtx): number {"
+    },
+    {
+      "item": "slotCount",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        787,
+        800
+      ],
+      "tree_path": "fn.slotCount",
+      "source_hash": "sha256:6267945b8d9d9d721c353c120d85bd5c1982c58d21ad4bf7fcae106f93f070a0",
+      "source_anchor": "export function slotCount(node: ExprNode): number {"
+    },
+    {
+      "item": "slotAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        802,
+        815
+      ],
+      "tree_path": "fn.slotAt",
+      "source_hash": "sha256:e115ad45b81e1454f71dc631f3318b5eb3bffbcc72ef62b6096ea66cf9c57107",
+      "source_anchor": "export function slotAt(node: ExprNode, i: number): ExprNode | null {"
+    },
+    {
+      "item": "withSlot",
+      "reviewed": true,
+      "intent": "不可变地替换 AST 节点的第 i 个子表达式插槽；索引越界时原样返回。",
+      "source_span": [
+        818,
+        840
+      ],
+      "tree_path": "fn.withSlot",
+      "source_hash": "sha256:669270d7c5387b08de05e36d972af264a23960be398e1ed9d85e795e5f1d3a1b",
+      "source_anchor": "export function withSlot(node: ExprNode, i: number, child: ExprNode): ExprNode {"
+    },
+    {
+      "item": "exprAtPath",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        842,
+        849
+      ],
+      "tree_path": "fn.exprAtPath",
+      "source_hash": "sha256:5db4773558a969fcfdc3a21a9749772a779aac0e9c5e61b4fa8d5994dc4ffad7",
+      "source_anchor": "export function exprAtPath(root: ExprNode, path: readonly number[]): ExprNode | null {"
+    },
+    {
+      "item": "replaceAtPath",
+      "reviewed": true,
+      "intent": "沿索引路径不可变替换 AST 子树；空路径替换根节点，路径失效原样返回。",
+      "source_span": [
+        852,
+        858
+      ],
+      "tree_path": "fn.replaceAtPath",
+      "source_hash": "sha256:b6232637022ec6b99124b03bbcf2b7abc9b383b738a45f5b827b926144a5ccec",
+      "source_anchor": "export function replaceAtPath(root: ExprNode, path: readonly number[], next: ExprNode): ExprNode {"
+    },
+    {
+      "item": "BLOCK_OPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        870,
+        870
+      ],
+      "source_hash": "sha256:aabd64c4035d58e3dbf7bb5889322817252996c8dfce4d59272cb7e9e494c504",
+      "source_anchor": "const BLOCK_OPS: ReadonlySet<BinOp> = new Set<BinOp>(['+', '-', '*', '/', '%']);"
+    },
+    {
+      "item": "fitsBlocks",
+      "reviewed": true,
+      "intent": "判定表达式子树是否可无损表示为积木块（排除比较、幂、三元条件及 param 引用）。",
+      "source_span": [
+        873,
+        891
+      ],
+      "tree_path": "fn.fitsBlocks",
+      "source_hash": "sha256:3588c25afa34c4257e78f83fddcbaa09b74f9c77ca962ebd48ca2b3e2b9d8116",
+      "source_anchor": "export function fitsBlocks(node: ExprNode): boolean {"
+    },
+    {
+      "item": "isBlockEditable",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        894,
+        896
+      ],
+      "tree_path": "fn.isBlockEditable",
+      "source_hash": "sha256:146681adead92b840bcbd3bb8473474c2921fcd663e180977c5644887554ea28",
+      "source_anchor": "export function isBlockEditable(ast: ExprNode): boolean {"
+    },
+    {
+      "item": "defaultChild",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        901,
+        903
+      ],
+      "tree_path": "fn.defaultChild",
+      "source_hash": "sha256:11fa69a63021f94d54c7d205967bad74af98a3f9a2cbba4e2f9ab7486b3448f1",
+      "source_anchor": "export function defaultChild(): ExprNode {"
+    },
+    {
+      "item": "defaultModulatorExpr",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        906,
+        908
+      ],
+      "tree_path": "fn.defaultModulatorExpr",
+      "source_hash": "sha256:bc8aa4b98edc406ee87feaef1c8da474e6b6554b9f56bee9112b322bff38fa6c",
+      "source_anchor": "export function defaultModulatorExpr(): string {"
+    }
+  ]
+}

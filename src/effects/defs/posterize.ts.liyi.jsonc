@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "posterize.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:a421c7207b4b79f8fa2e575f4fff5b07920d9cfa1fbf5e69a7244ae5334eb4bc",
+      "source_anchor": "export const id = 'posterize';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:b8b85e096e1880c526b398e0ddd52775e64d33b21425cdf6f90873f443b48d9f",
+      "source_anchor": "export const nameKey = 'fx.posterize';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明色阶量化特效参数：levels（2..20 整数，默认 8）设定每个 RGB 颜色通道量化分级的级数。",
+      "source_span": [
+        5,
+        7
+      ],
+      "source_hash": "sha256:1729b2ba1e86f93309ee9ddaaa1c9f7378cb73262b1132429fb44c91d2b3dad6",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

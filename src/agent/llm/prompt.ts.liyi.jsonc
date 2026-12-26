@@ -1,0 +1,63 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "prompt.ts",
+  "specs": [
+    {
+      "item": "BASE_PROMPT",
+      "reviewed": true,
+      "intent": "应用内 Agent 的核心系统指令正文，约定工具集按需加载、时间/z 序/问题清单、音乐分析、先读后写与视觉校验工作流、子代理/沙盒/插件/媒体池/排版/配色规范与撤销纪律。",
+      "source_span": [
+        27,
+        193
+      ],
+      "source_hash": "sha256:28542ad0748d51f0aca892ed6a09c4c6b3c49bc57e4df41fcab28a68a136e2ce",
+      "source_anchor": "const BASE_PROMPT = `You are the in-app agent of Artmatic, a WebGL timeline editor for algorithmic"
+    },
+    {
+      "item": "SYSTEM_PROMPT",
+      "reviewed": true,
+      "intent": "在模块初始化时组合 BASE_PROMPT 与非空的内置技能索引文本，生成整条会话不变的系统提示常量。",
+      "source_span": [
+        201,
+        204
+      ],
+      "source_hash": "sha256:9756269235b1a6c5c444ce1960c16295b580bd26dcad85259aa301e4e29e8090",
+      "source_anchor": "export const SYSTEM_PROMPT = (() => {"
+    },
+    {
+      "item": "SUMMARY_SYSTEM",
+      "reviewed": true,
+      "intent": "上下文压缩摘要请求使用的系统提示词，指导模型产出仅包含目标、已改 id/值、失败原因与下一步的简明交接要点。",
+      "source_span": [
+        216,
+        219
+      ],
+      "source_hash": "sha256:d54ad6a8779223e9686212dcc6d78e633b798fe323c17cf4f52f29c5f6d97e05",
+      "source_anchor": "export const SUMMARY_SYSTEM = `You compress an agent transcript into a handoff note for yourself."
+    },
+    {
+      "item": "RESUME_NOTE",
+      "reviewed": true,
+      "intent": "恢复历史会话时附在末尾的提示词，提醒模型工具调用未保存且须先读工程状态而非轻信旧 id/数值。",
+      "source_span": [
+        228,
+        230
+      ],
+      "source_hash": "sha256:474cccc0db3db4184326ef724b57c8192daf41c12a211d2945f7fcdbbec6ee2f",
+      "source_anchor": "export const RESUME_NOTE = `[This session was restored from history. Only the conversation text survived:"
+    },
+    {
+      "item": "summaryRequest",
+      "reviewed": true,
+      "intent": "将历史对话文本包装为压缩摘要请求的用户提示串。",
+      "source_span": [
+        232,
+        234
+      ],
+      "tree_path": "fn.summaryRequest",
+      "source_hash": "sha256:3b411eaceb1a4a5cf2893517c46fc175a93da85dfe27c7902c23eb6c12931a13",
+      "source_anchor": "export function summaryRequest(transcript: string): string {"
+    }
+  ]
+}

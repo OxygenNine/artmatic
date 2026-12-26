@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mirror.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:9df28fa523668a2bff9540a7dd3b1c0405e78df629de8f71499ea1ab7b8951fb",
+      "source_anchor": "export const id = 'mirror';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:4acfc018f331716695bcd6fcc8b98dabab9979edaa3172f360156da8ff53fb61",
+      "source_anchor": "export const nameKey = 'fx.mirror';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明镜像特效参数：amount（0..1，默认 1）控制镜像与原画面的混合比例；side（0..3 整数步进，默认 0）选择四种折叠方向（右向左侧、左向右侧、上向下侧、下向上侧）；position（0..1，默认 0.5）设定折叠分割线位置。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:720fab2f47782a828c863cfcc43366a01b2e68bf731e382a4a0e316f14e77c84",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hook-registry.ts",
+  "specs": [
+    {
+      "item": "RegisteredTypoHook",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        34
+      ],
+      "tree_path": "interface.RegisteredTypoHook",
+      "source_hash": "sha256:4c61a07a83b1ff85dc4d409665d7dbb3bcca1db95fcfb1d2e11d8e0c28357754",
+      "source_anchor": "export interface RegisteredTypoHook {"
+    },
+    {
+      "item": "TypoHookFailure",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        43
+      ],
+      "tree_path": "interface.TypoHookFailure",
+      "source_hash": "sha256:a5b7fb2537786f84c09b35ab8fc7c5ffe82ff22f089d9537c383a3a6d1500b2e",
+      "source_anchor": "export interface TypoHookFailure {"
+    },
+    {
+      "item": "bump",
+      "reviewed": true,
+      "intent": "递增钩子注册表版本号并通知所有订阅回调。",
+      "source_span": [
+        51,
+        54
+      ],
+      "tree_path": "fn.bump",
+      "source_hash": "sha256:16ff987b63f8b60d43b5a00ffdaab8a5caa9ae354d4517f1f7f1fe07b349f900",
+      "source_anchor": "function bump(): void {"
+    },
+    {
+      "item": "hookRegistryRevision",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        58
+      ],
+      "tree_path": "fn.hookRegistryRevision",
+      "source_hash": "sha256:45d1c13444147e2709ccde4bcf8bf4f6933261e69b482b1db183e8207e3340d4",
+      "source_anchor": "export function hookRegistryRevision(): number {"
+    },
+    {
+      "item": "subscribeHookRegistry",
+      "reviewed": true,
+      "intent": "订阅钩子注册表及失败状态变更通知，返回取消订阅函数。",
+      "source_span": [
+        60,
+        65
+      ],
+      "tree_path": "fn.subscribeHookRegistry",
+      "source_hash": "sha256:06f1a69fdb644b40b34aab74a3e682b2843c5e6b5ec4b86486952666f70486d7",
+      "source_anchor": "export function subscribeHookRegistry(fn: () => void): () => void {"
+    },
+    {
+      "item": "registerPluginTypoHooks",
+      "reviewed": true,
+      "intent": "按 pluginId 整插件覆盖注册排版文档钩子，生成 `${pluginId}/${def.id}` 键并递增注册表版本。",
+      "source_span": [
+        68,
+        76
+      ],
+      "tree_path": "fn.registerPluginTypoHooks",
+      "source_hash": "sha256:2fc2ab3eb614ce529f9a636b8f29cc29c195e607950e160bb11e1ac1df97623f",
+      "source_anchor": "export function registerPluginTypoHooks("
+    },
+    {
+      "item": "unregisterPluginTypoHooks",
+      "reviewed": true,
+      "intent": "按 pluginId 移除插件的排版钩子及其失败记录并递增版本号。",
+      "source_span": [
+        78,
+        84
+      ],
+      "tree_path": "fn.unregisterPluginTypoHooks",
+      "source_hash": "sha256:4aad11962eb4f62c6b0353f6b0336780f849959b76293a9a6c009493f0084325",
+      "source_anchor": "export function unregisterPluginTypoHooks(pluginId: string): void {"
+    },
+    {
+      "item": "listTypoHooks",
+      "reviewed": true,
+      "intent": "按注册顺序列出全部或指定阶段（open/render/save）的已注册文档钩子。",
+      "source_span": [
+        86,
+        92
+      ],
+      "tree_path": "fn.listTypoHooks",
+      "source_hash": "sha256:35474adcf9b0bcb7ebee3d3fc25a7c2bc75ad20325c80d027b69a8620bc268e6",
+      "source_anchor": "export function listTypoHooks(phase?: TypoHookPhase): RegisteredTypoHook[] {"
+    },
+    {
+      "item": "hasRenderTypoHooks",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        95,
+        97
+      ],
+      "tree_path": "fn.hasRenderTypoHooks",
+      "source_hash": "sha256:c52f3091f9930c9bbe0afc53a2942e66ef9d046cbad28bc173b7ab20f9a07f41",
+      "source_anchor": "export function hasRenderTypoHooks(): boolean {"
+    },
+    {
+      "item": "typoHookFailures",
+      "reviewed": true,
+      "intent": "查询全部或指定插件的排版钩子最近失败记录列表。",
+      "source_span": [
+        99,
+        105
+      ],
+      "tree_path": "fn.typoHookFailures",
+      "source_hash": "sha256:44e71e4235e15f26fa53e05c6281c79dda8e3d12b7928e93191fa4e2624d9c16",
+      "source_anchor": "export function typoHookFailures(pluginId?: string): TypoHookFailure[] {"
+    },
+    {
+      "item": "clearTypoHookFailures",
+      "reviewed": true,
+      "intent": "清空全部或指定插件前缀的钩子失败记录并在实际移除条目时通知订阅者。",
+      "source_span": [
+        107,
+        122
+      ],
+      "tree_path": "fn.clearTypoHookFailures",
+      "source_hash": "sha256:3382b8b42cac8aac303996425b9ac0f843d97a6f158d6b22e384dfb7d78cb553",
+      "source_anchor": "export function clearTypoHookFailures(pluginId?: string): void {"
+    },
+    {
+      "item": "noteFailure",
+      "reviewed": true,
+      "intent": "记录或累加相同详情的钩子失败次数（容量上限 MAX_FAILURES=32 按插入序淘汰），仅在详情变化时触发版本变更。",
+      "source_span": [
+        124,
+        138
+      ],
+      "tree_path": "fn.noteFailure",
+      "source_hash": "sha256:93fb4430ab2eca488354b092ee769ac2b556bc3237660961465cab11c4246fc1",
+      "source_anchor": "function noteFailure(key: string, phase: TypoHookPhase, detail: string): void {"
+    },
+    {
+      "item": "frozenCopy",
+      "reviewed": true,
+      "intent": "对排版文档执行深拷贝（回落工程 JSON 往返）并递归冻结为只读对象。",
+      "source_span": [
+        141,
+        147
+      ],
+      "tree_path": "fn.frozenCopy",
+      "source_hash": "sha256:f1411c2192228bca8014f52578f89d993185fc8cbc4168235ed8668ddb925beb",
+      "source_anchor": "function frozenCopy(doc: TypographyDocument): TypographyDocument {"
+    },
+    {
+      "item": "frozenHookInput",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        150,
+        152
+      ],
+      "tree_path": "fn.frozenHookInput",
+      "source_hash": "sha256:b6ebc1b63cba503c7470c06cf8cf632079d04912f510941d5172f4a209132820",
+      "source_anchor": "export function frozenHookInput(doc: TypographyDocument): TypographyDocument {"
+    },
+    {
+      "item": "deepFreeze",
+      "reviewed": true,
+      "intent": "递归对对象及其属性调用 Object.freeze。",
+      "source_span": [
+        154,
+        160
+      ],
+      "tree_path": "fn.deepFreeze",
+      "source_hash": "sha256:2b22ab652eeb69ccee5437ae3bdecf8f9165a59c53bfc5062dd073175f08e659",
+      "source_anchor": "function deepFreeze<T>(value: T): T {"
+    },
+    {
+      "item": "HookRunResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        162,
+        167
+      ],
+      "tree_path": "interface.HookRunResult",
+      "source_hash": "sha256:fde739025bb532704ff453c524fcc92cd9d884bef00ba3f78e26c26d4192568a",
+      "source_anchor": "export interface HookRunResult {"
+    },
+    {
+      "item": "runTypoHooks",
+      "reviewed": true,
+      "intent": "按注册顺序串联执行指定阶段的所有钩子：每次传入只读冻结副本；若返回 null/undefined 则跳过；若抛错、返回非纯对象（含 Promise）或经 coerceDocument 校验产生 droppedKeys/droppedAnimations，则记录失败详情并保留上一有效文档继续执行，绝不写半截脏数据。",
+      "source_span": [
+        175,
+        225
+      ],
+      "tree_path": "fn.runTypoHooks",
+      "source_hash": "sha256:cd3c552a422d008713bdd1d6880db46b3b4d6e725ee90ac146c0204e3759a9ed",
+      "source_anchor": "export function runTypoHooks("
+    },
+    {
+      "item": "ProjectHookResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        227,
+        235
+      ],
+      "tree_path": "interface.ProjectHookResult",
+      "source_hash": "sha256:2a3075461762aca38d1c46d47726d05d01eafbc16646670d7d6c531f3259e2df",
+      "source_anchor": "export interface ProjectHookResult {"
+    },
+    {
+      "item": "runProjectDocHooks",
+      "reviewed": true,
+      "intent": "对工程中所有 text 类型片段的文档依次执行 open 或 save 阶段钩子；save 阶段先深拷贝整份工程再改写副本以免污染 store 中的用户文档。",
+      "source_span": [
+        245,
+        277
+      ],
+      "tree_path": "fn.runProjectDocHooks",
+      "source_hash": "sha256:e58de94ef2ebd280d2a6f195ae3961528689ddda56cd71f547f2c0ea3563de07",
+      "source_anchor": "export function runProjectDocHooks("
+    },
+    {
+      "item": "resetTypoHookRegistry",
+      "reviewed": true,
+      "intent": "清空全部插件排版钩子与失败记录并通知订阅者（测试用）。",
+      "source_span": [
+        280,
+        284
+      ],
+      "tree_path": "fn.resetTypoHookRegistry",
+      "source_hash": "sha256:3fe8c2dac2383b11a82c015370d6a931256a08b9f276bc13d13a3a1f1503435c",
+      "source_anchor": "export function resetTypoHookRegistry(): void {"
+    }
+  ]
+}

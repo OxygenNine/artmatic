@@ -1,0 +1,331 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "engine.ts",
+  "specs": [
+    {
+      "item": "StateSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        52,
+        57
+      ],
+      "tree_path": "interface.StateSnapshot",
+      "source_hash": "sha256:7082d0b3db7971aab7a43799586d9c49654d330d27dc4af419d4494255bf653d",
+      "source_anchor": "interface StateSnapshot {"
+    },
+    {
+      "item": "FluidDiagnostics",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        66,
+        75
+      ],
+      "tree_path": "interface.FluidDiagnostics",
+      "source_hash": "sha256:ce5de5bee88f516c73f4440f1a8513c296e5a12dea9cf27dff4a968d10ead44f",
+      "source_anchor": "export interface FluidDiagnostics {"
+    },
+    {
+      "item": "JetSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        78,
+        87
+      ],
+      "tree_path": "interface.JetSpec",
+      "source_hash": "sha256:3d61ffeca0a832e0947d119ad9cfd0275ae357fc20fdb8b7b1a9f6decf9310bf",
+      "source_anchor": "interface JetSpec {"
+    },
+    {
+      "item": "FluidEngineOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        91,
+        96
+      ],
+      "tree_path": "interface.FluidEngineOptions",
+      "source_hash": "sha256:a053ac3c7e8ad288d063ec22f80204b28a13057812003f0a361fed48c447c14a",
+      "source_anchor": "export interface FluidEngineOptions {"
+    },
+    {
+      "item": "warnOnce",
+      "reviewed": true,
+      "intent": "仅在降级原因字符串变化时向控制台打印一次告警，避免逐帧刷屏。",
+      "source_span": [
+        99,
+        103
+      ],
+      "tree_path": "fn.warnOnce",
+      "source_hash": "sha256:4ff475075aefd7d4b77fec77316d89ea12f6297cadbc80c568f3bd5de9f6f1aa",
+      "source_anchor": "function warnOnce(reason: string): void {"
+    },
+    {
+      "item": "FluidEngine",
+      "reviewed": true,
+      "intent": "基于八张 RGBA16F 纹理与 SnapshotRing 的确定性流体 GpuSimHandle 实现：执行 Stable Fluids 完整 pass 链、FLOAT 读回快照与 fence 同步，不支持浮点目标时显式降级为仅清底色。",
+      "source_span": [
+        105,
+        539
+      ],
+      "tree_path": "class.FluidEngine",
+      "source_hash": "sha256:113ae17f2b27fc519a51cf1e90966cbe5307786f264dce81496474e2cc1d89a4",
+      "source_anchor": "export class FluidEngine implements GpuSimHandle {"
+    },
+    {
+      "item": "FluidEngine::constructor",
+      "reviewed": true,
+      "intent": "在 scratch 纹理单元下分配 vel/dye/pressure ping-pong 与 divergence/curl 共 8 张 16F 目标及 1×1 白占位纹理，检测 16F 可用性并初始化第 0 帧与 SnapshotRing。",
+      "source_span": [
+        136,
+        174
+      ],
+      "tree_path": "class.FluidEngine::method.constructor",
+      "source_hash": "sha256:797d337a20735c461d4aa4727464fb888bea1debd0c57781a1cb635de39c09ee",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "FluidEngine::scratchUnit",
+      "reviewed": true,
+      "intent": "返回最大组合纹理单元末位作为安全的纹理建/传暂存单元。",
+      "source_span": [
+        176,
+        179
+      ],
+      "tree_path": "class.FluidEngine::method.scratchUnit",
+      "source_hash": "sha256:2026c9d7a027a6152ada3e3393e916ac5700f94b3c2833ea14a4da6bd995fd27",
+      "source_anchor": "  private scratchUnit(): number {"
+    },
+    {
+      "item": "FluidEngine::prog",
+      "reviewed": true,
+      "intent": "按 FluidProgramPart 懒编译并缓存以 fluidProgramName(id, part) 命名的全屏着色器程序。",
+      "source_span": [
+        181,
+        188
+      ],
+      "tree_path": "class.FluidEngine::method.prog",
+      "source_hash": "sha256:0bf171fa09ff95ef09580bc71bea80a2a09690f8dfb433b91421a8097d13bb49",
+      "source_anchor": "  private prog(part: FluidProgramPart): Program {"
+    },
+    {
+      "item": "FluidEngine::clearTarget",
+      "reviewed": true,
+      "intent": "绑定渲染目标并以给定 RGBA 清除其颜色缓冲。",
+      "source_span": [
+        190,
+        195
+      ],
+      "tree_path": "class.FluidEngine::method.clearTarget",
+      "source_hash": "sha256:5137a78b94c8d747758660a139eea689efed2b728f17330f399c9aec271a7a2f",
+      "source_anchor": "  private clearTarget(t: Target, r = 0, g = 0, b = 0, a = 0): void {"
+    },
+    {
+      "item": "FluidEngine::initialize",
+      "reviewed": true,
+      "intent": "清空全部流体缓冲并将帧号归零；在 16F 可用时用固定种子 mulberry32 生成 8 个随机墨点分两批注入作为第 0 帧初态。",
+      "source_span": [
+        198,
+        226
+      ],
+      "tree_path": "class.FluidEngine::method.initialize",
+      "source_hash": "sha256:a5fc32836014572be71bdfd2595be2092ce60249c2696b6bfedb6462b0cfd18b",
+      "source_anchor": "  private initialize(): void {"
+    },
+    {
+      "item": "FluidEngine::splatBatch",
+      "reviewed": true,
+      "intent": "对最多 4 个喷嘴依次执行 splat-velocity 与 splat-dye pass 并翻转 vel/dye ping-pong 缓冲面。",
+      "source_span": [
+        229,
+        245
+      ],
+      "tree_path": "class.FluidEngine::method.splatBatch",
+      "source_hash": "sha256:b81b1fbf51a7dc323c4d7b6e27479bc3f96884fc89d2a1bb1b8fe67141b8eac1",
+      "source_anchor": "  private splatBatch(jets: readonly JetSpec[]): void {"
+    },
+    {
+      "item": "FluidEngine::bindJetUniforms",
+      "reviewed": true,
+      "intent": "向注入着色器写入 4 个具名喷嘴槽位（超额槽位显式填零防残留）、计数、半径与 16:9 域宽高比。",
+      "source_span": [
+        251,
+        262
+      ],
+      "tree_path": "class.FluidEngine::method.bindJetUniforms",
+      "source_hash": "sha256:3a09d726885aecf90a1fa5196e443526338b672c04572ea6a3513058c7178ed4",
+      "source_anchor": "  private bindJetUniforms(prog: Program, jets: readonly JetSpec[]): void {"
+    },
+    {
+      "item": "FluidEngine::bindMask",
+      "reviewed": true,
+      "intent": "存在且启用 u_mask 辅助纹理时绑定之并派发通道/阈值，否则回绑 1×1 白纹理并将 u_maskOn 置 0。",
+      "source_span": [
+        264,
+        274
+      ],
+      "tree_path": "class.FluidEngine::method.bindMask",
+      "source_hash": "sha256:6b08a985b0a11a8153d4a762859f2afc1c8bc22cc08d3d95a2fb25889be5d590",
+      "source_anchor": "  private bindMask(prog: Program): void {"
+    },
+    {
+      "item": "FluidEngine::jetsAt",
+      "reviewed": true,
+      "intent": "按当前步号 step 从 config.jetAt 与 jetHue 计算最多 4 个喷嘴的位置、色相与推力增量。",
+      "source_span": [
+        277,
+        293
+      ],
+      "tree_path": "class.FluidEngine::method.jetsAt",
+      "source_hash": "sha256:4515970ab0009071eba9b29da5e5e057380ce7422a97c48925ec2c688996b4a1",
+      "source_anchor": "  private jetsAt(step: number): JetSpec[] {"
+    },
+    {
+      "item": "FluidEngine::simPass",
+      "reviewed": true,
+      "intent": "执行单个模拟 pass：写入 u_texelSize 与 u_dt、绑定输入纹理字典并调用可选 uniform 钩子后绘制到目标。",
+      "source_span": [
+        296,
+        307
+      ],
+      "tree_path": "class.FluidEngine::method.simPass",
+      "source_hash": "sha256:3b8d02917a4a3312a20a65a785b6c55463697a970aa53344638a467e57a5dc9f",
+      "source_anchor": "  private simPass("
+    },
+    {
+      "item": "FluidEngine::stepOnce",
+      "reviewed": true,
+      "intent": "执行流体单步演化：curl → vorticity → divergence → 0 起 Jacobi pressure 迭代 → gradient 投影无散 → 速度自平流 → 染料平流 → 喷嘴注入。",
+      "source_span": [
+        310,
+        371
+      ],
+      "tree_path": "class.FluidEngine::method.stepOnce",
+      "source_hash": "sha256:5ae48bdf2a87b2d1fbe7e8cf3a87b8aa9849ec22948f6355962f5a80233110a2",
+      "source_anchor": "  private stepOnce(step: number): void {"
+    },
+    {
+      "item": "FluidEngine::drainGlErrors",
+      "reviewed": true,
+      "intent": "排空最多 8 次历史 GL 错误标记，使后续 readPixels 错误检测仅反映当前读回。",
+      "source_span": [
+        374,
+        377
+      ],
+      "tree_path": "class.FluidEngine::method.drainGlErrors",
+      "source_hash": "sha256:1f1acd9308d8dec0a04abff92dc9b069230349913e8726cf0578917f83d8e083",
+      "source_anchor": "  private drainGlErrors(): void {"
+    },
+    {
+      "item": "FluidEngine::readSnapshot",
+      "reviewed": true,
+      "intent": "使用 gl.FLOAT 从 vel 与 dye 当前面 readPixels 读回完整状态；若 16F 读回报错则关闭快照回退纯重放。",
+      "source_span": [
+        379,
+        395
+      ],
+      "tree_path": "class.FluidEngine::method.readSnapshot",
+      "source_hash": "sha256:b8944174dd3ce1bdd7495cf54418ea4789b2d4a2edf3fb7d7d32fd132955c45a",
+      "source_anchor": "  private readSnapshot(): StateSnapshot {"
+    },
+    {
+      "item": "FluidEngine::restore",
+      "reviewed": true,
+      "intent": "在 scratch 单元将快照 Float32Array 经 texSubImage2D(FLOAT) 回传至对应的 vel/dye ping-pong 面并恢复面索引。",
+      "source_span": [
+        397,
+        408
+      ],
+      "tree_path": "class.FluidEngine::method.restore",
+      "source_hash": "sha256:fff072c8cbe4e5268d6472472f08f1119954b2bc355aaffb0f70fa7488bea065",
+      "source_anchor": "  private restore(s: StateSnapshot): void {"
+    },
+    {
+      "item": "FluidEngine::setAux",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        411,
+        413
+      ],
+      "tree_path": "class.FluidEngine::method.setAux",
+      "source_hash": "sha256:54e577a83582fb904c3c134d7fca3ebcacc5afb8cbf47f58005e06bb6c496002",
+      "source_anchor": "  setAux(aux: ReadonlyMap<string, AlgoAuxTexture> | undefined, _ctx: AlgoUniformCtx): void {"
+    },
+    {
+      "item": "FluidEngine::fence",
+      "reviewed": true,
+      "intent": "从当前 dye FBO 同步 readPixels 读取 1×1 FLOAT 像素作为 GPU 流水线显式栅栏，确保同帧复现与跨步前后一致。",
+      "source_span": [
+        436,
+        440
+      ],
+      "tree_path": "class.FluidEngine::method.fence",
+      "source_hash": "sha256:27d257fd8941ca391f46f2fd61de31856a1224d7739ce29c2229f6e9584a1571",
+      "source_anchor": "  private fence(): void {"
+    },
+    {
+      "item": "FluidEngine::seek",
+      "reviewed": true,
+      "intent": "精确推进或回退到 simFrame：回退时从最近快照恢复并按步推进，期间周期存快照，末尾执行 fence()。",
+      "source_span": [
+        443,
+        462
+      ],
+      "tree_path": "class.FluidEngine::method.seek",
+      "source_hash": "sha256:61165f19bcfcfbc62b7569e14380d525cfcfca97044b23fdf8e5df35e1db396f",
+      "source_anchor": "  seek(simFrame: number): void {"
+    },
+    {
+      "item": "FluidEngine::align",
+      "reviewed": true,
+      "intent": "响应 Renderer.onSeek()：从最近快照恢复并顺序补步至当前记录帧号 want，末尾执行 fence()。",
+      "source_span": [
+        465,
+        480
+      ],
+      "tree_path": "class.FluidEngine::method.align",
+      "source_hash": "sha256:33a12d00c11fc2a9b4158ad5f583a1daa7f5fdb25f447ade79137fe2a3656ece",
+      "source_anchor": "  align(): void {"
+    },
+    {
+      "item": "FluidEngine::render",
+      "reviewed": true,
+      "intent": "将当前 dye 场按 cover 映射与可调渲染参数（shading/glow/hueShift/contrast/bgMode）绘制到 out；若精度为 8 位降级则仅清底色。",
+      "source_span": [
+        482,
+        515
+      ],
+      "tree_path": "class.FluidEngine::method.render",
+      "source_hash": "sha256:5d8bf50e627094ce9bcae67e501701fad1671fe7a14b00661fb84a741b9e92b5",
+      "source_anchor": "  render("
+    },
+    {
+      "item": "FluidEngine::diagnostics",
+      "reviewed": true,
+      "intent": "返回当前流体精度、降级标志与原因（8 位不可用或读回不可用）、域尺寸、模拟帧号与快照数量。",
+      "source_span": [
+        517,
+        529
+      ],
+      "tree_path": "class.FluidEngine::method.diagnostics",
+      "source_hash": "sha256:e2284e8b1ecd8734cf45f777ce43d1bb270ddaa0347649bba7600097cd35aaac",
+      "source_anchor": "  diagnostics(): FluidDiagnostics {"
+    },
+    {
+      "item": "FluidEngine::dispose",
+      "reviewed": true,
+      "intent": "释放全部 8 张状态纹理及 1×1 占位纹理资源并标记已释放。",
+      "source_span": [
+        531,
+        538
+      ],
+      "tree_path": "class.FluidEngine::method.dispose",
+      "source_hash": "sha256:43006b9e0330fafc29f23de358eab211524c44d85af7aa142820f4fe45b8efc9",
+      "source_anchor": "  dispose(): void {"
+    }
+  ]
+}

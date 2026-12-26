@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tile-shuffle.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "蒙版驱动方块洗牌着色器（声明 mask: \"input\"）：将屏幕切为边长不小于 sqrt(W*H/4096) 的正方形像素格，以 1/u_rate 量化时间戳并 mod 1024 防浮点冻结；在格心采样外部蒙版 u_mask.r 与 u_density 相乘作为概率，命中格用独立无 sin 哈希在 90° 倍数旋转 spinCell、水平/垂直镜像或四邻域搬运间择一重映射采样坐标，clamp 到 [0, 1] 输出。",
+      "source_span": [
+        26,
+        108
+      ],
+      "source_hash": "sha256:25e4ea0f26a8b8c34e9687eef3091f576bc5577f122695e3acd4684468014eb0",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

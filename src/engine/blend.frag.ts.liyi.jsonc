@@ -1,0 +1,52 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/blend.frag.ts",
+  "specs": [
+    {
+      "item": "BLEND_MODE_INDEX",
+      "reviewed": true,
+      "intent": "混合模式名称到 GLSL u_blendMode 整数索引（0..7）的规范映射。",
+      "source_span": [
+        11,
+        20
+      ],
+      "source_hash": "sha256:c0737c165a93234e914331059f5d685c7766d28060404b6486b7e2447ba17adc",
+      "source_anchor": "export const BLEND_MODE_INDEX: Record<BlendMode, number> = {"
+    },
+    {
+      "item": "BLEND_FRAG",
+      "reviewed": true,
+      "intent": "WebGL2 图层合成片元着色器，支持 8 种混合模式、source-over alpha 累积及单侧转场 u_unpremult 预乘还原（输出与 blendRef 逐公式一致）。",
+      "source_span": [
+        22,
+        71
+      ],
+      "source_hash": "sha256:e8873938b2784dda236f3bd8aa9bedbfa0bc85a29181f56ddc273d2a23992019",
+      "source_anchor": "export const BLEND_FRAG = `#version 300 es"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        75,
+        75
+      ],
+      "source_hash": "sha256:4707a53c663f8751c991c58db527d960564556918fcf85da545e374fd9485661",
+      "source_anchor": "const clamp01 = (v: number) => Math.min(1, Math.max(0, v));"
+    },
+    {
+      "item": "blendRef",
+      "reviewed": true,
+      "intent": "与 BLEND_FRAG 公式逐字对齐的 CPU 参考混合函数，供单元测试与 E2E GPU 抽帧对照。",
+      "source_span": [
+        81,
+        124
+      ],
+      "tree_path": "fn.blendRef",
+      "source_hash": "sha256:8d373d6b768f3aa39fce6fab883a00db79771f1be55d005bb6009d232331596c",
+      "source_anchor": "export function blendRef("
+    }
+  ]
+}

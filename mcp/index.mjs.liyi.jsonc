@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.mjs",
+  "specs": [
+    {
+      "item": "capabilities",
+      "reviewed": true,
+      "intent": "懒加载并会话级缓存页面控制平面返回的 getCapabilities 能力清单。",
+      "source_span": [
+        94,
+        100
+      ],
+      "tree_path": "fn.capabilities",
+      "source_hash": "sha256:d5515177a9723053660299805706706f8c335255d53ba8b0efbaa61e0828b111",
+      "source_anchor": "async function capabilities() {"
+    },
+    {
+      "item": "unwrap",
+      "reviewed": true,
+      "intent": "将控制平面返回的 { ok, data, error } 包装为 MCP 文本结果或带 isError 标记的错误响应。",
+      "source_span": [
+        103,
+        105
+      ],
+      "tree_path": "fn.unwrap",
+      "source_hash": "sha256:53136728df561d162c8c8f68d18ee578dfe1fcb8b85ea5f21eb68e943c8d1ec8",
+      "source_anchor": "function unwrap(r) {"
+    },
+    {
+      "item": "requireId",
+      "reviewed": true,
+      "intent": "对照缓存的能力清单校验指定特效/生成器/转场 ID 是否合法，非法时直接返回 MCP 错误响应。",
+      "source_span": [
+        108,
+        112
+      ],
+      "tree_path": "fn.requireId",
+      "source_hash": "sha256:cfa22f7d72ef1d13d9f41b3e7e71b24df3d33fbaaac1f91589b300e032630743",
+      "source_anchor": "async function requireId(value, listName, what) {"
+    },
+    {
+      "item": "dispatch",
+      "reviewed": true,
+      "intent": "按工具名分发全部 MCP 工具调用：处理工具集动态开关、前置 ID 校验、经 Bridge 转发控制平面读写与排版/3D/插件操作，并将截图/联系表/音乐地图编码为文本加图像混合 content。",
+      "source_span": [
+        116,
+        1067
+      ],
+      "tree_path": "fn.dispatch",
+      "source_hash": "sha256:de940a9f6d3d566e286ed5aca92c79b23725667b53c5e26e6f60ec2011ac3178",
+      "source_anchor": "async function dispatch(name, args, extra) {"
+    },
+    {
+      "item": "exportToDisk",
+      "reviewed": true,
+      "intent": "校验导出帧范围后异步启动页面导出，每 200ms 轮询进度并发送 MCP progress notification，支持中止信号取消导出，最终将 base64 产物解码写入磁盘。",
+      "source_span": [
+        1082,
+        1124
+      ],
+      "tree_path": "fn.exportToDisk",
+      "source_hash": "sha256:e1ab1cf715a09b712f54b91661293ddb9de20b23ec98736200d128447fa47647",
+      "source_anchor": "async function exportToDisk(args, extra) {"
+    },
+    {
+      "item": "serverSetup",
+      "reviewed": true,
+      "intent": "构造 MCP Server 实例并注册 tools/list（按 activeToolsets 过滤）与 tools/call（入参校验及分发异常兜底）处理器。",
+      "source_span": [
+        1128,
+        1164
+      ],
+      "source_hash": "sha256:82663bf12c88fcdcedd4b3492467959b31aa3e1a9240f704085264e5a1419da4",
+      "source_anchor": "const server = new Server("
+    },
+    {
+      "item": "shutdown",
+      "reviewed": true,
+      "intent": "关闭 Bridge 浏览器/服务并退出进程。",
+      "source_span": [
+        1166,
+        1169
+      ],
+      "tree_path": "fn.shutdown",
+      "source_hash": "sha256:187ee0f909ef2afbb68ff630e41ce73390617ee493e2e36398d688ba4a580289",
+      "source_anchor": "async function shutdown() {"
+    },
+    {
+      "item": "connectGateway",
+      "reviewed": true,
+      "intent": "绑定 SIGINT/SIGTERM 清理并在 StdioServerTransport 上启动 MCP 网关服务。",
+      "source_span": [
+        1170,
+        1174
+      ],
+      "source_hash": "sha256:ff6c9b7a922d234ef9830705b1b9e8a97166eacf6ed66c8ecf8785a9c81300cf",
+      "source_anchor": "process.on('SIGINT', shutdown);"
+    }
+  ]
+}

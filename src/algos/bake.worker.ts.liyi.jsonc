@@ -1,0 +1,42 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bake.worker.ts",
+  "specs": [
+    {
+      "item": "BakeRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        26
+      ],
+      "tree_path": "interface.BakeRequest",
+      "source_hash": "sha256:fa3f483b1c090bbbf4971b8a667cd0617b3cfe8a55c51520503cc0a77495efdf",
+      "source_anchor": "interface BakeRequest {"
+    },
+    {
+      "item": "CancelRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        30
+      ],
+      "tree_path": "interface.CancelRequest",
+      "source_hash": "sha256:d999ee0b13878d6fc9d9759d3bf4863da19189f0357d8a59dcd2d622facd544d",
+      "source_anchor": "interface CancelRequest {"
+    },
+    {
+      "item": "self.onmessage",
+      "reviewed": true,
+      "intent": "烘焙 Worker 消息入口：处理 cancel 登记取消集合，对 bake 请求从 BAKERS 查表执行纯 TS 烘焙并在未取消时回传 done 结果，未知 id 或异常回传 error。",
+      "source_span": [
+        34,
+        55
+      ],
+      "source_hash": "sha256:ba82257ee9acf3071823b320f0b3b50e5dfc94770df4142c8826378bf13e5e2c",
+      "source_anchor": "self.onmessage = (e: MessageEvent<BakeRequest | CancelRequest>) => {"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mixdown.ts",
+  "specs": [
+    {
+      "item": "EXPORT_SAMPLE_RATE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        25,
+        25
+      ],
+      "source_hash": "sha256:729ecb6fbf484b2ddb2a241222f0b5c2172fc501b7c2f14259ea4f3c8825cd27",
+      "source_anchor": "export const EXPORT_SAMPLE_RATE = 48000;"
+    },
+    {
+      "item": "EXPORT_CHANNELS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:b0088592bb9b6381b316d955ee03e26aced7f2c76e3a5e3e62ea2a3dfec8ed69",
+      "source_anchor": "export const EXPORT_CHANNELS = 2;"
+    },
+    {
+      "item": "MixedAudio",
+      "reviewed": true,
+      "intent": "离线混流产物结构，包含统一采样率、双声道 Float32Array 样本数组、工程时长与峰值绝对值。",
+      "source_span": [
+        30,
+        37
+      ],
+      "tree_path": "interface.MixedAudio",
+      "source_hash": "sha256:b490181a4bd33f3b4e0c0de08f8680baffa304fb2a8f37cc10b46a70c762087d",
+      "source_anchor": "export interface MixedAudio {"
+    },
+    {
+      "item": "mixdown",
+      "reviewed": true,
+      "intent": "消费 audioSpans 将工程音频离线混流为 48 kHz 立体声 PCM：跳过缺失缓冲与倒放区间，按源 buf.sampleRate 映射并线性插值（支持常速与每 256 样本按 integralCurve 重对齐的速度曲线），叠加 audioClipGainAt 增益并统计峰值；无发声事件时返回 null。",
+      "source_span": [
+        45,
+        151
+      ],
+      "tree_path": "fn.mixdown",
+      "source_hash": "sha256:103c9d4adb749a96178af518371f8070c147e341eeee978885be2158aab4a8e3",
+      "source_anchor": "export function mixdown("
+    },
+    {
+      "item": "toAudioBuffer",
+      "reviewed": true,
+      "intent": "在指定 BaseAudioContext 上创建双声道 AudioBuffer，并将 MixedAudio 各声道数据拷贝为独立 Float32Array 写入对应通道。",
+      "source_span": [
+        162,
+        175
+      ],
+      "tree_path": "fn.toAudioBuffer",
+      "source_hash": "sha256:f5fa317dd0073c56b28ce820fbe945a09d2fee71507ad769bee00aae4ac303d4",
+      "source_anchor": "export function toAudioBuffer(mixed: MixedAudio, ctx: BaseAudioContext): AudioBuffer {"
+    }
+  ]
+}

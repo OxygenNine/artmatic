@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "color-correction.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'color-correction'，与 glsl/color-correction.ts 配对注册色彩校正特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:47c7c8f5dedcd0afe069014231f40eee6870d01f526135030f19e62be01bf25e",
+      "source_anchor": "export const id = 'color-correction';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.colorCorrection'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f6ce1937fd2e042464ee2f68d58e85d33827fa953831b7fdc7bfdf999664e0ba",
+      "source_anchor": "export const nameKey = 'fx.colorCorrection';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义基础色彩校正特效参数表：brightness（-1..1 默认 0，指数曝光倍率）、contrast（-1..1 默认 0，非对称对比度调整）、hue（-180..180 度步长 1 默认 0，色相旋转角度）与 saturation（-1..1 默认 0，饱和度增减）。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:8ebfa8c75aadbe6106eca41f93d9c791904644c96b3cf72ed095fea3d7496712",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

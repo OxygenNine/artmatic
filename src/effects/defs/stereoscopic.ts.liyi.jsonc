@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "stereoscopic.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:59501769b220aabdbed5fcc8f87ae7e0cf2ba2a76850423e63ab727948cd7d8d",
+      "source_anchor": "export const id = 'stereoscopic';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:6c9fa7c7a27dad7386cb66e97e7fb9f16f512c8407bc8879907d0200e77ac960",
+      "source_anchor": "export const nameKey = 'fx.stereoscopic';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义红青立体特效参数：视差像素深度 depth（0..50，默认 10）、偏移方向角 angle（0..360°）、分离模式 mode（anaglyph / color-split）、深度来源 depthSource（luminance / edges / flat）与零视差对焦平面 focus（0..1，默认 0.5）。",
+      "source_span": [
+        5,
+        30
+      ],
+      "source_hash": "sha256:e73dadb05f4bb61466516fbeb3d45673fe3fb2809d0e1f7d9bb8c44b0954152a",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

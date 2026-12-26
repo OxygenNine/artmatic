@@ -1,0 +1,207 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/effect-thumb-renderer.ts",
+  "specs": [
+    {
+      "item": "THUMB_SEED",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        56
+      ],
+      "source_hash": "sha256:b98227ce6057c7cc72c1dabc81dbc4ff8b210f7abce2a96408c660c40aa64708",
+      "source_anchor": "const THUMB_SEED = 0x7a3f11;"
+    },
+    {
+      "item": "THUMB_FPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        58,
+        58
+      ],
+      "source_hash": "sha256:18335b192e7af4b3db37ad78796ad9a99baf85065a25633559425d5f73a9e8c3",
+      "source_anchor": "const THUMB_FPS = 30;"
+    },
+    {
+      "item": "HISTORY_FRAMES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        60,
+        60
+      ],
+      "source_hash": "sha256:8c44a956a16b32ba9d97f38bee26b01a262f2a0714c9421dfd90ca630bbbde6a",
+      "source_anchor": "const HISTORY_FRAMES = 12;"
+    },
+    {
+      "item": "THUMB_ASPECT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        62,
+        62
+      ],
+      "source_hash": "sha256:5ae911b962fe69964300db249e6d613f8a5b99f29c86771ab87e5f05f34b2152",
+      "source_anchor": "export const THUMB_ASPECT = 16 / 9;"
+    },
+    {
+      "item": "ThumbSize",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        64,
+        67
+      ],
+      "tree_path": "interface.ThumbSize",
+      "source_hash": "sha256:0a2ae0268343944559c54a920b43b0316e1196a1f8abea0934c292676b851ca3",
+      "source_anchor": "export interface ThumbSize {"
+    },
+    {
+      "item": "thumbSize",
+      "reviewed": true,
+      "intent": "按给定高度与宽高比计算并钳制到至少 16 的偶数缩略图尺寸，先校验 isFinite 以阻断 NaN 传播导致的 0 字节导出。",
+      "source_span": [
+        79,
+        84
+      ],
+      "tree_path": "fn.thumbSize",
+      "source_hash": "sha256:b14d268f49df42ff71851d6521a1657f586f68aed2043a36801edc87f560aff0",
+      "source_anchor": "export function thumbSize(height: number, aspect = THUMB_ASPECT): ThumbSize {"
+    },
+    {
+      "item": "needsHistory",
+      "reviewed": true,
+      "intent": "基于 shaderNeedsHistory 与目录 scroll 底图标记判断特效缩略图是否需要连续渲染多帧来建立历史状态。",
+      "source_span": [
+        87,
+        95
+      ],
+      "tree_path": "fn.needsHistory",
+      "source_hash": "sha256:695476178a6cbd2d906fad76780f04b55604ce577e44e4c0165ca9e71e3ebdee",
+      "source_anchor": "function needsHistory(defId: string): boolean {"
+    },
+    {
+      "item": "BaseRenderer",
+      "reviewed": true,
+      "intent": "管理并按尺寸池化特效缩略图内联底图着色器的离屏渲染目标。",
+      "source_span": [
+        98,
+        120
+      ],
+      "tree_path": "class.BaseRenderer",
+      "source_hash": "sha256:df59781a23f51ec272fab07237588d0fdee979b65e07b8cfd209046099968b04",
+      "source_anchor": "class BaseRenderer {"
+    },
+    {
+      "item": "BaseRenderer.render",
+      "reviewed": true,
+      "intent": "从池中按当前分辨率复用或重建 Target，并传入 u_time 与 u_resolution 运行内联底图片元着色器。",
+      "source_span": [
+        104,
+        119
+      ],
+      "tree_path": "class.BaseRenderer::method.render",
+      "source_hash": "sha256:02d072e63a1e201dadd0bf9989e4e3b37ade39b5b1ab0269b5f09c4cba2173ca",
+      "source_anchor": "  render(baseId: ThumbBaseId, t: number): SourceTexture | null {"
+    },
+    {
+      "item": "staticSpectrum",
+      "reviewed": true,
+      "intent": "构造直流为 0 且低频偏重的固定合成频谱，防止音频驱动类特效的缩略图静默退化为空白柱状。",
+      "source_span": [
+        123,
+        137
+      ],
+      "tree_path": "fn.staticSpectrum",
+      "source_hash": "sha256:24d7475ea15803b04756e321223f7b769fe6d99187db59d63485bbaee3cbdb11",
+      "source_anchor": "function staticSpectrum(): SpectrumSource {"
+    },
+    {
+      "item": "thumbProject",
+      "reviewed": true,
+      "intent": "构造特效轨在前、stretch 底图源轨在后的最小缩略图工程，保证 buildStack 按前景调节层正确叠加并隔离实例 ID 防止反馈历史串扰。",
+      "source_span": [
+        146,
+        196
+      ],
+      "tree_path": "fn.thumbProject",
+      "source_hash": "sha256:876b8a0e8ea8d218fea1c18b9f4bbb8217d51c432b2c354918fe74c17c6372a7",
+      "source_anchor": "function thumbProject(defId: string, base: ThumbBaseId, size: ThumbSize, duration: number): Project {"
+    },
+    {
+      "item": "pixelsToCanvas",
+      "reviewed": true,
+      "intent": "将 GL readPixels 返回的自下而上 RGBA 像素按行垂直翻转写入新的 2D Canvas，作为全项目缩略图翻行的唯一实现。",
+      "source_span": [
+        199,
+        213
+      ],
+      "tree_path": "fn.pixelsToCanvas",
+      "source_hash": "sha256:0ed1bf5ce988c6376ed82373d953c7a6a573d9f01f44279ce2fcb9674d2c8903",
+      "source_anchor": "export function pixelsToCanvas(px: { data: Uint8Array; w: number; h: number }): HTMLCanvasElement | null {"
+    },
+    {
+      "item": "EffectThumbRenderer",
+      "reviewed": true,
+      "intent": "特效缩略图离屏渲染器，惰性创建含静态频谱的 RenderCore 并沿用主合成链输出定格缩略图画布。",
+      "source_span": [
+        221,
+        304
+      ],
+      "tree_path": "class.EffectThumbRenderer",
+      "source_hash": "sha256:5e53f7c0a45bf7ecae28cc3e6022789b9e9585e064b21cb7d1ecf24e9fce289b",
+      "source_anchor": "export class EffectThumbRenderer {"
+    },
+    {
+      "item": "EffectThumbRenderer.renderCanvas",
+      "reviewed": true,
+      "intent": "根据 needsHistory 决定渲染单帧或连渲 HISTORY_FRAMES 帧（先 onSeek 清空上条历史），回读并翻行返回缩略图 Canvas。",
+      "source_span": [
+        226,
+        239
+      ],
+      "tree_path": "class.EffectThumbRenderer::method.renderCanvas",
+      "source_hash": "sha256:85dac47598a48566eae3d047baebd915d96250cb4f55c4b6207555ffb7f27e94",
+      "source_anchor": "  renderCanvas(defId: string, size: ThumbSize): HTMLCanvasElement | null {"
+    },
+    {
+      "item": "EffectThumbRenderer.dispose",
+      "reviewed": true,
+      "intent": "通过 WEBGL_lose_context 主动归还离屏 WebGL 上下文并释放内部引用。",
+      "source_span": [
+        241,
+        246
+      ],
+      "tree_path": "class.EffectThumbRenderer::method.dispose",
+      "source_hash": "sha256:68a5c41b9efa266552061b8918c9c0e70d2a7b0bd2e6100d3b64420d2911ddb2",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "EffectThumbRenderer.ensureCore",
+      "reviewed": true,
+      "intent": "惰性初始化离屏 RenderCore，非浏览器环境或上下文受限时降级返回 null。",
+      "source_span": [
+        248,
+        261
+      ],
+      "tree_path": "class.EffectThumbRenderer::method.ensureCore",
+      "source_hash": "sha256:47c2d6378476cfc2895c722e39ebdf3e3406f109789268539b4ee56db6f386c4",
+      "source_anchor": "  private ensureCore(): RenderCore | null {"
+    },
+    {
+      "item": "EffectThumbRenderer.createCore",
+      "reviewed": true,
+      "intent": "创建注入静态频谱的 RenderCore 并劫持 resolver，将 thumb: 伪生成器分别路由至内联 BaseRenderer 或带默认参数覆盖的注册生成器。",
+      "source_span": [
+        263,
+        303
+      ],
+      "tree_path": "class.EffectThumbRenderer::method.createCore",
+      "source_hash": "sha256:a023d42da10a34f2cf62a4a659b5bb44f6555c3fd8be37cc4c0af00d4bf0aecd",
+      "source_anchor": "  private createCore(): RenderCore {"
+    }
+  ]
+}

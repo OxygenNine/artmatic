@@ -1,0 +1,247 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-panels.ts",
+  "specs": [
+    {
+      "item": "panelKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        31
+      ],
+      "tree_path": "fn.panelKey",
+      "source_hash": "sha256:e6c5de7e7e7dbc17a8ff6dc05d7b7dec4b740078339ac03b641d665257235825",
+      "source_anchor": "export function panelKey(pluginId: string, panelId: string): string {"
+    },
+    {
+      "item": "state",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        35
+      ],
+      "tree_path": "fn.state",
+      "source_hash": "sha256:2195a77edf89ea9c63324e0c381284fe9b02901f1e290dce644dcfb959d507a3",
+      "source_anchor": "function state(): SessionPanels {"
+    },
+    {
+      "item": "isPanelOpen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        37,
+        39
+      ],
+      "tree_path": "fn.isPanelOpen",
+      "source_hash": "sha256:5993588519779ab8533962ba13eca4e6435695594a24362b936662dee3939d71",
+      "source_anchor": "export function isPanelOpen(key: string): boolean {"
+    },
+    {
+      "item": "openPanel",
+      "reviewed": true,
+      "intent": "打开指定插件面板（若处于折叠态则一并展开）并调用 touchPluginPanels 触发重算与落盘。",
+      "source_span": [
+        47,
+        55
+      ],
+      "tree_path": "fn.openPanel",
+      "source_hash": "sha256:c703f5fccb017478c36575020795eec5548481c9b344a7cfdae485b624f289be",
+      "source_anchor": "export function openPanel(key: string): void {"
+    },
+    {
+      "item": "closePanel",
+      "reviewed": true,
+      "intent": "关闭指定插件面板并同步移除其折叠记录与调度落盘。",
+      "source_span": [
+        57,
+        63
+      ],
+      "tree_path": "fn.closePanel",
+      "source_hash": "sha256:e0939471b80b4eb7e3f892ff600a80ef66a1a2665e23756435cbe05326ea9d32",
+      "source_anchor": "export function closePanel(key: string): void {"
+    },
+    {
+      "item": "isPanelCollapsed",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        66,
+        68
+      ],
+      "tree_path": "fn.isPanelCollapsed",
+      "source_hash": "sha256:cba7644c87f0e24d00dcf4fd6687af2b2ace9fe440d55cf43ac671bb5af1539b",
+      "source_anchor": "export function isPanelCollapsed(key: string): boolean {"
+    },
+    {
+      "item": "setPanelCollapsed",
+      "reviewed": true,
+      "intent": "仅在面板处于打开态时更新其折叠状态并调度会话落盘。",
+      "source_span": [
+        77,
+        83
+      ],
+      "tree_path": "fn.setPanelCollapsed",
+      "source_hash": "sha256:4c796d6ddcdb6014d5cccd0bfe3d7848e0e68912de499a608fd8ad1c5d4a3df1",
+      "source_anchor": "export function setPanelCollapsed(key: string, collapsed: boolean): void {"
+    },
+    {
+      "item": "togglePanelCollapsed",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        87
+      ],
+      "tree_path": "fn.togglePanelCollapsed",
+      "source_hash": "sha256:d8d9271538e2fd98a88616a7c5765904332fa6f550f990de9df6acd2d4733259",
+      "source_anchor": "export function togglePanelCollapsed(key: string): void {"
+    },
+    {
+      "item": "togglePanel",
+      "reviewed": true,
+      "intent": "切换指定插件面板的打开/关闭状态。",
+      "source_span": [
+        89,
+        92
+      ],
+      "tree_path": "fn.togglePanel",
+      "source_hash": "sha256:b4a30c88b06646bf20516a074d74c013db874def701507521e2ad26418d75fe8",
+      "source_anchor": "export function togglePanel(key: string): void {"
+    },
+    {
+      "item": "panelBox",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        94,
+        96
+      ],
+      "tree_path": "fn.panelBox",
+      "source_hash": "sha256:a062a03af0405d6f132c1b109573a54ae70586d8f4174eb6cc59349d76453e32",
+      "source_anchor": "export function panelBox(key: string): SessionPanelBox | null {"
+    },
+    {
+      "item": "setPanelBox",
+      "reviewed": true,
+      "intent": "记录浮窗插件面板的新几何尺寸位置并触发会话落盘。",
+      "source_span": [
+        104,
+        108
+      ],
+      "tree_path": "fn.setPanelBox",
+      "source_hash": "sha256:9353871dfb6aa40f2036d613b3e35b61e462515a9f7611183eaed8ca9a0832f6",
+      "source_anchor": "export function setPanelBox(key: string, box: SessionPanelBox): void {"
+    },
+    {
+      "item": "dockSideOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        111,
+        113
+      ],
+      "tree_path": "fn.dockSideOf",
+      "source_hash": "sha256:52439785965af844cca7da45fdf4dc1f1fb1dcef16b638b8da42c50d1f96087e",
+      "source_anchor": "export function dockSideOf(def: PluginPanelDef): PluginDockSide {"
+    },
+    {
+      "item": "DockItem",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        115,
+        120
+      ],
+      "tree_path": "interface.DockItem",
+      "source_hash": "sha256:a2abce374823f9b08b6e1aea79c069f5ee65201af52761b3fb1e9092b192f370",
+      "source_anchor": "export interface DockItem {"
+    },
+    {
+      "item": "dockItems",
+      "reviewed": true,
+      "intent": "结合插件修订与面板修订信号，按当前工程插件清单顺序收集指定停靠侧已打开的 dock 面板条目。",
+      "source_span": [
+        129,
+        142
+      ],
+      "tree_path": "fn.dockItems",
+      "source_hash": "sha256:f4172bcad3895953079aaa442b70e5facde62aeab764b25b10b3056ac04a924a",
+      "source_anchor": "export function dockItems(side: PluginDockSide): DockItem[] {"
+    },
+    {
+      "item": "hasOpenDock",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        144,
+        146
+      ],
+      "tree_path": "fn.hasOpenDock",
+      "source_hash": "sha256:b303f786a489ca0262d65b74948a2bd43e35397115075333a145b4a7e4e3bdc4",
+      "source_anchor": "export function hasOpenDock(side: PluginDockSide): boolean {"
+    },
+    {
+      "item": "panelOrder",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        149,
+        151
+      ],
+      "tree_path": "fn.panelOrder",
+      "source_hash": "sha256:752f803bd8d4cc2f26227b9a905d5e14d4cf4908ff87ffb66fe78bf10f7d6566",
+      "source_anchor": "export function panelOrder(side: PluginDockSide): string[] {"
+    },
+    {
+      "item": "setPanelOrder",
+      "reviewed": true,
+      "intent": "去重并保存指定停靠侧分节排序列表，有变更时触发会话落盘。",
+      "source_span": [
+        158,
+        165
+      ],
+      "tree_path": "fn.setPanelOrder",
+      "source_hash": "sha256:fa43c23f283d670ff2a603f8e07180c946f8cc32dcda2026d3ba409b112e322e",
+      "source_anchor": "export function setPanelOrder(side: PluginDockSide, keys: string[]): void {"
+    },
+    {
+      "item": "isPanelStateReady",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        178,
+        180
+      ],
+      "tree_path": "fn.isPanelStateReady",
+      "source_hash": "sha256:665e17c0ceb552025ee6818baa41c64fa8f64b61a4c872a832755aef7916bf43",
+      "source_anchor": "export function isPanelStateReady(projectId: string): boolean {"
+    },
+    {
+      "item": "markPanelStateReady",
+      "reviewed": true,
+      "intent": "标记工程插件挂载就绪并依据当前真实面板集合执行一次失效状态剪枝及界面重算通知。",
+      "source_span": [
+        183,
+        191
+      ],
+      "tree_path": "fn.markPanelStateReady",
+      "source_hash": "sha256:e9eb720592ef86b9b1604a84ac4cc3b33dda2568ab7ca303f6dd6c58a4600219",
+      "source_anchor": "export function markPanelStateReady(projectId: string): void {"
+    },
+    {
+      "item": "prunePanelState",
+      "reviewed": true,
+      "intent": "将会话中的 open、boxes 与 collapsed 收敛剪枝到当前可用面板键集合，仅在发生变动时写回并落盘。",
+      "source_span": [
+        200,
+        217
+      ],
+      "tree_path": "fn.prunePanelState",
+      "source_hash": "sha256:f902b0709e057754cd4fe52b50536067bbf00bb6a19c76dad3df6d0f67b50d19",
+      "source_anchor": "export function prunePanelState(available: ReadonlySet<string>): void {"
+    }
+  ]
+}

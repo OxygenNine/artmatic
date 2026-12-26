@@ -1,0 +1,139 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "custom.ts",
+  "specs": [
+    {
+      "item": "GalleryCard",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        9,
+        18
+      ],
+      "tree_path": "interface.GalleryCard",
+      "source_hash": "sha256:1a191e761d5a77a150179acf152b69315984c50afdb212a09f3cac03238ddd65",
+      "source_anchor": "export interface GalleryCard {"
+    },
+    {
+      "item": "GalleryFilter",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        25
+      ],
+      "tree_path": "interface.GalleryFilter",
+      "source_hash": "sha256:cea0b95e059677a1591f7e28a0d3afc56c077d7f4d20a8461717b0ddd9b3b881",
+      "source_anchor": "export interface GalleryFilter {"
+    },
+    {
+      "item": "strArray",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        30
+      ],
+      "tree_path": "fn.strArray",
+      "source_hash": "sha256:c53824ffdf763d3f84cbddcbc9bb1b20f8620a3183dfd68a4187fc74bbebeef8",
+      "source_anchor": "function strArray(raw: unknown): string[] {"
+    },
+    {
+      "item": "str",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        34
+      ],
+      "tree_path": "fn.str",
+      "source_hash": "sha256:19e03c4eeab7596a87f3c5fc58737fcc03c555ed95e3a9fa73153e44a6eeab72",
+      "source_anchor": "function str(raw: unknown): string {"
+    },
+    {
+      "item": "demoSlugStem",
+      "reviewed": true,
+      "intent": "将演示标题规范化为最长 40 字符的 ASCII kebab-case 目录前缀，无可用字符时回退 'demo'。",
+      "source_span": [
+        40,
+        50
+      ],
+      "tree_path": "fn.demoSlugStem",
+      "source_hash": "sha256:818a3e70d3f1c7f6a4275bdffc80bb0f52c615ee0ef2feb1549ae2e5f5b2ac97",
+      "source_anchor": "export function demoSlugStem(title: string): string {"
+    },
+    {
+      "item": "demoFolderNameProblem",
+      "reviewed": true,
+      "intent": "校验自定义演示文件夹名是否合法：拦截空名称、超长（>80）、点号首尾、路径/保留字符及 Windows 保留设备名，合法返回 null。",
+      "source_span": [
+        59,
+        68
+      ],
+      "tree_path": "fn.demoFolderNameProblem",
+      "source_hash": "sha256:f70028b11799262d85b018cefc185f93d168f1e7f8114e0d0b25ba30a576bc35",
+      "source_anchor": "export function demoFolderNameProblem(name: string): 'empty' | 'invalid' | null {"
+    },
+    {
+      "item": "uniqueDemoId",
+      "reviewed": true,
+      "intent": "基于标题生成与已有目录集合不冲突的唯一自定义演示目录 id，冲突时按 -2/-3 递增或追加时间戳后缀。",
+      "source_span": [
+        71,
+        80
+      ],
+      "tree_path": "fn.uniqueDemoId",
+      "source_hash": "sha256:f262e855b4a893f23b488ef6cd7c07204703f3b41a1896c56559ba424f05970a",
+      "source_anchor": "export function uniqueDemoId(title: string, existing: Iterable<string>): string {"
+    },
+    {
+      "item": "customDemoJson",
+      "reviewed": true,
+      "intent": "序列化自定义演示目录的 demo.json 附属元数据文本。",
+      "source_span": [
+        83,
+        107
+      ],
+      "tree_path": "fn.customDemoJson",
+      "source_hash": "sha256:64b31a5a81f4f05332a98d758babb43d0a23b84829b6ec46df2d1bf5832e3efb",
+      "source_anchor": "export function customDemoJson(input: {"
+    },
+    {
+      "item": "parseDemoSidecar",
+      "reviewed": true,
+      "intent": "解析自定义演示目录下的 demo.json 文本并返回以目录名为 id 的最小识别信息，缺失或非法 JSON 时返回 null。",
+      "source_span": [
+        110,
+        124
+      ],
+      "tree_path": "fn.parseDemoSidecar",
+      "source_hash": "sha256:9ddf812156d3f2bb553e4d619a5125775f795f0329962ad6bafeaecc33e01f32",
+      "source_anchor": "export function parseDemoSidecar("
+    },
+    {
+      "item": "parseCustomDemoCard",
+      "reviewed": true,
+      "intent": "解析自定义演示目录的 project.json 与 demo.json 构造 GalleryCard（标题优先取 project.json.name）；project.json 不可解析时返回 null。",
+      "source_span": [
+        130,
+        164
+      ],
+      "tree_path": "fn.parseCustomDemoCard",
+      "source_hash": "sha256:af70efe5d7a86a708d649359822378706475689a171ecbe0c86de52cc05917c6",
+      "source_anchor": "export function parseCustomDemoCard("
+    },
+    {
+      "item": "matchesGalleryFilter",
+      "reviewed": true,
+      "intent": "判断画廊卡片是否同时满足自由词 q（全词命中）、精确匹配的 when/mood 与全部命中的 tags 筛选条件。",
+      "source_span": [
+        167,
+        194
+      ],
+      "tree_path": "fn.matchesGalleryFilter",
+      "source_hash": "sha256:2777a5258c698dc17ecce57c856c4f30297a73110aef70d815fcff7772617de5",
+      "source_anchor": "export function matchesGalleryFilter(card: GalleryCard, filter: GalleryFilter): boolean {"
+    }
+  ]
+}

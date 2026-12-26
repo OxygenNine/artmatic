@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "StreamHandlers",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        26
+      ],
+      "tree_path": "interface.StreamHandlers",
+      "source_hash": "sha256:ec09f9a0c587b6bce7871c4ad9eae5de35b8705a797f50cdd5885c73e9745736",
+      "source_anchor": "export interface StreamHandlers {"
+    },
+    {
+      "item": "StreamReducer",
+      "reviewed": true,
+      "intent": "流式 SSE 负载归约器接口，通过 push 逐帧接收 data 并在协议终止帧返回 true，通过幂等的 finish 产出 ChatResult。",
+      "source_span": [
+        34,
+        39
+      ],
+      "tree_path": "interface.StreamReducer",
+      "source_hash": "sha256:d108b4b3730d5a5fa6e66ba76e71924ec3173df8d635d05ec1eb90b0742c18b1",
+      "source_anchor": "export interface StreamReducer {"
+    },
+    {
+      "item": "BuildBodyArgs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        48
+      ],
+      "tree_path": "interface.BuildBodyArgs",
+      "source_hash": "sha256:587bf0efd126a607f4db844fc93a897e6f047058733da3917b12c7b14ea7de2e",
+      "source_anchor": "export interface BuildBodyArgs {"
+    },
+    {
+      "item": "ProtocolAdapter",
+      "reviewed": true,
+      "intent": "协议适配器契约，统一抽象不同 LLM 协议的端点拼接、请求头构造、请求体序列化、流式归约器创建与 HTTP 错误归一。",
+      "source_span": [
+        50,
+        62
+      ],
+      "tree_path": "interface.ProtocolAdapter",
+      "source_hash": "sha256:bd55ec78302097fc2be5fc53838d4a7d967271d3e3ded0ffa8db2f2d31f9673f",
+      "source_anchor": "export interface ProtocolAdapter {"
+    }
+  ]
+}

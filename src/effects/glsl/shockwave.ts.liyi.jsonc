@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shockwave.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "冲击波着色器（启用 linearFilter）：在宽高比校正空间计算距中心距离 d 及以 fract(clockPhase)*(1+d) 推进的波环半径 t；仅在 d ∈ [t - u_magnitude, t + u_magnitude] 环带内按 1 - |diff * u_distortion|^0.8 计算径向 UV 偏移，带外保持原坐标采样。",
+      "source_span": [
+        12,
+        41
+      ],
+      "source_hash": "sha256:009baf388035fc4bc965874cad5f0303452fb4cd6b00e465c0b416ab3b4f7790",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

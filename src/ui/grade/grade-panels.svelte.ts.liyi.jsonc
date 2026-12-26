@@ -1,0 +1,126 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-panels.svelte.ts",
+  "specs": [
+    {
+      "item": "GradePanelId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        11,
+        11
+      ],
+      "tree_path": "type.GradePanelId",
+      "source_hash": "sha256:47964769a522a3bec5116d156b36a6bb5de6e07e6d1cdfc82ed725246425c803",
+      "source_anchor": "export type GradePanelId = 'wheels' | 'curves' | 'scopes' | 'lut';"
+    },
+    {
+      "item": "GradePanelsState",
+      "reviewed": true,
+      "intent": "管理调色页四个子面板（色轮、曲线、示波器、LUT）的会话级显隐状态及底部/右栏分割比例（不进工程存档）。",
+      "source_span": [
+        13,
+        61
+      ],
+      "tree_path": "class.GradePanelsState",
+      "source_hash": "sha256:76d1254fcd86f3adbf1ea2ce6fbabe1d11ee3dee3f84e90bfd8de2bbc7795c56",
+      "source_anchor": "class GradePanelsState {"
+    },
+    {
+      "item": "GradePanelsState::setWheelsFrac",
+      "reviewed": true,
+      "intent": "将底部色轮区域宽度比例更新并钳制到 [0.3, 0.85]，忽略非有限值。",
+      "source_span": [
+        27,
+        30
+      ],
+      "tree_path": "class.GradePanelsState::method.setWheelsFrac",
+      "source_hash": "sha256:920773667326dd7714b92baa358e811f489983addbbf4ee8293d24e76b2a3843",
+      "source_anchor": "  setWheelsFrac(v: number): void {"
+    },
+    {
+      "item": "GradePanelsState::setScopeFrac",
+      "reviewed": true,
+      "intent": "将右栏示波器高度比例更新并钳制到 [0.2, 0.85]，忽略非有限值。",
+      "source_span": [
+        35,
+        38
+      ],
+      "tree_path": "class.GradePanelsState::method.setScopeFrac",
+      "source_hash": "sha256:50c832887eb685646a03dda874abc845781d21c14de935e53e4b9a5e80017f33",
+      "source_anchor": "  setScopeFrac(v: number): void {"
+    },
+    {
+      "item": "GradePanelsState::isOpen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        42
+      ],
+      "tree_path": "class.GradePanelsState::method.isOpen",
+      "source_hash": "sha256:49f1ec918a8e872cf33081fa392f2b6a578b2167710712b87d7806107be90eb5",
+      "source_anchor": "  isOpen(id: GradePanelId): boolean {"
+    },
+    {
+      "item": "GradePanelsState::toggle",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        44,
+        46
+      ],
+      "tree_path": "class.GradePanelsState::method.toggle",
+      "source_hash": "sha256:119843e9cd3f3660895ee00918b7f0e208347b57f31ef917ac0ec4987f492e03",
+      "source_anchor": "  toggle(id: GradePanelId): void {"
+    },
+    {
+      "item": "GradePanelsState::set",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        48,
+        50
+      ],
+      "tree_path": "class.GradePanelsState::method.set",
+      "source_hash": "sha256:fe494a076cd9f23342e12ab638d74fcba2bb19403f2725fc46fadea8323631ad",
+      "source_anchor": "  set(id: GradePanelId, open: boolean): void {"
+    },
+    {
+      "item": "GradePanelsState::bottomOpen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        55
+      ],
+      "tree_path": "class.GradePanelsState::method.bottomOpen",
+      "source_hash": "sha256:42d7ed36a77583c3fb019a643da56cbb1176059a2a667fad1c392f31073a2a12",
+      "source_anchor": "  get bottomOpen(): boolean {"
+    },
+    {
+      "item": "GradePanelsState::dockOpen",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        58,
+        60
+      ],
+      "tree_path": "class.GradePanelsState::method.dockOpen",
+      "source_hash": "sha256:05839693a920bb8fcfc4e6a26a7ce0ce3659d1bd235ee2d4e8bc2eef84627eb1",
+      "source_anchor": "  get dockOpen(): boolean {"
+    },
+    {
+      "item": "gradePanels",
+      "reviewed": true,
+      "intent": "导出调色页四面板显隐与分割比例的响应式单例。",
+      "source_span": [
+        63,
+        63
+      ],
+      "source_hash": "sha256:4bb9d53041f4637048eb5d540dc5d05efca48593e6c141f3b6693f332d8c28b1",
+      "source_anchor": "export const gradePanels = new GradePanelsState();"
+    }
+  ]
+}

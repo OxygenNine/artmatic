@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hold-trail.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:1044bde599b87d7893b47659a1c42515330e52b515415524b111a24a1cacd618",
+      "source_anchor": "export const id = 'hold-trail';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:663318702f852d66d2af56d1875f3c444627448a9c39a942d75a00c122521ae3",
+      "source_anchor": "export const nameKey = 'fx.holdTrail';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义定帧拖尾参数表：按工程帧数计数的盖印间隔 hold（1..12 帧，默认 2）及叠印方式 mode（stamp 用 alpha 叠印 / lighten 取亮 / darken 取暗，默认 stamp）。",
+      "source_span": [
+        5,
+        24
+      ],
+      "source_hash": "sha256:614580e82deacafde67c23a28435c12b99ef59c3435bccd18fa67bf992e4c7f0",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

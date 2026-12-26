@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "curve-editor-state.svelte.ts",
+  "specs": [
+    {
+      "item": "CurveEditorTarget",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        27
+      ],
+      "tree_path": "interface.CurveEditorTarget",
+      "source_hash": "sha256:65d17b7e7db82b008b0a14c06e2224cae2c0ce631e42cf81cc039b0e7eae14e7",
+      "source_anchor": "export interface CurveEditorTarget {"
+    },
+    {
+      "item": "openCurveEditor",
+      "reviewed": true,
+      "intent": "打开指定片段的浮动曲线编辑器（已开时仅切换曲线键并置顶），同时记录 lastCurve 并循环分配初始层叠槽位。",
+      "source_span": [
+        40,
+        57
+      ],
+      "tree_path": "fn.openCurveEditor",
+      "source_hash": "sha256:aca15552700214f8601ca339d0d01d880c4af2f96f89c0972a77dd1e0c991fc9",
+      "source_anchor": "export function openCurveEditor(clipId: string, curveKey: string | null = null): void {"
+    },
+    {
+      "item": "closeCurveEditor",
+      "reviewed": true,
+      "intent": "关闭指定片段或全部已打开的曲线编辑器面板。",
+      "source_span": [
+        60,
+        62
+      ],
+      "tree_path": "fn.closeCurveEditor",
+      "source_hash": "sha256:c1323e31e5cac52483b8770975d91ac2e01eacc62e98eaa3ba7810219f0407ea",
+      "source_anchor": "export function closeCurveEditor(clipId?: string): void {"
+    },
+    {
+      "item": "setCurveEditorKey",
+      "reviewed": true,
+      "intent": "切换指定片段曲线编辑器当前激活的曲线键并同步更新 lastCurve。",
+      "source_span": [
+        65,
+        70
+      ],
+      "tree_path": "fn.setCurveEditorKey",
+      "source_hash": "sha256:f2ead0df2851160a7fdd6fd3f13fc1831a85d889b2b9e6d59f68f59413ebfc28",
+      "source_anchor": "export function setCurveEditorKey(clipId: string, curveKey: string): void {"
+    },
+    {
+      "item": "bumpCurveEditor",
+      "reviewed": true,
+      "intent": "将指定片段的曲线编辑器面板移至目标数组末尾以置顶显示。",
+      "source_span": [
+        73,
+        77
+      ],
+      "tree_path": "fn.bumpCurveEditor",
+      "source_hash": "sha256:7bb8f2f0ab60493e5408fb5a3aa670a309165ea618a6834f45b25ed1372b66a3",
+      "source_anchor": "export function bumpCurveEditor(clipId: string): void {"
+    },
+    {
+      "item": "curveEditorTargets",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        79,
+        81
+      ],
+      "tree_path": "fn.curveEditorTargets",
+      "source_hash": "sha256:213a75802e4128a4fd58ca5a07d1487eb1dcb59924f6f8523422e819ff64e8ca",
+      "source_anchor": "export function curveEditorTargets(): CurveEditorTarget[] {"
+    },
+    {
+      "item": "lastCurveKeyOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        87,
+        89
+      ],
+      "tree_path": "fn.lastCurveKeyOf",
+      "source_hash": "sha256:41fd886f3fa95dcda0529a268c66fe4013c3d130f18879b8537816086dc5c3d5",
+      "source_anchor": "export function lastCurveKeyOf(clipId: string): string | null {"
+    }
+  ]
+}

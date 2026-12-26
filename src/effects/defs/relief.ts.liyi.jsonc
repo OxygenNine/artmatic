@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "relief.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:e858c8ff72cf82177464ef7698e591b69e6649895640d1fc39cacb47a702b52d",
+      "source_anchor": "export const id = 'relief';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:8a845090b062db4f779ac0a1d6a6536fa730e57f62277e40b501f0d35b381aaf",
+      "source_anchor": "export const nameKey = 'fx.relief';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义视差浮雕特效参数：视差深度幅度 amount（0..0.8，默认 0.35）与光照方向角度 angle（0..360°，默认 30）。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:9d2291e39a63089f75742b9b103b8458f3d04f9facc8261b4c4b9fa6e211098d",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

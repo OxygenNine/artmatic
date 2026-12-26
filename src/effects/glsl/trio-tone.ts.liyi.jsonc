@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "trio-tone.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "三段色阶着色器：计算 Rec.709 亮度 lum，将 [0, 0.33]、(0.33, 0.66] 与 (0.66, 1] 三段分别线性插值映射到 0→darkColor、darkColor→midColor 与 midColor→brightColor，再按 u_intensity 与原色混合。",
+      "source_span": [
+        11,
+        36
+      ],
+      "source_hash": "sha256:5c221a9f2e31f60a5a867c391a63052aa3f475c7a49a8c792439a58320bd2f9c",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

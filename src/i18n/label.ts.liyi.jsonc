@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "label.ts",
+  "specs": [
+    {
+      "item": "Label",
+      "reviewed": true,
+      "intent": "内置与插件统一的标签契约联合类型：内置条目用可随语言切换的 MessageKey 字符串，运行期插件条目用 { text: string } 字面量对象。",
+      "source_span": [
+        33,
+        33
+      ],
+      "tree_path": "type.Label",
+      "source_hash": "sha256:6a676f0307738ce7cfbf0691024e285995fb0359309b54e13efd57ed9974755a",
+      "source_anchor": "export type Label = MessageKey | { text: string };"
+    },
+    {
+      "item": "Translate",
+      "reviewed": true,
+      "intent": "标签解析所需的最小翻译函数类型签名，接收 MessageKey 返回对应文本。",
+      "source_span": [
+        36,
+        36
+      ],
+      "tree_path": "type.Translate",
+      "source_hash": "sha256:2103a45917e2065861b8f265e2720f6a457e34930109d52c3edd54a71c196cb8",
+      "source_anchor": "export type Translate = (key: MessageKey) => string;"
+    },
+    {
+      "item": "resolveLabel",
+      "reviewed": true,
+      "intent": "将 Label 解析为可显示字符串：字符串分支交由 tr 翻译，对象分支提取 text 字段并在非字符串时返回空串。",
+      "source_span": [
+        39,
+        42
+      ],
+      "tree_path": "fn.resolveLabel",
+      "source_hash": "sha256:f5278bbc86f679422da13fd8a9e34c071e2c700b6958b66f274e17cb7b39cdc6",
+      "source_anchor": "export function resolveLabel(label: Label, tr: Translate): string {"
+    },
+    {
+      "item": "labelText",
+      "reviewed": true,
+      "intent": "将外部文本构造为 { text } 字面量 Label，对 null/undefined 兜底为空串。",
+      "source_span": [
+        50,
+        52
+      ],
+      "tree_path": "fn.labelText",
+      "source_hash": "sha256:3421b079468982e8ec9a2182c1702d4c2c4557b1c786478f6569bc28a9dd171e",
+      "source_anchor": "export function labelText(text: string): Label {"
+    },
+    {
+      "item": "isTextLabel",
+      "reviewed": true,
+      "intent": "类型守卫，判定 Label 是否为不随语言切换的 { text: string } 字面量标签。",
+      "source_span": [
+        55,
+        57
+      ],
+      "tree_path": "fn.isTextLabel",
+      "source_hash": "sha256:30c9f6e16b959cabda338f2ba7a124f7761a1756368f42c7d6cb07026e6a1749",
+      "source_anchor": "export function isTextLabel(label: Label): label is { text: string } {"
+    },
+    {
+      "item": "normalizeLabel",
+      "reviewed": true,
+      "intent": "将来自插件清单或 JSON 的不可信输入规范化为 Label：字符串转为 MessageKey，含字符串 text 字段的对象转为 { text }，其余非法值返回 null。",
+      "source_span": [
+        66,
+        73
+      ],
+      "tree_path": "fn.normalizeLabel",
+      "source_hash": "sha256:80ff58b1d96f9e1c1e42e5350ddb12cb27322e8cfc2006c7aa6b26989ee647c9",
+      "source_anchor": "export function normalizeLabel(raw: unknown): Label | null {"
+    }
+  ]
+}

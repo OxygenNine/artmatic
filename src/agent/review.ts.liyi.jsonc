@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "review.ts",
+  "specs": [
+    {
+      "item": "MAX_REVIEWS_PER_CHAIN",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:902741d81bcd56240cd8355cba7f869c6e47eaee21b031c4906f4941f148ae69",
+      "source_anchor": "export const MAX_REVIEWS_PER_CHAIN = 2;"
+    },
+    {
+      "item": "REVIEW_WALL_MS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:204bc795ac013fa4020cce8f69abe4ea28d384dfa120bfb9a45f818394f4a31f",
+      "source_anchor": "export const REVIEW_WALL_MS = 180_000;"
+    },
+    {
+      "item": "ReviewGates",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        41
+      ],
+      "tree_path": "interface.ReviewGates",
+      "source_hash": "sha256:c3402bc07a8de1289abe7654cd787856f56b82d974450d38e068fd3353f9d691",
+      "source_anchor": "export interface ReviewGates {"
+    },
+    {
+      "item": "shouldReview",
+      "reviewed": true,
+      "intent": "检查开启状态、无错、本轮有写操作、模型支持读图且允许回传截图、未在导出且链审查次数未达上限，全部满足才触发轮末审查。",
+      "source_span": [
+        49,
+        59
+      ],
+      "tree_path": "fn.shouldReview",
+      "source_hash": "sha256:4cc5d929d3c01b0043be3c9d03529959730dd106317854b66419a759741b947d",
+      "source_anchor": "export function shouldReview(g: ReviewGates): boolean {"
+    },
+    {
+      "item": "reviewTask",
+      "reviewed": true,
+      "intent": "拼装独立只读验收子代理的任务提示词，注入用户原话、计划 Goal、工程风格笔记及固定 JSON 结论契约（verdict/gaps/needsDecision）。",
+      "source_span": [
+        72,
+        99
+      ],
+      "tree_path": "fn.reviewTask",
+      "source_hash": "sha256:2ae739eca81b525d368ed5d5d026c286bb192f012bd66b19411a09da5d9fed09",
+      "source_anchor": "export function reviewTask(input: { prompt: string; goal: string; notes: string }): string {"
+    },
+    {
+      "item": "ReviewOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        101,
+        106
+      ],
+      "tree_path": "interface.ReviewOutcome",
+      "source_hash": "sha256:7bc4dcba6a1a751eae8c9d7eec47be931fa1f53b3f60bdfe1f75f7c89a307ce3",
+      "source_anchor": "export interface ReviewOutcome {"
+    },
+    {
+      "item": "parseVerdict",
+      "reviewed": true,
+      "intent": "将子代理返回的 SubagentResult 归一化为审查卡片状态，空结果判为 broken，gaps 与 needsDecision 均计入 defects 并决定 pass。",
+      "source_span": [
+        114,
+        121
+      ],
+      "tree_path": "fn.parseVerdict",
+      "source_hash": "sha256:3561ff5ce916952bd68f9030a94d4231ebd95ebf468d6fa882a87bd9aa8dfa55",
+      "source_anchor": "export function parseVerdict(result: SubagentResult | null): ReviewOutcome {"
+    },
+    {
+      "item": "reviewFollowUp",
+      "reviewed": true,
+      "intent": "生成用户点击继续修复后发回主代理的跟进指令，仅列出编号缺陷清单并约束主代理不要重做或改写无关内容。",
+      "source_span": [
+        129,
+        138
+      ],
+      "tree_path": "fn.reviewFollowUp",
+      "source_hash": "sha256:64ded4baba0506843b23126dd363f8a7bcf63bc1c5f8f8f7868696c248c11a1b",
+      "source_anchor": "export function reviewFollowUp(input: { prompt: string; defects: string[] }): string {"
+    }
+  ]
+}

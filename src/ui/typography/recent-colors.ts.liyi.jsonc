@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "recent-colors.ts",
+  "specs": [
+    {
+      "item": "RECENT_COLOR_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        15,
+        15
+      ],
+      "source_hash": "sha256:4d7367a354b6a543020d432f72fb1f8bc2f5b5806dfb34871f0ba48febcd4b5c",
+      "source_anchor": "export const RECENT_COLOR_LIMIT = 8;"
+    },
+    {
+      "item": "loadRecentColors",
+      "reviewed": true,
+      "intent": "从 localStorage 安全读取最近使用的 #rrggbb 裸色列表（拒绝主题引用及非法串，上限 RECENT_COLOR_LIMIT），异常或无环境时降级返回空数组。",
+      "source_span": [
+        19,
+        32
+      ],
+      "tree_path": "fn.loadRecentColors",
+      "source_hash": "sha256:ced90a8ef22d7a9b16f8d5f952576456aa122b32b4aae1d52728018f894f01bc",
+      "source_anchor": "export function loadRecentColors(): string[] {"
+    },
+    {
+      "item": "rememberColor",
+      "reviewed": true,
+      "intent": "校验六位 hex 后将颜色小写置顶、去重截断至上限并静默写回 localStorage。",
+      "source_span": [
+        35,
+        44
+      ],
+      "tree_path": "fn.rememberColor",
+      "source_hash": "sha256:e75405a082342a03bb735c6e7e89f1a2942cef69777d9ee496d25ca29385044a",
+      "source_anchor": "function rememberColor(color: string): void {"
+    },
+    {
+      "item": "recentColors",
+      "reviewed": true,
+      "intent": "返回会话级缓存的最近颜色列表，首次调用时从 localStorage 懒加载。",
+      "source_span": [
+        55,
+        58
+      ],
+      "tree_path": "fn.recentColors",
+      "source_hash": "sha256:6ec6e8c431e7b8cc9de7dd8f6281f3e54e9ca80f356109e2162d02b74725c3fa",
+      "source_anchor": "export function recentColors(): string[] {"
+    },
+    {
+      "item": "rememberRecentColor",
+      "reviewed": true,
+      "intent": "将裸色写入 localStorage 并立即刷新会话缓存，供短生命周期取色卡弹窗重开时读到最新颜色。",
+      "source_span": [
+        60,
+        63
+      ],
+      "tree_path": "fn.rememberRecentColor",
+      "source_hash": "sha256:feb10fb2b9738ca933d7c063c5ce3d385f406b6d03aeb6295257173cc9cd909b",
+      "source_anchor": "export function rememberRecentColor(color: string): void {"
+    }
+  ]
+}

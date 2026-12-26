@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "subagent-meta.ts",
+  "specs": [
+    {
+      "item": "subagentPresetLabel",
+      "reviewed": true,
+      "intent": "将子代理档位标识（modify/full/其它）映射为对应本地化档位名称。",
+      "source_span": [
+        8,
+        12
+      ],
+      "tree_path": "fn.subagentPresetLabel",
+      "source_hash": "sha256:35d13a4e5f2735ef316ddfbc74e7707405c30cc360234a1134ef8f7c20b9392b",
+      "source_anchor": "export function subagentPresetLabel(preset: string | undefined): string {"
+    },
+    {
+      "item": "SubagentStatus",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        14
+      ],
+      "tree_path": "type.SubagentStatus",
+      "source_hash": "sha256:97bac3d30e61cfd0d5b50c0cee6d03e36142132338ab6ba5ab21278437653e82",
+      "source_anchor": "export type SubagentStatus = 'running' | 'ok' | 'error' | 'cancelled' | 'timeout';"
+    },
+    {
+      "item": "subagentStatusLabel",
+      "reviewed": true,
+      "intent": "将子代理运行状态码映射为本地化状态文案。",
+      "source_span": [
+        16,
+        29
+      ],
+      "tree_path": "fn.subagentStatusLabel",
+      "source_hash": "sha256:aa90fe27d8fd6650a5f44ae4bb2bf4ce5023112620063b78eb0796de947aaa35",
+      "source_anchor": "export function subagentStatusLabel(status: SubagentStatus): string {"
+    },
+    {
+      "item": "taskSnippet",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        34
+      ],
+      "tree_path": "fn.taskSnippet",
+      "source_hash": "sha256:4915517957e435035e7ccaa422545251bf1b4dd102950e4a4fc0be888bb72e3a",
+      "source_anchor": "export function taskSnippet(task: string): string {"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bars.ts",
+  "specs": [
+    {
+      "item": "FRAG",
+      "reviewed": true,
+      "intent": "彩条实时着色器：底部 u_ramp 高度以下绘制 16 级横向灰阶梯，以上按 u_count 等分 HSV 色相环并随 u_time * u_scroll 滚动，支持相位偏移、饱和度与增益调整。",
+      "source_span": [
+        18,
+        46
+      ],
+      "source_hash": "sha256:c1e8c5dfc85b267a11b34a6c518f3a190c713a1fe7ecf5b15a78a578d97f6a01",
+      "source_anchor": "const FRAG = `"
+    },
+    {
+      "item": "barsDef",
+      "reviewed": true,
+      "intent": "彩条（bars）realtime 生成器定义：声明条数 count、相位 phase、灰阶高度 ramp、滚动 scroll、饱和度 saturation、增益 gain 与 intRes，并将六个浮点参数透传至 uniform。",
+      "source_span": [
+        48,
+        65
+      ],
+      "source_hash": "sha256:130197e7cf42fc6f489136e83ea82dda43e264c125657b31d54c20dcdddc9285",
+      "source_anchor": "export const barsDef: GeneratorDef = {"
+    }
+  ]
+}

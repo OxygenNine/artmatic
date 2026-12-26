@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "glow.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "三 pass 辉光着色器：两个半分辨率 linearFilter 预处理 pass 依次执行「亮度超出 u_cutoff 平方提取 + 33-tap 横向高斯（由 u_radius 控制）」和共享纵向高斯 BLUR_V_PASS；主 pass 将 u_original 与模糊后的 u_texture 按 u_amount 相加，并以 max(orig.a, halo) 扩展外发光覆盖。",
+      "source_span": [
+        18,
+        65
+      ],
+      "source_hash": "sha256:31420a4f9a0f144bb2482d3d063c310204181058cc2871b54256102151cb6d22",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

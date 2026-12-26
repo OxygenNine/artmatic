@@ -1,0 +1,138 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "fingerprint.ts",
+  "specs": [
+    {
+      "item": "FP_CHUNK",
+      "reviewed": true,
+      "intent": "采样指纹在文件首部与尾部各自读取的字节窗口大小（64 KiB）。",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:34a155035182408a4a4a88361f9e95af172a95cb009a7f75cc5effc4666757ef",
+      "source_anchor": "export const FP_CHUNK = 64 * 1024;"
+    },
+    {
+      "item": "AssetContent",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        41
+      ],
+      "tree_path": "interface.AssetContent",
+      "source_hash": "sha256:8cfec0ea1f0ad4cdc69ca577e24e09933dfbfb5d992dcb7c9f61664941c1efc0",
+      "source_anchor": "export interface AssetContent {"
+    },
+    {
+      "item": "weakContent",
+      "reviewed": true,
+      "intent": "构造仅含文件体积的弱指纹对象 { size, fp: 'fp0:<size>' }。",
+      "source_span": [
+        45,
+        47
+      ],
+      "tree_path": "fn.weakContent",
+      "source_hash": "sha256:281622b5cf7387c05d30761b162c673fcd56611fd58dcfe9b71549951bf458e6",
+      "source_anchor": "function weakContent(size: number): AssetContent {"
+    },
+    {
+      "item": "isStrongFp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        50,
+        52
+      ],
+      "tree_path": "fn.isStrongFp",
+      "source_hash": "sha256:b01c4ee701d121095e4d3fa62419bc80773e9e13b2d7dfe67dbab05de2fe50e2",
+      "source_anchor": "export function isStrongFp(fp: string | null | undefined): boolean {"
+    },
+    {
+      "item": "concat",
+      "reviewed": true,
+      "intent": "将 '<size>\\n' 字节前缀、头部采样与尾部采样顺序拼接为单个待摘要缓冲区。",
+      "source_span": [
+        54,
+        61
+      ],
+      "tree_path": "fn.concat",
+      "source_hash": "sha256:69ddca0cab13e1455f8446882b5c5715107c38acfa83a094696f5146b1ab4f75",
+      "source_anchor": "function concat(size: number, head: Uint8Array, tail: Uint8Array): Uint8Array {"
+    },
+    {
+      "item": "fpOf",
+      "reviewed": true,
+      "intent": "在支持哈希时计算 size+head+tail 的 SHA-256 并取前 32 位十六进制返回 'fp1:<size>:<hex32>'，否则降级返回 'fp0:<size>'。",
+      "source_span": [
+        63,
+        67
+      ],
+      "tree_path": "fn.fpOf",
+      "source_hash": "sha256:9a7dd96b8508147a1643f582fdf0861ce763d9cafb5c8e361166fd8e34ce339b",
+      "source_anchor": "async function fpOf(size: number, head: Uint8Array, tail: Uint8Array): Promise<string> {"
+    },
+    {
+      "item": "contentOfBytes",
+      "reviewed": true,
+      "intent": "取内存字节前 64 KiB 与（超 64 KiB 时的）后 64 KiB 计算采样指纹，并以 WeakMap 按对象引用缓存。",
+      "source_span": [
+        76,
+        88
+      ],
+      "tree_path": "fn.contentOfBytes",
+      "source_hash": "sha256:d5f78812eb435f008fea204cafbc0c6d7fb81ee93881953a06351f9a44da4f66",
+      "source_anchor": "export async function contentOfBytes(bytes: Uint8Array): Promise<AssetContent> {"
+    },
+    {
+      "item": "contentOfBlob",
+      "reviewed": true,
+      "intent": "仅切片读取 Blob 首尾各最多 64 KiB 计算采样指纹（不支持哈希时直接回退弱指纹），并按 Blob 引用缓存于 WeakMap。",
+      "source_span": [
+        91,
+        110
+      ],
+      "tree_path": "fn.contentOfBlob",
+      "source_hash": "sha256:0b4ec286af816904c1dec889ac4fde7c4901132eecbae0bdcbfddeb4da178cb2",
+      "source_anchor": "export async function contentOfBlob(blob: Blob): Promise<AssetContent> {"
+    },
+    {
+      "item": "contentOfPath",
+      "reviewed": true,
+      "intent": "通过区间读回调仅读取路径文件首尾切片计算采样指纹；刻意不缓存以保证能检测外部文件改动。",
+      "source_span": [
+        118,
+        128
+      ],
+      "tree_path": "fn.contentOfPath",
+      "source_hash": "sha256:d02d3f13b279840c85717eb6e6ab8307399dfb697621239c86a697c4ac17fabe",
+      "source_anchor": "export async function contentOfPath("
+    },
+    {
+      "item": "contentOfHandle",
+      "reviewed": true,
+      "intent": "从 FsFileHandle 获取 Blob（缺失 readBlob 时退回 readBytes 包装）计算采样指纹，并按句柄引用缓存。",
+      "source_span": [
+        131,
+        143
+      ],
+      "tree_path": "fn.contentOfHandle",
+      "source_hash": "sha256:143997332ff94873af0ed5e4fe804dfdcfaf24c9846f46ba90168eade62358fb",
+      "source_anchor": "export async function contentOfHandle(handle: FsFileHandle): Promise<AssetContent> {"
+    },
+    {
+      "item": "contentOfBlobUncached",
+      "reviewed": true,
+      "intent": "绕过 WeakMap 缓存对 Blob 重新切片首尾并计算采样指纹，供测试与诊断使用。",
+      "source_span": [
+        146,
+        156
+      ],
+      "tree_path": "fn.contentOfBlobUncached",
+      "source_hash": "sha256:fc5f01b62768b2d0db434e653405e84e07957a4ccedb1407dd33148d7909abd2",
+      "source_anchor": "export async function contentOfBlobUncached(blob: Blob): Promise<AssetContent> {"
+    }
+  ]
+}

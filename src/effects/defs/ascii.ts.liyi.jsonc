@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ascii.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'ascii'，与 glsl/ascii.ts 配对注册 ASCII 字符画特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:f914f94c4ca57ff26b5eeb011daf0d13d07ebf8ca5e2e90fc2e4856424f0fb48",
+      "source_anchor": "export const id = 'ascii';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.ascii'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f8b2b6fc5cc293442c3a6edac47ea70607c0772f4c13759764c35e77f2351c98",
+      "source_anchor": "export const nameKey = 'fx.ascii';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义 ASCII 字符画特效参数表：字符组含 charset（select: classic/line/block/binary/custom，默认 classic）、custom（text，限 64 字符，仅 charset==='custom' 可见）与 font（select: pixel/mono/sans/serif，默认 pixel）；网格组含 columns（range 16..240 步长 1 默认 72，控制每行字符列数使预览与导出网格一致）、spacing（0..0.6 默认 0.08，字符框内缩比例）与 lineHeight（0.7..2.5 默认 1.12）；画面组含 invert（checkbox 默认 0）、edges（checkbox 默认 0，开启后以 Sobel 梯度代替亮度选字）、keepOriginal（checkbox 默认 0，开启时底色采用原图而非背景色）、charColor（color 默认 #e8e8e8）与 bgColor（color 默认 #0a0a0a）；逐字背景组含 cellBgOn（checkbox 默认 0）、cellBgColor（color 默认 #3a5a7a，仅 cellBgOn===1 可见）与 cellBgInvert（checkbox 默认 0，仅 cellBgOn===1 可见）；抖动组含 jitter（0..1 默认 0）与 jitterFreq（0.5..20 Hz 默认 6，仅 Number(jitter)>0 可见）。",
+      "source_span": [
+        5,
+        96
+      ],
+      "source_hash": "sha256:f03c748aeac8f05d67d7de7ef1808efe5895669034ec016af2a41e6190f7b203",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

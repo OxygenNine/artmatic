@@ -1,0 +1,41 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "open-progress.ts",
+  "specs": [
+    {
+      "item": "OPEN_STEP_WEIGHT",
+      "reviewed": true,
+      "intent": "打开工程各阶段（read/plugins/assets/finalize）在进度条中的占比权重表，保证前序短步骤也有可见推进。",
+      "source_span": [
+        17,
+        22
+      ],
+      "source_hash": "sha256:33448580ed204a447e04eb4b5c2b64f41711e30ad0e5b52206c7a5cef00b1743",
+      "source_anchor": "export const OPEN_STEP_WEIGHT: Record<OpenStep, number> = {"
+    },
+    {
+      "item": "OPEN_STEP_ORDER",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        25,
+        25
+      ],
+      "source_hash": "sha256:bb7986bf673d1127319a747c5988c8c2ecae7a85f9106b4e16ead65fe809e2db",
+      "source_anchor": "export const OPEN_STEP_ORDER: OpenStep[] = ['read', 'plugins', 'assets', 'finalize'];"
+    },
+    {
+      "item": "openProgressPercent",
+      "reviewed": true,
+      "intent": "将 OpenProgress 阶段与完成数折算为 [0, 100] 百分比；null 返回 0，total === 0 时停留在当前阶段起点权重，避免换阶段时进度回跳。",
+      "source_span": [
+        33,
+        42
+      ],
+      "tree_path": "fn.openProgressPercent",
+      "source_hash": "sha256:62dd024187ba193385648cfae7c996b21193720b2783096730a43462a27ffbaa",
+      "source_anchor": "export function openProgressPercent(p: OpenProgress | null): number {"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pattern-import.ts",
+  "specs": [
+    {
+      "item": "PatternAssetItem",
+      "reviewed": true,
+      "intent": "位图导入弹窗中的素材条目结构（id、名称、缩略图 URL、尺寸与缺失状态）。",
+      "source_span": [
+        25,
+        33
+      ],
+      "tree_path": "interface.PatternAssetItem",
+      "source_hash": "sha256:cd346838d8d854b8ff73729264a1870f0bb4af2e48655142814a324936b81b8b",
+      "source_anchor": "export interface PatternAssetItem {"
+    },
+    {
+      "item": "PatternAssetSource",
+      "reviewed": true,
+      "intent": "位图编辑器解耦 appState 的素材数据源契约（列出图片素材与按模拟网格尺寸采样加载）。",
+      "source_span": [
+        35,
+        40
+      ],
+      "tree_path": "interface.PatternAssetSource",
+      "source_hash": "sha256:00dc3059bcc55b848d13dbf2f380c6bbbe96eb8fb93418da0e3604b677f94cc9",
+      "source_anchor": "export interface PatternAssetSource {"
+    },
+    {
+      "item": "bitmapFromAsset",
+      "reviewed": true,
+      "intent": "从工程资产仓读取指定图片字节并按目标网格 w×h 调用 bitmapFromImageBlob 采样生成二值位图。",
+      "source_span": [
+        43,
+        51
+      ],
+      "tree_path": "fn.bitmapFromAsset",
+      "source_hash": "sha256:94eff33597da329cc0cc2d3826619a3b3a8ed5549879fca7c4b5d97f5a41ef73",
+      "source_anchor": "export async function bitmapFromAsset(assetId: string, w: number, h: number): Promise<Bitmap | null> {"
+    },
+    {
+      "item": "appPatternSource",
+      "reviewed": true,
+      "intent": "构造主应用专用的 PatternAssetSource 实现：响应 appState.version 列出媒体池图片项并提供字节采样加载。",
+      "source_span": [
+        54,
+        71
+      ],
+      "tree_path": "fn.appPatternSource",
+      "source_hash": "sha256:6c7f435da03fb5a6ac4f185d5b26d75404555d9bcf5d1df9872ae75eae8c314d",
+      "source_anchor": "export function appPatternSource(): PatternAssetSource {"
+    }
+  ]
+}

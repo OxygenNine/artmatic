@@ -1,0 +1,51 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "volumetric-cloud.ts",
+  "specs": [
+    {
+      "item": "CLOUD_MAX_STEPS",
+      "reviewed": true,
+      "intent": "体积云步进次数参数的编译期上限（64），与参数表 steps.max 对齐。",
+      "source_span": [
+        69,
+        69
+      ],
+      "source_hash": "sha256:c12d808dc45a35e5e7d926c47bcab10e91f6c0e8bd2de3adccff6ab8d385a9f7",
+      "source_anchor": "export const CLOUD_MAX_STEPS = 64;"
+    },
+    {
+      "item": "CLOUD_OCTAVES",
+      "reviewed": true,
+      "intent": "体积云 fbm 阶数下拉值（2/3/4）到整型 u_octaves 的映射表。",
+      "source_span": [
+        72,
+        72
+      ],
+      "source_hash": "sha256:48fce9ab97de9388ce5dbe07226c7d7748a6a3b39d36b912710037772a560d59",
+      "source_anchor": "export const CLOUD_OCTAVES: Record<string, number> = { '2': 2, '3': 3, '4': 4 };"
+    },
+    {
+      "item": "FRAG",
+      "reviewed": true,
+      "intent": "体积云着色器主体：相机固定原点按 yaw+orbit*t / pitch / roll 构建视线，与水平云板 [altitude, altitude+thick] 解析求交，使用基于 gl_FragCoord 无 sin 哈希的确定性逐像素抖动消除掠射条纹，按视距 0.25~0.9 倍远淡出、以层高包络调整 nzFbm3 实测分位数阈值（0.80..0.46）及窄过渡带 0.004+0.06*soft 采样密度，朝太阳走 4 步较松阈值估算自阴影，前向散射混合亮暗色并支持直通 alpha 透明底输出。",
+      "source_span": [
+        74,
+        256
+      ],
+      "source_hash": "sha256:23a307c6947379d3a6649261e448fd3fc1a5fd9d2ede11228637dbaa08bd7103",
+      "source_anchor": "const FRAG = `"
+    },
+    {
+      "item": "volumetricCloudDef",
+      "reviewed": true,
+      "intent": "注册体积云 realtime 生成器（id: volumetric-cloud，fragment 拼接 NOISE_GLSL+FRAG）：暴露云层高度/厚度/云量/密度/尺度/阶数/柔和度/视距、流速流向种子、相机三轴姿态/视野/环绕/移轴、阳光方位与自阴影、步数(16..64 默认48)、背景模式及默认 auto 分辨率；setUniforms 对厚度/尺度/视距做下限防护防止除零或 NaN。",
+      "source_span": [
+        258,
+        476
+      ],
+      "source_hash": "sha256:d354d82b6cb3bcd2f5b980f28a31494218c9fc5503584af8b14734cbf0ffcd24",
+      "source_anchor": "export const volumetricCloudDef: GeneratorDef = {"
+    }
+  ]
+}

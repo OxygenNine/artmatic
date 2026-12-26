@@ -1,0 +1,115 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "music-store.ts",
+  "specs": [
+    {
+      "item": "AnalysisClip",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        22,
+        28
+      ],
+      "tree_path": "interface.AnalysisClip",
+      "source_hash": "sha256:bd1cc0dc1ee99893f5be08b67b4a88c8ec78c92c5b0c77490368df92d04577b8",
+      "source_anchor": "export interface AnalysisClip {"
+    },
+    {
+      "item": "pickAnalysisClip",
+      "reviewed": true,
+      "intent": "从工程音频轨挑选待分析片段：指定 clipId 时精确查找匹配音频片段，否则按时长最长、起点最早、id 字典序最小的顺序确定性选出一条；无匹配时返回 null。",
+      "source_span": [
+        37,
+        69
+      ],
+      "tree_path": "fn.pickAnalysisClip",
+      "source_hash": "sha256:b8666215f98413ab99e4b8b8dfae2d5ed1d1cac9c007ebdacf3f30b43628ea7f",
+      "source_anchor": "export function pickAnalysisClip(project: Project, clipId?: string): AnalysisClip | null {"
+    },
+    {
+      "item": "mapKey",
+      "reviewed": true,
+      "intent": "将片段 assetId、起止/入点、拍网格（bpm/offset/beatsPerBar）、分析窗口与 minBars 拼成唯一缓存键。",
+      "source_span": [
+        75,
+        88
+      ],
+      "tree_path": "fn.mapKey",
+      "source_hash": "sha256:e2d7a885003d3ed6c2ba039782c17cd5889391db2709738c9f553d24a379b55b",
+      "source_anchor": "function mapKey(clip: AudioClip, grid: BeatGrid, win: AnalysisClip, minBars: number): string {"
+    },
+    {
+      "item": "musicMapFor",
+      "reviewed": true,
+      "intent": "同步获取当前工程对应片段的 MusicMap；若缓冲或离线分析未就绪返回 null，缓存未命中时调用 buildMusicMap 并维护最多 6 份的插入序 FIFO 缓存。",
+      "source_span": [
+        94,
+        129
+      ],
+      "tree_path": "fn.musicMapFor",
+      "source_hash": "sha256:96939677da00441a8d029827327d0cd5275fbda83dc5935f411fe23523ca598b",
+      "source_anchor": "export function musicMapFor("
+    },
+    {
+      "item": "clearMusicMaps",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        132,
+        134
+      ],
+      "tree_path": "fn.clearMusicMaps",
+      "source_hash": "sha256:66cf1785df80526109c4627182b45c0e24fcaefc6a2293ff7ee179f90fb9bd1a",
+      "source_anchor": "export function clearMusicMaps(): void {"
+    },
+    {
+      "item": "MusicMoment",
+      "reviewed": true,
+      "intent": "工程时刻 t 处的音乐地图采样值：所属段落序号、小节中心插值能量、段内归一化进度与入口边界新奇度。",
+      "source_span": [
+        137,
+        146
+      ],
+      "tree_path": "interface.MusicMoment",
+      "source_hash": "sha256:39fab1e554300ff61c870272ef67c2af24f58214fca0ab1f7a032828c00c33f9",
+      "source_anchor": "export interface MusicMoment {"
+    },
+    {
+      "item": "momentAt",
+      "reviewed": true,
+      "intent": "查询工程时刻 t 在 MusicMap 中的位置；无段落时返回全 0，否则定位所在段落并计算夹入 [0, 1] 的段内进度与插值能量。",
+      "source_span": [
+        148,
+        159
+      ],
+      "tree_path": "fn.momentAt",
+      "source_hash": "sha256:01b755b3fa972642887648b154b7a88a5a96a8efc90983094ef82861ac692b5f",
+      "source_anchor": "export function momentAt(map: MusicMap, t: number): MusicMoment {"
+    },
+    {
+      "item": "lastStartingAt",
+      "reviewed": true,
+      "intent": "二分查找已按 start 升序排列的列表中最后一个 start <= t 的下标；全部晚于 t 时返回 0。",
+      "source_span": [
+        162,
+        176
+      ],
+      "tree_path": "fn.lastStartingAt",
+      "source_hash": "sha256:03574eabb95ca1babe5553e845fc7f863a63ca569a249ede763ab8fc70cfc911",
+      "source_anchor": "function lastStartingAt(rows: readonly { start: number }[], t: number): number {"
+    },
+    {
+      "item": "energyAt",
+      "reviewed": true,
+      "intent": "在当前小节与下一小节的中心时刻之间对小节 energy 做夹入 [0, 1] 的线性插值，无下一小节或中心重合时取当小节值，空表返回 0。",
+      "source_span": [
+        178,
+        190
+      ],
+      "tree_path": "fn.energyAt",
+      "source_hash": "sha256:2e7118401b126a547fa264b2a26dd9967c828dec388e7c573d00b309e835bf6f",
+      "source_anchor": "function energyAt(map: MusicMap, t: number): number {"
+    }
+  ]
+}

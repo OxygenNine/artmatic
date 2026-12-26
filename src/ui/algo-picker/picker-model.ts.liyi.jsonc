@@ -1,0 +1,161 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "picker-model.ts",
+  "specs": [
+    {
+      "item": "Translate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        30
+      ],
+      "tree_path": "type.Translate",
+      "source_hash": "sha256:2103a45917e2065861b8f265e2720f6a457e34930109d52c3edd54a71c196cb8",
+      "source_anchor": "export type Translate = (key: MessageKey) => string;"
+    },
+    {
+      "item": "AlgoView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        32
+      ],
+      "tree_path": "type.AlgoView",
+      "source_hash": "sha256:5fc1a1f672df3f34dd0048d887333c426358f5359938fdd9625f2279cb5a7ec0",
+      "source_anchor": "export type AlgoView = 'grid' | 'list';"
+    },
+    {
+      "item": "AlgoSort",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        33
+      ],
+      "tree_path": "type.AlgoSort",
+      "source_hash": "sha256:f4c918d2095d7d1756ea2c0e5a06a40979db42c7182e434b9683376b71b2b3ac",
+      "source_anchor": "export type AlgoSort = 'default' | 'name';"
+    },
+    {
+      "item": "ALGO_SORTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:e745694a6b7529398b1d0aad337abf5b3ee807c1fbc059a4936bd0dfc5a92d55",
+      "source_anchor": "export const ALGO_SORTS: AlgoSort[] = ['default', 'name'];"
+    },
+    {
+      "item": "AlgoItem",
+      "reviewed": true,
+      "intent": "算法生成器选择器的单个条目模型，记录 id、本地化名称/说明、生成器种类、归档标记、所属浏览分组、来源插件及预折叠搜索串。",
+      "source_span": [
+        46,
+        67
+      ],
+      "tree_path": "interface.AlgoItem",
+      "source_hash": "sha256:a90530e777661ce29f00d46c30f993285452b12522217b7710d25aafe73bb757",
+      "source_anchor": "export interface AlgoItem {"
+    },
+    {
+      "item": "buildItems",
+      "reviewed": true,
+      "intent": "遍历已注册算法生成器，解析目录或插件定义中的名称与说明、强制归档项落入 archive 组并拼接包含拼音的搜索索引串。",
+      "source_span": [
+        70,
+        90
+      ],
+      "tree_path": "fn.buildItems",
+      "source_hash": "sha256:32b2110154afa10f4c01cf8da1ac3209c6e4dec48946b0c23414beca3a096126",
+      "source_anchor": "export function buildItems(tr: Translate): AlgoItem[] {"
+    },
+    {
+      "item": "AlgoFilterState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        92,
+        94
+      ],
+      "tree_path": "interface.AlgoFilterState",
+      "source_hash": "sha256:238c1e172b7a0aa01def7178ecc16953b0655fe0728fc50c5acd12eeee6746a2",
+      "source_anchor": "export interface AlgoFilterState {"
+    },
+    {
+      "item": "EMPTY_ALGO_FILTER",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        96,
+        96
+      ],
+      "source_hash": "sha256:17f9bea5b712fdd9dd82be7480235f309af5b9e0862362ae616865b46a072e85",
+      "source_anchor": "export const EMPTY_ALGO_FILTER: AlgoFilterState = { query: '' };"
+    },
+    {
+      "item": "filterItems",
+      "reviewed": true,
+      "intent": "按小写关键字对 AlgoItem.haystack 执行子串过滤；空查询返回原数组浅拷贝。",
+      "source_span": [
+        99,
+        103
+      ],
+      "tree_path": "fn.filterItems",
+      "source_hash": "sha256:1f4ed1fd12d5a997ac6be6bb614275c62316932e5bae8be181b6f56df5a3c3ac",
+      "source_anchor": "export function filterItems(items: readonly AlgoItem[], f: AlgoFilterState): AlgoItem[] {"
+    },
+    {
+      "item": "sortItems",
+      "reviewed": true,
+      "intent": "按排序模式对算法条目重排：name 模式按中文拼音本地化序（再按 id），default 保持注册表顺序。",
+      "source_span": [
+        106,
+        112
+      ],
+      "tree_path": "fn.sortItems",
+      "source_hash": "sha256:d1b4ea9fbfcf27450cbc20ea4de093e6a6f73705faf5f23cbe4c211db61c2de1",
+      "source_anchor": "export function sortItems(items: readonly AlgoItem[], sort: AlgoSort): AlgoItem[] {"
+    },
+    {
+      "item": "labelOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        115,
+        117
+      ],
+      "tree_path": "fn.labelOf",
+      "source_hash": "sha256:af14d56b1870e9a8255e297a96fdf5ba2855521466945cbf92299ac619dbac92",
+      "source_anchor": "export function labelOf(items: readonly AlgoItem[], id: string): string | null {"
+    },
+    {
+      "item": "AlgoGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        120,
+        124
+      ],
+      "tree_path": "interface.AlgoGroup",
+      "source_hash": "sha256:fb33a8ae9ec2d2c9c9497d8518f485501038a8422b9d8777fa13c693f9c0e342",
+      "source_anchor": "export interface AlgoGroup {"
+    },
+    {
+      "item": "groupItems",
+      "reviewed": true,
+      "intent": "按 ALGO_GROUPS 固定顺序将非归档生成器分组并忽略空组，若存在已归档条目则将其固定置于末尾归档组。",
+      "source_span": [
+        136,
+        157
+      ],
+      "tree_path": "fn.groupItems",
+      "source_hash": "sha256:8caffec60c1605ae13b079e5e0ec2d00381f1263b63ce3583a3ca0dd7210c9d3",
+      "source_anchor": "export function groupItems(items: readonly AlgoItem[], tr: Translate): AlgoGroup[] {"
+    }
+  ]
+}

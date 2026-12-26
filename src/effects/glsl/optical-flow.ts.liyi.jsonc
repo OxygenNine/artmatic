@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "optical-flow.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "流场着色器定义（用 floats('amount', 'speed') 绑定）：以 3px 步长用 4 阶中心差分求取画面亮度梯度 (gx, gy)，取其旋度 (-gy, gx) 构造顺沿轮廓的无散流场并叠加随 t = u_time * u_speed * 0.2 演化的双频正余弦漂移；经软归一化后按步长 r * (1.0 + u_amount * 6.0) 逆向步进 10 次并做 exp(-2.2 * i / 9) 指数加权 LIC 累积，最后相对均值亮度将饱和度拉伸 1.35 倍后 clamp 输出。",
+      "source_span": [
+        15,
+        72
+      ],
+      "source_hash": "sha256:2d547e34b689819c2a7aba557d28988153e7a86d4ff1ab2f47e4f321b1b52c08",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

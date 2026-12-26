@@ -1,0 +1,115 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "codegen.ts",
+  "specs": [
+    {
+      "item": "CodegenResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        41
+      ],
+      "tree_path": "interface.CodegenResult",
+      "source_hash": "sha256:55402e81d0bbaf357ce1d1ce39f51c996014a9011957d76a2f4714049511f512",
+      "source_anchor": "export interface CodegenResult {"
+    },
+    {
+      "item": "hexColor",
+      "reviewed": true,
+      "intent": "将 #rgb 或 #rrggbb 颜色展开并转换为 0xrrggbb 十六进制数字字面量。",
+      "source_span": [
+        48,
+        53
+      ],
+      "tree_path": "fn.hexColor",
+      "source_hash": "sha256:94474b3766a3cffe249da0bb600b5f811e31ec7f454d1d99d905cdfe7056c711",
+      "source_anchor": "function hexColor(hex: string): string {"
+    },
+    {
+      "item": "hexOrDefault",
+      "reviewed": true,
+      "intent": "校验颜色是否为 3 或 6 位十六进制格式，无效时回退 fallback。",
+      "source_span": [
+        56,
+        58
+      ],
+      "tree_path": "fn.hexOrDefault",
+      "source_hash": "sha256:a193b2845f43bbb369cedcea71f4541d9731e31e38aff902cade1df4a496b24f",
+      "source_anchor": "function hexOrDefault(color: string, fallback: string): string {"
+    },
+    {
+      "item": "materialExpr",
+      "reviewed": true,
+      "intent": "将 LayoutMaterial 与双面标志序列化为 THREE.MeshStandardMaterial 构造表达式（含透明与非黑自发光）。",
+      "source_span": [
+        60,
+        72
+      ],
+      "tree_path": "fn.materialExpr",
+      "source_hash": "sha256:0dec5b571a0f97a46061ad4058bbb99489acd452ae6423e6f10de3f615ab1f5c",
+      "source_anchor": "function materialExpr(m: LayoutMaterial, doubleSided: boolean): string {"
+    },
+    {
+      "item": "genSpecs",
+      "reviewed": true,
+      "intent": "按顺序收集节点下所有未隐藏的 gen 子节点规格。",
+      "source_span": [
+        75,
+        82
+      ],
+      "tree_path": "fn.genSpecs",
+      "source_hash": "sha256:00617d006bc51fa2987e609bd863c1adf69e3c713013df5a75391f3eb8f786ee",
+      "source_anchor": "function genSpecs(node: LayoutNode): GenSpec[] {"
+    },
+    {
+      "item": "bakeArray",
+      "reviewed": true,
+      "intent": "将几何展开为非索引形式并补齐法线，把位置与法线 Float32 拼接后按 base64 编码生成 baked(...) 声明。",
+      "source_span": [
+        85,
+        102
+      ],
+      "tree_path": "fn.bakeArray",
+      "source_hash": "sha256:5b3e3d0f6b85cff821014bf2fab67844f6b123c4d67ed56eae3e7daed30b3ddb",
+      "source_anchor": "function bakeArray(geo: THREE.BufferGeometry, name: string, counter: number): string {"
+    },
+    {
+      "item": "nativeGeometry",
+      "reviewed": true,
+      "intent": "将可直接映射为 three 内置几何构造器的 11 种基础形状转为构造表达式，其余返回 null 走顶点烘焙。",
+      "source_span": [
+        105,
+        136
+      ],
+      "tree_path": "fn.nativeGeometry",
+      "source_hash": "sha256:da63671545cb1727651f8f498ebff9cdd2a05e17417d13b5f13af70961fd015b",
+      "source_anchor": "function nativeGeometry(type: ShapeType, p: Record<string, number | string>): string | null {"
+    },
+    {
+      "item": "layoutToThreeCode",
+      "reviewed": true,
+      "intent": "将 Layout3DDoc 转为 create(THREE, ctx) 片段源码（含 baked 解码器、与 build.ts 同公式太阳/冷色补光/环境光、相机及节点树/元素光源），超 THREE_CODE_MAX_CHARS 时置 ok:false 拒绝转换。",
+      "source_span": [
+        138,
+        299
+      ],
+      "tree_path": "fn.layoutToThreeCode",
+      "source_hash": "sha256:c13c07e317c0708a7f64a6b4a3597ae9e522d0474c6a8798cb5c38bc415d36a8",
+      "source_anchor": "export function layoutToThreeCode(doc: Layout3DDoc): CodegenResult {"
+    },
+    {
+      "item": "collectParts",
+      "reviewed": true,
+      "intent": "递归将布尔子树摊平为局部世界矩阵与构建几何的输入列表（忽略 gen 与 light，嵌套 bool 递归求值），返回整体布尔是否未超限。",
+      "source_span": [
+        302,
+        348
+      ],
+      "tree_path": "fn.collectParts",
+      "source_hash": "sha256:5c93d631d43c9c9acf29e3239141b7a682b1e5cfe9e1f0bcf684b2f2494405da",
+      "source_anchor": "function collectParts("
+    }
+  ]
+}

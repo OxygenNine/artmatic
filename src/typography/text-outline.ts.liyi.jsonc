@@ -1,0 +1,127 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "text-outline.ts",
+  "specs": [
+    {
+      "item": "TextOutlineItem",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        74
+      ],
+      "tree_path": "interface.TextOutlineItem",
+      "source_hash": "sha256:a0505094f931a6d30705a051958646c30226bc813f54f6ae4b418e8cf7cf8356",
+      "source_anchor": "export interface TextOutlineItem {"
+    },
+    {
+      "item": "TextOutlineFailure",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        76,
+        90
+      ],
+      "tree_path": "type.TextOutlineFailure",
+      "source_hash": "sha256:d677b30e239c568c382d4f8e8ac57e4874a7236eec0c036b2f1a9363cb160ac3",
+      "source_anchor": "export type TextOutlineFailure ="
+    },
+    {
+      "item": "TextOutlineOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        92,
+        97
+      ],
+      "tree_path": "interface.TextOutlineOptions",
+      "source_hash": "sha256:9375e40865a4d3e1e76e760fb9c590b3fcd4dd1be73b25ba8321f3842dbef2da",
+      "source_anchor": "export interface TextOutlineOptions {"
+    },
+    {
+      "item": "TextOutlineResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        99,
+        101
+      ],
+      "tree_path": "type.TextOutlineResult",
+      "source_hash": "sha256:494f05f0ad79a750fdf8ad9b275906b4c3a738f4f40b2f68e9d6023a7568b6d5",
+      "source_anchor": "export type TextOutlineResult ="
+    },
+    {
+      "item": "needsBox",
+      "reviewed": true,
+      "intent": "判定文本元素是否存在可见文本框底色或宽度大于 0 的文本框描边。",
+      "source_span": [
+        104,
+        109
+      ],
+      "tree_path": "fn.needsBox",
+      "source_hash": "sha256:f6dd847ded4f4369d3f2c5fef0cf59e24a83bc1d766e3397235eb1bd5d3c00bc",
+      "source_anchor": "function needsBox(el: TextElement): boolean {"
+    },
+    {
+      "item": "rectSub",
+      "reviewed": true,
+      "intent": "由矩形坐标生成闭合四顶点直角 SubPath。",
+      "source_span": [
+        112,
+        122
+      ],
+      "tree_path": "fn.rectSub",
+      "source_hash": "sha256:c5b3cc6eb02c9efb50f4b23f615da0dd065d34ecc289e1da7e715d493417d54f",
+      "source_anchor": "function rectSub(x: number, y: number, w: number, h: number): SubPath {"
+    },
+    {
+      "item": "RunPlan",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        124,
+        135
+      ],
+      "tree_path": "interface.RunPlan",
+      "source_hash": "sha256:b2ede2a4c5dc0ae98f45b6750fab7ec68bc202d0e11f0665c4cb2e368f2a35ff",
+      "source_anchor": "interface RunPlan {"
+    },
+    {
+      "item": "GlyphBucket",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        137,
+        140
+      ],
+      "tree_path": "interface.GlyphBucket",
+      "source_hash": "sha256:8014021acf82d356321a3a102576b4c1a6ca3297c5912c49c2a92990fc95a172",
+      "source_anchor": "interface GlyphBucket {"
+    },
+    {
+      "item": "outlineTextElement",
+      "reviewed": true,
+      "intent": "将横排 TextElement 转为局部像素路径图层（box → highlight → glyph → decoration）：先从 FontRegistry 与 Local Font Access 解析 SFNT 字节并拦截缺失/未授权/合成粗斜体（变量字体按 wght 轴实例化）；再建离屏 DOM 经 Range.getClientRects() 取逐字符排版位置与 ascent 基线，用 HarfBuzz 提取字形轮廓并按颜色分桶（缺字即拒），最后按 Chrome 实测度量生成高亮与装饰线矩形并拼接先文字后元素的阴影链。",
+      "source_span": [
+        142,
+        513
+      ],
+      "tree_path": "fn.outlineTextElement",
+      "source_hash": "sha256:cc5322259bfa22d848a5f5409f9aa3b1cb04da3ba6cae3cb67d01014c1a83c8a",
+      "source_anchor": "export async function outlineTextElement("
+    },
+    {
+      "item": "cssEscape",
+      "reviewed": true,
+      "intent": "对元素 id 做 CSS 选择器转义，优先使用 CSS.escape 并提供反斜杠/引号兜底。",
+      "source_span": [
+        516,
+        519
+      ],
+      "tree_path": "fn.cssEscape",
+      "source_hash": "sha256:bc1df5b54a2c27efafbb9fe70d5598d91c8be83ad875d4fb8e8ffa6afe2a718b",
+      "source_anchor": "function cssEscape(value: string): string {"
+    }
+  ]
+}

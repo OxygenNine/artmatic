@@ -1,0 +1,153 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "horizon.ts",
+  "specs": [
+    {
+      "item": "HorizonStyle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        54,
+        67
+      ],
+      "tree_path": "interface.HorizonStyle",
+      "source_hash": "sha256:13ba7ebed7457c5e5bd3dd9bd7ae0c02ab23451854d8f9fe6906a9ec3a17b033",
+      "source_anchor": "export interface HorizonStyle {"
+    },
+    {
+      "item": "HORIZON_STYLES",
+      "reviewed": true,
+      "intent": "五种视觉风格（scifi/vapor/voxel/scope/ps1）的配色与三组连续系数（u_fx/u_retro/u_look）配置表，供 JS 侧查表驱动单套着色公式。",
+      "source_span": [
+        69,
+        110
+      ],
+      "source_hash": "sha256:132a5d537e291e2b4a913301cf3f7160e99853bb7aae8d56f7cd7888989227e1",
+      "source_anchor": "export const HORIZON_STYLES: Record<string, HorizonStyle> = {"
+    },
+    {
+      "item": "HORIZON_STYLE_FALLBACK",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        113,
+        113
+      ],
+      "source_hash": "sha256:8d7175b78360f08d7219664e806e5dd24834cbb650a0445ea812f418f3680bd0",
+      "source_anchor": "export const HORIZON_STYLE_FALLBACK = 'scifi';"
+    },
+    {
+      "item": "HORIZON_STYLE_OPTIONS",
+      "reviewed": true,
+      "intent": "地平线风格下拉框选项表，映射五种风格的显示文案键与值。",
+      "source_span": [
+        115,
+        121
+      ],
+      "source_hash": "sha256:0979116d8a4a49c4704e9e005b3da8cab31ed26509eb8d1da3852600b193ced1",
+      "source_anchor": "export const HORIZON_STYLE_OPTIONS: SelectParam['options'] = ["
+    },
+    {
+      "item": "HORIZON_OCTAVES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        124,
+        124
+      ],
+      "source_hash": "sha256:4a2f10aa806249acf516112fdc6851ae7917488d4a95ab7fa3ad8924d097aaa5",
+      "source_anchor": "export const HORIZON_OCTAVES: Record<string, number> = { '2': 2, '3': 3, '4': 4 };"
+    },
+    {
+      "item": "DECL",
+      "reviewed": true,
+      "intent": "地平线高度场与水面辅助 GLSL 声明块：含风格 vec4/颜色 uniform、地形 fbm（nzCentered 拉开动态范围、连续台地阶梯与远场压平至水面）及波浪水面高度函数。",
+      "source_span": [
+        128,
+        204
+      ],
+      "source_hash": "sha256:fd1edbe7e89742d4712b9788e1dc5b121a61e752dbff3a54735ae50ca83d1937",
+      "source_anchor": "const DECL = `"
+    },
+    {
+      "item": "SDF",
+      "reviewed": true,
+      "intent": "地形与水面联合 SDF sdHorizon(vec3)：对高度差乘以 0.42 保守系数防过估，返回带陆/水材质号与空气辉光的 vec3。",
+      "source_span": [
+        206,
+        225
+      ],
+      "source_hash": "sha256:df609790a5301506b783962da9e5d81adf5066cc95cb99577163b56d7eedb6f2",
+      "source_anchor": "  vec2 w = horizonWorld(p);"
+    },
+    {
+      "item": "CAM",
+      "reviewed": true,
+      "intent": "掠飞相机、太阳方向与大气天空（含可调条纹落日盘）GLSL 块，相机保持局部原点且高度随脚下地形抬升。",
+      "source_span": [
+        227,
+        264
+      ],
+      "source_hash": "sha256:c456fcae007455037dafef7ac0733063204af45411c414a0f5334e5cba9fa99b",
+      "source_anchor": "  vec2 w0 = horizonWorld(vec3(0.0));"
+    },
+    {
+      "item": "MAIN",
+      "reviewed": true,
+      "intent": "地平线 sdfSample 主着色流程：向下射线走 sdfMarchMat 并在未命中时解析求交海平面，混合水面反射与底座色、解析计算像素尺度网格/等高线宽并按距离淡出，末尾叠加扫描线、色阶量化与确定性抖动。",
+      "source_span": [
+        266,
+        361
+      ],
+      "source_hash": "sha256:3367f8f1e7563339b80d7e703652517412325863b821c1cb0cd59e9d8c4da641",
+      "source_anchor": "  vec3 eye;"
+    },
+    {
+      "item": "HORIZON_FRAG",
+      "reviewed": true,
+      "intent": "拼接 NOISE_GLSL、sdfKernelMaterial('sdHorizon')、地形/相机/主着色块与 SDF_AA_MAIN 的地平线完整片元源码。",
+      "source_span": [
+        363,
+        364
+      ],
+      "source_hash": "sha256:cfc1cc02128543658187f384c2ac3502b1654a2c3f807509fda2cb82ec4daa8c",
+      "source_anchor": "export const HORIZON_FRAG ="
+    },
+    {
+      "item": "qualityParams",
+      "reviewed": true,
+      "intent": "复用 sdfQualityParams(72) 并调整适应掠飞高度场的 stepScale=0.5、maxDist=46、eps=0.0025 与 fov=1.0。",
+      "source_span": [
+        368,
+        377
+      ],
+      "tree_path": "fn.qualityParams",
+      "source_hash": "sha256:866fe1d86cc561d55cf638b1c667729366e35b52cf8b3c8cdc7b96bd0086887e",
+      "source_anchor": "function qualityParams(): ParamDef[] {"
+    },
+    {
+      "item": "range",
+      "reviewed": true,
+      "intent": "构造带显式 MessageKey 校验的 range 参数定义局部辅助函数。",
+      "source_span": [
+        380,
+        389
+      ],
+      "tree_path": "fn.range",
+      "source_hash": "sha256:7e5de761899d1aa804b96b3b4a7da60009306aca7b7223e3abe2d6bf7b7e936b",
+      "source_anchor": "function range("
+    },
+    {
+      "item": "horizonDef",
+      "reviewed": true,
+      "intent": "地平线（horizon）realtime 生成器定义：声明风格选择、地形/海平面/运镜/太阳方位参数，并将 HORIZON_STYLES 全量通道及弧度化视角参数派发至 uniform。",
+      "source_span": [
+        391,
+        485
+      ],
+      "source_hash": "sha256:2a5a82c037048888ee4ca843fb9866402227e7fcc529a1035275255b66ea8f69",
+      "source_anchor": "export const horizonDef: GeneratorDef = {"
+    }
+  ]
+}

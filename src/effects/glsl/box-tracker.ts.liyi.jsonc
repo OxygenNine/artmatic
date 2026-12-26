@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "box-tracker.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "声明 stateful: true 的方框跟踪合成与框内效果着色器（引入 HSV_GLSL），配合 CPU 侧 BoxTracker 绑定的 u_overlay、u_boxCount、u_boxA[12]（GL 空间中心与半宽高）及 u_boxFade[12] 运行。boxMask 计算最多 12 个框带 1.5px 羽化的最大并集掩码并乘每框 u_boxFade[i]；当掩码与 u_interiorStrength 有效且 u_interior!=0 时，interiorFx 对框内像素按模式应用反色(1)、Rec.709 灰度(2)、0.5 二值化(3)、4 级量化(4)、HSV 色相 +0.35 偏移(5)、u_interiorScale 像素化(6)、3px RGB 横向错位(7)、正弦扫描线(8) 或邻域亮度差分轮廓(9)；最终以 straight alpha over 叠加 u_overlay 并取 max(src.a, ov.a)。",
+      "source_span": [
+        36,
+        137
+      ],
+      "source_hash": "sha256:9c9a5c5455a33f99728dfba71ad6385713bb7dd8aa20698a0dc77473aee2e5a0",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

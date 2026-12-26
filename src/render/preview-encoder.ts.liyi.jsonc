@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/preview-encoder.ts",
+  "specs": [
+    {
+      "item": "BakeOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        37
+      ],
+      "tree_path": "interface.BakeOptions",
+      "source_hash": "sha256:8e7201405f86fa5a8137a1bd93acb7f4d2f26925b71ea310729802143420d660",
+      "source_anchor": "export interface BakeOptions {"
+    },
+    {
+      "item": "BakeStep",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        43
+      ],
+      "tree_path": "interface.BakeStep",
+      "source_hash": "sha256:e4b3b6e8bbb0b4940cf0a45905df6699c8b53cfac259528a36a25638804f4806",
+      "source_anchor": "export interface BakeStep {"
+    },
+    {
+      "item": "BakeSession",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        56
+      ],
+      "tree_path": "interface.BakeSession",
+      "source_hash": "sha256:afa8c382f61af7496854e31a4d8bbb0486a5f82a5e2ca26962f27b10618ac5f9",
+      "source_anchor": "export interface BakeSession {"
+    },
+    {
+      "item": "openBake",
+      "reviewed": true,
+      "intent": "开启一段预览 MP4 离屏烘焙会话：校验偶化输出尺寸与 H.264 编码器可用性，配置无音轨样本模式的 Mp4Sink 并重置 BakeSurface；step() 从 prepareFrame 起计入主线程耗时、经离屏面渲染并校验尺寸一致性、按片内时间戳提交 VideoSample 受编码器背压等待；finish()/cancel() 确保释放会话与离屏资源。",
+      "source_span": [
+        62,
+        169
+      ],
+      "tree_path": "fn.openBake",
+      "source_hash": "sha256:8a09fcb5774e65af711b67355c1268f627b491c0d70d6ba01854058a8f90b6fa",
+      "source_anchor": "export async function openBake("
+    }
+  ]
+}

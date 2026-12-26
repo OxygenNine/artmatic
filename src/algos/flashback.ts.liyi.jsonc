@@ -1,0 +1,89 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "flashback.ts",
+  "specs": [
+    {
+      "item": "FLASHBACK_ID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        41
+      ],
+      "source_hash": "sha256:8c942420557f41a00acbd9408d777461a41cc5608f122104bfb678b2823be195",
+      "source_anchor": "export const FLASHBACK_ID = 'flashback';"
+    },
+    {
+      "item": "RecallWindow",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        44,
+        47
+      ],
+      "tree_path": "interface.RecallWindow",
+      "source_hash": "sha256:2c7e24132801134a842f5f7428718e5e2fa3e57803ef6ebf6841dce620090a41",
+      "source_anchor": "export interface RecallWindow {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        59
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:338d78fd85e9eb3db99dd53099b1a36ef536f5a50953a686470ad3dc179b6dba",
+      "source_anchor": "function num(v: unknown, fallback: number): number {"
+    },
+    {
+      "item": "recallWindowOf",
+      "reviewed": true,
+      "intent": "根据片段起始时间与 back/gap 参数计算时间轴回溯窗口 [from, to]（始终钳在片段头之前，back<=0 表示回到 0，窗口短于 1/240 秒返回 null）。",
+      "source_span": [
+        71,
+        80
+      ],
+      "tree_path": "fn.recallWindowOf",
+      "source_hash": "sha256:e81d6bfbe7a78bbafab879b8233c9c1da73fba5c98ca90351ee81b26fc51667c",
+      "source_anchor": "export function recallWindowOf("
+    },
+    {
+      "item": "recallTimeOf",
+      "reviewed": true,
+      "intent": "将当前绝对时刻 t 沿片段时长倒序映射到回溯窗口内（进度 0 取 win.to，进度 1 取 win.from，越界钳至端点）。",
+      "source_span": [
+        88,
+        97
+      ],
+      "tree_path": "fn.recallTimeOf",
+      "source_hash": "sha256:137fdda0034ad1e556da9412e01fdd7f8079059c1d073e60cd3940a2e5728b32",
+      "source_anchor": "export function recallTimeOf("
+    },
+    {
+      "item": "recallFrameOf",
+      "reviewed": true,
+      "intent": "按工程 fps 将回溯时间秒数量化为非负整数帧号（fps 非法时回退 1）。",
+      "source_span": [
+        100,
+        104
+      ],
+      "tree_path": "fn.recallFrameOf",
+      "source_hash": "sha256:bd9e3f4ffb4907ebd8822040e4756cbde48470636aec0718147037b69141b025",
+      "source_anchor": "export function recallFrameOf(sec: number, fps: number): number {"
+    },
+    {
+      "item": "flashbackDef",
+      "reviewed": true,
+      "intent": "闪回（flashback）recall 型生成器定义：仅声明 back 与 gap 两个参数，由宿主重渲过去帧内容。",
+      "source_span": [
+        111,
+        116
+      ],
+      "source_hash": "sha256:91ec330f43e81e78582c63c87984a959a313ebdf61f15628ddf742b026b329fd",
+      "source_anchor": "export const flashbackDef: GeneratorDef = {"
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/mask.ts",
+  "specs": [
+    {
+      "item": "MaskChannel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        36
+      ],
+      "tree_path": "type.MaskChannel",
+      "source_hash": "sha256:59f791928baaf0a1b65a21795917e9566736c1037d8b67400c1628915979e77e",
+      "source_anchor": "export type MaskChannel = 'luma' | 'alpha' | 'r' | 'g' | 'b';"
+    },
+    {
+      "item": "MASK_CHANNELS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:c6c211fdf30284cda8f8aca92fb79153ab57f30a9a98c4e2498a099cf2b83761",
+      "source_anchor": "export const MASK_CHANNELS: readonly MaskChannel[] = ['luma', 'alpha', 'r', 'g', 'b'];"
+    },
+    {
+      "item": "MASK_CHANNEL_INDEX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        41,
+        47
+      ],
+      "source_hash": "sha256:d698c95c59be3daac0c527d7056a22f6bc2b4bc1acd7fc03704f9878841fb9c2",
+      "source_anchor": "export const MASK_CHANNEL_INDEX: Record<MaskChannel, number> = {"
+    },
+    {
+      "item": "MASK_INPUT_KEY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        53
+      ],
+      "source_hash": "sha256:41a181f1e5cc97eedfeaee54395fbd2590adee27b92109a2e4f2b5274ee00e44",
+      "source_anchor": "export const MASK_INPUT_KEY = 'mask';"
+    },
+    {
+      "item": "MAX_MASK_DEPTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        59,
+        59
+      ],
+      "source_hash": "sha256:f28eb00f0dc4c0f5a1393d23a3c4b2c5c41e00fedb7d811d2761a67902332d92",
+      "source_anchor": "export const MAX_MASK_DEPTH = 8;"
+    },
+    {
+      "item": "MaskRef",
+      "reviewed": true,
+      "intent": "特效实例外部蒙版引用联合类型；{ kind: 'none' } 显式表示被清空的引用以区别于从未设置。",
+      "source_span": [
+        68,
+        71
+      ],
+      "tree_path": "type.MaskRef",
+      "source_hash": "sha256:269ac685686e897d52b2c94501ba72d0226d9a41f6c06723c43ad736e01bfe37",
+      "source_anchor": "export type MaskRef ="
+    },
+    {
+      "item": "isMaskChannel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        73,
+        75
+      ],
+      "tree_path": "fn.isMaskChannel",
+      "source_hash": "sha256:df444d05db0ad56a3ab1c44eb24abd232bc51e62ebb053fdaa331d40c8979d57",
+      "source_anchor": "export function isMaskChannel(v: unknown): v is MaskChannel {"
+    },
+    {
+      "item": "maskRefTarget",
+      "reviewed": true,
+      "intent": "将 MaskRef 归一化为实际待采样的 clip/asset 目标及布尔 invert；'none' 或空值返回 null。",
+      "source_span": [
+        78,
+        85
+      ],
+      "tree_path": "fn.maskRefTarget",
+      "source_hash": "sha256:209aaf2533ed0642a913a12154a85f5f89c53432bce306600f41960bebe3c996",
+      "source_anchor": "export function maskRefTarget("
+    },
+    {
+      "item": "maskRefOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        88,
+        90
+      ],
+      "tree_path": "fn.maskRefOf",
+      "source_hash": "sha256:8d78216ceacafeac5844681ec4520c54ec92fe9e888240e9ac8fac362687c86b",
+      "source_anchor": "export function maskRefOf(inst: { inputs?: Record<string, MaskRef> }): MaskRef | null {"
+    },
+    {
+      "item": "sanitizeMaskRef",
+      "reviewed": true,
+      "intent": "严格校验原始蒙版引用对象（类型、非空 ID、合法通道与可选布尔 invert），非法返回 null。",
+      "source_span": [
+        97,
+        114
+      ],
+      "tree_path": "fn.sanitizeMaskRef",
+      "source_hash": "sha256:2554d486680dbeb3d9d2752714e9bdd1434e04aa0942ef8a29f3eb8528b77110",
+      "source_anchor": "export function sanitizeMaskRef(raw: unknown): MaskRef | null {"
+    },
+    {
+      "item": "clipMaskUses",
+      "reviewed": true,
+      "intent": "扫描工程内所有引用另一片段（kind === 'clip'）作为蒙版的特效实例列表。",
+      "source_span": [
+        131,
+        145
+      ],
+      "tree_path": "fn.clipMaskUses",
+      "source_hash": "sha256:1451b9507171ae612f04edc776b38a52334c689f64a2cbfdf90b63705805b5dd",
+      "source_anchor": "export function clipMaskUses(project: Project): ClipMaskUse[] {"
+    },
+    {
+      "item": "maskEdges",
+      "reviewed": true,
+      "intent": "构建片段间蒙版求值依赖有向图，同时包含引用边（effect → targetClip）与绑定边（source → boundEffect），并对重复边去重。",
+      "source_span": [
+        153,
+        168
+      ],
+      "tree_path": "fn.maskEdges",
+      "source_hash": "sha256:b06f01222e48663d15d489f484fc22f870dbeb80e756fe0ee883efd8d6e1b7d8",
+      "source_anchor": "export function maskEdges(project: Project): Map<string, string[]> {"
+    },
+    {
+      "item": "maskPathExists",
+      "reviewed": true,
+      "intent": "在依赖图中 BFS 判定是否存在从 from 到 to 的可达路径，超过 MAX_MASK_DEPTH 层仍未结束也视同成环返回 true。",
+      "source_span": [
+        180,
+        199
+      ],
+      "tree_path": "fn.maskPathExists",
+      "source_hash": "sha256:28e2f182294606cb15e5c010a1357b016340214ef78fe10b9b681b8b02f8f6bc",
+      "source_anchor": "export function maskPathExists("
+    },
+    {
+      "item": "maskRefCreatesCycle",
+      "reviewed": true,
+      "intent": "写入前置环检测：先将待写入边 ownerId → targetClipId 加入临时图，再判定目标能否绕回声明者（或过深）。",
+      "source_span": [
+        207,
+        215
+      ],
+      "tree_path": "fn.maskRefCreatesCycle",
+      "source_hash": "sha256:9c04b1148d66e1e108d1f7ee464301f1b9e482d39d9d2a9f55a5953be327532e",
+      "source_anchor": "export function maskRefCreatesCycle(project: Project, ownerId: string, targetClipId: string): boolean {"
+    },
+    {
+      "item": "dropMaskCycles",
+      "reviewed": true,
+      "intent": "打开工程时迭代将成环或超深的片段蒙版引用置为 { kind: 'none' }，保证工程可打开且渲染不陷入死循环。",
+      "source_span": [
+        227,
+        244
+      ],
+      "tree_path": "fn.dropMaskCycles",
+      "source_hash": "sha256:bb25d45e9ebfe32de6a02a7798788f0fb64f2eaf8671ec70c7949f6066d069cd",
+      "source_anchor": "export function dropMaskCycles(project: Project): number {"
+    },
+    {
+      "item": "sanitizeMaskInputs",
+      "reviewed": true,
+      "intent": "工程校验期间清理所有特效实例 inputs：移除非对象或未知键、删掉非法引用、将悬空引用置为 none 并消解环，返回修改数。",
+      "source_span": [
+        255,
+        307
+      ],
+      "tree_path": "fn.sanitizeMaskInputs",
+      "source_hash": "sha256:17981f7ea188213ba68d198b9528186e3c3e7c220684363ede204227aa36c211",
+      "source_anchor": "export function sanitizeMaskInputs(project: Project): number {"
+    }
+  ]
+}

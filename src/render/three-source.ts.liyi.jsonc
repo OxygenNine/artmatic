@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/three-source.ts",
+  "specs": [
+    {
+      "item": "threeGeneratorProvider",
+      "reviewed": true,
+      "intent": "将 ThreeResolver 适配为 ThreeSourceProvider：保留原片段的 id/start/end 以维护实例缓存与时间换算，同时剥离已由 AlgoRuntime.evalParams 求值过的 curves 与 mods 以防范围参数被重复求值，构造临时 three 类型 SourceClip 转发解析；resolve 为空时返回 null。",
+      "source_span": [
+        32,
+        57
+      ],
+      "tree_path": "fn.threeGeneratorProvider",
+      "source_hash": "sha256:dd1971e7d6cf3442253afd83d595e9bd31f3528521e3a0370db6b28213db2a20",
+      "source_anchor": "export function threeGeneratorProvider(resolve: ThreeResolver | null | undefined): ThreeSourceProvider {"
+    }
+  ]
+}

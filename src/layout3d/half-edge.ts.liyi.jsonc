@@ -1,0 +1,271 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "half-edge.ts",
+  "specs": [
+    {
+      "item": "MeshSoup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        37
+      ],
+      "tree_path": "interface.MeshSoup",
+      "source_hash": "sha256:2663e9c0615772879fe5cc3b0b9c8f4afe729f704a0a057744471011f26703f2",
+      "source_anchor": "export interface MeshSoup {"
+    },
+    {
+      "item": "HeVertex",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        43
+      ],
+      "tree_path": "interface.HeVertex",
+      "source_hash": "sha256:193cf58ba987e60c202c84e21bdca5614a03e1c6b115fa482d3c4c517b16dfbd",
+      "source_anchor": "export interface HeVertex {"
+    },
+    {
+      "item": "HeHalfEdge",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        53
+      ],
+      "tree_path": "interface.HeHalfEdge",
+      "source_hash": "sha256:552b90fd53e322bbe40aa2b1e7d2dd33dd50c05c28db4479ae6e8ab2920d9205",
+      "source_anchor": "export interface HeHalfEdge {"
+    },
+    {
+      "item": "HeFace",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        55,
+        60
+      ],
+      "tree_path": "interface.HeFace",
+      "source_hash": "sha256:010ef27813a4708ff1a63f3bbefe4dc479fc116498dbb5ca3d45948f58ac69ba",
+      "source_anchor": "export interface HeFace {"
+    },
+    {
+      "item": "HalfEdgeMesh",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        70
+      ],
+      "tree_path": "interface.HalfEdgeMesh",
+      "source_hash": "sha256:bb662be77ff9eb5be1dae5042b6703fc9221d4bc7ebc9e526c87e332eca71f91",
+      "source_anchor": "export interface HalfEdgeMesh {"
+    },
+    {
+      "item": "newellNormal",
+      "reviewed": true,
+      "intent": "用 Newell 法计算三维点环的单位外法线，退化环返回 +Y。",
+      "source_span": [
+        74,
+        85
+      ],
+      "tree_path": "fn.newellNormal",
+      "source_hash": "sha256:66bc915a297bffeb4ef70b2fd87bc2e766abf8667285f6a7f19b4149878de034",
+      "source_anchor": "function newellNormal(pts: readonly THREE.Vector3[]): THREE.Vector3 {"
+    },
+    {
+      "item": "vectorAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        87,
+        89
+      ],
+      "tree_path": "fn.vectorAt",
+      "source_hash": "sha256:48dc340554847e8d26aaf65dc014e0b57209c7b350c337851abb434693729634",
+      "source_anchor": "function vectorAt(positions: readonly number[], i: number): THREE.Vector3 {"
+    },
+    {
+      "item": "centroidOf",
+      "reviewed": true,
+      "intent": "计算三维点集的算术质心。",
+      "source_span": [
+        91,
+        95
+      ],
+      "tree_path": "fn.centroidOf",
+      "source_hash": "sha256:aea29277a8d5b6769ace330717a09ab24462245ca7ba25501f15a13364984a74",
+      "source_anchor": "function centroidOf(pts: readonly THREE.Vector3[]): THREE.Vector3 {"
+    },
+    {
+      "item": "basisFor",
+      "reviewed": true,
+      "intent": "构造与单位方向向量 dir 垂直的正交二维基底 [u, v]。",
+      "source_span": [
+        98,
+        103
+      ],
+      "tree_path": "fn.basisFor",
+      "source_hash": "sha256:386bd521aeea5298985d8e2c28499d3708f450f8cac5a3ee413af0e784e603c2",
+      "source_anchor": "function basisFor(dir: THREE.Vector3): [THREE.Vector3, THREE.Vector3] {"
+    },
+    {
+      "item": "halfEdgeFromSoup",
+      "reviewed": true,
+      "intent": "由 MeshSoup 构建半边拓扑结构（清洗非法或自重复面环、配对 twin 半边并记录边表，检测同向重复或超二面共边标记 nonManifold）。",
+      "source_span": [
+        111,
+        180
+      ],
+      "tree_path": "fn.halfEdgeFromSoup",
+      "source_hash": "sha256:57d20f6c5563023fc641b10c3db79be9db7cad76bce39413967e28311cdf09d2",
+      "source_anchor": "export function halfEdgeFromSoup(soup: MeshSoup): HalfEdgeMesh {"
+    },
+    {
+      "item": "edgeVertices",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        183,
+        186
+      ],
+      "tree_path": "fn.edgeVertices",
+      "source_hash": "sha256:0fb444fc6c4e356deff65b3bf0f6149cd7d6c78294041fd6ef28c02bb74f899c",
+      "source_anchor": "export function edgeVertices(mesh: HalfEdgeMesh, edgeId: number): [number, number] {"
+    },
+    {
+      "item": "edgeAngleDeg",
+      "reviewed": true,
+      "intent": "计算无向边相邻两面的二面角（度），边界边返回 180。",
+      "source_span": [
+        189,
+        197
+      ],
+      "tree_path": "fn.edgeAngleDeg",
+      "source_hash": "sha256:dc3a4f9018d9ddb626b3b2d73a1ded839108f1f6c3659cc6fe44a7098df3b32d",
+      "source_anchor": "export function edgeAngleDeg(mesh: HalfEdgeMesh, edgeId: number): number {"
+    },
+    {
+      "item": "soupToGeometry",
+      "reviewed": true,
+      "intent": "将多边形面集按局部正交基底 2D 投影三角化（失败时扇形降级并校正面法线绕向），再按 creaseDeg 折角生成平滑与硬边结合的法线几何。",
+      "source_span": [
+        207,
+        251
+      ],
+      "tree_path": "fn.soupToGeometry",
+      "source_hash": "sha256:cac32891c44287bc1e198fe615e72050e9f26c701c5eb18239a8027034c77d27",
+      "source_anchor": "export function soupToGeometry(soup: MeshSoup, creaseDeg = 35): THREE.BufferGeometry {"
+    },
+    {
+      "item": "emitTri",
+      "reviewed": true,
+      "intent": "按参考法线校正三角形绕向后写入顶点位置数组。",
+      "source_span": [
+        253,
+        258
+      ],
+      "tree_path": "fn.emitTri",
+      "source_hash": "sha256:989db7b21bd514b2b82ce4aa09e50c1efac411056c8d26703eba48af75dbb856",
+      "source_anchor": "function emitTri(out: number[], a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, normal: THREE.Vector3): void {"
+    },
+    {
+      "item": "geometryToSoup",
+      "reviewed": true,
+      "intent": "对 BufferGeometry 按包围盒尺度量化焊点，借并查集将共边共面三角形合并为单环多边形（多环或夹点退回原三角形）。",
+      "source_span": [
+        268,
+        404
+      ],
+      "tree_path": "fn.geometryToSoup",
+      "source_hash": "sha256:9ed9b8d2a588bcbb0afebc7f0cb97a8c3b3770c289f739b0c0822b846a367114",
+      "source_anchor": "export function geometryToSoup(geo: THREE.BufferGeometry): MeshSoup {"
+    },
+    {
+      "item": "walkBoundary",
+      "reviewed": true,
+      "intent": "追踪有向边界边列表，仅当全部边组成单一简单闭合环时返回有序顶点索引，否则返回 null。",
+      "source_span": [
+        407,
+        425
+      ],
+      "tree_path": "fn.walkBoundary",
+      "source_hash": "sha256:53ef8788ddf6af60c16961f62fdd831d6c6f26f6126c7ec7fa38418261bf2c26",
+      "source_anchor": "function walkBoundary(boundary: readonly { a: number; b: number }[]): number[] | null {"
+    },
+    {
+      "item": "WireframeOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        429,
+        437
+      ],
+      "tree_path": "interface.WireframeOptions",
+      "source_hash": "sha256:1cac262b58ddf44f6c6325f6ce76330fa91044811fac37d5d44c96c4b3fa9fb4",
+      "source_anchor": "export interface WireframeOptions {"
+    },
+    {
+      "item": "wireframeGeometry",
+      "reviewed": true,
+      "intent": "提取半边拓扑并筛选全部或锐边（无锐边时退回全部边），校验面数不超 GEN_MAX_TRIS 后沿每条边铺四棱柱管，按 keepSurface 决定是否保留原表面。",
+      "source_span": [
+        440,
+        488
+      ],
+      "tree_path": "fn.wireframeGeometry",
+      "source_hash": "sha256:2df26c4026ba5b1ff65404a26365b0d80bf2aab09e1e72e09bbf134406589f3a",
+      "source_anchor": "export function wireframeGeometry("
+    },
+    {
+      "item": "tube",
+      "reviewed": true,
+      "intent": "沿线段 a->b 两端外扩构建带端盖的四棱柱管段（16 个三角面）并推入位置数组。",
+      "source_span": [
+        494,
+        524
+      ],
+      "tree_path": "fn.tube",
+      "source_hash": "sha256:545488b7e721d5680ad7af038521529180031799900563f0b0f1acc0cb1dbc4a",
+      "source_anchor": "function tube(out: number[], a: THREE.Vector3, b: THREE.Vector3, r: number): void {"
+    },
+    {
+      "item": "tri",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        526,
+        530
+      ],
+      "tree_path": "fn.tri",
+      "source_hash": "sha256:0ba4d891f8f5d58fd09b5c3e6467153e6125addfc6551764bc5915e7eb2b9a33",
+      "source_anchor": "function tri(out: number[], a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, outward: THREE.Vector3): void {"
+    },
+    {
+      "item": "BevelOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        534,
+        540
+      ],
+      "tree_path": "interface.BevelOptions",
+      "source_hash": "sha256:000b9a6b29b31763462625f5341d20c9c4caadc4942d1cbe6e51838c468a07b7",
+      "source_anchor": "export interface BevelOptions {"
+    },
+    {
+      "item": "bevelGeometry",
+      "reviewed": true,
+      "intent": "对流形半边网格执行单段倒角（chamfer）：忽略非流形或开放边界，各面角内缩求交生成缩面、棱带与顶点补片，未超 GEN_MAX_TRIS 时经 soupToGeometry 输出。",
+      "source_span": [
+        551,
+        666
+      ],
+      "tree_path": "fn.bevelGeometry",
+      "source_hash": "sha256:58279f5fee400225e96216e3590a33707c1483eed69e2a8c3702caf994d5881f",
+      "source_anchor": "export function bevelGeometry("
+    }
+  ]
+}

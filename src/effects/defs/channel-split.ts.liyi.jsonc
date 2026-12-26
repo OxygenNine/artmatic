@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "channel-split.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'channel-split'，与 glsl/channel-split.ts 配对注册线性通道错位特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:9ccd6de984f9f85a826d37dd1ac9d985c3b9ddea076df37e5fcf578abeaa916a",
+      "source_anchor": "export const id = 'channel-split';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.channelSplit'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:4c69ebc77abccf999865b9bf58310914466e076eae1f783ee0a55bbfef459389",
+      "source_anchor": "export const nameKey = 'fx.channelSplit';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义线性 RGB 通道错位特效参数表：amount（range 0..40 步长 0.5 默认 6，通道正反偏移像素数）与 angle（range 0..6.2832 弧度步长 0.01 默认 0，偏移方向角）。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:d5ae1decd67ff642b1306375e0b3f109dc8efc51384336a63e5ecd6341a830e0",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

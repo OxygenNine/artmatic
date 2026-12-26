@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "block-palette.ts",
+  "specs": [
+    {
+      "item": "BlockTemplate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        17,
+        25
+      ],
+      "tree_path": "interface.BlockTemplate",
+      "source_hash": "sha256:9b52602f73e87304ef918787fd4e04ce12f92c63b81421c7f5c23082569af9df",
+      "source_anchor": "export interface BlockTemplate {"
+    },
+    {
+      "item": "BlockGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        31
+      ],
+      "tree_path": "interface.BlockGroup",
+      "source_hash": "sha256:d4684d68970bcd3e29d4ceda36af1764568700f4f0e726c678cc3a800e1ffdc8",
+      "source_anchor": "export interface BlockGroup {"
+    },
+    {
+      "item": "blockGroups",
+      "reviewed": true,
+      "intent": "返回节点图表达式编辑器按值/时间/引用/数学函数/波形噪声分好组的积木模板清单，用于向 AST 节点槽位插入新子树。",
+      "source_span": [
+        65,
+        119
+      ],
+      "tree_path": "fn.blockGroups",
+      "source_hash": "sha256:8c976eae1beb57c5d3304ecb20152c83f97e34cf9cd734dc9b70b264284b02dc",
+      "source_anchor": "export function blockGroups(): BlockGroup[] {"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/preview-size.ts",
+  "specs": [
+    {
+      "item": "PreviewSize",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        22,
+        25
+      ],
+      "tree_path": "interface.PreviewSize",
+      "source_hash": "sha256:3563a712eb16b8b53a91e14b0b5b961690de7949e590dfa11c45541b85bbb8fa",
+      "source_anchor": "export interface PreviewSize {"
+    },
+    {
+      "item": "UNMEASURED_MAX_PIXELS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:1eb7565bc9cdbd69fe8b32eb96391ed917a8b3a039daa7e7cdb3ec4186ab48bb",
+      "source_anchor": "const UNMEASURED_MAX_PIXELS = 1280 * 720;"
+    },
+    {
+      "item": "UPSCALE_CAP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:4d8c9867a893bfc23ae933460b300c57609e94b7b30e0660fe9c7fe495050166",
+      "source_anchor": "const UPSCALE_CAP = 2;"
+    },
+    {
+      "item": "FitPreviewOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        35
+      ],
+      "tree_path": "interface.FitPreviewOptions",
+      "source_hash": "sha256:e094297ba17b7948882f58a8421dbe5212c3cd4edfabc9824a6d1911b58ed8ce",
+      "source_anchor": "export interface FitPreviewOptions {"
+    },
+    {
+      "item": "fitPreviewSize",
+      "reviewed": true,
+      "intent": "按输出宽高比适配显示尺寸（默认不超 1×，allowUpscale 时上限 UPSCALE_CAP）；显示尺寸未测得时以 UNMEASURED_MAX_PIXELS 封顶避免首帧分配 4K 显存，并经 evenDims 取偶。",
+      "source_span": [
+        37,
+        62
+      ],
+      "tree_path": "fn.fitPreviewSize",
+      "source_hash": "sha256:792c9eea9a47293bd72313625ad7a58198abcbf969731835967d05ec4794c99e",
+      "source_anchor": "export function fitPreviewSize("
+    },
+    {
+      "item": "measureDisplaySize",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        64,
+        71
+      ],
+      "tree_path": "fn.measureDisplaySize",
+      "source_hash": "sha256:313fa20e28a9951242ae90fbe71805114076686929b01972011cc5d5df0673de",
+      "source_anchor": "export function measureDisplaySize(el: Element): { width: number; height: number } {"
+    }
+  ]
+}

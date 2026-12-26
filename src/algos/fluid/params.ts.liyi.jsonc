@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "params.ts",
+  "specs": [
+    {
+      "item": "range",
+      "reviewed": true,
+      "intent": "构造以 algo.fluid.<key> 为标签键的 range 参数定义，支持附加可见性等字段。",
+      "source_span": [
+        29,
+        38
+      ],
+      "tree_path": "fn.range",
+      "source_hash": "sha256:4455eb39718e975cb733c619686dedc96da6c9353b0b6487f9db1d79f38c7d0b",
+      "source_anchor": "function range("
+    },
+    {
+      "item": "select",
+      "reviewed": true,
+      "intent": "构造以 algo.fluid.<key>.<value> 为选项标签键的 select 参数定义。",
+      "source_span": [
+        40,
+        54
+      ],
+      "tree_path": "fn.select",
+      "source_hash": "sha256:9a4d7758fc9bcbdd5e88cb0d1804efcfe8bdce92096fa35d964e3f467c39e87c",
+      "source_anchor": "function select("
+    },
+    {
+      "item": "color",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        58
+      ],
+      "tree_path": "fn.color",
+      "source_hash": "sha256:62f00a9db57f0180677162fe0a7ff4e24e08f11dc0c1f7c01d480dac9d3bfa07",
+      "source_anchor": "function color(k: string, defaultValue: string, extra: Partial<ColorParam> = {}): ColorParam {"
+    },
+    {
+      "item": "fluidParams",
+      "reviewed": true,
+      "intent": "生成流体生成器完整参数表（注入、流场、颜色、显示、蒙版与系统分组），默认值统一源自 FLUID_DEFAULTS。",
+      "source_span": [
+        67,
+        117
+      ],
+      "tree_path": "fn.fluidParams",
+      "source_hash": "sha256:5b3059413ca58df73672d2d444c68571e3ad93e10a67012b77640cdf6c3e2971",
+      "source_anchor": "export function fluidParams(): ParamDef[] {"
+    }
+  ]
+}

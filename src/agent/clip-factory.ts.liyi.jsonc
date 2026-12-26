@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "clip-factory.ts",
+  "specs": [
+    {
+      "item": "SourceClipInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        78
+      ],
+      "tree_path": "interface.SourceClipInput",
+      "source_hash": "sha256:72eb594ed0630d7425736f200e64c36f0ac6f65df9d0f5e41d46af2cf99e77da",
+      "source_anchor": "export interface SourceClipInput {"
+    },
+    {
+      "item": "checkSpan",
+      "reviewed": true,
+      "intent": "校验片段起止时间是否为有限非负数值且满足 end > start，非法时抛 ControlFailure('invalid-argument')。",
+      "source_span": [
+        80,
+        90
+      ],
+      "tree_path": "fn.checkSpan",
+      "source_hash": "sha256:edab3558212ea0322492d4b2496a923450d836248c89fc7e6bf980a47244012d",
+      "source_anchor": "function checkSpan(start: number, end: number): void {"
+    },
+    {
+      "item": "sourceOf",
+      "reviewed": true,
+      "intent": "按 SourceClipInput.kind 构造并校验对应的 SourceClip['source'] 联合体（钳制视频 speed 在 0.05..100、清洗字幕文本与样式、清洗 3D 草稿及组装 three 内联或插件引用）。",
+      "source_span": [
+        92,
+        154
+      ],
+      "tree_path": "fn.sourceOf",
+      "source_hash": "sha256:6de499174ef377b6bad8071b19f057f2246a684b153c7370c433470654828668",
+      "source_anchor": "function sourceOf(input: SourceClipInput): SourceClip['source'] {"
+    },
+    {
+      "item": "defaultLabel",
+      "reviewed": true,
+      "intent": "按源类型生成有意义的缺省片段显示标签（生成器 id、色值、素材 id、字幕首段等）。",
+      "source_span": [
+        157,
+        175
+      ],
+      "tree_path": "fn.defaultLabel",
+      "source_hash": "sha256:85e0b1affa23b3aecf061d3990c1013039906496c04028f60202ccff37bcbd07",
+      "source_anchor": "function defaultLabel(input: SourceClipInput): string {"
+    },
+    {
+      "item": "makeSourceClip",
+      "reviewed": true,
+      "intent": "校验时间跨度并补齐默认变换、混合模式与不透明度以构造完整 SourceClip（solid 源缺省采用 stretch 铺满画幅，其余为 contain）。",
+      "source_span": [
+        178,
+        203
+      ],
+      "tree_path": "fn.makeSourceClip",
+      "source_hash": "sha256:7be611e77633db97707ec8a8614b1bca42f174ec14475bf45675deea514feeb0",
+      "source_anchor": "export function makeSourceClip(input: SourceClipInput): SourceClip {"
+    },
+    {
+      "item": "EffectClipInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        205,
+        218
+      ],
+      "tree_path": "interface.EffectClipInput",
+      "source_hash": "sha256:9d7f961fcb5453412b3c7b2599a8543561f058c79f05f04dd2485515ae50fd42",
+      "source_anchor": "export interface EffectClipInput {"
+    },
+    {
+      "item": "makeEffectClip",
+      "reviewed": true,
+      "intent": "校验时间跨度与 affectDepth/boundClipId 互斥约束，为特效链补齐实例 id 与默认值后构造完整 EffectClip（affectDepth 为 0 时不落字段）。",
+      "source_span": [
+        221,
+        252
+      ],
+      "tree_path": "fn.makeEffectClip",
+      "source_hash": "sha256:00a31d21d9c04edfe60d6f64637e20d6ef9d89dcc5dc01efaa82b45d025b7a28",
+      "source_anchor": "export function makeEffectClip(input: EffectClipInput): EffectClip {"
+    }
+  ]
+}

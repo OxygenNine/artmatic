@@ -1,0 +1,223 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "local-fonts.ts",
+  "specs": [
+    {
+      "item": "LocalFontData",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        49,
+        59
+      ],
+      "tree_path": "interface.LocalFontData",
+      "source_hash": "sha256:acc4b8cd40c8d315d6401724a3fdfdaf8a58c95e49fcb2e6bb30d981c16b7e50",
+      "source_anchor": "export interface LocalFontData {"
+    },
+    {
+      "item": "LocalFontSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        61,
+        63
+      ],
+      "tree_path": "interface.LocalFontSource",
+      "source_hash": "sha256:22f2b4a91c1d58ef8f38150884ac134b0195ff4c40c9484655567ed4026580d4",
+      "source_anchor": "export interface LocalFontSource {"
+    },
+    {
+      "item": "localFontSource",
+      "reviewed": true,
+      "intent": "探测 globalThis.queryLocalFonts 是否可用（不误读 navigator），返回绑定全局作用域的 LocalFontSource 或 null。",
+      "source_span": [
+        66,
+        78
+      ],
+      "tree_path": "fn.localFontSource",
+      "source_hash": "sha256:879b051e057d9208d538d0f2c2dcce9ee70393e5472886c32e3bf6fdd9bec5c8",
+      "source_anchor": "export function localFontSource(): LocalFontSource | null {"
+    },
+    {
+      "item": "LocalFontResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        81,
+        85
+      ],
+      "tree_path": "type.LocalFontResult",
+      "source_hash": "sha256:36e8acf1a7746ee7aa80ad6f75b889cfceee127c2178b77516cbc5d397429635",
+      "source_anchor": "export type LocalFontResult ="
+    },
+    {
+      "item": "LocalFontRecordsResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        88,
+        92
+      ],
+      "tree_path": "type.LocalFontRecordsResult",
+      "source_hash": "sha256:3ec5b7dee12ef7fe5abe7fd99fc9c165b754daa4c278e7b44a16914156a00b8d",
+      "source_anchor": "export type LocalFontRecordsResult ="
+    },
+    {
+      "item": "normalizeFamilies",
+      "reviewed": true,
+      "intent": "对字体族名列表去空白、去重并按 localeCompare 本地化排序。",
+      "source_span": [
+        100,
+        110
+      ],
+      "tree_path": "fn.normalizeFamilies",
+      "source_hash": "sha256:c70aaa1b43bdecf11a9fbd636d503dead7745116c4790146b08a9684332541d7",
+      "source_anchor": "export function normalizeFamilies(names: readonly string[]): string[] {"
+    },
+    {
+      "item": "resetLocalFontCaches",
+      "reviewed": true,
+      "intent": "清空本机字体记录缓存与内存字节 LRU（测试用）。",
+      "source_span": [
+        123,
+        126
+      ],
+      "tree_path": "fn.resetLocalFontCaches",
+      "source_hash": "sha256:a49fad0796189782ab4b0059439e83e35c3f23bd467535e45b5c37df4cdd2260",
+      "source_anchor": "export function resetLocalFontCaches(): void {"
+    },
+    {
+      "item": "queryLocalFontRecords",
+      "reviewed": true,
+      "intent": "调用 Local Font Access 查询本机字体记录：缺省源使用模块级成功缓存；返回空数组判为 denied，API 异常归为 failed，不可用返回 unsupported；注入显式测试源时跳过缓存。",
+      "source_span": [
+        137,
+        157
+      ],
+      "tree_path": "fn.queryLocalFontRecords",
+      "source_hash": "sha256:88f9b764656925bc39f5b0b64f441b4a4bd37a280f83293d07f07923a579f447",
+      "source_anchor": "export async function queryLocalFontRecords("
+    },
+    {
+      "item": "LocalFontProfile",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        160,
+        164
+      ],
+      "tree_path": "interface.LocalFontProfile",
+      "source_hash": "sha256:bf137f566d85f71b18cf4b492e73434cbdc917545dc96c94d498e3f2e1f01c49",
+      "source_anchor": "export interface LocalFontProfile {"
+    },
+    {
+      "item": "profileLocalFontRecords",
+      "reviewed": true,
+      "intent": "将多条字面记录按族名归并为去重升序 weights 与 italic 布尔概况。",
+      "source_span": [
+        167,
+        188
+      ],
+      "tree_path": "fn.profileLocalFontRecords",
+      "source_hash": "sha256:8ee2d088ca8dde36b704018132b300e500e7b85bc330e8df2c6056bad0d0cb68",
+      "source_anchor": "export function profileLocalFontRecords(fonts: readonly LocalFontData[]): LocalFontProfile[] {"
+    },
+    {
+      "item": "LocalFontsSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        191,
+        198
+      ],
+      "tree_path": "interface.LocalFontsSnapshot",
+      "source_hash": "sha256:c7082cc73411419cabb7d22e8cab7d416697e1258439bcdb684c457957d96709",
+      "source_anchor": "export interface LocalFontsSnapshot {"
+    },
+    {
+      "item": "queryLocalFontFamilies",
+      "reviewed": true,
+      "intent": "基于 queryLocalFontRecords 提取并归一化本机可用字体族名列表。",
+      "source_span": [
+        201,
+        208
+      ],
+      "tree_path": "fn.queryLocalFontFamilies",
+      "source_hash": "sha256:a29bbf930d290dcf9cba84553707c140ebf9eca4dfffea9445266ddaf41b3819",
+      "source_anchor": "export async function queryLocalFontFamilies("
+    },
+    {
+      "item": "styleTextToFace",
+      "reviewed": true,
+      "intent": "按复合词优先正则顺序从 style 描述串启发式解析 CSS weight（默认 400）与 italic 标志。",
+      "source_span": [
+        234,
+        241
+      ],
+      "tree_path": "fn.styleTextToFace",
+      "source_hash": "sha256:9a234954327ce93fa4a1c856f80d2555642c4be6cb69db16d8da16995f6b848d",
+      "source_anchor": "export function styleTextToFace(style: string): { weight: number; italic: boolean } {"
+    },
+    {
+      "item": "normFamily",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        243,
+        249
+      ],
+      "tree_path": "fn.normFamily",
+      "source_hash": "sha256:2e2e5ca50868c7841348a651257e1d4369001974daeebfa3814de0b5a0568fbe",
+      "source_anchor": "function normFamily(name: string): string {"
+    },
+    {
+      "item": "LocalFontChoice",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        251,
+        256
+      ],
+      "tree_path": "interface.LocalFontChoice",
+      "source_hash": "sha256:17c0f97185b4527054547aa5afbb393e6435474f89ee8624847a9a3d44232ded",
+      "source_anchor": "export interface LocalFontChoice {"
+    },
+    {
+      "item": "pickLocalFont",
+      "reviewed": true,
+      "intent": "依次按 family、fullName、postscriptName 匹配本机字体记录，优先筛选同斜体池（找不到时回退全部池供上游识别合成斜体），再经 pickCssWeight 选出最接近字重。",
+      "source_span": [
+        268,
+        291
+      ],
+      "tree_path": "fn.pickLocalFont",
+      "source_hash": "sha256:34e906fdc47e6c8d2ae51a567542ad40594a4477c28f0c400cac7e50631d9f05",
+      "source_anchor": "export function pickLocalFont("
+    },
+    {
+      "item": "LocalFontResolution",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        297,
+        314
+      ],
+      "tree_path": "type.LocalFontResolution",
+      "source_hash": "sha256:73cbbd020a8c046d53d8f30317d60291c35bd846bdd8a2ffa10c72dbdb72db16",
+      "source_anchor": "export type LocalFontResolution ="
+    },
+    {
+      "item": "resolveLocalFont",
+      "reviewed": true,
+      "intent": "解析本机字体文件字节供文字转路径使用：先查记录并匹配面，命中最多 4 条的内存 LRU 缓存或调用 record.blob() 读取 ArrayBuffer，细化返回 denied/unsupported/not-found/no-bytes/failed 状态。",
+      "source_span": [
+        332,
+        368
+      ],
+      "tree_path": "fn.resolveLocalFont",
+      "source_hash": "sha256:3ecb45d1c5fc9c52e4d104fdf1b55877c3f72ada40ea4a4bba32ae72ff719301",
+      "source_anchor": "export async function resolveLocalFont("
+    }
+  ]
+}

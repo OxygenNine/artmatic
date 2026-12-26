@@ -1,0 +1,649 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "document.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "生成节点唯一 id：优先使用 crypto.randomUUID()，不支持时回退随机十六进制串拼接时间戳。",
+      "source_span": [
+        53,
+        57
+      ],
+      "tree_path": "fn.id",
+      "source_hash": "sha256:19a69592572823d0261502cbb23ca76f2afa2abe5b02908068eb3f54ba9b82f6",
+      "source_anchor": "function id(): string {"
+    },
+    {
+      "item": "LAYOUT_DOC_VERSION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        65,
+        65
+      ],
+      "source_hash": "sha256:b962322d94ba8c2f876d698a1479c2cd70fdb9226b5cf6a6c9dedbb70a26ad07",
+      "source_anchor": "export const LAYOUT_DOC_VERSION = 4;"
+    },
+    {
+      "item": "LAYOUT_MAX_NODES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        68,
+        68
+      ],
+      "source_hash": "sha256:bfec86a83a35ffc069d5f2960371621721d43e4e1c939ac18a19e25c10b35ce0",
+      "source_anchor": "export const LAYOUT_MAX_NODES = 400;"
+    },
+    {
+      "item": "MESH_MAX_VERTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        71,
+        71
+      ],
+      "source_hash": "sha256:0125e49a212586bf72b067b6e827931142a52bcf24a99b3d94fc7a1e59db3174",
+      "source_anchor": "export const MESH_MAX_VERTS = 20_000;"
+    },
+    {
+      "item": "MESH_MAX_FACES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        72,
+        72
+      ],
+      "source_hash": "sha256:156707e4704464cf0c02e61c434b70cdd9328643915d25c63ab61d817abe4f55",
+      "source_anchor": "export const MESH_MAX_FACES = 30_000;"
+    },
+    {
+      "item": "LayoutMaterial",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        74,
+        84
+      ],
+      "tree_path": "interface.LayoutMaterial",
+      "source_hash": "sha256:8b0f32703e21b1c41ed36c9778e94dbf9cbe0a9a688a6c4375ca09482ff9fba2",
+      "source_anchor": "export interface LayoutMaterial {"
+    },
+    {
+      "item": "LayoutTransform",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        86,
+        91
+      ],
+      "tree_path": "interface.LayoutTransform",
+      "source_hash": "sha256:3ea942404198c67657c5fa6f30e15e93d6de41183727251931ee81ddf8d46d81",
+      "source_anchor": "export interface LayoutTransform {"
+    },
+    {
+      "item": "LayoutNodeBase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        93,
+        99
+      ],
+      "tree_path": "interface.LayoutNodeBase",
+      "source_hash": "sha256:1e414729f28d94e0eacc94d9054bd338f6b197d745fa77078e46d4bc9eff17c1",
+      "source_anchor": "export interface LayoutNodeBase {"
+    },
+    {
+      "item": "LayoutGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        101,
+        104
+      ],
+      "tree_path": "interface.LayoutGroup",
+      "source_hash": "sha256:2e306cb4aab09429d214173deabcf415a85e604af1b841b4cb17ecf6c9425376",
+      "source_anchor": "export interface LayoutGroup extends LayoutNodeBase {"
+    },
+    {
+      "item": "LayoutShape",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        106,
+        121
+      ],
+      "tree_path": "interface.LayoutShape",
+      "source_hash": "sha256:b5bebda92f33f656bbf5fcc1485e9ef54d411645f744c71fdfac5411fa6a76fd",
+      "source_anchor": "export interface LayoutShape extends LayoutNodeBase {"
+    },
+    {
+      "item": "LayoutMesh",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        129,
+        136
+      ],
+      "tree_path": "interface.LayoutMesh",
+      "source_hash": "sha256:f2b713aed3321a7cdea3bdac0bfa42c31b938f4f20fc7d7a0564515284395b0a",
+      "source_anchor": "export interface LayoutMesh extends LayoutNodeBase {"
+    },
+    {
+      "item": "LayoutGen",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        142,
+        145
+      ],
+      "tree_path": "interface.LayoutGen",
+      "source_hash": "sha256:462e7b06fe4c0c1e924e0da4b778b92b327d8668dee4663fc66d7711571d1913",
+      "source_anchor": "export interface LayoutGen extends LayoutNodeBase {"
+    },
+    {
+      "item": "LayoutBoolOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        147,
+        147
+      ],
+      "tree_path": "type.LayoutBoolOp",
+      "source_hash": "sha256:53734fc9b66d3036e0e95a04f80b689d17378a1f0ce109e9c742dbdf04c79839",
+      "source_anchor": "export type LayoutBoolOp = 'union' | 'subtract' | 'intersect' | 'xor';"
+    },
+    {
+      "item": "LayoutBool",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        149,
+        155
+      ],
+      "tree_path": "interface.LayoutBool",
+      "source_hash": "sha256:a201e28d1950f9fa021fb899d550c7f09e4ca02eb0162e31e8f13b33b1a9ad7f",
+      "source_anchor": "export interface LayoutBool extends LayoutNodeBase {"
+    },
+    {
+      "item": "LayoutLightType",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        159,
+        159
+      ],
+      "tree_path": "type.LayoutLightType",
+      "source_hash": "sha256:fa21cdf28af9cb8a1db463b57a06122b72f40f5475de1015b2c70c745a0947ea",
+      "source_anchor": "export type LayoutLightType = 'point' | 'directional' | 'spot';"
+    },
+    {
+      "item": "LayoutLightSettings",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        179,
+        190
+      ],
+      "tree_path": "interface.LayoutLightSettings",
+      "source_hash": "sha256:c4c096fd27ee8303b2fdf36ff0cb3d711e11a68c651d0aecbe55202b165e11b7",
+      "source_anchor": "export interface LayoutLightSettings {"
+    },
+    {
+      "item": "LayoutLight",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        192,
+        195
+      ],
+      "tree_path": "interface.LayoutLight",
+      "source_hash": "sha256:2032d3a66a12aa97240f4fde99c53ea53e506841d9e632b91dbf1194141aa2e3",
+      "source_anchor": "export interface LayoutLight extends LayoutNodeBase {"
+    },
+    {
+      "item": "LayoutNode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        197,
+        197
+      ],
+      "tree_path": "type.LayoutNode",
+      "source_hash": "sha256:8550d533e0d857d756fc972ebaaf09f00a7d5c77eddfd741ee93682ab24dbb35",
+      "source_anchor": "export type LayoutNode = LayoutGroup | LayoutShape | LayoutBool | LayoutGen | LayoutMesh | LayoutLight;"
+    },
+    {
+      "item": "LayoutSceneSettings",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        199,
+        213
+      ],
+      "tree_path": "interface.LayoutSceneSettings",
+      "source_hash": "sha256:2fcb5dfd8f8eec109358225e0c6798333635271f09c65ba47380911b2e1237d5",
+      "source_anchor": "export interface LayoutSceneSettings {"
+    },
+    {
+      "item": "LayoutCameraSettings",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        215,
+        225
+      ],
+      "tree_path": "interface.LayoutCameraSettings",
+      "source_hash": "sha256:cdeae0e4c63280a0b93911bf5dc8c80f9d6074cc6139feb9dd27e6b26e333d11",
+      "source_anchor": "export interface LayoutCameraSettings {"
+    },
+    {
+      "item": "Layout3DDoc",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        227,
+        234
+      ],
+      "tree_path": "interface.Layout3DDoc",
+      "source_hash": "sha256:54aaa34f2435b44c095f07d4c9dc5597af99cc695a0a9ffbd953764bd1aceb13",
+      "source_anchor": "export interface Layout3DDoc {"
+    },
+    {
+      "item": "defaultTransform",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        238,
+        240
+      ],
+      "tree_path": "fn.defaultTransform",
+      "source_hash": "sha256:4e1ec8c2ce4f0caf85db7ced8b7ea54ec99cda386876fc4855a9b919ca8117b9",
+      "source_anchor": "export function defaultTransform(): LayoutTransform {"
+    },
+    {
+      "item": "defaultMaterial",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        242,
+        244
+      ],
+      "tree_path": "fn.defaultMaterial",
+      "source_hash": "sha256:950524146c6d7f0f76622a90c40dc55c8369beb5d449e6a2c786d242ec58c617",
+      "source_anchor": "export function defaultMaterial(color = '#ced3dc'): LayoutMaterial {"
+    },
+    {
+      "item": "defaultLightSettings",
+      "reviewed": true,
+      "intent": "按光源类型返回默认 LayoutLightSettings（平行光强度 2.4、距离 0；点/聚光强度 8、距离 20、衰减 2）。",
+      "source_span": [
+        247,
+        261
+      ],
+      "tree_path": "fn.defaultLightSettings",
+      "source_hash": "sha256:3bf0375f05b3428c743cde5b1856fec43f82a745c40bdebfc23c2a29b17c79d7",
+      "source_anchor": "export function defaultLightSettings(type: LayoutLightType = 'point'): LayoutLightSettings {"
+    },
+    {
+      "item": "LIGHT_TYPES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        263,
+        263
+      ],
+      "source_hash": "sha256:eb1b0dde5bfaddce939bc01341b450af4b28bfe4845e1fa4cda4505efc8b2338",
+      "source_anchor": "export const LIGHT_TYPES: readonly LayoutLightType[] = ['point', 'directional', 'spot'];"
+    },
+    {
+      "item": "isLightType",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        265,
+        267
+      ],
+      "tree_path": "fn.isLightType",
+      "source_hash": "sha256:02a1fd7bc5245f92dbe1e9871c76d7e672cd23d97a27e1b65a635e1a415101bf",
+      "source_anchor": "export function isLightType(v: unknown): v is LayoutLightType {"
+    },
+    {
+      "item": "makeLightNode",
+      "reviewed": true,
+      "intent": "创建带新 id、默认变换与默认灯光参数的元素光源节点（名称缺省取本地化类型名，截断至 64 字符）。",
+      "source_span": [
+        270,
+        278
+      ],
+      "tree_path": "fn.makeLightNode",
+      "source_hash": "sha256:a13aaae4efd93a3ab1a5557d96a3b81ae1e1de38f0ba0623e2456110b1122da9",
+      "source_anchor": "export function makeLightNode(type: LayoutLightType, name?: string): LayoutLight {"
+    },
+    {
+      "item": "LIGHT_LABEL_KEYS",
+      "reviewed": true,
+      "intent": "映射三种光源类型到对应的 i18n 消息键。",
+      "source_span": [
+        280,
+        284
+      ],
+      "source_hash": "sha256:dfd569f958652c5ef823454e64f3474908fff2e2190c905469b2de6fe4350e6f",
+      "source_anchor": "export const LIGHT_LABEL_KEYS: Record<LayoutLightType, MessageKey> = {"
+    },
+    {
+      "item": "createLayoutDoc",
+      "reviewed": true,
+      "intent": "创建包含默认天空/太阳/环境光、透视相机及空节点数组的初始 Layout3DDoc。",
+      "source_span": [
+        286,
+        306
+      ],
+      "tree_path": "fn.createLayoutDoc",
+      "source_hash": "sha256:df844ff3b56e48f1ee73bb85e9b0421d18b2795e3491aa328631cb50254d8770",
+      "source_anchor": "export function createLayoutDoc(seed = 0): Layout3DDoc {"
+    },
+    {
+      "item": "nodeChildren",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        316,
+        318
+      ],
+      "tree_path": "fn.nodeChildren",
+      "source_hash": "sha256:7668795e6379d0af437a2d0c7158551fc747e181076e4dde71d973063eb88d77",
+      "source_anchor": "export function nodeChildren(n: LayoutNode): LayoutNode[] | undefined {"
+    },
+    {
+      "item": "walkNodes",
+      "reviewed": true,
+      "intent": "深度优先先序遍历节点树，回调返回 false 时跳过该节点子树。",
+      "source_span": [
+        321,
+        331
+      ],
+      "tree_path": "fn.walkNodes",
+      "source_hash": "sha256:9fd6ef5c8fa92126c9dfe98bdebfe4c6b0f8e704afa32e42c42fc0a3917b3e95",
+      "source_anchor": "export function walkNodes("
+    },
+    {
+      "item": "collectIds",
+      "reviewed": true,
+      "intent": "收集节点树中全部节点的 id 列表。",
+      "source_span": [
+        333,
+        339
+      ],
+      "tree_path": "fn.collectIds",
+      "source_hash": "sha256:31cf37b2e0e9d4ae08ed96a8bc6016f0cd940262b37539e21b87ea1dd76131e6",
+      "source_anchor": "export function collectIds(nodes: readonly LayoutNode[]): string[] {"
+    },
+    {
+      "item": "findNode",
+      "reviewed": true,
+      "intent": "按 id 在节点树中深度优先查找首个匹配节点，未找到返回 null。",
+      "source_span": [
+        341,
+        352
+      ],
+      "tree_path": "fn.findNode",
+      "source_hash": "sha256:e52726b68f66104f56f5973ec65a0a8d56c93b747cd1298304fa501f8839ec06",
+      "source_anchor": "export function findNode(nodes: readonly LayoutNode[], id: string): LayoutNode | null {"
+    },
+    {
+      "item": "findParent",
+      "reviewed": true,
+      "intent": "查找指定 id 节点的直接父节点，位于根或未找到返回 null。",
+      "source_span": [
+        354,
+        365
+      ],
+      "tree_path": "fn.findParent",
+      "source_hash": "sha256:4e9604022cda201448f317b980e8d1da04401af157210d22ad1d909c0f0bdfec",
+      "source_anchor": "export function findParent(nodes: readonly LayoutNode[], id: string): LayoutNode | null {"
+    },
+    {
+      "item": "ancestorIds",
+      "reviewed": true,
+      "intent": "返回指定 id 节点从根到其父节点的祖先 id 链（不含自身）。",
+      "source_span": [
+        368,
+        383
+      ],
+      "tree_path": "fn.ancestorIds",
+      "source_hash": "sha256:79da6bf8f0f3d44255a94c910db98984957b4c5a4630586811e35d5640713c81",
+      "source_anchor": "export function ancestorIds(nodes: readonly LayoutNode[], id: string): string[] {"
+    },
+    {
+      "item": "childrenOf",
+      "reviewed": true,
+      "intent": "获取指定父容器的可变子节点列表（shape 缺省时懒建空数组；非容器或未找到节点回退根数组）。",
+      "source_span": [
+        386,
+        398
+      ],
+      "tree_path": "fn.childrenOf",
+      "source_hash": "sha256:80fbe43befb00419e9cb6cb77446bd912767d4fbfff540707e57aab8b65c6cd9",
+      "source_anchor": "export function childrenOf(nodes: LayoutNode[], parentId: string | null): LayoutNode[] {"
+    },
+    {
+      "item": "detachNode",
+      "reviewed": true,
+      "intent": "在节点树中查找并移除指定 id 的节点，返回被移除节点或 null。",
+      "source_span": [
+        401,
+        417
+      ],
+      "tree_path": "fn.detachNode",
+      "source_hash": "sha256:21479be2f419030cce4f0bf07380b706c65d38a0d63a5314dd05f2599ad35d8c",
+      "source_anchor": "export function detachNode(nodes: LayoutNode[], id: string): LayoutNode | null {"
+    },
+    {
+      "item": "attachNode",
+      "reviewed": true,
+      "intent": "将节点插入目标容器子节点列表的指定位置（索引夹紧至合法范围，缺省追加末尾）。",
+      "source_span": [
+        420,
+        429
+      ],
+      "tree_path": "fn.attachNode",
+      "source_hash": "sha256:e3f519e8c0a8065a20d4aa44c4671b44e0f2bda8e9712c5ea23db92fbf40e49b",
+      "source_anchor": "export function attachNode("
+    },
+    {
+      "item": "uniqueName",
+      "reviewed": true,
+      "intent": "剥离名称尾部的数字序号后在全树名称集中查重，生成唯一不重复的节点名称。",
+      "source_span": [
+        437,
+        449
+      ],
+      "tree_path": "fn.uniqueName",
+      "source_hash": "sha256:c227fd06a44c474a08edac7c8a1f054b1731470562d81464e0166a7fd7ef08be",
+      "source_anchor": "export function uniqueName(nodes: readonly LayoutNode[], base: string): string {"
+    },
+    {
+      "item": "makeShapeNode",
+      "reviewed": true,
+      "intent": "创建带新 id、默认材质及经 mergeShapeParams 补齐参数的参数化形状节点，可选携带 path。",
+      "source_span": [
+        453,
+        467
+      ],
+      "tree_path": "fn.makeShapeNode",
+      "source_hash": "sha256:01a9dd4441998693782c9bfdd811d46e069789eca5f6b2942d23e85f304f5c03",
+      "source_anchor": "export function makeShapeNode("
+    },
+    {
+      "item": "makeGenNode",
+      "reviewed": true,
+      "intent": "创建带新 id 及经 mergeGenParams 规范化参数的生成器节点。",
+      "source_span": [
+        473,
+        485
+      ],
+      "tree_path": "fn.makeGenNode",
+      "source_hash": "sha256:8b19d6d5916549a45f7360bbe2f57dd32b6abdd304146e7eb4d38aaaaa2a7640",
+      "source_anchor": "export function makeGenNode("
+    },
+    {
+      "item": "makeMeshNode",
+      "reviewed": true,
+      "intent": "深拷贝顶点与面数组并合并默认或指定材质，创建可编辑网格节点。",
+      "source_span": [
+        488,
+        502
+      ],
+      "tree_path": "fn.makeMeshNode",
+      "source_hash": "sha256:3f9dc96af6e36568ec92be7cb79197db92d833018369a83a6926512c71ee9ee0",
+      "source_anchor": "export function makeMeshNode("
+    },
+    {
+      "item": "groupNodes",
+      "reviewed": true,
+      "intent": "将同层级且不含 gen 的节点集拆出并按原次序包进新建 group 节点返回其 id，条件不满足返回 null。",
+      "source_span": [
+        511,
+        535
+      ],
+      "tree_path": "fn.groupNodes",
+      "source_hash": "sha256:391882ede9357f29c946a1f2ff0e5e3a3f0ff53ebf9c68a100ddae9527b29805",
+      "source_anchor": "export function groupNodes(nodes: LayoutNode[], ids: readonly string[], name?: string): string | null {"
+    },
+    {
+      "item": "ungroupNode",
+      "reviewed": true,
+      "intent": "解除 group 或 bool 容器：将容器 TRS 矩阵乘入各子节点（继承 hidden），挂回原父级并返回子节点 id 列表。",
+      "source_span": [
+        543,
+        562
+      ],
+      "tree_path": "fn.ungroupNode",
+      "source_hash": "sha256:802e072d54b819ab36f0bf603cda1503b27717e82b2eb6b5d6642782fa208ad9",
+      "source_anchor": "export function ungroupNode(nodes: LayoutNode[], id: string): string[] {"
+    },
+    {
+      "item": "makeBoolean",
+      "reviewed": true,
+      "intent": "将 ≥2 个同父级且非 gen/light 的节点合并为指定 op 的布尔节点，继承首个子节点材质并返回新节点 id。",
+      "source_span": [
+        570,
+        611
+      ],
+      "tree_path": "fn.makeBoolean",
+      "source_hash": "sha256:103f8246dc6ab3f91f34ca4ff438c7747bb48894b1cabd3e93448b0a106ae833",
+      "source_anchor": "export function makeBoolean("
+    },
+    {
+      "item": "commonParent",
+      "reviewed": true,
+      "intent": "判断一组节点 id 是否同属一个父节点（null 表示根），空集或跨层级返回 undefined。",
+      "source_span": [
+        614,
+        627
+      ],
+      "tree_path": "fn.commonParent",
+      "source_hash": "sha256:71371e5379893f4cf50a5bf2c5db4d0e9005c2a15c4e5b8df39e15e2fad592ad",
+      "source_anchor": "export function commonParent("
+    },
+    {
+      "item": "cloneNodes",
+      "reviewed": true,
+      "intent": "通过 structuredClone 深拷贝节点树并递归为所有节点及后代重赋新 id。",
+      "source_span": [
+        630,
+        640
+      ],
+      "tree_path": "fn.cloneNodes",
+      "source_hash": "sha256:dce660f0aac119ac2ed68766598e235bd090122e54d9988c1bf4c82b3b49ad97",
+      "source_anchor": "export function cloneNodes(nodes: readonly LayoutNode[]): LayoutNode[] {"
+    },
+    {
+      "item": "cloneNodesForView",
+      "reviewed": true,
+      "intent": "浅层递归重建节点及属性对象引用供响应式 UI 判脏，故意共享 shape.path 与 mesh.pos/faces 大数据引用。",
+      "source_span": [
+        652,
+        691
+      ],
+      "tree_path": "fn.cloneNodesForView",
+      "source_hash": "sha256:1457d6f4c943535e7793a0f7b95f3c2ca6c6822da41b660510a46f2d4006a2f9",
+      "source_anchor": "export function cloneNodesForView(nodes: readonly LayoutNode[]): LayoutNode[] {"
+    },
+    {
+      "item": "countNodes",
+      "reviewed": true,
+      "intent": "统计节点树中所有节点的数量（含嵌套子节点）。",
+      "source_span": [
+        694,
+        700
+      ],
+      "tree_path": "fn.countNodes",
+      "source_hash": "sha256:289bb93132b770c57889d9cba9e1f9cbbd014a28f2ae0643dda39def13eccdfd",
+      "source_anchor": "export function countNodes(nodes: readonly LayoutNode[]): number {"
+    },
+    {
+      "item": "isLayoutColor",
+      "reviewed": true,
+      "intent": "校验字符串是否为 6 位 hex 颜色或有效的主题色板引用。",
+      "source_span": [
+        707,
+        709
+      ],
+      "tree_path": "fn.isLayoutColor",
+      "source_hash": "sha256:ef4dd56ad6feb28fd178e43b4f8ed449ac629021f9f8ec0e01623f84f3613bb8",
+      "source_anchor": "function isLayoutColor(v: unknown): v is string {"
+    },
+    {
+      "item": "sanitizeMaterial",
+      "reviewed": true,
+      "intent": "清洗材质字段：校验颜色与主题引用并在有效范围内夹紧不透明度、金属度、粗糙度及自发光强度。",
+      "source_span": [
+        711,
+        721
+      ],
+      "tree_path": "fn.sanitizeMaterial",
+      "source_hash": "sha256:c8e7596a06f2ef6813443ee02290804705078fad8b82611f00212df4d74fe40f",
+      "source_anchor": "function sanitizeMaterial(raw: unknown, fallbackColor = '#ced3dc'): LayoutMaterial {"
+    },
+    {
+      "item": "sanitizeTransform",
+      "reviewed": true,
+      "intent": "清洗节点变换：校验并夹紧平移、旋转（[-3600, 3600]）与非零缩放（[1e-3, 1e3]）。",
+      "source_span": [
+        723,
+        731
+      ],
+      "tree_path": "fn.sanitizeTransform",
+      "source_hash": "sha256:aa07fdf7a626d3ea4258e754ae963f5fb4683c8ab7c4ef0a6f85ef7b801c3171",
+      "source_anchor": "function sanitizeTransform(raw: unknown): LayoutTransform {"
+    },
+    {
+      "item": "sanitizeMesh",
+      "reviewed": true,
+      "intent": "清洗可编辑网格：按 MESH_MAX_VERTS/MESH_MAX_FACES 截断，过滤越界、邻点重复、超 128 边或无序点集重复的面，无有效面返回 null。",
+      "source_span": [
+        737,
+        773
+      ],
+      "tree_path": "fn.sanitizeMesh",
+      "source_hash": "sha256:a274c91801a0388d1747842854769818fe4d98ae50864a4ee5ee59458ce9da0a",
+      "source_anchor": "function sanitizeMesh(raw: Partial<LayoutMesh>): { pos: number[]; faces: number[][] } | null {"
+    },
+    {
+      "item": "sanitizeLayoutDoc",
+      "reviewed": true,
+      "intent": "清洗整份草稿：夹紧场景光照与相机参数，深度受限（≤8）递归去重 id 并过滤非法节点，将不足 2 子节点的 bool 退化、shape 子节点限定为合法 gen。",
+      "source_span": [
+        779,
+        926
+      ],
+      "tree_path": "fn.sanitizeLayoutDoc",
+      "source_hash": "sha256:d69db4af6e4258ce809a0c9a2666c5f90a97ab5785d4c3454f3c065ebe48d12e",
+      "source_anchor": "export function sanitizeLayoutDoc(raw: unknown, seedFallback = 0): Layout3DDoc {"
+    }
+  ]
+}

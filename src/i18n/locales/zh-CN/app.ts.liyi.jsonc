@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "app.ts",
+  "specs": [
+    {
+      "item": "app",
+      "reviewed": true,
+      "intent": "应用外壳与全局面板中文文案表（app.*），涵盖关于页与开源许可、侧栏入口、Demo 画廊检索/筛选/新建与编辑、画幅与帧率预设、预览浮动工具栏与全屏控制、面板拖拽热区、MP4/PNG/GIF 导出面板、自动保存降级状态、工程概览/未使用素材清理/工程包打包导入、设置面板各分页（工程与设计规范/外观/操作习惯/运行错误诊断/编辑器行为/面板焦点/桌面壳/许可）、顶栏与关闭确认、首页及能力闸门提示。",
+      "source_span": [
+        8,
+        446
+      ],
+      "source_hash": "sha256:ecc32d14017b2bd829edfbf636af5fe63bc60f328214d54443a24923c35a1528",
+      "source_anchor": "export const app = {"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "capacity.mjs",
+  "specs": [
+    {
+      "item": "CAPACITY_FILE",
+      "reviewed": true,
+      "intent": "容量覆盖配置文件路径（优先取环境变量 ARTMATIC_CAPACITY，否则回退至仓库根 artmatic.capacity.json）。",
+      "source_span": [
+        52,
+        52
+      ],
+      "source_hash": "sha256:c95a0cad4c2fe25946b9f86e723de46b099ec18f655986270cc0437a248a503a",
+      "source_anchor": "const REPO_ROOT = fileURLToPath(new URL('..', import.meta.url));"
+    },
+    {
+      "item": "run",
+      "reviewed": true,
+      "intent": "带超时静默执行外部命令并收集 stdout，任何异常或非零退出均返回 null 而不抛错。",
+      "source_span": [
+        59,
+        69
+      ],
+      "tree_path": "fn.run",
+      "source_hash": "sha256:0e76faeda90eed11fc7c2f34c0c5f8208f8450444174cda3cf8d2aaefbbfa078",
+      "source_anchor": "function run(cmd, args, timeoutMs = 1500) {"
+    },
+    {
+      "item": "viaNvidiaSmi",
+      "reviewed": true,
+      "intent": "调用 nvidia-smi 查询主卡总显存与当前可用显存（MiB），不可用时返回 null。",
+      "source_span": [
+        72,
+        83
+      ],
+      "tree_path": "fn.viaNvidiaSmi",
+      "source_hash": "sha256:75f1ef9ac9e1dcd30c337da8c80699f3b16ea914a3f37119b3f5a7a2b6b7ba69",
+      "source_anchor": "async function viaNvidiaSmi() {"
+    },
+    {
+      "item": "viaWindowsRegistry",
+      "reviewed": true,
+      "intent": "在 Windows 下查询显卡驱动注册表子键的 HardwareInformation.qwMemorySize（以 BigInt 解析 QWORD 避免 4GB+ 溢出），取最大总显存 MB。",
+      "source_span": [
+        86,
+        108
+      ],
+      "tree_path": "fn.viaWindowsRegistry",
+      "source_hash": "sha256:329f4babeffcff2604711cbe95bbdc04ae1c989582e8d68e17a4a5fd38a1f92d",
+      "source_anchor": "async function viaWindowsRegistry() {"
+    },
+    {
+      "item": "viaSysfs",
+      "reviewed": true,
+      "intent": "在 Linux 下遍历 /sys/class/drm/card0..3 的 mem_info_vram_total 读取独显总显存 MB。",
+      "source_span": [
+        111,
+        126
+      ],
+      "tree_path": "fn.viaSysfs",
+      "source_hash": "sha256:8676788df6fd3014b43897a7bcc0f95a989c5784489a83d696c815795d2a0963",
+      "source_anchor": "function viaSysfs() {"
+    },
+    {
+      "item": "probeVram",
+      "reviewed": true,
+      "intent": "按 nvidia-smi → Windows 注册表 → Linux sysfs 顺序尝试显存探测，全部失败时返回 null。",
+      "source_span": [
+        129,
+        139
+      ],
+      "tree_path": "fn.probeVram",
+      "source_hash": "sha256:6077be58468e5bc28104794515aabd6cfe6d25ae3ee998fa1e9569c07e30c095",
+      "source_anchor": "export async function probeVram() {"
+    },
+    {
+      "item": "probeMachine",
+      "reviewed": true,
+      "intent": "测量本机系统总内存/可用内存（MB）并聚合显存探测结果与来源标识（仅输出硬件事实，不含预算策略）。",
+      "source_span": [
+        145,
+        156
+      ],
+      "tree_path": "fn.probeMachine",
+      "source_hash": "sha256:a6b3dbf59da141a178ed07ac9c0299cd4a6cdb1c433f2b0eadd37f9eee7c527d",
+      "source_anchor": "export async function probeMachine() {"
+    },
+    {
+      "item": "readOverrides",
+      "reviewed": true,
+      "intent": "容错读取容量覆盖 JSON 中的 machine 与 limits 字段，缺失或解析失败时返回 null 而不抛错。",
+      "source_span": [
+        159,
+        170
+      ],
+      "tree_path": "fn.readOverrides",
+      "source_hash": "sha256:f1d2b7faa772bc76c1f2fa3e8dab8c416c05a555bb23be420f4500a4a78797f6",
+      "source_anchor": "export function readOverrides(path = CAPACITY_FILE) {"
+    },
+    {
+      "item": "capacityPayload",
+      "reviewed": true,
+      "intent": "组合硬件探测值与配置文件覆盖生成服务端 /__capacity.json 载荷（machine 数值覆盖并标记 source，limits 原样透传）。",
+      "source_span": [
+        181,
+        186
+      ],
+      "tree_path": "fn.capacityPayload",
+      "source_hash": "sha256:124191ec019b952d73eb587fd2b68be8b59af40419c8cd84f41f74096a20c0bb",
+      "source_anchor": "export async function capacityPayload(configPath = CAPACITY_FILE) {"
+    },
+    {
+      "item": "pickNumbers",
+      "reviewed": true,
+      "intent": "从覆盖配置对象中白名单提取四个内存/显存非负有限数值字段，过滤非法键与非数字值。",
+      "source_span": [
+        189,
+        196
+      ],
+      "tree_path": "fn.pickNumbers",
+      "source_hash": "sha256:f271f19e7919cbc2e0f5ebd54441651d98fd8b4bcb9d96813f8a40a6030a571d",
+      "source_anchor": "function pickNumbers(obj) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "直接运行脚本时执行 capacityPayload 并在 stdout 打印本机内存、显存与覆盖文件诊断摘要。",
+      "source_span": [
+        201,
+        221
+      ],
+      "source_hash": "sha256:c097691752768d5f2faf99eb33d5fdbf115a778100abe741a9aad7f00b18fed7",
+      "source_anchor": "const invokedDirectly = !!process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;"
+    }
+  ]
+}

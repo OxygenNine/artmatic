@@ -1,0 +1,51 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "black-hole.ts",
+  "specs": [
+    {
+      "item": "NOISE_GLSL",
+      "reviewed": true,
+      "intent": "黑洞专属 3D 值噪声（bhNoise3）、4 阶归一化 fbm（bhFbm4）与 2D 旋转（bhRot）GLSL 片段，基于 HASH_FAST_GLSL 避免正弦抖动。",
+      "source_span": [
+        85,
+        118
+      ],
+      "source_hash": "sha256:e63dc8bbbd155703545fafec4e94d9c92daa1cdb3eb6f10d22d2e80699d85ad5",
+      "source_anchor": " */"
+    },
+    {
+      "item": "BODY",
+      "reviewed": true,
+      "intent": "引力透镜黑洞核心片元逻辑：沿球坐标+移轴镜头发射光线，在笛卡尔测地线加速度 -1.5·h²·p/r⁵ 下自适应步进积分（盘半径内收紧步长），累积体积吸积盘辐射与多普勒/引力红移、采样自适应星点与银河背景并叠加压扁辉光。",
+      "source_span": [
+        120,
+        417
+      ],
+      "source_hash": "sha256:483eba0ed6b486d300e5649f05309bc627fdc3656892e3196903cd2caa192c0e",
+      "source_anchor": "  return vec2(c * p.x - s * p.y, s * p.x + c * p.y);"
+    },
+    {
+      "item": "BLACK_HOLE_FRAG",
+      "reviewed": true,
+      "intent": "拼接 HASH_FAST_GLSL、NOISE_GLSL 与 BODY 的黑洞完整片元源码。",
+      "source_span": [
+        419,
+        419
+      ],
+      "source_hash": "sha256:88dfff8d3b9ace045d29d46e59387cd808bc891ca31f99ef5f310d3a8b3796b2",
+      "source_anchor": "export const BLACK_HOLE_FRAG = HASH_FAST_GLSL + NOISE_GLSL + BODY;"
+    },
+    {
+      "item": "blackHoleDef",
+      "reviewed": true,
+      "intent": "已归档的旧版黑洞（black-hole，archived: true）realtime 生成器定义：声明盘体、多普勒、星空、球坐标相机与步数参数，在 setUniforms 中钳制盘外缘大于内缘及相机距视界 ≥2，角度转弧度后写入 GL。",
+      "source_span": [
+        421,
+        502
+      ],
+      "source_hash": "sha256:bb066bca593da08cb76835528c73738de0b442c62fcd8a0aff19b3906b4dc51f",
+      "source_anchor": "export const blackHoleDef: GeneratorDef = {"
+    }
+  ]
+}

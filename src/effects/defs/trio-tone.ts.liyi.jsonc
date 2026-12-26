@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "trio-tone.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:5bde658d4d178e535d439cff8c64034ae2c4e29e5201ebb9b40220df794c9464",
+      "source_anchor": "export const id = 'trio-tone';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:41edeaa0ece3c8a6c3f3ee89152d70d5b42669ab39a83540a5ae9e7a0a28b786",
+      "source_anchor": "export const nameKey = 'fx.trioTone';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义三段色阶特效参数：暗部色 darkColor、中间调色 midColor、亮部色 brightColor 与混合强度 intensity（0..1，默认 1）。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:3e15a622a8a58868b8e71bb09f2216bc4d5214d3725ed3f5ed0e949ac503cd10",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

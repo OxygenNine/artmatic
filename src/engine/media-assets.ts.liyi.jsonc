@@ -1,0 +1,199 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/media-assets.ts",
+  "specs": [
+    {
+      "item": "ImageEntry",
+      "reviewed": true,
+      "intent": "已解码待上传的图片载体，保存 canvas 类型源（规避 Chromium ImageBitmap 忽略 UNPACK_FLIP_Y_WEBGL 问题）与原始宽高。",
+      "source_span": [
+        38,
+        42
+      ],
+      "tree_path": "interface.ImageEntry",
+      "source_hash": "sha256:cfc01a4d81bafd7f60a6f907b81ab58421aefab451af56056d0a28cea553a08e",
+      "source_anchor": "export interface ImageEntry {"
+    },
+    {
+      "item": "VideoPathMedia",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        52,
+        58
+      ],
+      "tree_path": "interface.VideoPathMedia",
+      "source_hash": "sha256:c9b96cd7519636533d6dc40773c05fd11b2f388cf993e88da2a63beedf9bee3d",
+      "source_anchor": "export interface VideoPathMedia {"
+    },
+    {
+      "item": "VideoMedia",
+      "reviewed": true,
+      "intent": "视频素材按需读取载体联合类型（Blob / Uint8Array / 按范围读路径），严禁将大视频整份展开进内存堆。",
+      "source_span": [
+        64,
+        64
+      ],
+      "tree_path": "type.VideoMedia",
+      "source_hash": "sha256:38a1b7ab6f6d6bd3cdf7d22be7745e4a9f00c666d9da4ab918ecbd05ee09f300",
+      "source_anchor": "export type VideoMedia = Blob | Uint8Array | VideoPathMedia;"
+    },
+    {
+      "item": "setMediaAssetsListener",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        71,
+        73
+      ],
+      "tree_path": "fn.setMediaAssetsListener",
+      "source_hash": "sha256:9eccb6ef1916932943bb2209a422315c99fc852c4ec7356200af4fa492a07b6f",
+      "source_anchor": "export function setMediaAssetsListener(cb: (() => void) | null): void {"
+    },
+    {
+      "item": "notify",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        75,
+        77
+      ],
+      "tree_path": "fn.notify",
+      "source_hash": "sha256:4fd78b5c513914670d3c9de4530a7b401c6aa46bafc7cfd5aedad69513e33a4b",
+      "source_anchor": "function notify(): void {"
+    },
+    {
+      "item": "registerImageBytes",
+      "reviewed": true,
+      "intent": "异步解码图片字节并绘入 canvas 登记到运行时表（使所有上传源统一走同一套 FLIP_Y 逻辑），成功后触发重绘通知。",
+      "source_span": [
+        98,
+        103
+      ],
+      "tree_path": "fn.registerImageBytes",
+      "source_hash": "sha256:0ece40fa9a8d835d0e27fdcfbbe5bbdd35432cdc256a0fde953aa460b88231b3",
+      "source_anchor": "export async function registerImageBytes(assetId: string, blob: Blob): Promise<void> {"
+    },
+    {
+      "item": "decodeToCanvas",
+      "reviewed": true,
+      "intent": "双路径解码图片为 canvas：位图走 createImageBitmap 快路并关闭位图，SVG 等不兼容格式回退隔离的 <img> 解码（无固有尺寸按 1024×1024）。",
+      "source_span": [
+        116,
+        142
+      ],
+      "tree_path": "fn.decodeToCanvas",
+      "source_hash": "sha256:61c5f713fb9b96c0c03cc2984e82306e70bdf7d18122b2846d663b0819aa385e",
+      "source_anchor": "async function decodeToCanvas(blob: Blob): Promise<{ canvas: CanvasImageSource; w: number; h: number } | null> {"
+    },
+    {
+      "item": "drawInto",
+      "reviewed": true,
+      "intent": "将 CanvasImageSource 绘入 OffscreenCanvas（优先）或 HTMLCanvasElement。",
+      "source_span": [
+        145,
+        161
+      ],
+      "tree_path": "fn.drawInto",
+      "source_hash": "sha256:58b747600fd6b3d65693f37c301c27613ff32b304ddb93612541a1eb27610820",
+      "source_anchor": "function drawInto(source: CanvasImageSource, w: number, h: number): { canvas: CanvasImageSource; w: number; h: number } | null {"
+    },
+    {
+      "item": "imageSourceFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        163,
+        165
+      ],
+      "tree_path": "fn.imageSourceFor",
+      "source_hash": "sha256:58ef4e2bad2cc9dd6082645e48bd31e0bfdc4f3cf4fc3ba0170678f9eb368f9b",
+      "source_anchor": "export function imageSourceFor(assetId: string): ImageEntry | null {"
+    },
+    {
+      "item": "imagePixels",
+      "reviewed": true,
+      "intent": "同步提取已解码图片全图 RGBA 像素供 CPU 分析（如 SDF）；跨源污染或无 2D 上下文安全返回 null 而不抛错。",
+      "source_span": [
+        177,
+        191
+      ],
+      "tree_path": "fn.imagePixels",
+      "source_hash": "sha256:36d190735b4e5d5e287364dcf0e7196406faf523405a05a89e6dcc6b8dbf7e8c",
+      "source_anchor": "export function imagePixels(entry: ImageEntry): Uint8ClampedArray | null {"
+    },
+    {
+      "item": "forgetImage",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        193,
+        195
+      ],
+      "tree_path": "fn.forgetImage",
+      "source_hash": "sha256:ae55e1dcddc20e4ad7cbde58ff0d3a1f6ddfe144b9a66664ddc4a968529210e9",
+      "source_anchor": "export function forgetImage(assetId: string): void {"
+    },
+    {
+      "item": "registerVideoMedia",
+      "reviewed": true,
+      "intent": "登记视频素材载体引用（不整份解码）并触发重绘通知。",
+      "source_span": [
+        205,
+        208
+      ],
+      "tree_path": "fn.registerVideoMedia",
+      "source_hash": "sha256:5ceaf6e22e5d142e9f10fceaa360eca7611e6f1032f34209ac79d1213cfedcf5",
+      "source_anchor": "export function registerVideoMedia(assetId: string, media: VideoMedia): void {"
+    },
+    {
+      "item": "videoMediaFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        210,
+        212
+      ],
+      "tree_path": "fn.videoMediaFor",
+      "source_hash": "sha256:5e4f1003401bcc930bbdbe2f07ea825fec01e0df4b4a5fdc26bc341cce299c39",
+      "source_anchor": "export function videoMediaFor(assetId: string): VideoMedia | null {"
+    },
+    {
+      "item": "forgetVideo",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        214,
+        216
+      ],
+      "tree_path": "fn.forgetVideo",
+      "source_hash": "sha256:9a5ddd4f1c7c6870430b9a7f50bd04624ee01621085ebd58ecc1e1d9d06c9524",
+      "source_anchor": "export function forgetVideo(assetId: string): void {"
+    },
+    {
+      "item": "forgetMedia",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        220,
+        223
+      ],
+      "tree_path": "fn.forgetMedia",
+      "source_hash": "sha256:af506140f0ec5ef08172181ad2d16cc23d93952d022e1a3bae0b933c10687ee2",
+      "source_anchor": "export function forgetMedia(assetId: string): void {"
+    },
+    {
+      "item": "clearMediaAssets",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        226,
+        229
+      ],
+      "tree_path": "fn.clearMediaAssets",
+      "source_hash": "sha256:c1e80490b89a59aebc4fcb7a279b44cb751ddaf6b1e6a36b0806e59d4fdf4bf2",
+      "source_anchor": "export function clearMediaAssets(): void {"
+    }
+  ]
+}

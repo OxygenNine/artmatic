@@ -1,0 +1,251 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "system-fonts.ts",
+  "specs": [
+    {
+      "item": "FontOs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        19
+      ],
+      "tree_path": "type.FontOs",
+      "source_hash": "sha256:1a10023337a8d712b5b11ddfa02653fb0809c73506054568c739b47932eaad0f",
+      "source_anchor": "export type FontOs = 'windows' | 'macos' | 'other';"
+    },
+    {
+      "item": "FontRole",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        20
+      ],
+      "tree_path": "type.FontRole",
+      "source_hash": "sha256:9c2fb3eba754b3a869e4dd7d9881664553a7f25dce3c82b63eb62d18397769d9",
+      "source_anchor": "export type FontRole = 'display' | 'text' | 'mono';"
+    },
+    {
+      "item": "FontScript",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        21
+      ],
+      "tree_path": "type.FontScript",
+      "source_hash": "sha256:f0b1ac94bb3d42b0072e9fe8428535a926e340cec68d1bca0d01863d8076a175",
+      "source_anchor": "export type FontScript = 'cjk' | 'latin';"
+    },
+    {
+      "item": "SystemFontDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        23,
+        35
+      ],
+      "tree_path": "interface.SystemFontDef",
+      "source_hash": "sha256:07a5e6f05cb1887d47e935abebcf700e604826c05cc1588ac04e289741f2c61c",
+      "source_anchor": "export interface SystemFontDef {"
+    },
+    {
+      "item": "FONT_PAGE_SIZE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        38
+      ],
+      "source_hash": "sha256:f00a7042b1f71aa2828bbf0b007829cf67ffe34e4d26b69015f4ccd43f3b58b4",
+      "source_anchor": "export const FONT_PAGE_SIZE = 20;"
+    },
+    {
+      "item": "SAMPLE_CJK",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:0a9c378703e5b8a02d4fc66fd1784bd8a4985701ee584954680bc871734912fa",
+      "source_anchor": "export const SAMPLE_CJK = FONT_SAMPLE_CJK;"
+    },
+    {
+      "item": "SAMPLE_LATIN",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:9416726f06f59897a2bb88480cf9abf6dfee254073d68d6df00f385955086d7e",
+      "source_anchor": "export const SAMPLE_LATIN = 'The quick brown fox 0123';"
+    },
+    {
+      "item": "BUILTIN_FONT_DEFS",
+      "reviewed": true,
+      "intent": "随应用打包的 4 族内置西文字体（Inter/JetBrains Mono/Lora/Outfit）的角色、脚本与英文性格描述目录。",
+      "source_span": [
+        43,
+        72
+      ],
+      "source_hash": "sha256:b3c612dc0aec0a96b28f8964bb724df49bc1f4948be747bf1406998f597014e6",
+      "source_anchor": "export const BUILTIN_FONT_DEFS: readonly SystemFontDef[] = ["
+    },
+    {
+      "item": "SYSTEM_FONTS_WINDOWS",
+      "reviewed": true,
+      "intent": "Windows 平台精选 20 族预装样张字体候选目录（含本地化别名、角色、脚本与适用说明）。",
+      "source_span": [
+        74,
+        222
+      ],
+      "source_hash": "sha256:da5d3eb6153ebace1a1e4d4876beaa34a12ad7f3e79b4aac27be9d2d2957219c",
+      "source_anchor": "export const SYSTEM_FONTS_WINDOWS: readonly SystemFontDef[] = ["
+    },
+    {
+      "item": "SYSTEM_FONTS_MACOS",
+      "reviewed": true,
+      "intent": "macOS 平台精选 20 族预装样张字体候选目录（含角色、脚本与适用说明）。",
+      "source_span": [
+        224,
+        365
+      ],
+      "source_hash": "sha256:f649c7aa1eb55645c37fbc6935edfc071166343d66388f3b41b43393d0ae5393",
+      "source_anchor": "export const SYSTEM_FONTS_MACOS: readonly SystemFontDef[] = ["
+    },
+    {
+      "item": "PREINSTALLED_EXTRA_WINDOWS",
+      "reviewed": true,
+      "intent": "不进样张、仅用于 tier C 集合差剔除判定的其余 Windows 预装字体族名及中文别名清单。",
+      "source_span": [
+        371,
+        445
+      ],
+      "source_hash": "sha256:553a2616b8e371dff710bb37a6a7cfb487cd9482833fc6edd87cc0395fa32153",
+      "source_anchor": "export const PREINSTALLED_EXTRA_WINDOWS: readonly string[] = ["
+    },
+    {
+      "item": "PREINSTALLED_EXTRA_MACOS",
+      "reviewed": true,
+      "intent": "不进样张、仅用于 tier C 集合差剔除判定的其余 macOS 预装字体族名清单。",
+      "source_span": [
+        451,
+        565
+      ],
+      "source_hash": "sha256:99ad4bd287501b848fdb02d8107cc56820e3b088c00d1014609bdb8356b5033b",
+      "source_anchor": "export const PREINSTALLED_EXTRA_MACOS: readonly string[] = ["
+    },
+    {
+      "item": "FontRecommendRole",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        568,
+        568
+      ],
+      "tree_path": "type.FontRecommendRole",
+      "source_hash": "sha256:ee5ad346f5c10bbb7a70a8e85ba4c33b1f60c10b01eb2a075db9bc289781711e",
+      "source_anchor": "export type FontRecommendRole = 'display' | 'text' | 'mono' | 'cjkDisplay' | 'cjkText';"
+    },
+    {
+      "item": "fontRoleRecommendations",
+      "reviewed": true,
+      "intent": "按操作系统平台返回五类造型角色（西文/中文标题与正文及等宽）的推荐字体候选表。",
+      "source_span": [
+        600,
+        602
+      ],
+      "tree_path": "fn.fontRoleRecommendations",
+      "source_hash": "sha256:0432e4334f1d9b65e6b3f41c60a6d9cc59d48c31810dc590326fe5d9605660b1",
+      "source_anchor": "export function fontRoleRecommendations(os: FontOs): Record<FontRecommendRole, readonly string[]> {"
+    },
+    {
+      "item": "detectFontOs",
+      "reviewed": true,
+      "intent": "根据平台/UA 字符串识别 windows、macos 或回落 other。",
+      "source_span": [
+        604,
+        609
+      ],
+      "tree_path": "fn.detectFontOs",
+      "source_hash": "sha256:50f04f3e7050909f643d2419314c3ecd5036bff310a390ebe41987043026cb42",
+      "source_anchor": "export function detectFontOs(raw: string | null | undefined): FontOs {"
+    },
+    {
+      "item": "systemFontDefs",
+      "reviewed": true,
+      "intent": "按 OS 返回对应的样张预装字体目录（unknown/other 返回空数组）。",
+      "source_span": [
+        611,
+        615
+      ],
+      "tree_path": "fn.systemFontDefs",
+      "source_hash": "sha256:d2076a4bd0d77725cfa0a08b3ba39b44cf99874d57eaa4451bfb8452715e81f7",
+      "source_anchor": "export function systemFontDefs(os: FontOs): readonly SystemFontDef[] {"
+    },
+    {
+      "item": "preinstalledFontNames",
+      "reviewed": true,
+      "intent": "汇总指定 OS 全部已知预装字体名称（样张主名 + aliases + 额外预装名单）。",
+      "source_span": [
+        618,
+        626
+      ],
+      "tree_path": "fn.preinstalledFontNames",
+      "source_hash": "sha256:3d36c3ac6e7e3dee6acc654bf8bfa285a78f4eaf97e8c4a933d4e845a7b37900",
+      "source_anchor": "export function preinstalledFontNames(os: FontOs): string[] {"
+    },
+    {
+      "item": "fontSampleFor",
+      "reviewed": true,
+      "intent": "选取样张预览文字：优先使用非空 custom，否则按是否支持 cjk 返回 SAMPLE_CJK 或 SAMPLE_LATIN。",
+      "source_span": [
+        628,
+        632
+      ],
+      "tree_path": "fn.fontSampleFor",
+      "source_hash": "sha256:766cdc976af643987e2a5a7d0b8fe4e00816e2ae191a7dc15b5ea61df8cccde8",
+      "source_anchor": "export function fontSampleFor(def: SystemFontDef, custom?: string): string {"
+    },
+    {
+      "item": "sortFontDefs",
+      "reviewed": true,
+      "intent": "按角色优先级（display → text → mono）及本地化族名排序字体目录。",
+      "source_span": [
+        635,
+        638
+      ],
+      "tree_path": "fn.sortFontDefs",
+      "source_hash": "sha256:c7aed50402dfc916f7911f45d30cd69f5913966e0cfc9b13ee0c70569df16926",
+      "source_anchor": "export function sortFontDefs(defs: readonly SystemFontDef[]): SystemFontDef[] {"
+    },
+    {
+      "item": "FontPage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        640,
+        645
+      ],
+      "tree_path": "interface.FontPage",
+      "source_hash": "sha256:1d77e4bc5de90ea91e020df9abe5cb66b8c058171df7b2b50e0a4a77df52240d",
+      "source_anchor": "export interface FontPage {"
+    },
+    {
+      "item": "sliceFontPage",
+      "reviewed": true,
+      "intent": "按每页 FONT_PAGE_SIZE(20) 对字体目录分页；页码越界或非法直接返回 null 而非静默回首页。",
+      "source_span": [
+        648,
+        655
+      ],
+      "tree_path": "fn.sliceFontPage",
+      "source_hash": "sha256:076f74f129dda09dc726318b5995b92fd9af5a8ae8b1d604531beb7edcd828db",
+      "source_anchor": "export function sliceFontPage(defs: readonly SystemFontDef[], pageRaw?: number): FontPage | null {"
+    }
+  ]
+}

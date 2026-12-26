@@ -1,0 +1,150 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "prims.ts",
+  "specs": [
+    {
+      "item": "Pt",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        22
+      ],
+      "tree_path": "interface.Pt",
+      "source_hash": "sha256:a9ecb204ca1352b936289028423cbfe561481e82f0f59c3dcd0b0a1516fa4a46",
+      "source_anchor": "export interface Pt {"
+    },
+    {
+      "item": "Prim",
+      "reviewed": true,
+      "intent": "SVG 生成器共用的几何图元中间表示联合类型，支持线段、折线/多边形、圆、椭圆、环带、Catmull-Rom 样条与闭合指令 close。",
+      "source_span": [
+        32,
+        40
+      ],
+      "tree_path": "type.Prim",
+      "source_hash": "sha256:09e9656ec3dbe64ed1fd8805eef236b99a535d2a4489c3a6fc7075f27b9a8600",
+      "source_anchor": "export type Prim ="
+    },
+    {
+      "item": "KAPPA",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        43,
+        43
+      ],
+      "source_hash": "sha256:ccf99c0df02f9a0064b05d5b87b4e68012c6f59491b80153ddab756df4434a57",
+      "source_anchor": "export const KAPPA = 0.5522847498307936;"
+    },
+    {
+      "item": "n",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        48,
+        50
+      ],
+      "tree_path": "fn.n",
+      "source_hash": "sha256:5aa988b014e6141e92b85da46fc284cf564c732fa332ef6d5db80e839cc86bf4",
+      "source_anchor": "export function n(v: number): string {"
+    },
+    {
+      "item": "pt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        52,
+        54
+      ],
+      "tree_path": "fn.pt",
+      "source_hash": "sha256:3313e124c67b5420e58c4cb459e4541c40c1eb8bfe44c67a4daf42febc254851",
+      "source_anchor": "export function pt(x: number, y: number): Pt {"
+    },
+    {
+      "item": "polar",
+      "reviewed": true,
+      "intent": "在 y 轴向下的屏幕坐标系中按圆心、半径与弧度计算圆上点坐标。",
+      "source_span": [
+        57,
+        59
+      ],
+      "tree_path": "fn.polar",
+      "source_hash": "sha256:b465523a1cdd0d77d37a1d9f79699d93c2e4b0e0fafa8aef5c1345f1ecd56558",
+      "source_anchor": "export function polar(c: Pt, r: number, a: number): Pt {"
+    },
+    {
+      "item": "SerializedPath",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        61,
+        64
+      ],
+      "tree_path": "interface.SerializedPath",
+      "source_hash": "sha256:989bb1b97049f0fb08c44f1c23b023298b9cb71c91ee925bb1f57a1fece8ba7d",
+      "source_anchor": "export interface SerializedPath {"
+    },
+    {
+      "item": "serializePrims",
+      "reviewed": true,
+      "intent": "唯一 SVG d 字符串序列化出口：将 Prim 序列统一转为保留两位小数的绝对坐标 M/L/C/Z 命令（整圈环带内圈逆向、弧转 ≤90° 贝塞尔、开放样条夹取端点防甩尾），并统计真实命令条数。",
+      "source_span": [
+        72,
+        232
+      ],
+      "tree_path": "fn.serializePrims",
+      "source_hash": "sha256:b7aaa0caf42d190a107c784b293b154704929ee598fa04f6be9ba1a839098b56",
+      "source_anchor": "export function serializePrims(prims: readonly Prim[]): SerializedPath {"
+    },
+    {
+      "item": "polygonPoints",
+      "reviewed": true,
+      "intent": "生成外接圆半径 r 的正多边形顶点列表（边数下限 3，默认从正上方 -90° 起算）。",
+      "source_span": [
+        235,
+        244
+      ],
+      "tree_path": "fn.polygonPoints",
+      "source_hash": "sha256:026307ea29e690c88b4a9109704e0a5b9943c3670aac97a2f516367af1d0a6b2",
+      "source_anchor": "export function polygonPoints(c: Pt, r: number, sides: number, rotDeg = -90): Pt[] {"
+    },
+    {
+      "item": "rectPoints",
+      "reviewed": true,
+      "intent": "将矩形左上角与宽高展开为四个闭合顶点坐标数组。",
+      "source_span": [
+        247,
+        254
+      ],
+      "tree_path": "fn.rectPoints",
+      "source_hash": "sha256:52ead9c1f80ffee664a84de588dd27774d3e252fbb1687584daaf7ba29654e9c",
+      "source_anchor": "export function rectPoints(x: number, y: number, w: number, h: number): Pt[] {"
+    },
+    {
+      "item": "crossPoints",
+      "reviewed": true,
+      "intent": "生成外接圆半径 r、臂半宽系数 arm（钳至 [0.02, 0.95]）的 12 顶点实心十字多边形顶点列表。",
+      "source_span": [
+        262,
+        278
+      ],
+      "tree_path": "fn.crossPoints",
+      "source_hash": "sha256:d1e49e4ec26de2d4b47423635296fe9ad055f6022485d39feb594267dbb7bb2c",
+      "source_anchor": "export function crossPoints(c: Pt, r: number, arm: number): Pt[] {"
+    },
+    {
+      "item": "clipLineToBox",
+      "reviewed": true,
+      "intent": "用轴对齐盒裁剪参数直线 c + u·t，返回盒内有效参数区间 [t0, t1]，不相交时返回 null。",
+      "source_span": [
+        286,
+        308
+      ],
+      "tree_path": "fn.clipLineToBox",
+      "source_hash": "sha256:432921d48ec49f9fac763c31dc20abf94ae5bbeb8c043efd7e46c4cdeb41eff3",
+      "source_anchor": "export function clipLineToBox("
+    }
+  ]
+}

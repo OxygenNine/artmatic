@@ -1,0 +1,209 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "picker-model.ts",
+  "specs": [
+    {
+      "item": "Translate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        26
+      ],
+      "tree_path": "type.Translate",
+      "source_hash": "sha256:2103a45917e2065861b8f265e2720f6a457e34930109d52c3edd54a71c196cb8",
+      "source_anchor": "export type Translate = (key: MessageKey) => string;"
+    },
+    {
+      "item": "EffectItem",
+      "reviewed": true,
+      "intent": "特效选择器的条目视图模型，包含 id、译名、说明、画面意图标识与译名、归档状态、来源插件及全字段搜索串。",
+      "source_span": [
+        28,
+        43
+      ],
+      "tree_path": "interface.EffectItem",
+      "source_hash": "sha256:dbf857ed940c0c5ab5e86454a3cc23a0fcb2df688945c1d5fd91d2d89b72684a",
+      "source_anchor": "export interface EffectItem {"
+    },
+    {
+      "item": "PickerView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        45
+      ],
+      "tree_path": "type.PickerView",
+      "source_hash": "sha256:6b8f62c38f215b092cd4d9cc6da35fca6510ec192110303dbe47138a2fcb2408",
+      "source_anchor": "export type PickerView = 'grid' | 'list';"
+    },
+    {
+      "item": "PickerSort",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        46
+      ],
+      "tree_path": "type.PickerSort",
+      "source_hash": "sha256:168e21bc5135d33183c40a4adc646d6f27b4a39afbffd90d7231d779fb9d6a7c",
+      "source_anchor": "export type PickerSort = 'default' | 'name';"
+    },
+    {
+      "item": "PICKER_SORTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        48,
+        48
+      ],
+      "source_hash": "sha256:f35f70cf4dfa0b3b942e855981e017a7f02c47145dcfda52aabbe50ce7de4c1b",
+      "source_anchor": "export const PICKER_SORTS: PickerSort[] = ['default', 'name'];"
+    },
+    {
+      "item": "intentLabelOf",
+      "reviewed": true,
+      "intent": "根据 EffectIntentId 在 EFFECT_INTENTS 查找并翻译意图名称，未命中时回落末尾兜底项。",
+      "source_span": [
+        50,
+        53
+      ],
+      "tree_path": "fn.intentLabelOf",
+      "source_hash": "sha256:9a4cf47035e64f5c6be76d6afc20bc10dd27f1519f14b91c04d10c12d6d452f6",
+      "source_anchor": "function intentLabelOf(id: EffectIntentId, tr: Translate): string {"
+    },
+    {
+      "item": "intentDescOf",
+      "reviewed": true,
+      "intent": "根据 EffectIntentId 在 EFFECT_INTENTS 查找并翻译意图说明，未命中时回落末尾兜底项。",
+      "source_span": [
+        55,
+        58
+      ],
+      "tree_path": "fn.intentDescOf",
+      "source_hash": "sha256:95610c25ee7e7ba8d79208d61d0c8c3833d534502cc2b831b8ff728d3dd8f2d1",
+      "source_anchor": "function intentDescOf(id: EffectIntentId, tr: Translate): string {"
+    },
+    {
+      "item": "buildItems",
+      "reviewed": true,
+      "intent": "遍历已注册特效列表，读取内置目录或插件元信息生成 EffectItem，并拼合 id、译名、说明、意图及拼音检索串。",
+      "source_span": [
+        61,
+        97
+      ],
+      "tree_path": "fn.buildItems",
+      "source_hash": "sha256:629641ce587e054820998c7f4ae3141891d94bcc842d23c595c060b53f01f420",
+      "source_anchor": "export function buildItems(tr: Translate): EffectItem[] {"
+    },
+    {
+      "item": "FilterState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        99,
+        102
+      ],
+      "tree_path": "interface.FilterState",
+      "source_hash": "sha256:620ab0e2c182b10610a7b33b8dc3955606f853a3f987eaff99c4db4170a17b09",
+      "source_anchor": "export interface FilterState {"
+    },
+    {
+      "item": "EMPTY_FILTER",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        104,
+        104
+      ],
+      "source_hash": "sha256:ba22472e3de209eafc807b9ee7acc3a7807ef7277adce8cbf70a69669fd69503",
+      "source_anchor": "export const EMPTY_FILTER: FilterState = { query: '', intents: [] };"
+    },
+    {
+      "item": "filterItems",
+      "reviewed": true,
+      "intent": "按意图多选（组内 OR）与关键词子串（与意图取 AND）筛选特效条目列表。",
+      "source_span": [
+        107,
+        115
+      ],
+      "tree_path": "fn.filterItems",
+      "source_hash": "sha256:44cb1669b6fe73d200a2d008e3fb230d27224b86e6bf682d91d463457ef10a90",
+      "source_anchor": "export function filterItems(items: readonly EffectItem[], f: FilterState): EffectItem[] {"
+    },
+    {
+      "item": "sortItems",
+      "reviewed": true,
+      "intent": "按 name 进行中文拼音排序或按 default 保持原注册顺序。",
+      "source_span": [
+        118,
+        124
+      ],
+      "tree_path": "fn.sortItems",
+      "source_hash": "sha256:e86a88e453d6635f05bef7bc8ba7c4ea8b54426254e5aacbd40e38f236b0e250",
+      "source_anchor": "export function sortItems(items: readonly EffectItem[], sort: PickerSort): EffectItem[] {"
+    },
+    {
+      "item": "EffectGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        127,
+        131
+      ],
+      "tree_path": "interface.EffectGroup",
+      "source_hash": "sha256:d9eb34d9f513feda1a0a97e8f4002779d833e64c162e3b2e194d824a275ba4f2",
+      "source_anchor": "export interface EffectGroup {"
+    },
+    {
+      "item": "groupItems",
+      "reviewed": true,
+      "intent": "按 EFFECT_INTENTS 固定顺序将未归档特效切分为非空分组，归档条目集中归入末尾归档组。",
+      "source_span": [
+        136,
+        155
+      ],
+      "tree_path": "fn.groupItems",
+      "source_hash": "sha256:2e0013b8ccf4a5e3c9dcd2a02e8f06b4acc359a50ef1aae391d45669722f5f0c",
+      "source_anchor": "export function groupItems(items: readonly EffectItem[], tr: Translate): EffectGroup[] {"
+    },
+    {
+      "item": "activeFilterCount",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        158,
+        160
+      ],
+      "tree_path": "fn.activeFilterCount",
+      "source_hash": "sha256:b235c6bb764a5aca909c8789b92f395699a52e8e21beb74227a0d6d0e3a381a6",
+      "source_anchor": "export function activeFilterCount(f: FilterState): number {"
+    },
+    {
+      "item": "toggleIn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        163,
+        165
+      ],
+      "tree_path": "fn.toggleIn",
+      "source_hash": "sha256:ada7fb9aadb633743ec60d13b8606f04e30b4bc14c8ee4b7c843d0bcd9ae56e5",
+      "source_anchor": "export function toggleIn<T>(list: readonly T[], value: T): T[] {"
+    },
+    {
+      "item": "intentChips",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        168,
+        170
+      ],
+      "tree_path": "fn.intentChips",
+      "source_hash": "sha256:072fb9e579f1e896813abdf8cd9f8d806170c62788060c6c9c0cc66f97e7669e",
+      "source_anchor": "export function intentChips(tr: Translate): { id: EffectIntentId; label: string }[] {"
+    }
+  ]
+}

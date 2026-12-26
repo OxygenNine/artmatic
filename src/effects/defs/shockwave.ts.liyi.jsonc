@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shockwave.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:ec18ab33b5779fbd4c97031e1acd4618f37bbe1b8d6cf1d97144dcdd9bffba5f",
+      "source_anchor": "export const id = 'shockwave';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:c9d834c20748fb7bef3c987128ca441557c231fa77fb4682d635c356ea2bec04",
+      "source_anchor": "export const nameKey = 'fx.shockwave';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义冲击波特效参数：clockParams 触发频率 rate（0.1..4，默认 0.5）、波环半宽 magnitude（0..0.2，默认 0.08）、畸变系数 distortion（0..20，默认 10）与波源中心 centerX/centerY。",
+      "source_span": [
+        6,
+        12
+      ],
+      "source_hash": "sha256:725d03a27dc9042d014295d6899970bc064558edfd9892d263c87b08b476f35f",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

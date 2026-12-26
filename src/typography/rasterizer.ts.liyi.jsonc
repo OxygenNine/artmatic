@@ -1,0 +1,115 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "rasterizer.ts",
+  "specs": [
+    {
+      "item": "RasterBackendId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        19
+      ],
+      "tree_path": "type.RasterBackendId",
+      "source_hash": "sha256:c8d54d8c8c6f42e9c8a7964c6752e1fd0535ea11b309e133141a6c364e6ae3b2",
+      "source_anchor": "export type RasterBackendId = 'hic' | 'dom-snap' | 'canvas2d' | 'png-import';"
+    },
+    {
+      "item": "RasterRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        67
+      ],
+      "tree_path": "interface.RasterRequest",
+      "source_hash": "sha256:dc0001bcd4eed87e169d1bd7d4073ce093ecf743008b2ae46f50c95e14475c85",
+      "source_anchor": "export interface RasterRequest {"
+    },
+    {
+      "item": "TextRasterizer",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        69,
+        75
+      ],
+      "tree_path": "interface.TextRasterizer",
+      "source_hash": "sha256:b8bf400d73b6aebb5a0f406699876297fc9102feaf93dcf503b9a7e8bcfaa492",
+      "source_anchor": "export interface TextRasterizer {"
+    },
+    {
+      "item": "TextBackendRegistry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        77,
+        82
+      ],
+      "tree_path": "interface.TextBackendRegistry",
+      "source_hash": "sha256:e1596090818824afb80b9f71a1d80c45cfd3a12d6fee26c645eccb9aa313db61",
+      "source_anchor": "export interface TextBackendRegistry {"
+    },
+    {
+      "item": "createOffscreenHost",
+      "reviewed": true,
+      "intent": "创建挂载到 document.body 的离屏 DOM 宿主容器（通过 left:-200000px 移出视口且不设 display:none/visibility:hidden/opacity:0，确保计算样式正常）。",
+      "source_span": [
+        91,
+        106
+      ],
+      "tree_path": "fn.createOffscreenHost",
+      "source_hash": "sha256:a145dd003eacc8cf047b03400fff13e30571f43d3ed1ad50fe3db690ff856eb9",
+      "source_anchor": "export function createOffscreenHost(): HTMLElement {"
+    },
+    {
+      "item": "createTextBackendRegistry",
+      "reviewed": true,
+      "intent": "实例化内置无状态光栅化后端列表（当前为 DomSnapRasterizer）并返回后端选择、按 id 查找及统一销毁宿主 DOM 的注册表接口。",
+      "source_span": [
+        108,
+        129
+      ],
+      "tree_path": "fn.createTextBackendRegistry",
+      "source_hash": "sha256:f73bb152513f61144002210569915c9ba85d4d8462930a77bf9122bd0ca4e54c",
+      "source_anchor": "export function createTextBackendRegistry("
+    },
+    {
+      "item": "createTextBackendRegistry::pick",
+      "reviewed": true,
+      "intent": "按顺序选取首个 isAvailable() 为真的光栅化后端，全部不可用时抛错。",
+      "source_span": [
+        116,
+        120
+      ],
+      "tree_path": "fn.createTextBackendRegistry::method.pick",
+      "source_hash": "sha256:6a6d89382ae4b3b3795198eaff7deb9828fcd449b6ace4541b9cd73130bc7e8e",
+      "source_anchor": "    pick(): TextRasterizer {"
+    },
+    {
+      "item": "createTextBackendRegistry::byId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        121,
+        123
+      ],
+      "tree_path": "fn.createTextBackendRegistry::method.byId",
+      "source_hash": "sha256:fbc19cbee370cf37e0ca8818e0017baf451d049b39960bfa88f30084c68a8928",
+      "source_anchor": "    byId(id: RasterBackendId): TextRasterizer | null {"
+    },
+    {
+      "item": "createTextBackendRegistry::dispose",
+      "reviewed": true,
+      "intent": "释放所有后端资源并从文档移除离屏宿主节点。",
+      "source_span": [
+        124,
+        127
+      ],
+      "tree_path": "fn.createTextBackendRegistry::method.dispose",
+      "source_hash": "sha256:e230bde7b609aa642eeee55f43a941f9942f2bd5498d2e5ed9dd30b60001005d",
+      "source_anchor": "    dispose(): void {"
+    }
+  ]
+}

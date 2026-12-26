@@ -1,0 +1,720 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/compositor.ts",
+  "specs": [
+    {
+      "item": "CameraLayer",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        87,
+        96
+      ],
+      "tree_path": "interface.CameraLayer",
+      "source_hash": "sha256:150f2b2368f0ab884bebd768f5d769cd0a73283ec30645dcce91320458d7709f",
+      "source_anchor": "export interface CameraLayer {"
+    },
+    {
+      "item": "SourceTexture",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        98,
+        110
+      ],
+      "tree_path": "interface.SourceTexture",
+      "source_hash": "sha256:ef6be580b90ba6e136aea6254721b23c6931500043d4037e186534ec119410a9",
+      "source_anchor": "export interface SourceTexture {"
+    },
+    {
+      "item": "SourceResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        113,
+        113
+      ],
+      "tree_path": "type.SourceResolver",
+      "source_hash": "sha256:777dbd783ebbe6a9cfb1758e7f13cf5c8c185a75f6475dc13deed9d1627d1c6a",
+      "source_anchor": "export type SourceResolver = (clip: SourceClip, t: number, frame: number) => SourceTexture | null;"
+    },
+    {
+      "item": "MaskQuery",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        119,
+        125
+      ],
+      "tree_path": "interface.MaskQuery",
+      "source_hash": "sha256:804168aec11f7aa2fee65eee7b0c54613d21f497f2e9df043c534bdcdb6ea165",
+      "source_anchor": "export interface MaskQuery {"
+    },
+    {
+      "item": "findVisualClip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        128,
+        136
+      ],
+      "tree_path": "fn.findVisualClip",
+      "source_hash": "sha256:e72980942fbc99adecb3ec3cf921df6c58f2703fd4d2c8284858fcbb3f45af10",
+      "source_anchor": "function findVisualClip(project: Project, clipId: string): SourceClip | null {"
+    },
+    {
+      "item": "EffectCtx",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        138,
+        182
+      ],
+      "tree_path": "interface.EffectCtx",
+      "source_hash": "sha256:661fddef6e220f900829fc71c932e94f2251aff9d3e0de71f633f1f5c7e1310e",
+      "source_anchor": "export interface EffectCtx {"
+    },
+    {
+      "item": "FrameCtx",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        185,
+        191
+      ],
+      "tree_path": "interface.FrameCtx",
+      "source_hash": "sha256:2a973ba635f3b84a57c7a5d66219f7aa6abc66bb6820ba5bb21f90e91decc97f",
+      "source_anchor": "interface FrameCtx {"
+    },
+    {
+      "item": "EffectRunner",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        194,
+        199
+      ],
+      "tree_path": "type.EffectRunner",
+      "source_hash": "sha256:540582e2cc456bfa3399d2f20175e6b156386a2baadf066d571fee577d07885a",
+      "source_anchor": "export type EffectRunner = ("
+    },
+    {
+      "item": "TransitionRunner",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        206,
+        214
+      ],
+      "tree_path": "type.TransitionRunner",
+      "source_hash": "sha256:190986340b77bd02a9d2cabb519e6b73aaad4086016cd16ac59d3885c1aaba16",
+      "source_anchor": "export type TransitionRunner = ("
+    },
+    {
+      "item": "SCOPE_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        217,
+        217
+      ],
+      "source_hash": "sha256:f18b9a318e29dd033e13c04735aa77acbdd55a77f88ce20fc6671f145f996f68",
+      "source_anchor": "const SCOPE_W = 256;"
+    },
+    {
+      "item": "SCOPE_H",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        218,
+        218
+      ],
+      "source_hash": "sha256:6d873c86085d74863b82e60ede42162236c720aa9652672a4976b461d666ef93",
+      "source_anchor": "const SCOPE_H = 144;"
+    },
+    {
+      "item": "SCOPE_STRIDE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        220,
+        220
+      ],
+      "source_hash": "sha256:4ce7cf809a181eae2ec0b9268a9f7fd887aef87621f7dfcf7f1fb0be1a071b47",
+      "source_anchor": "const SCOPE_STRIDE = 6;"
+    },
+    {
+      "item": "ScopeFrame",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        223,
+        227
+      ],
+      "tree_path": "interface.ScopeFrame",
+      "source_hash": "sha256:1052bcad1a525ca87f3cd673e516424171172d9cb6740390ad908fadd6caa913",
+      "source_anchor": "export interface ScopeFrame {"
+    },
+    {
+      "item": "PASSTHROUGH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        229,
+        234
+      ],
+      "source_hash": "sha256:0e8e6e8d56e289115857d054d274cc73d80152ff109c0e56f97c056becd94dbe",
+      "source_anchor": "const PASSTHROUGH = `#version 300 es"
+    },
+    {
+      "item": "PASSTHROUGH_FLIP",
+      "reviewed": true,
+      "intent": "仅用于离屏纹理回读的垂直翻转直通片元着色器，严禁用于屏幕输出以免倒置。",
+      "source_span": [
+        242,
+        247
+      ],
+      "source_hash": "sha256:89dffad0422a77bdc8583a652e1d22cce0bc21fc7f2dd4910a23d38522e8d558",
+      "source_anchor": "const PASSTHROUGH_FLIP = `#version 300 es"
+    },
+    {
+      "item": "MASK_MIX_FRAG",
+      "reviewed": true,
+      "intent": "通用蒙版合成片元着色器，按单通道 u_mask.r 对原画 u_base 与效应结果 u_effect 执行线性混合。",
+      "source_span": [
+        267,
+        279
+      ],
+      "source_hash": "sha256:7ef13a0e091f4df3848e19d38125b07813abbf22a29f3fdd636e126178efba2c",
+      "source_anchor": "const MASK_MIX_FRAG = `#version 300 es"
+    },
+    {
+      "item": "MASK_FRAG",
+      "reviewed": true,
+      "intent": "从 RGBA 纹理提取 luma、alpha、R/G/B 通道写进 R8 蒙版纹理的片元着色器，其中亮度使用 Rec.709 权重，并在 u_invert 非零时做 1 - v 取反。",
+      "source_span": [
+        281,
+        298
+      ],
+      "source_hash": "sha256:f7192d044786db067ae5bd719e5e42306fa6367febe5daf6a5d1c46cd21d12fa",
+      "source_anchor": "const MASK_FRAG = `#version 300 es"
+    },
+    {
+      "item": "Compositor",
+      "reviewed": true,
+      "intent": "WebGL2 ping-pong 合成调度器：按 buildStack 生成的 z 序操作列表合成源层、转场、调节层特效（含嵌套 affectDepth 作用域组）、片段绑定链与按需递归的 R8 蒙版；管理每帧 16F 调色精度提升、有界反馈池淘汰及示波器探针采集。",
+      "source_span": [
+        300,
+        1696
+      ],
+      "tree_path": "class.Compositor",
+      "source_hash": "sha256:0fb39531cd5992977c29f1718464c65379f9957ed870712567887d98f7a4053b",
+      "source_anchor": "export class Compositor {"
+    },
+    {
+      "item": "Compositor.constructor",
+      "reviewed": true,
+      "intent": "编译合成器内置直通、垂直翻转、混合与蒙版着色器，并安装默认直通转场回落函数。",
+      "source_span": [
+        489,
+        507
+      ],
+      "tree_path": "class.Compositor::method.constructor",
+      "source_hash": "sha256:b90144fd48d242b53ec9e6bf61087eef0934a519938b5f24ab1bbb7a2700442f",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "Compositor.ensure",
+      "reviewed": true,
+      "intent": "确保尺寸与期望浮点标志对齐：以 allocPrecision（而非 Target.float）判断是否发生变化，变更时销毁并重建 ping/pong/placedA/placedB 及所有分组目标对；trTmp 始终维持 8 位。",
+      "source_span": [
+        522,
+        552
+      ],
+      "tree_path": "class.Compositor::method.ensure",
+      "source_hash": "sha256:a9cd66c1dc6858203be6688a85a6277c1e3182ca2aa8ed4377495897a372c9f6",
+      "source_anchor": "  private ensure(w: number, h: number, promote: { chain: boolean; bound: boolean }): void {"
+    },
+    {
+      "item": "Compositor.render",
+      "reviewed": true,
+      "intent": "以目标表面 dst 的宽高为权威构建操作栈，经 gradePlan 与 gradePrecision 先行裁决并记录 16F 精度后再 ensure 目标对；清空每帧蒙版缓存，从透明黑起步执行 runOps，将结果呈现在 dst 或画布上（支持 flipY），按需采集示波器帧并于帧末修剪显存池。",
+      "source_span": [
+        566,
+        626
+      ],
+      "tree_path": "class.Compositor::method.render",
+      "source_hash": "sha256:7b5e33454ba57032f6f095253a0945f57c3ce9dac1ecf3b4d548232c4796cedb",
+      "source_anchor": "  render("
+    },
+    {
+      "item": "Compositor.runOps",
+      "reviewed": true,
+      "intent": "递归执行合成操作序列：source 与 transition 混入或转场进 ping-pong；effect 跳过旁路或空链，无 scope 直接在当前累积上串行跑特效链，有 scope 则在嵌套 groupTargets 上以中和底层混合模式的起点透明合成后再按 bottomScopeBlend 贴回累积缓冲。",
+      "source_span": [
+        636,
+        731
+      ],
+      "tree_path": "class.Compositor::method.runOps",
+      "source_hash": "sha256:761578b542562f3d0283307a37cc79d188a4191b27f48a08670f1487f37e6412",
+      "source_anchor": "  private runOps("
+    },
+    {
+      "item": "Compositor.groupTargets",
+      "reviewed": true,
+      "intent": "按嵌套深度分配并复用带当前链浮点标志的作用域组 ping-pong 目标对，同时更新本帧最大使用深度 depthUsed。",
+      "source_span": [
+        740,
+        751
+      ],
+      "tree_path": "class.Compositor::method.groupTargets",
+      "source_hash": "sha256:91b545de555989e5da8a5f470d0a7f25062bb7d62f4ff47fb7a6d45661bf5af3",
+      "source_anchor": "  private groupTargets(depth: number, w: number, h: number): { a: Target; b: Target } {"
+    },
+    {
+      "item": "Compositor.placeLayer",
+      "reviewed": true,
+      "intent": "清空目标层后解析源纹理，执行单层 placementPass 或多段镜位图层 placeCameraLayers 合成，若存在 bound 特效链则在 placement 之后、混合之前就地跑链。",
+      "source_span": [
+        783,
+        809
+      ],
+      "tree_path": "class.Compositor::method.placeLayer",
+      "source_hash": "sha256:2aa91c5cf6481a2ede35472021e984369628dfb6d3a868a0d83f4383672a01f0",
+      "source_anchor": "  private placeLayer(source: ResolvedSource, dst: Target, c: FrameCtx, opacityForLayer: number): boolean {"
+    },
+    {
+      "item": "Compositor.placeCameraLayers",
+      "reviewed": true,
+      "intent": "依据可见画布计算 contain fit 与文档像素到帧像素的缩放系数 k，对多段镜位图层逐段执行含平移旋转桥接的 placementPass，并在临时目标对上按 DOM 序 normal 混合后拷贝至 dst。",
+      "source_span": [
+        820,
+        899
+      ],
+      "tree_path": "class.Compositor::method.placeCameraLayers",
+      "source_hash": "sha256:0b4ebe32ebe3c44b1696f387d7bac103ea0aed5e0a36d74c90b389ccf829cd2d",
+      "source_anchor": "  private placeCameraLayers("
+    },
+    {
+      "item": "Compositor.placementPass",
+      "reviewed": true,
+      "intent": "每次全量写入 placeProg 的全部仿射变换、四角逆单应、色键与裁剪 uniform 并执行绘制，防止复用同一着色器程序时上层状态泄漏。",
+      "source_span": [
+        908,
+        963
+      ],
+      "tree_path": "class.Compositor::method.placementPass",
+      "source_hash": "sha256:cc968cb3637411c7038ed225bc7a8c5c564e919a432990f8870aa2e150d7d8a2",
+      "source_anchor": "  private placementPass("
+    },
+    {
+      "item": "Compositor.camPair",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        969,
+        982
+      ],
+      "tree_path": "class.Compositor::method.camPair",
+      "source_hash": "sha256:e237d0e9f706b6962c37c529d5a164d29ef3880e4464fd0a76661586c5553bee",
+      "source_anchor": "  private camPair(w: number, h: number): { a: Target; b: Target } {"
+    },
+    {
+      "item": "Compositor.camScratch",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        984,
+        988
+      ],
+      "tree_path": "class.Compositor::method.camScratch",
+      "source_hash": "sha256:16c3ebeb9d5084a0c473b4f7cfc613e35b596848347c0d38c53cb6b3b4f2e33d",
+      "source_anchor": "  private camScratch(w: number, h: number): Target {"
+    },
+    {
+      "item": "Compositor.applyBoundChain",
+      "reviewed": true,
+      "intent": "使用按 maskDepth 隔离的草稿纹理对 layer 就地执行 ping-pong 绑定特效链，并在末端奇数步时拷贝回 layer 以确保结果留在原纹理。",
+      "source_span": [
+        997,
+        1029
+      ],
+      "tree_path": "class.Compositor::method.applyBoundChain",
+      "source_hash": "sha256:1f151377146fcfb3ce18a8ec75cd2f4a462f896ee3b1f622299456d6261524fc",
+      "source_anchor": "  private applyBoundChain(clips: readonly EffectClip[], layer: Target, c: FrameCtx): void {"
+    },
+    {
+      "item": "Compositor.copyAcc",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1032,
+        1036
+      ],
+      "tree_path": "class.Compositor::method.copyAcc",
+      "source_hash": "sha256:67d09899cf4bb3c2fe0995595fd1ac6c369660c11620a9240abdaa33a7d44580",
+      "source_anchor": "  private copyAcc(acc: Target, dst: Target): void {"
+    },
+    {
+      "item": "Compositor.drawSource",
+      "reviewed": true,
+      "intent": "尝试定位源层：成功时按 source.blend 与 source.opacity 与累积缓冲混合，源未就绪时通过 copyAcc 维持 ping-pong 一致性。",
+      "source_span": [
+        1038,
+        1053
+      ],
+      "tree_path": "class.Compositor::method.drawSource",
+      "source_hash": "sha256:fe9830aad819b134c30c100274bada899d3b1acd081b506381dd05001e68e911",
+      "source_anchor": "  private drawSource(source: ResolvedSource, acc: Target, buf: Target, c: FrameCtx): void {"
+    },
+    {
+      "item": "Compositor.drawTransition",
+      "reviewed": true,
+      "intent": "将左右两路各自不透明度烘焙进 alpha 后调用 runTransition 执行转场，空白占位侧清空为透明并置整型 uniform u_unpremult = 1（u1i）；任一侧未就绪时退化为单侧绘制或直通拷贝。",
+      "source_span": [
+        1065,
+        1108
+      ],
+      "tree_path": "class.Compositor::method.drawTransition",
+      "source_hash": "sha256:9fe82454a740ab319c4906858c69735d0ec3b15916d1a09aeff8f0c96a6e7318",
+      "source_anchor": "  private drawTransition(op: TransitionOp, acc: Target, buf: Target, c: FrameCtx): void {"
+    },
+    {
+      "item": "Compositor.clearLayer",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1111,
+        1115
+      ],
+      "tree_path": "class.Compositor::method.clearLayer",
+      "source_hash": "sha256:34389e3e8c0ccd555c792ad95ba1df3a14fb2f59ccc11344ff098bd07eadecde",
+      "source_anchor": "  private clearLayer(dst: Target): true {"
+    },
+    {
+      "item": "Compositor.maskTexture",
+      "reviewed": true,
+      "intent": "按 kind:id:channel(:invert) 键在单帧内去重缓存蒙版，先写入 null 占位防止渲染期成环自引用，再调用 resolveMask 计算。",
+      "source_span": [
+        1140,
+        1152
+      ],
+      "tree_path": "class.Compositor::method.maskTexture",
+      "source_hash": "sha256:232a9feba21b0f8e6b43ce56980b7c3d530b81028cfa0f9c5a4ce352e4fae5b4",
+      "source_anchor": "  maskTexture(inst: EffectInstance, q: MaskQuery): Target | null {"
+    },
+    {
+      "item": "Compositor.whiteMask",
+      "reviewed": true,
+      "intent": "在未占用的纹理单元 7 创建并缓存 1×1 R8 全白占位纹理后切回单元 0，用于蒙版缺失或超深时的无遮罩兜底。",
+      "source_span": [
+        1155,
+        1175
+      ],
+      "tree_path": "class.Compositor::method.whiteMask",
+      "source_hash": "sha256:784588747ff20437f11a272e09f3b3918c8c5646ec6ba892cb2d8b50beec3a23",
+      "source_anchor": "  whiteMask(): WebGLTexture {"
+    },
+    {
+      "item": "Compositor.maskSize",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1178,
+        1183
+      ],
+      "tree_path": "class.Compositor::method.maskSize",
+      "source_hash": "sha256:3dcf00652fa00112bd3913bf907fea63b1687338dba01a2322270b3ae390db59",
+      "source_anchor": "  private maskSize(w: number, h: number): [number, number] {"
+    },
+    {
+      "item": "Compositor.resolveMask",
+      "reviewed": true,
+      "intent": "受 MAX_MASK_DEPTH 与 maskVisiting 递归环路保护：解析素材或调用 renderClipLayer 渲染片段全帧后，通过 MASK_FRAG 提取指定通道写入 R8 目标。",
+      "source_span": [
+        1185,
+        1211
+      ],
+      "tree_path": "class.Compositor::method.resolveMask",
+      "source_hash": "sha256:8415c901b22e7a8562ae22a1a31604c08d1dd9de873629c150fcc85a703b6543",
+      "source_anchor": "  private resolveMask("
+    },
+    {
+      "item": "Compositor.renderClipLayer",
+      "reviewed": true,
+      "intent": "无视轨道启用状态但受环路集合与最大蒙版深度约束，按片段自身解析出源层并运行 boundChainFor 后渲染至按 maskDepth 隔离的 RGBA8 目标。",
+      "source_span": [
+        1220,
+        1248
+      ],
+      "tree_path": "class.Compositor::method.renderClipLayer",
+      "source_hash": "sha256:5ed42f1c97d2908af86b9883f5f2cc124d8fea7c58763c361e719f825a547b20",
+      "source_anchor": "  private renderClipLayer(clipId: string, q: MaskQuery): SourceTexture | null {"
+    },
+    {
+      "item": "Compositor.boundChainFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1251,
+        1256
+      ],
+      "tree_path": "class.Compositor::method.boundChainFor",
+      "source_hash": "sha256:88515d2c5eca21de062d35002eb94ed53cecae76b46133633332678b6429c2a0",
+      "source_anchor": "  private boundChainFor(q: MaskQuery): Map<string, EffectClip[]> {"
+    },
+    {
+      "item": "Compositor.boundScratchFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1259,
+        1267
+      ],
+      "tree_path": "class.Compositor::method.boundScratchFor",
+      "source_hash": "sha256:15b94bbd9b0c45c13e38c94ff2e88f2390638fa864c29802e214dbbd97c84f88",
+      "source_anchor": "  private boundScratchFor(w: number, h: number): Target {"
+    },
+    {
+      "item": "Compositor.maskMix",
+      "reviewed": true,
+      "intent": "使用 MASK_MIX_FRAG 将原画面 u_base 与效应结果 u_effect 按 R8 蒙版纹理混合写入 dst。",
+      "source_span": [
+        1276,
+        1283
+      ],
+      "tree_path": "class.Compositor::method.maskMix",
+      "source_hash": "sha256:62c0f5c9199d5a6a929ea7b2e2c6dfb01a58631d9f31fce6409f147f3dfb32b3",
+      "source_anchor": "  maskMix(base: WebGLTexture, effect: Target, mask: Target, dst: Target): void {"
+    },
+    {
+      "item": "Compositor.blendScratchFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1286,
+        1294
+      ],
+      "tree_path": "class.Compositor::method.blendScratchFor",
+      "source_hash": "sha256:fe61c88c2f2435732cba35a03c186c777e1402fc8ee96de8deb4ea05f6e62a87",
+      "source_anchor": "  blendScratchFor(w: number, h: number): Target {"
+    },
+    {
+      "item": "Compositor.maskLayerFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1297,
+        1305
+      ],
+      "tree_path": "class.Compositor::method.maskLayerFor",
+      "source_hash": "sha256:043f08a0916578dc610b1216f9c94baaccd54f9b5ea5cb73b1d36fc1b1bfe367",
+      "source_anchor": "  private maskLayerFor(depth: number, w: number, h: number): Target {"
+    },
+    {
+      "item": "Compositor.feedbackFor",
+      "reviewed": true,
+      "intent": "按实例 ID 分配或复用带 hdr 标志的自反馈 Target 对，更新时钟并登记入当前帧活跃集合以受容量保护。",
+      "source_span": [
+        1316,
+        1344
+      ],
+      "tree_path": "class.Compositor::method.feedbackFor",
+      "source_hash": "sha256:b6d3333fcc5513c54b895a0f563f714b663abd57fbc7ebb091026cd24bc56367",
+      "source_anchor": "  feedbackFor("
+    },
+    {
+      "item": "Compositor.feedbackCommit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1347,
+        1350
+      ],
+      "tree_path": "class.Compositor::method.feedbackCommit",
+      "source_hash": "sha256:a5394d673353626a2ada8823e9146d3b6b84cef3b0fb5ab78525af6b409c28ad",
+      "source_anchor": "  feedbackCommit(instanceId: string): void {"
+    },
+    {
+      "item": "Compositor.preScratchFor",
+      "reviewed": true,
+      "intent": "按半分辨率分配并复用 RGBA16F pre-pass 临时 ping-pong 目标对。",
+      "source_span": [
+        1361,
+        1380
+      ],
+      "tree_path": "class.Compositor::method.preScratchFor",
+      "source_hash": "sha256:9c33c64cd7c6cdf2b1d70eb022f01859682abe14f86e0d9884badfcad297a1a3",
+      "source_anchor": "  preScratchFor(w: number, h: number): { a: Target; b: Target } {"
+    },
+    {
+      "item": "Compositor.preFeedbackFor",
+      "reviewed": true,
+      "intent": "按 instanceId:index 键获取或重建全分辨率 RGBA16F pre-pass 反馈目标对并登记入活跃集合。",
+      "source_span": [
+        1388,
+        1404
+      ],
+      "tree_path": "class.Compositor::method.preFeedbackFor",
+      "source_hash": "sha256:f5ce60c892c8f6e1bc1dfff913cfd141929104f7115c38bed48cc01917b7dfd8",
+      "source_anchor": "  preFeedbackFor(key: string, w: number, h: number): { read: Target; write: Target } {"
+    },
+    {
+      "item": "Compositor.preFeedbackCommit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1406,
+        1409
+      ],
+      "tree_path": "class.Compositor::method.preFeedbackCommit",
+      "source_hash": "sha256:3aeddae3207f6b19119573992ef18ee63eb18620686383dc478ff0de2d74ae40",
+      "source_anchor": "  preFeedbackCommit(key: string): void {"
+    },
+    {
+      "item": "Compositor.delayedInputFor",
+      "reviewed": true,
+      "intent": "为每个效应实例维护并复用保存上一帧链输入的 Target，并登记入活跃集合。",
+      "source_span": [
+        1421,
+        1431
+      ],
+      "tree_path": "class.Compositor::method.delayedInputFor",
+      "source_hash": "sha256:044b4363685b7a71dd887ac7d95a4e8cd77a3454ad83ef9550410751b0309360",
+      "source_anchor": "  delayedInputFor(instanceId: string, w: number, h: number): Target {"
+    },
+    {
+      "item": "Compositor.markFx",
+      "reviewed": true,
+      "intent": "按当前帧号 t 滚动维护本帧与上一帧的活跃特效键集合，避免正在使用的反馈缓冲被容量修剪。",
+      "source_span": [
+        1436,
+        1443
+      ],
+      "tree_path": "class.Compositor::method.markFx",
+      "source_hash": "sha256:b43574940785cee18dfcce404181e8b30b89b0e966de5115a811aa916e70cfa3",
+      "source_anchor": "  private markFx(tag: 'fx' | 'pre' | 'in', key: string): void {"
+    },
+    {
+      "item": "Compositor.protectedFx",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1446,
+        1450
+      ],
+      "tree_path": "class.Compositor::method.protectedFx",
+      "source_hash": "sha256:5ef9e53dcb305b31676ca23f1bd1173691048f184efa203c92cd4a1cf0400bdc",
+      "source_anchor": "  private protectedFx(): Set<string> {"
+    },
+    {
+      "item": "Compositor.poolBytes",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1453,
+        1465
+      ],
+      "tree_path": "class.Compositor::method.poolBytes",
+      "source_hash": "sha256:838f12a4cc021fb0022a3010b2d39fc1e729f9e3ebcdd181f1c56e833519e07b",
+      "source_anchor": "  private poolBytes(): number {"
+    },
+    {
+      "item": "Compositor.trimPools",
+      "reviewed": true,
+      "intent": "帧末释放多余深度的作用域组目标、多余蒙版草稿与本帧未使用的 R8 蒙版；若显存超出 effectPoolMB，则仅从非 protectedFx 的反馈/延帧缓冲中按 LRU 顺序淘汰，若全部处于保护期则停止并标记 poolOverBudget。",
+      "source_span": [
+        1478,
+        1554
+      ],
+      "tree_path": "class.Compositor::method.trimPools",
+      "source_hash": "sha256:760cd2e8578bdfddb2b4dfcf56e25d72572f3f21b917b5222b597b172a2c24f4",
+      "source_anchor": "  private trimPools(): void {"
+    },
+    {
+      "item": "Compositor.setScopeProbe",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1559,
+        1562
+      ],
+      "tree_path": "class.Compositor::method.setScopeProbe",
+      "source_hash": "sha256:7fb6d865216302fb196912ba62c6838dfd7be710be48df9a33487b5126fcbbed",
+      "source_anchor": "  setScopeProbe(on: boolean): void {"
+    },
+    {
+      "item": "Compositor.scopeFrame",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1565,
+        1567
+      ],
+      "tree_path": "class.Compositor::method.scopeFrame",
+      "source_hash": "sha256:5e72144bf47384e7a004c6214e63c970f280fa24bb9911c4081c9f329956c6de",
+      "source_anchor": "  scopeFrame(): ScopeFrame | null {"
+    },
+    {
+      "item": "Compositor.captureScope",
+      "reviewed": true,
+      "intent": "仅在示波器可见时每隔 SCOPE_STRIDE 帧将最终帧拷贝至 256×144 RGBA8 目标并经 readPixels 垂直翻转为 Canvas2D 行序样本。",
+      "source_span": [
+        1569,
+        1598
+      ],
+      "tree_path": "class.Compositor::method.captureScope",
+      "source_hash": "sha256:2b1e2d509afcee9e0dcbe2a0107e7359a6c6ca5260b553e475221a09d5f77682",
+      "source_anchor": "  private captureScope(out: Target, frame: number): void {"
+    },
+    {
+      "item": "Compositor.noteGrade",
+      "reviewed": true,
+      "intent": "记录当前帧 16F 调色裁决结果，并在降级原因发生变化时向控制台发出一次去重警告。",
+      "source_span": [
+        1608,
+        1623
+      ],
+      "tree_path": "class.Compositor::method.noteGrade",
+      "source_hash": "sha256:b45400ebaff013a76f03fe032e3cf55541ba6b51fa3e7b14550ac3078a40ae8c",
+      "source_anchor": "  private noteGrade(plan: GradePlan, precision: GradePrecision, w = this.kit.w, h = this.kit.h): void {"
+    },
+    {
+      "item": "Compositor.gradeStats",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1631,
+        1649
+      ],
+      "tree_path": "class.Compositor::method.gradeStats",
+      "source_hash": "sha256:4ca924d890c501b8a5dc26d4b7cac1693222e2def0f7a72dae88bd8eaa073351",
+      "source_anchor": "  gradeStats(): {"
+    },
+    {
+      "item": "Compositor.poolStats",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1652,
+        1674
+      ],
+      "tree_path": "class.Compositor::method.poolStats",
+      "source_hash": "sha256:41c8730a5516c4296e8125fdeb4406e7d85a922a03f7c164957d929eabc48c6b",
+      "source_anchor": "  poolStats(): {"
+    },
+    {
+      "item": "Compositor.clearFeedback",
+      "reviewed": true,
+      "intent": "在 seek 或跳帧时清空所有 feedback、preFeedback 与 delayedInput 的帧间状态。",
+      "source_span": [
+        1677,
+        1695
+      ],
+      "tree_path": "class.Compositor::method.clearFeedback",
+      "source_hash": "sha256:ed95a52f510ad60fa60f9aa8f20a6c013421667d2f8d12d74e02f3aadc036a6f",
+      "source_anchor": "  clearFeedback(): void {"
+    }
+  ]
+}

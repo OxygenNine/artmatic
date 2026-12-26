@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "thumb-assets.ts",
+  "specs": [
+    {
+      "item": "transitionThumbUrl",
+      "reviewed": true,
+      "intent": "从 assets/thumbnails 重导出，供转场选择器获取预生成转场缩略图 URL。",
+      "source_span": [
+        7,
+        10
+      ],
+      "source_hash": "sha256:ce6ecacd2a4ede7981630ec383fedddc7eaafe44fb465737dd33f4616108639b",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "transitionThumbAssetIds",
+      "reviewed": true,
+      "intent": "从 assets/thumbnails 重导出，提供全部可用的转场缩略图 id 列表。",
+      "source_span": [
+        7,
+        10
+      ],
+      "source_hash": "sha256:ce6ecacd2a4ede7981630ec383fedddc7eaafe44fb465737dd33f4616108639b",
+      "source_anchor": "export {"
+    }
+  ]
+}

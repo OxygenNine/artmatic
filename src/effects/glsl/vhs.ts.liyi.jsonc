@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "vhs.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "VHS 磁带仿真着色器：以 t = u_time * u_speed 驱动 30fps 量化帧，叠加漂移热点、随机寿命水平静态条带偏移、亮拖尾与暗丢包（streakSig）、逐行/条带扭曲及 4 条垂直爬行跟踪条噪点；以总水平扭曲量错开 R/G/B 采样并混入色度斑点，在 setUniforms 中将参数键 static 显式绑定到 u_noise。",
+      "source_span": [
+        15,
+        114
+      ],
+      "source_hash": "sha256:144fe2adabdb45042266fd391a84437082c40d3bd89395534c908d9fafddd811",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

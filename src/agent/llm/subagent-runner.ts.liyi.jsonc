@@ -1,0 +1,235 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "subagent-runner.ts",
+  "specs": [
+    {
+      "item": "SubagentRunnerOpts",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        55,
+        69
+      ],
+      "tree_path": "interface.SubagentRunnerOpts",
+      "source_hash": "sha256:e304b23000e1fbecdd84efac6c81acf75620d28787462c04c87c374f90ffe2f4",
+      "source_anchor": "export interface SubagentRunnerOpts {"
+    },
+    {
+      "item": "Run",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        71,
+        91
+      ],
+      "tree_path": "interface.Run",
+      "source_hash": "sha256:a570ac36e4a8198913fff7cdea0813dd29ed8bc5f3f778e7a99f357d302c5718",
+      "source_anchor": "interface Run {"
+    },
+    {
+      "item": "resultText",
+      "reviewed": true,
+      "intent": "将子代理 Run 及其解析结果格式化为自足的多行文本（含状态、耗时、summary、evidence、gaps、needsDecision 与图片地址列表）供父会话读取。",
+      "source_span": [
+        96,
+        116
+      ],
+      "tree_path": "fn.resultText",
+      "source_hash": "sha256:8fbcef6cfdd4fcece8d2f5cef662a0918c8a9349811995151fe958c031b45649",
+      "source_anchor": "export function resultText(run: Run): string {"
+    },
+    {
+      "item": "deliveryImages",
+      "reviewed": true,
+      "intent": "按 SubagentResult.images 中的持久化 URL 从内存图片库解析出可注入的 base64 图片列表，内存未命中时跳过。",
+      "source_span": [
+        119,
+        133
+      ],
+      "tree_path": "fn.deliveryImages",
+      "source_hash": "sha256:ecf5571f233508a45ab904eb2113facc6ae5acab584b9e21952cd34120b80cac",
+      "source_anchor": "function deliveryImages(result: SubagentResult | undefined): SubagentDeliveryImage[] {"
+    },
+    {
+      "item": "createSubagentRunner",
+      "reviewed": true,
+      "intent": "创建管理子代理生命周期的 SubagentHost：维护并发上限、写栅栏占位与墙钟计时器，将子代理过滤后的事件与 token 用量桥接给父会话（静默审查子代理的用量计入 carry 结转到下一轮），并提供 spawn/wait/cancel/detached/takeResults/cancelAll 接口。",
+      "source_span": [
+        135,
+        541
+      ],
+      "tree_path": "fn.createSubagentRunner",
+      "source_hash": "sha256:69f3f4e1bdf2cf373298bf79c02cad570df21e9943add12a6ee9cc99cd40da3b",
+      "source_anchor": "export function createSubagentRunner(opts: SubagentRunnerOpts): SubagentHost {"
+    },
+    {
+      "item": "createSubagentRunner::emit",
+      "reviewed": true,
+      "intent": "向父级转发事件，自动屏蔽 silent 集合（detached 审查）的子代理事件。",
+      "source_span": [
+        152,
+        155
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.emit",
+      "source_hash": "sha256:9c3ea21b0832312437698166b21635cadd28101d2ff8834067bc54da4fa8e900",
+      "source_anchor": "  function emit(e: SessionEvent): void {"
+    },
+    {
+      "item": "createSubagentRunner::running",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        157,
+        159
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.running",
+      "source_hash": "sha256:8e55ddc0f928c6da14978c57bac5445cc4b4c1247536eed7cbf47eac69f7b42c",
+      "source_anchor": "  function running(): Run[] {"
+    },
+    {
+      "item": "createSubagentRunner::undelivered",
+      "reviewed": true,
+      "intent": "筛选已结束、处于 pending 且尚未投递给父会话的子代理 Run 列表。",
+      "source_span": [
+        162,
+        164
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.undelivered",
+      "source_hash": "sha256:3a30fb6db9dce420df28e13d34cdeb9c2fe53db4b8829f910cea210f525710c6",
+      "source_anchor": "  function undelivered(): Run[] {"
+    },
+    {
+      "item": "createSubagentRunner::finish",
+      "reviewed": true,
+      "intent": "幂等收尾子代理运行：记录终态与耗时、清理墙钟计时器、释放写栅栏占位、解析最终回复或生成异常摘要、标记 pending 并派发 subagent end 事件。",
+      "source_span": [
+        166,
+        199
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.finish",
+      "source_hash": "sha256:60f4b83b7ba1b3d05d8b5087c5b8f5e6d4a61353fbb89b3bb2f8ebff8aad8cbc",
+      "source_anchor": "  function finish(run: Run, status: Run['status']): void {"
+    },
+    {
+      "item": "createSubagentRunner::lastAssistantText",
+      "reviewed": true,
+      "intent": "从子代理会话快照末尾逆序查找第一条非空文本 assistant 消息内容，未找到返回空串。",
+      "source_span": [
+        201,
+        209
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.lastAssistantText",
+      "source_hash": "sha256:b0f7e9882a6669e3c8acda1b7e0762f7a253279f63b394db189fdd7572d88aab",
+      "source_anchor": "  function lastAssistantText(session: AgentSession): string {"
+    },
+    {
+      "item": "createSubagentRunner::outcome",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        211,
+        213
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.outcome",
+      "source_hash": "sha256:f4762ad0fb7eaacc130e36ce452d6ac6d5f4a07f0a149bcb69946efd6cea9c70",
+      "source_anchor": "  function outcome(data: unknown): ToolOutcome {"
+    },
+    {
+      "item": "createSubagentRunner::refuse",
+      "reviewed": true,
+      "intent": "构造带错误码与 JSON 错误体的失败 ToolOutcome。",
+      "source_span": [
+        215,
+        221
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.refuse",
+      "source_hash": "sha256:d9a3a5bac050ab547e6958d6d245359358f475a8c6060da921dcfc0848a198e0",
+      "source_anchor": "  function refuse(code: string, message: string): ToolOutcome {"
+    },
+    {
+      "item": "createSubagentRunner::spawn",
+      "reviewed": true,
+      "intent": "校验开关、预设名、任务长度（>=12）、可写预设必填 scope、视觉支持、并发上限与写栅栏冲突后，启动独立 AgentSession（tx:false，共享 fence/suspend，只读预设不占位），挂墙钟计时器并按 mode 返回运行句柄或阻塞等待结果。",
+      "source_span": [
+        223,
+        414
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.spawn",
+      "source_hash": "sha256:18c9f158933ec95d322b1dc37371815e21e83cac27fc6916989b3b84bce71c9c",
+      "source_anchor": "  async function spawn(req: SpawnRequest): Promise<ToolOutcome> {"
+    },
+    {
+      "item": "createSubagentRunner::wait",
+      "reviewed": true,
+      "intent": "等待指定或全部子代理完成（可被父级 AbortSignal 中断），收集结构化结果并仅对未投递过的任务附带解析后的图片本体，同时标记为已投递。",
+      "source_span": [
+        416,
+        464
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.wait",
+      "source_hash": "sha256:cfffcfe713398bd22753505bc9973ed8b51217cb4a2d7d0284a1a6baf2bcf4a7",
+      "source_anchor": "  async function wait(agentId: string | undefined, signal?: AbortSignal): Promise<ToolOutcome> {"
+    },
+    {
+      "item": "createSubagentRunner::cancel",
+      "reviewed": true,
+      "intent": "按 id 中止正在运行的子代理并等待其收尾返回最终状态；不存在返回 not-found。",
+      "source_span": [
+        466,
+        474
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.cancel",
+      "source_hash": "sha256:c67f76f9008b79f392fe7706a881606f23ff026c32bdc8ac28bfeeba41993d36",
+      "source_anchor": "  async function cancel(agentId: string): Promise<ToolOutcome> {"
+    },
+    {
+      "item": "createSubagentRunner::detached",
+      "reviewed": true,
+      "intent": "以 mode:'wait' 与 detached:true 启动一次性静默任务，不向对话流发送子代理卡片，直接返回 DetachedOutcome。",
+      "source_span": [
+        482,
+        505
+      ],
+      "tree_path": "fn.createSubagentRunner::fn.detached",
+      "source_hash": "sha256:b00be03d614c8cf0d530144bebb0e4199ea5ed07dee06eb277babd8ee4e68b1e",
+      "source_anchor": "  async function detached("
+    },
+    {
+      "item": "createSubagentRunner::takeResults",
+      "reviewed": true,
+      "intent": "取出所有已结束且未投递的结果并标记为已投递，转为含文本与图片本体的 SubagentDelivery 列表。",
+      "source_span": [
+        523,
+        533
+      ],
+      "tree_path": "fn.createSubagentRunner::method.takeResults",
+      "source_hash": "sha256:4513d0c294946ad714e18e0dbd132d80ea541889e6ac660919dfaeb6c4eb362e",
+      "source_anchor": "    takeResults(): SubagentDelivery[] {"
+    },
+    {
+      "item": "createSubagentRunner::cancelAll",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        535,
+        539
+      ],
+      "tree_path": "fn.createSubagentRunner::method.cancelAll",
+      "source_hash": "sha256:8038b8a94c40fb315da17e7e09a390ebbb1fa8113cef273043deff817ea84866",
+      "source_anchor": "    cancelAll(): void {"
+    },
+    {
+      "item": "raceAbort",
+      "reviewed": true,
+      "intent": "将 Promise 与可选 AbortSignal 竞态组合，signal 触发时立即以 Error('aborted') reject 并清理监听器。",
+      "source_span": [
+        544,
+        561
+      ],
+      "tree_path": "fn.raceAbort",
+      "source_hash": "sha256:e822502912816780bad8ac38a4dc9bef40ee02c2cb36f2e560bdc300d9ab9d12",
+      "source_anchor": "function raceAbort<T>(p: Promise<T>, signal?: AbortSignal): Promise<T> {"
+    }
+  ]
+}

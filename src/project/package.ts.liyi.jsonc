@@ -1,0 +1,184 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "package.ts",
+  "specs": [
+    {
+      "item": "PACK_KIND",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        38
+      ],
+      "source_hash": "sha256:812d651808ed4ff7032657c35b61a8c4412c1c8a0379b8fb13ee3c8cc4932851",
+      "source_anchor": "export const PACK_KIND = 'artmatic/project';"
+    },
+    {
+      "item": "PACK_FORMAT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:e7ebb742bdc0c2bc086ec014b10e6396953d1c36d8c5b941a36d5b770d8b12ef",
+      "source_anchor": "export const PACK_FORMAT = 1;"
+    },
+    {
+      "item": "MANIFEST_FILE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:f4bb69f9d40c5a4dda44dc1c0be55c9b00318f4650fa42263b85c1aecd623a59",
+      "source_anchor": "export const MANIFEST_FILE = 'manifest.json';"
+    },
+    {
+      "item": "PackAsset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        51
+      ],
+      "tree_path": "interface.PackAsset",
+      "source_hash": "sha256:90b029e920deb40018412aa890dfc723ce8be08676af41caaae8bf61a0a430a2",
+      "source_anchor": "export interface PackAsset {"
+    },
+    {
+      "item": "PackManifest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        53,
+        60
+      ],
+      "tree_path": "interface.PackManifest",
+      "source_hash": "sha256:becd1c7a13b3718281f796f3ba0edaddcc3c4e9ad8315a809b0a7e2a076b03df",
+      "source_anchor": "export interface PackManifest {"
+    },
+    {
+      "item": "PackInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        68
+      ],
+      "tree_path": "interface.PackInput",
+      "source_hash": "sha256:225015bc1be81e5f67ca9a5ebd94c42809b1639e4ac3ca25e81049a3e4090a06",
+      "source_anchor": "export interface PackInput {"
+    },
+    {
+      "item": "PackReport",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        70,
+        75
+      ],
+      "tree_path": "interface.PackReport",
+      "source_hash": "sha256:2aeb8ad0734836eb8dcadce72d7e0ff236a3e6575e9ba991c3edbdd3d3e979f9",
+      "source_anchor": "export interface PackReport {"
+    },
+    {
+      "item": "packLedger",
+      "reviewed": true,
+      "intent": "生成打包专用台账：将非 generated 条目转为 bundled 并仅保留 project 位置（剥离本机 local 路径），generated 条目清空位置列表。",
+      "source_span": [
+        83,
+        104
+      ],
+      "tree_path": "fn.packLedger",
+      "source_hash": "sha256:8bf7124e571a71f20d4b79de3a004097613274c87f3e812497a40989472984a7",
+      "source_anchor": "export function packLedger(ledger: AssetLedger): AssetLedger {"
+    },
+    {
+      "item": "packProject",
+      "reviewed": true,
+      "intent": "将工程与可用素材流式打成 ZIP64 包：过滤缺失素材并校验包内路径无重复后，按 manifest.json、project.json、assets.json 与各素材数据流顺序写入 sink，返回统计与缺失列表。",
+      "source_span": [
+        106,
+        200
+      ],
+      "tree_path": "fn.packProject",
+      "source_hash": "sha256:7ddcca3d2ada821422c3d8aed9b08d37135a077483ddef64c43df7dffdf22e79",
+      "source_anchor": "export async function packProject(input: PackInput): Promise<PackReport> {"
+    },
+    {
+      "item": "UnpackResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        211,
+        217
+      ],
+      "tree_path": "interface.UnpackResult",
+      "source_hash": "sha256:ea1bed830cecedfe4f2c42ba0784a33e5e03591fc146e863367641019fbff79d",
+      "source_anchor": "export interface UnpackResult {"
+    },
+    {
+      "item": "readManifest",
+      "reviewed": true,
+      "intent": "从压缩包列出条目并读取解析 manifest.json，校验 kind、format 版本上限与核心结构字段，不符合规范时抛国际化错误。",
+      "source_span": [
+        219,
+        246
+      ],
+      "tree_path": "fn.readManifest",
+      "source_hash": "sha256:e9d164bf98cea3c2d22761630e3a4e6122bf6c4221b64a76dda47bd39f446ac1",
+      "source_anchor": "export async function readManifest(blob: Blob): Promise<PackManifest> {"
+    },
+    {
+      "item": "unpackProject",
+      "reviewed": true,
+      "intent": "校验 manifest、project.json 大小与 CRC32、拒绝安全校验失败与未知条目（跳过 plugins/ 并告警）及超体积包，随后按素材（流式算 CRC 且失败删半成品）→ assets.json（验路径后兜底重建）→ project.json 顺序解包落盘。",
+      "source_span": [
+        254,
+        361
+      ],
+      "tree_path": "fn.unpackProject",
+      "source_hash": "sha256:b1282438c59143013ec88b84e181045614fe6b2aa3d64b34ce48d8d830600049",
+      "source_anchor": "export async function unpackProject("
+    },
+    {
+      "item": "ledgerFromManifest",
+      "reviewed": true,
+      "intent": "当包内缺少 assets.json 时，依据 PackManifest.assets 条目重建全 bundled 模式的 AssetLedger。",
+      "source_span": [
+        363,
+        384
+      ],
+      "tree_path": "fn.ledgerFromManifest",
+      "source_hash": "sha256:a0246c95547c418543453707e02022aebe93f7581c6c2e5feea71d8e2b52e102",
+      "source_anchor": "function ledgerFromManifest(manifest: PackManifest): AssetLedger {"
+    },
+    {
+      "item": "readAll",
+      "reviewed": true,
+      "intent": "读取单个 ZIP 条目的全部数据块并合并为连续 Uint8Array。",
+      "source_span": [
+        386,
+        390
+      ],
+      "tree_path": "fn.readAll",
+      "source_hash": "sha256:7871266b5d6351f93a8b8ffc0c64638bb878d86b39ae53c105a0e0057e94c0fa",
+      "source_anchor": "async function readAll(blob: Blob, entry: Parameters<typeof readZipEntry>[1]): Promise<Uint8Array> {"
+    },
+    {
+      "item": "concatBytes",
+      "reviewed": true,
+      "intent": "将 Uint8Array 分片数组顺序拷贝拼接为单个 Uint8Array。",
+      "source_span": [
+        392,
+        400
+      ],
+      "tree_path": "fn.concatBytes",
+      "source_hash": "sha256:082c094f8214f2bbef86614795eadf47d1d9578fb19f4f009d3451079f808612",
+      "source_anchor": "function concatBytes(chunks: Uint8Array[]): Uint8Array {"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "asset-resolve.ts",
+  "specs": [
+    {
+      "item": "LocationProbe",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        24
+      ],
+      "tree_path": "interface.LocationProbe",
+      "source_hash": "sha256:a613daefa6b0781331720c40b848227d7dda02349ce55b32370b03634ca817d8",
+      "source_anchor": "export interface LocationProbe {"
+    },
+    {
+      "item": "ResolveInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        29
+      ],
+      "tree_path": "interface.ResolveInput",
+      "source_hash": "sha256:9497642d968ab5b964031395625a0882be4e3ec2f750d258bccf88340cb45867",
+      "source_anchor": "export interface ResolveInput {"
+    },
+    {
+      "item": "AssetStatus",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        31
+      ],
+      "tree_path": "type.AssetStatus",
+      "source_hash": "sha256:7b83cb253d0bdbcab383d655811d8603571379ca0aa01f4eb5f4ad98ecdd663b",
+      "source_anchor": "export type AssetStatus = 'ok' | 'conflict' | 'stale' | 'missing';"
+    },
+    {
+      "item": "AssetResolution",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        43
+      ],
+      "tree_path": "interface.AssetResolution",
+      "source_hash": "sha256:b02c202aca8881517ceae8540b4bb3252f0df66c50142a8f95293a8cfefea383",
+      "source_anchor": "export interface AssetResolution {"
+    },
+    {
+      "item": "usable",
+      "reviewed": true,
+      "intent": "判定某位置探测结果是否与记录匹配：要求文件存在，且在台账有 content 时非空 size 与 fp 均不得与记录冲突。",
+      "source_span": [
+        54,
+        60
+      ],
+      "tree_path": "fn.usable",
+      "source_hash": "sha256:228eeb4feeb1b8f23a0b0ce1814b3f522804a900f72b2161dbd87e7f6f7b8cb2",
+      "source_anchor": "function usable(probe: LocationProbe | null, content: AssetContent | null): boolean {"
+    },
+    {
+      "item": "verifiedBy",
+      "reviewed": true,
+      "intent": "检查某位置是否已通过强信息确认：探测存在、台账有 content 且探测具备非空 fp 与 size。",
+      "source_span": [
+        62,
+        64
+      ],
+      "tree_path": "fn.verifiedBy",
+      "source_hash": "sha256:57442e5a1658917f4d1d852e91e2ecb1caaefe9a43f71e05600ec99fb4372e8a",
+      "source_anchor": "function verifiedBy(probe: LocationProbe | null, content: AssetContent | null): boolean {"
+    },
+    {
+      "item": "resolveAsset",
+      "reviewed": true,
+      "intent": "根据台账条目 mode 与双端探测结果裁决采用副本与状态：generated 恒为 ok/none；双端均可用时按指纹差异标 stale 或 conflict，否则走首选；仅一端可用时记录是否回退及 stale；双端不可用时按存在情况标 missing、stale 或 conflict。",
+      "source_span": [
+        66,
+        153
+      ],
+      "tree_path": "fn.resolveAsset",
+      "source_hash": "sha256:4316778c14dce9d433984e9b061ebcd234e6b1fe550cc10ad10064310b352f32",
+      "source_anchor": "export function resolveAsset(entry: AssetEntry, probes: ResolveInput): AssetResolution {"
+    }
+  ]
+}

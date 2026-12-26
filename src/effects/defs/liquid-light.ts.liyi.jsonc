@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "liquid-light.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:499955d9a81ad67bcc6ef54f7303e066d8376d6f89bd481cd951933eef192fcb",
+      "source_anchor": "export const id = 'liquid-light';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:2407d58be159a4f28f8acacddbec2efe6be7e471ea4dac249029ce830182ca1a",
+      "source_anchor": "export const nameKey = 'fx.liquidLight';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义液体光参数表：胞元空间尺度 scale（0..1，默认 0.55）、场演化与平流速率 flow（0..1，默认 0.4）、折射偏移强度 refraction（0..1，默认 0.5）及色散与薄膜虹彩强度 dispersion（0..1，默认 0.45）。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:3ba76719a3752fecf7c428cd576cfbaaece5d392efd5dbcb431916813195b65f",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

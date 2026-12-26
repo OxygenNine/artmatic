@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "media.ts",
+  "specs": [
+    {
+      "item": "media",
+      "reviewed": true,
+      "intent": "内置数据表与注册表中文命名总表，涵盖全部内置特效名称与参数/选项键（fx.*）、全部算法生成器名称/参数/选项/共用心智与一句话说明（algo.*，含粒子、流体及通用素材控件 asset.field.*）、混合模式（blend.*）、排版形状（shape.*）与填充纹理（paint.*），以及排版动画分组/方向/预设名称（anim.*）。",
+      "source_span": [
+        14,
+        2225
+      ],
+      "source_hash": "sha256:455b6826368cbaee85765a138efb1f35af5879314a5e48a437b1f56ed2f4f9bd",
+      "source_anchor": "export const media = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "melt.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "熔融着色器定义（开启 feedback，引入 NOISE_GLSL 并通过 floats('amount', 'speed') 绑定）：同时将 u_time 与 u_delta 乘以 u_speed 得到闭式时间与步长；利用两尺度横向 fbm 计算列条纹下淌场与逐列推进的熔融前锋 meltOn，结合 u_feedback 亮度计算下落距离 fall 与正弦水平摆动 sway 后从 u_feedback 上方平流采样；对流动区域按流速混合垂直三点平滑以模拟黏性软化，并按指数恢复率 heal 将当前输入 u_texture 混回重新凝固，最后按 meltOn 混合原图与熔融结果输出。",
+      "source_span": [
+        17,
+        76
+      ],
+      "source_hash": "sha256:744edb9471c4f94e01183084d85f379416cdd6fab4fde3bd5303c90b20356ab9",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

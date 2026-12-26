@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "kaleido.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "静态极坐标万花筒着色器：在按 u_circle 插值画幅比校正后的平面内将中心坐标转为极坐标，叠加 u_angle 旋转后按 2π / u_sides 取模并折半对称，还原坐标经 bounce 折返采样 u_texture，按 u_amount 与原图混合。",
+      "source_span": [
+        19,
+        41
+      ],
+      "source_hash": "sha256:1052384741dd892685fbec0e0ffa54e1673fba8e96bad6ca4008665a0d1036bf",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

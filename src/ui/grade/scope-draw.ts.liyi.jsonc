@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scope-draw.ts",
+  "specs": [
+    {
+      "item": "ScopeMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        19
+      ],
+      "tree_path": "type.ScopeMode",
+      "source_hash": "sha256:085e6a140047a068ec9827b9b083271eb980bac6d9210afac6aa1ba1d71ca918",
+      "source_anchor": "export type ScopeMode = 'waveform' | 'parade' | 'vector' | 'histogram';"
+    },
+    {
+      "item": "luma01",
+      "reviewed": true,
+      "intent": "按 BT.709 系数从 0..255 sRGB 三通道计算 [0, 1] 编码亮度。",
+      "source_span": [
+        22,
+        24
+      ],
+      "tree_path": "fn.luma01",
+      "source_hash": "sha256:93eb0accd66f6c81ccf3637e38efedf8fb3b66d12dc6478e5ae1ca7fe6032fad",
+      "source_anchor": "export function luma01(r: number, g: number, b: number): number {"
+    },
+    {
+      "item": "renderWaveform",
+      "reviewed": true,
+      "intent": "将 ScopeFrame 逐像素映射为 outW×outH 归一化密度网格，横轴对应图像列（可限宽偏移到 [x0, x0+xSpan)），纵轴按亮度或单通道从上到下递减。",
+      "source_span": [
+        32,
+        56
+      ],
+      "tree_path": "fn.renderWaveform",
+      "source_hash": "sha256:f5c7effcf0290c2808ddaf3f0ff46f66f8fa1e130931b979dbe33add9ab5934f",
+      "source_anchor": "export function renderWaveform("
+    },
+    {
+      "item": "renderParade",
+      "reviewed": true,
+      "intent": "将输出宽度三等分并分别调用 renderWaveform 生成 R/G/B 三通道并排密度网格。",
+      "source_span": [
+        59,
+        70
+      ],
+      "tree_path": "fn.renderParade",
+      "source_hash": "sha256:dba9c506c5a2428d12ed5a8e1021cd0595d7efa000df84f7d64bcd9f90470a9a",
+      "source_anchor": "export function renderParade(frame: ScopeFrame, outW: number, outH: number): {"
+    },
+    {
+      "item": "renderVectorscope",
+      "reviewed": true,
+      "intent": "按 BT.601 公式计算 Cb/Cr（覆盖 ±0.6 色度范围，Cr 朝上），统计像素落点并归一化为 size×size 矢量示波器密度网格。",
+      "source_span": [
+        78,
+        101
+      ],
+      "tree_path": "fn.renderVectorscope",
+      "source_hash": "sha256:ebbad2171f78420a37332d4ff61e8b293265fa5e77d22d5f54edfa00674b00ef",
+      "source_anchor": "export function renderVectorscope(frame: ScopeFrame, size: number): Float32Array {"
+    },
+    {
+      "item": "renderHistogram",
+      "reviewed": true,
+      "intent": "统计帧像素的 R/G/B 通道与 BT.709 亮度在 0..255 各 256 桶上的分布并各自按峰值归一化。",
+      "source_span": [
+        104,
+        123
+      ],
+      "tree_path": "fn.renderHistogram",
+      "source_hash": "sha256:b99ed4f516e15c15af3705f82a9ac1a41a136ece9931f29c6b889c96d9d0a5d5",
+      "source_anchor": "export function renderHistogram(frame: ScopeFrame): {"
+    },
+    {
+      "item": "normalize",
+      "reviewed": true,
+      "intent": "将 Float32Array 按全局最大值就地归一化到 [0, 1]；最大值为 0 时原样返回。",
+      "source_span": [
+        126,
+        132
+      ],
+      "tree_path": "fn.normalize",
+      "source_hash": "sha256:c1b751ce3e9a42e7ee752faf8988d76149d50e36089ed62581b7fbebe0b0b022",
+      "source_anchor": "function normalize(grid: Float32Array): Float32Array {"
+    }
+  ]
+}

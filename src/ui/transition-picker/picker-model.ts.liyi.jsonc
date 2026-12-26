@@ -1,0 +1,197 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "picker-model.ts",
+  "specs": [
+    {
+      "item": "Translate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        17,
+        17
+      ],
+      "tree_path": "type.Translate",
+      "source_hash": "sha256:2103a45917e2065861b8f265e2720f6a457e34930109d52c3edd54a71c196cb8",
+      "source_anchor": "export type Translate = (key: MessageKey) => string;"
+    },
+    {
+      "item": "TransitionView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        19
+      ],
+      "tree_path": "type.TransitionView",
+      "source_hash": "sha256:b0ce2c9ebcd1c065de9a97d23e41dd7b1100a0ba8bcd4e7f551c28b30f8e6174",
+      "source_anchor": "export type TransitionView = 'grid' | 'list';"
+    },
+    {
+      "item": "TransitionSort",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        20
+      ],
+      "tree_path": "type.TransitionSort",
+      "source_hash": "sha256:3b601caad40677b2b6ab2d095821e9375c4501fc6f15dd56825442fd09a57977",
+      "source_anchor": "export type TransitionSort = 'name' | 'author' | 'id';"
+    },
+    {
+      "item": "TRANSITION_SORTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        22,
+        22
+      ],
+      "source_hash": "sha256:b80e499585734516eb8d0a931afd95906df6f24c08d17e9b4466e36bcf2baccb",
+      "source_anchor": "export const TRANSITION_SORTS: TransitionSort[] = ['name', 'author', 'id'];"
+    },
+    {
+      "item": "TransitionItem",
+      "reviewed": true,
+      "intent": "转场选择器条目模型，携带 id、本地化名称/说明、作者、许可、参数个数、画面意图及搜索串。",
+      "source_span": [
+        24,
+        40
+      ],
+      "tree_path": "interface.TransitionItem",
+      "source_hash": "sha256:a0ff741d38707c223df2f3f41d8287c76a16ec207a8a7b42c8e71b22b14ae9fb",
+      "source_anchor": "export interface TransitionItem {"
+    },
+    {
+      "item": "intentLabelOf",
+      "reviewed": true,
+      "intent": "按 TransitionIntentId 在 TRANSITION_INTENTS 查找并翻译意图名，缺失时回落末项。",
+      "source_span": [
+        42,
+        45
+      ],
+      "tree_path": "fn.intentLabelOf",
+      "source_hash": "sha256:7cbfc9dd702060bfc187174e6766c7dca23fbf1b7ef0f618185c32d69d1bc16c",
+      "source_anchor": "function intentLabelOf(id: TransitionIntentId, tr: Translate): string {"
+    },
+    {
+      "item": "buildItems",
+      "reviewed": true,
+      "intent": "遍历已注册转场并关联目录译文与画面意图元数据，组装 TransitionItem 列表。",
+      "source_span": [
+        48,
+        67
+      ],
+      "tree_path": "fn.buildItems",
+      "source_hash": "sha256:e65cd4670b152c328c18ec4797506fe42c680f9f65def73294c980213422de64",
+      "source_anchor": "export function buildItems(tr: Translate): TransitionItem[] {"
+    },
+    {
+      "item": "TransitionFilterState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        69,
+        72
+      ],
+      "tree_path": "interface.TransitionFilterState",
+      "source_hash": "sha256:223d79c3ec39f871f92331d852253879e649831d255176d657b404b3975cf85b",
+      "source_anchor": "export interface TransitionFilterState {"
+    },
+    {
+      "item": "EMPTY_TRANSITION_FILTER",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        74,
+        74
+      ],
+      "source_hash": "sha256:b71b82e653a852f9cee4f7ce4fcdcdebdd5f8c2528172d5a4b8a9001ed7809f1",
+      "source_anchor": "export const EMPTY_TRANSITION_FILTER: TransitionFilterState = { query: '', intents: [] };"
+    },
+    {
+      "item": "filterItems",
+      "reviewed": true,
+      "intent": "按画面意图集合（OR）与小写关键词子串（AND）筛选转场列表，空条件返回浅拷贝。",
+      "source_span": [
+        77,
+        89
+      ],
+      "tree_path": "fn.filterItems",
+      "source_hash": "sha256:ff59fcd9d1faa08a1029a92ac857636e579a970806087d3b86f5d336b19d12b3",
+      "source_anchor": "export function filterItems("
+    },
+    {
+      "item": "sortItems",
+      "reviewed": true,
+      "intent": "支持按中文名（name）、按作者再按名称（author）或按目录 id 排序转场条目。",
+      "source_span": [
+        95,
+        107
+      ],
+      "tree_path": "fn.sortItems",
+      "source_hash": "sha256:9a13b1499cf9b2ad83a7c67faeb2e837254693b2e6d15e0b0416f4abd67982b8",
+      "source_anchor": "export function sortItems(items: readonly TransitionItem[], sort: TransitionSort): TransitionItem[] {"
+    },
+    {
+      "item": "TransitionGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        109,
+        113
+      ],
+      "tree_path": "interface.TransitionGroup",
+      "source_hash": "sha256:dc69ad5a0e9421c8bc9948f1757e367d943c3d5469d1be97fe3bb970c07be022",
+      "source_anchor": "export interface TransitionGroup {"
+    },
+    {
+      "item": "groupItems",
+      "reviewed": true,
+      "intent": "按 TRANSITION_INTENTS 固定顺序将转场条目分组并剔除空组。",
+      "source_span": [
+        116,
+        129
+      ],
+      "tree_path": "fn.groupItems",
+      "source_hash": "sha256:d251c94d53f8843016db1b4581f3f350adc4ea89b83437408477352ae3f65e43",
+      "source_anchor": "export function groupItems(items: readonly TransitionItem[], tr: Translate): TransitionGroup[] {"
+    },
+    {
+      "item": "toggleIn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        132,
+        134
+      ],
+      "tree_path": "fn.toggleIn",
+      "source_hash": "sha256:ada7fb9aadb633743ec60d13b8606f04e30b4bc14c8ee4b7c843d0bcd9ae56e5",
+      "source_anchor": "export function toggleIn<T>(list: readonly T[], value: T): T[] {"
+    },
+    {
+      "item": "intentChips",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        137,
+        139
+      ],
+      "tree_path": "fn.intentChips",
+      "source_hash": "sha256:447ccd6e52cab5ad0c01bed9b69041d3eafa46eebfc5699b06da919ea22c75d1",
+      "source_anchor": "export function intentChips(tr: Translate): { id: TransitionIntentId; label: string }[] {"
+    },
+    {
+      "item": "labelOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        142,
+        144
+      ],
+      "tree_path": "fn.labelOf",
+      "source_hash": "sha256:24eec57e91c33c5a63e3b43347f2d65285b3e77f28298e34a2f6b8cd9729b02e",
+      "source_anchor": "export function labelOf(items: readonly TransitionItem[], id: string): string | null {"
+    }
+  ]
+}

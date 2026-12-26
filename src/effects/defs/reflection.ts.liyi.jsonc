@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "reflection.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:69de9da2f045e85d7fb3b91edc5e0ef470d063080200f3aed06516b54654985e",
+      "source_anchor": "export const id = 'reflection';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:fbd51dc7af6f86b78c1490bbfcb55a5a0474057e0197f79dccde4375f6a11f8f",
+      "source_anchor": "export const nameKey = 'fx.reflection';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义水面倒影特效参数：分界线 boundary（0..1，默认 0.6）、镜像开关 mirror（checkbox，默认 1）、波纹振幅范围 ampMin/ampMax（0..20px，默认 2/8）、波长范围 waveMin/waveMax（5..200px，默认 30/100）、亮度衰减范围 alphaMin/alphaMax（0..1，默认 0.9/0.5）与波速 speed（0..5，默认 1）。",
+      "source_span": [
+        5,
+        15
+      ],
+      "source_hash": "sha256:c095a37aef76528fe4bbfa1c38f5293e5b39d9ff0dbaacc7ed3d5ae681ad32a3",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

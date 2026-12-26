@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "marquee.ts",
+  "specs": [
+    {
+      "item": "MarqueeBox",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        43
+      ],
+      "tree_path": "interface.MarqueeBox",
+      "source_hash": "sha256:f024dbd2c07fdff5fa32833c6275fe1342d46081964b738c170011dffd5f9d54",
+      "source_anchor": "export interface MarqueeBox {"
+    },
+    {
+      "item": "LocalRect",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        51
+      ],
+      "tree_path": "interface.LocalRect",
+      "source_hash": "sha256:27622d31535b743c00a74452583dec1b242eca15ec2d4e56e0270eefd62cd0be",
+      "source_anchor": "interface LocalRect {"
+    },
+    {
+      "item": "MarqueeOptions",
+      "reviewed": true,
+      "intent": "时间轴框选手势配置，注入起点、初始选中集、视口到内容坐标的统一转换函数 toLocal 及可选边缘自动滚动容器。",
+      "source_span": [
+        53,
+        71
+      ],
+      "tree_path": "interface.MarqueeOptions",
+      "source_hash": "sha256:a2ae063de7d5851f3735cbcc83418d3d4c200304d1cbe4bbc7bc3a519df7a4e1",
+      "source_anchor": "export interface MarqueeOptions {"
+    },
+    {
+      "item": "intersects",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        81,
+        83
+      ],
+      "tree_path": "fn.intersects",
+      "source_hash": "sha256:098fb6a92a3ce5f01f0548342e05e84d7e2b07608f7ea0fefc2861d5998f2c8b",
+      "source_anchor": "function intersects(a: LocalRect, b: LocalRect): boolean {"
+    },
+    {
+      "item": "hitsIn",
+      "reviewed": true,
+      "intent": "遍历所有可见的 [data-clip-id] DOM 元素，将其视口矩形经 toLocal 转换到内容坐标系后与框选矩形求交并返回命中 id 列表。",
+      "source_span": [
+        91,
+        112
+      ],
+      "tree_path": "fn.hitsIn",
+      "source_hash": "sha256:8055f871b8ac66469c217b58802c93a3dac1936c8bd4cf220e83ce8cf8b25c01",
+      "source_anchor": "function hitsIn(box: LocalRect, toLocal: MarqueeOptions['toLocal']): string[] {"
+    },
+    {
+      "item": "startMarquee",
+      "reviewed": true,
+      "intent": "启动不产生撤销记录的时间轴框选手势：固定内容坐标起点、支持修饰键加选、拖至容器边缘触发 rAF 自动滚动并实时重算选中集，Esc 或 cancel 恢复原选中集。",
+      "source_span": [
+        114,
+        242
+      ],
+      "tree_path": "fn.startMarquee",
+      "source_hash": "sha256:3aebd6a9d8d4bd44f4942a9f1c3f1b44b7e764491f1e77b3696a48220b7821a8",
+      "source_anchor": "export function startMarquee(e: PointerEvent, opts: MarqueeOptions): void {"
+    },
+    {
+      "item": "startMarquee::stepToward",
+      "reviewed": true,
+      "intent": "根据指针进入容器边缘 28px 触发带的深度计算该帧自动滚动像素步长。",
+      "source_span": [
+        162,
+        170
+      ],
+      "tree_path": "fn.startMarquee::fn.stepToward",
+      "source_hash": "sha256:bc801ad841a207464e8b4cd1f1f1ef27492b6ae17818f0f15a553c7f821aa4e9",
+      "source_anchor": "  function stepToward(pos: number, near: number, far: number): number {"
+    }
+  ]
+}

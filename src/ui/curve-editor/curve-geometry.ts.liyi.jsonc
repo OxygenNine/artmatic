@@ -1,0 +1,186 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "curve-geometry.ts",
+  "specs": [
+    {
+      "item": "PlotBox",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        19
+      ],
+      "tree_path": "interface.PlotBox",
+      "source_hash": "sha256:b730758baa8f6938968cc4a9041b062d34b4f5541c9d73abc3c6b7dd13c6e808",
+      "source_anchor": "export interface PlotBox {"
+    },
+    {
+      "item": "GraphDomain",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        26
+      ],
+      "tree_path": "interface.GraphDomain",
+      "source_hash": "sha256:4299e40ce2430a89346f93abd83cf35501311fabf726c858933d01bc796c8822",
+      "source_anchor": "export interface GraphDomain {"
+    },
+    {
+      "item": "fitDomain",
+      "reviewed": true,
+      "intent": "以种子域为下限扩展装下全部有限关键帧，保底最小时间/值跨度并四周附加微量留白避免端点菱形被裁。",
+      "source_span": [
+        37,
+        66
+      ],
+      "tree_path": "fn.fitDomain",
+      "source_hash": "sha256:bfaf299d31bf06197cfa48b1d48275df753c27170d56cfed22a88897ae009605",
+      "source_anchor": "export function fitDomain("
+    },
+    {
+      "item": "xOfTime",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        68,
+        70
+      ],
+      "tree_path": "fn.xOfTime",
+      "source_hash": "sha256:f858f08632b9e95fee34121db216ced90629dbd938cd777837af471de47d936e",
+      "source_anchor": "export function xOfTime(t: number, d: GraphDomain, box: PlotBox): number {"
+    },
+    {
+      "item": "yOfValue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        72,
+        74
+      ],
+      "tree_path": "fn.yOfValue",
+      "source_hash": "sha256:40096ef8aba884d148f973261657cb3e1f02ca837be6596076e07e3d8c607866",
+      "source_anchor": "export function yOfValue(v: number, d: GraphDomain, box: PlotBox): number {"
+    },
+    {
+      "item": "timeOfX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        78
+      ],
+      "tree_path": "fn.timeOfX",
+      "source_hash": "sha256:ae90c6328eb863ef1ac75d313c1fa7c5dc9f6d003508e7825e5738117330fefe",
+      "source_anchor": "export function timeOfX(x: number, d: GraphDomain, box: PlotBox): number {"
+    },
+    {
+      "item": "valueOfY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        80,
+        82
+      ],
+      "tree_path": "fn.valueOfY",
+      "source_hash": "sha256:832e762ce777fa074975bc44f114eb44d42ecef8838bb54b027474f3d8112ab0",
+      "source_anchor": "export function valueOfY(y: number, d: GraphDomain, box: PlotBox): number {"
+    },
+    {
+      "item": "CURVE_SAMPLES",
+      "reviewed": true,
+      "intent": "非 step 曲线段默认的固定采样点数（24），用于确定性生成平滑 SVG 折线路径。",
+      "source_span": [
+        85,
+        85
+      ],
+      "source_hash": "sha256:e79d9910585908c1019eb579177081f9a92b2af60167a8d6c1dc24a31056fd42",
+      "source_anchor": "export const CURVE_SAMPLES = 24;"
+    },
+    {
+      "item": "curvePath",
+      "reviewed": true,
+      "intent": "按域内关键帧分段并调用 evalKeyframes 生成 SVG path：step 段绘制直角水平-竖直跳变，其余段按采样点绘制，域外水平延伸钳制。",
+      "source_span": [
+        96,
+        142
+      ],
+      "tree_path": "fn.curvePath",
+      "source_hash": "sha256:e25a22a84b8844653885b9952b2789382a45bb670f090250250fd4cd9fa0ba4c",
+      "source_anchor": "export function curvePath("
+    },
+    {
+      "item": "keyAtOrBefore",
+      "reviewed": true,
+      "intent": "在按时间升序排列的关键帧数组中二分查找最后一个不晚于 at 的关键帧。",
+      "source_span": [
+        145,
+        159
+      ],
+      "tree_path": "fn.keyAtOrBefore",
+      "source_hash": "sha256:709f027b408721c6a4d765e9f91ec34291d6b7f9dbc2a7803df3967de8285b1b",
+      "source_anchor": "function keyAtOrBefore(keys: readonly Key[], at: number): Key | null {"
+    },
+    {
+      "item": "clipCurvePath",
+      "reviewed": true,
+      "intent": "以片段绝对起止时间作为水平范围、扩充包住全部 key 的纵轴值域，复用 curvePath 生成时间轴片段迷你曲线路径。",
+      "source_span": [
+        171,
+        191
+      ],
+      "tree_path": "fn.clipCurvePath",
+      "source_hash": "sha256:4b11e3dd6bac68a65bc74b4c1e830a7a6c96dfb3ae45a554cd624176f50fa141",
+      "source_anchor": "export function clipCurvePath("
+    },
+    {
+      "item": "curveAreaPath",
+      "reviewed": true,
+      "intent": "将开放曲线 SVG 路径沿着绘制框底边闭合为填充区域路径。",
+      "source_span": [
+        194,
+        199
+      ],
+      "tree_path": "fn.curveAreaPath",
+      "source_hash": "sha256:e2ba29f467ff73566b43add66f20c305cb688c098695cb401bebf56176a744fc",
+      "source_anchor": "export function curveAreaPath(path: string, box: PlotBox): string {"
+    },
+    {
+      "item": "diamondPath",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        202,
+        204
+      ],
+      "tree_path": "fn.diamondPath",
+      "source_hash": "sha256:b3b6c5701e0d698edc32d5339329ed8accde9920241c78a6baa4239d785f64e5",
+      "source_anchor": "export function diamondPath(x: number, y: number, r = 4.5): string {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        206,
+        208
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:a90fafd1836a179fa333f74f2dee441303e6c1a58ad0d7a5aabe342d5ead625e",
+      "source_anchor": "export function clamp(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "snapToFrame",
+      "reviewed": true,
+      "intent": "按单帧时长 frame 将时间四舍五入吸附到最近帧边界（frame 过小时原样返回）。",
+      "source_span": [
+        211,
+        214
+      ],
+      "tree_path": "fn.snapToFrame",
+      "source_hash": "sha256:d292e609c954d4053842b6650e8aceb3243b1eb45fee6893356149185e47db06",
+      "source_anchor": "export function snapToFrame(t: number, frame: number): number {"
+    }
+  ]
+}

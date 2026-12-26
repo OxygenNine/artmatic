@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "demo-audio.ts",
+  "specs": [
+    {
+      "item": "DEMO_BPM",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        18,
+        18
+      ],
+      "source_hash": "sha256:d79fccf1699596ebd425e8fe4e0a2051c3a9dd54cf18523cad13e5207cf7d1ee",
+      "source_anchor": "export const DEMO_BPM = 120;"
+    },
+    {
+      "item": "DEMO_BARS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        19,
+        19
+      ],
+      "source_hash": "sha256:a73b592e6268a56850b775d615bf34e523ae65dbd0c5d5edae9eaf7a3137fd0b",
+      "source_anchor": "export const DEMO_BARS = 12;"
+    },
+    {
+      "item": "noiseBuffer",
+      "reviewed": true,
+      "intent": "使用固定种子的 mulberry32 生成 [-1, 1] 确定性白噪声单声道 AudioBuffer。",
+      "source_span": [
+        21,
+        28
+      ],
+      "tree_path": "fn.noiseBuffer",
+      "source_hash": "sha256:3845b51bb472868639afd816bd6987e4bf0fe54d60bb8067af3ea89ec145e736",
+      "source_anchor": "function noiseBuffer(ctx: OfflineAudioContext, seconds: number, seed: number): AudioBuffer {"
+    },
+    {
+      "item": "kick",
+      "reviewed": true,
+      "intent": "在指定时刻调度正弦振荡器从 160 Hz 指数扫频到 42 Hz 并施加指数衰减包络，合成底鼓声。",
+      "source_span": [
+        30,
+        41
+      ],
+      "tree_path": "fn.kick",
+      "source_hash": "sha256:4726982398728d128f67f658c8e3904acc836145ed4aad5428c34db8b5721ff3",
+      "source_anchor": "function kick(ctx: OfflineAudioContext, at: number): void {"
+    },
+    {
+      "item": "hat",
+      "reviewed": true,
+      "intent": "在指定时刻从白噪声缓冲截取 0.06 s，经 7800 Hz 高通滤波与快速指数衰减包络合成踩镲声。",
+      "source_span": [
+        43,
+        54
+      ],
+      "tree_path": "fn.hat",
+      "source_hash": "sha256:84b023a84b814d65a06a9869132cd51fc5ac413ad5f5d089209e22e657c22f53",
+      "source_anchor": "function hat(ctx: OfflineAudioContext, at: number, noise: AudioBuffer): void {"
+    },
+    {
+      "item": "snare",
+      "reviewed": true,
+      "intent": "在指定时刻从白噪声缓冲 0.1 s 处截取 0.15 s，经 1900 Hz（Q=0.9）带通滤波与指数衰减包络合成军鼓声。",
+      "source_span": [
+        56,
+        68
+      ],
+      "tree_path": "fn.snare",
+      "source_hash": "sha256:98c465b6dd74f2ca3b037b6e72d02c1bf24a9b02fbb3c42bb4b5fdbec1c6ebf5",
+      "source_anchor": "function snare(ctx: OfflineAudioContext, at: number, noise: AudioBuffer): void {"
+    },
+    {
+      "item": "bass",
+      "reviewed": true,
+      "intent": "在指定时刻调度锯齿波经 320 Hz 低通滤波并在前 70% 时长平台保持后指数衰减，合成贝斯音符。",
+      "source_span": [
+        70,
+        84
+      ],
+      "tree_path": "fn.bass",
+      "source_hash": "sha256:25a56db65b6f90047a65604a4aad193c9dc4e92b45f196f1d2ad37069118e0bf",
+      "source_anchor": "function bass(ctx: OfflineAudioContext, at: number, freq: number, dur: number): void {"
+    },
+    {
+      "item": "renderDemoAudio",
+      "reviewed": true,
+      "intent": "在 44100 Hz 立体声 OfflineAudioContext 中按 120 BPM 确定性排布 12 小节鼓组与贝斯（前 2 小节不含军鼓，末小节末尾追加反拍底鼓），离线渲染返回演示 AudioBuffer。",
+      "source_span": [
+        87,
+        114
+      ],
+      "tree_path": "fn.renderDemoAudio",
+      "source_hash": "sha256:56455ee8630c845f13c0528b3e5570bfa8976341c404ea6ae1678a53b83bdd5b",
+      "source_anchor": "export async function renderDemoAudio(): Promise<AudioBuffer> {"
+    }
+  ]
+}

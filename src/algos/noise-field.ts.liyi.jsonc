@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "noise-field.ts",
+  "specs": [
+    {
+      "item": "FRAG",
+      "reviewed": true,
+      "intent": "噪声场主着色器：在分辨率无关的 (vUv-0.5)*vec2(u_aspect,1)*u_scale 平面上加种子平移，统一调用三维 nzFbm3 采样；2D 模式(u_space==0)冻结深度于 u_evolve+u_seed*37 并让流速沿平面推进，3D 模式(u_space==1)让流速沿 z 穿行；可选经不超过 3 阶的二维 nzWarp2 做平面域扭曲，再围绕 0.5 缩放对比度(1+u_contrast*5)、按 u_levels>=2 做色阶量化及反相输出灰度。",
+      "source_span": [
+        50,
+        115
+      ],
+      "source_hash": "sha256:443feb4225470bcb42999a817311fb492e524be9ed8bdc4b8e09367b13f561cf",
+      "source_anchor": "const FRAG = `"
+    },
+    {
+      "item": "noiseFieldDef",
+      "reviewed": true,
+      "intent": "注册灰度噪声场 realtime 生成器（id: noise-field，fragment 拼接 NOISE_GLSL+FRAG）：提供族 family(value/gradient/voronoi)、维度 space(2d/3d)、voronoi 形态(cells/edges，仅 voronoi 可见)、scale、octaves、gain、lacunarity、域扭曲 warp/warpScale、演化进度 evolve、流速 speed、对比 contrast、色阶 levels、反相 invert 与 intResParam；setUniforms 用 selectInt 派发字符串下拉、ints 派发整数参数、floats 派发浮点参数。",
+      "source_span": [
+        125,
+        232
+      ],
+      "source_hash": "sha256:88f4f587e9489d7a322fcb735bb6683dfae1c4ef791a0fb12fa98d5a2f620c95",
+      "source_anchor": "export const noiseFieldDef: GeneratorDef = {"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "registry.ts",
+  "specs": [
+    {
+      "item": "SkillEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        34,
+        43
+      ],
+      "tree_path": "interface.SkillEntry",
+      "source_hash": "sha256:a4a0794798670501593b3dc58566167a20cc8bc9c43362bc00935a07dffcb7c7",
+      "source_anchor": "export interface SkillEntry {"
+    },
+    {
+      "item": "segmentsAfterBuiltin",
+      "reviewed": true,
+      "intent": "从构建期 glob 路径键中定位最后一个 builtin 目录并提取其后的路径段列表。",
+      "source_span": [
+        59,
+        63
+      ],
+      "tree_path": "fn.segmentsAfterBuiltin",
+      "source_hash": "sha256:c9a73a735d65e740df339241089a5444fa0149a80d041183fbec07b84b59d444",
+      "source_anchor": "function segmentsAfterBuiltin(path: string): string[] | null {"
+    },
+    {
+      "item": "SKILLS",
+      "reviewed": true,
+      "intent": "构建期解析并校验全部 builtin/*/SKILL.md 得到的可用技能只读列表（按 name 升序），坏技能被排除以保证应用正常启动。",
+      "source_span": [
+        115,
+        115
+      ],
+      "source_hash": "sha256:352392e60d6b4ec5a7112891e4071197ad50c8ffb4a8733a891756ca1d67a342",
+      "source_anchor": "export const SKILLS: readonly SkillEntry[] = entries;"
+    },
+    {
+      "item": "SKILL_ISSUES",
+      "reviewed": true,
+      "intent": "记录构建期加载 SKILL.md 失败或语义校验不通过的问题列表，供单测守卫断言。",
+      "source_span": [
+        117,
+        117
+      ],
+      "source_hash": "sha256:c479e90f582fdc05e852dc42e8d63a48d36d70b880bfa90c678d8375dc420298",
+      "source_anchor": "export const SKILL_ISSUES: readonly string[] = issues;"
+    },
+    {
+      "item": "getSkill",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        119,
+        121
+      ],
+      "tree_path": "fn.getSkill",
+      "source_hash": "sha256:e2110fd12fc08815d6dba6d8427b3c1e1686a70140e07cc464d9dae5e9a2c4ec",
+      "source_anchor": "export function getSkill(name: string): SkillEntry | undefined {"
+    },
+    {
+      "item": "skillIndexText",
+      "reviewed": true,
+      "intent": "生成拼入系统提示的静态一级技能索引，将每条描述压成单行且不截断并列出可用 references 文件名。",
+      "source_span": [
+        130,
+        149
+      ],
+      "tree_path": "fn.skillIndexText",
+      "source_hash": "sha256:961e9f2fbebdb1126afd64fc5cd3fb35c34ae0e06c562f7e2153963bc0d3fdea",
+      "source_anchor": "export function skillIndexText(): string {"
+    },
+    {
+      "item": "renderAttachedSkills",
+      "reviewed": true,
+      "intent": "将用户在输入框显式选中的技能正文及引用文件提示拼入当条 user 消息文本，跳过未知名称而不报错。",
+      "source_span": [
+        161,
+        186
+      ],
+      "tree_path": "fn.renderAttachedSkills",
+      "source_hash": "sha256:e2467c6ab3208c9eea548ba88f43e3574fa1fde4d1b4fd26681eae19518a8ad8",
+      "source_anchor": "export function renderAttachedSkills(names: readonly string[]): string {"
+    },
+    {
+      "item": "SkillReadSuccess",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        188,
+        198
+      ],
+      "tree_path": "interface.SkillReadSuccess",
+      "source_hash": "sha256:2fdc9dc5696a96481e274b95b21a3a8271e7d83fce23ad44ddac6700a76ef629",
+      "source_anchor": "export interface SkillReadSuccess {"
+    },
+    {
+      "item": "SkillReadFailure",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        200,
+        208
+      ],
+      "tree_path": "interface.SkillReadFailure",
+      "source_hash": "sha256:2cae36f7208ef3197227ca4cf53e2ed1d9af57a84fef0011099442c854177999",
+      "source_anchor": "export interface SkillReadFailure {"
+    },
+    {
+      "item": "readSkillSource",
+      "reviewed": true,
+      "intent": "读取技能 SKILL.md 正文或懒加载指定 references 文件；仅在 glob 映射键内精确查找不做路径拼接，未命中返回结构化失败对象而不抛异常。",
+      "source_span": [
+        217,
+        237
+      ],
+      "tree_path": "fn.readSkillSource",
+      "source_hash": "sha256:986dae65b40e8e5377f1158c6d644b0bd4cc3254c6c99291024f2e1df098b511",
+      "source_anchor": "export async function readSkillSource(name: string, file?: string): Promise<SkillReadSuccess | SkillReadFailure> {"
+    }
+  ]
+}

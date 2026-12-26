@@ -1,0 +1,113 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "rule110.ts",
+  "specs": [
+    {
+      "item": "LIVE",
+      "reviewed": true,
+      "intent": "R8 纹理中活细胞的标准字节值（255）：避免写裸 1 在纹理归一化后变成 0.0039 而被着色器阈值抹黑。",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:4eb892609eed54190bbdd28934e8e4456aa02149fa18fc6e6a1a63552ecd26a4",
+      "source_anchor": "export const LIVE = 255;"
+    },
+    {
+      "item": "EcaSeedMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        31
+      ],
+      "tree_path": "type.EcaSeedMode",
+      "source_hash": "sha256:c0610a75aea0bd6b55bc3e05f3fd859c37c15abdad22e6be44e806e14eb36672",
+      "source_anchor": "export type EcaSeedMode = 'single' | 'random' | 'pattern';"
+    },
+    {
+      "item": "makeSeedRow",
+      "reviewed": true,
+      "intent": "构造长度为 w 的一维元胞自动机初始行（0/1）：pattern 模式取位图第 0 行居中盖印（无效回退中心单点），random 模式用确定性 mulberry32 按密度撒种，single 模式置中点为 1。",
+      "source_span": [
+        40,
+        60
+      ],
+      "tree_path": "fn.makeSeedRow",
+      "source_hash": "sha256:4d5f4e6dd565953f31080d2a755212f46ef727a6ec485db4d4098baabfc0f910",
+      "source_anchor": "export function makeSeedRow("
+    },
+    {
+      "item": "EcaRunOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        72
+      ],
+      "tree_path": "interface.EcaRunOptions",
+      "source_hash": "sha256:e134809ef7532f20a5efc955eafc77e5014abf3551200e22bd1f403dcc63dad3",
+      "source_anchor": "export interface EcaRunOptions {"
+    },
+    {
+      "item": "elementaryRun",
+      "reviewed": true,
+      "intent": "逐代演化一维任意规则（0..255）元胞自动机并自顶向下写入 w×h R8 缓冲：支持环面或固定零边界、二值 LIVE 或 1..255 细胞代际年龄着色，clampMask 保证规则 0 合法有效。",
+      "source_span": [
+        80,
+        112
+      ],
+      "tree_path": "fn.elementaryRun",
+      "source_hash": "sha256:5b561bd08c9bb6920e07395c20bf57c652cacbc9cef211dbf1abfa5d0bce2bf6",
+      "source_anchor": "export function elementaryRun(o: EcaRunOptions): { data: Uint8Array; w: number; h: number } {"
+    },
+    {
+      "item": "elementary",
+      "reviewed": true,
+      "intent": "兼容旧测试签名的包装函数：以环面边界、二值着色与 0.5 随机密度调用 elementaryRun。",
+      "source_span": [
+        118,
+        133
+      ],
+      "tree_path": "fn.elementary",
+      "source_hash": "sha256:23c11b46ca5841a8caebe8c25f4d3811a414e5de95d1d2cf336e9c3a8ca223df",
+      "source_anchor": "export function elementary("
+    },
+    {
+      "item": "RULE_PRESETS",
+      "reviewed": true,
+      "intent": "常用 Wolfram 一维元胞自动机规则快捷预设列表（30/45/54/60/90/110/150/184/250）。",
+      "source_span": [
+        136,
+        146
+      ],
+      "source_hash": "sha256:a971d2b4b8ac01cda670a2e93b63f9adb2bc5785faa0a6ee1f14d177385658e6",
+      "source_anchor": "const RULE_PRESETS: { labelKey: MessageKey; value: number }[] = ["
+    },
+    {
+      "item": "rule110Def",
+      "reviewed": true,
+      "intent": "注册一维基本元胞自动机 bake 生成器（id: rule110）：将揭示速度 speed 与配色/bgMode 设为 volatile；提供 8 位 Wolfram eca bitmask（支持预设与滑杆）、画幅宽高、三种初始行模式、环面边界开关、二值/代际着色及背景模式。",
+      "source_span": [
+        148,
+        239
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:4b4173e918b5e8a3d12332168cee69b6dfee776d9b78dffba1cc08f4e6c7d6b1",
+      "source_anchor": "export const rule110Def: GeneratorDef = {"
+    },
+    {
+      "item": "bake",
+      "reviewed": true,
+      "intent": "rule110Def 的烘焙入口：解析 width/height/rule/seedMode/pattern/seedDensity/wrap/colorMode 并返回 { data, w, h, frontMax: h }。",
+      "source_span": [
+        219,
+        238
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:c570c42871d5e0e80ade94af2c13a04b5f37f06cc3bde1175dde32e88ca96061",
+      "source_anchor": "  bake(params, seed) {"
+    }
+  ]
+}

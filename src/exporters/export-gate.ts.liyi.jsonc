@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "export-gate.ts",
+  "specs": [
+    {
+      "item": "ExportOwner",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        8,
+        8
+      ],
+      "tree_path": "type.ExportOwner",
+      "source_hash": "sha256:937356e992df643955ac2c5a638727886b4be61dcaf1e34cc4128900620e3eba",
+      "source_anchor": "export type ExportOwner = 'ui' | 'agent';"
+    },
+    {
+      "item": "tryAcquireExport",
+      "reviewed": true,
+      "intent": "同步尝试获取全局唯一导出闸门：已被占用时返回 null，空闲时登记 owner 并返回幂等释放回调（仅当当前持有者仍为该 owner 时复位为 null）。",
+      "source_span": [
+        13,
+        22
+      ],
+      "tree_path": "fn.tryAcquireExport",
+      "source_hash": "sha256:f1fcaf0feb0c58319e3b5080accccd326bc909d174e412578e4ca57dce64b7d4",
+      "source_anchor": "export function tryAcquireExport(owner: ExportOwner): (() => void) | null {"
+    },
+    {
+      "item": "exportOwner",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        26
+      ],
+      "tree_path": "fn.exportOwner",
+      "source_hash": "sha256:c63cba19e96dade30c726efa240b9d2f557b1a5a8cf69af5be63010af9809b3e",
+      "source_anchor": "export function exportOwner(): ExportOwner | null {"
+    },
+    {
+      "item": "resetExportGateForTests",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        31
+      ],
+      "tree_path": "fn.resetExportGateForTests",
+      "source_hash": "sha256:09d4b0ddeb5d56e6e71cd7426154d13637c64900ed740a17df86c38752dc614e",
+      "source_anchor": "export function resetExportGateForTests(): void {"
+    }
+  ]
+}

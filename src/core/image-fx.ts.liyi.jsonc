@@ -1,0 +1,257 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/image-fx.ts",
+  "specs": [
+    {
+      "item": "KeySettings",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        36
+      ],
+      "tree_path": "interface.KeySettings",
+      "source_hash": "sha256:e99e88e4376fcdd4e58e6df9fa8ade370130d0c3707027bae80cfa7386329743",
+      "source_anchor": "export interface KeySettings {"
+    },
+    {
+      "item": "CropSettings",
+      "reviewed": true,
+      "intent": "片段四边裁剪比例（0..1），仅收窄可见窗口而不缩放或位移内容（区别于排版 ImageElement.crop）。",
+      "source_span": [
+        49,
+        55
+      ],
+      "tree_path": "interface.CropSettings",
+      "source_hash": "sha256:c3645ecc58713d8b5d0ea545102a3eff4add6ef2a12c5cd85610d0de07a11354",
+      "source_anchor": "export interface CropSettings {"
+    },
+    {
+      "item": "MIN_CROP_KEEP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        63,
+        63
+      ],
+      "source_hash": "sha256:5ed1bf6e2956cf5f0f996b64065b7b90cc9aaacc2c48076890ffe749e720404f",
+      "source_anchor": "export const MIN_CROP_KEEP = 0.02;"
+    },
+    {
+      "item": "QuadCorners",
+      "reviewed": true,
+      "intent": "层空间（左上原点 (0,0) 到右下 (1,1)）的透视四角坐标。",
+      "source_span": [
+        71,
+        76
+      ],
+      "tree_path": "interface.QuadCorners",
+      "source_hash": "sha256:a24f0b21d5174d2797b8b3b4c5ffc794d9b3ce5239a154a9640b5c3df8d6e4cf",
+      "source_anchor": "export interface QuadCorners {"
+    },
+    {
+      "item": "defaultKeySettings",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        86
+      ],
+      "tree_path": "fn.defaultKeySettings",
+      "source_hash": "sha256:05fb6256ef6a0bb451ac01a856cc28ba83f9459935f7c7649b5cc128bf0b43e7",
+      "source_anchor": "export function defaultKeySettings(): KeySettings {"
+    },
+    {
+      "item": "identityQuad",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        89,
+        91
+      ],
+      "tree_path": "fn.identityQuad",
+      "source_hash": "sha256:1122a57f6acfe6f66f8f1dda65aee074cd49c986fe0d16821e8726facc6505de",
+      "source_anchor": "export function identityQuad(): QuadCorners {"
+    },
+    {
+      "item": "identityCrop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        94,
+        96
+      ],
+      "tree_path": "fn.identityCrop",
+      "source_hash": "sha256:ee797281fbe4d7e2f9031b4250d33e5a00b87f89dd0ca4efda9ad74f688022b2",
+      "source_anchor": "export function identityCrop(): CropSettings {"
+    },
+    {
+      "item": "isIdentityCrop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        99,
+        101
+      ],
+      "tree_path": "fn.isIdentityCrop",
+      "source_hash": "sha256:b7829f6e293fecfbfbc6a3e078de2afaae93bf6c5bd05a4480a949076a2d827b",
+      "source_anchor": "export function isIdentityCrop(c: CropSettings): boolean {"
+    },
+    {
+      "item": "HEX_COLOR_RE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        111,
+        111
+      ],
+      "source_hash": "sha256:45b284f67a8b1cee676a3de87e403da2af2d15fcef10c320d6eaece11af41e1f",
+      "source_anchor": "const HEX_COLOR_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;"
+    },
+    {
+      "item": "isRec",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        113,
+        115
+      ],
+      "tree_path": "fn.isRec",
+      "source_hash": "sha256:0bf33ef31d811067c3bcbdc62e6bb1f7ec13192581e13bdfa1b60d3bd1bcf627",
+      "source_anchor": "function isRec(v: unknown): v is Record<string, unknown> {"
+    },
+    {
+      "item": "numIn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        117,
+        120
+      ],
+      "tree_path": "fn.numIn",
+      "source_hash": "sha256:f373cc02887c864e5bd75229246fe9a9a42ae165f597e1feaaa1db74a5f52635",
+      "source_anchor": "function numIn(v: unknown, min: number, max: number): number | null {"
+    },
+    {
+      "item": "coerceKeySettings",
+      "reviewed": true,
+      "intent": "校验并局部合并外部色键参数，颜色须合法十六进制、数值钳制到 [0, 1]；任一字段形状非法则返回 null。",
+      "source_span": [
+        125,
+        138
+      ],
+      "tree_path": "fn.coerceKeySettings",
+      "source_hash": "sha256:9b47953651096f10d53783cdff2385cc228726c2fb028ea6fbd8713009003ad8",
+      "source_anchor": "export function coerceKeySettings(raw: unknown, base?: KeySettings): KeySettings | null {"
+    },
+    {
+      "item": "coerceQuadCorners",
+      "reviewed": true,
+      "intent": "校验外部四角坐标均为有限二维数且多边形面积大于 1e-6（拒绝退化四边形），非法则返回 null。",
+      "source_span": [
+        145,
+        166
+      ],
+      "tree_path": "fn.coerceQuadCorners",
+      "source_hash": "sha256:f9f754382776bcd22f1a8ca1e4f4e0aeda62b52783aca5b51512ee5b4bcd63b3",
+      "source_anchor": "export function coerceQuadCorners(raw: unknown): QuadCorners | null {"
+    },
+    {
+      "item": "coerceCropEdges",
+      "reviewed": true,
+      "intent": "按对边互斥规则（withCropEdge）逐边合并局部裁剪输入，形状或数值非法返回 null。",
+      "source_span": [
+        173,
+        183
+      ],
+      "tree_path": "fn.coerceCropEdges",
+      "source_hash": "sha256:4b5c6301a5c69be8d0864ce5effdb68eafbb20eec8d2947083c761f23b7261bb",
+      "source_anchor": "export function coerceCropEdges(raw: unknown, base: CropSettings): CropSettings | null {"
+    },
+    {
+      "item": "withCropEdge",
+      "reviewed": true,
+      "intent": "修改单边裁剪量，并将其上限钳制为至少保留对边之外的 MIN_CROP_KEEP，防止整层被裁空。",
+      "source_span": [
+        191,
+        205
+      ],
+      "tree_path": "fn.withCropEdge",
+      "source_hash": "sha256:77de1510dfbbad260a826a12505b741cfbc2d00aef4030cc9b91783af267ab4b",
+      "source_anchor": "export function withCropEdge("
+    },
+    {
+      "item": "isValidCrop",
+      "reviewed": true,
+      "intent": "校验打开工程时的 CropSettings 结构与范围，确保四边在 [0, 1) 且对边之和严格小于 1。",
+      "source_span": [
+        208,
+        215
+      ],
+      "tree_path": "fn.isValidCrop",
+      "source_hash": "sha256:7e830fee450ec1cd414e6a1e6471fecd90d73189455cff5016abf0bb377b8ea1",
+      "source_anchor": "export function isValidCrop(v: unknown): v is CropSettings {"
+    },
+    {
+      "item": "hexToRgb01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        218,
+        223
+      ],
+      "tree_path": "fn.hexToRgb01",
+      "source_hash": "sha256:b3a759ef7d247db6b4d17c922443357a1956b6dc12657ae9c64354e8956a17de",
+      "source_anchor": "export function hexToRgb01(hex: string): [number, number, number] {"
+    },
+    {
+      "item": "smoothstep",
+      "reviewed": true,
+      "intent": "实现与 GLSL 兼容的 Hermite 平滑阶跃，并在 edge0 >= edge1 时提供确定性阶跃退化行为。",
+      "source_span": [
+        226,
+        231
+      ],
+      "tree_path": "fn.smoothstep",
+      "source_hash": "sha256:e23a5fbb6bd96470daa48ea6d1d050b6e3ff6133cc718e8a2ced1f7687cca907",
+      "source_anchor": "export function smoothstep(edge0: number, edge1: number, x: number): number {"
+    },
+    {
+      "item": "keyKeep",
+      "reviewed": true,
+      "intent": "计算单像素色键保留度 [0, 1]（BT.601 色度差与 0.5 权重亮度差），作为 CPU 与 GLSL placement.frag.ts 共用的唯一真源公式。",
+      "source_span": [
+        239,
+        254
+      ],
+      "tree_path": "fn.keyKeep",
+      "source_hash": "sha256:437f38bfed38f851f3958dc96879c3a9e0cb147c5cdcb4cee549351de43c03e5",
+      "source_anchor": "export function keyKeep(r: number, g: number, b: number, key: KeySettings): number {"
+    },
+    {
+      "item": "luma",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        257,
+        259
+      ],
+      "tree_path": "fn.luma",
+      "source_hash": "sha256:52f3f2469802dd32f542ce8637fca8d87cf870e4448ae1d40bf9d3f381abc454",
+      "source_anchor": "export function luma(r: number, g: number, b: number): number {"
+    },
+    {
+      "item": "applyKeyToRgba",
+      "reviewed": true,
+      "intent": "对非预乘 RGBA 字节数组就地应用色键透明与基于亮度的溢色抑制（不得预乘 RGB 以免边缘发脏）。",
+      "source_span": [
+        268,
+        297
+      ],
+      "tree_path": "fn.applyKeyToRgba",
+      "source_hash": "sha256:5cda71322961538e4029f2079106d6830a33ff2d7d69326e263c997f67eb8d16",
+      "source_anchor": "export function applyKeyToRgba("
+    }
+  ]
+}

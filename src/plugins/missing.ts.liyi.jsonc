@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "missing.ts",
+  "specs": [
+    {
+      "item": "MissingPluginRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        24,
+        30
+      ],
+      "tree_path": "interface.MissingPluginRef",
+      "source_hash": "sha256:6ea65b5582473a0315d08ecac3cee0041d8ea147f78dc57aed6d2a76a53d0e05",
+      "source_anchor": "export interface MissingPluginRef {"
+    },
+    {
+      "item": "findMissingPlugins",
+      "reviewed": true,
+      "intent": "纯函数扫描工程中所有算法生成器、three 插件引用及特效链实例的插件 id，过滤出未在 loaded 集合中的插件并按引用次数降序、pluginId 升序返回诊断列表。",
+      "source_span": [
+        41,
+        92
+      ],
+      "tree_path": "fn.findMissingPlugins",
+      "source_hash": "sha256:af5800c531ac0d3530a5a38d2c8f26dc6fe18cf2f2eb97996f1fef56a5950252",
+      "source_anchor": "export function findMissingPlugins(project: Project, loaded: ReadonlySet<string>): MissingPluginRef[] {"
+    }
+  ]
+}

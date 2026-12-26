@@ -1,0 +1,111 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "squeak-plan.ts",
+  "specs": [
+    {
+      "item": "STRESS_WINDOW_SEC",
+      "reviewed": true,
+      "intent": "统计连续点击急性程度的滑动时间窗口长度（2.2 秒）。",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:c3960177de450e9ff28e57a7d40ca02b37da936e2adbb9186901b1ca48a6a136",
+      "source_anchor": "export const STRESS_WINDOW_SEC = 2.2;"
+    },
+    {
+      "item": "STRESS_FULL_CLICKS",
+      "reviewed": true,
+      "intent": "时间窗口内达到满值 stress=1 所需的点击次数（10 次）。",
+      "source_span": [
+        32,
+        32
+      ],
+      "source_hash": "sha256:b163b8d6edca7af5fe5cdd5ef38061f38474bf43d33da81545eaa39c011ed8a0",
+      "source_anchor": "export const STRESS_FULL_CLICKS = 10;"
+    },
+    {
+      "item": "NOISE_MODE_CLICKS",
+      "reviewed": true,
+      "intent": "时间窗口内触发白噪爆音模式的点击次数阈值（8 次）。",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:ade00d2655e386c8b0bfb403c0852f65e0cc272dc8609a074fce0e16f805d542",
+      "source_anchor": "export const NOISE_MODE_CLICKS = 8;"
+    },
+    {
+      "item": "NOISE_MODE_STRESS",
+      "reviewed": true,
+      "intent": "触发白噪爆音模式的急性度门槛（NOISE_MODE_CLICKS / STRESS_FULL_CLICKS）。",
+      "source_span": [
+        38,
+        38
+      ],
+      "source_hash": "sha256:6b31b9d2546e905b8c3ecbb7ca44fb494e170bf4db67417dcfe4bb6e253caf73",
+      "source_anchor": "export const NOISE_MODE_STRESS = NOISE_MODE_CLICKS / STRESS_FULL_CLICKS;"
+    },
+    {
+      "item": "Glide",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        44,
+        44
+      ],
+      "tree_path": "type.Glide",
+      "source_hash": "sha256:cbea4984176a26876f16e01f9d8ade90834e07d40244ca76806d484585987d60",
+      "source_anchor": "export type Glide = readonly [number, number, number];"
+    },
+    {
+      "item": "SqueakPlan",
+      "reviewed": true,
+      "intent": "橡皮鸭单次捏响的完整音频合成参数表，覆盖基频与滑动轨迹、波形、颤音、鼻音带通、窄带摩擦噪声、宽带白噪爆、错音振荡器、失真驱动、峰值增益及噪音模式开关。",
+      "source_span": [
+        46,
+        90
+      ],
+      "tree_path": "interface.SqueakPlan",
+      "source_hash": "sha256:cb47e41d780e7a15567aba2798ef9ba6928f5ece1f2c3e8b3388c896c3e575ea",
+      "source_anchor": "export interface SqueakPlan {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        92,
+        94
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:3fd7c92d8863bc19da6bca991722dc8c51d69336834dcfd1c69d18963af8d0f0",
+      "source_anchor": "function clamp(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "stressFrom",
+      "reviewed": true,
+      "intent": "统计 timestamps 数组中落入距 now 不超过 STRESS_WINDOW_SEC 的点击数并归一化为 [0, 1] 急性度。",
+      "source_span": [
+        103,
+        110
+      ],
+      "tree_path": "fn.stressFrom",
+      "source_hash": "sha256:79c154d693b7e0592a1f8c32c59fb2b86d2de1472fd25d439845acc6b75bbc43",
+      "source_anchor": "export function stressFrom(clicks: readonly number[], now: number): number {"
+    },
+    {
+      "item": "squeakPlan",
+      "reviewed": true,
+      "intent": "基于确定性带种子 PRNG 先抽取基础音色参数再按 stress 缩放调制抖动、失真、带通及噪音参数，生成可重放的 SqueakPlan。",
+      "source_span": [
+        118,
+        186
+      ],
+      "tree_path": "fn.squeakPlan",
+      "source_hash": "sha256:8841f41fd2d3d682818b91a926bfb6c25ad34947f2af568bc8bdcb5052cdf45c",
+      "source_anchor": "export function squeakPlan(seed: number, stress: number): SqueakPlan {"
+    }
+  ]
+}

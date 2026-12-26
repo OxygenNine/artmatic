@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hsv-swap.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "色彩空间通道互换着色器：根据 u_mode（0 调用 hsv2rgb(c.rgb)，1 调用 rgb2hsv(c.rgb)）重解释颜色分量，并按 u_amount 与原色线性混合输出，保留 c.a。",
+      "source_span": [
+        9,
+        23
+      ],
+      "source_hash": "sha256:8605bdc8060d29f44ec26a6f57313ace5e563ec2f9d0a761f9f8e9722281ed12",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

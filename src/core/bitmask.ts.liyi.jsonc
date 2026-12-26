@@ -1,0 +1,198 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/bitmask.ts",
+  "specs": [
+    {
+      "item": "BitGroupShape",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        16,
+        19
+      ],
+      "tree_path": "interface.BitGroupShape",
+      "source_hash": "sha256:9958f80a8d51d9513d6fcd522bdbe60ff3b69081eeac1c4c797625da7b362187",
+      "source_anchor": "export interface BitGroupShape {"
+    },
+    {
+      "item": "BitRow",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        22,
+        29
+      ],
+      "tree_path": "interface.BitRow",
+      "source_hash": "sha256:aca1690e390b6a30a13ed1f92598c974f9114deed75e7c0097c56beaffcb3c5b",
+      "source_anchor": "export interface BitRow {"
+    },
+    {
+      "item": "bitRows",
+      "reviewed": true,
+      "intent": "将位掩码分组按显示与读取统一顺序展开为行表：'eca' 组高位在前（从 111 到 000），'count' 组低位在前（从 0 邻居起）。",
+      "source_span": [
+        40,
+        54
+      ],
+      "tree_path": "fn.bitRows",
+      "source_hash": "sha256:3ee6782a7a05a8234d2e50464b6b504bdb1a4395ae708cd6400dad3aa839daf7",
+      "source_anchor": "export function bitRows(groups: readonly BitGroupShape[]): BitRow[] {"
+    },
+    {
+      "item": "totalBits",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        60
+      ],
+      "tree_path": "fn.totalBits",
+      "source_hash": "sha256:df52b5d7882e94cf19adede75b32484b74548690dbf1cc3ced7210de0f389f6d",
+      "source_anchor": "export function totalBits(groups: readonly BitGroupShape[]): number {"
+    },
+    {
+      "item": "maskMax",
+      "reviewed": true,
+      "intent": "计算给定有效位宽（钳至 0..31）的无符号最大掩码值 2^bits - 1；0 位返回 0。",
+      "source_span": [
+        63,
+        66
+      ],
+      "tree_path": "fn.maskMax",
+      "source_hash": "sha256:c12198b536c571a6901f859818b701476ec6824eefa80c5dc183e1e140bfe3d6",
+      "source_anchor": "export function maskMax(bits: number): number {"
+    },
+    {
+      "item": "clampMask",
+      "reviewed": true,
+      "intent": "将任意输入取整并钳制到 [0, maskMax(bits)]，非有限值落 0。",
+      "source_span": [
+        69,
+        73
+      ],
+      "tree_path": "fn.clampMask",
+      "source_hash": "sha256:f03791948175d2c896fd26b25760d285367661d8b5068b1fa4a2042202d7e3e1",
+      "source_anchor": "export function clampMask(value: unknown, bits: number): number {"
+    },
+    {
+      "item": "getBit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        75,
+        77
+      ],
+      "tree_path": "fn.getBit",
+      "source_hash": "sha256:ab24340e50b51c81d64666df0b92a983a38e25ca972fa63c99eb27c02e2f48f1",
+      "source_anchor": "export function getBit(mask: number, bit: number): number {"
+    },
+    {
+      "item": "toggleBit",
+      "reviewed": true,
+      "intent": "翻转指定位并钳回合法位宽范围；位号越界时仅钳制原掩码。",
+      "source_span": [
+        80,
+        83
+      ],
+      "tree_path": "fn.toggleBit",
+      "source_hash": "sha256:6195db2a49944c36f9df8cdfa669d3c6482b99c7ce2916b6f466d44c0396ab11",
+      "source_anchor": "export function toggleBit(mask: number, bit: number, bits: number): number {"
+    },
+    {
+      "item": "setBit",
+      "reviewed": true,
+      "intent": "置位或清零指定位并钳回合法位宽范围；位号越界时仅钳制原掩码。",
+      "source_span": [
+        85,
+        89
+      ],
+      "tree_path": "fn.setBit",
+      "source_hash": "sha256:7a8910c81e0058c5476ed6003625fcc602adf6ea0689ce26089f694f4914282d",
+      "source_anchor": "export function setBit(mask: number, bit: number, on: boolean, bits: number): number {"
+    },
+    {
+      "item": "maskToBools",
+      "reviewed": true,
+      "intent": "将掩码按低位到高位展开为长度为 bits 的 0/1 数组。",
+      "source_span": [
+        92,
+        96
+      ],
+      "tree_path": "fn.maskToBools",
+      "source_hash": "sha256:06eadabfce60eec90b047989c7abb8ec200589d13e67035b69312fbda27042e8",
+      "source_anchor": "export function maskToBools(mask: number, bits: number): number[] {"
+    },
+    {
+      "item": "boolsToMask",
+      "reviewed": true,
+      "intent": "将布尔或数字序列按低位到高位打包为受位宽钳制的掩码整数。",
+      "source_span": [
+        98,
+        102
+      ],
+      "tree_path": "fn.boolsToMask",
+      "source_hash": "sha256:2dd370d09b0dbac5a874a945fb38dcb12846bcf87af71261960f80cdd0f2d009",
+      "source_anchor": "export function boolsToMask(bools: readonly (number | boolean)[], bits: number): number {"
+    },
+    {
+      "item": "LIFE_BITS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        113,
+        113
+      ],
+      "source_hash": "sha256:4e58d9fd058ff1a677cb0ae4002d277645b2593eee44b20be3fecc17a890362b",
+      "source_anchor": "export const LIFE_BITS = 18;"
+    },
+    {
+      "item": "masksFromBS",
+      "reviewed": true,
+      "intent": "将生命游戏类 CA 的出生（低 9 位）与存活（高 9 位）规则打包为 18 位无符号掩码。",
+      "source_span": [
+        115,
+        117
+      ],
+      "tree_path": "fn.masksFromBS",
+      "source_hash": "sha256:afb84011544762c8c4500f6293cbf2557412cf0b2030f150e4ca12d9d4c08db8",
+      "source_anchor": "export function masksFromBS(birth: number, survive: number): number {"
+    },
+    {
+      "item": "birthFromMask",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        119,
+        121
+      ],
+      "tree_path": "fn.birthFromMask",
+      "source_hash": "sha256:4e0ecf07d2c7e07066f0f3747f4c802e95886e1b48e5b8adc28b6eb9c0b67177",
+      "source_anchor": "export function birthFromMask(mask: number): number {"
+    },
+    {
+      "item": "surviveFromMask",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        123,
+        125
+      ],
+      "tree_path": "fn.surviveFromMask",
+      "source_hash": "sha256:6504773c6f6915a63ca8cbd799e3a4ce132f3641b9662ed7e3249bbe03d12c95",
+      "source_anchor": "export function surviveFromMask(mask: number): number {"
+    },
+    {
+      "item": "parseBS",
+      "reviewed": true,
+      "intent": "将 'B.../S...' 记法（邻居数 0..8）解析为 18 位掩码；格式不合法时返回 fallback。",
+      "source_span": [
+        128,
+        137
+      ],
+      "tree_path": "fn.parseBS",
+      "source_hash": "sha256:4cd3220e61fe0f6319e8cd44d8d1c6fc54206f33fbfd81ae1f190d567de99d08",
+      "source_anchor": "export function parseBS(text: string, fallback = 0): number {"
+    }
+  ]
+}

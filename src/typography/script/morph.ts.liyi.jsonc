@@ -1,0 +1,151 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "morph.ts",
+  "specs": [
+    {
+      "item": "lerp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        30
+      ],
+      "tree_path": "fn.lerp",
+      "source_hash": "sha256:84ce274181f46f60d67a42f72aa01f1afe07ac87b58b2290cd2ba606e908d811",
+      "source_anchor": "function lerp(a: number, b: number, k: number): number {"
+    },
+    {
+      "item": "lerpVec",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        34
+      ],
+      "tree_path": "fn.lerpVec",
+      "source_hash": "sha256:2be2c5fbb123ad43a7e3e3e222d33c409642f785006076d9541f6a92588a6329",
+      "source_anchor": "function lerpVec(a: Vec, b: Vec, k: number): Vec {"
+    },
+    {
+      "item": "pointAt",
+      "reviewed": true,
+      "intent": "按三次贝塞尔曲线求相邻两 PathNode 在参数 t 处的点坐标（缺失控制手柄时退化为锚点本身）。",
+      "source_span": [
+        37,
+        47
+      ],
+      "tree_path": "fn.pointAt",
+      "source_hash": "sha256:cc80290cd4abac68e194635e98a3130c5ea71c41eb026ba8e252f47e0323ccd1",
+      "source_anchor": "function pointAt(a: PathNode, b: PathNode, t: number): Vec {"
+    },
+    {
+      "item": "segmentLength",
+      "reviewed": true,
+      "intent": "通过 8 等分折线采样近似计算单条三次贝塞尔曲线段的弧长，用于选择最长边细分。",
+      "source_span": [
+        50,
+        59
+      ],
+      "tree_path": "fn.segmentLength",
+      "source_hash": "sha256:f4a228e4c482a4477780f9fa7b24514f0b8a2e27a489c661e609e0a330119285",
+      "source_anchor": "function segmentLength(a: PathNode, b: PathNode): number {"
+    },
+    {
+      "item": "nodeCount",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        61,
+        63
+      ],
+      "tree_path": "fn.nodeCount",
+      "source_hash": "sha256:59f0bc50838267aa2ccc29564d3b0f58e8ffff388e63572d5a16c8a90ca1f37e",
+      "source_anchor": "function nodeCount(sp: SubPath): number {"
+    },
+    {
+      "item": "centroid",
+      "reviewed": true,
+      "intent": "计算子路径全部节点坐标的算术质心（无节点时返回原点）。",
+      "source_span": [
+        65,
+        74
+      ],
+      "tree_path": "fn.centroid",
+      "source_hash": "sha256:85d8499dc0548e69519da7112e970066902c861dec7c09800c49ddfb4ab60e2f",
+      "source_anchor": "function centroid(sp: SubPath): Vec {"
+    },
+    {
+      "item": "resample",
+      "reviewed": true,
+      "intent": "在不超过 maxMorphNodes 的前提下反复寻找最长曲线段并在中点通过 insertNodeOnSegment 无损插入节点，直到达到目标节点数。",
+      "source_span": [
+        77,
+        96
+      ],
+      "tree_path": "fn.resample",
+      "source_hash": "sha256:1772b766f11953bce5ba526c1607a6401a33d6726440d79ab179ab15bef0bdfd",
+      "source_anchor": "function resample(sp: SubPath, wantNodes: number): SubPath {"
+    },
+    {
+      "item": "padSubPath",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        98,
+        100
+      ],
+      "tree_path": "fn.padSubPath",
+      "source_hash": "sha256:a3c3d14c93fc0a7919f7a6c92186195383cbb855df324e182028de3efdd14139",
+      "source_anchor": "function padSubPath(at: Vec): SubPath {"
+    },
+    {
+      "item": "align",
+      "reviewed": true,
+      "intent": "对齐两条路径的子路径个数与各子路径节点数：少的一侧在对方质心处补退化点子路径，节点少的一侧在总预算内重采样细分。",
+      "source_span": [
+        109,
+        136
+      ],
+      "tree_path": "fn.align",
+      "source_hash": "sha256:8b4f92003187abfd2b5f286a6c502289c5c8775565bbccf2f3e4ca4ee357c318",
+      "source_anchor": "function align(a: SubPath[], b: SubPath[]): { a: SubPath[]; b: SubPath[] } {"
+    },
+    {
+      "item": "lerpNode",
+      "reviewed": true,
+      "intent": "按权重 k 对两个 PathNode 的锚点及 in/out 控制手柄（缺失手柄以对应锚点补齐）进行线性插值。",
+      "source_span": [
+        138,
+        149
+      ],
+      "tree_path": "fn.lerpNode",
+      "source_hash": "sha256:4a997cb690ab52184f6b384c82da6f99c086a7ca3eb37a536cebe763354f91ca",
+      "source_anchor": "function lerpNode(a: PathNode, b: PathNode, k: number): PathNode {"
+    },
+    {
+      "item": "morphPath",
+      "reviewed": true,
+      "intent": "计算两条 SVG 路径在插值系数 k 处的等长化中间路径字符串：边界与非法 k 直接返回端点，单侧全闭合时对齐闭合标志，超节点预算时回退分段切换。",
+      "source_span": [
+        157,
+        191
+      ],
+      "tree_path": "fn.morphPath",
+      "source_hash": "sha256:f27252c2e6268cf396dcd40e599ebaa1cc40ba56e7028d0e3f9aa98adf61f93e",
+      "source_anchor": "export function morphPath(a: string, b: string, k: number): string {"
+    },
+    {
+      "item": "morphSegmentCount",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        194,
+        196
+      ],
+      "tree_path": "fn.morphSegmentCount",
+      "source_hash": "sha256:45e28fa70ca136f3f56e42bba976531ec1887e7b7897176921ad2679374be195",
+      "source_anchor": "export function morphSegmentCount(d: string): number {"
+    }
+  ]
+}

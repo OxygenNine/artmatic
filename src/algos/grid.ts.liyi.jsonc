@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grid.ts",
+  "specs": [
+    {
+      "item": "fillOn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:c60462d60b92cae3d4ca868af6e7aea3622c666b190269e3fe3f09770b42ee6e",
+      "source_anchor": "const FRAG = `"
+    },
+    {
+      "item": "FRAG",
+      "reviewed": true,
+      "intent": "制图网格片元着色器：按纵向格数 u_cells 与宽高比生成正方形格子，在半整数处画细/粗线（u_major<=1 关闭），在 floor(q+0.5) 格心按两轴周期/连续数与行相位差涂色，并以直通 alpha 输出或混入底色。",
+      "source_span": [
+        29,
+        92
+      ],
+      "source_hash": "sha256:89263211c79d21af001bca9238246ffec58842ea3f1c1642c2d196ed572d0a55",
+      "source_anchor": "uniform float u_thickness;    // 线宽（占格宽的比例）"
+    },
+    {
+      "item": "gridDef",
+      "reviewed": true,
+      "intent": "网格（grid）realtime 生成器定义：包含网格密度、线宽、粗线周期、填充周期/相位差（仅 fill 勾选时可见）、透明底及 intRes 参数并派发对应 float/color uniform。",
+      "source_span": [
+        94,
+        193
+      ],
+      "source_hash": "sha256:1c549ecfe48a74538309ccf829752b00ff8c68472dab95805816d39dacac3948",
+      "source_anchor": "export const gridDef: GeneratorDef = {"
+    }
+  ]
+}

@@ -1,0 +1,229 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shader-lib.ts",
+  "specs": [
+    {
+      "item": "AlgoAuxTexture",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        41
+      ],
+      "tree_path": "interface.AlgoAuxTexture",
+      "source_hash": "sha256:82b338306ad84b21edbc423f410d4f3589bf74fc17ff6c3946bb00d86fde8278",
+      "source_anchor": "export interface AlgoAuxTexture {"
+    },
+    {
+      "item": "AlgoUniformCtx",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        43,
+        68
+      ],
+      "tree_path": "interface.AlgoUniformCtx",
+      "source_hash": "sha256:467c711e571284db224dbd82cd5050a30883be0e17381159b7c1d1af0a2d6d03",
+      "source_anchor": "export interface AlgoUniformCtx {"
+    },
+    {
+      "item": "AlgoSetUniforms",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        70,
+        75
+      ],
+      "tree_path": "type.AlgoSetUniforms",
+      "source_hash": "sha256:4e70a6664fc03842f378a8b8c511da709b998178a69dc4c558bd1a0e227fe235",
+      "source_anchor": "export type AlgoSetUniforms = ("
+    },
+    {
+      "item": "ALGO_HEAD",
+      "reviewed": true,
+      "intent": "所有 realtime 生成器共用的 WebGL2 ES 3.00 头部声明（u_time/u_delta/u_seed/u_resolution/u_aspect、vUv 与 outColor）。",
+      "source_span": [
+        83,
+        92
+      ],
+      "source_hash": "sha256:9ebc48f43f8825d6b24712dc9123818ebf91e8246e64ad685b52bfe5aa7baa9e",
+      "source_anchor": "export const ALGO_HEAD = `#version 300 es"
+    },
+    {
+      "item": "intResParam",
+      "reviewed": true,
+      "intent": "生成所有 realtime 生成器共用的内部渲染高度选择参数（auto/240/480/720/1080，默认 480）。",
+      "source_span": [
+        101,
+        115
+      ],
+      "tree_path": "fn.intResParam",
+      "source_hash": "sha256:dffaa23f857d2b967c0c9a0555beae11f0fe4f046ade51cf5c2a60fbab9a8d0e",
+      "source_anchor": "export function intResParam(): SelectParam {"
+    },
+    {
+      "item": "BG_MODES",
+      "reviewed": true,
+      "intent": "背景模式字符串到整型 uniform（solid=0, transparent=1）的唯一映射表。",
+      "source_span": [
+        136,
+        136
+      ],
+      "source_hash": "sha256:dd3d739f1c0edc48924b93e9c0b12993efce7a80bb78fa8145eaa0047582228d",
+      "source_anchor": "export const BG_MODES: Record<string, number> = { solid: 0, transparent: 1 };"
+    },
+    {
+      "item": "bgModeParam",
+      "reviewed": true,
+      "intent": "生成全家族共用的背景模式选择参数（solid/transparent，默认 solid）。",
+      "source_span": [
+        144,
+        155
+      ],
+      "tree_path": "fn.bgModeParam",
+      "source_hash": "sha256:79e9c89208acb58e1921d4f955a1f489c596c43fcdfc978e424c35a4a9157aa9",
+      "source_anchor": "export function bgModeParam(): SelectParam {"
+    },
+    {
+      "item": "bgModeOf",
+      "reviewed": true,
+      "intent": "将参数字典中的 bgMode 字符串映射为 u_bgMode 整型值，缺键或未知值一律回退为 0（solid）。",
+      "source_span": [
+        158,
+        160
+      ],
+      "tree_path": "fn.bgModeOf",
+      "source_hash": "sha256:b3818221f7238289e8b3dd30ea0adca7a6172d16cb7b84812882ecb44c32a274",
+      "source_anchor": "export function bgModeOf(values: Record<string, number | string>): number {"
+    },
+    {
+      "item": "bgColorVisible",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        168,
+        170
+      ],
+      "tree_path": "fn.bgColorVisible",
+      "source_hash": "sha256:98cbeeaf2e12178d58bb9bb74a679295e4e6cf0c3ca47e76c1980602c01391c7",
+      "source_anchor": "export function bgColorVisible(values: Record<string, number | string>): boolean {"
+    },
+    {
+      "item": "declaredUniforms",
+      "reviewed": true,
+      "intent": "用正则扫描 GLSL 源码中单行声明的 u_* uniform 名称与类型映射，供接线单测与 compile-all 共用。",
+      "source_span": [
+        179,
+        187
+      ],
+      "tree_path": "fn.declaredUniforms",
+      "source_hash": "sha256:80c23e9ae062b27eddbb9463a1c56c77e565628bd7ffa0cc540883c63f38cc25",
+      "source_anchor": "export function declaredUniforms(src: string): Map<string, string> {"
+    },
+    {
+      "item": "algoProgramName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        193,
+        195
+      ],
+      "tree_path": "fn.algoProgramName",
+      "source_hash": "sha256:28f2868a1ea6dab5ff86c149da5159a2b641844a176bf6b9428a7b7b0405407a",
+      "source_anchor": "export function algoProgramName(id: string): string {"
+    },
+    {
+      "item": "algoTintProgramName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        204,
+        206
+      ],
+      "tree_path": "fn.algoTintProgramName",
+      "source_hash": "sha256:3530d445c09b6f3bdb20264c14f586de74ab7dcd1031c7e25b12fca8defc63ef",
+      "source_anchor": "export function algoTintProgramName(id: string): string {"
+    },
+    {
+      "item": "SCENE_GLSL",
+      "reviewed": true,
+      "intent": "程序化场景生成器共用的 GLSL 前缀：组合 FBM6_GLSL、MATH_GLSL、全套音频特征与编排量 uniform 声明以及软边框衰减函数 edge()。",
+      "source_span": [
+        226,
+        256
+      ],
+      "source_hash": "sha256:e065648dc6ef32345eed8d92a65614dfa04d83418bd1323a348f4af0251c6f36",
+      "source_anchor": "export const SCENE_GLSL ="
+    },
+    {
+      "item": "ArrangementKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        269,
+        269
+      ],
+      "tree_path": "type.ArrangementKey",
+      "source_hash": "sha256:4a0d075b415f99f56fcdede52765b1bc396322a7287ca37f2145c4f157d00c37",
+      "source_anchor": "export type ArrangementKey = 'density' | 'warp' | 'tone' | 'cut' | 'lift' | 'prog';"
+    },
+    {
+      "item": "arrangementParam",
+      "reviewed": true,
+      "intent": "构建 0..1 范围的程序化场景编排参数（density/warp/tone/cut/lift/prog），复用 algo.arr.* 文案键。",
+      "source_span": [
+        286,
+        296
+      ],
+      "tree_path": "fn.arrangementParam",
+      "source_hash": "sha256:ae1cd0c14e62b20faa600fabd357e4b729f231232bea9db3b60218f32f151708",
+      "source_anchor": "export function arrangementParam(key: ArrangementKey, defaultValue: number): RangeParam {"
+    },
+    {
+      "item": "sceneUniforms",
+      "reviewed": true,
+      "intent": "构建程序化场景共用的 uniform 派发器：写满频段特征、由节拍网格与 onset 年龄闭式算出的 u_kick/u_bar/u_hit 衰减冲量，以及 6 个编排量和场景私有 extra 参数。",
+      "source_span": [
+        309,
+        344
+      ],
+      "tree_path": "fn.sceneUniforms",
+      "source_hash": "sha256:499c00e4c2caa288efbce838e0bcddd20b1e021a7148a95af15dc5f41f66423e",
+      "source_anchor": "export function sceneUniforms(extra: readonly string[] = []): AlgoSetUniforms {"
+    },
+    {
+      "item": "FIT_GLSL",
+      "reviewed": true,
+      "intent": "bake 揭示与 sim 着色共用的 contain 宽高比适配 GLSL 片段（containUv 与 insideUv）。",
+      "source_span": [
+        354,
+        367
+      ],
+      "source_hash": "sha256:1b12d69bfa5d21b128dc0ed073fecf060df473e4ac40ce4a989751121a7e8d7a",
+      "source_anchor": "export const FIT_GLSL = `"
+    },
+    {
+      "item": "TINT_HEAD",
+      "reviewed": true,
+      "intent": "sim 型自定义着色的共享 GLSL 头部，声明 u_tex、u_colorBg、u_colorLive、u_bgMode 及 FIT_GLSL 适配函数。",
+      "source_span": [
+        381,
+        392
+      ],
+      "source_hash": "sha256:da2b90eb3e94729e07ff29e53343e886cc50af7e9872138420f48a39047aa639",
+      "source_anchor": "export const TINT_HEAD = `#version 300 es"
+    },
+    {
+      "item": "TINT_FRAG",
+      "reviewed": true,
+      "intent": "sim 型默认单通道 R8 双色调着色器：以 contain 采样 u_tex.r 乘 insideUv 计算墨色覆盖度，透明模式下输出直通 alpha 防边缘黑晕。",
+      "source_span": [
+        401,
+        408
+      ],
+      "source_hash": "sha256:6c36b67f43ae0959cbd1b33475b6d4aa0cd7433971ee9979573a603d6ee978b7",
+      "source_anchor": "export const TINT_FRAG = `${TINT_HEAD}"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "anim-pick.svelte.ts",
+  "specs": [
+    {
+      "item": "animPick",
+      "reviewed": true,
+      "intent": "导出跨动画常驻条与添加动画弹层共享的响应式状态单例，仅记录最近一次点击插入的预设 id 用于两处入口同步高亮（不进工程与撤销栈）。",
+      "source_span": [
+        15,
+        15
+      ],
+      "source_hash": "sha256:05c9191ea615b32654b71339610748912c295f87389ac0d447228e0dd42bea41",
+      "source_anchor": "export const animPick = $state<{ last: AnimPreset | null }>({ last: null });"
+    }
+  ]
+}

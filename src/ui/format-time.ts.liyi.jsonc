@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "format-time.ts",
+  "specs": [
+    {
+      "item": "ago",
+      "reviewed": true,
+      "intent": "将毫秒时间戳按当前墙钟时间格式化为本地化相对时间文本（刚刚/分钟/小时/天前），零值返回 '—'。",
+      "source_span": [
+        14,
+        21
+      ],
+      "tree_path": "fn.ago",
+      "source_hash": "sha256:a31be80a77371e644cc07c8013b3857dccd3cb01560790b9caf9df4a2ba31c56",
+      "source_anchor": "export function ago(ts: number): string {"
+    },
+    {
+      "item": "clock",
+      "reviewed": true,
+      "intent": "将毫秒耗时安全钳位为非负整数秒后格式化为 M:SS 或 H:MM:SS 时钟串。",
+      "source_span": [
+        29,
+        36
+      ],
+      "tree_path": "fn.clock",
+      "source_hash": "sha256:b5d8176067197e880fda38acd6486feb1e17a1097640932c3bd8932a5fac9d6f",
+      "source_anchor": "export function clock(ms: number): string {"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "suspend-gate.ts",
+  "specs": [
+    {
+      "item": "SuspendGate",
+      "reviewed": true,
+      "intent": "协同挂起闸门：当用户切换工程选项卡时暂停父子会话的下一轮推进而不中止已发出请求，切回时开闸恢复，AbortSignal 触发时立即解除等待以便会话清理。",
+      "source_span": [
+        27,
+        74
+      ],
+      "tree_path": "class.SuspendGate",
+      "source_hash": "sha256:8dc49c9a0a64ec26f3501ca1160452b8288cb0fe30f99674bcca23c80ca8282f",
+      "source_anchor": "export class SuspendGate {"
+    },
+    {
+      "item": "SuspendGate::suspended",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        35
+      ],
+      "tree_path": "class.SuspendGate::method.suspended",
+      "source_hash": "sha256:63f9ac60fa91850d092a933ed601d6dfd5c2616c54062c225db7ab32f8af49e1",
+      "source_anchor": "  get suspended(): boolean {"
+    },
+    {
+      "item": "SuspendGate::waiting",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        40
+      ],
+      "tree_path": "class.SuspendGate::method.waiting",
+      "source_hash": "sha256:3a2e5468e88c653ea3b23dc9dc4f98bb034da545c2671e1ac2232ec1015e8f4c",
+      "source_anchor": "  get waiting(): number {"
+    },
+    {
+      "item": "SuspendGate::close",
+      "reviewed": true,
+      "intent": "幂等关闭闸门，使后续调用 wait 的会话在检查点暂停。",
+      "source_span": [
+        43,
+        45
+      ],
+      "tree_path": "class.SuspendGate::method.close",
+      "source_hash": "sha256:0bcc39416b81c72130b837c448740fce06690a54e4e67f4219904cee67c8fddd",
+      "source_anchor": "  close(): void {"
+    },
+    {
+      "item": "SuspendGate::open",
+      "reviewed": true,
+      "intent": "若处于关闭状态则打开闸门，清空并逐一唤醒所有正在等待的回调。",
+      "source_span": [
+        48,
+        54
+      ],
+      "tree_path": "class.SuspendGate::method.open",
+      "source_hash": "sha256:03570d089fc55abc15e6fc2358d986a5c68c5b6a00596348a209f88da948641c",
+      "source_anchor": "  open(): void {"
+    },
+    {
+      "item": "SuspendGate::wait",
+      "reviewed": true,
+      "intent": "若闸门开启或 signal 已中止则立即 resolve；否则挂起直到闸门打开或 abort 事件触发（不自行抛错，由调用方检测 signal）。",
+      "source_span": [
+        62,
+        73
+      ],
+      "tree_path": "class.SuspendGate::method.wait",
+      "source_hash": "sha256:54bf25dda22c57567cf827ff17d5d2bea6750f166fcb45d883c89b5ba4004a4d",
+      "source_anchor": "  wait(signal: AbortSignal): Promise<void> {"
+    }
+  ]
+}

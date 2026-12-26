@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "spectrum.ts",
+  "specs": [
+    {
+      "item": "LAB_SPECTRUM_BINS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        19,
+        19
+      ],
+      "source_hash": "sha256:57903990d78e9a23e83a088f7328a804d056d44c65d4fdb680433369b7d94b76",
+      "source_anchor": "export const LAB_SPECTRUM_BINS = SPECTRUM_BINS;"
+    },
+    {
+      "item": "createLabSpectrum",
+      "reviewed": true,
+      "intent": "构造试炼场用的确定性合成频谱 SpectrumFrames：按 LAB_BEAT_GRID 计算底鼓、踩镲、贝斯与底噪激励，将各频率 bin 能量填充为 0..255 字节并保持直流分量恒为 0。",
+      "source_span": [
+        21,
+        46
+      ],
+      "tree_path": "fn.createLabSpectrum",
+      "source_hash": "sha256:5a4b1d7182792401c68d5fb0c55cb68c26e821f0c60ce40351abb5b857f5e912",
+      "source_anchor": "export function createLabSpectrum(): SpectrumFrames {"
+    }
+  ]
+}

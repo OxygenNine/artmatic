@@ -1,0 +1,206 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "history.ts",
+  "specs": [
+    {
+      "item": "AgentStoredRole",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        31
+      ],
+      "tree_path": "type.AgentStoredRole",
+      "source_hash": "sha256:8ac455565b6071d34c68d43c636323b1d741bb037dadb0ef54eddfb1f7fbfcea",
+      "source_anchor": "export type AgentStoredRole = 'user' | 'assistant' | 'tool' | 'error' | 'reasoning' | 'image';"
+    },
+    {
+      "item": "StoredFileRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        34,
+        40
+      ],
+      "tree_path": "interface.StoredFileRef",
+      "source_hash": "sha256:c54555643c18b4120803d1ed539bf7c8c8c7d3faad50aa4a6b954f596a547ae3",
+      "source_anchor": "export interface StoredFileRef {"
+    },
+    {
+      "item": "AgentStoredMessage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        60
+      ],
+      "tree_path": "interface.AgentStoredMessage",
+      "source_hash": "sha256:4e6913b2519bf2a6dd5c98846af5250ecd0d6ccc58cdd3c761af5341707c69ac",
+      "source_anchor": "export interface AgentStoredMessage {"
+    },
+    {
+      "item": "AgentSessionRecord",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        70
+      ],
+      "tree_path": "interface.AgentSessionRecord",
+      "source_hash": "sha256:746a6f6d0189114cb1b1cb50e876637af171c8b3d25ba84e1764ff379e0aeaed",
+      "source_anchor": "export interface AgentSessionRecord {"
+    },
+    {
+      "item": "HISTORY_FORMAT_VERSION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        79,
+        79
+      ],
+      "source_hash": "sha256:f5d870bd0ad3c236ff9decb0e054f5106249528d3e45e703bd4947af83b0d3dd",
+      "source_anchor": "export const HISTORY_FORMAT_VERSION = 2;"
+    },
+    {
+      "item": "MAX_SESSIONS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        81,
+        81
+      ],
+      "source_hash": "sha256:59021f537480094443e3a303b04c7102679af2949a52ee9f0aba4493120e99f5",
+      "source_anchor": "export const MAX_SESSIONS = 30;"
+    },
+    {
+      "item": "MAX_MESSAGES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        82,
+        82
+      ],
+      "source_hash": "sha256:33952a965cb24d50a4dfdb6732b8b3220a101522640041ed7f3143b0ffe973a8",
+      "source_anchor": "export const MAX_MESSAGES = 400;"
+    },
+    {
+      "item": "MAX_TEXT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        83,
+        83
+      ],
+      "source_hash": "sha256:d54dd4d60a7290ec6b29b7eb25ea64ba03e737603593b5a912a70d5b97d8edbd",
+      "source_anchor": "export const MAX_TEXT = 20_000;"
+    },
+    {
+      "item": "MAX_CAPTION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        84
+      ],
+      "source_hash": "sha256:cd88b39b03c7c42f1f1e77ed610064be24b8560860c33c86f66853dc4ad8220e",
+      "source_anchor": "export const MAX_CAPTION = 500;"
+    },
+    {
+      "item": "isRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        89,
+        91
+      ],
+      "tree_path": "fn.isRecord",
+      "source_hash": "sha256:63443d3788846f02e7357814ec8d0ced5ed908b1227c0a3c81346314113b442c",
+      "source_anchor": "function isRecord(v: unknown): v is Record<string, unknown> {"
+    },
+    {
+      "item": "sanitizeFiles",
+      "reviewed": true,
+      "intent": "清洗消息中的远程图片引用数组，最多保留 24 条有效 fileId 并截断 caption 与合法过期时间戳。",
+      "source_span": [
+        94,
+        110
+      ],
+      "tree_path": "fn.sanitizeFiles",
+      "source_hash": "sha256:c898a3b915cf4aad06b305d5090f730b38ce7b4ae6d7f3ddc73385b7512e8282",
+      "source_anchor": "function sanitizeFiles(raw: unknown): StoredFileRef[] {"
+    },
+    {
+      "item": "sanitizeSources",
+      "reviewed": true,
+      "intent": "清洗联网检索出处数组：强制仅放行 http/https URL 作为安全边界，最多保留 12 条并截断标题与地址长度。",
+      "source_span": [
+        122,
+        138
+      ],
+      "tree_path": "fn.sanitizeSources",
+      "source_hash": "sha256:3faa5c9a8acdbdce0c202226d8ec67b0c8a4d6e30a66c6dfa8ababaaf6483727",
+      "source_anchor": "function sanitizeSources(raw: unknown): ToolSource[] {"
+    },
+    {
+      "item": "sanitizeAgentSession",
+      "reviewed": true,
+      "intent": "无异常清洗单条会话记录：校验 id 与消息角色、截断文本至 MAX_TEXT 并限制消息数至 MAX_MESSAGES，无有效消息或格式损坏时返回 null。",
+      "source_span": [
+        145,
+        182
+      ],
+      "tree_path": "fn.sanitizeAgentSession",
+      "source_hash": "sha256:ef6399d22d42b371f83e9f5fd68cd4002966a55c20489370f49af80b5dd3db62",
+      "source_anchor": "export function sanitizeAgentSession(raw: unknown): AgentSessionRecord | null {"
+    },
+    {
+      "item": "sanitizeAgentSessions",
+      "reviewed": true,
+      "intent": "逐条清洗多条会话记录，按 updatedAt 倒序排列、按 id 去重并截断至 MAX_SESSIONS。",
+      "source_span": [
+        190,
+        202
+      ],
+      "tree_path": "fn.sanitizeAgentSessions",
+      "source_hash": "sha256:a4a38b36a9de235369b7d012c08cc81ea5b9d29f983e907f9d9120979b7191a0",
+      "source_anchor": "export function sanitizeAgentSessions(raw: unknown): AgentSessionRecord[] {"
+    },
+    {
+      "item": "ResumedMessage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        205,
+        210
+      ],
+      "tree_path": "interface.ResumedMessage",
+      "source_hash": "sha256:31411bd01ac5ceae5389ffb240b60f3dc645a7092c5c82c857307c41bf1fb3c6",
+      "source_anchor": "export interface ResumedMessage {"
+    },
+    {
+      "item": "resumedMessages",
+      "reviewed": true,
+      "intent": "将落盘会话记录转为可续聊的线格式消息：丢弃 tool/reasoning/error 消息，将带 fileId 的截图挂回 user 消息，并合并相邻同角色消息以避免孤立 tool_call_id。",
+      "source_span": [
+        235,
+        265
+      ],
+      "tree_path": "fn.resumedMessages",
+      "source_hash": "sha256:7f07d600ee60ebc55a9adb73f03ebec9ceaded1c1f125f9848a2715da1e8b729",
+      "source_anchor": "export function resumedMessages(record: AgentSessionRecord): ResumedMessage[] {"
+    },
+    {
+      "item": "upsertAgentSession",
+      "reviewed": true,
+      "intent": "插入或更新会话记录并按 updatedAt 倒序截断至 MAX_SESSIONS，同时返回被挤出的旧会话 id 列表以便调用方删除对应磁盘文件。",
+      "source_span": [
+        273,
+        283
+      ],
+      "tree_path": "fn.upsertAgentSession",
+      "source_hash": "sha256:f4262f47e1827a91827733b035283ae89bab0f15d89cd8b95c2a528c9e53a5d8",
+      "source_anchor": "export function upsertAgentSession("
+    }
+  ]
+}

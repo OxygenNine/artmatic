@@ -1,0 +1,89 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bases.ts",
+  "specs": [
+    {
+      "item": "ThumbBaseId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        38,
+        46
+      ],
+      "tree_path": "type.ThumbBaseId",
+      "source_hash": "sha256:4e2630923c8866e59f5cb15458da237a3e5013ceab5592414143ca6feeefc2a0",
+      "source_anchor": "export type ThumbBaseId ="
+    },
+    {
+      "item": "ThumbBase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        202,
+        212
+      ],
+      "tree_path": "interface.ThumbBase",
+      "source_hash": "sha256:146d7252507e3d9b8f61b9515c4c4fec07ef77507de8e5afce8cc396b745091e",
+      "source_anchor": "export interface ThumbBase {"
+    },
+    {
+      "item": "THUMB_PREFIX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        215,
+        215
+      ],
+      "source_hash": "sha256:8b43155da47def63d469befae543f672391db032b3b1770c8a7bccebfa5103e1",
+      "source_anchor": "export const THUMB_PREFIX = 'thumb:';"
+    },
+    {
+      "item": "THUMB_BASES",
+      "reviewed": true,
+      "intent": "8 种选择器缩略图底图定义表（bars/ramp/grid/photo/rings/mandel/scroll/lights），其中 mandel 复用已注册 mandelbrot 生成器，其余使用内联 GLSL 片段。",
+      "source_span": [
+        217,
+        226
+      ],
+      "source_hash": "sha256:86762a51b187c205cdf57bb163e896401d7ec23627603c870a921a0cbd9e0fce",
+      "source_anchor": "export const THUMB_BASES: ThumbBase[] = ["
+    },
+    {
+      "item": "thumbBase",
+      "reviewed": true,
+      "intent": "按底图 id 从 THUMB_BASES 查找底图定义，未找到返回 null。",
+      "source_span": [
+        228,
+        230
+      ],
+      "tree_path": "fn.thumbBase",
+      "source_hash": "sha256:982c8678eb198ec52564b598c55c79a50edce8f15ec7eb8e8645e1df4d708302",
+      "source_anchor": "export function thumbBase(id: ThumbBaseId): ThumbBase | null {"
+    },
+    {
+      "item": "thumbGeneratorId",
+      "reviewed": true,
+      "intent": "将 ThumbBaseId 编码为带 thumb: 前缀的伪生成器 id，供缩略图渲染器拦截解析。",
+      "source_span": [
+        233,
+        235
+      ],
+      "tree_path": "fn.thumbGeneratorId",
+      "source_hash": "sha256:2c10defcaeb37aa7b9d0e9d1201b2ff98e8cf2718d14be970a913385eb8df3fb",
+      "source_anchor": "export function thumbGeneratorId(id: ThumbBaseId): string {"
+    },
+    {
+      "item": "isThumbGeneratorId",
+      "reviewed": true,
+      "intent": "判断给定 id 是否为带 thumb: 前缀的特效缩略图底图伪生成器 id。",
+      "source_span": [
+        237,
+        239
+      ],
+      "tree_path": "fn.isThumbGeneratorId",
+      "source_hash": "sha256:beb805efc37a7f851b28b30a4b01cc5217e7ad238cfd47920322e3df21ed783c",
+      "source_anchor": "export function isThumbGeneratorId(id: string): boolean {"
+    }
+  ]
+}

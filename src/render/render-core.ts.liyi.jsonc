@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/render-core.ts",
+  "specs": [
+    {
+      "item": "RenderCoreProject",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        51,
+        51
+      ],
+      "tree_path": "type.RenderCoreProject",
+      "source_hash": "sha256:f7c6aba68537ca7fb5dc5f8b6a61e0f5ff069f33dceed334b1deffeef7d6640d",
+      "source_anchor": "export type RenderCoreProject = Pick<Project, 'beatGrid' | 'seed' | 'fps' | 'modulators'>;"
+    },
+    {
+      "item": "RenderCoreOpts",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        53,
+        105
+      ],
+      "tree_path": "interface.RenderCoreOpts",
+      "source_hash": "sha256:958a8c5d384b120c75740e0ad2d217f37e110939e796730bcd483e2fb0dc363e",
+      "source_anchor": "export interface RenderCoreOpts {"
+    },
+    {
+      "item": "RenderCore",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        107,
+        164
+      ],
+      "tree_path": "interface.RenderCore",
+      "source_hash": "sha256:518e14293b21e4c81b2ed6d4b9b7ddcdfa2b30eebb0d80635fdb98d043543986",
+      "source_anchor": "export interface RenderCore {"
+    },
+    {
+      "item": "createRenderCore",
+      "reviewed": true,
+      "intent": "应用与试炼场共用的唯一合成根装配函数：将 Renderer、SourceManager、VideoSourceManager、AlgoRuntime、EffectRunner、TransitionRunner、频谱/波形/字形/曲线/LUT 纹理池、BoxTracker、ThreeRuntime、LayoutRuntime 逐一装配并在 Renderer.onSeek() 注册统一的 alignSims 与 tracker.reset 钩子；随后按共享主链纹理与各自独立运行时/消费方绑定（main/recall/bake）的纪律依次构造 RecallService、BakeSurface 与 CaptureSurface。",
+      "source_span": [
+        166,
+        416
+      ],
+      "tree_path": "fn.createRenderCore",
+      "source_hash": "sha256:77be54e318bbff430521ada812d597da21bcbb3d610958aba9951a4de2852b04",
+      "source_anchor": "export function createRenderCore("
+    }
+  ]
+}

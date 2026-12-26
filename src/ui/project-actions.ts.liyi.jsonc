@@ -1,0 +1,547 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "project-actions.ts",
+  "specs": [
+    {
+      "item": "msg",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        81,
+        84
+      ],
+      "tree_path": "fn.msg",
+      "source_hash": "sha256:03ffb839224aca709c24bbca1eb30c2dcd247d90907250c6d46ea5536b1d44f2",
+      "source_anchor": "function msg(e: unknown): string {"
+    },
+    {
+      "item": "nextPaint",
+      "reviewed": true,
+      "intent": "等待一次渲染机会（可见页签用 rAF+setTimeout(0)，后台页签直接 setTimeout(0)），使打开遮罩与进度条能真正上屏。",
+      "source_span": [
+        96,
+        104
+      ],
+      "tree_path": "fn.nextPaint",
+      "source_hash": "sha256:81315b1233f8f08b8962bcb0c23866b6ad04c33bf1036196b9a9a770c6c962ab",
+      "source_anchor": "function nextPaint(): Promise<void> {"
+    },
+    {
+      "item": "refreshRecentProjects",
+      "reviewed": true,
+      "intent": "从本地持久化刷新最近工程列表并异步补全已获授权条目的真实工程名。",
+      "source_span": [
+        107,
+        111
+      ],
+      "tree_path": "fn.refreshRecentProjects",
+      "source_hash": "sha256:14877f3e0688d49719eab4cb083ef38e58bbe2e6f8bdd2f6029b4d02161a39d4",
+      "source_anchor": "export function refreshRecentProjects(): void {"
+    },
+    {
+      "item": "adoptRecentNames",
+      "reviewed": true,
+      "intent": "静默检查权限已为 granted 的最近工程目录，读取 project.json 中的真实工程名同步更新最近列表展示名。",
+      "source_span": [
+        120,
+        139
+      ],
+      "tree_path": "fn.adoptRecentNames",
+      "source_hash": "sha256:79ee1ed87db1aa93c14ec99fb57a2d3ad62a17eb0741f02bbe63916c85573ee8",
+      "source_anchor": "async function adoptRecentNames(): Promise<void> {"
+    },
+    {
+      "item": "putDirHandle",
+      "reviewed": true,
+      "intent": "按目录句柄类型（桌面路径标记或浏览器原生 FSA 句柄）存入 IndexedDB。",
+      "source_span": [
+        153,
+        160
+      ],
+      "tree_path": "fn.putDirHandle",
+      "source_hash": "sha256:f422068f9ab6343f0c0ee102186bbd5a8fc3a41f25b2df83e22b30c52fc26ae4",
+      "source_anchor": "function putDirHandle(key: string, dir: FsDirHandle, raw?: unknown): void {"
+    },
+    {
+      "item": "admitNativePath",
+      "reviewed": true,
+      "intent": "在桌面宿主下将持久化的绝对路径重新登记到当前主进程会话允许集合，失败或被拒返回 false。",
+      "source_span": [
+        172,
+        181
+      ],
+      "tree_path": "fn.admitNativePath",
+      "source_hash": "sha256:ec16c70e7870bb7845f287ca03db87589cfc64fae97eff7454f7a17dd7ee3e13",
+      "source_anchor": "async function admitNativePath(p: string): Promise<boolean> {"
+    },
+    {
+      "item": "dirForKey",
+      "reviewed": true,
+      "intent": "根据 IndexedDB 键取回目录句柄（桌面路径先经 admitNativePath 校验，浏览器直接包装 FSA 句柄），不触发权限弹窗。",
+      "source_span": [
+        184,
+        195
+      ],
+      "tree_path": "fn.dirForKey",
+      "source_hash": "sha256:7cd60661eefb7b20091127c342778dc15802bd7403d6033e205154f858fba899",
+      "source_anchor": "async function dirForKey(key: string): Promise<FsDirHandle | null> {"
+    },
+    {
+      "item": "pickProjectDirectory",
+      "reviewed": true,
+      "intent": "弹出目录选择器（桌面壳走原生路径对话框，浏览器走 showDirectoryPicker 并持久化句柄），返回目录句柄与唯一键。",
+      "source_span": [
+        198,
+        210
+      ],
+      "tree_path": "fn.pickProjectDirectory",
+      "source_hash": "sha256:4dfbdb56423f3e3139622228528c94888079ec54261fa7c02263dd4769b3439f",
+      "source_anchor": "async function pickProjectDirectory(id: string): Promise<{ dir: FsDirHandle; key: string } | null> {"
+    },
+    {
+      "item": "openProjectFolder",
+      "reviewed": true,
+      "intent": "桌面版带 path 时在系统文件管理器中定位工程目录；浏览器或无路径时退化为切到已开工程或重新打开。",
+      "source_span": [
+        223,
+        237
+      ],
+      "tree_path": "fn.openProjectFolder",
+      "source_hash": "sha256:f4ac04044e60ea51b85183d389199ec2c6e621cb30041fb8f30493a87062098c",
+      "source_anchor": "export async function openProjectFolder(ref: ProjectRef): Promise<void> {"
+    },
+    {
+      "item": "forgetRecentProject",
+      "reviewed": true,
+      "intent": "仅从最近工程记录中移除条目（不删除磁盘文件）并提示。",
+      "source_span": [
+        240,
+        243
+      ],
+      "tree_path": "fn.forgetRecentProject",
+      "source_hash": "sha256:b05593f86a5a1a3546b1394b733c92b1bc0f0a10da4c7f9b2617f19c946930aa",
+      "source_anchor": "export function forgetRecentProject(ref: ProjectRef): void {"
+    },
+    {
+      "item": "deleteProjectFromDisk",
+      "reviewed": true,
+      "intent": "先强制关闭已打开的同源工程选项卡，再按桌面递归删目录或浏览器逐项清空目录删除磁盘内容（无法获取句柄时报错不误删列表），成功后从最近列表移除。",
+      "source_span": [
+        257,
+        309
+      ],
+      "tree_path": "fn.deleteProjectFromDisk",
+      "source_hash": "sha256:e0f2d31d1fb43bb6205e126f025db8233469980bd30524a77fe341470620019c",
+      "source_anchor": "export async function deleteProjectFromDisk(ref: ProjectRef): Promise<boolean> {"
+    },
+    {
+      "item": "registerDemoAssets",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        319,
+        321
+      ],
+      "tree_path": "fn.registerDemoAssets",
+      "source_hash": "sha256:d9ae7b74b4ec82dda5f9827c0d98a9312ce406299a80b4fcf8e9c55c683ad38f",
+      "source_anchor": "export function registerDemoAssets(target: AssetStore = appState.assets): Promise<void> {"
+    },
+    {
+      "item": "NewProjectSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        324,
+        329
+      ],
+      "tree_path": "interface.NewProjectSpec",
+      "source_hash": "sha256:3e321abc13da95a28f275274bc05e6233cd6feedcae5058ef98e33769952ff2f",
+      "source_anchor": "export interface NewProjectSpec {"
+    },
+    {
+      "item": "newProject",
+      "reviewed": true,
+      "intent": "以空白工程或 builtin-default 范例副本（标记 kind='template' 可正常保存）结合初始规格在构造 ProjectStore 前写好尺寸/帧率并新建激活选项卡，演示工程同时加载共享媒体池与音频波形。",
+      "source_span": [
+        341,
+        375
+      ],
+      "tree_path": "fn.newProject",
+      "source_hash": "sha256:18fa52c2f8c9881cbdcc798860c1ef9e0ba0277f2e708a199a35baa1c970b596",
+      "source_anchor": "export async function newProject(demo = false, spec: NewProjectSpec = {}): Promise<void> {"
+    },
+    {
+      "item": "withSpec",
+      "reviewed": true,
+      "intent": "将新建弹窗传入的名称、分辨率（>=16）与帧率（(0, 240]）安全写入初始 Project 对象，非法项忽略。",
+      "source_span": [
+        382,
+        392
+      ],
+      "tree_path": "fn.withSpec",
+      "source_hash": "sha256:aa734b7108e158eb083af0ed2dc07619c5b43e622240c84ed19117dfe26f2862",
+      "source_anchor": "function withSpec(p: Project, spec: NewProjectSpec): Project {"
+    },
+    {
+      "item": "demoMarkerInDir",
+      "reviewed": true,
+      "intent": "检查工程目录下是否存在合法 demo.json 侧车文件，存在则返回自定义演示来源标记。",
+      "source_span": [
+        402,
+        419
+      ],
+      "tree_path": "fn.demoMarkerInDir",
+      "source_hash": "sha256:62c0e2ced5e1fced3fc2d22dd3799addcd80e347b2be1a2596f7cc0258fc0a49",
+      "source_anchor": "async function demoMarkerInDir("
+    },
+    {
+      "item": "openAt",
+      "reviewed": true,
+      "intent": "按序执行目录打开流水线：读 project.json 与 demo 标记 → 暂态挂载插件跑 open 钩子 → 加载台账与本机句柄 → adoptProject → 恢复会话与分帧水合渲染素材 → 挂监听、对话历史与正式插件引用 → 更新最近列表与封面并闪现结果。",
+      "source_span": [
+        422,
+        584
+      ],
+      "tree_path": "fn.openAt",
+      "source_hash": "sha256:21b492e10b546c3046559eefbbd868c217e14181cd9c2595ca1c071ae79b7c81",
+      "source_anchor": "async function openAt("
+    },
+    {
+      "item": "openProjectPicker",
+      "reviewed": true,
+      "intent": "在空闲且支持目录选择器时弹出选择器选取目录并调用 openAt 打开新工程选项卡，捕获选择器阶段异常。",
+      "source_span": [
+        587,
+        606
+      ],
+      "tree_path": "fn.openProjectPicker",
+      "source_hash": "sha256:eac0356f7ea6082b306a393d7dd07270df28390e4b21adb8c21bc10e3787cb3e",
+      "source_anchor": "export async function openProjectPicker(): Promise<boolean> {"
+    },
+    {
+      "item": "openProjectDirectory",
+      "reviewed": true,
+      "intent": "直接打开已取得的 FsDirHandle 目录句柄（供 E2E OPFS 与画廊自定义演示复用），透传 demo 标与是否记入最近列表选项。",
+      "source_span": [
+        616,
+        630
+      ],
+      "tree_path": "fn.openProjectDirectory",
+      "source_hash": "sha256:025f6effded4fe87adb5a03ab817a40b1084fcdb37713a83328d31d8e287bda3",
+      "source_anchor": "export async function openProjectDirectory("
+    },
+    {
+      "item": "attachProjectDirectory",
+      "reviewed": true,
+      "intent": "为当前工程绑定目录句柄与 key，立即补写内存中的 Agent 对话历史、刷写会话状态并持久化目录句柄。",
+      "source_span": [
+        638,
+        649
+      ],
+      "tree_path": "fn.attachProjectDirectory",
+      "source_hash": "sha256:facf1695794adc189154dd1dda08d721407719f0e60e83ba7866dce002c8a287",
+      "source_anchor": "export function attachProjectDirectory(dir: FsDirHandle, key: string): void {"
+    },
+    {
+      "item": "openRecentProject",
+      "reviewed": true,
+      "intent": "恢复最近工程：若句柄失效则检查存储阻塞或在当前用户手势内直接弹出 relocateRecentProject 重定位；FSA 权限降级时请求读写权限后再打开。",
+      "source_span": [
+        652,
+        696
+      ],
+      "tree_path": "fn.openRecentProject",
+      "source_hash": "sha256:7a2abf0c651360626295a493193c648517bffcc63f87ba46e0f34b34c5b122a0",
+      "source_anchor": "export async function openRecentProject(ref: ProjectRef): Promise<boolean> {"
+    },
+    {
+      "item": "relocateRecentProject",
+      "reviewed": true,
+      "intent": "最近工程句柄丢失时立即弹出目录选择器重定位，若新 key 改变则淘汰旧最近记录并以新位置打开。",
+      "source_span": [
+        707,
+        725
+      ],
+      "tree_path": "fn.relocateRecentProject",
+      "source_hash": "sha256:6758d8177e59ba7d8916784fb614938993a7cc4a5b9299fafae466d15e9a30cf",
+      "source_anchor": "async function relocateRecentProject(ref: ProjectRef): Promise<boolean> {"
+    },
+    {
+      "item": "writeTo",
+      "reviewed": true,
+      "intent": "取消并等待自动保存空闲后，对显式指定工程 p 执行 save 钩子副本、写入磁盘、标记已持久化素材、同步后台/前台工程位置与 savedDocVersion、补写 Agent 历史/会话/封面并按校验等级闪现结果。",
+      "source_span": [
+        736,
+        863
+      ],
+      "tree_path": "fn.writeTo",
+      "source_hash": "sha256:f4c7541012d41d93de5d7d4364e40a5d4ef9fd1cf9f74d15cee8809dafe84f3f",
+      "source_anchor": "async function writeTo(p: OpenProject, dir: FsDirHandle, key: string): Promise<boolean> {"
+    },
+    {
+      "item": "saveProjectAs",
+      "reviewed": true,
+      "intent": "拦截 builtin 演示后在选目录前固定当前活跃工程引用，弹出目录选择器并将其写入新目录。",
+      "source_span": [
+        866,
+        881
+      ],
+      "tree_path": "fn.saveProjectAs",
+      "source_hash": "sha256:072630766c39fc27718dc869ea9bc935d4f4f2cc25d845559b5185ffa6da04ab",
+      "source_anchor": "export async function saveProjectAs(): Promise<boolean> {"
+    },
+    {
+      "item": "saveProjectNow",
+      "reviewed": true,
+      "intent": "保存当前活跃工程：拦截 builtin 演示，尚无目录时自动转入 saveProjectAs，否则写入既有目录。",
+      "source_span": [
+        884,
+        893
+      ],
+      "tree_path": "fn.saveProjectNow",
+      "source_hash": "sha256:84b7818c297df8d29c1262506fa5f8c543b2a067ad0cbdd64d2c1e4c1b4f7b47",
+      "source_anchor": "export async function saveProjectNow(): Promise<boolean> {"
+    },
+    {
+      "item": "saveProjectById",
+      "reviewed": true,
+      "intent": "按指定 id 保存对应工程（用于关闭脏选项卡时的保存并退出）；无目录时先选目录再确认工程未被关闭后写入。",
+      "source_span": [
+        902,
+        917
+      ],
+      "tree_path": "fn.saveProjectById",
+      "source_hash": "sha256:e21a6ae31848c99746e5da53a010d517277c5037efa62e0adba5221958701666",
+      "source_anchor": "export async function saveProjectById(id: string): Promise<boolean> {"
+    },
+    {
+      "item": "resolveLocalHandles",
+      "reviewed": true,
+      "intent": "恢复工程中所有 linked 素材来源：本机路径只 stat 校验并附着路径，fsa: 句柄从 IndexedDB 读取并按视频（保留句柄）或图片/音频（读出字节）接回，单条失败不影响打开。",
+      "source_span": [
+        936,
+        973
+      ],
+      "tree_path": "fn.resolveLocalHandles",
+      "source_hash": "sha256:41d75d173de26024eaaa1141605c4e41c11316f9ae198d2a6b3c25168285eab7",
+      "source_anchor": "async function resolveLocalHandles(store: AssetStore): Promise<void> {"
+    },
+    {
+      "item": "hydrateRenderAssets",
+      "reviewed": true,
+      "intent": "逐条水合渲染期素材资源并上报进度，按 250ms 墙钟时间片让出主线程刷新打开遮罩，单条失败隔离捕获。",
+      "source_span": [
+        975,
+        1004
+      ],
+      "tree_path": "fn.hydrateRenderAssets",
+      "source_hash": "sha256:ba00ece47f62aa3faf3b12665919bc3ab0760492ede1d0a1aa95b85cfa4d7ee4",
+      "source_anchor": "async function hydrateRenderAssets("
+    },
+    {
+      "item": "hydrateAsset",
+      "reviewed": true,
+      "intent": "将单条素材恢复为运行期渲染资源：视频注册媒体源，图片同时喂给 objectURL 池与 WebGL 纹理，音频尝试共享音频或解码 PCM 并生成波形。",
+      "source_span": [
+        1007,
+        1060
+      ],
+      "tree_path": "fn.hydrateAsset",
+      "source_hash": "sha256:5fdacc44c93a8c15a321ea48d73f1b4df34f791756affacfdb20025bb2f2c218",
+      "source_anchor": "async function hydrateAsset(store: AssetStore, id: string): Promise<void> {"
+    },
+    {
+      "item": "restoreUnusedAsset",
+      "reviewed": true,
+      "intent": "将处于 retained 状态的已移除素材恢复字节来源、重新写入 Project.assets 并尝试水合渲染资源。",
+      "source_span": [
+        1071,
+        1088
+      ],
+      "tree_path": "fn.restoreUnusedAsset",
+      "source_hash": "sha256:d03b50cb96212ab70d9016f158f3491591dabe6f88b2305f4a5688d79cfa4a62",
+      "source_anchor": "export async function restoreUnusedAsset(assetId: string): Promise<boolean> {"
+    },
+    {
+      "item": "trashUnusedAsset",
+      "reviewed": true,
+      "intent": "将单个 retained 未使用素材的工程副本移入 assets/.trash/，从资产仓移除并 touch 工程触发保存调度。",
+      "source_span": [
+        1097,
+        1110
+      ],
+      "tree_path": "fn.trashUnusedAsset",
+      "source_hash": "sha256:43883805869b7ce000dc3b4f26d4f32c1b445d0e0b790c7d6616944e57f0f5f4",
+      "source_anchor": "export async function trashUnusedAsset(assetId: string): Promise<boolean> {"
+    },
+    {
+      "item": "deleteUnusedAsset",
+      "reviewed": true,
+      "intent": "彻底删除单个 retained 未使用素材的工程副本文件（若有目录），从资产仓移除并 touch 工程。",
+      "source_span": [
+        1113,
+        1124
+      ],
+      "tree_path": "fn.deleteUnusedAsset",
+      "source_hash": "sha256:b00284d491571fbbadd4e7289fba16bcc033e3c5d96f3cf757b539fc75a54eb0",
+      "source_anchor": "export async function deleteUnusedAsset(assetId: string): Promise<boolean> {"
+    },
+    {
+      "item": "ProjectUsage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1128,
+        1137
+      ],
+      "tree_path": "interface.ProjectUsage",
+      "source_hash": "sha256:ef0d7682008af0c5789b925121378247eff7b0849a2c7385ed16992eec4c1e36",
+      "source_anchor": "export interface ProjectUsage {"
+    },
+    {
+      "item": "getProjectUsage",
+      "reviewed": true,
+      "intent": "仅通过 stat 汇总当前工程活动素材、未使用保留素材、回收站与孤儿文件的体积和数量（绝不整份读取视频字节）。",
+      "source_span": [
+        1153,
+        1185
+      ],
+      "tree_path": "fn.getProjectUsage",
+      "source_hash": "sha256:6d5fd4b391daaa4d512f53111057a615a95ba3da4c2fdc502b45905f62f69996",
+      "source_anchor": "export async function getProjectUsage(): Promise<ProjectUsage> {"
+    },
+    {
+      "item": "clearProjectTrash",
+      "reviewed": true,
+      "intent": "清空当前工程目录下的 assets/.trash/ 并闪现释放字节提示（不触碰任何外部本机原文件）。",
+      "source_span": [
+        1188,
+        1200
+      ],
+      "tree_path": "fn.clearProjectTrash",
+      "source_hash": "sha256:8961d6b17f2ddc457f7056bc4e002198b893ff2858e4a361358e51d67d312284",
+      "source_anchor": "export async function clearProjectTrash(): Promise<{ removed: number; bytes: number } | null> {"
+    },
+    {
+      "item": "trashAllUnused",
+      "reviewed": true,
+      "intent": "一次性构建台账后批量将所有 retained 未使用素材移入回收站，如有变更则 touch 工程并调度自动保存。",
+      "source_span": [
+        1209,
+        1232
+      ],
+      "tree_path": "fn.trashAllUnused",
+      "source_hash": "sha256:71e31dcc6056937b5f98902f6c9619f1a97d7ed737d1eabfec6d5573365b8f00",
+      "source_anchor": "export async function trashAllUnused(): Promise<number> {"
+    },
+    {
+      "item": "deleteAllUnused",
+      "reviewed": true,
+      "intent": "批量彻底删除所有 retained 未使用素材的工程副本并清理资产仓记录，永不触碰外部原文件。",
+      "source_span": [
+        1235,
+        1256
+      ],
+      "tree_path": "fn.deleteAllUnused",
+      "source_hash": "sha256:abb7e4fa59ef41c80ebe968fc7c56b41b378c7d0906ec903baf0b55f22d6ec1f",
+      "source_anchor": "export async function deleteAllUnused(): Promise<number> {"
+    },
+    {
+      "item": "cleanupOrphanFiles",
+      "reviewed": true,
+      "intent": "扫描并删除 assets/ 目录下不属于当前台账的直接子文件（跳过 .trash/ 目录），返回实际删除数量。",
+      "source_span": [
+        1264,
+        1279
+      ],
+      "tree_path": "fn.cleanupOrphanFiles",
+      "source_hash": "sha256:035643b87d6c2237548d4f6ce1890a1be1ec54f7b6900cff33acc6999decc7b0",
+      "source_anchor": "export async function cleanupOrphanFiles(): Promise<number> {"
+    },
+    {
+      "item": "collectAsset",
+      "reviewed": true,
+      "intent": "将 linked 素材标记为随工程打包（bundled），已有工程目录时立即触发保存落盘副本，无目录时仅提示待保存。",
+      "source_span": [
+        1289,
+        1302
+      ],
+      "tree_path": "fn.collectAsset",
+      "source_hash": "sha256:08ec05b3f624fad737fb3c7f41e3051ae9c76aa81d3038dee9fffe14e2122db1",
+      "source_anchor": "export async function collectAsset(assetId: string): Promise<boolean> {"
+    },
+    {
+      "item": "relinkAsset",
+      "reviewed": true,
+      "intent": "重新选择外部文件并校验内容指纹一致（防止静默换片）后更新路径/句柄与渲染源，清除 stale 标记并调度自动保存。",
+      "source_span": [
+        1310,
+        1368
+      ],
+      "tree_path": "fn.relinkAsset",
+      "source_hash": "sha256:8d6b7ae024a796e6981b63476d0d4f1bfb1147b97fd776a6b2aef2e87bfc103f",
+      "source_anchor": "export async function relinkAsset(assetId: string): Promise<boolean> {"
+    },
+    {
+      "item": "copyPathText",
+      "reviewed": true,
+      "intent": "将非空路径字符串写入系统剪贴板并闪现成功或失败提示。",
+      "source_span": [
+        1371,
+        1380
+      ],
+      "tree_path": "fn.copyPathText",
+      "source_hash": "sha256:ffa1ce1821745680ce663c739a9a63a70ef6364751c6aa81fbca2a23fe603be0",
+      "source_anchor": "export async function copyPathText(text: string): Promise<boolean> {"
+    },
+    {
+      "item": "restoreDraftProject",
+      "reviewed": true,
+      "intent": "从 OPFS 读取本地草稿并经 migrateProject 迁移后以未保存新工程（savedDocVersion=-1）打开，水合素材并删除旧草稿后重新调度自动保存。",
+      "source_span": [
+        1391,
+        1417
+      ],
+      "tree_path": "fn.restoreDraftProject",
+      "source_hash": "sha256:c5ac9a0865b2f8ea695395e910567117df7491a60df0e2030eadc54ca8a5b189",
+      "source_anchor": "export async function restoreDraftProject(key: string): Promise<boolean> {"
+    },
+    {
+      "item": "listMediaPool",
+      "reviewed": true,
+      "intent": "构造 Agent media_list 工具所需的媒体池快照，合并工程声明、资产仓状态、引用计数与磁盘占用统计。",
+      "source_span": [
+        1427,
+        1444
+      ],
+      "tree_path": "fn.listMediaPool",
+      "source_hash": "sha256:48533aa8d5e7d0264452bddff320d3c8c472a0942ab2de2c89bd698f6c57906c",
+      "source_anchor": "export async function listMediaPool(): Promise<MediaPoolSnapshot> {"
+    },
+    {
+      "item": "renameMediaAsset",
+      "reviewed": true,
+      "intent": "供 Agent rename_asset 调用：校验素材存在后调用 appState.renameAsset 仅修改展示名。",
+      "source_span": [
+        1453,
+        1457
+      ],
+      "tree_path": "fn.renameMediaAsset",
+      "source_hash": "sha256:61761203aca99bc1490ead4cfa8572a2c4fbfdf8f1679e97fa627bd059055fff",
+      "source_anchor": "export function renameMediaAsset(assetId: string, name: string): boolean {"
+    },
+    {
+      "item": "runMediaPoolOp",
+      "reviewed": true,
+      "intent": "供 Agent media_op 调用：按 op 分派执行 collect/relink/restore/trash/delete/clear_trash/cleanup_orphans 等动作并返回实际变更计数。",
+      "source_span": [
+        1463,
+        1492
+      ],
+      "tree_path": "fn.runMediaPoolOp",
+      "source_hash": "sha256:0bb040f57b31c18e6f98d1072d5d1af76c6cf05bab364dc319392b083b3096da",
+      "source_anchor": "export async function runMediaPoolOp("
+    }
+  ]
+}

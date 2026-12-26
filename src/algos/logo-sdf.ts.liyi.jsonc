@@ -1,0 +1,161 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "logo-sdf.ts",
+  "specs": [
+    {
+      "item": "FIELD_MAX_SIDE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        43,
+        43
+      ],
+      "source_hash": "sha256:5b7618a59119033a5e87952869f0ec0beb4b9032d0c9f5d86373c8085eafceed",
+      "source_anchor": "export const FIELD_MAX_SIDE = 768;"
+    },
+    {
+      "item": "FIELD_PAD",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        53
+      ],
+      "source_hash": "sha256:b8a299550469bca51e6d32601ae72e1e1977cfee75af9ad723ddf90a65a0d652",
+      "source_anchor": "export const FIELD_PAD = 128;"
+    },
+    {
+      "item": "AlphaBitmap",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        60
+      ],
+      "tree_path": "interface.AlphaBitmap",
+      "source_hash": "sha256:e707b39257cb5fe2d1b267db61cd0ca290f54679f8bd6f06c3d1c59adfe72be9",
+      "source_anchor": "export interface AlphaBitmap {"
+    },
+    {
+      "item": "LogoField",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        71
+      ],
+      "tree_path": "interface.LogoField",
+      "source_hash": "sha256:5384760c485202f1bd63e6af2d090bd479111f2dcfe27c6286946848096e818d",
+      "source_anchor": "export interface LogoField {"
+    },
+    {
+      "item": "edt1d",
+      "reviewed": true,
+      "intent": "Felzenszwalb & Huttenlocher 一维下界包络抛物线变换，在 O(n) 时间内求出一维序列到目标像素的最近平方距离。",
+      "source_span": [
+        84,
+        107
+      ],
+      "tree_path": "fn.edt1d",
+      "source_hash": "sha256:dee3a82c73129c89d61e62e3ae503d21e801a8ca82c340690656cc35cd1253dc",
+      "source_anchor": "function edt1d(f: Float64Array, n: number, d: Float64Array, v: Int32Array, z: Float64Array): void {"
+    },
+    {
+      "item": "edt2dSquared",
+      "reviewed": true,
+      "intent": "先按行再按列调用 edt1d 完成二维可分离精确欧氏平方距离变换，按 target 区分求到前景或到背景的距离。",
+      "source_span": [
+        118,
+        141
+      ],
+      "tree_path": "fn.edt2dSquared",
+      "source_hash": "sha256:acdee6acf6ecd8d7e671b9e2a77cbbb7fa01f320b520b37d6b2b2ed7791b5a8e",
+      "source_anchor": "export function edt2dSquared(binary: Uint8Array, w: number, h: number, target: boolean): Float32Array {"
+    },
+    {
+      "item": "buildLogoField",
+      "reviewed": true,
+      "intent": "将灰度位图仅缩小不放大地区域平均采样至含 FIELD_PAD 留白的自下而上二值缓冲，经两次 edt2dSquared 算得 0.5 等值面有符号距离并过 [1,4,6,4,1] 平滑，输出供 R16F 上传的 LogoField。",
+      "source_span": [
+        152,
+        198
+      ],
+      "tree_path": "fn.buildLogoField",
+      "source_hash": "sha256:c009bc21ad0391c5d4c0ab7172eddb788f95a706eaa3979d2f1a5c8a72d938d5",
+      "source_anchor": "export function buildLogoField(bmp: AlphaBitmap, threshold = 128): LogoField {"
+    },
+    {
+      "item": "smoothField",
+      "reviewed": true,
+      "intent": "对距离场就地执行可分离 [1,4,6,4,1]/16 二项式低通平滑，消除双线性等值线在格点上的斜切锯齿并保守保留 |∇d|<=1。",
+      "source_span": [
+        219,
+        237
+      ],
+      "tree_path": "fn.smoothField",
+      "source_hash": "sha256:38dfb3b3cfbce55e2fa40056e77db4f2c4d5701d9e3ee8072a5e8417afd34fc1",
+      "source_anchor": "function smoothField(data: Float32Array, w: number, h: number): void {"
+    },
+    {
+      "item": "alphaFromRgba",
+      "reviewed": true,
+      "intent": "将素材 RGBA 提取为单通道掩码：存在显著半透明像素（>1%）时直接取 alpha 通道，否则转 BT.709 亮度并以全图均值判别深字浅底或浅字深底。",
+      "source_span": [
+        252,
+        275
+      ],
+      "tree_path": "fn.alphaFromRgba",
+      "source_hash": "sha256:d025739f1e9038ec24f40b296e95298c605b7e86867c26ade878771aa688a0d8",
+      "source_anchor": "export function alphaFromRgba(rgba: Uint8ClampedArray | Uint8Array, w: number, h: number): AlphaBitmap {"
+    },
+    {
+      "item": "placeholderBitmap",
+      "reviewed": true,
+      "intent": "未绑素材时经 3×3 面积超采样光栅化生成的圆角相框+山+太阳占位轮廓灰度图（消除 45° 边量化锯齿）。",
+      "source_span": [
+        285,
+        309
+      ],
+      "tree_path": "fn.placeholderBitmap",
+      "source_hash": "sha256:e337f95de0a2201f4ab18e522fc3f5f9a702a91787655fa8b9549b30a8fe996f",
+      "source_anchor": "export function placeholderBitmap(size = FIELD_MAX_SIDE): AlphaBitmap {"
+    },
+    {
+      "item": "sdRoundBox",
+      "reviewed": true,
+      "intent": "二维圆角矩形精确有符号距离函数。",
+      "source_span": [
+        316,
+        320
+      ],
+      "tree_path": "fn.sdRoundBox",
+      "source_hash": "sha256:d72a8d4fa5156a8a090f2ea2c76e154ca5b00b0f014cf68c023d4c18eee9a1b4",
+      "source_anchor": "function sdRoundBox(x: number, y: number, hx: number, hy: number, r: number): number {"
+    },
+    {
+      "item": "edgeDist",
+      "reviewed": true,
+      "intent": "计算点到有向边 ab 乘以方向号 k 的半平面距离。",
+      "source_span": [
+        323,
+        327
+      ],
+      "tree_path": "fn.edgeDist",
+      "source_hash": "sha256:82e983ad4756e393836371299bb267d4a37acf4bfa6e507e7a98c5684f227202",
+      "source_anchor": "function edgeDist(x: number, y: number, ax: number, ay: number, bx: number, by: number, k: number): number {"
+    },
+    {
+      "item": "placeholderSd",
+      "reviewed": true,
+      "intent": "占位徽标组合有符号距离场：取圆角框线、圆形太阳与三角形山峰的并集。",
+      "source_span": [
+        336,
+        355
+      ],
+      "tree_path": "fn.placeholderSd",
+      "source_hash": "sha256:4118934687961dd3477731d1aa60ec746a3728e51b3c0284857633e89cdee4ce",
+      "source_anchor": "function placeholderSd(x: number, y: number): number {"
+    }
+  ]
+}

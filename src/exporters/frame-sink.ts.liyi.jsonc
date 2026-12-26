@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "frame-sink.ts",
+  "specs": [
+    {
+      "item": "FrameSinkConfigureOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        18,
+        26
+      ],
+      "tree_path": "interface.FrameSinkConfigureOptions",
+      "source_hash": "sha256:b381c954e3fec7725c7b23bdfedc8a8d6163f96f535f559cb4c2f047ed10c0af",
+      "source_anchor": "export interface FrameSinkConfigureOptions {"
+    },
+    {
+      "item": "FrameSink",
+      "reviewed": true,
+      "intent": "统一导出后端协议：依次执行 configure（接收导出画布）、逐帧背压 submit、finalize（产出内存 Blob 或流式文件名）及可选的资源释放 cancel。",
+      "source_span": [
+        28,
+        39
+      ],
+      "tree_path": "interface.FrameSink",
+      "source_hash": "sha256:054a986c467462c4f78ad045f40514173d8333ed4e80a68fe6224d9e23db716a",
+      "source_anchor": "export interface FrameSink {"
+    }
+  ]
+}

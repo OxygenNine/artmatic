@@ -1,0 +1,78 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/recall.ts",
+  "specs": [
+    {
+      "item": "MAX_RECALL_DEPTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        70,
+        70
+      ],
+      "source_hash": "sha256:13bfb93a97e1da0fa5f705de051d86413233da37bb6abfae8180d0ced422e3e5",
+      "source_anchor": "const MAX_RECALL_DEPTH = 4;"
+    },
+    {
+      "item": "RecallService",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        72,
+        93
+      ],
+      "tree_path": "interface.RecallService",
+      "source_hash": "sha256:f211240018eb0dfb9649da26ee3dec576d0c1261d2cc7c78962b2c6a8d5585d7",
+      "source_anchor": "export interface RecallService {"
+    },
+    {
+      "item": "RecallArgs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        95,
+        121
+      ],
+      "tree_path": "interface.RecallArgs",
+      "source_hash": "sha256:0bf9152208f5481a16b7cf20177ae3bea9bc0647600475decd1bd42ce07390f4",
+      "source_anchor": "export interface RecallArgs {"
+    },
+    {
+      "item": "pastTimeOf",
+      "reviewed": true,
+      "intent": "根据回放窗口与已求值参数计算闪回帧应取用的过去秒数，量化后夹回窗口上限并强制不超过片段头前一帧以防止自递归和越界读取，无过去时刻或窗口退化时返回 null。",
+      "source_span": [
+        129,
+        150
+      ],
+      "tree_path": "fn.pastTimeOf",
+      "source_hash": "sha256:747db4001bd26c31654a61c87c0b4f29b7e99c1f1e1c285f83ae3732096e9843",
+      "source_anchor": "function pastTimeOf("
+    },
+    {
+      "item": "hasRecallClip",
+      "reviewed": true,
+      "intent": "快速扫描启用视觉轨上是否存在未隐藏的 recall 型生成器片段，用于导出预热走快路跳过无闪回工程的 buildStack。",
+      "source_span": [
+        156,
+        167
+      ],
+      "tree_path": "fn.hasRecallClip",
+      "source_hash": "sha256:d98be56dc22cdb797b7f14e35756e729a6f5b49f780e543fde72aac9d837a5f4",
+      "source_anchor": "function hasRecallClip(project: Project): boolean {"
+    },
+    {
+      "item": "createRecallService",
+      "reviewed": true,
+      "intent": "创建闪回回放服务：构建独立的 AlgoRuntime 与 Compositor（但共享无状态的源、烘焙、音频/查找表与资产像素解析器，绑定回放专用 three/layout 并置空 tracker）；provider 在 MAX_RECALL_DEPTH 内于每次重渲前清空反馈历史以保导出确定性并返回目标纹理，prepare 仅对第一层闪回的过去时刻精确预解码视频，forget 显式回收回放侧模拟状态。",
+      "source_span": [
+        169,
+        289
+      ],
+      "tree_path": "fn.createRecallService",
+      "source_hash": "sha256:ae47939fce581feef5d8fe77a8d03f755182a38de80921bcff7b5b0769ef4f64",
+      "source_anchor": "export function createRecallService(a: RecallArgs): RecallService {"
+    }
+  ]
+}

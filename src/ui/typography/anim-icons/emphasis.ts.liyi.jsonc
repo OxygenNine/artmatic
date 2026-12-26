@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "emphasis.ts",
+  "specs": [
+    {
+      "item": "EMPHASIS_ICONS",
+      "reviewed": true,
+      "intent": "定义强调类动画预设（淡入淡出、脉冲、旋转、抖动、收缩、心跳、闪烁、摇摆、果冻、环绕、色相/亮度/模糊脉冲、字距展开、压扁等）在 32×32 坐标系下的示意图形图元表（以中心图形与四周运动提示表达原地动效）。",
+      "source_span": [
+        18,
+        114
+      ],
+      "source_hash": "sha256:9effe0780100b91803422106801841813dcbd241f4864bd6c553cd99ded45452",
+      "source_anchor": "export const EMPHASIS_ICONS: Record<string, AnimIconPrim[]> = {"
+    }
+  ]
+}

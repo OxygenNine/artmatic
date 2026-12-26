@@ -1,0 +1,97 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "kinetic-shapes.ts",
+  "specs": [
+    {
+      "item": "KS_MAX_SHAPES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        68,
+        68
+      ],
+      "source_hash": "sha256:5af46bbe580404fd79569e82e7e05eb7a9aa9e6a76c8d37bfb0733e45a4b3806",
+      "source_anchor": "export const KS_MAX_SHAPES = 128;"
+    },
+    {
+      "item": "KineticLayout",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        72,
+        81
+      ],
+      "tree_path": "interface.KineticLayout",
+      "source_hash": "sha256:420d9afbf28cadadb31f60f91cc521668eb554e080e58fa061ce2642957526f2",
+      "source_anchor": "export interface KineticLayout {"
+    },
+    {
+      "item": "layoutOf",
+      "reviewed": true,
+      "intent": "按布局模式（grid/scatter/random）、每轴密度与画幅宽高比计算在场形状数（封顶 KS_MAX_SHAPES）及正方形化的基准格边长，确保切换内部分辨率不改变构图。",
+      "source_span": [
+        99,
+        113
+      ],
+      "tree_path": "fn.layoutOf",
+      "source_hash": "sha256:f6e4269cddb02473bcdf9709a9b23c7e7b5d7fea4839d06305c392d38771c967",
+      "source_anchor": "export function layoutOf(layout: string, density: number, aspect: number): KineticLayout {"
+    },
+    {
+      "item": "ANIM_TABLE",
+      "reviewed": true,
+      "intent": "进出场动画名到三通道 vec3（缩放档、滑动、淡入淡出）开关的查表映射真源，供 JS 端译码避免在 GLSL 写十个分支。",
+      "source_span": [
+        124,
+        135
+      ],
+      "source_hash": "sha256:c37e8506959f62f8426d361316295a936475979f6403b033a3a09facbf34065b",
+      "source_anchor": "export const ANIM_TABLE: Record<string, readonly [number, number, number]> = {"
+    },
+    {
+      "item": "ANIM_FALLBACK",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        138,
+        138
+      ],
+      "source_hash": "sha256:946d480f40e1a5828efddc357555965e91d876a7decb5dbb04e27e249a22193d",
+      "source_anchor": "export const ANIM_FALLBACK = 'cut';"
+    },
+    {
+      "item": "BODY",
+      "reviewed": true,
+      "intent": "跃动几何主片元体：闭式相位 fract(t*rate+ph) 驱动各形状独立进出场缓动、1.5r 包围圆剔除后对圆/方/三角/线/环计算抗锯齿 SDF，并按直通 alpha 预乘累积合成。",
+      "source_span": [
+        175,
+        382
+      ],
+      "source_hash": "sha256:d6346d784187f819a27e736409f094ea963cc1de79dfef5064b300be21294828",
+      "source_anchor": ""
+    },
+    {
+      "item": "kineticShapesDef",
+      "reviewed": true,
+      "intent": "跃动几何（kinetic-shapes）realtime 生成器定义：配置形状/布局/进出场动画/缓动/音频联动/透明底参数，并在 setUniforms 中实时算布局、查 ANIM_TABLE 与音频闭式冲量。",
+      "source_span": [
+        415,
+        709
+      ],
+      "source_hash": "sha256:edb7ec76a74e25cf2d5e1cf538fb46cc39120246bce667eb00149578e239e9dc",
+      "source_anchor": "export const kineticShapesDef: GeneratorDef = {"
+    },
+    {
+      "item": "KS_ANIM_KEYS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        712,
+        712
+      ],
+      "source_hash": "sha256:678bc0aa4c0ff9dd2ec13932a681a56f74e0232677d13ee3c836deffa10192d1",
+      "source_anchor": "export const KS_ANIM_KEYS: readonly string[] = Object.keys(ANIM_TABLE);"
+    }
+  ]
+}

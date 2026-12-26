@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pool-pinyin.ts",
+  "specs": [
+    {
+      "item": "poolPinyinReady",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        32
+      ],
+      "tree_path": "fn.poolPinyinReady",
+      "source_hash": "sha256:226e28ac77432d72194544cb58744885524891e67344e36452c49b0a42ff9a77",
+      "source_anchor": "export function poolPinyinReady(): boolean {"
+    },
+    {
+      "item": "loadPoolPinyin",
+      "reviewed": true,
+      "intent": "按需动态加载 pinyin-pro 并构造去声调纯字母音节转换器（幂等共享单飞 Promise）；加载失败清空 loading 以便后续降级且不抛错。",
+      "source_span": [
+        40,
+        58
+      ],
+      "tree_path": "fn.loadPoolPinyin",
+      "source_hash": "sha256:b978eb312be3f0bfd9a43d55d2a518863b3be770fe93f96c0792148d40d2b9d8",
+      "source_anchor": "export function loadPoolPinyin(): Promise<void> {"
+    },
+    {
+      "item": "poolPinyinHaystack",
+      "reviewed": true,
+      "intent": "为含汉字文本生成“空格全拼 + 连写全拼 + 首字母”检索串；转换器未就绪或不含汉字时回退到静态表 pinyinHaystack。",
+      "source_span": [
+        66,
+        73
+      ],
+      "tree_path": "fn.poolPinyinHaystack",
+      "source_hash": "sha256:def14e5953f48e90a0f02feb41805cec328f0f60c809d5875fee02bf7ac5c1cc",
+      "source_anchor": "export function poolPinyinHaystack(text: string): string {"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "frame-signature.ts",
+  "specs": [
+    {
+      "item": "SignatureInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        17,
+        26
+      ],
+      "tree_path": "interface.SignatureInput",
+      "source_hash": "sha256:bd333806a63ab7b01dd2b3a5a616f2372f32d9a253dfb0d902bc323d98241aba",
+      "source_anchor": "export interface SignatureInput {"
+    },
+    {
+      "item": "frameSignatureOf",
+      "reviewed": true,
+      "intent": "根据自上而下的 RGBA 像素缓冲计算帧数值指纹：统计逐通道均值与非零像素数 lit，划分 grid×grid 分块求标量亮度均值，并在各块中心采样 RGB 值以计算单通道最大跨度 spread。",
+      "source_span": [
+        28,
+        86
+      ],
+      "tree_path": "fn.frameSignatureOf",
+      "source_hash": "sha256:4ea325dbb5248eb7066b8e9de2e93178dbb8d3cdb5964b41c95e0ec016c0bbf2",
+      "source_anchor": "export function frameSignatureOf(input: SignatureInput): FrameSignature {"
+    }
+  ]
+}

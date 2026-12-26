@@ -1,0 +1,317 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "animation-tracks.ts",
+  "specs": [
+    {
+      "item": "AnimChannel",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        18,
+        18
+      ],
+      "tree_path": "type.AnimChannel",
+      "source_hash": "sha256:0b982f3d018055011f722bca8d5d0b192dccc5a2ed850ef36c2d304f251a0791",
+      "source_anchor": "export type AnimChannel = 'x' | 'y' | 'sx' | 'sy' | 'rot' | 'opacity' | 'blur';"
+    },
+    {
+      "item": "StepJump",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        20
+      ],
+      "tree_path": "type.StepJump",
+      "source_hash": "sha256:ae2c8825f7f028abd016babef73a1b26d64743f4c04cf61daafcd5d4ff59b790",
+      "source_anchor": "export type StepJump = 'jump-start' | 'jump-end' | 'jump-none' | 'jump-both' | 'start' | 'end';"
+    },
+    {
+      "item": "StepEase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        30
+      ],
+      "tree_path": "interface.StepEase",
+      "source_hash": "sha256:257c9326093b73a7674d8ed8351ecc5cd912cd38f707f199f84591d7071dd133",
+      "source_anchor": "export interface StepEase {"
+    },
+    {
+      "item": "TrackEase",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        33
+      ],
+      "tree_path": "type.TrackEase",
+      "source_hash": "sha256:e51542780d1b1ffb18ade1e2b776731d060097c0c4327ebdefbc4ded70186b94",
+      "source_anchor": "export type TrackEase = Easing | StepEase;"
+    },
+    {
+      "item": "EaseKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        36
+      ],
+      "tree_path": "type.EaseKind",
+      "source_hash": "sha256:04a98617120fd32f92cb4a5d6e8cba800db10034eef37ba2008b6805e5237d43",
+      "source_anchor": "export type EaseKind = 'none' | 'curve' | 'step';"
+    },
+    {
+      "item": "TrackKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        38,
+        54
+      ],
+      "tree_path": "interface.TrackKey",
+      "source_hash": "sha256:80869f6b40530d2477eb824e34a8232f76e6f012ec4381cf2a4b6d1a310bb726",
+      "source_anchor": "export interface TrackKey {"
+    },
+    {
+      "item": "normalizeKeyColor",
+      "reviewed": true,
+      "intent": "校验并小写化关键帧编辑器标记色，仅允许 #rrggbb 格式，非法值返回 null。",
+      "source_span": [
+        63,
+        67
+      ],
+      "tree_path": "fn.normalizeKeyColor",
+      "source_hash": "sha256:ebf6eb5c16c335cf862abb0e896e0ddf6c723857b92ee0401305b5bf0064959f",
+      "source_anchor": "export function normalizeKeyColor(raw: unknown): string | null {"
+    },
+    {
+      "item": "easeKindOf",
+      "reviewed": true,
+      "intent": "根据关键帧出向缓动值区分面板图标种类：空值返回 'none'，StepEase 对象返回 'step'，其余（关键字或贝塞尔数组）返回 'curve'。",
+      "source_span": [
+        73,
+        76
+      ],
+      "tree_path": "fn.easeKindOf",
+      "source_hash": "sha256:2dcacfdea406a340bcc90fdbbe5c0d09a58f8d8d1951d8f175bb1901a943a65a",
+      "source_anchor": "export function easeKindOf(ease: TrackEase | null | undefined): EaseKind {"
+    },
+    {
+      "item": "TracksAnimation",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        79,
+        86
+      ],
+      "tree_path": "interface.TracksAnimation",
+      "source_hash": "sha256:e2fc88af05a2a8576ab90544cf7b690febf79de4ed070ef295403ce914d8e6e5",
+      "source_anchor": "export interface TracksAnimation extends AnimTiming {"
+    },
+    {
+      "item": "ChannelMeta",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        95,
+        104
+      ],
+      "tree_path": "interface.ChannelMeta",
+      "source_hash": "sha256:86ad6ebf3edc49c91e624f13c965dd026746736435a3b1169851840b0d7cc902",
+      "source_anchor": "export interface ChannelMeta {"
+    },
+    {
+      "item": "CHANNEL_META",
+      "reviewed": true,
+      "intent": "7 条结构化元素动画定长通道（x/y/sx/sy/rot/opacity/blur）的单位、恒等初值与控件边界步长元数据表。",
+      "source_span": [
+        106,
+        114
+      ],
+      "source_hash": "sha256:68d113c2267a541aefd5c9d781dd5f6a93c5690490787a15223d83725bdc24fc",
+      "source_anchor": "export const CHANNEL_META: Record<AnimChannel, ChannelMeta> = {"
+    },
+    {
+      "item": "ANIM_CHANNELS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        116,
+        116
+      ],
+      "source_hash": "sha256:88fa662b06b7f09ed95f6ea0324a36e4684d567b777bd65fc107ca371f931c9e",
+      "source_anchor": "export const ANIM_CHANNELS: AnimChannel[] = ['x', 'y', 'sx', 'sy', 'rot', 'opacity', 'blur'];"
+    },
+    {
+      "item": "isChannel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        118,
+        120
+      ],
+      "tree_path": "fn.isChannel",
+      "source_hash": "sha256:579f1e7b49fa4ee4ff09020433d5a2011afbf35b28682e710b018afefb533b3c",
+      "source_anchor": "export function isChannel(prop: string): prop is AnimChannel {"
+    },
+    {
+      "item": "identityValue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        123,
+        125
+      ],
+      "tree_path": "fn.identityValue",
+      "source_hash": "sha256:905a1876a13ce84890b8034802e4729b7ef9a6a8e12d37379c23210e48e555dc",
+      "source_anchor": "export function identityValue(prop: string): number | string {"
+    },
+    {
+      "item": "isValidPropName",
+      "reviewed": true,
+      "intent": "安全闸门：校验自定义动画属性名仅允许 --* 或标准标识符且排除 animation* 保留字，防止闭合规则注入顶层 CSS。",
+      "source_span": [
+        153,
+        155
+      ],
+      "tree_path": "fn.isValidPropName",
+      "source_hash": "sha256:6c1a5c949627a56b826f6f620c406f894acf8812b1d53f0e327772ff9ff4299e",
+      "source_anchor": "export function isValidPropName(prop: string): boolean {"
+    },
+    {
+      "item": "isValidPropValue",
+      "reviewed": true,
+      "intent": "安全闸门：拒绝含分号、花括号、尖括号、换行、注释、url() 或 !important 的非空属性值。",
+      "source_span": [
+        165,
+        167
+      ],
+      "tree_path": "fn.isValidPropValue",
+      "source_hash": "sha256:62533ac2505d1972d68dd965a13dbe0fce4a59fad14d3c014b4ce5f5209304c0",
+      "source_anchor": "export function isValidPropValue(value: string): boolean {"
+    },
+    {
+      "item": "round",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        173,
+        176
+      ],
+      "tree_path": "fn.round",
+      "source_hash": "sha256:0ba84cb79149b63ed3b26a4b59a35b56947d295f58c6b281c484c069b9c81d61",
+      "source_anchor": "function round(v: number, digits: number): number {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        178,
+        181
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:7958433254d9437d52960ae64d8914084184b4c6b25872a5d24b9b339245689f",
+      "source_anchor": "function num(v: number | string): number {"
+    },
+    {
+      "item": "normalizeKeys",
+      "reviewed": true,
+      "intent": "过滤非有限时刻并钳位到 >= 0 后按 t 升序排列，间隔小于 1e-6 秒的重复时刻保留后者。",
+      "source_span": [
+        187,
+        199
+      ],
+      "tree_path": "fn.normalizeKeys",
+      "source_hash": "sha256:32760d6ff8d01eae27355cf6d010f236c0c9c8d0dc46a5178113ae2b39373b77",
+      "source_anchor": "export function normalizeKeys(keys: readonly TrackKey[]): TrackKey[] {"
+    },
+    {
+      "item": "trackSpan",
+      "reviewed": true,
+      "intent": "计算有序关键帧的起始延迟（首帧 t）与有效跨度（末帧与首帧之差），空轨道返回 0/0。",
+      "source_span": [
+        202,
+        206
+      ],
+      "tree_path": "fn.trackSpan",
+      "source_hash": "sha256:1b594948a721bf42cecacff6f6e94b9281173c4debfa775af5f3c345a1027f0e",
+      "source_anchor": "export function trackSpan(keys: readonly TrackKey[]): { delay: number; duration: number } {"
+    },
+    {
+      "item": "applyTrackTiming",
+      "reviewed": true,
+      "intent": "归一化轨道 keys 并将其首帧/跨度同步回填到 anim.delay 与 anim.duration（duration 下限 1ms）；空轨道仅保证非负 delay 与 >= 1ms duration。",
+      "source_span": [
+        217,
+        228
+      ],
+      "tree_path": "fn.applyTrackTiming",
+      "source_hash": "sha256:247947ed5428c90f7f5d0008e05fe62053513a00cbd6caa62194ff2a78db3d11",
+      "source_anchor": "export function applyTrackTiming<T extends TracksAnimation>(anim: T): T {"
+    },
+    {
+      "item": "nearestKeyTime",
+      "reviewed": true,
+      "intent": "在容差 tolerance 秒内查找距离目标时刻 t 最近的关键帧时刻；等距时取较早者。",
+      "source_span": [
+        237,
+        253
+      ],
+      "tree_path": "fn.nearestKeyTime",
+      "source_hash": "sha256:a1c4268d841b93f92c0d43c1dc1916b56e0651e942e98e242ccae2d8722d3e81",
+      "source_anchor": "export function nearestKeyTime("
+    },
+    {
+      "item": "dragDeltaCollides",
+      "reviewed": true,
+      "intent": "判定一批被拖拽关键帧平移 delta 秒后是否会与同一轨道上未选中的关键帧发生小于 eps 的时间碰撞。",
+      "source_span": [
+        262,
+        277
+      ],
+      "tree_path": "fn.dragDeltaCollides",
+      "source_hash": "sha256:07fc4cfb583395ecb38e3623208ea1f3ee8abd069dcff2b1a53fc3951df559e0",
+      "source_anchor": "export function dragDeltaCollides("
+    },
+    {
+      "item": "channelDeclaration",
+      "reviewed": true,
+      "intent": "将通道或任意已过闸属性及键值生成单条 CSS 声明文本（opacity 钳 0..1、blur 钳 >=0），非法名称或值返回 null。",
+      "source_span": [
+        287,
+        310
+      ],
+      "tree_path": "fn.channelDeclaration",
+      "source_hash": "sha256:74dac4f30d70702c54d9ed925fce4438559ca0c1f7207c69418ce7dbecebf43c",
+      "source_anchor": "export function channelDeclaration(prop: string, v: number | string): string | null {"
+    },
+    {
+      "item": "sampleKeys",
+      "reviewed": true,
+      "intent": "在 t 时刻对轨道关键帧采样：数值通道按区间线性插值，非数值任意属性取前帧离散值，边界外钳位到首/末帧。",
+      "source_span": [
+        318,
+        334
+      ],
+      "tree_path": "fn.sampleKeys",
+      "source_hash": "sha256:91b6a341ee6d99b85b1bd54a4ab2a9036d1ad71595dfd0bc56a68faf38d3e3a1",
+      "source_anchor": "export function sampleKeys(keys: readonly TrackKey[], t: number): number | string {"
+    },
+    {
+      "item": "displayValue",
+      "reviewed": true,
+      "intent": "按通道元数据将数值四舍五入到三位小数并拼接单位后缀，非定长通道原样转字符串。",
+      "source_span": [
+        337,
+        341
+      ],
+      "tree_path": "fn.displayValue",
+      "source_hash": "sha256:e62d124c8233407d97d8e82587f7f1b95751ce1ae21bc1af3d7c208da85e5083",
+      "source_anchor": "export function displayValue(prop: string, v: number | string): string {"
+    }
+  ]
+}

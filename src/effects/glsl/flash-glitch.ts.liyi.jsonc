@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "flash-glitch.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "自动重触发闪频故障着色器：以 floor(u_time * u_rate) 量化离散种子，利用双错相锯齿包络经 u_release 衰减算出亮度阈值；结合 2D simplex 噪声 snoise 与 PCG 整数哈希 Hash/Hash4 生成 7 次幂斜切 FG_SkewUV 与 5 次幂行位移 FG_Displace，采样 u_texture 亮度判别生成两路掩码 s1/s2，合成 vec3(s1, s2, s2) 后经 rgb2hsv/hsv2rgb 旋转 u_hue 并按 max(s1, s2) 混回原图。",
+      "source_span": [
+        20,
+        123
+      ],
+      "source_hash": "sha256:7b2498c3f29ebdec250336ef3639dfaea27a8401c8c5378c163c62d31faf1c51",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

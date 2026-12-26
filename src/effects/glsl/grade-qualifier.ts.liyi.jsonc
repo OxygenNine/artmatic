@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-qualifier.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "限定器局部调色线性岛着色器（mask: 'input'）：在编码域计算环形色相差 dh、饱和度（u_satMin <= 0 时短路为 1）与 Rec.709 亮度选区权重（经 u_softness 柔化与 u_invert 反转），在 u_maskOn > 0.5 时乘以 u_mask.r 收窄选区并乘 u_amount；随后在 toLinear 线性域内执行 exp2(u_exposure) 曝光、Rec.709 饱和度与 hueRotate 校正，按权重混回原线性色后 toSrgb 输出。",
+      "source_span": [
+        31,
+        113
+      ],
+      "source_hash": "sha256:cba0cd475d09629c8862b925c8224cfe40dc27f067060dfe638c366a9f8fd2d3",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

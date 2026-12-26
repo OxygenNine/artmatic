@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "subset-hb.ts",
+  "specs": [
+    {
+      "item": "HbSubsetExports",
+      "reviewed": true,
+      "intent": "HarfBuzz subset WASM 模块所需的内存与 C ABI 导出符号接口声明。",
+      "source_span": [
+        31,
+        54
+      ],
+      "tree_path": "interface.HbSubsetExports",
+      "source_hash": "sha256:10dda6ea98cf39094f8516a5417ad8e4a77680d4f381148b4dfa08fe85079109",
+      "source_anchor": "interface HbSubsetExports {"
+    },
+    {
+      "item": "loadSubsetWasm",
+      "reviewed": true,
+      "intent": "从 URL、ArrayBuffer 或 Uint8Array 读取字节并通过 WebAssembly.instantiate 实例化 subset WASM（避免 instantiateStreaming 对 MIME 的依赖）。",
+      "source_span": [
+        68,
+        81
+      ],
+      "tree_path": "fn.loadSubsetWasm",
+      "source_hash": "sha256:d11b343a75874be55be4bded4596c49d0395fb098f56dd0940d280397fd87823",
+      "source_anchor": "export async function loadSubsetWasm(source: string | ArrayBuffer | Uint8Array): Promise<HbSubsetExports> {"
+    },
+    {
+      "item": "hb",
+      "reviewed": true,
+      "intent": "按静态资源路径懒加载并单例缓存 harfbuzz-subset.wasm 实例导出。",
+      "source_span": [
+        84,
+        90
+      ],
+      "tree_path": "fn.hb",
+      "source_hash": "sha256:8f306ed5a80544f101d78e46ba78a64f9323d759d358889d158e01bf2d325aa3",
+      "source_anchor": "async function hb(): Promise<HbSubsetExports> {"
+    },
+    {
+      "item": "subsetFont",
+      "reviewed": true,
+      "intent": "调用 HarfBuzz subset WASM 按 glyphs 码点（for...of 遍历避免拆分代理对）裁剪字体并丢弃 hinting，遵循每次操作重取 memory.buffer、返回前 slice 拷贝及 finally 释放句柄的规则输出 SFNT 子集字节。",
+      "source_span": [
+        111,
+        167
+      ],
+      "tree_path": "fn.subsetFont",
+      "source_hash": "sha256:cd2dc4e9b5d14f68fe35c93f72e7889cd03741360dbdbe2552809b69115adb67",
+      "source_anchor": "export async function subsetFont("
+    },
+    {
+      "item": "subsetWasmReady",
+      "reviewed": true,
+      "intent": "返回 subset WASM 实例加载 Promise（instance）是否已启动初始化的布尔标志。",
+      "source_span": [
+        170,
+        172
+      ],
+      "tree_path": "fn.subsetWasmReady",
+      "source_hash": "sha256:778500a26242da6f9fae9ac809096659acc05bb5c8933c04d59e647d82484c2a",
+      "source_anchor": "export function subsetWasmReady(): boolean {"
+    }
+  ]
+}

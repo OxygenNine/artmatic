@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "composite.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "模拟复合视频编解码单 pass 着色器（内置常量 RUN=24、LINES=8、RING=5、BLOOM=2）。按 8px 扫描行配合 floor(u_time*24) 行哈希得到采样保持步长 run 与相位 ph，对保持亮度减去 9 点高斯均值并乘 RING 产生振铃过冲 lum；对延迟偏移点做 9 点 YIQ 色度均值 chroma 与高光溢出 bloom；用逐行翻相的副载波拍频 beat 调制亮度并旋转色度实现点蠕动，经 yiq2rgb（色度放大 1.4+u_bleed*0.03）、u_crush 暗部裁切拉伸及叠加 bloom*BLOOM 后按 u_mix 混回原图。",
+      "source_span": [
+        15,
+        91
+      ],
+      "source_hash": "sha256:72cf98d53b55bed0f9984412da5f3ef99151ad3ed234c59917c91cb9d705a800",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

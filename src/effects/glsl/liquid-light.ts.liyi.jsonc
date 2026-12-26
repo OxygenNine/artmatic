@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "liquid-light.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "域扭曲流体折射与虹彩反馈着色器（feedback: true、linearFilter: true）：在等比缩放空间内以 u_time * (0.04 + u_flow * 0.5) 驱动双路 fbm 域扭曲，有限差分求梯度与法线 n；按 u_refraction 与 u_dispersion 对 R/G/B 通道做错位折射采样并在高斜率边缘叠加 hueRotate 薄膜虹彩；再沿垂直梯度平移采样 u_feedback 并按指数衰减愈合回当前折射结果。",
+      "source_span": [
+        13,
+        60
+      ],
+      "source_hash": "sha256:bbf9a9c6bbe44fedc3a06b91e2802a664d562d526bc917d02a686cc8f496fb5c",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

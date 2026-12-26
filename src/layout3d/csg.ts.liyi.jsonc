@@ -1,0 +1,390 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "csg.ts",
+  "specs": [
+    {
+      "item": "CSG_MAX_TRIS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:d73840d5061f2574344940f0a7891c7fcd6a2c68ad5fe22cca8385902f8ad93a",
+      "source_anchor": "export const CSG_MAX_TRIS = 24000;"
+    },
+    {
+      "item": "CVertex",
+      "reviewed": true,
+      "intent": "BSP 多边形顶点，携带三维位置与法线，支持克隆、线性插值及法线反向。",
+      "source_span": [
+        30,
+        48
+      ],
+      "tree_path": "class.CVertex",
+      "source_hash": "sha256:70a2c85014c0476ac25c4c63eb82ebdbdb37c8f0a402b599a471bcfcc7a3a748",
+      "source_anchor": "class CVertex {"
+    },
+    {
+      "item": "CVertex::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "tree_path": "class.CVertex::method.constructor",
+      "source_hash": "sha256:aac3b2243ff4dbd2c4a71833edb3fdbdcf4fd1f574f553fd531bf8c7c09e1852",
+      "source_anchor": "  constructor(public pos: THREE.Vector3, public normal: THREE.Vector3) {}"
+    },
+    {
+      "item": "CVertex::clone",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        35
+      ],
+      "tree_path": "class.CVertex::method.clone",
+      "source_hash": "sha256:111efaf41dbf4ed025c5c455ba8a77f4ff8deb948d9ada1639df2f7cb688d008",
+      "source_anchor": "  clone(): CVertex {"
+    },
+    {
+      "item": "CVertex::lerp",
+      "reviewed": true,
+      "intent": "按参数 t 线性插值两个顶点的位置与法线生成新顶点。",
+      "source_span": [
+        38,
+        43
+      ],
+      "tree_path": "class.CVertex::method.lerp",
+      "source_hash": "sha256:adaa756e1cd173183685a967d45e9230edd9b6e0e8b943525dedfef6ad5a98da",
+      "source_anchor": "  static lerp(a: CVertex, b: CVertex, t: number): CVertex {"
+    },
+    {
+      "item": "CVertex::flip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        45,
+        47
+      ],
+      "tree_path": "class.CVertex::method.flip",
+      "source_hash": "sha256:1c9394f3654cae673f51a90f098235304aacb5148763f00c08f6783bbbe9e624",
+      "source_anchor": "  flip(): void {"
+    },
+    {
+      "item": "CPlane",
+      "reviewed": true,
+      "intent": "BSP 分割平面（单位法线与有向距离 w），提供三点构面与多边形按平面切分功能。",
+      "source_span": [
+        50,
+        125
+      ],
+      "tree_path": "class.CPlane",
+      "source_hash": "sha256:e586fc464a7ce49649d3322df0b40b60285931a80c2c07ac9f9d5e76eac4f441",
+      "source_anchor": "class CPlane {"
+    },
+    {
+      "item": "CPlane::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        51,
+        51
+      ],
+      "tree_path": "class.CPlane::method.constructor",
+      "source_hash": "sha256:f4a84f7ac9789398b2448d871c02b9ef56c36765333953c6142ad0e720a435f6",
+      "source_anchor": "  constructor(public normal: THREE.Vector3, public w: number) {}"
+    },
+    {
+      "item": "CPlane::fromPoints",
+      "reviewed": true,
+      "intent": "由三点叉积构造单位法线平面，三点共线或退化（长度 < 1e-12）返回 null。",
+      "source_span": [
+        53,
+        60
+      ],
+      "tree_path": "class.CPlane::method.fromPoints",
+      "source_hash": "sha256:9871bd4e6ac77911f68b254d259f9deb1e0eb0fa042aaff4e22db89d034a5f0d",
+      "source_anchor": "  static fromPoints(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3): CPlane | null {"
+    },
+    {
+      "item": "CPlane::clone",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        62,
+        64
+      ],
+      "tree_path": "class.CPlane::method.clone",
+      "source_hash": "sha256:8e053d9ff0fbef9a76c7e25315bc80a753f3a4b1d04bb93e5cea2295ed1676f5",
+      "source_anchor": "  clone(): CPlane {"
+    },
+    {
+      "item": "CPlane::flip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        66,
+        69
+      ],
+      "tree_path": "class.CPlane::method.flip",
+      "source_hash": "sha256:4d9aa92d6b2adec26e843ee7c157fef054ab1969b10267e6b0eb3752716af578",
+      "source_anchor": "  flip(): void {"
+    },
+    {
+      "item": "CPlane::splitPolygon",
+      "reviewed": true,
+      "intent": "依据顶点相对平面的符号距离（±EPS）将多边形归类为共面同向/反向、前侧、后侧或沿交点切分后写入四组输出。",
+      "source_span": [
+        77,
+        124
+      ],
+      "tree_path": "class.CPlane::method.splitPolygon",
+      "source_hash": "sha256:b7c00e2edec2c2027f1d5d5af065c2d6f92d4b6dc3a9bdf87131b0348ca0ae9b",
+      "source_anchor": "  splitPolygon("
+    },
+    {
+      "item": "CPolygon",
+      "reviewed": true,
+      "intent": "携带支撑平面的凸多边形顶点环，支持由三角形构造与翻转绕向及法线。",
+      "source_span": [
+        127,
+        149
+      ],
+      "tree_path": "class.CPolygon",
+      "source_hash": "sha256:b956f057b21e77c6d9c7fbfa6e688547f60e7ba1382b8de39874a365df885191",
+      "source_anchor": "class CPolygon {"
+    },
+    {
+      "item": "CPolygon::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        128,
+        128
+      ],
+      "tree_path": "class.CPolygon::method.constructor",
+      "source_hash": "sha256:4d1da633ec628e898ac2c7ba34e2331a9434d45e7e7060186b83fe845531adfa",
+      "source_anchor": "  constructor(public vertices: CVertex[], public plane: CPlane) {}"
+    },
+    {
+      "item": "CPolygon::fromTriangle",
+      "reviewed": true,
+      "intent": "由三顶点坐标与法线构建三角形多边形，退化三角形返回 null。",
+      "source_span": [
+        130,
+        138
+      ],
+      "tree_path": "class.CPolygon::method.fromTriangle",
+      "source_hash": "sha256:67c7614d82307d1341af7d48dadb9e28811ecb3591d6e690967c7c0cf9bd9231",
+      "source_anchor": "  static fromTriangle(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, na: THREE.Vector3, nb: THREE.Vector3, nc: THREE.Vector3): CPolygon | null {"
+    },
+    {
+      "item": "CPolygon::clone",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        140,
+        142
+      ],
+      "tree_path": "class.CPolygon::method.clone",
+      "source_hash": "sha256:8c1f0207fbb9117276f9849c27fc883e043b284d3f13371a49ec5235099702e0",
+      "source_anchor": "  clone(): CPolygon {"
+    },
+    {
+      "item": "CPolygon::flip",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        144,
+        148
+      ],
+      "tree_path": "class.CPolygon::method.flip",
+      "source_hash": "sha256:c5c6708bb466498a70266f8c6fb5115b269701da7bed831cecc21cb41e776471",
+      "source_anchor": "  flip(): void {"
+    },
+    {
+      "item": "CNode",
+      "reviewed": true,
+      "intent": "BSP 空间划分树节点，支持建树、空间反转与树间多边形裁剪。",
+      "source_span": [
+        151,
+        209
+      ],
+      "tree_path": "class.CNode",
+      "source_hash": "sha256:9a4092ea3535518fa3e711a90fd476140663b4137325d8711ff717bca7ae7bf7",
+      "source_anchor": "class CNode {"
+    },
+    {
+      "item": "CNode::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        157,
+        159
+      ],
+      "tree_path": "class.CNode::method.constructor",
+      "source_hash": "sha256:4e95b86fd3a96633d07b32e3d41b895e65d4719ab8ac4afe8c28890b75ce9b1c",
+      "source_anchor": "  constructor(polygons?: readonly CPolygon[]) {"
+    },
+    {
+      "item": "CNode::invert",
+      "reviewed": true,
+      "intent": "翻转节点内多边形与平面并递归对调前后子树。",
+      "source_span": [
+        161,
+        169
+      ],
+      "tree_path": "class.CNode::method.invert",
+      "source_hash": "sha256:4df17d21d6ab19b6485e752773a78fcefb773cb0a4304e8950d0ae3a1521bae5",
+      "source_anchor": "  invert(): void {"
+    },
+    {
+      "item": "CNode::clipPolygons",
+      "reviewed": true,
+      "intent": "用当前 BSP 子树递归切分并剔除落在背侧的多边形集合。",
+      "source_span": [
+        171,
+        179
+      ],
+      "tree_path": "class.CNode::method.clipPolygons",
+      "source_hash": "sha256:fa6d6f5d067d34251cfbe30ef451bff15c0758986668377815b7c18d9e3365b3",
+      "source_anchor": "  clipPolygons(polygons: readonly CPolygon[]): CPolygon[] {"
+    },
+    {
+      "item": "CNode::clipTo",
+      "reviewed": true,
+      "intent": "用目标 BSP 树裁剪当前节点树保留的所有多边形。",
+      "source_span": [
+        181,
+        185
+      ],
+      "tree_path": "class.CNode::method.clipTo",
+      "source_hash": "sha256:fddf34c2211542596f9dce6ee55135bf78ca675423d289b9ce50491d06c0175c",
+      "source_anchor": "  clipTo(bsp: CNode): void {"
+    },
+    {
+      "item": "CNode::allPolygons",
+      "reviewed": true,
+      "intent": "收集当前节点及前后子树内的全部多边形。",
+      "source_span": [
+        187,
+        192
+      ],
+      "tree_path": "class.CNode::method.allPolygons",
+      "source_hash": "sha256:9cad474d88b8e22db6bc34dae2c70c9c384c944f4f034d21ead4e842b6f0a4c9",
+      "source_anchor": "  allPolygons(): CPolygon[] {"
+    },
+    {
+      "item": "CNode::build",
+      "reviewed": true,
+      "intent": "以首面为分割平面划分多边形至共面池与前后子树并递归构建 BSP 树。",
+      "source_span": [
+        194,
+        208
+      ],
+      "tree_path": "class.CNode::method.build",
+      "source_hash": "sha256:3eea5887cd998868ff3c131121f50437555401728c28eb0ee51fef4c64f461a9",
+      "source_anchor": "  build(polygons: CPolygon[]): void {"
+    },
+    {
+      "item": "toPolygons",
+      "reviewed": true,
+      "intent": "将 BufferGeometry 展开为非索引几何、补全法线并应用矩阵变换后转换为 CPolygon 数组。",
+      "source_span": [
+        213,
+        234
+      ],
+      "tree_path": "fn.toPolygons",
+      "source_hash": "sha256:517a565a08d3df2f9f1b850439831adb1876b4ab299223c15ca4517bcd7aecd7",
+      "source_anchor": "function toPolygons(geo: THREE.BufferGeometry, matrix: THREE.Matrix4): CPolygon[] {"
+    },
+    {
+      "item": "fromPolygons",
+      "reviewed": true,
+      "intent": "将多边形列表扇形三角化并直接打包为保留插值法线的非索引 BufferGeometry（严禁重算顶点法线）。",
+      "source_span": [
+        236,
+        252
+      ],
+      "tree_path": "fn.fromPolygons",
+      "source_hash": "sha256:2eb7e7444669f54dac5e2476875bade84f9b91ff3ac472961af2b9fe3d958360",
+      "source_anchor": "function fromPolygons(polys: readonly CPolygon[]): THREE.BufferGeometry {"
+    },
+    {
+      "item": "CsgOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        256,
+        256
+      ],
+      "tree_path": "type.CsgOp",
+      "source_hash": "sha256:2d51d588765b6865de2325f313bfad472a3264cc7760648cad67ac536a89cb14",
+      "source_anchor": "export type CsgOp = 'union' | 'subtract' | 'intersect' | 'xor';"
+    },
+    {
+      "item": "triangleCount",
+      "reviewed": true,
+      "intent": "估算多个 BufferGeometry 的 position 顶点数除以 3 的三角形总数。",
+      "source_span": [
+        259,
+        266
+      ],
+      "tree_path": "fn.triangleCount",
+      "source_hash": "sha256:22b2ef588ce8518f979e96459c57389d33da630d98ba6556585c339f6f890180",
+      "source_anchor": "export function triangleCount(...geos: readonly THREE.BufferGeometry[]): number {"
+    },
+    {
+      "item": "opUnion",
+      "reviewed": true,
+      "intent": "通过两棵 BSP 树相互裁剪与反转合并求取并集多边形。",
+      "source_span": [
+        268,
+        278
+      ],
+      "tree_path": "fn.opUnion",
+      "source_hash": "sha256:2525a2bfdb1d5f886db085dacf3f16c3a8f9d1592adadc11df06529e94588087",
+      "source_anchor": "function opUnion(ap: readonly CPolygon[], bp: readonly CPolygon[]): CPolygon[] {"
+    },
+    {
+      "item": "opSubtract",
+      "reviewed": true,
+      "intent": "通过反转与相互裁剪求取两棵 BSP 树的差集（a - b）多边形。",
+      "source_span": [
+        280,
+        292
+      ],
+      "tree_path": "fn.opSubtract",
+      "source_hash": "sha256:f536b9f38bf703fa5ff8dcc8f668d4d8097f743f95ee715a19ebebe6993224eb",
+      "source_anchor": "function opSubtract(ap: readonly CPolygon[], bp: readonly CPolygon[]): CPolygon[] {"
+    },
+    {
+      "item": "opIntersect",
+      "reviewed": true,
+      "intent": "通过反转与相互裁剪求取两棵 BSP 树的交集（a ∩ b）多边形。",
+      "source_span": [
+        294,
+        305
+      ],
+      "tree_path": "fn.opIntersect",
+      "source_hash": "sha256:ee76183fa6400c5817a442982eab7457b3260b165269b5bdcffab150415358a8",
+      "source_anchor": "function opIntersect(ap: readonly CPolygon[], bp: readonly CPolygon[]): CPolygon[] {"
+    },
+    {
+      "item": "booleanGeometry",
+      "reviewed": true,
+      "intent": "按顺序对变换后几何执行 union/subtract/intersect/xor（拆解为并减交）；单步输入三角面数超 CSG_MAX_TRIS 时锁存降级为并集并返回 ok:false。",
+      "source_span": [
+        317,
+        347
+      ],
+      "tree_path": "fn.booleanGeometry",
+      "source_hash": "sha256:45066d6102744fc18229db221e6abe6e3211f8df295686231a41ac081fbd552b",
+      "source_anchor": "export function booleanGeometry("
+    }
+  ]
+}

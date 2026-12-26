@@ -1,0 +1,136 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "export-thumbs.ts",
+  "specs": [
+    {
+      "item": "SHOT_HEIGHTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        34
+      ],
+      "source_hash": "sha256:7a6088329d1d20c72530b5c4e9438bb8e522fef084b2410188c5a33b73caff2a",
+      "source_anchor": "export const SHOT_HEIGHTS = [128, 192, 256, 360] as const;"
+    },
+    {
+      "item": "ShotHeight",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        35,
+        35
+      ],
+      "tree_path": "type.ShotHeight",
+      "source_hash": "sha256:b853831e4c5a51f164c76484831049b5b4705eb35a353d421b8a4cb667875ec8",
+      "source_anchor": "export type ShotHeight = (typeof SHOT_HEIGHTS)[number];"
+    },
+    {
+      "item": "DEFAULT_SHOT_HEIGHT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        44,
+        44
+      ],
+      "source_hash": "sha256:c5471f209c648890e59a3efa8651ba83745bedd34eb939104cb4af04a933245b",
+      "source_anchor": "export const DEFAULT_SHOT_HEIGHT: ShotHeight = 360;"
+    },
+    {
+      "item": "SHOT_QUALITY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        46
+      ],
+      "source_hash": "sha256:86da71c2d1d755a8c9d0bdfc45536fc9a389a1102415c27cd21feab0dd857558",
+      "source_anchor": "export const SHOT_QUALITY = 0.84;"
+    },
+    {
+      "item": "safeFilename",
+      "reviewed": true,
+      "intent": "过滤文件名中的非法字符并裁剪首尾连字符，空串时回退为 'shot'。",
+      "source_span": [
+        54,
+        57
+      ],
+      "tree_path": "fn.safeFilename",
+      "source_hash": "sha256:510883dd7ea126202fab768c03d25878fedb03d478f1da2ddc271aefceac634b",
+      "source_anchor": "export function safeFilename(name: string): string {"
+    },
+    {
+      "item": "shotFilename",
+      "reviewed": true,
+      "intent": "生成单张截图的 PNG 文件名，优先取特效 ID，未选特效时回退至源 ID。",
+      "source_span": [
+        60,
+        62
+      ],
+      "tree_path": "fn.shotFilename",
+      "source_hash": "sha256:8192e3ae33982e7de45d8e2f09cd65d8f3487f2b234abe42924e8b94293e00d9",
+      "source_anchor": "export function shotFilename(effectId: string | null, sourceId: string): string {"
+    },
+    {
+      "item": "downloadBlob",
+      "reviewed": true,
+      "intent": "通过临时挂载的锚点元素触发 Blob 下载，并在 10 秒延迟后释放 ObjectURL。",
+      "source_span": [
+        65,
+        77
+      ],
+      "tree_path": "fn.downloadBlob",
+      "source_hash": "sha256:026d4af5384f9b7fc8225f2643032d0f9f68a8db91547d6abe46425753bdd1f7",
+      "source_anchor": "export function downloadBlob(blob: Blob, filename: string): void {"
+    },
+    {
+      "item": "exportCanvas",
+      "reviewed": true,
+      "intent": "将 HTMLCanvasElement 异步编码为 PNG Blob 并触发浏览器下载。",
+      "source_span": [
+        80,
+        84
+      ],
+      "tree_path": "fn.exportCanvas",
+      "source_hash": "sha256:98cda8752b7b1c5ed533fa1c0e85a4f3e74ab50d9a9095944d80f1b6b346776e",
+      "source_anchor": "export async function exportCanvas(canvas: HTMLCanvasElement, filename: string): Promise<void> {"
+    },
+    {
+      "item": "ThumbBatchResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        86,
+        92
+      ],
+      "tree_path": "interface.ThumbBatchResult",
+      "source_hash": "sha256:b0d484a0502138157a007255461296f0acd8351365552acdc443902c87fde0d1",
+      "source_anchor": "export interface ThumbBatchResult {"
+    },
+    {
+      "item": "exportAllThumbnails",
+      "reviewed": true,
+      "intent": "使用离屏 EffectThumbRenderer 遍历全部已注册特效逐张渲染并编码为 WebP（质量 SHOT_QUALITY），按帧让出主线程以更新进度，最终用 level 0 无压缩 zipSync 打包下载并释放渲染器。",
+      "source_span": [
+        104,
+        141
+      ],
+      "tree_path": "fn.exportAllThumbnails",
+      "source_hash": "sha256:76eb1d9b78d39f94006d032274ee163431ab9ba42433f2d2f3d27b442c832d73",
+      "source_anchor": "export async function exportAllThumbnails("
+    },
+    {
+      "item": "nextFrame",
+      "reviewed": true,
+      "intent": "封装 requestAnimationFrame 为 Promise 以向主线程让出一帧。",
+      "source_span": [
+        144,
+        146
+      ],
+      "tree_path": "fn.nextFrame",
+      "source_hash": "sha256:5662ba3be02213727fc6cc84c15ed422fa8d373c055df6d99f04f1c983b67c68",
+      "source_anchor": "function nextFrame(): Promise<void> {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "kaleido.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ac9c1b6c415c0720305cbef86fd934911e69042dfc6af0325a4ddf4540ba4d3e",
+      "source_anchor": "export const id = 'kaleido';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:a98e02d4253b32c9a6c43a9e5e24ae9cddcb9364e8a3b4bfa093be75d298557f",
+      "source_anchor": "export const nameKey = 'fx.kaleido';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义万花筒参数表：效果混合量 amount（0..1，默认 1）、对称扇区数 sides（2..12，默认 6）、旋转角 angle（0..360 度，默认 0）及等比圆形对称开关 circle（checkbox，默认 1）。",
+      "source_span": [
+        5,
+        15
+      ],
+      "source_hash": "sha256:3601d6238772b3d09fa44fad7f5d04dc2739d1bad92cbe8a9863fdbf95b10d68",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

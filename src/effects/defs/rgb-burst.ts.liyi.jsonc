@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "rgb-burst.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:e169d1090f7bb9471463aa4ca946a65358c48872a20b4af86be1845eb408a4b3",
+      "source_anchor": "export const id = 'rgb-burst';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:062ad839870db34343602c45adc2484ad866eb982c680eabfcc551b03e4c64e3",
+      "source_anchor": "export const nameKey = 'fx.rgbBurst';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义 RGB 爆发特效参数：通道错位幅度 amplitude（0..5，默认 3）与 clockParams 演化速率 speed（0..10，默认 1）。",
+      "source_span": [
+        6,
+        9
+      ],
+      "source_hash": "sha256:5384fcb542e1a1e8a30aee1c4e62a641fe82b5e9fa3d9521d18a89ca122a1964",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

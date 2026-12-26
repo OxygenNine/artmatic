@@ -1,0 +1,380 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sdf-lib.ts",
+  "specs": [
+    {
+      "item": "MAX_AA_SAMPLES",
+      "reviewed": true,
+      "intent": "每边抗锯齿超采样倍数的编译期上限（4，即 4x4=16 样本）。",
+      "source_span": [
+        56,
+        56
+      ],
+      "source_hash": "sha256:011d041c3f5bddb3fc9b680c3cf81e49af1e995c6af9f7d5558f2bd30c91f683",
+      "source_anchor": "export const MAX_AA_SAMPLES = 4;"
+    },
+    {
+      "item": "SDF_AA_LEVELS",
+      "reviewed": true,
+      "intent": "抗锯齿选项字符串（off/x2/x3/x4）到每边采样数（1..4）的映射表。",
+      "source_span": [
+        63,
+        68
+      ],
+      "source_hash": "sha256:b225dde011c1a45d1f7ed334d4781cd2cfbb56fa4aa4cee130d21e495362c93f",
+      "source_anchor": "export const SDF_AA_LEVELS: Record<string, number> = {"
+    },
+    {
+      "item": "SDF_AA_DECL",
+      "reviewed": true,
+      "intent": "各 3D 内核共用超采样声明块：定义 u_aa 与全局子采样坐标 sdfUv。",
+      "source_span": [
+        77,
+        80
+      ],
+      "source_hash": "sha256:d27a5a7e6eea0d241a562930652c7f8e7df241966451b94ea6db68eaf5f682d7",
+      "source_anchor": "export const SDF_AA_DECL = `"
+    },
+    {
+      "item": "SDF_AA_MAIN",
+      "reviewed": true,
+      "intent": "7 个 3D 生成器共用的均匀 n×n 超采样 main()：单次调用 sdfSample() 避免成倍编译耗时，按预乘 alpha 累加后反除出直通 alpha 输出。",
+      "source_span": [
+        126,
+        144
+      ],
+      "source_hash": "sha256:f999b4a811fa17c350064e43377bd90326eb2b38aa41ddac14a8393eb0dfccc0",
+      "source_anchor": "export const SDF_AA_MAIN = `"
+    },
+    {
+      "item": "SDF_TONEMAPS",
+      "reviewed": true,
+      "intent": "色调映射选项（none/aces）到整型 uniform u_tonemap 的映射表。",
+      "source_span": [
+        152,
+        155
+      ],
+      "source_hash": "sha256:a52609ed4d773020decabccc827cf1e085713d0f2280d83f58f90ebb466fd134",
+      "source_anchor": "export const SDF_TONEMAPS: Record<string, number> = {"
+    },
+    {
+      "item": "SDF_CAMERAS",
+      "reviewed": true,
+      "intent": "镜头模式（orbit/fly）到分支号的映射表。",
+      "source_span": [
+        163,
+        163
+      ],
+      "source_hash": "sha256:8021f0ba752553f81b5833552ee3bb6b95b38da8e753ff319ddef4bf8a785a20",
+      "source_anchor": "export const SDF_CAMERAS: Record<string, number> = { orbit: 0, fly: 1 };"
+    },
+    {
+      "item": "SDF_FLY_GLSL",
+      "reviewed": true,
+      "intent": "闭式确定性穿梭运镜 GLSL 模块：沿周期 2 的正交轴循环换轴不折返（sdfFlyDir），跨段边界 [0.70, 1.10] 用 smootherstep+球面插值 sdfFlySlerp 平滑转向，经混合参考向量防竖井万向锁翻转的 sdfFlyUp 与高频摇晃/固定倾角滚转构成相机矩阵。",
+      "source_span": [
+        195,
+        373
+      ],
+      "source_hash": "sha256:ceb78bf7e9950f08b685733f09d48f329b06bd192560e31cebc6303fb8a2fc4b",
+      "source_anchor": "const SDF_FLY_GLSL = `"
+    },
+    {
+      "item": "SDF_PALETTES",
+      "reviewed": true,
+      "intent": "调色板选项到 u_palette（single=0, height=1, normal=2, 兼顾旧工程别名 dual=1）的映射表。",
+      "source_span": [
+        383,
+        388
+      ],
+      "source_hash": "sha256:1e7bf8f958344e84ec4598852c48cd618ed184185c29c6dc32176007064f7a66",
+      "source_anchor": "export const SDF_PALETTES: Record<string, number> = {"
+    },
+    {
+      "item": "SDF_CAM_GLSL",
+      "reviewed": true,
+      "intent": "通用相机基构建 GLSL 片段（sdfCam、sdfRay、轨道相机 sdfOrbitCam 及显式上向量 sdfCamWithUp）。",
+      "source_span": [
+        397,
+        440
+      ],
+      "source_hash": "sha256:ca739ef50ad5a93c463d1451cd9cbe4ad9ef75765661c18f585d54c54b03ea03",
+      "source_anchor": "const SDF_CAM_GLSL = `"
+    },
+    {
+      "item": "SDF_EPS_GLSL",
+      "reviewed": true,
+      "intent": "按命中距离自适应缩放法线差分步长（u_eps*(1+dist*0.5)*2）的辅助函数 sdfNormalEps。",
+      "source_span": [
+        454,
+        458
+      ],
+      "source_hash": "sha256:01c9049fa49a26b87bd433b2e073272994426295707a6a4e1abb75272934ece4",
+      "source_anchor": "const SDF_EPS_GLSL = `"
+    },
+    {
+      "item": "SDF_SHADE_UNIFORMS_GLSL",
+      "reviewed": true,
+      "intent": "着色模型 9 个 uniform 声明块（阴影步数/强度、高光锐度、环境光、点光参数、雾色与色调映射）。",
+      "source_span": [
+        468,
+        479
+      ],
+      "source_hash": "sha256:7f366e3a89bae973c27aade546e8e382c2cff02b79ac59a25846b904cb0a4bce",
+      "source_anchor": "export const SDF_SHADE_UNIFORMS_GLSL = `"
+    },
+    {
+      "item": "sdfBRDFGLSL",
+      "reviewed": true,
+      "intent": "生成无 uniform 依赖的 BRDF 原语 GLSL 代码块：含 Narkowicz ACES 色调映射近似 sdfACES、GGX 法线分布 sdfD_GGX、Smith-Schlick 几何项 sdfG_Smith、Schlick 菲涅尔 sdfF_Schlick 与直接光高光 sdfSpec。",
+      "source_span": [
+        493,
+        534
+      ],
+      "tree_path": "fn.sdfBRDFGLSL",
+      "source_hash": "sha256:dd60a8631f386dd140761edf7be02bc2b86400f0731d8fb925117b1aabf52a81",
+      "source_anchor": "export function sdfBRDFGLSL(): string {"
+    },
+    {
+      "item": "sdfShadeGLSL",
+      "reviewed": true,
+      "intent": "生成复用给定 ao 与 shadow 函数名的通用着色模型 sdfShade：结合半球天光×AO×纵深、主方向光+软阴影+GGX 高光、带防奇点衰减 3/(1+d^2) 的点光源，以及先 tonemap 后按显示空间混色的距离雾。",
+      "source_span": [
+        546,
+        611
+      ],
+      "tree_path": "fn.sdfShadeGLSL",
+      "source_hash": "sha256:3aead5a7b61c093e5bab8c6e4b6b96174d4630b401f1d597c213b9019a02a797",
+      "source_anchor": "export function sdfShadeGLSL(ao: string, shadow: string): string {"
+    },
+    {
+      "item": "sdfKernel",
+      "reviewed": true,
+      "intent": "生成单几何体光线步进核心 GLSL 模板：前向声明目标 SDF 函数名，提供步进/相机/质量/光照/调色板/背景 uniform、sdfMarch、四面体法线 sdfNormal、5 步环境遮蔽 sdfAO、解析半影软阴影 sdfShadow、穿墙防卡梯度推离 sdfCameraClear、调色板 sdfTint 与 sdfShade。",
+      "source_span": [
+        627,
+        806
+      ],
+      "tree_path": "fn.sdfKernel",
+      "source_hash": "sha256:104929db1e4739513de9050da248967ea91542126db2466bc4e418ed196fe90f",
+      "source_anchor": "export function sdfKernel(sd: string): string {"
+    },
+    {
+      "item": "sdfKernelMaterial",
+      "reviewed": true,
+      "intent": "生成材质型光线步进内核 GLSL 模板：针对返回 vec3(距离, 材质号, 自发光场) 的多构件场景提供 sdfMarchMat（含命中后 5 步 0.9*d 精修以消除掠射阶梯锯齿及按步长积分的 glow）、sdfNormalMat、4 步 sdfAOMat 与 sdfShadowMat，可选拼接 sdfShade。",
+      "source_span": [
+        847,
+        959
+      ],
+      "tree_path": "fn.sdfKernelMaterial",
+      "source_hash": "sha256:022500756378754e532b455e9048a3d8b3282fe05ece953c05685fdda1d02041",
+      "source_anchor": "export function sdfKernelMaterial(sd: string, opts: { shade?: boolean } = {}): string {"
+    },
+    {
+      "item": "SdfGeom",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        981,
+        997
+      ],
+      "tree_path": "interface.SdfGeom",
+      "source_hash": "sha256:52ad66eebfcea53d59672ad698af08f0264f2a5870ea950c1562bffc02a1b351",
+      "source_anchor": "export interface SdfGeom {"
+    },
+    {
+      "item": "SdfGeomCtx",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1000,
+        1003
+      ],
+      "tree_path": "interface.SdfGeomCtx",
+      "source_hash": "sha256:915b7cd55a57e69f9e1162f099b4bcdc79a8d6ef0c6b94e498c3b8ab230b9d4a",
+      "source_anchor": "export interface SdfGeomCtx {"
+    },
+    {
+      "item": "SdfGeomSet",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        1009,
+        1015
+      ],
+      "tree_path": "type.SdfGeomSet",
+      "source_hash": "sha256:7d44497f975542e189720e4acb0f0e7051635abf09b559fa97855a48db29395a",
+      "source_anchor": "export type SdfGeomSet = ("
+    },
+    {
+      "item": "sdfFrag",
+      "reviewed": true,
+      "intent": "将 sdfKernel、几何体源码、相机块、统一 sdfSample() 与共享超采样 SDF_AA_MAIN 拼装为单物体 3D 分形完整 fragment。",
+      "source_span": [
+        1029,
+        1054
+      ],
+      "tree_path": "fn.sdfFrag",
+      "source_hash": "sha256:95c854036083e8f09152b31b27db068acb6857a8e83e5792ad234741e567fa88",
+      "source_anchor": "export function sdfFrag(geom: SdfGeom, cam: { src: string; call: string }): string {"
+    },
+    {
+      "item": "sdfQualityParams",
+      "reviewed": true,
+      "intent": "构建 7 个 3D 生成器共用的步进质量与抗锯齿参数表（steps/stepScale/maxDist/eps/fov/aa）。",
+      "source_span": [
+        1065,
+        1125
+      ],
+      "tree_path": "fn.sdfQualityParams",
+      "source_hash": "sha256:737134286c1f079a058641591cbb0b2389dc3d1aa457359f5659a28455774a8c",
+      "source_anchor": "export function sdfQualityParams(steps = 72): ParamDef[] {"
+    },
+    {
+      "item": "sdfLightParams",
+      "reviewed": true,
+      "intent": "构建共用的方向光角度（lightAz/lightEl）、ao、fog、gain、调色板与双色/背景色参数表。",
+      "source_span": [
+        1133,
+        1202
+      ],
+      "tree_path": "fn.sdfLightParams",
+      "source_hash": "sha256:3e04a686c2666caad3250d80d4c3183927b47a119ed1a81e0d4b66af53ba021e",
+      "source_anchor": "export function sdfLightParams(opts: { fog?: number; ao?: number } = {}): ParamDef[] {"
+    },
+    {
+      "item": "sdfShadeParams",
+      "reviewed": true,
+      "intent": "构建着色模型参数表（shadow/shadowSteps/gloss/ambient/pointPow/pointDist/pointColor/fogColor/tonemap），并按开关动态控制从属参数可见性。",
+      "source_span": [
+        1214,
+        1304
+      ],
+      "tree_path": "fn.sdfShadeParams",
+      "source_hash": "sha256:40b515da6b08e0c914f3af968c68a7c441e6e37c161901c7a5849f822cf4d3ce",
+      "source_anchor": "export function sdfShadeParams("
+    },
+    {
+      "item": "sdfCameraParams",
+      "reviewed": true,
+      "intent": "构建仅用于可穿梭周期分形（menger/apollonian）的镜头模式参数表（orbit/fly 及 flySpeed/flyShake/flyTilt）。",
+      "source_span": [
+        1313,
+        1357
+      ],
+      "tree_path": "fn.sdfCameraParams",
+      "source_hash": "sha256:5fa2f81bd56d9371033834e108e64113307e82091c3c97268018feb4e43adc11",
+      "source_anchor": "export function sdfCameraParams(): ParamDef[] {"
+    },
+    {
+      "item": "sdfParams",
+      "reviewed": true,
+      "intent": "组合质量、光照、着色、背景模式与默认 auto 的内部分辨率参数，形成 3D 分形生成器尾部参数组。",
+      "source_span": [
+        1360,
+        1396
+      ],
+      "tree_path": "fn.sdfParams",
+      "source_hash": "sha256:185e7a0a34074ae7477223a3d9dc425abfc789f4725983afe6df74409b8dd711",
+      "source_anchor": "export function sdfParams("
+    },
+    {
+      "item": "sdfUniforms",
+      "reviewed": true,
+      "intent": "组合质量、光照与调色板三个派发器，写满 sdfKernel 与 tunnel3d 共用的基础 15 个 uniform。",
+      "source_span": [
+        1413,
+        1415
+      ],
+      "tree_path": "fn.sdfUniforms",
+      "source_hash": "sha256:285ceb0e7f349c7bf379e2103fee2f3b961f4dfc33c70dee03f16b13d2217af1",
+      "source_anchor": "export function sdfUniforms(): AlgoSetUniforms {"
+    },
+    {
+      "item": "composeUniforms",
+      "reviewed": true,
+      "intent": "将多个 AlgoSetUniforms 派发函数串接为按顺序执行的单个派发器。",
+      "source_span": [
+        1418,
+        1422
+      ],
+      "tree_path": "fn.composeUniforms",
+      "source_hash": "sha256:3773998dbb12d8a5083ebd3eeca5531acacbeaa329d1e574066fddc63594c9c9",
+      "source_anchor": "export function composeUniforms(...fns: AlgoSetUniforms[]): AlgoSetUniforms {"
+    },
+    {
+      "item": "sdfQualityUniforms",
+      "reviewed": true,
+      "intent": "派发步进质量与抗锯齿子采样等级 uniform（u_steps/u_maxDist/u_stepScale/u_eps/u_fov/u_aa）。",
+      "source_span": [
+        1425,
+        1438
+      ],
+      "tree_path": "fn.sdfQualityUniforms",
+      "source_hash": "sha256:0a86f570f8aef6ffac8ef0d92a1c85f7a58fa2d1cd2a54ac223fd096c1395fc6",
+      "source_anchor": "export function sdfQualityUniforms(): AlgoSetUniforms {"
+    },
+    {
+      "item": "sdfLightUniforms",
+      "reviewed": true,
+      "intent": "派发 u_gain/u_fog/u_ao 并把球面角度 lightAz/lightEl 换算为单位方向向量写入 u_light。",
+      "source_span": [
+        1441,
+        1458
+      ],
+      "tree_path": "fn.sdfLightUniforms",
+      "source_hash": "sha256:f815208fd575004e9bb778a1898e29bb2107eabb0b318f4b8d4658edd4c9452e",
+      "source_anchor": "export function sdfLightUniforms(): AlgoSetUniforms {"
+    },
+    {
+      "item": "sdfPaletteUniforms",
+      "reviewed": true,
+      "intent": "派发调色板枚举（含兼容旧工程 dual->height）与 color/colorB/bg 线性 RGB 颜色。",
+      "source_span": [
+        1461,
+        1468
+      ],
+      "tree_path": "fn.sdfPaletteUniforms",
+      "source_hash": "sha256:d5573362007a816cd958a69bc9ef7f5dbdd838fc76bf35505c755b2729f7fd00",
+      "source_anchor": "export function sdfPaletteUniforms(): AlgoSetUniforms {"
+    },
+    {
+      "item": "set1i",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1471,
+        1479
+      ],
+      "tree_path": "fn.set1i",
+      "source_hash": "sha256:bdfd59193e58fbb5d5df0ecf47d753fcd7056be8ed2d067dbbedd2297928a2ba",
+      "source_anchor": "export function set1i("
+    },
+    {
+      "item": "set3",
+      "reviewed": true,
+      "intent": "读取十六进制颜色串并通过 colorVec3 转为归一化 RGB 写入 vec3 uniform（若 location 存在）。",
+      "source_span": [
+        1481,
+        1491
+      ],
+      "tree_path": "fn.set3",
+      "source_hash": "sha256:6841083635959d84758bdf28048eb3c2128b90d8c37da5d2eedfbb94aa8f4a27",
+      "source_anchor": "export function set3("
+    },
+    {
+      "item": "sdfShadeUniforms",
+      "reviewed": true,
+      "intent": "派发着色模型 9 个 uniform（阴影、高光、半球环境光、跟随主光方向的点光位置/强度/颜色、雾色与 tonemap），仅用于消费 sdfKernel 或启用 shade 选项的场景。",
+      "source_span": [
+        1500,
+        1540
+      ],
+      "tree_path": "fn.sdfShadeUniforms",
+      "source_hash": "sha256:ea937f9b21eadde06e4cbc01df40497ece20f1c66067c54c4b799d50b15aefa8",
+      "source_anchor": "export function sdfShadeUniforms(): AlgoSetUniforms {"
+    }
+  ]
+}

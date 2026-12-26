@@ -1,0 +1,299 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.js",
+  "specs": [
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明 three 版 3D 隧道参数表：策展预设与种子、六个正交维度与截面边数/开洞节律、隧道结构与构件控制、表面粗糙/做旧/发光/尺度、影调后处理、相机与背景超采样参数。",
+      "source_span": [
+        21,
+        177
+      ],
+      "tree_path": "fn.params",
+      "source_hash": "sha256:12ad7f28c6590a1a677d7b67014dd7e458a156e6f4f7da813cd324d1b99543aa",
+      "source_anchor": "function params() {"
+    },
+    {
+      "item": "TUNNEL_VERT_HEAD",
+      "reviewed": true,
+      "intent": "管壁顶点着色器头部：采样 uCellShape 解码三阶谐波截面、周期正弦路径 tPathAt、单元接缝肋收腰与整圈扭转完成形变 tDeform，并通过邻点差分一次性求得平滑内法线与切线基。",
+      "source_span": [
+        181,
+        251
+      ],
+      "source_hash": "sha256:56d0dce19e47fb847c88cfccf7a2379be6badee1792cb1d8c4fff06620e0c5ac",
+      "source_anchor": "var TUNNEL_VERT_HEAD = ["
+    },
+    {
+      "item": "TUNNEL_FRAG_HEAD",
+      "reviewed": true,
+      "intent": "管壁片元着色器头部：声明 uCellFlag、uDetail、开洞节律、做旧、粗糙度与金属度等 uniform 及片元共享采样结果 tDet。",
+      "source_span": [
+        253,
+        283
+      ],
+      "source_hash": "sha256:d6ab665240a8333771d1820b0cd57c792812943a9b28dea18a3ae7513fbaa9ba",
+      "source_anchor": "var TUNNEL_FRAG_HEAD = ["
+    },
+    {
+      "item": "DECOR_VERT",
+      "reviewed": true,
+      "intent": "装饰构件顶点着色器：采样 48×12 uDecor 数据纹理，将规范棱柱按 uShapeN 量化为 3..12 边形并从 tDeform 管壁表面沿径向内伸布置（深度钳制防穿轴），同时按 d.g 标记灯具自发光。",
+      "source_span": [
+        286,
+        336
+      ],
+      "source_hash": "sha256:a2a7c275e9ad61f0d4c01dbfd2fbeae65db085602b9479e78c1c02ebd5f895e5",
+      "source_anchor": "var DECOR_VERT = ["
+    },
+    {
+      "item": "DECOR_FRAG",
+      "reviewed": true,
+      "intent": "装饰构件片元着色器声明块（vDecorEmit、染色与金属性/粗糙度参数）。",
+      "source_span": [
+        338,
+        345
+      ],
+      "source_hash": "sha256:b8788167d4692e3abec1175e1ce1a49e6fc7f3a6e4423ecfd3589fd894b74ef1",
+      "source_anchor": "var DECOR_FRAG = ["
+    },
+    {
+      "item": "POST_VERT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        355,
+        361
+      ],
+      "source_hash": "sha256:ae31d6265797341ff7a33da5ab1c615a3d1e3e87a2cc94874353785f2464b3a6",
+      "source_anchor": "var POST_VERT = ["
+    },
+    {
+      "item": "POST_BRIGHT",
+      "reviewed": true,
+      "intent": "后处理亮部提取着色器：按 Rec.709 亮度平滑阈值提取过曝区域用于泛光。",
+      "source_span": [
+        363,
+        373
+      ],
+      "source_hash": "sha256:cd1e4f47eef4de0dbd2f65f7bdc4a48795e09287bd8cb49fd36d1eb09f89ea52",
+      "source_anchor": "var POST_BRIGHT = ["
+    },
+    {
+      "item": "POST_BLUR",
+      "reviewed": true,
+      "intent": "后处理 5-tap 可分离高斯模糊着色器（先横后纵降采样生成多级光晕）。",
+      "source_span": [
+        375,
+        387
+      ],
+      "source_hash": "sha256:7d0f1d7ca282947ece5f1b691e5ea9203c68781e66e04194ffcb05887bc246a5",
+      "source_anchor": "var POST_BLUR = ["
+    },
+    {
+      "item": "POST_COMPOSITE",
+      "reviewed": true,
+      "intent": "后处理最终合成着色器：叠加三级 bloom（按 sc.a 防透明边缘溢光）、乘曝光并执行独立于 renderer 全局状态的 ACES 色调映射、gamma 2.2 校正、暗角与无 sin 哈希颗粒。",
+      "source_span": [
+        389,
+        428
+      ],
+      "source_hash": "sha256:da32123c88965004560fb1bf0aef8c39aac8dd50cd2852d95a03d147e8c634ce",
+      "source_anchor": "var POST_COMPOSITE = ["
+    },
+    {
+      "item": "create",
+      "reviewed": true,
+      "intent": "装配 three 版 3D 隧道完整场景与 HDR 后处理管线：建一次壳体与装饰副本网格、48 texel 形状/标志/装饰数据纹理、可平铺细节法线图、外景圆筒与程序化等距柱状环境贴图，返回含自接管 render() 与 resize/dispose 的控制器。",
+      "source_span": [
+        432,
+        1246
+      ],
+      "tree_path": "fn.create",
+      "source_hash": "sha256:c43515a6120e33e1f82e0954c06a04fece5e5b8e1baff420f213630295a3bbe9",
+      "source_anchor": "function create(THREE, ctx) {"
+    },
+    {
+      "item": "create::makeTex",
+      "reviewed": true,
+      "intent": "创建指定尺寸与过滤方式（线性或最近邻）的 RGBA8 DataTexture，S 轴重复、T 轴钳边。",
+      "source_span": [
+        501,
+        511
+      ],
+      "tree_path": "fn.create::fn.makeTex",
+      "source_hash": "sha256:0d8c3c9ce90370d7a9c89ab2a8c95b14b9979dd35f08f16957d2e0bd93d6a208",
+      "source_anchor": "  function makeTex(data, w, h, linear) {"
+    },
+    {
+      "item": "create::rebuildDetail",
+      "reviewed": true,
+      "intent": "当 detail 维度变化时重新生成 512×512 可平铺带 mipmap 与各向异性过滤的细节高度/法线纹理并释放旧纹理。",
+      "source_span": [
+        519,
+        535
+      ],
+      "tree_path": "fn.create::fn.rebuildDetail",
+      "source_hash": "sha256:94657b6cb5a654f74feac50685b002220eb8775744c82a72058c74b4d291c018",
+      "source_anchor": "  function rebuildDetail() {"
+    },
+    {
+      "item": "create::enc",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        544,
+        547
+      ],
+      "tree_path": "fn.create::fn.enc",
+      "source_hash": "sha256:3f0c0bc72af8351ec689bf6d5831d36dd8fbf3e11bfc4caa434b0315b9561621",
+      "source_anchor": "  function enc(v, lo, hi) {"
+    },
+    {
+      "item": "create::rebuildCells",
+      "reviewed": true,
+      "intent": "当截面或逐节变异参数变化时重写 48×2 截面谐波纹理 shapeTex 与 48×1 随机标志纹理 flagTex（不依赖 seed）。",
+      "source_span": [
+        559,
+        596
+      ],
+      "tree_path": "fn.create::fn.rebuildCells",
+      "source_hash": "sha256:598509248906f0bd058a4141819f9f05de839ae8d589b2ec1bc12f1b810c3ba1",
+      "source_anchor": "  function rebuildCells() {"
+    },
+    {
+      "item": "create::rebuildDecor",
+      "reviewed": true,
+      "intent": "当 seed 或逐节变异变化时重写 48×12 装饰构件控制纹理 decorTex（决定各槽存在与否、灯具高亮与随机缩放偏移）。",
+      "source_span": [
+        623,
+        646
+      ],
+      "tree_path": "fn.create::fn.rebuildDecor",
+      "source_hash": "sha256:6caabd7fa722bbb89e0e4bc315d9251222e7d74dac42c9e159ece8c183b49411",
+      "source_anchor": "  function rebuildDecor() {"
+    },
+    {
+      "item": "create::buildOuterTex",
+      "reviewed": true,
+      "intent": "在 256×128 Canvas 上按外景类型（city/monolith/pipes/void）程序化绘制无缝平铺的外景圆筒贴图。",
+      "source_span": [
+        795,
+        847
+      ],
+      "tree_path": "fn.create::fn.buildOuterTex",
+      "source_hash": "sha256:da6215a56eb0fd595d2d92a91978cacf8f4995a242210942154b1d0a4a290c7d",
+      "source_anchor": "  function buildOuterTex(kind) {"
+    },
+    {
+      "item": "create::rebuildExterior",
+      "reviewed": true,
+      "intent": "当 exterior 维度变化时切换外景圆筒显隐并重建外景贴图。",
+      "source_span": [
+        849,
+        859
+      ],
+      "tree_path": "fn.create::fn.rebuildExterior",
+      "source_hash": "sha256:fb407df24a0ec4e2fc0fe92736b5b2f65d4d70dd22f6feb55d670934f4d52f43",
+      "source_anchor": "  function rebuildExterior() {"
+    },
+    {
+      "item": "create::buildEnv",
+      "reviewed": true,
+      "intent": "在 128×64 Canvas 上按 6 种环境主题绘制带渐变与两块柔光箱（starfield 额外绘星点）的等距柱状 IBL 环境贴图。",
+      "source_span": [
+        890,
+        926
+      ],
+      "tree_path": "fn.create::fn.buildEnv",
+      "source_hash": "sha256:3997c483b33c3641f39a52b37b56f97d27bf6cf16ec43a670a7d392ff8d0fd7f",
+      "source_anchor": "  function buildEnv(kind) {"
+    },
+    {
+      "item": "create::rebuildEnv",
+      "reviewed": true,
+      "intent": "当 env 维度变化时重建环境贴图并同步更新 scene.environment 与两套材质的 envMap。",
+      "source_span": [
+        937,
+        946
+      ],
+      "tree_path": "fn.create::fn.rebuildEnv",
+      "source_hash": "sha256:4959ca00f75616844afd0423ab1ef9a9dae3341ff3d9493eb7efbfcf7fc87985",
+      "source_anchor": "  function rebuildEnv() {"
+    },
+    {
+      "item": "create::postMat",
+      "reviewed": true,
+      "intent": "构建禁用深度测试与混合的后处理全屏 ShaderMaterial。",
+      "source_span": [
+        964,
+        973
+      ],
+      "tree_path": "fn.create::fn.postMat",
+      "source_hash": "sha256:ac9739bbdddb5fe20b3d13fa39337badb2c4c35ab58349f00ef48b4ca253ec4e",
+      "source_anchor": "  function postMat(frag, uniforms) {"
+    },
+    {
+      "item": "create::rtOpts",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        994,
+        1003
+      ],
+      "tree_path": "fn.create::fn.rtOpts",
+      "source_hash": "sha256:4b2fb19316e90a57fa675146ac05106aa5c6559f6430e6e054ee467e4cd59e5c",
+      "source_anchor": "  function rtOpts(depth) {"
+    },
+    {
+      "item": "create::disposePost",
+      "reviewed": true,
+      "intent": "释放主场景半浮点 HDR 渲染目标及三级模糊 ping-pong 缓冲。",
+      "source_span": [
+        1005,
+        1012
+      ],
+      "tree_path": "fn.create::fn.disposePost",
+      "source_hash": "sha256:62b91cdd5f9a5e2c942f5f69451ebe6ce2787f68dc49cdd45a214b20e384568e",
+      "source_anchor": "  function disposePost() {"
+    },
+    {
+      "item": "create::buildPost",
+      "reviewed": true,
+      "intent": "按画布尺寸与 aa 倍率（1×/2×）重建 HalfFloatType 场景与三级降采样辉光缓冲。",
+      "source_span": [
+        1014,
+        1027
+      ],
+      "tree_path": "fn.create::fn.buildPost",
+      "source_hash": "sha256:1a9f9f9bd4528ee6eed2fd3dc8cecdf7e1969ef75d9353ccc4c58cbaeefd09ab",
+      "source_anchor": "  function buildPost(w, h) {"
+    },
+    {
+      "item": "create::sync",
+      "reviewed": true,
+      "intent": "将参数、材质查表 MATERIALS、拱架形态查表 FRAMES、整数平铺次数、量化整圈扭转及后处理参数同步到统一 uniform 池。",
+      "source_span": [
+        1035,
+        1085
+      ],
+      "tree_path": "fn.create::fn.sync",
+      "source_hash": "sha256:e02aa6f615d31a297b36e014e7a20cc107bfa64b057f8c5251d939dc8a6a7809",
+      "source_anchor": "  function sync() {"
+    },
+    {
+      "item": "create::placeCamera",
+      "reviewed": true,
+      "intent": "按闭式行程 s=mod(t*speed, L) 与 pathAtJS 切线方向设置第一人称相机位姿、水平视场角上限钳制，并摆放周期副本网格与外景圆筒。",
+      "source_span": [
+        1087,
+        1145
+      ],
+      "tree_path": "fn.create::fn.placeCamera",
+      "source_hash": "sha256:e67e88557c37d6e3cc137342472e3a31b1dbb697d1361ca97c61a20970e233cf",
+      "source_anchor": "  function placeCamera(t) {"
+    }
+  ]
+}

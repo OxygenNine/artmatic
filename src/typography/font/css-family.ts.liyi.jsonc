@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "css-family.ts",
+  "specs": [
+    {
+      "item": "firstFamily",
+      "reviewed": true,
+      "intent": "从 CSS font-family 列表字符串中提取首个字体族名，正确忽略引号包裹族名内部的逗号并修剪空白。",
+      "source_span": [
+        38,
+        47
+      ],
+      "tree_path": "fn.firstFamily",
+      "source_hash": "sha256:a6086bcebea93c04a068eb7ba34e32d21320d8250a291c85884c171238df257e",
+      "source_anchor": "export function firstFamily(list: string): string {"
+    },
+    {
+      "item": "cssFamily",
+      "reviewed": true,
+      "intent": "将字体族名规范化为合法 CSS font-family 值：空串返回空串，CSS 通用族关键词返回小写无引号形式，其余族名转义反斜杠与双引号后加双引号包裹。",
+      "source_span": [
+        55,
+        62
+      ],
+      "tree_path": "fn.cssFamily",
+      "source_hash": "sha256:417eeadbe0122536b1e68692d89448856e02cc899e55b7644158e0dc377be358",
+      "source_anchor": "export function cssFamily(name: string): string {"
+    }
+  ]
+}

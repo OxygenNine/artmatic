@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mirror.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "镜像着色器定义（引入 MATH_GLSL 的 bounce，用 floats('amount', 'position') 与 ints('side') 绑定）：依据整型 u_side（0..3）判断像素是否越过轴向分割线 u_position，越界坐标按 bounce(2.0 * u_position - coord) 对称折回采样，并与原坐标采样按 u_amount 线性混合输出。",
+      "source_span": [
+        10,
+        25
+      ],
+      "source_hash": "sha256:80c412de1ede5b1ce52923df5a420518a31a6d5b30bb2716bdf0847525c604d8",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

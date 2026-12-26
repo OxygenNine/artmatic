@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "aliases.ts",
+  "specs": [
+    {
+      "item": "DEF_SYNONYMS",
+      "reviewed": true,
+      "intent": "中文口语同义词检索表，将 effect 与 generator 的常见口语称呼映射至真实内置 def id（transition 暂为空对象），供 Agent 搜索对齐使用而不进 MessageKey。",
+      "source_span": [
+        17,
+        93
+      ],
+      "source_hash": "sha256:05d53c4de2d0bd3991da9b64f065a538630ebbbd5791413fc22fde491d53a478",
+      "source_anchor": "export const DEF_SYNONYMS = {"
+    }
+  ]
+}

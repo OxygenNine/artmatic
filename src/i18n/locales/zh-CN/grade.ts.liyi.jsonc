@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade.ts",
+  "specs": [
+    {
+      "item": "grade",
+      "reviewed": true,
+      "intent": "调色专用编辑器面板中文文案表（grade.*），涵盖顶栏复位与原片对比、四栏折叠区（一级校色轮/曲线/示波器/查找表）、作用范围提示条、色调曲线编辑、.cube LUT 导入与输入空间选择，以及波形/分量/矢量/直方图等示波器文案。",
+      "source_span": [
+        7,
+        77
+      ],
+      "source_hash": "sha256:98f9467fc74b51ec67dcccb218838ad2eed09a11b8c732cde4a353e0adff584b",
+      "source_anchor": "export const grade = {"
+    }
+  ]
+}

@@ -1,0 +1,235 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bridge.mjs",
+  "specs": [
+    {
+      "item": "run",
+      "reviewed": true,
+      "intent": "在 REPO_ROOT 下生成子进程并忽略 stdout（保留 stdio 协议通道），子进程非零退出时 reject。",
+      "source_span": [
+        93,
+        99
+      ],
+      "tree_path": "fn.run",
+      "source_hash": "sha256:4f25f1340adf5db19bb95fdb8ea11d8b2d10eeaaa6c82a9ec10af550c91c28f7",
+      "source_anchor": "function run(cmd, args) {"
+    },
+    {
+      "item": "reachable",
+      "reviewed": true,
+      "intent": "带超时中止地发起 fetch 探测目标 HTTP 服务是否返回 2xx。",
+      "source_span": [
+        101,
+        111
+      ],
+      "tree_path": "fn.reachable",
+      "source_hash": "sha256:22b2692143c164e744bbc3f119bebc1e96849f685d428ced4158680e515f1373",
+      "source_anchor": "async function reachable(url, timeoutMs = 800) {"
+    },
+    {
+      "item": "waitForPort",
+      "reviewed": true,
+      "intent": "以 300ms 间隔轮询目标端口直到 reachable 为真或超时抛错。",
+      "source_span": [
+        113,
+        120
+      ],
+      "tree_path": "fn.waitForPort",
+      "source_hash": "sha256:57df2e1ab63ba794533ae388c8964e4c5ca00e67f708898a7dd7e93c743e8b6d",
+      "source_anchor": "async function waitForPort(url, timeoutMs = 30_000) {"
+    },
+    {
+      "item": "assertLoopback",
+      "reviewed": true,
+      "intent": "解析并断言 URL 主机名属于本机回环集合（localhost / 127.0.0.1 / [::1]），拒绝非本机地址。",
+      "source_span": [
+        126,
+        132
+      ],
+      "tree_path": "fn.assertLoopback",
+      "source_hash": "sha256:383469ebf09ceef4c4ba790a92843c2698e2192a1567174e59b1dee8f29157d6",
+      "source_anchor": "function assertLoopback(url) {"
+    },
+    {
+      "item": "Bridge",
+      "reviewed": true,
+      "intent": "MCP/CLI 与浏览器页面控制平面之间的 Playwright CDP 传输桥：管理服务起停、页面重连、RPC 转发、图像 base64 回传、临时路由导入及异步导出轮询。",
+      "source_span": [
+        134,
+        434
+      ],
+      "tree_path": "class.Bridge",
+      "source_hash": "sha256:a87ea8c598e6933480116ceac406f8007ea2d427eaa8b6857c9403b0d7a6110f",
+      "source_anchor": "export class Bridge {"
+    },
+    {
+      "item": "Bridge::constructor",
+      "reviewed": true,
+      "intent": "从入参及环境变量初始化端口、无头模式、旁挂 URL 与构建开关及内部句柄状态。",
+      "source_span": [
+        136,
+        145
+      ],
+      "tree_path": "class.Bridge::method.constructor",
+      "source_hash": "sha256:e482be5ba6e4dabc87c017eb7a0a69b97b0e58b0679e2032963f6461f18385a7",
+      "source_anchor": "  constructor(opts = {}) {"
+    },
+    {
+      "item": "Bridge::start",
+      "reviewed": true,
+      "intent": "幂等地连接旁挂回环 URL 或复用/构建并拉起 vite preview 服务，随后启动 Chrome 实例。",
+      "source_span": [
+        148,
+        175
+      ],
+      "tree_path": "class.Bridge::method.start",
+      "source_hash": "sha256:52307c833ede60d2887a2715591645cb75fbee42c7930ab39eb1f9930b2e6731",
+      "source_anchor": "  async start() {"
+    },
+    {
+      "item": "Bridge::page",
+      "reviewed": true,
+      "intent": "获取存活页面或重建页面，导航到根路径并等待 window.__artmatic.control 挂载就绪。",
+      "source_span": [
+        178,
+        189
+      ],
+      "tree_path": "class.Bridge::method.page",
+      "source_hash": "sha256:d6e201964ec47a903b584ebafbaa0dcb3f6f276259a51aaa5f3be2aa8b142d72",
+      "source_anchor": "  async page() {"
+    },
+    {
+      "item": "Bridge::call",
+      "reviewed": true,
+      "intent": "在页面内实时读取 window.__artmatic.control 并调用指定控制平面方法，捕获网关侧异常包装为标准错误对象。",
+      "source_span": [
+        197,
+        212
+      ],
+      "tree_path": "class.Bridge::method.call",
+      "source_hash": "sha256:37bf7505baa41da19925814ed0298d055fe57b74f764bf77333b9eeff583ffbb",
+      "source_anchor": "  async call(method, args = []) {"
+    },
+    {
+      "item": "Bridge::snapshotPng",
+      "reviewed": true,
+      "intent": "调用控制平面 snapshotPng 并在页面内将返回的 PNG Uint8Array 分块编码为 base64 后回传。",
+      "source_span": [
+        220,
+        233
+      ],
+      "tree_path": "class.Bridge::method.snapshotPng",
+      "source_hash": "sha256:679d45f10cdb6712fd9b7b03c953b21f8cd6c876424acc869d0914223b0062f0",
+      "source_anchor": "  async snapshotPng(args) {"
+    },
+    {
+      "item": "Bridge::uiScreenshotPng",
+      "reviewed": true,
+      "intent": "调用控制平面 screenshotUi 并在页面内将截图字节转为 base64，附带宽高与警告信息回传。",
+      "source_span": [
+        239,
+        261
+      ],
+      "tree_path": "class.Bridge::method.uiScreenshotPng",
+      "source_hash": "sha256:0031b6e6bcefd450c19fd6b91b0eb0c8c3b5a0c70c57438273a70b000025c066",
+      "source_anchor": "  async uiScreenshotPng(args) {"
+    },
+    {
+      "item": "Bridge::renderSequencePng",
+      "reviewed": true,
+      "intent": "调用控制平面 renderSequence 并在页面内将联系表 PNG 转为 base64，附带时间列表与网格尺寸回传。",
+      "source_span": [
+        267,
+        291
+      ],
+      "tree_path": "class.Bridge::method.renderSequencePng",
+      "source_hash": "sha256:fa9de94cbb3086c855d15f1881e7903ae07b415a0bdef72bbb0d1697f0d5efac",
+      "source_anchor": "  async renderSequencePng(args) {"
+    },
+    {
+      "item": "Bridge::sheetPng",
+      "reviewed": true,
+      "intent": "通用调用控制平面拼图方法（变体/参数扫掠/分层/字体/色板），在页面内将 PNG 转为 base64 并保留其余元数据。",
+      "source_span": [
+        297,
+        311
+      ],
+      "tree_path": "class.Bridge::method.sheetPng",
+      "source_hash": "sha256:76ba526731824fa72fb8ecc05d2d9eda2dab48cff30f902e76885bfeedc5bc3c",
+      "source_anchor": "  async sheetPng(method, args) {"
+    },
+    {
+      "item": "Bridge::musicMapPng",
+      "reviewed": true,
+      "intent": "调用控制平面 renderMusicMap 并在页面内将音乐地图 PNG 转为 base64，附带段落、小节与时间窗元数据回传。",
+      "source_span": [
+        317,
+        342
+      ],
+      "tree_path": "class.Bridge::method.musicMapPng",
+      "source_hash": "sha256:e240e7afc2a97bfeaba5331a874c706867558b960b9ad40a5c747de0cd2a0498",
+      "source_anchor": "  async musicMapPng(args) {"
+    },
+    {
+      "item": "Bridge::importFromPath",
+      "reviewed": true,
+      "intent": "在 Node 侧读取本地文件并通过临时 page.route 响应一次性同源 URL，供页面 fetch 后传入 control.importMedia 完成媒体导入。",
+      "source_span": [
+        354,
+        385
+      ],
+      "tree_path": "class.Bridge::method.importFromPath",
+      "source_hash": "sha256:9031c43384d0e33415bbd5d0d02e445e171649eaf36bd3a2d3f89ecbf89e77ed",
+      "source_anchor": "  async importFromPath(path, name, extra = {}) {"
+    },
+    {
+      "item": "Bridge::startExport",
+      "reviewed": true,
+      "intent": "在页面异步启动 control.exportBase64 并将最终结果挂载到 window.__mcpExport，立即返回以支持进度轮询。",
+      "source_span": [
+        392,
+        406
+      ],
+      "tree_path": "class.Bridge::method.startExport",
+      "source_hash": "sha256:fa712955d629c7d7ce5e9b73912de750269508f6521d6dcc515a8ae1b445c9b2",
+      "source_anchor": "  async startExport(args) {"
+    },
+    {
+      "item": "Bridge::pollExport",
+      "reviewed": true,
+      "intent": "检查 window.__mcpExport 是否已落定并读取 control.exportState() 当前进度。",
+      "source_span": [
+        409,
+        416
+      ],
+      "tree_path": "class.Bridge::method.pollExport",
+      "source_hash": "sha256:dc1b2ee00bbf280e3db6f470e75c2348f4794f58401b4a5cf3adf255a97056c4",
+      "source_anchor": "  async pollExport() {"
+    },
+    {
+      "item": "Bridge::takeExportResult",
+      "reviewed": true,
+      "intent": "取出并清空页面上的 window.__mcpExport 导出结果。",
+      "source_span": [
+        418,
+        425
+      ],
+      "tree_path": "class.Bridge::method.takeExportResult",
+      "source_hash": "sha256:2a9d9049abb86018d3c1d5dba8f823ccfc051c83034bab74309bf20cd99354d2",
+      "source_anchor": "  async takeExportResult() {"
+    },
+    {
+      "item": "Bridge::close",
+      "reviewed": true,
+      "intent": "关闭浏览器实例与由桥接自启的 preview 子进程并清空句柄。",
+      "source_span": [
+        427,
+        433
+      ],
+      "tree_path": "class.Bridge::method.close",
+      "source_hash": "sha256:076f13b31a8c8f8018c1f3fa7577c71b4c60b0d7b87987a7671806aa1db425dc",
+      "source_anchor": "  async close() {"
+    }
+  ]
+}

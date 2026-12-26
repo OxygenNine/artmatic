@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "param-scale.ts",
+  "specs": [
+    {
+      "item": "sliderScaleOf",
+      "reviewed": true,
+      "intent": "将 RangeParam 的 scale/curve 配置转换为滑杆控件用的 SliderScale（log 优先于非 1 正幂律 curve，线性返回 undefined）。",
+      "source_span": [
+        15,
+        23
+      ],
+      "tree_path": "fn.sliderScaleOf",
+      "source_hash": "sha256:20faddff43796ed78661c35ec45fcd68de09f21bcb7173ef90b7777d3c346100",
+      "source_anchor": "export function sliderScaleOf("
+    }
+  ]
+}

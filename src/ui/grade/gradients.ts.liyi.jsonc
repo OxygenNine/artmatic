@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "gradients.ts",
+  "specs": [
+    {
+      "item": "greyAt",
+      "reviewed": true,
+      "intent": "将 0..1 归一化亮度钳制并按 8 位精确取整转换为 #rrggbb 等值灰阶颜色字符串。",
+      "source_span": [
+        26,
+        30
+      ],
+      "tree_path": "fn.greyAt",
+      "source_hash": "sha256:b1891c78411cd41acbe014438f0dca0ced254ea6bcafd4a95b00b6c17a484547",
+      "source_anchor": "function greyAt(p: number): string {"
+    },
+    {
+      "item": "greyBand",
+      "reviewed": true,
+      "intent": "在 [from, to] 区间上取四个等分灰阶点并生成 90deg CSS 线性渐变字符串。",
+      "source_span": [
+        33,
+        36
+      ],
+      "tree_path": "fn.greyBand",
+      "source_hash": "sha256:11849136292714c41019ab4ced703f2cb76fb37076c88ae6d0013f4f622d5bbd",
+      "source_anchor": "function greyBand(from: number, to: number): string {"
+    },
+    {
+      "item": "masterGradient",
+      "reviewed": true,
+      "intent": "按轮盘组名返回对应影调区间的灰阶线性渐变（lift 0..0.45、gamma 0.15..0.85、gain 0.55..1、offset 0..1）。",
+      "source_span": [
+        39,
+        54
+      ],
+      "tree_path": "fn.masterGradient",
+      "source_hash": "sha256:d4b6a37596c42e91df67fe590b4c91b4ef082086af7d8d777bfb008d846739c0",
+      "source_anchor": "export function masterGradient(group: 'lift' | 'gamma' | 'gain' | 'offset'): string {"
+    },
+    {
+      "item": "paramGradient",
+      "reviewed": true,
+      "intent": "按参数键名查找滑杆渐变色带（contrast/saturation/hue/temp/tint），未登记的键返回 null。",
+      "source_span": [
+        72,
+        74
+      ],
+      "tree_path": "fn.paramGradient",
+      "source_hash": "sha256:ef06db59067ebc759a27a6df83510575eeacfeac29746c7efc57f06c31e50798",
+      "source_anchor": "export function paramGradient(key: string): string | null {"
+    },
+    {
+      "item": "GRADIENT_PARAM_KEYS",
+      "reviewed": true,
+      "intent": "导出已配置渐变色带的调色参数键清单，供单元测试校验与参数表同步。",
+      "source_span": [
+        77,
+        77
+      ],
+      "source_hash": "sha256:953cd12006dbd528f870f5369ae1fde8f3bd2f034a0ebb7a820e1abaafc5a020",
+      "source_anchor": "export const GRADIENT_PARAM_KEYS: readonly string[] = Object.keys(PARAMS);"
+    }
+  ]
+}

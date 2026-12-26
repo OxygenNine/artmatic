@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "agent-images.ts",
+  "specs": [
+    {
+      "item": "imageFileName",
+      "reviewed": true,
+      "intent": "将图片 id 经 safeAssetId（回退 'image'）清洗后拼接 .png 扩展名。",
+      "source_span": [
+        12,
+        14
+      ],
+      "tree_path": "fn.imageFileName",
+      "source_hash": "sha256:9c27b5ec61d118a3891e376bd011571f4f15962a5273aaee713fa08b961570d8",
+      "source_anchor": "function imageFileName(id: string): string {"
+    },
+    {
+      "item": "imagesDir",
+      "reviewed": true,
+      "intent": "解析工程目录下的 agent/images 子目录句柄，按 create 控制是否自动创建；失败返回 null。",
+      "source_span": [
+        16,
+        22
+      ],
+      "tree_path": "fn.imagesDir",
+      "source_hash": "sha256:ffcb3309acef410ce0db5c924508304f1678daa2e7b4409f356360ec5b42b786",
+      "source_anchor": "async function imagesDir(dir: FsDirHandle, create: boolean): Promise<FsDirHandle | null> {"
+    },
+    {
+      "item": "writeAgentImage",
+      "reviewed": true,
+      "intent": "确保 agent/images 目录存在后原子写入 <safeId>.png 字节，目录不可用时返回 false。",
+      "source_span": [
+        24,
+        29
+      ],
+      "tree_path": "fn.writeAgentImage",
+      "source_hash": "sha256:a8c99756c0e37a0a7e5d33fdcd405be5661a86c2fb2e809503618d7aac33070f",
+      "source_anchor": "export async function writeAgentImage(dir: FsDirHandle, id: string, bytes: Uint8Array): Promise<boolean> {"
+    },
+    {
+      "item": "readAgentImage",
+      "reviewed": true,
+      "intent": "以不创建目录模式读取 agent/images/<safeId>.png 的原始字节，目录或文件缺失时返回 null。",
+      "source_span": [
+        31,
+        35
+      ],
+      "tree_path": "fn.readAgentImage",
+      "source_hash": "sha256:1776d40481b4752d2aab54126bfd7734cfa6c170423c23cee1acbd2309cf2ca8",
+      "source_anchor": "export async function readAgentImage(dir: FsDirHandle, id: string): Promise<Uint8Array | null> {"
+    }
+  ]
+}

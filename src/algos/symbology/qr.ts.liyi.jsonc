@@ -1,0 +1,329 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "qr.ts",
+  "specs": [
+    {
+      "item": "QrEcLevel",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        32
+      ],
+      "tree_path": "type.QrEcLevel",
+      "source_hash": "sha256:057d1422fd4b5f2b91d5da038367a07ce78f493479fc743997b3766dd3e5f114",
+      "source_anchor": "export type QrEcLevel = 'L' | 'M' | 'Q' | 'H';"
+    },
+    {
+      "item": "EC_INDEX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:1c109d919dfa0963a64b38967179a8abbecbfd9d81b4175ecb9466ae24ce2ecd",
+      "source_anchor": "const EC_INDEX: Record<QrEcLevel, number> = { L: 0, M: 1, Q: 2, H: 3 };"
+    },
+    {
+      "item": "EC_FORMAT_BITS",
+      "reviewed": true,
+      "intent": "纠错级别到格式信息比特编码的映射（L=1, M=0, Q=3, H=2），严格区分于查表行序 EC_INDEX。",
+      "source_span": [
+        45,
+        45
+      ],
+      "source_hash": "sha256:d764cbefaa07c62cd278152b8bc76301ccd4935a4e7b1200de702dc2def1ea5d",
+      "source_anchor": "const EC_FORMAT_BITS: Record<QrEcLevel, number> = { L: 1, M: 0, Q: 3, H: 2 };"
+    },
+    {
+      "item": "QrResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        47,
+        55
+      ],
+      "tree_path": "interface.QrResult",
+      "source_hash": "sha256:e8323a88b58dd977c5c5910f22ee0817f8751ff2278edbc788eed41365b3bef3",
+      "source_anchor": "export interface QrResult {"
+    },
+    {
+      "item": "RsBlock",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        57,
+        60
+      ],
+      "tree_path": "interface.RsBlock",
+      "source_hash": "sha256:8d27e5f554042f6ebbc3af9b6e465e31d634eb15e676b7955b356da3453f38da",
+      "source_anchor": "interface RsBlock {"
+    },
+    {
+      "item": "rsBlocks",
+      "reviewed": true,
+      "intent": "查 QR_RS_BLOCKS 展开指定版本与纠错级别的 Reed-Solomon 块容量列表（按 L/M/Q/H 行序索引）。",
+      "source_span": [
+        62,
+        72
+      ],
+      "tree_path": "fn.rsBlocks",
+      "source_hash": "sha256:3604b0e8e65fcec2767421384f09c3141a86fc3bc43280a35171b0481a60d54a",
+      "source_anchor": "function rsBlocks(version: number, level: QrEcLevel): RsBlock[] {"
+    },
+    {
+      "item": "countBits",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        75,
+        77
+      ],
+      "tree_path": "fn.countBits",
+      "source_hash": "sha256:d47ecf4a0708c0f1682c30b71792bda560b6cb58ddad961a8624b9b3deb02432",
+      "source_anchor": "function countBits(version: number): number {"
+    },
+    {
+      "item": "utf8",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        80,
+        82
+      ],
+      "tree_path": "fn.utf8",
+      "source_hash": "sha256:385197269250db652f81d167ad69b3947e2f362183548ab5b5afdf8c5bce3e16",
+      "source_anchor": "function utf8(text: string): Uint8Array {"
+    },
+    {
+      "item": "BitBuffer",
+      "reviewed": true,
+      "intent": "按大端位序追加比特流并打包为字节数组的位缓冲辅助类。",
+      "source_span": [
+        86,
+        104
+      ],
+      "tree_path": "class.BitBuffer",
+      "source_hash": "sha256:320a9cec9274d8d037dd9a315b01dedc2d4d40f7cdaf127ef093c3a42b28669c",
+      "source_anchor": "class BitBuffer {"
+    },
+    {
+      "item": "BitBuffer::put",
+      "reviewed": true,
+      "intent": "将 value 的低 len 位按从高位到低位依次写入位缓冲。",
+      "source_span": [
+        89,
+        91
+      ],
+      "tree_path": "class.BitBuffer::method.put",
+      "source_hash": "sha256:050b079df15b7455cff7a7e58dd7f23ba24309eef7566ecfe4b94deb377d4e20",
+      "source_anchor": "  put(value: number, len: number): void {"
+    },
+    {
+      "item": "BitBuffer::length",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        93,
+        95
+      ],
+      "tree_path": "class.BitBuffer::method.length",
+      "source_hash": "sha256:fc1183d79f8b1e790368d27e7880ff7a55547fe7c0ee1755ac55f1f72b155c9e",
+      "source_anchor": "  get length(): number {"
+    },
+    {
+      "item": "BitBuffer::toBytes",
+      "reviewed": true,
+      "intent": "将缓冲比特按每 8 位高位在前打包为 Uint8Array。",
+      "source_span": [
+        97,
+        103
+      ],
+      "tree_path": "class.BitBuffer::method.toBytes",
+      "source_hash": "sha256:e421d04965193d2787d0ea60629bc3c13cb6c6189dfbd9f5064f2d8edfcef4dc",
+      "source_anchor": "  toBytes(): Uint8Array {"
+    },
+    {
+      "item": "qrCodewords",
+      "reviewed": true,
+      "intent": "按 byte 模式编码 UTF-8 内容（自动选最小容纳版本 1..40，超版本 40 时硬截断并标记 truncated），补终止符与 0xEC/0x11 交替填充，在 GF256_QR 上分块生成 RS 校验码并按列交织输出最终码字序列。",
+      "source_span": [
+        113,
+        183
+      ],
+      "tree_path": "fn.qrCodewords",
+      "source_hash": "sha256:cc92a78d4d2c39e5341f4fb435499a02c777143c3ddc551a8bf7dde8f4836304",
+      "source_anchor": "export function qrCodewords("
+    },
+    {
+      "item": "bchDigit",
+      "reviewed": true,
+      "intent": "计算非零整数的最高有效位位数（供 BCH 多项式除法对齐阶次）。",
+      "source_span": [
+        191,
+        198
+      ],
+      "tree_path": "fn.bchDigit",
+      "source_hash": "sha256:7437bfe53cd958041f74f671d77fcaa95ca17567d3ce38b76fd764c4fd96d282",
+      "source_anchor": "function bchDigit(v: number): number {"
+    },
+    {
+      "item": "bchTypeInfo",
+      "reviewed": true,
+      "intent": "计算 5 位格式信息（2 位纠错级 + 3 位掩码号）的 BCH(15,5) 编码并异或标准掩码 G15_MASK。",
+      "source_span": [
+        200,
+        204
+      ],
+      "tree_path": "fn.bchTypeInfo",
+      "source_hash": "sha256:839a334ef0a3acb2c990691be226d33c98c2800f7acbdba360050ff1c01f3d00",
+      "source_anchor": "function bchTypeInfo(value: number): number {"
+    },
+    {
+      "item": "bchTypeNumber",
+      "reviewed": true,
+      "intent": "为版本 >=7 计算 6 位版本号的 BCH(18,6) 版本信息编码。",
+      "source_span": [
+        206,
+        210
+      ],
+      "tree_path": "fn.bchTypeNumber",
+      "source_hash": "sha256:1803ae97075dc0fa52b1724801c16b1d59a5823324763b0aa23e9c97971c31a6",
+      "source_anchor": "function bchTypeNumber(value: number): number {"
+    },
+    {
+      "item": "maskBit",
+      "reviewed": true,
+      "intent": "计算 QR 标准 0..7 号数据掩码在行列 (i, j) 处是否需要翻转模块。",
+      "source_span": [
+        213,
+        232
+      ],
+      "tree_path": "fn.maskBit",
+      "source_hash": "sha256:06e92a6217a3e61d7808bc2b81b98339f58012b5c8a63d42777c5638860ac877",
+      "source_anchor": "export function maskBit(pattern: number, i: number, j: number): boolean {"
+    },
+    {
+      "item": "Grid",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        234,
+        238
+      ],
+      "tree_path": "interface.Grid",
+      "source_hash": "sha256:da769aa9b5cffea9926475753f4b95c8b486017eacd1c5cc41d10ba84f0b890c",
+      "source_anchor": "interface Grid {"
+    },
+    {
+      "item": "probePattern",
+      "reviewed": true,
+      "intent": "在指定左上角位置绘制 7×7 定位探测图形及外围 1 模块空白分隔符。",
+      "source_span": [
+        240,
+        253
+      ],
+      "tree_path": "fn.probePattern",
+      "source_hash": "sha256:06d8ea655b7271644dd95f7f9d3011310b3f0cb9fe2f55392d43aa46028aefc1",
+      "source_anchor": "function probePattern(g: Grid, row: number, col: number): void {"
+    },
+    {
+      "item": "alignmentPattern",
+      "reviewed": true,
+      "intent": "按 QR_PATTERN_POSITIONS 在未占用的位置绘制 5×5 对齐图形。",
+      "source_span": [
+        255,
+        268
+      ],
+      "tree_path": "fn.alignmentPattern",
+      "source_hash": "sha256:33cc5d9c43e7d392139f4d7d76f2e7cdfcaca719c30d90f9b7042d12fd81183f",
+      "source_anchor": "function alignmentPattern(g: Grid, version: number): void {"
+    },
+    {
+      "item": "timingPattern",
+      "reviewed": true,
+      "intent": "在第 6 行与第 6 列定位图形之间的未占格绘制黑白交替定时图形。",
+      "source_span": [
+        270,
+        280
+      ],
+      "tree_path": "fn.timingPattern",
+      "source_hash": "sha256:f0e64e5310b3a56b38a9819fb9405357c81de02fdba483ce1a11c8f198930431",
+      "source_anchor": "function timingPattern(g: Grid): void {"
+    },
+    {
+      "item": "typeInfo",
+      "reviewed": true,
+      "intent": "使用 EC_FORMAT_BITS（L=1/M=0/Q=3/H=2）计算并写入两份 15 位格式信息及固定黑模块（test=true 时清为白以供掩码评分）。",
+      "source_span": [
+        282,
+        298
+      ],
+      "tree_path": "fn.typeInfo",
+      "source_hash": "sha256:252a7ddd65618e937afc66aee4391bc4059883b4f35bc89b7643f042b06c23d2",
+      "source_anchor": "function typeInfo(g: Grid, level: QrEcLevel, mask: number, test: boolean): void {"
+    },
+    {
+      "item": "typeNumber",
+      "reviewed": true,
+      "intent": "在版本 >=7 时向右上角与左下角写入两份 18 位版本信息。",
+      "source_span": [
+        300,
+        308
+      ],
+      "tree_path": "fn.typeNumber",
+      "source_hash": "sha256:522cfffc6b1fbfa19d84043dd2d7bfb6482cb0fa256962e8a9ff0d7d9371f266",
+      "source_anchor": "function typeNumber(g: Grid, version: number, test: boolean): void {"
+    },
+    {
+      "item": "mapData",
+      "reviewed": true,
+      "intent": "从右下角起以每两列一组跳过第 6 列定时图形的之字形路径将码字比特铺入未占区并应用指定掩码。",
+      "source_span": [
+        311,
+        340
+      ],
+      "tree_path": "fn.mapData",
+      "source_hash": "sha256:7f476e1741f4754a4b9426910ccdae31db5c54809c2524db551a1ebaf1363eab",
+      "source_anchor": "function mapData(g: Grid, data: Uint8Array, mask: number): void {"
+    },
+    {
+      "item": "buildGrid",
+      "reviewed": true,
+      "intent": "装配指定版本、纠错级、掩码与码字数据的完整 QR 矩阵（探测/对齐/定时/格式/版本/数据）。",
+      "source_span": [
+        342,
+        360
+      ],
+      "tree_path": "fn.buildGrid",
+      "source_hash": "sha256:3b20be553ca8bd1304a14b77adcecf3745aa3916569361702d2d4abe68d63c00",
+      "source_anchor": "function buildGrid("
+    },
+    {
+      "item": "lostPoint",
+      "reviewed": true,
+      "intent": "按 ISO/IEC 18004 四项惩罚规则（同色邻域、2×2 同色块、1:1:3:1:1 伪定位图形、黑白比例偏离 50%）计算掩码失分（与 qrcode-generator 同口径）。",
+      "source_span": [
+        363,
+        434
+      ],
+      "tree_path": "fn.lostPoint",
+      "source_hash": "sha256:a3835b768fb5c5eeac8c961c58bac9f7057187404374038257ad45180be460a6",
+      "source_anchor": "export function lostPoint(g: Grid): number {"
+    },
+    {
+      "item": "encodeQr",
+      "reviewed": true,
+      "intent": "QR Code 完整标准编码入口：生成码字后遍历 0..7 号掩码选取 lostPoint 最低者构建矩阵并转为 DARK/LIGHT ModuleMatrix。",
+      "source_span": [
+        437,
+        458
+      ],
+      "tree_path": "fn.encodeQr",
+      "source_hash": "sha256:1984fb8b5a6d7a5247ae808a2e77c6e1eab99e04ffc46694c1e840a292fbdca7",
+      "source_anchor": "export function encodeQr(content: string, level: QrEcLevel = 'M'): QrResult {"
+    }
+  ]
+}

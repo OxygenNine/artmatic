@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "newton.ts",
+  "specs": [
+    {
+      "item": "NEWTON_FRAG",
+      "reviewed": true,
+      "intent": "牛顿分形片段着色器（不含 ALGO_HEAD）：对 f(z)=z^n-1 执行松弛牛顿迭代 z-=u_relax*cdiv(zn-1,dz)，用 cdiv 显式复数除法与 r<1e-12 保护的极坐标 cpow 计算幂次；通过幅角 atan(z.y,z.x)*n/(2π) 归类最近单位根，支持吸引域(root/n 亮度按迭代步衰减)、收敛速度(i/maxIter)与平滑距离(log|z-root|/log(tol))三种着色，以及双色、余弦、色轮三种调色板，发散像素落回 u_colorA。",
+      "source_span": [
+        41,
+        130
+      ],
+      "source_hash": "sha256:50e8b29ad447d2d45d89d0027c2b27e97622965bdcb3c8269209dae5d6c6d098",
+      "source_anchor": "export const NEWTON_FRAG = `"
+    },
+    {
+      "item": "newtonDef",
+      "reviewed": true,
+      "intent": "注册牛顿分形 realtime 生成器（id: newton）：暴露幂次 power(2..8 默认3)、松弛系数 relax(0.4..1.4 默认1)、最大迭代 maxIter(16..400 默认96)、收敛半径 tol(默认0.001 派发夹在[1e-6,0.25])、发散半径 bail(默认64 夹>=1.5)、中心 cx/cy、指数缩放 zoom(u_zoom=2^zoom)、着色/调色板下拉与相位 cycle（仅余弦/色轮可见）、双色 colorA/colorB 与 intResParam；setUniforms 按整型/浮点/线性 RGB 派发全部 uniform。",
+      "source_span": [
+        135,
+        227
+      ],
+      "source_hash": "sha256:2c18f59d595d915242119f76dab256be13b268badde579a9bdf78cdf20288391",
+      "source_anchor": "export const newtonDef: GeneratorDef = {"
+    }
+  ]
+}

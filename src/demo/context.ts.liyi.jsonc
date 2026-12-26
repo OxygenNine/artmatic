@@ -1,0 +1,127 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "context.ts",
+  "specs": [
+    {
+      "item": "DemoSandbox",
+      "reviewed": true,
+      "intent": "范例沙盒运行实例接口，持有隔离的内存工程 store、素材仓、离屏渲染器与播放头，不触碰用户工程与磁盘。",
+      "source_span": [
+        43,
+        54
+      ],
+      "tree_path": "interface.DemoSandbox",
+      "source_hash": "sha256:a448a0a74797f4b5095a74d48edaef3adde1ff3878844bc2115ec58fb223ff47",
+      "source_anchor": "export interface DemoSandbox {"
+    },
+    {
+      "item": "DemoAwareOptions",
+      "reviewed": true,
+      "intent": "createDemoAwareContext 的依赖注入选项，支持单测注入假沙盒工厂与索引/检索实现。",
+      "source_span": [
+        56,
+        65
+      ],
+      "tree_path": "interface.DemoAwareOptions",
+      "source_hash": "sha256:653012577f6bb5f903a78ba3eaa9df64135a3f544a3518332ef1140b927c3fcb",
+      "source_anchor": "export interface DemoAwareOptions {"
+    },
+    {
+      "item": "publicMeta",
+      "reviewed": true,
+      "intent": "从内部 DemoMeta 剥离 assets 字段，转换为对外暴露的 DemoMetaView。",
+      "source_span": [
+        67,
+        78
+      ],
+      "tree_path": "fn.publicMeta",
+      "source_hash": "sha256:9bfe2e055fb5856c5c2995d33a6e40733c439f5e6eebaf589a36398f300577cd",
+      "source_anchor": "function publicMeta(m: DemoMeta): DemoMetaView {"
+    },
+    {
+      "item": "openView",
+      "reviewed": true,
+      "intent": "组装打开沙盒后的摘要视图 DemoOpenView，统计工程轨道数与总片段数并标记 sandbox: true。",
+      "source_span": [
+        80,
+        93
+      ],
+      "tree_path": "fn.openView",
+      "source_hash": "sha256:3a593969489790c5a4f33111f4a8ee0443688ef28742312973f7f39f74c5aaa0",
+      "source_anchor": "function openView(meta: DemoMeta, project: Project): DemoOpenView {"
+    },
+    {
+      "item": "createDemoAwareContext",
+      "reviewed": true,
+      "intent": "包装基础 ControlContext，在沙盒激活期间将 store/assets/renderer/capture/playT/音频/threeRuntime 路由至沙盒，同时保持 getHomeStore 指向用户工程并屏蔽手势/打字取消与排版激活片段。",
+      "source_span": [
+        100,
+        244
+      ],
+      "tree_path": "fn.createDemoAwareContext",
+      "source_hash": "sha256:6d5a8aa52208840b97618fd1769dcf2c88030d7480bcd88f0e8fd31d9fb5b48b",
+      "source_anchor": "export function createDemoAwareContext(base: ControlContext, opts: DemoAwareOptions): ControlContext {"
+    },
+    {
+      "item": "createDemoAwareContext::index",
+      "reviewed": true,
+      "intent": "读取全部内置范例的公共元数据列表，加载异常时包装为 internal ControlFailure。",
+      "source_span": [
+        109,
+        119
+      ],
+      "tree_path": "fn.createDemoAwareContext::method.index",
+      "source_hash": "sha256:216305f1a303ee9142fd04aa21806785f1365307d8748b2e993dd5ee9c928bdb",
+      "source_anchor": "    async index() {"
+    },
+    {
+      "item": "createDemoAwareContext::search",
+      "reviewed": true,
+      "intent": "检索并分页内置范例列表，并在结果中附带当前激活的沙盒 id。",
+      "source_span": [
+        121,
+        133
+      ],
+      "tree_path": "fn.createDemoAwareContext::method.search",
+      "source_hash": "sha256:50a87bcffa03654613088bf13ffe5bbbea67b22df2fc0a704fb224c1a38ebb19",
+      "source_anchor": "    async search(query = {}) {"
+    },
+    {
+      "item": "createDemoAwareContext::open",
+      "reviewed": true,
+      "intent": "校验互斥状态（已激活或正在打开时拒收）后加载指定范例并创建沙盒实例，将内部加载/就绪异常映射为对应 ControlFailure。",
+      "source_span": [
+        135,
+        190
+      ],
+      "tree_path": "fn.createDemoAwareContext::method.open",
+      "source_hash": "sha256:0dd44061fc9dd48959c754f93e499352d4c01b1f4ebe9edc51dc3fbd8decae00",
+      "source_anchor": "    async open(id) {"
+    },
+    {
+      "item": "createDemoAwareContext::close",
+      "reviewed": true,
+      "intent": "等待进行中的 open 完成后释放当前激活沙盒资源并恢复路由到用户工程。",
+      "source_span": [
+        192,
+        206
+      ],
+      "tree_path": "fn.createDemoAwareContext::method.close",
+      "source_hash": "sha256:a3b20f61ae6d7e1cabe896a432a222c115125d0ec79697cf50375fbdb4674c9d",
+      "source_anchor": "    async close() {"
+    },
+    {
+      "item": "createDemoAwareContext::active",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        208,
+        210
+      ],
+      "tree_path": "fn.createDemoAwareContext::method.active",
+      "source_hash": "sha256:63a70bf83f30b5cfa72f4b7d497f883bc3e5c379ad28593c0f201bf0c1c6d3bb",
+      "source_anchor": "    active() {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "halftone.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "旋转半调网屏着色器（opaqueOutput: true）：按 u_angle 旋转像素坐标并对 Rec.601 亮度应用 u_contrast；u_mode == 2（lines）生成主次正交正弦刻线，u_mode == 0（dots）按 sqrt(1 - lum) * 0.7071 半径绘制抗锯齿圆点；经 u_invert 反转后以源色 src 为墨色混在纯白纸底上，alpha 固定为 1.0。",
+      "source_span": [
+        15,
+        58
+      ],
+      "source_hash": "sha256:09964da65d64b683967deb9a84b08244c08c1c0af27d9d5458da2c7c3af47e11",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

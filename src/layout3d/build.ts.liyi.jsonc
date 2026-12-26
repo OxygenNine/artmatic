@@ -1,0 +1,499 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "build.ts",
+  "specs": [
+    {
+      "item": "LayoutStyle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        43,
+        43
+      ],
+      "tree_path": "type.LayoutStyle",
+      "source_hash": "sha256:c59f4264851bd37a8d2d3ac087eb4817203fe8b688ac43c792da501ac2f168df",
+      "source_anchor": "export type LayoutStyle = 'default' | 'unlit' | 'wireframe';"
+    },
+    {
+      "item": "LayoutStats",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        52
+      ],
+      "tree_path": "interface.LayoutStats",
+      "source_hash": "sha256:18119e58bb65744dc146ba6955a9605559c00b0aa83f39857f0764d431fcec69",
+      "source_anchor": "export interface LayoutStats {"
+    },
+    {
+      "item": "GeometryCache",
+      "reviewed": true,
+      "intent": "几何（默认上限 160）与材质（上限 64）的缓存容器，统一持有资源并在 LRU 淘汰或 dispose() 时释放。",
+      "source_span": [
+        55,
+        98
+      ],
+      "tree_path": "class.GeometryCache",
+      "source_hash": "sha256:dde9deaabcd3e598caf12e8283a666490ec2ab4d31fedcce200875b0a70cae5b",
+      "source_anchor": "export class GeometryCache {"
+    },
+    {
+      "item": "GeometryCache::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        59,
+        59
+      ],
+      "tree_path": "class.GeometryCache::method.constructor",
+      "source_hash": "sha256:45f6d51c95ed577a417f6b1774c5b4117b46f41bf606123a071ec46119ad1bae",
+      "source_anchor": "  constructor(private readonly limit = 160) {}"
+    },
+    {
+      "item": "GeometryCache::geometry",
+      "reviewed": true,
+      "intent": "按键缓存或构建 BuiltGeometry，命中时刷新 LRU 位置，超出 limit 时淘汰并 dispose 最久未使用项。",
+      "source_span": [
+        61,
+        77
+      ],
+      "tree_path": "class.GeometryCache::method.geometry",
+      "source_hash": "sha256:162eb6164ee22c810f1239fa6deeb14a3da0e11aa69eb00095b014dabfe1b478",
+      "source_anchor": "  geometry(key: string, make: () => BuiltGeometry): BuiltGeometry {"
+    },
+    {
+      "item": "GeometryCache::material",
+      "reviewed": true,
+      "intent": "按键缓存或创建 THREE.Material，超出 64 条时按 FIFO 淘汰并 dispose。",
+      "source_span": [
+        79,
+        90
+      ],
+      "tree_path": "class.GeometryCache::method.material",
+      "source_hash": "sha256:08c16f5ceab7100f2467879d956f0228dddd334c5e705867d2d3f9fb76f14b8e",
+      "source_anchor": "  material(key: string, make: () => THREE.Material): THREE.Material {"
+    },
+    {
+      "item": "GeometryCache::dispose",
+      "reviewed": true,
+      "intent": "释放缓存内全部几何与材质并清空映射。",
+      "source_span": [
+        92,
+        97
+      ],
+      "tree_path": "class.GeometryCache::method.dispose",
+      "source_hash": "sha256:8092e92ca22786d9c15d4aee1b1f3640c810998726f166d9ffe48d3dfc8a59d9",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "BuiltLayout",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        100,
+        108
+      ],
+      "tree_path": "interface.BuiltLayout",
+      "source_hash": "sha256:963394c1c2409f20e9930552bd445bdb4b26433b91b3f79296e829ef81b9c84e",
+      "source_anchor": "export interface BuiltLayout {"
+    },
+    {
+      "item": "nodeSeed",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        111,
+        113
+      ],
+      "tree_path": "fn.nodeSeed",
+      "source_hash": "sha256:25687e98d45396509fbd6f5cb154cf58b2ea23652a0cea7749168b23323f999a",
+      "source_anchor": "export function nodeSeed(docSeed: number, nodeId: string): number {"
+    },
+    {
+      "item": "Sig",
+      "reviewed": true,
+      "intent": "基于 FNV-1a 变体的轻量级滚动签名哈希构造器。",
+      "source_span": [
+        118,
+        135
+      ],
+      "tree_path": "class.Sig",
+      "source_hash": "sha256:1ff51b750f20ec51512b9e720a4fd1ee02937b883e4901b7a35d8f82214cf9de",
+      "source_anchor": "class Sig {"
+    },
+    {
+      "item": "Sig::add",
+      "reviewed": true,
+      "intent": "将数值（保留 4 位小数）、字符串或布尔连同分隔字节混入 FNV-1a 状态。",
+      "source_span": [
+        121,
+        130
+      ],
+      "tree_path": "class.Sig::method.add",
+      "source_hash": "sha256:04a5e59452c6eadc4bcf5b5cbba3b19f311cdd345c0668611eee1a6cbe0adde5",
+      "source_anchor": "  add(v: string | number | boolean): this {"
+    },
+    {
+      "item": "Sig::value",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        132,
+        134
+      ],
+      "tree_path": "class.Sig::method.value",
+      "source_hash": "sha256:cb34d834b624ad960c5195c62828d7ac0873b6959b9024b15c64cf855df332ff",
+      "source_anchor": "  get value(): string {"
+    },
+    {
+      "item": "addTransform",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        137,
+        141
+      ],
+      "tree_path": "fn.addTransform",
+      "source_hash": "sha256:5ac8872df5deef7e37b73af775a9b13e795ef8253c1fdb29590210ce9c90a2e2",
+      "source_anchor": "function addTransform(sig: Sig, n: LayoutNode): void {"
+    },
+    {
+      "item": "addMaterial",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        143,
+        146
+      ],
+      "tree_path": "fn.addMaterial",
+      "source_hash": "sha256:cd9e8fb85a445864d20d6767b5bd8d0bf87013311d3702e133d07338ba14690e",
+      "source_anchor": "function addMaterial(sig: Sig, m: LayoutMaterial): void {"
+    },
+    {
+      "item": "meshHash",
+      "reviewed": true,
+      "intent": "将可编辑网格顶点量化到 1e-4 并连同面索引做 FNV-1a 哈希生成几何缓存键。",
+      "source_span": [
+        154,
+        169
+      ],
+      "tree_path": "fn.meshHash",
+      "source_hash": "sha256:6cac053b56924c8c61b2197cbbb25c453fa8a51e8534dde94dcf092166f7205e",
+      "source_anchor": "export function meshHash(node: LayoutMesh): string {"
+    },
+    {
+      "item": "nodeSignature",
+      "reviewed": true,
+      "intent": "递归计算节点子树签名（含 docSeed）；支持通过 material:false 跳过材质、lightParams:false 跳过元素光源以隔离视口局部更新。",
+      "source_span": [
+        177,
+        229
+      ],
+      "tree_path": "fn.nodeSignature",
+      "source_hash": "sha256:ea17ff67aaa1fe3450b22c90242fc072bfd3231ae8170a532d066261cafd4819",
+      "source_anchor": "export function nodeSignature("
+    },
+    {
+      "item": "docSignature",
+      "reviewed": true,
+      "intent": "计算整份草稿签名（含种子、场景光照、相机及全部根节点），透传 lightParams 选项。",
+      "source_span": [
+        238,
+        248
+      ],
+      "tree_path": "fn.docSignature",
+      "source_hash": "sha256:5b796501559661ea6869bfd14d3523cc8ff21e4b007ee623b09038abf37881df",
+      "source_anchor": "export function docSignature(doc: Layout3DDoc, opts: { lightParams?: boolean } = {}): string {"
+    },
+    {
+      "item": "elementLightSignature",
+      "reviewed": true,
+      "intent": "仅遍历全部 kind:'light' 节点，结合 id、变换与灯光参数计算元素光源签名。",
+      "source_span": [
+        251,
+        259
+      ],
+      "tree_path": "fn.elementLightSignature",
+      "source_hash": "sha256:f86b9263876c765ff8640a832403c3222b0f235489cdde6243f0e03a5fe8be36",
+      "source_anchor": "export function elementLightSignature(doc: Layout3DDoc): string {"
+    },
+    {
+      "item": "addLightSignature",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        261,
+        263
+      ],
+      "tree_path": "fn.addLightSignature",
+      "source_hash": "sha256:e7133d82877c3c3b33320d7f6d8cfbdd33c41a8f72afebf19b37fcb36d3038fb",
+      "source_anchor": "function addLightSignature(sig: Sig, l: LayoutLightSettings): void {"
+    },
+    {
+      "item": "walkLights",
+      "reviewed": true,
+      "intent": "深度优先遍历节点树并对所有 kind:'light' 节点执行回调（附带父节点）。",
+      "source_span": [
+        266,
+        275
+      ],
+      "tree_path": "fn.walkLights",
+      "source_hash": "sha256:7fb756f04eb6f906099242c7b8c7de593b0aacbfaef5ee1de9e7af54e9ea7c6e",
+      "source_anchor": "export function walkLights(nodes: readonly LayoutNode[], fn: (n: LayoutLight, parent: LayoutNode | null) => void, parent: LayoutNode | null = null): void {"
+    },
+    {
+      "item": "lightAim",
+      "reviewed": true,
+      "intent": "由元素光源位置与 XYZ 欧拉角旋转本地 -Z 方向，算出 [pos, target] 朝向坐标。",
+      "source_span": [
+        284,
+        299
+      ],
+      "tree_path": "fn.lightAim",
+      "source_hash": "sha256:d6d1fa48be4f978da3286ce5a7028f0d433fd7d6c50e99636f114c9231d74d2e",
+      "source_anchor": "export function lightAim(node: LayoutLight): { pos: [number, number, number]; target: [number, number, number] } {"
+    },
+    {
+      "item": "makeElementLight",
+      "reviewed": true,
+      "intent": "将 LayoutLight 构造为 Directional/Spot/PointLight，设置朝向目标、显隐及 isLight/isElementLight/nodeId 标记。",
+      "source_span": [
+        302,
+        337
+      ],
+      "tree_path": "fn.makeElementLight",
+      "source_hash": "sha256:7c3069fe9e7dae8a8d146ed16b376aeefeb27b48f385ac5ebc55f4322ee22896",
+      "source_anchor": "function makeElementLight(node: LayoutLight): THREE.Light {"
+    },
+    {
+      "item": "safeColor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        351,
+        353
+      ],
+      "tree_path": "fn.safeColor",
+      "source_hash": "sha256:827983d54d8a1e6c8cc4ff013d5f9ef9757fc26c44ba557807732f6b7a217324",
+      "source_anchor": "function safeColor(color: string): string {"
+    },
+    {
+      "item": "materialFor",
+      "reviewed": true,
+      "intent": "按颜色、透明、金属/粗糙度、自发光、渲染样式与双面标志缓存并返回 MeshBasicMaterial 或 MeshStandardMaterial（半透明禁用 depthWrite）。",
+      "source_span": [
+        355,
+        383
+      ],
+      "tree_path": "fn.materialFor",
+      "source_hash": "sha256:5ba68be0fff9fc617587cbbf99f8150bb7ee8ebb41f3be7482d9652e1cc7e1b7",
+      "source_anchor": "function materialFor("
+    },
+    {
+      "item": "genSpecs",
+      "reviewed": true,
+      "intent": "收集形状节点下全部未隐藏的 gen 子节点规格列表。",
+      "source_span": [
+        388,
+        395
+      ],
+      "tree_path": "fn.genSpecs",
+      "source_hash": "sha256:ba413aeffad29d0a3f0067ec050f6a3fbbb7f4eed6f7bf29c178086c16a96b9c",
+      "source_anchor": "function genSpecs(node: LayoutShape): GenSpec[] {"
+    },
+    {
+      "item": "shapeGeometry",
+      "reviewed": true,
+      "intent": "规范化形状参数并结合节点种子、轮廓路径哈希与生成器签名在缓存中构建或复用几何。",
+      "source_span": [
+        397,
+        409
+      ],
+      "tree_path": "fn.shapeGeometry",
+      "source_hash": "sha256:03b64af510f88726e45c07a93d5a75bb46a9b1f0f414730ca1484f6774cda4c7",
+      "source_anchor": "function shapeGeometry("
+    },
+    {
+      "item": "hashString",
+      "reviewed": true,
+      "intent": "计算字符串长度与 FNV-1a 十六进制摘要拼接的指纹键。",
+      "source_span": [
+        411,
+        418
+      ],
+      "tree_path": "fn.hashString",
+      "source_hash": "sha256:ec61a31050967c8613b6ebff2373dcd2f1f7f947fa46477933147d72fc44e2c4",
+      "source_anchor": "function hashString(s: string): string {"
+    },
+    {
+      "item": "meshGeometry",
+      "reviewed": true,
+      "intent": "按 meshHash 在缓存中通过 soupToGeometry 构建或复用双面网格几何。",
+      "source_span": [
+        421,
+        426
+      ],
+      "tree_path": "fn.meshGeometry",
+      "source_hash": "sha256:ca3f7fd610ecec312a3d4997421c74d00faadf4c908e0dfb874fd52035d6a7c6",
+      "source_anchor": "function meshGeometry(cache: GeometryCache, node: LayoutMesh): BuiltGeometry {"
+    },
+    {
+      "item": "buildNodeGeometry",
+      "reviewed": true,
+      "intent": "在局部空间构建单个 shape/mesh/bool 节点的几何（不含节点自身变换）。",
+      "source_span": [
+        432,
+        444
+      ],
+      "tree_path": "fn.buildNodeGeometry",
+      "source_hash": "sha256:97bcf20b5164db6d9063ffccc0b145be32d48ac9f47f4a3f0fb2cb00699c90d9",
+      "source_anchor": "export function buildNodeGeometry("
+    },
+    {
+      "item": "flattenParts",
+      "reviewed": true,
+      "intent": "递归将子树摊平为相对父链变换的几何输入列表（忽略 gen 与 light，嵌套 bool 先求值），返回布尔是否未超限。",
+      "source_span": [
+        447,
+        489
+      ],
+      "tree_path": "fn.flattenParts",
+      "source_hash": "sha256:48ec5cfd374549c813b1143c420fa6ad1a737dcdd75b869e1d3e2c8e33fc3885",
+      "source_anchor": "function flattenParts("
+    },
+    {
+      "item": "solveBoolean",
+      "reviewed": true,
+      "intent": "按忽略材质的子树签名缓存布尔节点结果，摊平子节点后调用 booleanGeometry。",
+      "source_span": [
+        492,
+        511
+      ],
+      "tree_path": "fn.solveBoolean",
+      "source_hash": "sha256:d2780dbeccf22f558ac75c37e635c156103745f4ea11bce099f936848325d16a",
+      "source_anchor": "function solveBoolean("
+    },
+    {
+      "item": "BuildOpts",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        515,
+        518
+      ],
+      "tree_path": "interface.BuildOpts",
+      "source_hash": "sha256:4536f6e62facd71be4df89f992eddf046e771e0a3e06c5a8174fac6c542aa20d",
+      "source_anchor": "export interface BuildOpts {"
+    },
+    {
+      "item": "buildLayoutScene",
+      "reviewed": true,
+      "intent": "将 Layout3DDoc 递归构建为 THREE.Group 场景树、相机、nodeId 映射与统计信息，并安装场景灯光与元素光源。",
+      "source_span": [
+        520,
+        607
+      ],
+      "tree_path": "fn.buildLayoutScene",
+      "source_hash": "sha256:b70e5aaf4f01f6a78f29e02b12e8431542c4032497380c7f3aaeda40abee4036",
+      "source_anchor": "export function buildLayoutScene(doc: Layout3DDoc, opts: BuildOpts): BuiltLayout {"
+    },
+    {
+      "item": "buildLayoutScene::dispose",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        602,
+        605
+      ],
+      "tree_path": "fn.buildLayoutScene::method.dispose",
+      "source_hash": "sha256:bca25a1a43fbb30d830e8025f3511a7a16ddaa93a3d6a40923e8315be0735c5d",
+      "source_anchor": "    dispose() {"
+    },
+    {
+      "item": "makeCamera",
+      "reviewed": true,
+      "intent": "按文档相机配置与宽高比创建透视或正交相机，应用位置、目标点与滚转角并刷新矩阵。",
+      "source_span": [
+        610,
+        632
+      ],
+      "tree_path": "fn.makeCamera",
+      "source_hash": "sha256:767ebbc3bcc7fcbe573a9b61377b6e1b3cb7dafff1cdb8d504c0447982a75eac",
+      "source_anchor": "export function makeCamera("
+    },
+    {
+      "item": "applyLighting",
+      "reviewed": true,
+      "intent": "添加太阳平行光、向 0xbfd4ff 插值 0.65 的反向冷色补光及环境光到根节点并打上 isLight 标记。",
+      "source_span": [
+        635,
+        668
+      ],
+      "tree_path": "fn.applyLighting",
+      "source_hash": "sha256:35fa7b6ad2615bcca3d1b009bf4db737ac809fe63f749b8f116624d766288d7d",
+      "source_anchor": "export function applyLighting(root: THREE.Object3D, doc: Layout3DDoc): void {"
+    },
+    {
+      "item": "patchElementLight",
+      "reviewed": true,
+      "intent": "原地更新既有 THREE.Light 的颜色、强度、显隐、位置、目标点与衰减/聚光参数。",
+      "source_span": [
+        671,
+        691
+      ],
+      "tree_path": "fn.patchElementLight",
+      "source_hash": "sha256:26531126a72a639c74a3046e05ca35649e262dbc9426e163e259e95b055ebfd2",
+      "source_anchor": "function patchElementLight(light: THREE.Light, node: LayoutLight): void {"
+    },
+    {
+      "item": "lightKindOf",
+      "reviewed": true,
+      "intent": "识别 THREE.Object3D 对应的 LayoutLightType，非光源返回 null。",
+      "source_span": [
+        694,
+        699
+      ],
+      "tree_path": "fn.lightKindOf",
+      "source_hash": "sha256:70256bd3d7ed805a30022580e50cda2ba022c1bab8c6225a3070001f38c8792c",
+      "source_anchor": "function lightKindOf(light: THREE.Object3D): LayoutLightSettings['type'] | null {"
+    },
+    {
+      "item": "dropLight",
+      "reviewed": true,
+      "intent": "从场景父级卸载元素光源及其 target 对象并从 objects 映射移除。",
+      "source_span": [
+        701,
+        706
+      ],
+      "tree_path": "fn.dropLight",
+      "source_hash": "sha256:36e85c4ff5f2a5ce302dd47826aa35a7bb36989e4eb096c1f8aa5a4a4e019b0d",
+      "source_anchor": "function dropLight(objects: Map<string, THREE.Object3D>, id: string, light: THREE.Object3D): void {"
+    },
+    {
+      "item": "applyElementLights",
+      "reviewed": true,
+      "intent": "增量同步根与组内的元素光源到对象树：同类型同父节点原地更新以保持 gizmo，类型或父节点变化及已删除光源则销毁重建。",
+      "source_span": [
+        719,
+        760
+      ],
+      "tree_path": "fn.applyElementLights",
+      "source_hash": "sha256:1d22f1efff7db90e2db00460ffc50343833006c6de8279cfe5484b2f98ac31a0",
+      "source_anchor": "export function applyElementLights("
+    },
+    {
+      "item": "boundsOf",
+      "reviewed": true,
+      "intent": "合并指定节点 id 列表对应 Three 对象的世界空间包围盒（跳过空盒）。",
+      "source_span": [
+        768,
+        779
+      ],
+      "tree_path": "fn.boundsOf",
+      "source_hash": "sha256:7bb1c3d16e62f44432983962118b13cf705b43eb085089028403f71b738fd0f3",
+      "source_anchor": "export function boundsOf(objects: Map<string, THREE.Object3D>, ids: readonly string[]): THREE.Box3 {"
+    }
+  ]
+}

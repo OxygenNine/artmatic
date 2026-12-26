@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shortcuts.ts",
+  "specs": [
+    {
+      "item": "shortcuts",
+      "reviewed": true,
+      "intent": "快捷键面板中文文案表（sc.*），涵盖 8 个功能分组标题（sc.group.*）、键盘按键与鼠标手势名（sc.key.*，含不同快捷键方案的切分键），以及对应的功能描述列文案。",
+      "source_span": [
+        15,
+        145
+      ],
+      "source_hash": "sha256:58db78a9b0dd82364f275f9ffc0a898f58184b259114cbd9b9e373e50a1265b0",
+      "source_anchor": "export const shortcuts = {"
+    }
+  ]
+}

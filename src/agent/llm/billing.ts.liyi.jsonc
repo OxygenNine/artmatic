@@ -1,0 +1,268 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "billing.ts",
+  "specs": [
+    {
+      "item": "TokenPrice",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        39
+      ],
+      "tree_path": "interface.TokenPrice",
+      "source_hash": "sha256:bc61486586f936c855e89ff249c33bf9e69eb521d2ecd5de1db0dde17f28afc1",
+      "source_anchor": "export interface TokenPrice {"
+    },
+    {
+      "item": "PriceEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        46
+      ],
+      "tree_path": "interface.PriceEntry",
+      "source_hash": "sha256:7f0ee9885753b665c2a2d032a9ba9cb074205b4336b441860809136ba846c027",
+      "source_anchor": "export interface PriceEntry {"
+    },
+    {
+      "item": "PriceBook",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        48,
+        53
+      ],
+      "tree_path": "interface.PriceBook",
+      "source_hash": "sha256:8cf9787f8ff0cc8611b890a26c1adfeaaf900c4e349ca7801baa676bf3d9496b",
+      "source_anchor": "export interface PriceBook {"
+    },
+    {
+      "item": "PRICE_BOOKS",
+      "reviewed": true,
+      "intent": "按 providerId 索引的静态价目表（含货币单位、各模型前缀的峰/谷单价及按次计费的 search/fetch 单价）。",
+      "source_span": [
+        60,
+        84
+      ],
+      "source_hash": "sha256:ba204ec18189b37b8112603a507e80639febc7f6596749c040ab950a85c6d7ca",
+      "source_anchor": "export const PRICE_BOOKS: Readonly<Record<string, PriceBook>> = {"
+    },
+    {
+      "item": "priceEntryOf",
+      "reviewed": true,
+      "intent": "在 PRICE_BOOKS 中按 model.startsWith(entry.prefix) 最长前缀匹配并返回价格条目与所属价目表，无数据返回 null。",
+      "source_span": [
+        87,
+        96
+      ],
+      "tree_path": "fn.priceEntryOf",
+      "source_hash": "sha256:78d8117b50e0a835144ffa330a589c74ac2c41c0afc02d8ea8b7eef7523240c2",
+      "source_anchor": "export function priceEntryOf(providerId: string, model: string): { entry: PriceEntry; book: PriceBook } | null {"
+    },
+    {
+      "item": "PEAK_WINDOWS",
+      "reviewed": true,
+      "intent": "北京时间工作日高峰时段小时区间（左闭右开：[9, 12) 与 [14, 18)）。",
+      "source_span": [
+        101,
+        104
+      ],
+      "source_hash": "sha256:5616fc10002320afd84736c7163db78a51c269b144224619154de8ebef9cc04b",
+      "source_anchor": "export const PEAK_WINDOWS: readonly (readonly [number, number])[] = ["
+    },
+    {
+      "item": "CN_HOLIDAYS",
+      "reviewed": true,
+      "intent": "中国法定节假日日期集合（YYYY-MM-DD）；默认为空表，未命中时按工作日高峰判定（偏高估）。",
+      "source_span": [
+        116,
+        116
+      ],
+      "source_hash": "sha256:cfbbc991f085dfd2c6ce71b26798f530327c4a5c3b0f8ed3f1ba1d03d0987b60",
+      "source_anchor": "export const CN_HOLIDAYS: ReadonlySet<string> = new Set<string>();"
+    },
+    {
+      "item": "beijingClock",
+      "reviewed": true,
+      "intent": "将毫秒时间戳加上 UTC+8 偏移，返回北京时间下的 YYYY-MM-DD 日期键、星期几（0-6）与小时（0-23）。",
+      "source_span": [
+        119,
+        126
+      ],
+      "tree_path": "fn.beijingClock",
+      "source_hash": "sha256:a91e11225c76fda1df2b7af68fd176561cc56c22e18d17ab02c4d892d9fafaa7",
+      "source_anchor": "export function beijingClock(at: number): { key: string; weekday: number; hour: number } {"
+    },
+    {
+      "item": "isPeak",
+      "reviewed": true,
+      "intent": "判断时间戳对应北京时间是否处于高峰时段：周末与 holidays 集合内全天为 false，工作日落入 PEAK_WINDOWS 返回 true。",
+      "source_span": [
+        133,
+        138
+      ],
+      "tree_path": "fn.isPeak",
+      "source_hash": "sha256:af756e8cf6d4e7a64bde52a7ebb4afd50cedd2046dee911c5d9da2b5fcfd4e93",
+      "source_anchor": "export function isPeak(at: number, holidays: ReadonlySet<string> = CN_HOLIDAYS): boolean {"
+    },
+    {
+      "item": "UsageTokens",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        142,
+        149
+      ],
+      "tree_path": "interface.UsageTokens",
+      "source_hash": "sha256:ea2ed19ab570b3553070c4ac5d3599d68f666db587409819e1a9d6169cc76da7",
+      "source_anchor": "export interface UsageTokens {"
+    },
+    {
+      "item": "tokensOf",
+      "reviewed": true,
+      "intent": "将不同提供商口径的 LlmUsage 归一拆分为 hit/miss/out 三档 token：缺 prompt_tokens 且带 input_tokens/cache_read_input_tokens 时按 Anthropic 减法口径把 input+cache_creation 计为 miss；否则按 prompt_tokens 减去命中缓存计为 miss（下限 0）。",
+      "source_span": [
+        152,
+        175
+      ],
+      "tree_path": "fn.tokensOf",
+      "source_hash": "sha256:9d220a7657f68f58b82173ca4d2f5d8868076b95d9b2cc6152326dc4cb608eac",
+      "source_anchor": "export function tokensOf(usage: LlmUsage | null | undefined): UsageTokens {"
+    },
+    {
+      "item": "PerRequestCounts",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        178,
+        181
+      ],
+      "tree_path": "interface.PerRequestCounts",
+      "source_hash": "sha256:c45d3dd9376d31bd0d80cb679fc1e30ade0b1f03750a52e947816d6abc5c61c5",
+      "source_anchor": "export interface PerRequestCounts {"
+    },
+    {
+      "item": "costOf",
+      "reviewed": true,
+      "intent": "结合时刻峰谷、价目表与按次调用次数估算 TurnCost（保留 6 位小数），无对应价目表或模型前缀时返回 null。",
+      "source_span": [
+        190,
+        220
+      ],
+      "tree_path": "fn.costOf",
+      "source_hash": "sha256:3428d56d39fb6f8ed55ce05b718ddff4f88ecc67041ea7286550aef3e26d6c72",
+      "source_anchor": "export function costOf("
+    },
+    {
+      "item": "round6",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        222,
+        224
+      ],
+      "tree_path": "fn.round6",
+      "source_hash": "sha256:7871d781edcc6ef2011e9e78fc6488e50dc8b96a1a83d0395800da0ff6e4b70e",
+      "source_anchor": "function round6(n: number): number {"
+    },
+    {
+      "item": "currencySymbol",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        227,
+        231
+      ],
+      "tree_path": "fn.currencySymbol",
+      "source_hash": "sha256:a8b138a1ac5a75d691fb477338db0457df492a55fffc2666a207afc8eb475fc9",
+      "source_anchor": "export function currencySymbol(currency: string): string {"
+    },
+    {
+      "item": "BalanceInfo",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        235,
+        241
+      ],
+      "tree_path": "interface.BalanceInfo",
+      "source_hash": "sha256:4b16bee833efe92c2b10ae38f9aaaf78d43472b1d2757571084e02d324c9d483",
+      "source_anchor": "export interface BalanceInfo {"
+    },
+    {
+      "item": "BalanceSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        243,
+        246
+      ],
+      "tree_path": "interface.BalanceSnapshot",
+      "source_hash": "sha256:7e1f20a56291cf6867df9afbf7c24cb2ecc24a94353c85f6a475a289158c4687",
+      "source_anchor": "export interface BalanceSnapshot {"
+    },
+    {
+      "item": "money",
+      "reviewed": true,
+      "intent": "将字符串或数字金额解析为有限浮点数，非有限数或解析失败返回 0。",
+      "source_span": [
+        248,
+        252
+      ],
+      "tree_path": "fn.money",
+      "source_hash": "sha256:c71ab2ed2e965f071437a5cc8205e5221361983d2b2b1fc4f4ebe9b4ce873a51",
+      "source_anchor": "function money(v: unknown): number {"
+    },
+    {
+      "item": "parseBalance",
+      "reviewed": true,
+      "intent": "解析余额响应 JSON 的 balance_infos 数组及 is_available 标记；未解析出任何条目时返回 null。",
+      "source_span": [
+        260,
+        278
+      ],
+      "tree_path": "fn.parseBalance",
+      "source_hash": "sha256:87234a67c126fb5748c964ec6a31ad0cb6310af41dc92188f86286e12325de32",
+      "source_anchor": "export function parseBalance(json: unknown): BalanceSnapshot | null {"
+    },
+    {
+      "item": "BalanceRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        281,
+        284
+      ],
+      "tree_path": "interface.BalanceRequest",
+      "source_hash": "sha256:5ffe26a212e9d84bee9eb59f9a09540368d9ce8de303a2e0cee8923bc0a72df1",
+      "source_anchor": "export interface BalanceRequest {"
+    },
+    {
+      "item": "balanceRequest",
+      "reviewed": true,
+      "intent": "按提供商 apis.balance 与 AuthSpec 构造带鉴权头的 GET 余额请求参数；无余额接口时返回 null。",
+      "source_span": [
+        290,
+        295
+      ],
+      "tree_path": "fn.balanceRequest",
+      "source_hash": "sha256:186b2b511097afaf2dffeac22c4807ac36e8c6bacbb58f83661d4dbd0a0e1287",
+      "source_anchor": "export function balanceRequest(config: LlmConfig): BalanceRequest | null {"
+    },
+    {
+      "item": "fetchBalance",
+      "reviewed": true,
+      "intent": "调用 providerFetch 查询账户余额并解析为 BalanceSnapshot；无余额接口返回 null，缺 key 抛 no-key，非 JSON 或格式异常抛 bad-response。",
+      "source_span": [
+        303,
+        321
+      ],
+      "tree_path": "fn.fetchBalance",
+      "source_hash": "sha256:d2a2ea681c6dea426f20d91e10b3b39764e109dc2f85f60b7a1e56945354725d",
+      "source_anchor": "export async function fetchBalance("
+    }
+  ]
+}

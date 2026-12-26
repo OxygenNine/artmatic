@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-actions.ts",
+  "specs": [
+    {
+      "item": "PickedPlugin",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        33
+      ],
+      "tree_path": "interface.PickedPlugin",
+      "source_hash": "sha256:e1014777c6dd71ffb26343aec63b45e3db38475a541f8b174f5672560c8ab66e",
+      "source_anchor": "export interface PickedPlugin {"
+    },
+    {
+      "item": "pickPluginFile",
+      "reviewed": true,
+      "intent": "调用平台文件选择器选取插件文件并打包为 PickedPlugin，不立即加载也不写盘，用户取消返回 null。",
+      "source_span": [
+        36,
+        40
+      ],
+      "tree_path": "fn.pickPluginFile",
+      "source_hash": "sha256:f3f9680e7575ac26983e4595feb5ed84d2931c844af37cd1498e28ac0dfa8947",
+      "source_anchor": "export async function pickPluginFile(): Promise<PickedPlugin | null> {"
+    },
+    {
+      "item": "confirmImport",
+      "reviewed": true,
+      "intent": "用户确认风险后先通过 host.importBytes 校验并加载插件（失败不写盘仅闪现首条问题）；无工程目录时仅内存加载并提示，有目录时写入 plugins/<id>.js 并标记持久化，写盘失败保留内存态不回滚。",
+      "source_span": [
+        55,
+        85
+      ],
+      "tree_path": "fn.confirmImport",
+      "source_hash": "sha256:f3c7da23ba197a01b99d4c14c5268d471d54eb67689275c94f1efe2caa0209f3",
+      "source_anchor": "export async function confirmImport(pick: PickedPlugin): Promise<void> {"
+    },
+    {
+      "item": "removePlugin",
+      "reviewed": true,
+      "intent": "从运行期宿主注册表与当前工程目录移除指定插件并闪现成功提示。",
+      "source_span": [
+        88,
+        93
+      ],
+      "tree_path": "fn.removePlugin",
+      "source_hash": "sha256:917c9311d5fac8a5a1810d158a83bc4a620d0d6e633d0cd16e895d26e1da9774",
+      "source_anchor": "export async function removePlugin(pluginId: string): Promise<void> {"
+    },
+    {
+      "item": "setPluginEnabled",
+      "reviewed": true,
+      "intent": "启用或停用指定插件（停用通过宿主改文件扩展名），异常时闪现失败提示且不误报成功。",
+      "source_span": [
+        96,
+        115
+      ],
+      "tree_path": "fn.setPluginEnabled",
+      "source_hash": "sha256:11e4aa12b71447ec29341dcff14799c2f88faa677f9ccbe97f84534ae5ab7481",
+      "source_anchor": "export async function setPluginEnabled(pluginId: string, enabled: boolean): Promise<void> {"
+    },
+    {
+      "item": "beginImport",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        118,
+        120
+      ],
+      "tree_path": "fn.beginImport",
+      "source_hash": "sha256:2418c7bc246f4366bc3f796ac4123787ad7b603f3bba39a0320948349b9fdf51",
+      "source_anchor": "export async function beginImport(): Promise<PickedPlugin | null> {"
+    },
+    {
+      "item": "errText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        122,
+        124
+      ],
+      "tree_path": "fn.errText",
+      "source_hash": "sha256:87ebaf98de6a85d421e52de0e307f2ea1739527ed078b115381f51aac1c68202",
+      "source_anchor": "function errText(e: unknown): string {"
+    }
+  ]
+}

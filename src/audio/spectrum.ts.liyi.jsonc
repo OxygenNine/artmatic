@@ -1,0 +1,136 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "spectrum.ts",
+  "specs": [
+    {
+      "item": "SPECTRUM_FPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        23
+      ],
+      "source_hash": "sha256:b695c0778fbb26163ced0f588b1bd20c3fcd7ad49e8bd706a5157ccfbedf0019",
+      "source_anchor": "export const SPECTRUM_FPS = 50;"
+    },
+    {
+      "item": "SPECTRUM_FFT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        25,
+        25
+      ],
+      "source_hash": "sha256:5dc55ddad99f13a0c2a531936c664a86170384309949c90b052946f8dac34c32",
+      "source_anchor": "export const SPECTRUM_FFT = 2048;"
+    },
+    {
+      "item": "SPECTRUM_BINS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:aecb62a362bd0a6969e329b920f29673fe6a84aa7c132539e3509933616d9a25",
+      "source_anchor": "export const SPECTRUM_BINS = (SPECTRUM_FFT >> 1) + 1;"
+    },
+    {
+      "item": "SpectrumTrack",
+      "reviewed": true,
+      "intent": "离线频谱轨接口，暴露帧步长 hopSec、bin 数与总帧数，并通过 at(t, out) 按素材时间无分配填充 0..255 频谱（越界写 0）。",
+      "source_span": [
+        34,
+        47
+      ],
+      "tree_path": "interface.SpectrumTrack",
+      "source_hash": "sha256:3db9e30fcabcc1bcaece097be7f41c0036440d3ce521f5ec743a3ae09c8c04c3",
+      "source_anchor": "export interface SpectrumTrack {"
+    },
+    {
+      "item": "MonoSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        50,
+        55
+      ],
+      "tree_path": "interface.MonoSource",
+      "source_hash": "sha256:77b2cf79da310db91d55c10444a959196bf07885bb646df71b286408c8053f2b",
+      "source_anchor": "interface MonoSource {"
+    },
+    {
+      "item": "SpectrumPlan",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        58,
+        63
+      ],
+      "tree_path": "interface.SpectrumPlan",
+      "source_hash": "sha256:a90a3e445ad982f6553500009c1db7aed32cf6b8cbbcd3cd681d4aecc7b400a6",
+      "source_anchor": "export interface SpectrumPlan {"
+    },
+    {
+      "item": "planSpectrum",
+      "reviewed": true,
+      "intent": "根据采样率与总样本数按 SPECTRUM_FPS（50 Hz）计算整数样本 hop、总 STFT 帧数、SPECTRUM_BINS 与精确 hopSec，作为频谱与特征累加器的唯一尺寸真源。",
+      "source_span": [
+        72,
+        80
+      ],
+      "tree_path": "fn.planSpectrum",
+      "source_hash": "sha256:11ef3bb795abfad8e3f8df13207bbaf306676abe71292704f92649f56fcdfd78",
+      "source_anchor": "export function planSpectrum(sampleRate: number, length: number): SpectrumPlan {"
+    },
+    {
+      "item": "monoOf",
+      "reviewed": true,
+      "intent": "将多声道 MonoSource 的所有声道等权求平均合成为单声道 Float32Array。",
+      "source_span": [
+        82,
+        93
+      ],
+      "tree_path": "fn.monoOf",
+      "source_hash": "sha256:1e666898a52ea42a56cbd598b326a062a73e0f227aee4ec55df2594ea09ad690",
+      "source_anchor": "function monoOf(buffer: MonoSource): Float32Array {"
+    },
+    {
+      "item": "toByte",
+      "reviewed": true,
+      "intent": "将乘以归一化因子 scale 后的线性幅度转为分贝并把 [-100, -30] dB 线性夹入并四舍五入到 0..255（<= 0 直接归 0）。",
+      "source_span": [
+        96,
+        102
+      ],
+      "tree_path": "fn.toByte",
+      "source_hash": "sha256:0b9cebeaa68479301b67b4402f86d680c6c8019a59d257e52d29100d56f22528",
+      "source_anchor": "function toByte(mag: number, scale: number): number {"
+    },
+    {
+      "item": "computeSpectrum",
+      "reviewed": true,
+      "intent": "按 planSpectrum 的参数分块（每 64 帧让出一次主线程）对单声道数据执行 2048 点 Hann 加窗 FFT，写入 0..255 字节谱并向 onFrame 回调传入复用幅度谱与未加窗帧 RMS，返回 SpectrumTrack。",
+      "source_span": [
+        114,
+        167
+      ],
+      "tree_path": "fn.computeSpectrum",
+      "source_hash": "sha256:ef5250dbd8346bd578f153ccc81093f9f5f336e9cdb8c2905e77e3795bcf964c",
+      "source_anchor": "export async function computeSpectrum("
+    },
+    {
+      "item": "computeSpectrum::at",
+      "reviewed": true,
+      "intent": "按 Math.round(t / hopSec) 定位素材时间对应帧，越界时将 out[0..bins) 清零，否则复制该帧频谱字节。",
+      "source_span": [
+        157,
+        165
+      ],
+      "tree_path": "fn.computeSpectrum::method.at",
+      "source_hash": "sha256:6f4b8161a4141cda7b84620f4eb72b273f2a070b9ae1f47456361149c9facc43",
+      "source_anchor": "    at(t: number, out: Uint8Array): void {"
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "icon-shapes.ts",
+  "specs": [
+    {
+      "item": "ICON_AUTHORED",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:f83ec48d24b86e15b186126f08e2126f395b2a3cc0992c2b7cd84b941ddf53ad",
+      "source_anchor": "export const ICON_AUTHORED = 24;"
+    },
+    {
+      "item": "SHAPE_BOX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:9aaabd4e7a904275fa9f771cb0fcfd763b4eab1fb2929bf990d120b79c515361",
+      "source_anchor": "export const SHAPE_BOX = 100;"
+    },
+    {
+      "item": "ICON_STROKE_WIDTH",
+      "reviewed": true,
+      "intent": "Lucide 默认线宽 2（24 单位制）折算到 shape:'svg' 100 单位制的等比描边宽度（100/12）。",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:fbb1ac7b423b23aabfba61c334b7ce4ea2cee7d945f046bd2b99384cf56db363",
+      "source_anchor": "export const ICON_STROKE_WIDTH = (LUCIDE_STROKE / ICON_AUTHORED) * SHAPE_BOX;"
+    },
+    {
+      "item": "IconInsert",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        43
+      ],
+      "tree_path": "interface.IconInsert",
+      "source_hash": "sha256:486da2a48ece12e51386bfa60056098aebf313be429bf9fb7d815d065e2deccb",
+      "source_anchor": "export interface IconInsert {"
+    },
+    {
+      "item": "IconAttrs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        46
+      ],
+      "tree_path": "type.IconAttrs",
+      "source_hash": "sha256:bf8f1cfed679802e93de29467b2aa5947cf803ab665094ffb772c3c59dff9d3c",
+      "source_anchor": "export type IconAttrs = Readonly<Record<string, string | number>>;"
+    },
+    {
+      "item": "IconPrimitive",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        48,
+        48
+      ],
+      "tree_path": "type.IconPrimitive",
+      "source_hash": "sha256:e933b9579b0fd2eb44682b190e82b65d220cbf98e31ce930c155576babd51fd7",
+      "source_anchor": "export type IconPrimitive = readonly [string, IconAttrs];"
+    },
+    {
+      "item": "IconNode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        49,
+        49
+      ],
+      "tree_path": "type.IconNode",
+      "source_hash": "sha256:83ff87df7c3d68f5174910d654146d7bccbcb98b3d25fc85bafaf0a6809d584b",
+      "source_anchor": "export type IconNode = readonly IconPrimitive[];"
+    },
+    {
+      "item": "f",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        52,
+        54
+      ],
+      "tree_path": "fn.f",
+      "source_hash": "sha256:07ca0e3636310817a548972778c812092613c64e0889ed454ee8f8557c4211bd",
+      "source_anchor": "function f(v: number): string {"
+    },
+    {
+      "item": "primitivePath",
+      "reviewed": true,
+      "intent": "将单个 SVG 图元（path/circle/ellipse/rect/line/polyline/polygon）转为 24 单位制路径片段：实心小圆点半径扣除半线宽（退化为零长度线段供 round cap 绘点），rect 按 SVG 规范回退 rx/ry 并钳到半边长，未知或非法图元返回空串。",
+      "source_span": [
+        63,
+        152
+      ],
+      "tree_path": "fn.primitivePath",
+      "source_hash": "sha256:29a1021991cc2a21ce7c39d9dec6206dba93d9ab1945be76c5a279590f3d3a27",
+      "source_anchor": "export function primitivePath(tag: string, attrs: IconAttrs): string {"
+    },
+    {
+      "item": "iconNodeToPath",
+      "reviewed": true,
+      "intent": "将整组 Lucide iconNode 逐图元独立 parsePathNodes 后在子路径层合并（避免相对命令继承前图元终点导致错位），再按 100/24 缩放到 0..100 authored 坐标系并序列化。",
+      "source_span": [
+        165,
+        175
+      ],
+      "tree_path": "fn.iconNodeToPath",
+      "source_hash": "sha256:c5c9d67eab5a70c743e83c7748e21aaf9a38dfb85dea963948d0f96da8d7ec3b",
+      "source_anchor": "export function iconNodeToPath(node: IconNode): string {"
+    },
+    {
+      "item": "iconGridFrames",
+      "reviewed": true,
+      "intent": "按图标数量在画布居中排布近正方形网格帧：单图标边长取短边 30%，多图标随行列数收缩边长（下限 24px）且整组不超画布 80%，按行主序生成各元素 frame。",
+      "source_span": [
+        184,
+        206
+      ],
+      "tree_path": "fn.iconGridFrames",
+      "source_hash": "sha256:b77eb8a4ff08bcac3aa37e158ab8759903ffd1351341d6c3d27d7f5ffeda1e90",
+      "source_anchor": "export function iconGridFrames(size: Size, count: number): TextureFrame[] {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "emboss.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "方向亮度差分浮雕单 pass 着色器：沿 u_angle（度）方向以 max(px.x,px.y)*2.0 步长在 vUv±off 采样两点并求 Rec.601 亮度差，计算 clamp((s2-s1)*u_strength+0.5, 0, 1) 形成 0.5 中性灰底浮雕，最后按 u_mix 与原图混合并保留 orig.a。",
+      "source_span": [
+        8,
+        26
+      ],
+      "source_hash": "sha256:eb89f0bb7a8841e4a344fd108585e22c8bfed77cd4067fe935cfbbf48697bf89",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

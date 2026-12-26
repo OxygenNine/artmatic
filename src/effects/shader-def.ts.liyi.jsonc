@@ -1,0 +1,327 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shader-def.ts",
+  "specs": [
+    {
+      "item": "colorVec3",
+      "reviewed": true,
+      "intent": "从 core/color.ts 复导出 hex 转归一化 RGB 三分量数组工具，供 setUniforms 写 vec3 uniform 使用。",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:0e87859e4e0f657276522a55b8c8892288a6bbd2b3209e259425646c80698f95",
+      "source_anchor": "export { colorVec3 };"
+    },
+    {
+      "item": "Setter",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        23,
+        28
+      ],
+      "tree_path": "type.Setter",
+      "source_hash": "sha256:877fb4348dd954b40661ed46092711f6708288fb45fb0070094c81581886d98e",
+      "source_anchor": "type Setter<Ctx> = ("
+    },
+    {
+      "item": "compose",
+      "reviewed": true,
+      "intent": "将多个 uniform setter 组合成顺序执行的复合 setter，用于混合 float/int/color/clock 参数的特效。",
+      "source_span": [
+        31,
+        35
+      ],
+      "tree_path": "fn.compose",
+      "source_hash": "sha256:43fd080023020821a7576ea5488b16c5438f6cdb78deb2786613e1ef51b69b5e",
+      "source_anchor": "export function compose<Ctx = EffectUniformCtx>(...fns: Setter<Ctx>[]): Setter<Ctx> {"
+    },
+    {
+      "item": "ints",
+      "reviewed": true,
+      "intent": "构造将指定参数键四舍五入后以 gl.uniform1i 写入 u_<key> 的 setter（适用于整数与 checkbox 参数）。",
+      "source_span": [
+        38,
+        45
+      ],
+      "tree_path": "fn.ints",
+      "source_hash": "sha256:62f2e5540bab67a7a4a4dea70578d89bf23dd382173d860153062589d67c2df5",
+      "source_anchor": "export function ints<Ctx = EffectUniformCtx>(...keys: string[]): Setter<Ctx> {"
+    },
+    {
+      "item": "colors",
+      "reviewed": true,
+      "intent": "构造将 hex 颜色参数（缺省 #000000）经 colorVec3 转换后以 gl.uniform3f 写入 u_<key> 的 setter。",
+      "source_span": [
+        48,
+        57
+      ],
+      "tree_path": "fn.colors",
+      "source_hash": "sha256:4abe0d7aa4b64d385d54d62bb2715b8016f9b73ce8af98387d495f6babb470da",
+      "source_anchor": "export function colors<Ctx = EffectUniformCtx>(...keys: string[]): Setter<Ctx> {"
+    },
+    {
+      "item": "selectInt",
+      "reviewed": true,
+      "intent": "构造将 select 字符串选项映射为整数序号并写入 u_<key> 的 setter，未知选项值静默回退到 fallback（默认 0）以保障工程兼容性。",
+      "source_span": [
+        65,
+        76
+      ],
+      "tree_path": "fn.selectInt",
+      "source_hash": "sha256:c1abde7517c5588c110997f829cffbb8f855df9ae6b7f7bdee45763603b49272",
+      "source_anchor": "export function selectInt<Ctx = EffectUniformCtx>("
+    },
+    {
+      "item": "BLUR_H_PASS",
+      "reviewed": true,
+      "intent": "共享横向 33-tap（R=16）高斯模糊 pre-pass GLSL 片段，按 u_radius 与全分辨率 u_resolution 计算像素偏移。",
+      "source_span": [
+        90,
+        107
+      ],
+      "source_hash": "sha256:676ed93dfa9697a0f9768a7f3539b5761616f6294906258b5b5211fdb669db97",
+      "source_anchor": "export const BLUR_H_PASS = `uniform float u_radius;"
+    },
+    {
+      "item": "BLUR_V_PASS",
+      "reviewed": true,
+      "intent": "共享纵向 33-tap（R=16）高斯模糊 pre-pass GLSL 片段，按 u_radius 与全分辨率 u_resolution 计算像素偏移。",
+      "source_span": [
+        109,
+        127
+      ],
+      "source_hash": "sha256:067ea0427e36c22c1aa82fe24a95943371491c1ffe7365c02d2e678bfddcd823",
+      "source_anchor": "export const BLUR_V_PASS = `uniform float u_radius;"
+    },
+    {
+      "item": "CLOCK_GLSL",
+      "reviewed": true,
+      "intent": "提供 clockPhase() GLSL 闭式相位函数：按 u_sync 切换拍同步相位（beat * div）或自由时间相位（t * speed）。",
+      "source_span": [
+        142,
+        145
+      ],
+      "source_hash": "sha256:7c1de4fee816eb3d67a8588d141a6f316a03e046b7dfb60f533b2046bc51e9b8",
+      "source_anchor": "export const CLOCK_GLSL = `float clockPhase(float t, float sync, float speed, float div, float beat) {"
+    },
+    {
+      "item": "clockParams",
+      "reviewed": true,
+      "intent": "生成带条件可见性（visibleWhen）的时钟参数三件套（sync、speed、division），复用 fx.clock.* 公共文案键。",
+      "source_span": [
+        165,
+        205
+      ],
+      "tree_path": "fn.clockParams",
+      "source_hash": "sha256:83c6f230152548a5214bb7f46fec06ed6d3637fff36f1480a626f6ee805c441f",
+      "source_anchor": "export function clockParams(speed: {"
+    },
+    {
+      "item": "clockUniforms",
+      "reviewed": true,
+      "intent": "派发 u_sync、u_speed、u_division（均用 uniform1f 匹配 float 声明）及由 beatAtTime 算出的 u_beat，并按自由/拍同步模式换算动画相位增量写入 u_delta。",
+      "source_span": [
+        218,
+        246
+      ],
+      "tree_path": "fn.clockUniforms",
+      "source_hash": "sha256:e5d0604e502d9aba822a336e8860a0d59c79d26b5f12c081decdcf95b1105a3c",
+      "source_anchor": "export function clockUniforms<Ctx extends { t: number; grid: BeatGrid; fps: number }>(): Setter<Ctx> {"
+    },
+    {
+      "item": "PrePassDef",
+      "reviewed": true,
+      "intent": "前置全屏 pass 协议定义：包含 fragment 源码及可选 linearFilter、私有跨帧 feedback 与读取上一帧链输入的 delayedInput 标志。",
+      "source_span": [
+        248,
+        271
+      ],
+      "tree_path": "interface.PrePassDef",
+      "source_hash": "sha256:172351fb1d5d3a959d73176e78ffd079f6f0f5635185fb569b0d615fafd266d7",
+      "source_anchor": "export interface PrePassDef {"
+    },
+    {
+      "item": "EffectShaderDef",
+      "reviewed": true,
+      "intent": "特效着色器完整协议定义：包含主 fragment、prePasses 链、采样/反馈/不透明/状态标志、mask 模式（默认链上 composite 或 input）、glyphs/curveTable/lut 服务钩子及 setUniforms 回调。",
+      "source_span": [
+        273,
+        355
+      ],
+      "tree_path": "interface.EffectShaderDef",
+      "source_hash": "sha256:d84639c170611eda67492695832e8d2e8d9cd0e58cecf35ae09250164b97759c",
+      "source_anchor": "export interface EffectShaderDef {"
+    },
+    {
+      "item": "EffectUniformCtx",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        357,
+        368
+      ],
+      "tree_path": "interface.EffectUniformCtx",
+      "source_hash": "sha256:02e28b08fdf010d02af52af9c8cbad90f08ce0a239475ac11caca99eb6031dd9",
+      "source_anchor": "export interface EffectUniformCtx {"
+    },
+    {
+      "item": "TRANSFER_GLSL",
+      "reviewed": true,
+      "intent": "由 core/color.ts::SRGB_TRANSFER 同源生成的 GLSL 分段 sRGB 编解码函数 toLinear/toSrgb（先 max(c, 0) 防负值 pow 出 NaN，编码不夹上界）。",
+      "source_span": [
+        387,
+        399
+      ],
+      "source_hash": "sha256:e1698622a4a9658720e1f7d9ce64b9dabf27919ec5e52e78b16def2f32ae15ed",
+      "source_anchor": "export const TRANSFER_GLSL = `vec3 toLinear(vec3 c) {"
+    },
+    {
+      "item": "EFFECT_HEAD",
+      "reviewed": true,
+      "intent": "所有特效 fragment 共享的 GLSL ES 3.00 头部，统一声明 u_texture、u_feedback、u_original、u_mask、u_maskOn、时间/种子/分辨率 uniform、vUv/outColor 与 TRANSFER_GLSL。",
+      "source_span": [
+        421,
+        442
+      ],
+      "source_hash": "sha256:703eb82d73d6ad0e394e6e547af6802a7b54574cdcc532d98ac0306882688db2",
+      "source_anchor": "export const EFFECT_HEAD = `#version 300 es"
+    },
+    {
+      "item": "HASH_GLSL",
+      "reviewed": true,
+      "intent": "掺入 u_seed 的正弦点积伪随机 hash(vec2) GLSL 片段，用于需逐帧变换图案的效果。",
+      "source_span": [
+        455,
+        458
+      ],
+      "source_hash": "sha256:9ae4763c1233624e49fa12a50a9f2369d30d16ccd7e7e10d32525f9eb5575dce",
+      "source_anchor": "export const HASH_GLSL = `float hash(vec2 p) {"
+    },
+    {
+      "item": "HASH_PLAIN_GLSL",
+      "reviewed": true,
+      "intent": "不掺 u_seed 的坐标纯函数版 hash(vec2) GLSL 片段，用于空间图案稳定、不逐帧沸腾的效果。",
+      "source_span": [
+        466,
+        469
+      ],
+      "source_hash": "sha256:55bea231eb8f3e6b846a427602695c605a388f69dbafca13a7afd83270dee30d",
+      "source_anchor": "export const HASH_PLAIN_GLSL = `float hash(vec2 p) {"
+    },
+    {
+      "item": "HASH_FAST_GLSL",
+      "reviewed": true,
+      "intent": "无 sin 的 Dave Hoskins 族 hash11/hash21/hash31 GLSL 片段，在大像素坐标下保持数值稳定。",
+      "source_span": [
+        477,
+        493
+      ],
+      "source_hash": "sha256:18c1d1b7412cea813cfa054c2eefe891debf20bda7f43e953cf4f1a3c317cbba",
+      "source_anchor": "export const HASH_FAST_GLSL = `float hash11(float p) {"
+    },
+    {
+      "item": "NOISE_GLSL",
+      "reviewed": true,
+      "intent": "基于 HASH_PLAIN_GLSL 构建的 2D value noise（vnoise）与 3 阶 fbm GLSL 片段，确保空间噪声图样稳定。",
+      "source_span": [
+        503,
+        516
+      ],
+      "source_hash": "sha256:9bb588903d57223b7f187c28253702a0aa0ff6d055d0532ecaaddfe2a597d848",
+      "source_anchor": "export const NOISE_GLSL ="
+    },
+    {
+      "item": "FBM6_GLSL",
+      "reviewed": true,
+      "intent": "基于 HASH_FAST_GLSL 构建的 6 阶旋转 fbm6（vnoise2）与脊线函数 ridge GLSL 片段。",
+      "source_span": [
+        523,
+        546
+      ],
+      "source_hash": "sha256:38fd5ed5f6752646ea6fd671be6754f38eda7d43869f9541de2991bb367f895d",
+      "source_anchor": "export const FBM6_GLSL ="
+    },
+    {
+      "item": "MATH_GLSL",
+      "reviewed": true,
+      "intent": "提供三角波折返 bounce(float) 与 2D 旋转矩阵 rot(vec2, float) 的 GLSL 几何辅助片段。",
+      "source_span": [
+        549,
+        558
+      ],
+      "source_hash": "sha256:83fd7c4d92acdc2af72b5c3ea8469370dd6cf823742a3b1b4bd755d48315e431",
+      "source_anchor": "export const MATH_GLSL = `float bounce(float v) {"
+    },
+    {
+      "item": "HSV_GLSL",
+      "reviewed": true,
+      "intent": "提供 rgb2hsv 与 hsv2rgb 色彩空间互转的 GLSL 片段。",
+      "source_span": [
+        561,
+        573
+      ],
+      "source_hash": "sha256:acf3c2b9351600d17e1da718530b3e8b193639718774e0f7c887b0bc145d8517",
+      "source_anchor": "export const HSV_GLSL = `vec3 rgb2hsv(vec3 c) {"
+    },
+    {
+      "item": "HUE_ROTATE_GLSL",
+      "reviewed": true,
+      "intent": "提供基于罗德里格旋转公式按角度（度）旋转 RGB 色相的 hueRotate GLSL 片段。",
+      "source_span": [
+        576,
+        583
+      ],
+      "source_hash": "sha256:ece5d80d277878db97947c0f0f60ab4f72f3da3a0765541c66fa35b466815e95",
+      "source_anchor": "export const HUE_ROTATE_GLSL = `vec3 hueRotate(vec3 c, float angle) {"
+    },
+    {
+      "item": "DISC_GLSL",
+      "reviewed": true,
+      "intent": "提供以像素半径 r 对 u_texture 进行黄金角 8-tap 圆盘均值的 disc(uv, r) GLSL 片段。",
+      "source_span": [
+        589,
+        598
+      ],
+      "source_hash": "sha256:9011d3e7de2ebbb1f6d01f2aef059d814e23ac71de057e5961c9b49873a3f4cc",
+      "source_anchor": "export const DISC_GLSL = `vec3 disc(vec2 uv, float r) {"
+    },
+    {
+      "item": "BAYER_GLSL",
+      "reviewed": true,
+      "intent": "提供 2×2/4×4/8×8 有序抖动阈值矩阵函数 bayer2/bayer4/bayer8 的 GLSL 片段。",
+      "source_span": [
+        601,
+        611
+      ],
+      "source_hash": "sha256:28e06f6876da520a2f6ed5ac006aae35f714be525bff62260384301d08b6cbd3",
+      "source_anchor": "export const BAYER_GLSL = `float bayer2(vec2 a) {"
+    },
+    {
+      "item": "floats",
+      "reviewed": true,
+      "intent": "构造将数值参数键按 Number(v[key]) || 0 以 gl.uniform1f 批量写入 u_<key> 的通用 setter。",
+      "source_span": [
+        619,
+        633
+      ],
+      "tree_path": "fn.floats",
+      "source_hash": "sha256:e1d4a0de5c1e2e4e3086b848810e290265158b64e3fb4640e06abe7c5b390d95",
+      "source_anchor": "export function floats<Ctx = EffectUniformCtx>("
+    },
+    {
+      "item": "effectProgramName",
+      "reviewed": true,
+      "intent": "生成唯一着色器缓存键（fx-${defId} 或 fx-${defId}:pre${preIndex}），保证 compile-all 与 runner 命中同一 Kit.quad 实例。",
+      "source_span": [
+        640,
+        642
+      ],
+      "tree_path": "fn.effectProgramName",
+      "source_hash": "sha256:53d4313ce4f31ed809afd2cb95148384d1c8f6257abca6c02b92eee96211a45d",
+      "source_anchor": "export function effectProgramName(defId: string, preIndex?: number): string {"
+    }
+  ]
+}

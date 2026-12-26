@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "exit.ts",
+  "specs": [
+    {
+      "item": "EXIT_ICONS",
+      "reviewed": true,
+      "intent": "定义退出类动画预设（淡出、四向滑出、缩小/放大退出、翻转退出、擦除退出、圆形收拢、模糊退出、滚动退出、硬切退出等）在 32×32 坐标系下的示意图形图元表（实心在起点、虚线在去处、箭头朝外）。",
+      "source_span": [
+        12,
+        52
+      ],
+      "source_hash": "sha256:19758d08d42921a19e6639109e829631ea09981bac8c1a0fb704eb78db001821",
+      "source_anchor": ""
+    }
+  ]
+}

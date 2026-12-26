@@ -1,0 +1,251 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/glyph-atlas.ts",
+  "specs": [
+    {
+      "item": "GlyphAtlasSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        31
+      ],
+      "tree_path": "interface.GlyphAtlasSpec",
+      "source_hash": "sha256:c3c006e7af918859273e444c9926d35b746afa7434debabba58d2a8157f59121",
+      "source_anchor": "export interface GlyphAtlasSpec {"
+    },
+    {
+      "item": "CELL",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        34
+      ],
+      "source_hash": "sha256:9ee836cc29d2ce0fd775b1e83f3ec6522b9e89e1a1cca9687cebfc47721d0d19",
+      "source_anchor": "const CELL = 64;"
+    },
+    {
+      "item": "COLS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:0d1c0a02eb4c8d06c73b770cc0bb398905d3d4cde50e667b4230838e322fb02e",
+      "source_anchor": "const COLS = 16;"
+    },
+    {
+      "item": "MAX_GLYPHS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        38
+      ],
+      "source_hash": "sha256:bfc51da227eac3b7e729306cb8f631e939186ae32884b75d483a405952389630",
+      "source_anchor": "const MAX_GLYPHS = 96;"
+    },
+    {
+      "item": "MAX_ATLASES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:52fe902c80d506996d2c12102b87391086711c233cd7e3cd5d08c70ba64b833e",
+      "source_anchor": "const MAX_ATLASES = 8;"
+    },
+    {
+      "item": "FONT_FAMILIES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        42,
+        46
+      ],
+      "source_hash": "sha256:ece6c52fabf02a0f01f0387383fbf7ba184d765701f33568865d11195be66ae7",
+      "source_anchor": "const FONT_FAMILIES: Record<string, string> = {"
+    },
+    {
+      "item": "PIXEL_GLYPHS",
+      "reviewed": true,
+      "intent": "内置确定性 5×7 像素点阵字形表，避免不同操作系统像素字体差异。",
+      "source_span": [
+        58,
+        127
+      ],
+      "source_hash": "sha256:79b42813dcb1ad30d91690fad2fd71263efe002bb2847abdb7418498e21da813",
+      "source_anchor": "const PIXEL_GLYPHS: Record<string, string> = {"
+    },
+    {
+      "item": "BLOCK_SHADES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        130,
+        130
+      ],
+      "source_hash": "sha256:e40181ce1d8c69c923debb1cf5c171baaa0f238d00b616e6afdd2b4956d13b82",
+      "source_anchor": "const BLOCK_SHADES: Record<string, number> = { '░': 0, '▒': 1, '▓': 2 };"
+    },
+    {
+      "item": "FRACTIONAL_BLOCKS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        132,
+        132
+      ],
+      "source_hash": "sha256:bcf2053e423032aee5b68e9652cf2fb23b20a62e7e67e64e6764dc752ddb1c24",
+      "source_anchor": "const FRACTIONAL_BLOCKS = '▏▎▍▌▋▊▉';"
+    },
+    {
+      "item": "GlyphAtlases",
+      "reviewed": true,
+      "intent": "ASCII 字符画 CPU 栅格化图集服务：按实测覆盖率升序排列字形并 LRU 缓存最多 MAX_ATLASES 张纹理（不含时间状态，不因 seek 清除）。",
+      "source_span": [
+        147,
+        286
+      ],
+      "tree_path": "class.GlyphAtlases",
+      "source_hash": "sha256:b852778dc443379bcf5c2e0cd7516c52215845b0aedf49a7b412e2d472ddce19",
+      "source_anchor": "export class GlyphAtlases {"
+    },
+    {
+      "item": "GlyphAtlases.constructor",
+      "reviewed": true,
+      "intent": "保留 scratchUnit 并创建 1×1 全白占位图集纹理。",
+      "source_span": [
+        155,
+        168
+      ],
+      "tree_path": "class.GlyphAtlases::method.constructor",
+      "source_hash": "sha256:8794ac2d22cab5a417d48fc73487be1d8461d0400c1c6c1260264eb2aff56443",
+      "source_anchor": "  constructor(private readonly kit: Kit) {"
+    },
+    {
+      "item": "GlyphAtlases.bindTo",
+      "reviewed": true,
+      "intent": "若着色器声明 u_atlas 则绑定对应图集与行列 uniform；spec 为 null 或构建失败时绑全白占位图。",
+      "source_span": [
+        177,
+        185
+      ],
+      "tree_path": "class.GlyphAtlases::method.bindTo",
+      "source_hash": "sha256:65e9da8ff5b82aac3516d88b065c8360fce1862912d02ebc5c8e1f2520665108",
+      "source_anchor": "  bindTo(prog: Program, spec: GlyphAtlasSpec | null): void {"
+    },
+    {
+      "item": "GlyphAtlases.clear",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        191,
+        195
+      ],
+      "tree_path": "class.GlyphAtlases::method.clear",
+      "source_hash": "sha256:e5a5f84f9bd826b1c408492570812a73f615d3dcf40c3cd369570f26539f281b",
+      "source_anchor": "  clear(): void {"
+    },
+    {
+      "item": "GlyphAtlases.ensure",
+      "reviewed": true,
+      "intent": "按 (font, chars) 命中或构建图集，更新 LRU 时钟并淘汰多余缓存。",
+      "source_span": [
+        197,
+        212
+      ],
+      "tree_path": "class.GlyphAtlases::method.ensure",
+      "source_hash": "sha256:5a69d2360d58cd9f9a18722ba4e1eb0557dce5431d9daacf0a3ed746958f96f3",
+      "source_anchor": "  private ensure(spec: GlyphAtlasSpec): Entry | null {"
+    },
+    {
+      "item": "GlyphAtlases.evict",
+      "reviewed": true,
+      "intent": "按最久未使用淘汰超出 MAX_ATLASES 的图集纹理。",
+      "source_span": [
+        214,
+        222
+      ],
+      "tree_path": "class.GlyphAtlases::method.evict",
+      "source_hash": "sha256:360838dc6bc2a51221a39df4b449ae0f6f97d9b832e4192ffda44b04cbcda978",
+      "source_anchor": "  private evict(): void {"
+    },
+    {
+      "item": "GlyphAtlases.ctx2d",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        224,
+        234
+      ],
+      "tree_path": "class.GlyphAtlases::method.ctx2d",
+      "source_hash": "sha256:06c603a378a46ad8239ef8523d6392cd6ba8b8aa3869b8dea6daf38c65df1965",
+      "source_anchor": "  private ctx2d(): CanvasRenderingContext2D | null {"
+    },
+    {
+      "item": "GlyphAtlases.build",
+      "reviewed": true,
+      "intent": "逐字符栅格化并统计实测 alpha 覆盖率均值，按覆盖率升序重排拼入网格画布后上传纹理。",
+      "source_span": [
+        236,
+        263
+      ],
+      "tree_path": "class.GlyphAtlases::method.build",
+      "source_hash": "sha256:9e9384657ee6101f853948d41073d447957b276f1e032c5a1c334dce9f553e87",
+      "source_anchor": "  private build(chars: string[], font: string): Entry | null {"
+    },
+    {
+      "item": "GlyphAtlases.upload",
+      "reviewed": true,
+      "intent": "切到 scratchUnit 且显式保持 UNPACK_FLIP_Y_WEBGL=false 上传图集纹理；pixel 字体使用 NEAREST 过滤，其余使用 LINEAR。",
+      "source_span": [
+        265,
+        285
+      ],
+      "tree_path": "class.GlyphAtlases::method.upload",
+      "source_hash": "sha256:0933315c4d914aaf350bbb428a863de571f05840df13bf5a720ab028da33aa43",
+      "source_anchor": "  private upload(canvas: HTMLCanvasElement, nearest: boolean): WebGLTexture {"
+    },
+    {
+      "item": "drawGlyph",
+      "reviewed": true,
+      "intent": "按优先级栅格化单个字符：pixel 内置点阵 → 几何方块元素 → 系统字体文本。",
+      "source_span": [
+        290,
+        301
+      ],
+      "tree_path": "fn.drawGlyph",
+      "source_hash": "sha256:1801a1d09dcefc8fd1445ac1398d3d4d93dcaa59f9a0bcba077dc11c00fd560c",
+      "source_anchor": "function drawGlyph(g: CanvasRenderingContext2D, ch: string, font: string): void {"
+    },
+    {
+      "item": "drawPixelGlyph",
+      "reviewed": true,
+      "intent": "使用内置 5×7 点阵表（小写映射大写）绘制像素字符。",
+      "source_span": [
+        303,
+        317
+      ],
+      "tree_path": "fn.drawPixelGlyph",
+      "source_hash": "sha256:fe5327610cab1a3bb4fa58b8af793294eb7ac4bb585374863546412c77f55c5d",
+      "source_anchor": "function drawPixelGlyph(g: CanvasRenderingContext2D, ch: string): boolean {"
+    },
+    {
+      "item": "drawBlockGlyph",
+      "reviewed": true,
+      "intent": "以精确几何比例绘制全块、分数块（1/8..7/8）与 25/50/75% 网纹方块，保证覆盖率排序精确。",
+      "source_span": [
+        325,
+        350
+      ],
+      "tree_path": "fn.drawBlockGlyph",
+      "source_hash": "sha256:46054aad400b4b2d18f89856ddcd383deaff34e7efffd397e1666f1d9d926838",
+      "source_anchor": "function drawBlockGlyph(g: CanvasRenderingContext2D, ch: string): boolean {"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "slider-math.ts",
+  "specs": [
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "将数值钳制在 [min, max] 闭区间内，当 max < min 时退回 min。",
+      "source_span": [
+        12,
+        15
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:0579ffe82599818c7b8e54a0e15a8899f223323631e165671bd0984a88a94add",
+      "source_anchor": "export function clamp(v: number, min: number, max: number): number {"
+    },
+    {
+      "item": "roundTo",
+      "reviewed": true,
+      "intent": "将有限数值四舍五入至指定小数位（0..15）以消除二进制浮点尾差。",
+      "source_span": [
+        18,
+        22
+      ],
+      "tree_path": "fn.roundTo",
+      "source_hash": "sha256:ef062fff0acc25bb1d5be9a7dc5ce08e225f67c0fb90191d08d44614ce8173cc",
+      "source_anchor": "export function roundTo(v: number, decimals: number): number {"
+    },
+    {
+      "item": "precisionOf",
+      "reviewed": true,
+      "intent": "根据 step 步长字符串（含科学计数法）推导显示所需的小数位数。",
+      "source_span": [
+        25,
+        32
+      ],
+      "tree_path": "fn.precisionOf",
+      "source_hash": "sha256:c3c6ba9b11054aca14c22fb975d19e03ae00d8a82ad381826bba69cbdca58da1",
+      "source_anchor": "export function precisionOf(step: number): number {"
+    },
+    {
+      "item": "quantize",
+      "reviewed": true,
+      "intent": "以区间起点 min 为基准将数值量化到 step 的整数倍。",
+      "source_span": [
+        39,
+        42
+      ],
+      "tree_path": "fn.quantize",
+      "source_hash": "sha256:76f49cb84a292982228c3a024aa8e7e28275ff6c0b7d05adc7d0a0019e3e9eb4",
+      "source_anchor": "export function quantize(v: number, min: number, step: number): number {"
+    },
+    {
+      "item": "SliderScale",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        50,
+        60
+      ],
+      "tree_path": "interface.SliderScale",
+      "source_hash": "sha256:509e17f52ef6affb3e2dc97deb5aaaf6b1ccedee29300eda80668a08c96dceba",
+      "source_anchor": "export interface SliderScale {"
+    },
+    {
+      "item": "activeScale",
+      "reviewed": true,
+      "intent": "判定 SliderScale 是否设置了有效的对数或非 1 正幂律刻度，否则返回 null 走线性快速路径。",
+      "source_span": [
+        63,
+        68
+      ],
+      "tree_path": "fn.activeScale",
+      "source_hash": "sha256:8393204222e1078df5f07f857e2f50ad736779e8675ba1153453121158a8d197",
+      "source_anchor": "function activeScale(scale: SliderScale | undefined): SliderScale | null {"
+    },
+    {
+      "item": "scaleValue",
+      "reviewed": true,
+      "intent": "将归一化轨道比例 [0,1] 按线性、幂律或对数刻度映射为真实参数值。",
+      "source_span": [
+        71,
+        77
+      ],
+      "tree_path": "fn.scaleValue",
+      "source_hash": "sha256:8a4ee23ed30d0b67fa104783996ebe18b711df4c46d8dd2b09e15e2d4b2145b2",
+      "source_anchor": "export function scaleValue(frac: number, min: number, max: number, scale?: SliderScale): number {"
+    },
+    {
+      "item": "scaleFrac",
+      "reviewed": true,
+      "intent": "scaleValue 的精确逆映射，将参数值换算为滑杆轨道归一化位置 [0,1]。",
+      "source_span": [
+        80,
+        91
+      ],
+      "tree_path": "fn.scaleFrac",
+      "source_hash": "sha256:4857cac5e42a31c2fb0c4b47a42acdfbe64a8ac3358648754310a456bf88a4c2",
+      "source_anchor": "export function scaleFrac(value: number, min: number, max: number, scale?: SliderScale): number {"
+    },
+    {
+      "item": "valueAtX",
+      "reviewed": true,
+      "intent": "将指针横坐标 x 经轨道宽度映射、刻度换算、步长量化、精度收口与区间钳制得到参数值（宽度非正时返回 min）。",
+      "source_span": [
+        100,
+        114
+      ],
+      "tree_path": "fn.valueAtX",
+      "source_hash": "sha256:24f78d08102255e78befb6834fbb19e8fbe9a78d24651c6af833f27f22d32bf2",
+      "source_anchor": "export function valueAtX("
+    },
+    {
+      "item": "fractionOf",
+      "reviewed": true,
+      "intent": "委托 scaleFrac 将参数值映射为滑杆轨道 [0, 1] 归一化比例位置，用于绘制滑块位置。",
+      "source_span": [
+        117,
+        124
+      ],
+      "tree_path": "fn.fractionOf",
+      "source_hash": "sha256:0bfd81e2d1614e26e8b61bc96c7b3021c28359844187c1dd22a7b4233699b282",
+      "source_anchor": "export function fractionOf("
+    },
+    {
+      "item": "keyDelta",
+      "reviewed": true,
+      "intent": "将左右/上下方向键与 PageUp/PageDown（结合 Shift 10 倍）映射为滑杆步进增量，Home/End 返回 null。",
+      "source_span": [
+        130,
+        146
+      ],
+      "tree_path": "fn.keyDelta",
+      "source_hash": "sha256:09db773ee8667bdebee4ff1529e7677343dd7a74f1f08196fe9423f788db9c22",
+      "source_anchor": "export function keyDelta(key: string, step: number, shift: boolean): number | null {"
+    }
+  ]
+}

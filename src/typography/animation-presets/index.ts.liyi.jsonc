@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "PRESET_MODULES",
+      "reviewed": true,
+      "intent": "按进入、强调、退出顺序汇总三组动画预设模块，作为 ANIM_PRESET_IDS 与图库渲染顺序的统一来源。",
+      "source_span": [
+        14,
+        14
+      ],
+      "source_hash": "sha256:da5735fd44208d92c11c92c73d4084d10777dfc4fe265ac14849dc41a5f5fde1",
+      "source_anchor": "export const PRESET_MODULES: readonly PresetModule[] = [ENTER_PRESETS, EMPHASIS_PRESETS, EXIT_PRESETS];"
+    },
+    {
+      "item": "PresetTypes",
+      "reviewed": true,
+      "intent": "从 ./types 重导出 KeyframeBuilder、PresetDef、PresetModule 类型供外部引用。",
+      "source_span": [
+        16,
+        16
+      ],
+      "source_hash": "sha256:58ada7ae0f5151dd31633e7d5107cc036ac11fe94bcc27b11301a24e46a8f68c",
+      "source_anchor": "export type { KeyframeBuilder, PresetDef, PresetModule } from './types';"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "background-preview.svelte.ts",
+  "specs": [
+    {
+      "item": "BackgroundPreviewState",
+      "reviewed": true,
+      "intent": "管理排版底图预览的响应式状态与播放循环，直接读写唯一工程播放头 appState.playT（支持外部 seek 抢占检测自动停播、底图 objectURL 生命周期与片段末尾停止不回环）。",
+      "source_span": [
+        31,
+        162
+      ],
+      "tree_path": "class.BackgroundPreviewState",
+      "source_hash": "sha256:8a28052322091af52665483d76a2edfab9cbf20c12d3eaa906237cb50b0f427a",
+      "source_anchor": "class BackgroundPreviewState {"
+    },
+    {
+      "item": "BackgroundPreviewState::toggleEnabled",
+      "reviewed": true,
+      "intent": "切换底图预览开关；关闭时调用 disable 停播并释放底图 URL。",
+      "source_span": [
+        51,
+        54
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.toggleEnabled",
+      "source_hash": "sha256:c0b22ede8df1b99597c4a93f343b2813fc512ef09f6fe3e508989fa151d89c91",
+      "source_anchor": "  toggleEnabled(): void {"
+    },
+    {
+      "item": "BackgroundPreviewState::disable",
+      "reviewed": true,
+      "intent": "停止播放循环、关闭预览开关并释放当前底图对象 URL。",
+      "source_span": [
+        57,
+        62
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.disable",
+      "source_hash": "sha256:ae3d53aa1c5fe0019d1b7b5115bb5e94dd0ccf6e960f2736eab94c0c38b3fef9",
+      "source_anchor": "  disable(): void {"
+    },
+    {
+      "item": "BackgroundPreviewState::setOpacity",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        64,
+        66
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.setOpacity",
+      "source_hash": "sha256:7d6e109112df9ac8506cb66fdae2b2a0eddc49ea4424858ba59df34faea0b1fa",
+      "source_anchor": "  setOpacity(v: number): void {"
+    },
+    {
+      "item": "BackgroundPreviewState::seekTo",
+      "reviewed": true,
+      "intent": "停止底图播放并经 appState.seek(t) 推进唯一工程播放头（保证夹紧工程时长与对齐模拟状态）。",
+      "source_span": [
+        76,
+        81
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.seekTo",
+      "source_hash": "sha256:ff6fdde934c97173615fb57579262533962aad508fc3f81148bd9c08252e9651",
+      "source_anchor": "  seekTo(t: number): void {"
+    },
+    {
+      "item": "BackgroundPreviewState::play",
+      "reviewed": true,
+      "intent": "暂停主时间轴后将播放头定位到片段内起点（已达片尾则从 clip.start 重起），记录 written 基准并启动 rAF 循环推进 playT 至片尾。",
+      "source_span": [
+        84,
+        96
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.play",
+      "source_hash": "sha256:bf038fece746563b2b928623b19078d3a5447f35bac1d72c50c886819241a6db",
+      "source_anchor": "  play(): void {"
+    },
+    {
+      "item": "BackgroundPreviewState::pause",
+      "reviewed": true,
+      "intent": "停止 rAF 循环并将 playing 置为 false，保持当前播放头帧位置。",
+      "source_span": [
+        99,
+        103
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.pause",
+      "source_hash": "sha256:da687fe3a782ca8959347b39979bada9979652cd9b2b7190a6ed3b8823b66fc6",
+      "source_anchor": "  pause(): void {"
+    },
+    {
+      "item": "BackgroundPreviewState::rewind",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        106,
+        109
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.rewind",
+      "source_hash": "sha256:cb3ca741ee130cb34fe4ef6de321f4d439643c2e6d295e8b4aa1fe1bd3fa9e00",
+      "source_anchor": "  rewind(): void {"
+    },
+    {
+      "item": "BackgroundPreviewState::stopLoop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        144,
+        147
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.stopLoop",
+      "source_hash": "sha256:3279ff45c0633507a346da15ed2073d3d309f675cfeaeea80db4bd7b6419e3e4",
+      "source_anchor": "  private stopLoop(): void {"
+    },
+    {
+      "item": "BackgroundPreviewState::releaseUrl",
+      "reviewed": true,
+      "intent": "若存在已创建的底图 blob URL 则调用 URL.revokeObjectURL 释放并置空。",
+      "source_span": [
+        150,
+        153
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.releaseUrl",
+      "source_hash": "sha256:899af0551281f416c95881623202b229d97830903161e3885e68ed9540e8cc5c",
+      "source_anchor": "  releaseUrl(): void {"
+    },
+    {
+      "item": "BackgroundPreviewState::dispose",
+      "reviewed": true,
+      "intent": "编辑器卸载时停播循环、关闭预览开关并释放底图 URL（不改动 playT）。",
+      "source_span": [
+        156,
+        161
+      ],
+      "tree_path": "class.BackgroundPreviewState::method.dispose",
+      "source_hash": "sha256:55f50bd2699189ecd51503dac3280dbcca087204b004a9cbe7dd4ceb93e8281c",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "bgPreview",
+      "reviewed": true,
+      "intent": "导出排版背景预览状态的响应式单例。",
+      "source_span": [
+        164,
+        164
+      ],
+      "source_hash": "sha256:21e797b52b072d0e323d2a24060d7eb94a0883626e3e6f0603bc1db8cca207ca",
+      "source_anchor": "export const bgPreview = new BackgroundPreviewState();"
+    }
+  ]
+}

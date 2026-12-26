@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "external-link.ts",
+  "specs": [
+    {
+      "item": "openExternal",
+      "reviewed": true,
+      "intent": "统一打开站外链接：若宿主提供 platform.shell.openExternal 则交由系统浏览器打开，否则以 noopener,noreferrer 新标签页打开。",
+      "source_span": [
+        16,
+        23
+      ],
+      "tree_path": "fn.openExternal",
+      "source_hash": "sha256:1a7acdba3411bd8f5293243378cf024daca6eab278a6e83c3d2212ff8c582e13",
+      "source_anchor": "export function openExternal(url: string): void {"
+    }
+  ]
+}

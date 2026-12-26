@@ -1,0 +1,211 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-bridge.ts",
+  "specs": [
+    {
+      "item": "setPluginControl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        48,
+        50
+      ],
+      "tree_path": "fn.setPluginControl",
+      "source_hash": "sha256:3519b1c9c72a38e246d0f44cffae734bfa9a730aa07e9be3be0f4e514bbf2e83",
+      "source_anchor": "export function setPluginControl(c: AgentControlPlane | null): void {"
+    },
+    {
+      "item": "onProjectSaved",
+      "reviewed": true,
+      "intent": "按 projectId 订阅工程保存成功事件并返回自动清理空桶的退订函数。",
+      "source_span": [
+        62,
+        73
+      ],
+      "tree_path": "fn.onProjectSaved",
+      "source_hash": "sha256:bb94617e989bdbdcd1fa36252e22bc23027a895c86f851018a6576d6be933ea7",
+      "source_anchor": "export function onProjectSaved(projectId: string, fn: () => void): () => void {"
+    },
+    {
+      "item": "notifyProjectSaved",
+      "reviewed": true,
+      "intent": "触发指定工程的保存订阅回调并隔离单个插件回调抛出的异常。",
+      "source_span": [
+        76,
+        84
+      ],
+      "tree_path": "fn.notifyProjectSaved",
+      "source_hash": "sha256:6f69d015c1e9ec44eaf46408109becea503395059a8bc7b3dc2402ca37593b39",
+      "source_anchor": "export function notifyProjectSaved(projectId: string): void {"
+    },
+    {
+      "item": "deepFreeze",
+      "reviewed": true,
+      "intent": "递归对对象及其属性执行 Object.freeze，防止插件篡改只读快照。",
+      "source_span": [
+        89,
+        95
+      ],
+      "tree_path": "fn.deepFreeze",
+      "source_hash": "sha256:2b22ab652eeb69ccee5437ae3bdecf8f9165a59c53bfc5062dd073175f08e659",
+      "source_anchor": "function deepFreeze<T>(value: T): T {"
+    },
+    {
+      "item": "clonePlain",
+      "reviewed": true,
+      "intent": "优先使用 structuredClone、失败回退 JSON 往返的纯数据深拷贝辅助函数。",
+      "source_span": [
+        97,
+        103
+      ],
+      "tree_path": "fn.clonePlain",
+      "source_hash": "sha256:69660d1885a26795d62551bc10ebb1e8ecbd998523aca3ef999486ac5fcbd082",
+      "source_anchor": "function clonePlain<T>(value: T): T {"
+    },
+    {
+      "item": "createPluginRuntime",
+      "reviewed": true,
+      "intent": "构造注入给插件宿主的 PluginRuntime 实现，按 (pluginId, projectKey) 隔离提供冻结快照、受控排版/时间轴命令、UI 面板控制、防抖持久化状态及微任务合并事件订阅。",
+      "source_span": [
+        110,
+        311
+      ],
+      "tree_path": "fn.createPluginRuntime",
+      "source_hash": "sha256:b0cd546c338b34c4d84c2e37aabccdee143b6d40d988eb67a0678676f84b6cc7",
+      "source_anchor": "export function createPluginRuntime(): PluginRuntime {"
+    },
+    {
+      "item": "createPluginRuntime::createApi",
+      "reviewed": true,
+      "intent": "为指定插件与打开工程创建隔离的 PluginApi 实例及其卸载清理句柄。",
+      "source_span": [
+        114,
+        309
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi",
+      "source_hash": "sha256:85faccc7ef310474e1c44c86a00c7250e65df4a94a94ff0d8d02a6873cd57353",
+      "source_anchor": "    async createApi(pluginId: string, projectKey: string): Promise<PluginApiHandle | null> {"
+    },
+    {
+      "item": "createApi::currentDir",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        124,
+        126
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::fn.currentDir",
+      "source_hash": "sha256:46fcefa1e2b5a78c966491eddf3ae52cb48ec5ce3fd19f49dfb07942922332f7",
+      "source_anchor": "      function currentDir() {"
+    },
+    {
+      "item": "createApi::flushState",
+      "reviewed": true,
+      "intent": "若插件状态有脏改动且当前工程存在目录句柄，则将 state 写入磁盘并清除脏标记。",
+      "source_span": [
+        128,
+        134
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::fn.flushState",
+      "source_hash": "sha256:1879890a7e1967729acaccc17ce97930bac89b1f8e0c61fd493a29a8dc0fdf5f",
+      "source_anchor": "      async function flushState(): Promise<void> {"
+    },
+    {
+      "item": "createApi::scheduleStateFlush",
+      "reviewed": true,
+      "intent": "标记插件状态已修改并重置 500ms 防抖定时器以批量落盘。",
+      "source_span": [
+        136,
+        143
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::fn.scheduleStateFlush",
+      "source_hash": "sha256:48388260485eda86f2acbb346435b58eda9b831ab9d4cf39bff731ca2a7215dd",
+      "source_anchor": "      function scheduleStateFlush(): void {"
+    },
+    {
+      "item": "createApi::emit",
+      "reviewed": true,
+      "intent": "按微任务合并派发 project/typography/save 事件给当前插件注册的监听器并隔离回调异常。",
+      "source_span": [
+        151,
+        164
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::fn.emit",
+      "source_hash": "sha256:5f7092dbf3faeae55ab245c98e747fbd2a8d6f96efd59bd28328b9f254d3684e",
+      "source_anchor": "      function emit(type: PluginEventType): void {"
+    },
+    {
+      "item": "createApi::snapshot",
+      "reviewed": true,
+      "intent": "按 store.docVersion 缓存并返回深拷贝且深冻结的当前工程只读快照。",
+      "source_span": [
+        182,
+        187
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::fn.snapshot",
+      "source_hash": "sha256:1deaf8a507bb0b2d702b9c7562e182b57948ea52a14bf430a7414fdcefa6440d",
+      "source_anchor": "      function snapshot(): PluginSnapshot | null {"
+    },
+    {
+      "item": "createApi::textDoc",
+      "reviewed": true,
+      "intent": "按 clipId 查找当前工程内 text 类型 source 片段的 TypographyDocument，不匹配返回 null。",
+      "source_span": [
+        189,
+        195
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::fn.textDoc",
+      "source_hash": "sha256:a11d9f563889a4a5cfad79593c456016ccf79eba5e764e5922024a3c904636fc",
+      "source_anchor": "      function textDoc(clipId: string): TypographyDocument | null {"
+    },
+    {
+      "item": "createApi::log",
+      "reviewed": true,
+      "intent": "带 [plugin:<id>] 前缀输出控制台信息日志以便按插件筛选排查。",
+      "source_span": [
+        200,
+        203
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::method.log",
+      "source_hash": "sha256:e1fb173a534343451ae74a4382d89f1e0a5593776009157ed54d89950db49446",
+      "source_anchor": "        log(...args: unknown[]): void {"
+    },
+    {
+      "item": "createApi::textClips",
+      "reviewed": true,
+      "intent": "扫描当前工程所有轨道返回排版文本片段列表（clipId 与名称）。",
+      "source_span": [
+        208,
+        218
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::method.textClips",
+      "source_hash": "sha256:f2aa37d48dc1b06439d21384407dcefefee97dcde27b05d58e7a2a1af09fbadf",
+      "source_anchor": "          textClips(): PluginTextClip[] {"
+    },
+    {
+      "item": "createApi::on",
+      "reviewed": true,
+      "intent": "注册插件事件监听器并返回自动清理空集合的退订函数。",
+      "source_span": [
+        279,
+        290
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::method.on",
+      "source_hash": "sha256:e88cb89c6e5390e3bbbf259f724151eb3233b220711dc115115575803b1d4afd",
+      "source_anchor": "        on(type, fn) {"
+    },
+    {
+      "item": "createApi::dispose",
+      "reviewed": true,
+      "intent": "标记已卸载、取消 store/保存订阅与监听器、清除防抖定时器并触发一次异步 state 落盘。",
+      "source_span": [
+        295,
+        307
+      ],
+      "tree_path": "fn.createPluginRuntime::method.createApi::method.dispose",
+      "source_hash": "sha256:fb2ad675a666deb9ae2ce721c8f77f57456362756fb73c3d1a81629e7c3164df",
+      "source_anchor": "        dispose() {"
+    }
+  ]
+}

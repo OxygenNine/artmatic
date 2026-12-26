@@ -1,0 +1,210 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "image-store.ts",
+  "specs": [
+    {
+      "item": "AGENT_IMAGE_SCHEME",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        17,
+        17
+      ],
+      "source_hash": "sha256:65abcd93ec1463d45fa1af7ff372111c994af4b880a85b2e2472d6a79af82204",
+      "source_anchor": "export const AGENT_IMAGE_SCHEME = 'artmatic-image';"
+    },
+    {
+      "item": "contentKey",
+      "reviewed": true,
+      "intent": "基于图片子类型、base64 长度以及等距采样 + 尾 8 字符 FNV-1a 哈希生成内容指纹键。",
+      "source_span": [
+        20,
+        34
+      ],
+      "tree_path": "fn.contentKey",
+      "source_hash": "sha256:cb2ab313d206a25bf8dc041ed51dd34fbd7766a2f0e566da4a5844c59425ed39",
+      "source_anchor": "function contentKey(image: AgentImageInput): string {"
+    },
+    {
+      "item": "base64ToBytes",
+      "reviewed": true,
+      "intent": "剥离可选 data URL 头并将 base64 解码为 Uint8Array 字节数组。",
+      "source_span": [
+        36,
+        42
+      ],
+      "tree_path": "fn.base64ToBytes",
+      "source_hash": "sha256:8eb008eae1d34e568916956f7e1b39e921306bcc21f43f51ea515126322a0821",
+      "source_anchor": "function base64ToBytes(base64: string): Uint8Array {"
+    },
+    {
+      "item": "AgentImageInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        44,
+        48
+      ],
+      "tree_path": "interface.AgentImageInput",
+      "source_hash": "sha256:e8e0fdd064406ba0f60f4db2bc1bbf048f8a9d05e8898abe84ae5747ec359458",
+      "source_anchor": "export interface AgentImageInput {"
+    },
+    {
+      "item": "AgentImageRecord",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        50,
+        54
+      ],
+      "tree_path": "interface.AgentImageRecord",
+      "source_hash": "sha256:8a759ac46aeaacfdac11ca75595576bf93fbfafb5b6b7f29cf7a0c96d4c24cd3",
+      "source_anchor": "export interface AgentImageRecord extends AgentImageInput {"
+    },
+    {
+      "item": "AgentImageStorage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        61
+      ],
+      "tree_path": "interface.AgentImageStorage",
+      "source_hash": "sha256:9e379d6dadec25909bbb86e0fc27bf8cdcde4097a1ba56eee2192fd820ec203f",
+      "source_anchor": "export interface AgentImageStorage {"
+    },
+    {
+      "item": "setAgentImageStorage",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        69
+      ],
+      "tree_path": "fn.setAgentImageStorage",
+      "source_hash": "sha256:6a50057448f78ff032f4a2549acfee0b36f1ed3e6d26d52cac2e2bf964f75803",
+      "source_anchor": "export function setAgentImageStorage(next: AgentImageStorage): void {"
+    },
+    {
+      "item": "idOf",
+      "reviewed": true,
+      "intent": "将内容键清洗为仅含字母数字与连字符的安全图片 id（空串兜底 'image'）。",
+      "source_span": [
+        72,
+        74
+      ],
+      "tree_path": "fn.idOf",
+      "source_hash": "sha256:199df0f2425800f2973ee0d4654dcae157ff6df2b70c03bbb1cd0ca44d68c775",
+      "source_anchor": "function idOf(image: AgentImageInput): string {"
+    },
+    {
+      "item": "agentImageUrl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        78
+      ],
+      "tree_path": "fn.agentImageUrl",
+      "source_hash": "sha256:0bd39fbc49f7fb52e4d27e66544cb3fc4b08369f4c78ff035da22b82c9cab765",
+      "source_anchor": "export function agentImageUrl(id: string): string {"
+    },
+    {
+      "item": "registerAgentImage",
+      "reviewed": true,
+      "intent": "按内容去重登记图片到内存表，若命中则直接返回既有记录；新登记时尽力异步调用 storage.persist 落盘且吞掉持久化失败。",
+      "source_span": [
+        81,
+        106
+      ],
+      "tree_path": "fn.registerAgentImage",
+      "source_hash": "sha256:e5f1254992957d7e25c1ef2434ff5e078795ac0b0658fe0610ec698e8db7c184",
+      "source_anchor": "export function registerAgentImage(input: AgentImageInput): AgentImageRecord {"
+    },
+    {
+      "item": "agentImageByUrl",
+      "reviewed": true,
+      "intent": "按 artmatic-image:// 地址或裸 id 从内存表查找图片记录，其他 scheme 或空串返回 null。",
+      "source_span": [
+        109,
+        115
+      ],
+      "tree_path": "fn.agentImageByUrl",
+      "source_hash": "sha256:4ae34131b0619e02f2f296c83172a275001e82dd2cb4cafb2fc9dea5b653aefc",
+      "source_anchor": "export function agentImageByUrl(urlOrId: string): AgentImageRecord | null {"
+    },
+    {
+      "item": "resolveAgentImage",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        118,
+        120
+      ],
+      "tree_path": "fn.resolveAgentImage",
+      "source_hash": "sha256:72592b0d6c1d7469089f7dda73ab725574bc3bf916556a8f18e0821af2d1a7e0",
+      "source_anchor": "export function resolveAgentImage(urlOrId: string): AgentImageRecord | null {"
+    },
+    {
+      "item": "loadAgentImage",
+      "reviewed": true,
+      "intent": "先查内存表，未命中且 id 合法时通过 storage.load 从持久层读回并转码回填内存缓存，异常返回 null。",
+      "source_span": [
+        123,
+        145
+      ],
+      "tree_path": "fn.loadAgentImage",
+      "source_hash": "sha256:f02c8ca6fe65442b454303f82f57806e43ceea0b54cc7f52ea2691ea3b46d486",
+      "source_anchor": "export async function loadAgentImage(urlOrId: string): Promise<AgentImageRecord | null> {"
+    },
+    {
+      "item": "resetAgentImages",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        148,
+        150
+      ],
+      "tree_path": "fn.resetAgentImages",
+      "source_hash": "sha256:7853ecd78957ff9b0493e8632e01a130c0dbd7c11963d401a0f01e70554973f2",
+      "source_anchor": "export function resetAgentImages(): void {"
+    },
+    {
+      "item": "bytesToBase64",
+      "reviewed": true,
+      "intent": "分块（每块 32KB）将字节数组转为 Latin1 字符串并编码为 base64，防止大数组展开爆栈。",
+      "source_span": [
+        152,
+        159
+      ],
+      "tree_path": "fn.bytesToBase64",
+      "source_hash": "sha256:93507c59dd9f3309ded27c964426d1dfed6112f0171fd8c8ff1c85a06c78001e",
+      "source_anchor": "function bytesToBase64(bytes: Uint8Array): string {"
+    },
+    {
+      "item": "extractAgentImageUrls",
+      "reviewed": true,
+      "intent": "用正则从文本中提取所有 artmatic-image:// 地址，去重并保留首次出现顺序。",
+      "source_span": [
+        164,
+        175
+      ],
+      "tree_path": "fn.extractAgentImageUrls",
+      "source_hash": "sha256:4c033d5a0b31933b7d1cccbc3c8fdf7ddaecd7cd2329f43adc30452b8e5980f3",
+      "source_anchor": "export function extractAgentImageUrls(text: string): string[] {"
+    },
+    {
+      "item": "attachImageRefs",
+      "reviewed": true,
+      "intent": "将注册后的持久化图片 URL 注入工具结果文本：JSON 对象优先写入 data（或顶层）的 imageUrl/imageUrls，非 JSON 则在末尾追加一行地址。",
+      "source_span": [
+        185,
+        209
+      ],
+      "tree_path": "fn.attachImageRefs",
+      "source_hash": "sha256:85cf3b825ed8e2724680dc048e761bac0de19b154277504ca249eafb0aa374ba",
+      "source_anchor": "export function attachImageRefs(text: string, images: readonly AgentImageRecord[]): string {"
+    }
+  ]
+}

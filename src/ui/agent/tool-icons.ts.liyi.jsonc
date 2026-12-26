@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tool-icons.ts",
+  "specs": [
+    {
+      "item": "toolIcon",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        173,
+        175
+      ],
+      "tree_path": "fn.toolIcon",
+      "source_hash": "sha256:f2cb98eb5c2c3401f50812f2445cd93d28d02fcc949133daf1b6d9421f91daa8",
+      "source_anchor": "export function toolIcon(name: string | undefined): IconName {"
+    },
+    {
+      "item": "toolKeepsCard",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        194,
+        196
+      ],
+      "tree_path": "fn.toolKeepsCard",
+      "source_hash": "sha256:393c6a6ed7420c55b2defe5361e5e034df17b0c7910ab6dd77b2097f3f376e05",
+      "source_anchor": "export function toolKeepsCard(name: string | undefined): boolean {"
+    },
+    {
+      "item": "formatMs",
+      "reviewed": true,
+      "intent": "将非负有限毫秒数格式化为整数 ms 或保留一位小数的 s 字符串，非法或负值返回空串。",
+      "source_span": [
+        199,
+        203
+      ],
+      "tree_path": "fn.formatMs",
+      "source_hash": "sha256:d23ca9210423940ee6c5e451fd39a8edf702ce01a334d1708a9c564a0e4ac06c",
+      "source_anchor": "export function formatMs(ms: number): string {"
+    },
+    {
+      "item": "formatTokens",
+      "reviewed": true,
+      "intent": "将正整数 token 数四舍五入为「Ntok」简写字符串，非正数或非有限值返回 0tok。",
+      "source_span": [
+        206,
+        209
+      ],
+      "tree_path": "fn.formatTokens",
+      "source_hash": "sha256:aea9493fb7b0047a60a5aeba882c3a1dd7bf6b34f7b68ee5ae13af4234382ec0",
+      "source_anchor": "export function formatTokens(n: number): string {"
+    }
+  ]
+}

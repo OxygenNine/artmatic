@@ -1,0 +1,709 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "animation.ts",
+  "specs": [
+    {
+      "item": "ANIM_NAME_PREFIX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        34
+      ],
+      "source_hash": "sha256:5790041aedfd8b57d68b9fc1a08002b5f67e73d7c591033f3993e8c82f0b0c94",
+      "source_anchor": "export const ANIM_NAME_PREFIX = 'artmatic-a-';"
+    },
+    {
+      "item": "ANIM_ID_ATTR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:9a9ef520503fa4ea5f79a8653513454e02510597762f51ba5b2ac44befc10c1b",
+      "source_anchor": "export const ANIM_ID_ATTR = 'data-anim-id';"
+    },
+    {
+      "item": "Easing",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        49
+      ],
+      "tree_path": "type.Easing",
+      "source_hash": "sha256:e8b1c317554d0423fd8abccda284d84de87123f8a9fbb0065e021f20cb503c6b",
+      "source_anchor": "export type Easing ="
+    },
+    {
+      "item": "ANIM_PRESET_IDS",
+      "reviewed": true,
+      "intent": "全部内置动画预设 id 唯一真源清单（按进入、强调、退出三组图库顺序排列），用于派生 AnimPreset 联合类型。",
+      "source_span": [
+        63,
+        138
+      ],
+      "source_hash": "sha256:0d31627e5519f09fd791ea342c52154b6e4998a7b51ef995b566e97593a64468",
+      "source_anchor": "export const ANIM_PRESET_IDS = ["
+    },
+    {
+      "item": "AnimPreset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        140,
+        140
+      ],
+      "tree_path": "type.AnimPreset",
+      "source_hash": "sha256:e0b6aee20512d55fd14c5490dcc4e8eff37c30c5853f2dddf6a7fc3e1f8ed1f1",
+      "source_anchor": "export type AnimPreset = (typeof ANIM_PRESET_IDS)[number];"
+    },
+    {
+      "item": "AnimTarget",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        162,
+        162
+      ],
+      "tree_path": "type.AnimTarget",
+      "source_hash": "sha256:613387b0c82cade925f97b52ebc5f6f0fe208ebd0a67cadc798332346751bb58",
+      "source_anchor": "export type AnimTarget = 'content' | 'box';"
+    },
+    {
+      "item": "DEFAULT_ANIM_TARGET",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        165,
+        165
+      ],
+      "source_hash": "sha256:f635bce5e2ca70587423898803b34f0df3bac3a973998d13c0f3bf9af1bf36a8",
+      "source_anchor": "export const DEFAULT_ANIM_TARGET: AnimTarget = 'box';"
+    },
+    {
+      "item": "animTargetOf",
+      "reviewed": true,
+      "intent": "读取动画作用层（仅显式为 'content' 时返回 'content'，缺省或异常值一律落到 DEFAULT_ANIM_TARGET='box'）。",
+      "source_span": [
+        168,
+        170
+      ],
+      "tree_path": "fn.animTargetOf",
+      "source_hash": "sha256:7e1c1014230e7b725c3354a0e97c9a18a1b718482116626ecfd86c52ce46d76f",
+      "source_anchor": "export function animTargetOf(a: { target?: AnimTarget }): AnimTarget {"
+    },
+    {
+      "item": "AnimTiming",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        172,
+        190
+      ],
+      "tree_path": "interface.AnimTiming",
+      "source_hash": "sha256:8d71cee9971548f5be4a5c4265fdd6faebccc71ba426660e15df551327d08328",
+      "source_anchor": "export interface AnimTiming {"
+    },
+    {
+      "item": "PresetAnimation",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        192,
+        198
+      ],
+      "tree_path": "interface.PresetAnimation",
+      "source_hash": "sha256:575ca424f4a4b832f9768d2e88598805b01ff1273dd9687c8027d4566556338f",
+      "source_anchor": "export interface PresetAnimation extends AnimTiming {"
+    },
+    {
+      "item": "CustomAnimation",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        200,
+        230
+      ],
+      "tree_path": "interface.CustomAnimation",
+      "source_hash": "sha256:a81affeb51bc2374c0cfd44b3be801cf9cd0a2fe33a861b643a41ed959c4dcfd",
+      "source_anchor": "export interface CustomAnimation extends AnimTiming {"
+    },
+    {
+      "item": "ElementAnimation",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        232,
+        232
+      ],
+      "tree_path": "type.ElementAnimation",
+      "source_hash": "sha256:7b2254c5257d53f73bcd49b042c4060482373418d3c0fe1a3cee3f406e381d32",
+      "source_anchor": "export type ElementAnimation = PresetAnimation | CustomAnimation | TracksAnimation;"
+    },
+    {
+      "item": "AnimPresetDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        243,
+        243
+      ],
+      "tree_path": "interface.AnimPresetDef",
+      "source_hash": "sha256:13563bc10f0038bdb757d9df9c0daca4fb2d9847bb5b6dfc148dc183bdb13232",
+      "source_anchor": "export interface AnimPresetDef extends PresetDef {}"
+    },
+    {
+      "item": "ANIM_PRESETS",
+      "reviewed": true,
+      "intent": "由 animation-presets 三个分组模块汇集而成的全量动画预设定义表。",
+      "source_span": [
+        250,
+        250
+      ],
+      "source_hash": "sha256:262cf893ceaedd8c0168d357de9aa77d84f869495a275c8ba3de0b339d943db0",
+      "source_anchor": "export const ANIM_PRESETS: AnimPresetDef[] = PRESET_MODULES.flatMap((m) => m.defs);"
+    },
+    {
+      "item": "isPresetId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        261,
+        263
+      ],
+      "tree_path": "fn.isPresetId",
+      "source_hash": "sha256:af7b9ed545610c8bb392b99b7ce93c1cfc44aae4b4b3ac52d29dc7b5d695e8cb",
+      "source_anchor": "export function isPresetId(name: string): name is AnimPreset {"
+    },
+    {
+      "item": "presetLabel",
+      "reviewed": true,
+      "intent": "查询动画预设的 i18n 展示名，未找到条目时回落到 id 字符串。",
+      "source_span": [
+        269,
+        272
+      ],
+      "tree_path": "fn.presetLabel",
+      "source_hash": "sha256:3e8ef0f93f079a53d588f38ed9fe0917db533f7b50a230750c0e3cd9843bc4c1",
+      "source_anchor": "export function presetLabel(p: AnimPreset): string {"
+    },
+    {
+      "item": "defaultTiming",
+      "reviewed": true,
+      "intent": "返回默认动画时序（delay 0、duration 0.6s、iterations 1、ease-out、normal、both）。",
+      "source_span": [
+        274,
+        283
+      ],
+      "tree_path": "fn.defaultTiming",
+      "source_hash": "sha256:6abff24b9eaf0796e090f1c60e91996ee47df44ec2aafb56bd212b61d02a38c5",
+      "source_anchor": "export function defaultTiming(): AnimTiming {"
+    },
+    {
+      "item": "iterationsOf",
+      "reviewed": true,
+      "intent": "唯一循环次数归一化函数：Infinity、'infinite' 与旧快照丢失后的 null 统一转为 Infinity；正有限数原样保留，其余非法值回落 1。",
+      "source_span": [
+        296,
+        300
+      ],
+      "tree_path": "fn.iterationsOf",
+      "source_hash": "sha256:18c782ce3dcb756b7378fd0b830fcb974a9121e47f41a758955afadacbac322b",
+      "source_anchor": "export function iterationsOf(raw: unknown): number {"
+    },
+    {
+      "item": "normalizeDocAnimationTiming",
+      "reviewed": true,
+      "intent": "就地将文档内所有元素动画及文档级镜头轨道的 iterations 经 iterationsOf 归一化。",
+      "source_span": [
+        310,
+        321
+      ],
+      "tree_path": "fn.normalizeDocAnimationTiming",
+      "source_hash": "sha256:b596cd030f4ba28aacbf66f67dc9ceea32a817d065e6990c5fa1d92c595a3b66",
+      "source_anchor": "export function normalizeDocAnimationTiming(doc: TypographyDocument): void {"
+    },
+    {
+      "item": "animationName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        323,
+        325
+      ],
+      "tree_path": "fn.animationName",
+      "source_hash": "sha256:a9e863bb0918dcfa1d4e3a8d97068526141db68a139001bcca885461805828e7",
+      "source_anchor": "export function animationName(anim: ElementAnimation): string {"
+    },
+    {
+      "item": "animationCurrentTimeMs",
+      "reviewed": true,
+      "intent": "将片段内本地秒直接换算为非负 WAAPI currentTime 毫秒值（不减 delay，因为 animation-delay 已属于 effect timing）。",
+      "source_span": [
+        341,
+        343
+      ],
+      "tree_path": "fn.animationCurrentTimeMs",
+      "source_hash": "sha256:0933d07eb56de386f03d7668855b41e676baceaa467611451898fca0c53ae20e",
+      "source_anchor": "export function animationCurrentTimeMs(localSec: number): number {"
+    },
+    {
+      "item": "isAnimationActiveAt",
+      "reviewed": true,
+      "intent": "判断动画在片段本地时刻 localSec 是否处于 [delay, delay + duration * iterations] 生效区间内。",
+      "source_span": [
+        346,
+        352
+      ],
+      "tree_path": "fn.isAnimationActiveAt",
+      "source_hash": "sha256:6b5dd6eafb8d1f03e55d94ff7e38f8c287b37a4da7d8dd92da640f37ee649e98",
+      "source_anchor": "export function isAnimationActiveAt(anim: ElementAnimation, localSec: number): boolean {"
+    },
+    {
+      "item": "presetKeyframes",
+      "reviewed": true,
+      "intent": "按预设 id 与参数生成 @keyframes 内部帧体文本，未知预设返回空串（不抛错）。",
+      "source_span": [
+        361,
+        363
+      ],
+      "tree_path": "fn.presetKeyframes",
+      "source_hash": "sha256:a94c7de5e9ff1d8193fef5d707600af6fe265fb1aa598c5ee906ed4e2160eeeb",
+      "source_anchor": "export function presetKeyframes(preset: AnimPreset, params: Record<string, number> = {}): string {"
+    },
+    {
+      "item": "sanitizeCustomCss",
+      "reviewed": true,
+      "intent": "清洗用户手写 CSS：剥离 HTML 标签、注释与 @import/@charset/@namespace 并严格校验花括号平衡（中途不得为负且结束归零），失败返回空串。",
+      "source_span": [
+        377,
+        395
+      ],
+      "tree_path": "fn.sanitizeCustomCss",
+      "source_hash": "sha256:d35472afa47f45d5b9ada221965ecd7b6c9b601b2f027e5f6fb632b66515eb73",
+      "source_anchor": "export function sanitizeCustomCss(css: string): string {"
+    },
+    {
+      "item": "isValidCustomCss",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        397,
+        399
+      ],
+      "tree_path": "fn.isValidCustomCss",
+      "source_hash": "sha256:70d48b7819ae0fb87fd7e91f106f6426749005d16967caa86436f3848f934c3a",
+      "source_anchor": "export function isValidCustomCss(css: string): boolean {"
+    },
+    {
+      "item": "keyframeBodyOf",
+      "reviewed": true,
+      "intent": "提取任意类型动画条目用于手写 CSS 编辑器预填的可编辑文本。",
+      "source_span": [
+        402,
+        408
+      ],
+      "tree_path": "fn.keyframeBodyOf",
+      "source_hash": "sha256:a8ffc3c5efe49c088a873b27a7cc7d58e57c4064ac242f1c76dc1fa858c58989",
+      "source_anchor": "export function keyframeBodyOf(anim: ElementAnimation): string {"
+    },
+    {
+      "item": "CustomCssError",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        414,
+        421
+      ],
+      "tree_path": "type.CustomCssError",
+      "source_hash": "sha256:c66fe60865129f4e01e6e3fa65ff1e3b8bdf571727186f08be5adc766f7495be",
+      "source_anchor": "export type CustomCssError ="
+    },
+    {
+      "item": "CustomCssParse",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        423,
+        425
+      ],
+      "tree_path": "type.CustomCssParse",
+      "source_hash": "sha256:303e7c9bc14bbdcdff5f3e4fe0a2fe27e47eb760007a19ded2817b32f1799524",
+      "source_anchor": "export type CustomCssParse ="
+    },
+    {
+      "item": "CUSTOM_CSS_ERROR_KEYS",
+      "reviewed": true,
+      "intent": "手写 CSS 校验错误码与 i18n 文案键的唯一映射表（编辑器弹窗与 Agent 控制平面共用）。",
+      "source_span": [
+        433,
+        441
+      ],
+      "source_hash": "sha256:482f1671a0f40daadb6028840fba73023efa494a4cf63f17a3368bdfd3c502a7",
+      "source_anchor": "export const CUSTOM_CSS_ERROR_KEYS: Record<CustomCssError, MessageKey> = {"
+    },
+    {
+      "item": "validKeyframeBody",
+      "reviewed": true,
+      "intent": "逐块校验 keyframes 内部选择器是否全部匹配 from/to/百分比 且花括号成对闭合，防止非法选择器导致浏览器静默丢弃整条动画。",
+      "source_span": [
+        454,
+        480
+      ],
+      "tree_path": "fn.validKeyframeBody",
+      "source_hash": "sha256:74ce4b11682b86752f2a9a4f5318c608d03b5008eef419c862b31cde8d3b10ea",
+      "source_anchor": "function validKeyframeBody(s: string): boolean {"
+    },
+    {
+      "item": "looksStructured",
+      "reviewed": true,
+      "intent": "探测已清洗 CSS 在顶层（括号与花括号外）是否包含 @ 规则或 animation: 声明，用于区分多动画与旧单 body 形态。",
+      "source_span": [
+        483,
+        497
+      ],
+      "tree_path": "fn.looksStructured",
+      "source_hash": "sha256:b494a868be8ad796b54b03adf2e335432974acb042e57c1e6c9b8eca2e5936ed",
+      "source_anchor": "function looksStructured(s: string): boolean {"
+    },
+    {
+      "item": "CssScan",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        499,
+        503
+      ],
+      "tree_path": "interface.CssScan",
+      "source_hash": "sha256:dd9db82c595835e57cd74d719176599413776c6589b2eb00d2f2624100de79d3",
+      "source_anchor": "interface CssScan {"
+    },
+    {
+      "item": "scanCssBlocks",
+      "reviewed": true,
+      "intent": "扫描已清洗 CSS 文本，提取所有合法命名的 @keyframes 块与顶层语句；遇到非 keyframes @ 规则、顶层选择器或花括号失衡立即报错。",
+      "source_span": [
+        509,
+        563
+      ],
+      "tree_path": "fn.scanCssBlocks",
+      "source_hash": "sha256:de07d6a2ea837f8020325f1ea2b707588164717da0926234661549991fd7210e",
+      "source_anchor": "function scanCssBlocks(s: string): CssScan {"
+    },
+    {
+      "item": "parseMultiCss",
+      "reviewed": true,
+      "intent": "解析多动画形态 CSS：要求恰好一条合法顶层 animation 声明且其引用的所有名称均在本条目 @keyframes 块或内置预设中定义。",
+      "source_span": [
+        565,
+        597
+      ],
+      "tree_path": "fn.parseMultiCss",
+      "source_hash": "sha256:120d76fb01616e2361ee87f71ada5b7bff379d338544e29e8aa3f2f7dcc33f46",
+      "source_anchor": "function parseMultiCss(s: string): CustomCssParse {"
+    },
+    {
+      "item": "keyframeBlocksOf",
+      "reviewed": true,
+      "intent": "调用 scanCssBlocks 提取自定义 CSS 中的全部 @keyframes 块列表（供动画迁移共用同一解析器）。",
+      "source_span": [
+        606,
+        608
+      ],
+      "tree_path": "fn.keyframeBlocksOf",
+      "source_hash": "sha256:f09b542ce9d1753552fee1807776a2310e31654cc2eb72684d3e1b08b773c598",
+      "source_anchor": "export function keyframeBlocksOf(css: string): { name: string; body: string }[] {"
+    },
+    {
+      "item": "parseCustomCss",
+      "reviewed": true,
+      "intent": "统一解析并校验自定义 CSS（清洗后按顶层特征分流旧单 body 形态或 N 块多动画形态），返回结构化结果或具体 CustomCssError。",
+      "source_span": [
+        617,
+        623
+      ],
+      "tree_path": "fn.parseCustomCss",
+      "source_hash": "sha256:cdd6e6544749c186ca4e8ea4274123e88bc78d42dfe909a650ce27418d3a006c",
+      "source_anchor": "export function parseCustomCss(raw: string): CustomCssParse {"
+    },
+    {
+      "item": "ParsedAnimPart",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        627,
+        636
+      ],
+      "tree_path": "interface.ParsedAnimPart",
+      "source_hash": "sha256:41f82fb6687a941f819786b256ddaca95470ec2275f92db6adc661fe109841c8",
+      "source_anchor": "export interface ParsedAnimPart {"
+    },
+    {
+      "item": "ShorthandParse",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        638,
+        638
+      ],
+      "tree_path": "type.ShorthandParse",
+      "source_hash": "sha256:173757262c18192908c5395c0bef0c74c555169e52a0dc03f2f99efd72fa656b",
+      "source_anchor": "export type ShorthandParse = { ok: true; parts: ParsedAnimPart[] } | { ok: false };"
+    },
+    {
+      "item": "splitTopLevel",
+      "reviewed": true,
+      "intent": "按顶层分隔符切分字符串（忽略圆括号、方括号与花括号内部）。",
+      "source_span": [
+        657,
+        672
+      ],
+      "tree_path": "fn.splitTopLevel",
+      "source_hash": "sha256:388c7836f888644f56235500966f07a986c4a07b8ecd83faceb7521bd718bfd8",
+      "source_anchor": "function splitTopLevel(s: string, sep: string): string[] {"
+    },
+    {
+      "item": "splitWhitespace",
+      "reviewed": true,
+      "intent": "按顶层空白切分字符串（忽略圆括号与方括号内部空白）。",
+      "source_span": [
+        675,
+        693
+      ],
+      "tree_path": "fn.splitWhitespace",
+      "source_hash": "sha256:d6f0aeb5ce3367751b5487511d25268913c1056176aefd42037d8022422cf959",
+      "source_anchor": "function splitWhitespace(s: string): string[] {"
+    },
+    {
+      "item": "toSeconds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        695,
+        698
+      ],
+      "tree_path": "fn.toSeconds",
+      "source_hash": "sha256:a9160d7d54c0c20dd03a38eb5bc40c35ac47ee8c0d2dde1f57c88e496f83bbfc",
+      "source_anchor": "function toSeconds(tk: string): number {"
+    },
+    {
+      "item": "parsePart",
+      "reviewed": true,
+      "intent": "解析单条 CSS animation 简写片段，提取动画名、duration、delay 与 iterations，遇多余时间或双动画名等非法语法返回 null。",
+      "source_span": [
+        701,
+        732
+      ],
+      "tree_path": "fn.parsePart",
+      "source_hash": "sha256:3c05a11696787ccebda19ad1011d12dd7f7594463ab6ccd7fe210f6200029f56",
+      "source_anchor": "function parsePart(part: string): ParsedAnimPart | null {"
+    },
+    {
+      "item": "parseAnimationShorthand",
+      "reviewed": true,
+      "intent": "按逗号顶层拆解并逐段解析整条 CSS animation 简写值。",
+      "source_span": [
+        735,
+        747
+      ],
+      "tree_path": "fn.parseAnimationShorthand",
+      "source_hash": "sha256:6e10357f9e2713f4bca8788093c234d15f05de59adf4444bf5074236311a47c0",
+      "source_anchor": "export function parseAnimationShorthand(s: string): ShorthandParse {"
+    },
+    {
+      "item": "customSubAnimations",
+      "reviewed": true,
+      "intent": "返回动画条目实际运行的子动画时序段列表（多动画自定义条目拆分为多段，其余返回单段）。",
+      "source_span": [
+        759,
+        769
+      ],
+      "tree_path": "fn.customSubAnimations",
+      "source_hash": "sha256:fbd35e73ffc067368aaf6ee5fbacc8acb3eaac374329c9a9fae47def4b262055",
+      "source_anchor": "export function customSubAnimations(anim: ElementAnimation): ParsedAnimPart[] {"
+    },
+    {
+      "item": "easingCss",
+      "reviewed": true,
+      "intent": "将结构化缓动（关键字、四元组或 StepEase）序列化为受控 CSS timing-function 字符串。",
+      "source_span": [
+        779,
+        784
+      ],
+      "tree_path": "fn.easingCss",
+      "source_hash": "sha256:63069c54bf2a220d0e47b5a53ac4ecf55800bf0463c02253ea3d6f6ec06565ba",
+      "source_anchor": "export function easingCss(e: TrackEase): string {"
+    },
+    {
+      "item": "iterationsCss",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        786,
+        788
+      ],
+      "tree_path": "fn.iterationsCss",
+      "source_hash": "sha256:f34c56e42a30a4e839475577daf23a18cce68fce9b2b07c939ae8d6ef4e46240",
+      "source_anchor": "function iterationsCss(n: number): string {"
+    },
+    {
+      "item": "round",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        790,
+        793
+      ],
+      "tree_path": "fn.round",
+      "source_hash": "sha256:76ff71c390fa3dbdf8f73534610e183822ba885c247ae3ccee4444c29329bf32",
+      "source_anchor": "function round(n: number, digits: number): number {"
+    },
+    {
+      "item": "animationShorthand",
+      "reviewed": true,
+      "intent": "将条目时序字段组装为单条 CSS animation 属性简写值。",
+      "source_span": [
+        796,
+        806
+      ],
+      "tree_path": "fn.animationShorthand",
+      "source_hash": "sha256:d515bf845b916fbd1bbdac0f34150219583b9c4ba2acf4da705d3b581f77ff5f",
+      "source_anchor": "export function animationShorthand(anim: ElementAnimation): string {"
+    },
+    {
+      "item": "EmittedCustom",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        808,
+        811
+      ],
+      "tree_path": "interface.EmittedCustom",
+      "source_hash": "sha256:b3645348c504b567ef243bb1419858a0d64d17864140ffb701be7555975a51ce",
+      "source_anchor": "interface EmittedCustom {"
+    },
+    {
+      "item": "emitCustom",
+      "reviewed": true,
+      "intent": "将自定义动画条目展开为带元素 id 命名空间的 @keyframes 块列表（含引用的内置预设）及重命名后的 animation 简写。",
+      "source_span": [
+        823,
+        851
+      ],
+      "tree_path": "fn.emitCustom",
+      "source_hash": "sha256:57e73b5ade3337b596594f8e26278947ece079719255eff8ef6c69bf4002b740",
+      "source_anchor": "function emitCustom(c: CustomAnimation): EmittedCustom | null {"
+    },
+    {
+      "item": "rewriteNames",
+      "reviewed": true,
+      "intent": "将多段 animation 简写中的动画名逐段替换为命名空间化后的名字并保留其余 token。",
+      "source_span": [
+        854,
+        867
+      ],
+      "tree_path": "fn.rewriteNames",
+      "source_hash": "sha256:5c26118158242ff7ccada6db4215d78d5aea4aaaabf746a7ceb21842711c84f5",
+      "source_anchor": "function rewriteNames(shorthand: string, names: Map<string, string>): string {"
+    },
+    {
+      "item": "trackFrames",
+      "reviewed": true,
+      "intent": "将结构化轨道的关键帧绝对秒归一化为 0%..100% @keyframes 体，每帧输出对应属性声明与出向缓动（单帧或零跨度生成 0%/100% 定值帧）。",
+      "source_span": [
+        881,
+        906
+      ],
+      "tree_path": "fn.trackFrames",
+      "source_hash": "sha256:89f28c6bbe46565504dbca1bbebf700a1cd9cbcaa71c33c3b9685b29e153cb77",
+      "source_anchor": "function trackFrames(anim: TracksAnimation): { body: string; delay: number; span: number } | null {"
+    },
+    {
+      "item": "emitTracks",
+      "reviewed": true,
+      "intent": "调用 trackFrames 与 animationShorthand 将结构化轨道发射为 @keyframes 块和动画简写。",
+      "source_span": [
+        908,
+        919
+      ],
+      "tree_path": "fn.emitTracks",
+      "source_hash": "sha256:b4ec43df8d41abe14df4f64c976390b5310e6ca496bdcb26eb6feb3e3ac1199e",
+      "source_anchor": "function emitTracks(anim: TracksAnimation): EmittedCustom | null {"
+    },
+    {
+      "item": "animationStyleSheet",
+      "reviewed": true,
+      "intent": "收集文档全部元素的 preset/custom/tracks 动画，生成唯一的 <style> 内容（@keyframes 块加 [data-anim-id] 规则）。",
+      "source_span": [
+        931,
+        958
+      ],
+      "tree_path": "fn.animationStyleSheet",
+      "source_hash": "sha256:91beebebae1bdd50c643993fba8239d423420ffb09a216a331dec06e08c3dac8",
+      "source_anchor": "export function animationStyleSheet(doc: TypographyDocument): string {"
+    },
+    {
+      "item": "cssAttrEscape",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        961,
+        963
+      ],
+      "tree_path": "fn.cssAttrEscape",
+      "source_hash": "sha256:80e0b6426f0d65eea0a15e01bdf520838da76ab6b7fb3a28fec89c0551ccd60a",
+      "source_anchor": "function cssAttrEscape(s: string): string {"
+    },
+    {
+      "item": "docIsAnimated",
+      "reviewed": true,
+      "intent": "判断文档是否随时间变化（存在元素动画、非空文档级镜头轨道，或 scriptsActive 为真且有非空启用脚本），决定光栅化缓存键是否带帧号。",
+      "source_span": [
+        976,
+        986
+      ],
+      "tree_path": "fn.docIsAnimated",
+      "source_hash": "sha256:a2094b2020ea0f2b64b016a552a529b57857a010581454265926b551bb02d917",
+      "source_anchor": "export function docIsAnimated(doc: TypographyDocument, scriptsActive = false): boolean {"
+    },
+    {
+      "item": "createPresetAnimation",
+      "reviewed": true,
+      "intent": "基于预设默认时序与参数构造 PresetAnimation 对象。",
+      "source_span": [
+        990,
+        1006
+      ],
+      "tree_path": "fn.createPresetAnimation",
+      "source_hash": "sha256:3bbc10b61d2e495275cae3513f4d3f3af18469ab988d0cacc8ed693d9814e4ee",
+      "source_anchor": "export function createPresetAnimation("
+    },
+    {
+      "item": "createCustomAnimation",
+      "reviewed": true,
+      "intent": "构造 CustomAnimation 对象，按需附带多动画 animation 简写。",
+      "source_span": [
+        1008,
+        1017
+      ],
+      "tree_path": "fn.createCustomAnimation",
+      "source_hash": "sha256:b8901227e4a3fcd2a35eed5c8941f2ada22f7b29380cafed8e2404adf943ae4e",
+      "source_anchor": "export function createCustomAnimation("
+    },
+    {
+      "item": "createTracksAnimation",
+      "reviewed": true,
+      "intent": "构造 TracksAnimation 对象并立即调用 applyTrackTiming 同步派生 delay 与 duration。",
+      "source_span": [
+        1026,
+        1034
+      ],
+      "tree_path": "fn.createTracksAnimation",
+      "source_hash": "sha256:62fabdad8e4797b04ae12df3c0dd8afe9221e26f0bf1af7d178b5031428eab6b",
+      "source_anchor": "export function createTracksAnimation("
+    }
+  ]
+}

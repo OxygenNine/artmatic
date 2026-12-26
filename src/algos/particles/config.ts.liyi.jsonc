@@ -1,0 +1,320 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "config.ts",
+  "specs": [
+    {
+      "item": "PARTICLE_GROUPS",
+      "reviewed": true,
+      "intent": "粒子全屏编辑器六大参数分组有序列表（emitter/forces/appearance/assets/projection/system）。",
+      "source_span": [
+        19,
+        26
+      ],
+      "source_hash": "sha256:bde7e6cfe317ba09a6044dbf99b59ece4aed798194b93e2ad3aca86884e9d755",
+      "source_anchor": "export const PARTICLE_GROUPS = ["
+    },
+    {
+      "item": "ParticleGroupId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        28,
+        28
+      ],
+      "tree_path": "type.ParticleGroupId",
+      "source_hash": "sha256:fef560261c46c409a71dbac119e9d43b54cc08ff1a3e7c38558333297db3f539",
+      "source_anchor": "export type ParticleGroupId = (typeof PARTICLE_GROUPS)[number];"
+    },
+    {
+      "item": "PARTICLE_COLLAPSED_GROUPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:45ca5ede96e6a3a47b3dd4f2297f40feeb5358d41ec7f4b852547b6de0c73e22",
+      "source_anchor": "export const PARTICLE_COLLAPSED_GROUPS: readonly ParticleGroupId[] = ['forces', 'projection', 'system'];"
+    },
+    {
+      "item": "PARTICLE_SHAPES",
+      "reviewed": true,
+      "intent": "发射器形状选项列表（point/line/disc/ring/sphere/box），作为整型枚举索引真源。",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:529f1d2a7194145ec87a80d3f27b95b2ae842117b061f505f1cd98bae5966383",
+      "source_anchor": "export const PARTICLE_SHAPES = ['point', 'line', 'disc', 'ring', 'sphere', 'box'] as const;"
+    },
+    {
+      "item": "ParticleShape",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        37,
+        37
+      ],
+      "tree_path": "type.ParticleShape",
+      "source_hash": "sha256:62c92050ff544a6907873005433df8963ce7b52a0d87da90f633ba6a0d9431c1",
+      "source_anchor": "export type ParticleShape = (typeof PARTICLE_SHAPES)[number];"
+    },
+    {
+      "item": "PARTICLE_BLENDS",
+      "reviewed": true,
+      "intent": "粒子混合模式枚举表（add/alpha）。",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:e9aa004c4c5201a795b5c3bfe537a81ecfea289a806d9f38e238d3cea94aa1bc",
+      "source_anchor": "export const PARTICLE_BLENDS = ['add', 'alpha'] as const;"
+    },
+    {
+      "item": "ParticleBlend",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        40
+      ],
+      "tree_path": "type.ParticleBlend",
+      "source_hash": "sha256:0d12629745cc8e35dfd4d2e06f7533a04a5428b5953ddbffc9704233ce4c4f20",
+      "source_anchor": "export type ParticleBlend = (typeof PARTICLE_BLENDS)[number];"
+    },
+    {
+      "item": "PARTICLE_DIMS",
+      "reviewed": true,
+      "intent": "粒子空间投影维度枚举表（2d/3d）。",
+      "source_span": [
+        42,
+        42
+      ],
+      "source_hash": "sha256:80624ff109b4c7019b6aff202f7a6afc2e2d5feb8035e8899af95f79d54af2a4",
+      "source_anchor": "export const PARTICLE_DIMS = ['2d', '3d'] as const;"
+    },
+    {
+      "item": "ParticleDim",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        43,
+        43
+      ],
+      "tree_path": "type.ParticleDim",
+      "source_hash": "sha256:1cde34f0bd4ae8da56fde96c5006020f2beceadd56d2ee1c0df22824b524f1cf",
+      "source_anchor": "export type ParticleDim = (typeof PARTICLE_DIMS)[number];"
+    },
+    {
+      "item": "PARTICLE_CHANNELS",
+      "reviewed": true,
+      "intent": "贴图采样通道枚举表（luma/alpha）。",
+      "source_span": [
+        45,
+        45
+      ],
+      "source_hash": "sha256:7d0fa410f97bb182f53fd02a927c9396b531fbc60432b03d967e81d57a4f421d",
+      "source_anchor": "export const PARTICLE_CHANNELS = ['luma', 'alpha'] as const;"
+    },
+    {
+      "item": "ParticleChannel",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        46
+      ],
+      "tree_path": "type.ParticleChannel",
+      "source_hash": "sha256:885c13ef64b37ef2da6ee6ac7956be939f3eed59c002b9af53cde79e9231b1d1",
+      "source_anchor": "export type ParticleChannel = (typeof PARTICLE_CHANNELS)[number];"
+    },
+    {
+      "item": "enumIndex",
+      "reviewed": true,
+      "intent": "将枚举字符串安全映射为数组下标，未知值静默回落 0。",
+      "source_span": [
+        49,
+        52
+      ],
+      "tree_path": "fn.enumIndex",
+      "source_hash": "sha256:8ddba72321b86e82516a8c45717d85cf5c66e74231504015e11850d4496fe92d",
+      "source_anchor": "function enumIndex<T extends string>(list: readonly T[], raw: unknown): number {"
+    },
+    {
+      "item": "ParticleConfig",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        105
+      ],
+      "tree_path": "interface.ParticleConfig",
+      "source_hash": "sha256:ad5f02d6d31865f2e780a76b0df4c9e4ad729d71bd85221a6b650423f8a7c1c3",
+      "source_anchor": "export interface ParticleConfig {"
+    },
+    {
+      "item": "clampNum",
+      "reviewed": true,
+      "intent": "将任意值转换为数值并钳制在 [lo, hi]，非有限数回落 fallback。",
+      "source_span": [
+        113,
+        116
+      ],
+      "tree_path": "fn.clampNum",
+      "source_hash": "sha256:d5565f3ecf64ecdf7f70bddf6f571822259f1f72a212891fc2defc2cb09ee26e",
+      "source_anchor": "export function clampNum(v: unknown, lo: number, hi: number, fallback: number): number {"
+    },
+    {
+      "item": "hexRgb",
+      "reviewed": true,
+      "intent": "将 6 位 hex 颜色串解析为归一化 0..1 RGB 三元组，非法串回落 fallback。",
+      "source_span": [
+        119,
+        125
+      ],
+      "tree_path": "fn.hexRgb",
+      "source_hash": "sha256:c4a90c35e63ac76bf5792a6f53261d2c967a8693464bcffe66b43c81a37ee778",
+      "source_anchor": "export function hexRgb(v: unknown, fallback: [number, number, number] = [0, 0, 0]): [number, number, number] {"
+    },
+    {
+      "item": "PARTICLE_TEX_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        135,
+        135
+      ],
+      "source_hash": "sha256:ff977ced6bd615409463147a7ba75f7d7bd66288cdaff55752da1e585c85fbf2",
+      "source_anchor": "export const PARTICLE_TEX_W = 512;"
+    },
+    {
+      "item": "particleTexSize",
+      "reviewed": true,
+      "intent": "按固定宽度 512 计算状态纹理行高 ceil(count/512)，使调节 count 不改变单粒子槽哈希坐标。",
+      "source_span": [
+        137,
+        140
+      ],
+      "tree_path": "fn.particleTexSize",
+      "source_hash": "sha256:2bf48a348b02720d060d74722f277fa4999644ebd513952b03c550aab16ca352",
+      "source_anchor": "export function particleTexSize(count: number): { texW: number; texH: number } {"
+    },
+    {
+      "item": "normalizeParticleConfig",
+      "reviewed": true,
+      "intent": "将工程粒子参数归一化为全数值 ParticleConfig：受当前粒子容量上限限制 count，将枚举转整型、角度转弧度、寿命换算为步数并计算状态纹理尺寸。",
+      "source_span": [
+        148,
+        205
+      ],
+      "tree_path": "fn.normalizeParticleConfig",
+      "source_hash": "sha256:ae645dab879977be3ffc1b244018f5a415439194c7a446c4a110eb7fdf9a29a5",
+      "source_anchor": "export function normalizeParticleConfig("
+    },
+    {
+      "item": "ParticlePreset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        209,
+        213
+      ],
+      "tree_path": "interface.ParticlePreset",
+      "source_hash": "sha256:297b71fa1d3db5537fd5606cae27a9f19ac87dd9899429fa51e5aab2bc335058",
+      "source_anchor": "export interface ParticlePreset {"
+    },
+    {
+      "item": "PARTICLE_PRESETS",
+      "reviewed": true,
+      "intent": "内置五套粒子预设（dust/fountain/galaxy/snow/spark）参数覆盖表，以数据而非 shader 分支表达不同风格。",
+      "source_span": [
+        221,
+        268
+      ],
+      "source_hash": "sha256:dcb5940b61885256b771df0b2180e989bc8d67487e78cdfd288188078f113789",
+      "source_anchor": "export const PARTICLE_PRESETS: readonly ParticlePreset[] = ["
+    },
+    {
+      "item": "expandParticlePreset",
+      "reviewed": true,
+      "intent": "将指定预设的参数覆盖合并到完整默认值表并返回新对象（未知 id 仅浅拷贝默认表）。",
+      "source_span": [
+        271,
+        277
+      ],
+      "tree_path": "fn.expandParticlePreset",
+      "source_hash": "sha256:a8be20e427205757803266b9650c5ae6f900dd884292c7d4bbeb7ce7497c0176",
+      "source_anchor": "export function expandParticlePreset("
+    },
+    {
+      "item": "isParticlePresetId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        280,
+        282
+      ],
+      "tree_path": "fn.isParticlePresetId",
+      "source_hash": "sha256:c400e8fc2153baf606e9baae0abe129139adf066a481ebd6f83e6bdfac8d5e52",
+      "source_anchor": "export function isParticlePresetId(id: unknown): id is string {"
+    },
+    {
+      "item": "applyParticlePreset",
+      "reviewed": true,
+      "intent": "将预设中声明过的键增量叠写到当前参数表上并返回新表，保留未涉及的用户参数。",
+      "source_span": [
+        290,
+        296
+      ],
+      "tree_path": "fn.applyParticlePreset",
+      "source_hash": "sha256:7c1e65830079b448bc3c3ddc771d0858afe0b1e66593f3dd24f20130f62bfee1",
+      "source_anchor": "export function applyParticlePreset("
+    },
+    {
+      "item": "PARTICLE_VOLATILE_KEYS",
+      "reviewed": true,
+      "intent": "粒子仅影响渲染、改之不重建状态纹理与不重放模拟的参数键列表（含 spriteAsset、投影、配色与 rate）。",
+      "source_span": [
+        301,
+        306
+      ],
+      "source_hash": "sha256:b5cf49b499c5d1ff5325520ffb2d6d20213cd6c2427c96314e73a1e4974ee0c7",
+      "source_anchor": "export const PARTICLE_VOLATILE_KEYS: readonly string[] = ["
+    },
+    {
+      "item": "PARTICLE_STATE_KEYS",
+      "reviewed": true,
+      "intent": "粒子决定状态初始化或演化步进、必须保留在构造哈希中的参数键列表（含 emitAsset 系列）。",
+      "source_span": [
+        313,
+        318
+      ],
+      "source_hash": "sha256:3cab9ada62f6af125f60e93d1f910175478e877efbbd91d4c23db7aa8f6029ba",
+      "source_anchor": "export const PARTICLE_STATE_KEYS: readonly string[] = ["
+    },
+    {
+      "item": "PARTICLE_ASSET_KEYS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        328,
+        328
+      ],
+      "source_hash": "sha256:0cf09e218430e4c36306037c20d7a3d9e6fe04463a5d143a3c6a69535df520a7",
+      "source_anchor": "export const PARTICLE_ASSET_KEYS = ['spriteAsset', 'emitAsset'] as const;"
+    },
+    {
+      "item": "particleParamKeys",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        331,
+        333
+      ],
+      "tree_path": "fn.particleParamKeys",
+      "source_hash": "sha256:2f750535d6cca5f98e4619f0a42590eaa9a33a6b0fade82d261c5f118c9ea9ab",
+      "source_anchor": "export function particleParamKeys(params: ParamDef[]): Set<string> {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "nested-shrink.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "缩小嵌套着色器定义（开启 linearFilter: true，compose 绑定浮点参数与 selectInt('mode', { ratio: 0, inset: 1 })）：在按帧高归一化的中心坐标系下以 (u_offsetX * aspect, u_offsetY) 为中心，按等比（累乘 u_scale * amp）或等距（累加 u_inset * amp）及步进衰减因子 amp *= 1.0 - u_decay 预计算至多 12 层矩形（退化层跳过）；对每个像素选取包含它的最内层矩形，将其局部坐标单次线性映射回整帧并 clamp 采样，实现多层同心整帧嵌套而不递归倍增；u_count 四舍五入为 0 时直接透传原图。",
+      "source_span": [
+        28,
+        91
+      ],
+      "source_hash": "sha256:980121b5aaf2371b4f82b18c115f444a74b9b18a792adea2b41c771a2d0af2bf",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,194 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-text.ts",
+  "specs": [
+    {
+      "item": "VIEW_DEFAULT_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        14,
+        14
+      ],
+      "source_hash": "sha256:196e824eeaa448bed11bbeba7e28407d7d77c2546b5e56fe9f28ad60a8e36732",
+      "source_anchor": "export const VIEW_DEFAULT_LIMIT = 200;"
+    },
+    {
+      "item": "VIEW_MAX_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        16,
+        16
+      ],
+      "source_hash": "sha256:66a0b2671f0e86197d30c0b9649d3ce53542b9a5a42635afc0974347520d59d6",
+      "source_anchor": "export const VIEW_MAX_LIMIT = 500;"
+    },
+    {
+      "item": "sourceLines",
+      "reviewed": true,
+      "intent": "将源码按 CRLF/CR/LF 归一拆分为 1-based 行数组，剥除末尾单独换行符产生的末空行（空串返回单空行）。",
+      "source_span": [
+        25,
+        30
+      ],
+      "tree_path": "fn.sourceLines",
+      "source_hash": "sha256:cea80a3c80414776796496c213d6562328fff662b77f9f72c16b3d1c761689cb",
+      "source_anchor": "export function sourceLines(source: string): string[] {"
+    },
+    {
+      "item": "SourceView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        42
+      ],
+      "tree_path": "interface.SourceView",
+      "source_hash": "sha256:6c000abdf84a6ca81bad1ad5d10369e87cb20a46f44bf1da0de00a57241480ab",
+      "source_anchor": "export interface SourceView {"
+    },
+    {
+      "item": "clampInt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        44,
+        47
+      ],
+      "tree_path": "fn.clampInt",
+      "source_hash": "sha256:13c5c3cc0239572aab7276c3b86d33dc872eb1b467c6ed36e7f95f5417d81e6b",
+      "source_anchor": "function clampInt(value: number, min: number, max: number): number {"
+    },
+    {
+      "item": "viewSource",
+      "reviewed": true,
+      "intent": "按 1-based offset 与 limit（钳制至 VIEW_MAX_LIMIT）分页截取带右对齐行号前缀的源码文本并附翻页/结束标记，offset 越界返回空页而不报错。",
+      "source_span": [
+        56,
+        82
+      ],
+      "tree_path": "fn.viewSource",
+      "source_hash": "sha256:fe2bbc340cead620f87b61374d978a1f059638c25f021aa67805a24a110db002",
+      "source_anchor": "export function viewSource(source: string, offset = 1, limit = VIEW_DEFAULT_LIMIT): SourceView {"
+    },
+    {
+      "item": "GREP_MAX_CONTEXT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        87,
+        87
+      ],
+      "source_hash": "sha256:092986c4107a1e886da58f13d1d99ffa6e363ccf47e6d1f155d7128fc5cd22ac",
+      "source_anchor": "export const GREP_MAX_CONTEXT = 2;"
+    },
+    {
+      "item": "GREP_DEFAULT_MAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        88,
+        88
+      ],
+      "source_hash": "sha256:e459cfd5d513d11fc2f11771f094c4c958a6e9ff48261444c4311d06f2ed921f",
+      "source_anchor": "export const GREP_DEFAULT_MAX = 40;"
+    },
+    {
+      "item": "GREP_MAX_RESULTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        89,
+        89
+      ],
+      "source_hash": "sha256:bb0e1a06162741cff0c44511aed272ac512c990f9323498e662140f4cd302300",
+      "source_anchor": "export const GREP_MAX_RESULTS = 200;"
+    },
+    {
+      "item": "GrepMatch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        91,
+        97
+      ],
+      "tree_path": "interface.GrepMatch",
+      "source_hash": "sha256:188539efd6ee5d5f886339808f0999aa8adc908ce2b2577354244df5c96f961b",
+      "source_anchor": "export interface GrepMatch {"
+    },
+    {
+      "item": "GrepResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        99,
+        104
+      ],
+      "tree_path": "interface.GrepResult",
+      "source_hash": "sha256:df909203ab709f870a45ebf07454af567916eb6e2b50ebbd65acbd4ff395ebfe",
+      "source_anchor": "export interface GrepResult {"
+    },
+    {
+      "item": "grepSource",
+      "reviewed": true,
+      "intent": "逐行用正则匹配源码，统计总命中数并按 max 截断结果列表，支持附带不超过 2 行的上下文前后行。",
+      "source_span": [
+        112,
+        134
+      ],
+      "tree_path": "fn.grepSource",
+      "source_hash": "sha256:7f3c19dabfc4f1003cddfd2294dd3215ce77c1e6027b53fd724e95b7a7765678",
+      "source_anchor": "export function grepSource("
+    },
+    {
+      "item": "EditFailure",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        138,
+        138
+      ],
+      "tree_path": "type.EditFailure",
+      "source_hash": "sha256:b76871e4212209a7484ee825589eafd8bf9a6b5be71342a61eb51ed949b91f06",
+      "source_anchor": "export type EditFailure = 'empty-old' | 'same' | 'not-found' | 'ambiguous';"
+    },
+    {
+      "item": "EditResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        140,
+        142
+      ],
+      "tree_path": "type.EditResult",
+      "source_hash": "sha256:adc74c759d8471fa4e12cdea189703998649982d8bfa373ef8911a8179ea8c1d",
+      "source_anchor": "export type EditResult ="
+    },
+    {
+      "item": "countOccurrences",
+      "reviewed": true,
+      "intent": "按非重叠子串计数 needle 在 haystack 中的出现次数并记录首次命中字节偏移。",
+      "source_span": [
+        144,
+        156
+      ],
+      "tree_path": "fn.countOccurrences",
+      "source_hash": "sha256:a08618e850271c0237f9bc292e74550f909e21540a0a0c50f770f64ab15fc0ee",
+      "source_anchor": "function countOccurrences(haystack: string, needle: string): { count: number; at: number } {"
+    },
+    {
+      "item": "applyUniqueEdit",
+      "reviewed": true,
+      "intent": "按文件原有 CRLF/LF 换行风格执行精确唯一字面量替换；空串、相同文本、未命中或多次命中（返回全部命中行号）均失败并返回原因。",
+      "source_span": [
+        169,
+        194
+      ],
+      "tree_path": "fn.applyUniqueEdit",
+      "source_hash": "sha256:401274789ceee1b5f10adda50efdda228703552a277c3265c8ea7adc92575bc4",
+      "source_anchor": "export function applyUniqueEdit(source: string, oldString: string, newString: string): EditResult {"
+    }
+  ]
+}

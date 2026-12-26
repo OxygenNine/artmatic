@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "rgb-strobe.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:664731b1cbd03691412e6d7470cb3cb57cc2de3e4c9b66d2a61ba36a4d670979",
+      "source_anchor": "export const id = 'rgb-strobe';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:10b24f7840941e172c319741644361deabf38750c353bd2c73e1744f7b0cd782",
+      "source_anchor": "export const nameKey = 'fx.rgbStrobe';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义分通道频闪特效参数：clockParams 闪烁频率 rate（0.2..20，默认 4）、通道错相 stagger（0..1，默认 0.33）、亮灯占空比 duty（0.05..0.95，默认 0.5）及 red/green/blue 三通道独立反相开关。",
+      "source_span": [
+        6,
+        13
+      ],
+      "source_hash": "sha256:b6be008e3bf36f0f4229ef0a713a9d6f3c3a6c74f66333c545549703896bd7a2",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

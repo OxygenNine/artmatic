@@ -1,0 +1,258 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "engine.ts",
+  "specs": [
+    {
+      "item": "DEFAULT_PARTICLE_SHADERS",
+      "reviewed": true,
+      "intent": "从 ./glsl 复导出默认四段粒子着色器源码集合。",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:069ba9f40fbf0d3745e29254e8ca257502bca163081a353635f17874e3516138",
+      "source_anchor": "export { DEFAULT_PARTICLE_SHADERS } from './glsl';"
+    },
+    {
+      "item": "ParticleHooks",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        43
+      ],
+      "tree_path": "interface.ParticleHooks",
+      "source_hash": "sha256:b05acbd61605c87eca896d8e78a129be79a1b89b4772a159d9bb1b92222237d3",
+      "source_anchor": "export interface ParticleHooks {"
+    },
+    {
+      "item": "ParticleEngineOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        54
+      ],
+      "tree_path": "interface.ParticleEngineOptions",
+      "source_hash": "sha256:d5beeccc0f427f7b8291107850df6e8da9e2f299172fc8c8a765fc3b220c7214",
+      "source_anchor": "export interface ParticleEngineOptions {"
+    },
+    {
+      "item": "StateSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        57,
+        61
+      ],
+      "tree_path": "interface.StateSnapshot",
+      "source_hash": "sha256:ade164bfda9f886680a22f9a3728639ae32e74e369e2bca591b9bc276a3374f4",
+      "source_anchor": "interface StateSnapshot {"
+    },
+    {
+      "item": "ParticleDiagnostics",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        69,
+        77
+      ],
+      "tree_path": "interface.ParticleDiagnostics",
+      "source_hash": "sha256:11763fdbf414a0f814223aeaad3807c8e23f4f2ae1259bfb63678ed7d3538323",
+      "source_anchor": "export interface ParticleDiagnostics {"
+    },
+    {
+      "item": "warnOnce",
+      "reviewed": true,
+      "intent": "仅在降级原因变化时向控制台打印一次告警，避免逐帧刷屏。",
+      "source_span": [
+        84,
+        88
+      ],
+      "tree_path": "fn.warnOnce",
+      "source_hash": "sha256:2ca8f5cd0b5ac24bc65665e54d4bd14a05c318d236b5201b88da751da81974dd",
+      "source_anchor": "function warnOnce(reason: string): void {"
+    },
+    {
+      "item": "ParticleEngine",
+      "reviewed": true,
+      "intent": "粒子系统 GpuSimHandle 实现：维护 pos/vel 双缓冲状态纹理（RGBA32F，不支持时回落编码 RGBA8）、闭式步进、原始字节 SnapshotRing 恢复及点精灵混合绘制。",
+      "source_span": [
+        90,
+        413
+      ],
+      "tree_path": "class.ParticleEngine",
+      "source_hash": "sha256:f44f3e9ffaae3aea03ba4c67b3f450337f3d8bbe15d2a4a558fd53a646e5df78",
+      "source_anchor": "export class ParticleEngine implements GpuSimHandle {"
+    },
+    {
+      "item": "ParticleEngine::constructor",
+      "reviewed": true,
+      "intent": "在 scratch 单元创建 pos/vel 双缓冲纹理，检测 32F 可用性并设降级编码开关，编译四段具名程序、初始化第 0 帧状态与快照环。",
+      "source_span": [
+        122,
+        172
+      ],
+      "tree_path": "class.ParticleEngine::method.constructor",
+      "source_hash": "sha256:22d0c177faeb6ee84bcc6daaf5c7a8f6c5f738b09a9f852dd58328f51e52b5e2",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "ParticleEngine::scratchUnit",
+      "reviewed": true,
+      "intent": "返回最大组合纹理单元末位作为安全的纹理操作暂存单元。",
+      "source_span": [
+        174,
+        177
+      ],
+      "tree_path": "class.ParticleEngine::method.scratchUnit",
+      "source_hash": "sha256:2026c9d7a027a6152ada3e3393e916ac5700f94b3c2833ea14a4da6bd995fd27",
+      "source_anchor": "  private scratchUnit(): number {"
+    },
+    {
+      "item": "ParticleEngine::initialize",
+      "reviewed": true,
+      "intent": "对 pos 与 vel 两套双缓冲执行 init pass 初始化第 0 帧稳态分布，并将 ping-pong 面与帧号归零。",
+      "source_span": [
+        180,
+        192
+      ],
+      "tree_path": "class.ParticleEngine::method.initialize",
+      "source_hash": "sha256:a36ec61e9f2be35cf290ffa1a0d4e19c583c6ca99a323a0917c51c9d16b1398d",
+      "source_anchor": "  private initialize(): void {"
+    },
+    {
+      "item": "ParticleEngine::bindStateUniforms",
+      "reviewed": true,
+      "intent": "向 init/step 着色器写入种子、步号、步长、编码开关、发射器与力场全套状态 uniform，并在 u_emitMask 缺席时显式关闭 u_emitOn。",
+      "source_span": [
+        195,
+        226
+      ],
+      "tree_path": "class.ParticleEngine::method.bindStateUniforms",
+      "source_hash": "sha256:0f8a12c40bf2de15ecd32cbae8d088010cce77d0daf42fde42b41c80801c521a",
+      "source_anchor": "  private bindStateUniforms(prog: ReturnType<Kit['quad']>, step: number): ReturnType<Kit['quad']> {"
+    },
+    {
+      "item": "ParticleEngine::stepOnce",
+      "reviewed": true,
+      "intent": "执行单步粒子演化：stepPosProg 与 stepVelProg 均读取同一份 src 状态分别写入 dst，全部完成后再切换 side。",
+      "source_span": [
+        229,
+        246
+      ],
+      "tree_path": "class.ParticleEngine::method.stepOnce",
+      "source_hash": "sha256:55f5d0c8e834516b14134f8e70caf784039129961c531bf829b4bd5055c2d059",
+      "source_anchor": "  private stepOnce(step: number): void {"
+    },
+    {
+      "item": "ParticleEngine::applyHooks",
+      "reviewed": true,
+      "intent": "在存在 frameCtx 时调用自定义复用者的 step/render uniform 钩子。",
+      "source_span": [
+        248,
+        251
+      ],
+      "tree_path": "class.ParticleEngine::method.applyHooks",
+      "source_hash": "sha256:0e6ca3e0398b4c57d91282d82e4ce75d1173d51ff87818d6c942ccf766fe9b9c",
+      "source_anchor": "  private applyHooks(prog: Program, hook: ParticleHooks['setStepUniforms']): void {"
+    },
+    {
+      "item": "ParticleEngine::readSnapshot",
+      "reviewed": true,
+      "intent": "按目标可读类型 readState 读取当前 pos/vel 原始字节快照；若 32F 读回发生 GL 错误则关闭快照回退纯重放。",
+      "source_span": [
+        253,
+        272
+      ],
+      "tree_path": "class.ParticleEngine::method.readSnapshot",
+      "source_hash": "sha256:f41525148a9b395f46aa81003c199d492412316584c1de88ba15c2d368750dd5",
+      "source_anchor": "  private readSnapshot(): StateSnapshot {"
+    },
+    {
+      "item": "ParticleEngine::restore",
+      "reviewed": true,
+      "intent": "在 scratch 单元将快照原始字节按目标读回类型重新包装为 ArrayBufferView 上传回 pos/vel 纹理并恢复 side。",
+      "source_span": [
+        274,
+        288
+      ],
+      "tree_path": "class.ParticleEngine::method.restore",
+      "source_hash": "sha256:4c4d74d61423beae60904cd8a1a441d26bbd849046fac73ed6d64d5f5556b95b",
+      "source_anchor": "  private restore(s: StateSnapshot): void {"
+    },
+    {
+      "item": "ParticleEngine::setAux",
+      "reviewed": true,
+      "intent": "在 seek 之前注入本帧 aux 纹理映射与 uniform 上下文。",
+      "source_span": [
+        291,
+        294
+      ],
+      "tree_path": "class.ParticleEngine::method.setAux",
+      "source_hash": "sha256:46c474cf08f5ae2b95bd3ff77a36474aa04775b7ad12d0c4c497e33033c9d3ab",
+      "source_anchor": "  setAux(aux: ReadonlyMap<string, AlgoAuxTexture> | undefined, ctx: AlgoUniformCtx): void {"
+    },
+    {
+      "item": "ParticleEngine::seek",
+      "reviewed": true,
+      "intent": "精确推进或回退到 simFrame：快照禁用时重置并重放，否则回退至最近快照再顺序步进并周期存快照。",
+      "source_span": [
+        300,
+        319
+      ],
+      "tree_path": "class.ParticleEngine::method.seek",
+      "source_hash": "sha256:f306090b2c9e1771603af9445f2ab068380b74d98463b1dc82ad35dc185cdaf9",
+      "source_anchor": "  seek(simFrame: number): void {"
+    },
+    {
+      "item": "ParticleEngine::align",
+      "reviewed": true,
+      "intent": "响应 Renderer.onSeek()：从最近快照或第 0 帧重新对齐回当前记录帧号 frame。",
+      "source_span": [
+        326,
+        340
+      ],
+      "tree_path": "class.ParticleEngine::method.align",
+      "source_hash": "sha256:4c22737ab65b9b1fea63a2bac3c49f2fad27d39957d5c6cd4c822b54ac5aa3e7",
+      "source_anchor": "  align(): void {"
+    },
+    {
+      "item": "ParticleEngine::render",
+      "reviewed": true,
+      "intent": "用当前渲染参数清屏（透明清 0 / 纯色清 colorBg）、绑定点精灵与可选 u_sprite 纹理、开启 add 或直通 alpha 混合绘制 count 个点后关闭 BLEND。",
+      "source_span": [
+        343,
+        394
+      ],
+      "tree_path": "class.ParticleEngine::method.render",
+      "source_hash": "sha256:c580122ac36d65994c4bdc96254d4d324f48f6913b927cd07b77334f7d161796",
+      "source_anchor": "  render("
+    },
+    {
+      "item": "ParticleEngine::diagnostics",
+      "reviewed": true,
+      "intent": "返回当前粒子精度、降级标志与原因、粒子数、容量上限、模拟帧号与快照数。",
+      "source_span": [
+        396,
+        406
+      ],
+      "tree_path": "class.ParticleEngine::method.diagnostics",
+      "source_hash": "sha256:401dca3dc72013408f81eeaa942deb9f86a052c038fb8c55e4c90686ab999592",
+      "source_anchor": "  diagnostics(): ParticleDiagnostics {"
+    },
+    {
+      "item": "ParticleEngine::dispose",
+      "reviewed": true,
+      "intent": "释放 pos 与 vel 四张状态纹理资源并标记已释放。",
+      "source_span": [
+        408,
+        412
+      ],
+      "tree_path": "class.ParticleEngine::method.dispose",
+      "source_hash": "sha256:0628a7d6a1e54192f07543d7ce832f22eb6ce13ae4580089bea57fc63c485273",
+      "source_anchor": "  dispose(): void {"
+    }
+  ]
+}

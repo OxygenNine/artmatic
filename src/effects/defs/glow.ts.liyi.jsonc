@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "glow.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:8664615585fba5475e8c9165f4591a64226b09c5a04e12dd4c0d55b5deaac6a8",
+      "source_anchor": "export const id = 'glow';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:a7a906331094015d751502d74b30db75824f25c8b2f5e55dce97220c83a3c870",
+      "source_anchor": "export const nameKey = 'fx.glow';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义辉光参数表：叠加强度 amount（0..50，默认 4）、亮度提取阈值 cutoff（0..0.7，默认 0.3）及高斯模糊半径 radius（1..10，默认 8）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:140dbcf37c68113c5e2a92134683ef5ad71e3c5573f839981678271a49353157",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

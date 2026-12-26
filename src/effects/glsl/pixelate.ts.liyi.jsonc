@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pixelate.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "像素化着色器定义（使用 floats('size') 绑定，不启用 linearFilter）：以 px = u_size / u_resolution 作为归一化网格尺寸，将 vUv 量化到所在网格中心 (floor(vUv / px) + 0.5) * px 后单次采样 u_texture 输出。",
+      "source_span": [
+        4,
+        13
+      ],
+      "source_hash": "sha256:c2d5861259ec30a6371ea1aab5ff74e2aa1b2659dcd7471ecc2a88b1936c56a1",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/spectrum-texture.ts",
+  "specs": [
+    {
+      "item": "SpectrumSource",
+      "reviewed": true,
+      "intent": "为特定实例与时刻提供 0..255 平滑频谱帧字节数组的抽象数据源接口。",
+      "source_span": [
+        14,
+        22
+      ],
+      "tree_path": "interface.SpectrumSource",
+      "source_hash": "sha256:785eb44cab8e905a49174f119ec144a365039b7dac618d8eeaae4aa7d3563222",
+      "source_anchor": "export interface SpectrumSource {"
+    },
+    {
+      "item": "SMOOTHING_KEY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:daacae5473ed40b5bc6181dfea6af9cccf6260baa9025ca26584930fd53517ba",
+      "source_anchor": "const SMOOTHING_KEY = 'smoothing';"
+    },
+    {
+      "item": "DEFAULT_SMOOTHING",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:efbf0743a33156fa7eccc008b911f5f2a45cf99f893128e8d8aaf161f0f7e45f",
+      "source_anchor": "const DEFAULT_SMOOTHING = 0.45;"
+    },
+    {
+      "item": "makeTexture",
+      "reviewed": true,
+      "intent": "创建 R8 W×1 NEAREST 过滤频谱纹理（避免低频段插值模糊）。",
+      "source_span": [
+        32,
+        46
+      ],
+      "tree_path": "fn.makeTexture",
+      "source_hash": "sha256:8137e69e9d217e5b8f114c5c6fb9fde2e8848e8f66c09a74f768b3899a305d04",
+      "source_anchor": "function makeTexture(gl: WebGL2RenderingContext, w: number, bytes: Uint8Array): WebGLTexture {"
+    },
+    {
+      "item": "SpectrumTextures",
+      "reviewed": true,
+      "intent": "为每个消费 u_spectrum 的特效实例独立维护并上传频谱纹理，创建与更新前须切到 scratchUnit 以防顶掉其他采样器纹理。",
+      "source_span": [
+        53,
+        154
+      ],
+      "tree_path": "class.SpectrumTextures",
+      "source_hash": "sha256:4f2667b6f70dad210d3b8d7bb93ed41e67593a6a8b8d5d99b5c80532f7e74097",
+      "source_anchor": "export class SpectrumTextures {"
+    },
+    {
+      "item": "SpectrumTextures.constructor",
+      "reviewed": true,
+      "intent": "选择最末合并纹理单元作 scratchUnit 并创建 1×1 零值静音纹理。",
+      "source_span": [
+        77,
+        84
+      ],
+      "tree_path": "class.SpectrumTextures::method.constructor",
+      "source_hash": "sha256:7fe64bcc02852df75bbf333d325f4e09e4573b2c234a216d5a6fc821a7d6721a",
+      "source_anchor": "  constructor(private readonly kit: Kit) {"
+    },
+    {
+      "item": "SpectrumTextures.setSource",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        86,
+        88
+      ],
+      "tree_path": "class.SpectrumTextures::method.setSource",
+      "source_hash": "sha256:405f954d1c6d8a71c87ab00f0b1581faffb5cbcc186ced0aca6049b851fdfa5f",
+      "source_anchor": "  setSource(source: SpectrumSource | null): void {"
+    },
+    {
+      "item": "SpectrumTextures.drop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        91,
+        97
+      ],
+      "tree_path": "class.SpectrumTextures::method.drop",
+      "source_hash": "sha256:660283a33fb245f2fb1293e0b2c09115cf6d9230bf4ff066c5e9ca84095aa1b9",
+      "source_anchor": "  drop(instanceId: string): void {"
+    },
+    {
+      "item": "SpectrumTextures.clear",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        100,
+        104
+      ],
+      "tree_path": "class.SpectrumTextures::method.clear",
+      "source_hash": "sha256:0cec35f5727c92cfa667679983f0287063f965f5f365a3b9b979469a68950881",
+      "source_anchor": "  clear(): void {"
+    },
+    {
+      "item": "SpectrumTextures.bindTo",
+      "reviewed": true,
+      "intent": "为声明 u_spectrum 的 program 绑上该实例当前帧频谱纹理（缺音频时绑 1×1 静音纹理），所有新建/上传都在 scratchUnit 完成。",
+      "source_span": [
+        110,
+        153
+      ],
+      "tree_path": "class.SpectrumTextures::method.bindTo",
+      "source_hash": "sha256:40d9c9b4c9160d21b59e6ba1f8749f83b787763fec31ddbb448a8ebc25d76852",
+      "source_anchor": "  bindTo("
+    }
+  ]
+}

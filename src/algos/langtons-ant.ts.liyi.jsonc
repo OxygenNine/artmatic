@@ -1,0 +1,102 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "langtons-ant.ts",
+  "specs": [
+    {
+      "item": "TurmiteAnt",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        52,
+        56
+      ],
+      "tree_path": "interface.TurmiteAnt",
+      "source_hash": "sha256:1476dadae4ca2d77a78351d345b01c64eae1836ff39b948175460f36d6cf6f3b",
+      "source_anchor": "export interface TurmiteAnt {"
+    },
+    {
+      "item": "AntState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        58,
+        61
+      ],
+      "tree_path": "interface.AntState",
+      "source_hash": "sha256:f2b7d72299192b8cc339318eae40052c3d70decbdb899074d9feb2dcea950567",
+      "source_anchor": "interface AntState {"
+    },
+    {
+      "item": "parseTurmite",
+      "reviewed": true,
+      "intent": "将 RLNU turmite 规则字符串（最多 12 状态，大小写不敏感）解析为转向增量数组，不足 2 态时回退经典 'RL'（[1, 3]）。",
+      "source_span": [
+        69,
+        91
+      ],
+      "tree_path": "fn.parseTurmite",
+      "source_hash": "sha256:467572c9ea7e10fdca1bbb8e6a875896030c0352abed0ea2754e6053bbd55e14",
+      "source_anchor": "export function parseTurmite(rule: string): number[] {"
+    },
+    {
+      "item": "cellValue",
+      "reviewed": true,
+      "intent": "将多态单元格色号 0..states-1 线性量化映射为 0..255 灰度字节。",
+      "source_span": [
+        94,
+        97
+      ],
+      "tree_path": "fn.cellValue",
+      "source_hash": "sha256:33ed85d6a1b792ea37837723e18c71d2573f4b8f50e1bad77a74a2eda46a9ae2",
+      "source_anchor": "function cellValue(v: number, states: number): number {"
+    },
+    {
+      "item": "createAnt",
+      "reviewed": true,
+      "intent": "构建 Langton 蚂蚁/Turmite 模拟句柄：按 center/corner/random 布置 1..4 只蚂蚁，使用每 16384 步存一张的 SnapshotRing 与固定步进推进。",
+      "source_span": [
+        99,
+        217
+      ],
+      "tree_path": "fn.createAnt",
+      "source_hash": "sha256:a123f63b69829d29a5911d5a532976622098db04e33df9eb47a6f8c7584d11fb",
+      "source_anchor": "export function createAnt(params: Record<string, number | string>, seed = 1): SimHandle {"
+    },
+    {
+      "item": "createAnt::seek",
+      "reviewed": true,
+      "intent": "定位到目标步：回退时从最近快照恢复网格与蚂蚁朝向位置（保留较新快照），再按步模拟转向、涂色与环面/撞墙掉头移动。",
+      "source_span": [
+        190,
+        207
+      ],
+      "tree_path": "fn.createAnt::method.seek",
+      "source_hash": "sha256:4056bab1acd8403d711a1c51162b8f59faa98530405d0be85fc63c0a3621acd2",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createAnt::current",
+      "reviewed": true,
+      "intent": "将内部网格色号通过 cellValue 映射输出为单通道 R8 纹理字节。",
+      "source_span": [
+        208,
+        215
+      ],
+      "tree_path": "fn.createAnt::method.current",
+      "source_hash": "sha256:b3764ddde88c1931b0072862a4cf1df299458980bca0e202993fd5b773f30c69",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "langtonsAntDef",
+      "reviewed": true,
+      "intent": "Langton 蚂蚁（langtons-ant）sim 生成器定义：提供 8 种 Turmite 规则变体、矩形网格、起始模式、蚂蚁数量、边界回绕与透明底配色。",
+      "source_span": [
+        231,
+        281
+      ],
+      "source_hash": "sha256:1f8f56e0a7d08c2cef210519a54ad1a8c9095e20e7827b3b4b668d1bd76e43b9",
+      "source_anchor": "export const langtonsAntDef: GeneratorDef = {"
+    }
+  ]
+}

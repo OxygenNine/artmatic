@@ -1,0 +1,247 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "image-fx.ts",
+  "specs": [
+    {
+      "item": "Request",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        90,
+        94
+      ],
+      "tree_path": "interface.Request",
+      "source_hash": "sha256:d10704d2991b431d17d2b915da7de630a7f1f6568a335041718f81f4e36f98a9",
+      "source_anchor": "interface Request {"
+    },
+    {
+      "item": "delay",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        96,
+        98
+      ],
+      "tree_path": "fn.delay",
+      "source_hash": "sha256:99c1b49ede9438142153e3569d5834cefd5bca69833977e695787941c6bbc59e",
+      "source_anchor": "function delay(ms: number): Promise<void> {"
+    },
+    {
+      "item": "imageNeedsFx",
+      "reviewed": true,
+      "intent": "判断图片元素是否必须走 CPU canvas 路径：存在 key、非默认 adjust/recolor、amount>0 的 filter 或非恒等 quad 时返回 true。",
+      "source_span": [
+        110,
+        117
+      ],
+      "tree_path": "fn.imageNeedsFx",
+      "source_hash": "sha256:f64d92588e9706a174052f21f2ec5f868f00669d411a39f49e67e391972c2478",
+      "source_anchor": "export function imageNeedsFx(el: ImageElement): boolean {"
+    },
+    {
+      "item": "fxRasterSize",
+      "reviewed": true,
+      "intent": "计算图片 CPU 处理目标位图尺寸：常规限制长边 <= 4096，涉及 filter/sharpen/soften 空间滤波时降为 <= 2048 以控制 scratch 内存。",
+      "source_span": [
+        126,
+        133
+      ],
+      "tree_path": "fn.fxRasterSize",
+      "source_hash": "sha256:a80337b67765933e999a3118ae3088f4397d01f46b5752b1ef6adfdb7cad4caa",
+      "source_anchor": "export function fxRasterSize(el: ImageElement): { w: number; h: number } {"
+    },
+    {
+      "item": "keyHash",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        135,
+        137
+      ],
+      "tree_path": "fn.keyHash",
+      "source_hash": "sha256:b394be29f0e44effe3f52d95b8b67752856f4328006d7926b16c5a16e13b734d",
+      "source_anchor": "function keyHash(key: KeySettings): string {"
+    },
+    {
+      "item": "adjustHash",
+      "reviewed": true,
+      "intent": "将色彩校正参数及四通道色调曲线点序列化为缓存键片段（默认状态返回 '-'）。",
+      "source_span": [
+        139,
+        155
+      ],
+      "tree_path": "fn.adjustHash",
+      "source_hash": "sha256:2dac69a1b30b8cca5533fb95ee8f3404023036fd95a2e760dc27ea9ab86f8f5d",
+      "source_anchor": "function adjustHash(a: ImageAdjust | undefined): string {"
+    },
+    {
+      "item": "filterHash",
+      "reviewed": true,
+      "intent": "将滤镜 id、强度及 duotone 阴影/高光色序列化为缓存键片段。",
+      "source_span": [
+        157,
+        161
+      ],
+      "tree_path": "fn.filterHash",
+      "source_hash": "sha256:1bb0fb931e49105b218fb655340f8f79d6e2beb88b3db2cff03d3c85c6defe7e",
+      "source_anchor": "function filterHash(f: ImageFilterState | undefined): string {"
+    },
+    {
+      "item": "recolorHash",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        163,
+        165
+      ],
+      "tree_path": "fn.recolorHash",
+      "source_hash": "sha256:9accdc1f2ea9b5d88fc3ca5dda78a44236e856863d70c87ddeb076bda410ae32",
+      "source_anchor": "function recolorHash(r: ImageRecolor | undefined): string {"
+    },
+    {
+      "item": "quadHash",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        167,
+        170
+      ],
+      "tree_path": "fn.quadHash",
+      "source_hash": "sha256:fc8156df710e192d5bf4196d012f0d28fca735c04edadcd0807fd44f83481147",
+      "source_anchor": "function quadHash(q: QuadCorners): string {"
+    },
+    {
+      "item": "fxKey",
+      "reviewed": true,
+      "intent": "由图片 URL、目标尺寸、fit、crop、key、非恒等 quad、adjust、filter 与 recolor 拼接 CPU 效果缓存键（恒等 quad 与无 quad 同键）。",
+      "source_span": [
+        173,
+        193
+      ],
+      "tree_path": "fn.fxKey",
+      "source_hash": "sha256:c4e27250e88da50be6d90b85a65c12e5b01c2334dfb09062cccafc10bfdcb9e2",
+      "source_anchor": "export function fxKey(el: ImageElement, url: string): string {"
+    },
+    {
+      "item": "imageCanvasFor",
+      "reviewed": true,
+      "intent": "同步读取 fx 缓存位图并复制到一个新建 HTMLCanvasElement 返回（多处复用时避免同一 DOM 节点被搬走），未命中返回 null。",
+      "source_span": [
+        200,
+        211
+      ],
+      "tree_path": "fn.imageCanvasFor",
+      "source_hash": "sha256:356b131003bb2af39b254f69960a2f527fa8dd9a3240bfd5eb779263ff5493e0",
+      "source_anchor": "export function imageCanvasFor(el: ImageElement, url: string): HTMLCanvasElement | null {"
+    },
+    {
+      "item": "ensureImageFx",
+      "reviewed": true,
+      "intent": "异步确保指定图片元素处理结果就绪：命中缓存直接 resolve；否则覆盖该元素最新请求并启动去抖泵，完成后触发 onReady。",
+      "source_span": [
+        219,
+        230
+      ],
+      "tree_path": "fn.ensureImageFx",
+      "source_hash": "sha256:607df5f749e11d0c1697bc9b07e202a8c8fa1f018ee3290bc01b8b7684c6f506",
+      "source_anchor": "export function ensureImageFx("
+    },
+    {
+      "item": "pump",
+      "reviewed": true,
+      "intent": "按元素 id 串行执行去抖（50ms）处理循环：每轮只取最新参数，解码图片并运行 renderFx 后存入 LRU 缓存，失败 URL 记入黑名单防重试风暴。",
+      "source_span": [
+        238,
+        270
+      ],
+      "tree_path": "fn.pump",
+      "source_hash": "sha256:e9b56b15f7b8134bd8639bf820fab5a3c9e3cdf94d5873895915cd39866b5102",
+      "source_anchor": "function pump(elId: string): Promise<void> {"
+    },
+    {
+      "item": "ensureDocImagesFx",
+      "reviewed": true,
+      "intent": "光栅化前并发等待文档内所有 imageNeedsFx 元素完成 CPU 像素处理。",
+      "source_span": [
+        273,
+        286
+      ],
+      "tree_path": "fn.ensureDocImagesFx",
+      "source_hash": "sha256:0ff27ab265a3e23f5c3b7cec2f0fe85d3c293e8d6397ca8d102ca2a26c6c2bb0",
+      "source_anchor": "export async function ensureDocImagesFx("
+    },
+    {
+      "item": "remember",
+      "reviewed": true,
+      "intent": "写入 fx 缓存并在超出 MAX_ENTRIES(24) 时按插入序淘汰最旧位图。",
+      "source_span": [
+        290,
+        297
+      ],
+      "tree_path": "fn.remember",
+      "source_hash": "sha256:506c4cb733f025bcb2e0988faafc923fba53aa044a53268ecdac2b78c68f6f18",
+      "source_anchor": "function remember(key: string, canvas: HTMLCanvasElement): void {"
+    },
+    {
+      "item": "loadImage",
+      "reviewed": true,
+      "intent": "异步解码图片 URL 为 HTMLImageElement，加载失败返回 null。",
+      "source_span": [
+        299,
+        307
+      ],
+      "tree_path": "fn.loadImage",
+      "source_hash": "sha256:bb7294b8f51d16c77b331fb45ca6b019b11cb1c314b14113acb49e1ee5746a21",
+      "source_anchor": "function loadImage(url: string): Promise<HTMLImageElement | null> {"
+    },
+    {
+      "item": "objectFitRect",
+      "reviewed": true,
+      "intent": "按 CSS object-fit（fill/none/cover/contain）语义计算源图在容器框内的绘制矩形，尺寸非法返回 null。",
+      "source_span": [
+        315,
+        334
+      ],
+      "tree_path": "fn.objectFitRect",
+      "source_hash": "sha256:87b5d5275065199e840749c27ad67c7b19fbe9303f44e64036018a21e0e5678a",
+      "source_anchor": "export function objectFitRect("
+    },
+    {
+      "item": "paintBase",
+      "reviewed": true,
+      "intent": "按元素 crop 裁剪窗放大偏移与 fit 矩形将原图绘制到处理画布，与 css.ts::imageStyle 保持几何同构。",
+      "source_span": [
+        337,
+        353
+      ],
+      "tree_path": "fn.paintBase",
+      "source_hash": "sha256:b343f86ac71bf51d4719f63d786297a271b2e084bb1c783855c8e633c6e63b33",
+      "source_anchor": "function paintBase("
+    },
+    {
+      "item": "renderFx",
+      "reviewed": true,
+      "intent": "按固定管线顺序执行图片 CPU 处理：paintBase 绘底 → applyImageEffects（校正/柔化/锐化/滤镜/重着色）→ applyKeyToRgba 色键抠图 → 非恒等可逆 quad 的 remapQuad 透视重采样。",
+      "source_span": [
+        362,
+        397
+      ],
+      "tree_path": "fn.renderFx",
+      "source_hash": "sha256:91a077c16ddf2861af11114843ff16b88563f9fc69e40719326ca27294bb671c",
+      "source_anchor": "function renderFx(img: HTMLImageElement, el: ImageElement): HTMLCanvasElement | null {"
+    },
+    {
+      "item": "remapQuad",
+      "reviewed": true,
+      "intent": "使用逆单应矩阵 inv 对非预乘 RGBA 位图逐像素执行双线性透视重采样（w<=1e-6 或源 uv 超出 [0,1] 留透明）。",
+      "source_span": [
+        405,
+        468
+      ],
+      "tree_path": "fn.remapQuad",
+      "source_hash": "sha256:1b0623a632eb658c4181fb1c8c43e8cb3e99881587e72e11d4b4cd0469ef890e",
+      "source_anchor": "function remapQuad(src: HTMLCanvasElement, inv: readonly number[]): HTMLCanvasElement {"
+    }
+  ]
+}

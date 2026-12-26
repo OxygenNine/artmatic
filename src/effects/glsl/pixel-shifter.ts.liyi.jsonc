@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pixel-shifter.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "行列偏移着色器定义（引入 HASH_PLAIN_GLSL 并以 floats 绑定 8 个参数）：根据 u_sinusoidal 选择余弦波或线性斜切，并叠加与 u_time 相关的 hash 随机扰动，先沿水平方向计算 loc.x 并按 u_mirror 决定以 2.0（镜像折返）或 1.0（环绕）取模；随后基于错位后的 loc.x 对 loc.y 执行同构偏移与取模；若坐标超出 1.0 则按 2.0 - coord 镜像折返后再采样 u_texture 输出。",
+      "source_span": [
+        13,
+        56
+      ],
+      "source_hash": "sha256:e8a90e40e029bfbfb5e96688c2968ea70fe3471f1d60b2e34a73dacd2ad5a826",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/prng.ts",
+  "specs": [
+    {
+      "item": "mulberry32",
+      "reviewed": true,
+      "intent": "基于 32 位种子的确定性伪随机数生成器（Mulberry32），返回 [0, 1) 浮点序列；相同种子必须产生完全一致的序列且不依赖全局状态。",
+      "source_span": [
+        11,
+        20
+      ],
+      "tree_path": "fn.mulberry32",
+      "source_hash": "sha256:9b9bdbd416e4accc7016a3cf016182ae154bf000b4e0ebf493538cd98a9a8bb0",
+      "source_anchor": "export function mulberry32(seed: number): () => number {"
+    },
+    {
+      "item": "hashSeed",
+      "reviewed": true,
+      "intent": "使用 FNV-1a 风格将任意数量的数字或字符串片段确定性地混合为无符号 32 位整数种子。",
+      "source_span": [
+        23,
+        33
+      ],
+      "tree_path": "fn.hashSeed",
+      "source_hash": "sha256:d33a054d7e9c9d643f780768a456c44debf774e2ebc76d3b82aee1708b44da5b",
+      "source_anchor": "export function hashSeed(...parts: (number | string)[]): number {"
+    },
+    {
+      "item": "withSeededRandom",
+      "reviewed": true,
+      "intent": "在回调作用域内提供独立的确定性 PRNG 实例执行逻辑，不得读写或污染全局随机状态。",
+      "source_span": [
+        39,
+        41
+      ],
+      "tree_path": "fn.withSeededRandom",
+      "source_hash": "sha256:d844181dae4521c925595b8f90dc55e4631b6749a9f97d49344d7e39e437a637",
+      "source_anchor": "export function withSeededRandom<T>(seed: number, fn: (rng: () => number) => T): T {"
+    },
+    {
+      "item": "frameSeed",
+      "reviewed": true,
+      "intent": "由工程种子与帧索引确定性派生帧级 32 位种子，确保同一工程同一帧在预览与导出时随机序列一致。",
+      "source_span": [
+        44,
+        46
+      ],
+      "tree_path": "fn.frameSeed",
+      "source_hash": "sha256:4da8b249b6080beede12c151f4828c7ebb86749666d1e887bbfd0ffcbbd2eb71",
+      "source_anchor": "export function frameSeed(projectSeed: number, frameIndex: number): number {"
+    }
+  ]
+}

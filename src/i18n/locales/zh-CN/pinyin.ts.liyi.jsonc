@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pinyin.ts",
+  "specs": [
+    {
+      "item": "PINYIN_NAMES",
+      "reviewed": true,
+      "intent": "内置特效、算法生成器、画面意图与生成器分类中文显示名到无声调空格分隔拼音的静态查找表，仅供 pinyinHaystack 生成检索串，不进入 zhCN 与 MessageKey。",
+      "source_span": [
+        27,
+        195
+      ],
+      "source_hash": "sha256:24060f61a4ff75eecc82046a491b83fee22d16a699fa47b8e7a12dbd2c78326b",
+      "source_anchor": "export const PINYIN_NAMES: Record<string, string> = {"
+    }
+  ]
+}

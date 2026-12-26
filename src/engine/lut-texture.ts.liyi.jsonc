@@ -1,0 +1,162 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/engine/lut-texture.ts",
+  "specs": [
+    {
+      "item": "LutLoader",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "tree_path": "type.LutLoader",
+      "source_hash": "sha256:25b06e7216e15b37947a2bdc2965f4ffb9d566e7e73c8372b9955da765910a0f",
+      "source_anchor": "export type LutLoader = (assetId: string) => Uint8Array | null | Promise<Uint8Array | null>;"
+    },
+    {
+      "item": "MAX_ENTRIES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        32
+      ],
+      "source_hash": "sha256:5569cc3db2d4f42646cbd99c4ecc0ce1c67af3c3ee574cd65212f0898c7b9d72",
+      "source_anchor": "const MAX_ENTRIES = 4;"
+    },
+    {
+      "item": "LutTextures",
+      "reviewed": true,
+      "intent": "异步加载、解析并缓存最多 MAX_ENTRIES 张 3D RGBA16F .cube 查找表纹理（u_lut），未就绪或空 ID 时绑定 2 阶恒等表与 u_lutOn=0。",
+      "source_span": [
+        34,
+        158
+      ],
+      "tree_path": "class.LutTextures",
+      "source_hash": "sha256:188cf1af093aa976b2059cdaec2925773c8caa73fbb523248087406ebde0ce0f",
+      "source_anchor": "export class LutTextures {"
+    },
+    {
+      "item": "LutTextures.constructor",
+      "reviewed": true,
+      "intent": "初始化 scratchUnit 并上传 2×2×2 恒等 3D LUT。",
+      "source_span": [
+        44,
+        52
+      ],
+      "tree_path": "class.LutTextures::method.constructor",
+      "source_hash": "sha256:c6d5700779a5adc0c4e2ef615dd69fe54eec7836f8f831b47fa648a4b83981a5",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "LutTextures.setLoader",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        55,
+        57
+      ],
+      "tree_path": "class.LutTextures::method.setLoader",
+      "source_hash": "sha256:efb310ba4e9e6bb8517371e2e781d851b413599a8b20412cfb3fb92a81d43e15",
+      "source_anchor": "  setLoader(load: LutLoader): void {"
+    },
+    {
+      "item": "LutTextures.bindTo",
+      "reviewed": true,
+      "intent": "为声明 u_lut 的 program 使用 tex3d 绑定 3D 纹理并写 u_lutOn/u_lutSize；未命中时触发异步加载并先绑恒等表与 u_lutOn=0 避免阻塞渲染。",
+      "source_span": [
+        64,
+        78
+      ],
+      "tree_path": "class.LutTextures::method.bindTo",
+      "source_hash": "sha256:d16070d1ae1f690b7167d60d8e58035fe1e97a41f995824d3b06e0fdc6835352",
+      "source_anchor": "  bindTo(prog: Program, assetId: string | null): void {"
+    },
+    {
+      "item": "LutTextures.errorOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        81,
+        83
+      ],
+      "tree_path": "class.LutTextures::method.errorOf",
+      "source_hash": "sha256:a3249d0d82dcd87e8b21e4e93d3153c78ed2fbebc928d9adaf32ca6868d1dcdf",
+      "source_anchor": "  errorOf(assetId: string): string | null {"
+    },
+    {
+      "item": "LutTextures.invalidate",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        86,
+        94
+      ],
+      "tree_path": "class.LutTextures::method.invalidate",
+      "source_hash": "sha256:41dd84bb1d5c061a9a6453187e939c68d6b1637bd8c8e97eec03449045a886e7",
+      "source_anchor": "  invalidate(assetId: string): void {"
+    },
+    {
+      "item": "LutTextures.clear",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        96,
+        102
+      ],
+      "tree_path": "class.LutTextures::method.clear",
+      "source_hash": "sha256:6f3015993fc069fd60819384c6abccdaccab6e34ed7df066dca8cb6ddf3dd84c",
+      "source_anchor": "  clear(): void {"
+    },
+    {
+      "item": "LutTextures.request",
+      "reviewed": true,
+      "intent": "去重异步拉取并解析 .cube 字节（失败或坏格式写入 failed 供面板提示），成功则分配条目并触发 LRU 淘汰。",
+      "source_span": [
+        104,
+        131
+      ],
+      "tree_path": "class.LutTextures::method.request",
+      "source_hash": "sha256:5ee753d3690ca1999369ec21111fa4a7d29dee5d5fb146161f1416e1ed41ad62",
+      "source_anchor": "  private request(assetId: string): void {"
+    },
+    {
+      "item": "LutTextures.upload",
+      "reviewed": true,
+      "intent": "切到 scratchUnit 创建并上传 RGBA16F TEXTURE_3D 线性过滤纹理。",
+      "source_span": [
+        133,
+        146
+      ],
+      "tree_path": "class.LutTextures::method.upload",
+      "source_hash": "sha256:c7844d966e034ad037c584b9e9328416a4733c15b8a49963c6b7e1751c9d449f",
+      "source_anchor": "  private upload(data: Float32Array, size: number): WebGLTexture {"
+    },
+    {
+      "item": "LutTextures.evict",
+      "reviewed": true,
+      "intent": "按最久未使用淘汰超出 MAX_ENTRIES 的 3D LUT 纹理。",
+      "source_span": [
+        148,
+        157
+      ],
+      "tree_path": "class.LutTextures::method.evict",
+      "source_hash": "sha256:bad405878a1b44783654b2ad9f03a248bbf3be51af95529f55faa0976670bfd2",
+      "source_anchor": "  private evict(): void {"
+    },
+    {
+      "item": "identityGrid",
+      "reviewed": true,
+      "intent": "生成 2×2×2 恒等 3D 查找表（三线性插值等价于原值）。",
+      "source_span": [
+        161,
+        176
+      ],
+      "tree_path": "fn.identityGrid",
+      "source_hash": "sha256:b6ecf807584fbf33d0b6c3673fe054751c2375b14b0133a1797ec156bf9cba2a",
+      "source_anchor": "function identityGrid(): Float32Array {"
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "keyframe-panel-state.svelte.ts",
+  "specs": [
+    {
+      "item": "KeyframePop",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        18
+      ],
+      "tree_path": "interface.KeyframePop",
+      "source_hash": "sha256:32dee2069722be29ffc3a7e4b9ad43b48b0c15261cc7b82915c03391f179c04f",
+      "source_anchor": "export interface KeyframePop {"
+    },
+    {
+      "item": "KeySel",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        24
+      ],
+      "tree_path": "interface.KeySel",
+      "source_hash": "sha256:8173258b9539e4df2366dd998183cd97b52deec801a5a2d85d01cc5ddd36b6db",
+      "source_anchor": "export interface KeySel {"
+    },
+    {
+      "item": "KeyframePanelState",
+      "reviewed": true,
+      "intent": "管理关键帧面板的会话级视图状态（选中元素/轨道、按时刻标识的多选帧集、aside 折叠、单帧/批量编辑浮层及 Shift 吸附单位与对齐其它轨道开关），不落工程存档。",
+      "source_span": [
+        26,
+        116
+      ],
+      "tree_path": "class.KeyframePanelState",
+      "source_hash": "sha256:70f16894b51543aef8aab4b09ac4dcd22d7452f79454bcb3701a1d19525c5bd8",
+      "source_anchor": "class KeyframePanelState {"
+    },
+    {
+      "item": "KeyframePanelState::selectElement",
+      "reviewed": true,
+      "intent": "切换关键帧面板左侧选中的元素 id（null 跟随舞台选区），并重置轨道选择、帧选择与浮层。",
+      "source_span": [
+        57,
+        64
+      ],
+      "tree_path": "class.KeyframePanelState::method.selectElement",
+      "source_hash": "sha256:1fac2bf166567bb20b8d926de1842733389be0b0855ab5303e5d8e4f9514d97c",
+      "source_anchor": "  selectElement(id: string | null): void {"
+    },
+    {
+      "item": "KeyframePanelState::selectTrack",
+      "reviewed": true,
+      "intent": "切换当前高亮的属性轨道 id 并清空帧选择与编辑浮层。",
+      "source_span": [
+        66,
+        72
+      ],
+      "tree_path": "class.KeyframePanelState::method.selectTrack",
+      "source_hash": "sha256:23224b4f8a1d856805196093f7da61262093250d58e74c101df66a92ee35066b",
+      "source_anchor": "  selectTrack(id: string | null): void {"
+    },
+    {
+      "item": "KeyframePanelState::selectKey",
+      "reviewed": true,
+      "intent": "单选指定轨道在时刻 t 的关键帧、关闭批量浮层，并在传入锚点坐标时就地打开单帧编辑浮层。",
+      "source_span": [
+        75,
+        80
+      ],
+      "tree_path": "class.KeyframePanelState::method.selectKey",
+      "source_hash": "sha256:b49cfe18bc51bea45751ecedf15f065802c97b4777fc2f2480a7123bbe6292d7",
+      "source_anchor": "  selectKey(animId: string, t: number, at?: KeyframePop): void {"
+    },
+    {
+      "item": "KeyframePanelState::selectKeys",
+      "reviewed": true,
+      "intent": "更新框选的一批关键帧并关闭所有编辑浮层。",
+      "source_span": [
+        83,
+        87
+      ],
+      "tree_path": "class.KeyframePanelState::method.selectKeys",
+      "source_hash": "sha256:0b9c15485771fdd25f1897d3ee201510340cd26216705e5c63823c11850becf0",
+      "source_anchor": "  selectKeys(list: KeySel[]): void {"
+    },
+    {
+      "item": "KeyframePanelState::moveKeys",
+      "reviewed": true,
+      "intent": "在拖拽关键帧过程中同步更新 keys 选区至新时刻集合（仅单帧时同步更新 animId），防止重排后按旧时刻失配。",
+      "source_span": [
+        95,
+        98
+      ],
+      "tree_path": "class.KeyframePanelState::method.moveKeys",
+      "source_hash": "sha256:801e1f0c840c1ec4dac5acd5d0c243acfa1afeac4a83bd7f5808b262cbbc3e78",
+      "source_anchor": "  moveKeys(list: KeySel[]): void {"
+    },
+    {
+      "item": "KeyframePanelState::openBatchPop",
+      "reviewed": true,
+      "intent": "关闭单帧浮层并在指定锚点打开多选关键帧的批量编辑浮层。",
+      "source_span": [
+        101,
+        104
+      ],
+      "tree_path": "class.KeyframePanelState::method.openBatchPop",
+      "source_hash": "sha256:9760ff378d292d2b8cc38cc71459a88fc312f01a11991a4640bc2b714630be0b",
+      "source_anchor": "  openBatchPop(at: KeyframePop): void {"
+    },
+    {
+      "item": "KeyframePanelState::closePop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        106,
+        109
+      ],
+      "tree_path": "class.KeyframePanelState::method.closePop",
+      "source_hash": "sha256:4e1d325eb21258cca225ee880a0b36ee0150b62ff220bc7a0740aee822ccacbf",
+      "source_anchor": "  closePop(): void {"
+    },
+    {
+      "item": "KeyframePanelState::clearKeys",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        111,
+        115
+      ],
+      "tree_path": "class.KeyframePanelState::method.clearKeys",
+      "source_hash": "sha256:32dfd2992dd7255c5e0da7829ccde0e90ddcfa61dc7d1669618cb08a3fe901e7",
+      "source_anchor": "  clearKeys(): void {"
+    },
+    {
+      "item": "kfPanel",
+      "reviewed": true,
+      "intent": "导出关键帧面板会话状态的响应式单例。",
+      "source_span": [
+        118,
+        118
+      ],
+      "source_hash": "sha256:d479ed92b6f456b682f06d881490686c30d3989a98813eed20dbec7a37aba2ae",
+      "source_anchor": "export const kfPanel = new KeyframePanelState();"
+    }
+  ]
+}

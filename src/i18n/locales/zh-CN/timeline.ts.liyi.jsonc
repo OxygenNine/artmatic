@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "timeline.ts",
+  "specs": [
+    {
+      "item": "timeline",
+      "reviewed": true,
+      "intent": "时间轴轨道区与控制工具条中文文案表（tl.* / tp.*），涵盖轨道侧栏显隐静音、右键新建片段与导入音视频/图片/字幕、视频音频分离锁定、段落标记、手动打点计时、拖拽与淡变撤销标签、吸附档位、跨工程粘贴脱机提示、内置演示工程名称，以及轨道工具条播放/模式切换/BPM 估计/节拍器/重叠策略/波纹删除与截图文案（tp.*）。",
+      "source_span": [
+        8,
+        260
+      ],
+      "source_hash": "sha256:a711eef3fdc3bec924cf0deee737596770a1d33e0663ae8b1b06f1bcf16c964e",
+      "source_anchor": "export const timeline = {"
+    }
+  ]
+}

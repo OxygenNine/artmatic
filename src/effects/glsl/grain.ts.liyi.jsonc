@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grain.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "胶片颗粒着色器：以 floor(u_time * 24.0) 固定 24fps 量化帧步进，用像素整数坐标 floor(gl_FragCoord.xy) 结合无 sin 三维小数哈希生成独立 RGB 或单色噪点，分别以相加偏移、标准柔光 blendSoftLight 或正片叠底与 u_texture 混合并钳制到 [0,1]，保留 c.a。",
+      "source_span": [
+        14,
+        56
+      ],
+      "source_hash": "sha256:a7f65eac49899c454bd7c47dacb9c2e3a0105881280c6a2b5cff8e03653df0ca",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

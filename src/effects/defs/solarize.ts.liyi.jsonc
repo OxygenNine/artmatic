@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "solarize.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:3d028be176934b088d41df74107bd24ee8bab51d226276ba34ca01e76b25740f",
+      "source_anchor": "export const id = 'solarize';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:289e34a762c0262d50c02f4e57208bc13c074d4bf3dd372096806bdbe548682f",
+      "source_anchor": "export const nameKey = 'fx.solarize';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义暗房曝光反折特效参数：亮度折返拐点 pivot（0.1..0.9，默认 0.5）、明度幂次曲线 curve（0.5..4，默认 2）与饱和度保留比例 colorize（0..1，默认 0.1）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:518e8da92bbd55c539a3725af4c23beaacbadeae604beba445518a7ec6e4689c",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

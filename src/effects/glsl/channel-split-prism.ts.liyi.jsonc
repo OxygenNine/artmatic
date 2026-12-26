@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "channel-split-prism.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "多模式色散单 pass 着色器（selectInt 将 radial 映为 1、prismatic 映为 2，默认降级 0 为 linear）。u_mode==0 沿 u_angle（度）方向以 ±u_amount 像素偏移采样 R/B；u_mode==1 从中心向外按 u_amount*pow(dist,1+u_falloff*3)*0.002 径向偏移 R/B；u_mode==2 棱镜模式以 t=u_time*u_speed 计算沿 u_angle 的投影 pos 与漂移 drift=sin(t*0.3)*0.5，按 disp*(pos+drift) 分离 R/B 并取三通道最大 alpha，随后按 pos*u_amount*0.1+t*0.2 绕灰轴做色相旋转并按 u_saturation 混回。",
+      "source_span": [
+        17,
+        81
+      ],
+      "source_hash": "sha256:df794fb74850140e89259cdc17adec2851bbb0cec90616e5974ab926b9d33208",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "FLUID_ID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        17,
+        17
+      ],
+      "source_hash": "sha256:a62f77d0110fa25cb6a4bcb1efd1c6bb0fa9a284cad672b9b00e509c492ded0b",
+      "source_anchor": "export const FLUID_ID = 'fluid';"
+    },
+    {
+      "item": "fluidDef",
+      "reviewed": true,
+      "intent": "流体（fluid）gpu-sim 生成器定义：组装 fluidParams、FLUID_VOLATILE_KEYS、u_mask auxTextures、9 段着色器预编译清单及 FluidEngine 工厂。",
+      "source_span": [
+        19,
+        36
+      ],
+      "source_hash": "sha256:b749ca7a2b48910c4e51814573e17b26a88052d2490780e73e16040bbd938924",
+      "source_anchor": "export const fluidDef: GeneratorDef = {"
+    },
+    {
+      "item": "config-reexports",
+      "reviewed": true,
+      "intent": "从 ./config 复导出流体域常量、配置归一化、喷嘴轨迹/颜色纯函数及相关配置类型。",
+      "source_span": [
+        38,
+        52
+      ],
+      "source_hash": "sha256:b98c6b41a8e0a265491a77c209bf6fb11c5a488080de63c62abf1718c5863790",
+      "source_anchor": "  FLUID_DOMAIN_ASPECT,"
+    },
+    {
+      "item": "fluidParams",
+      "reviewed": true,
+      "intent": "从 ./params 复导出流体参数表构造函数。",
+      "source_span": [
+        53,
+        53
+      ],
+      "source_hash": "sha256:387effe188de0951b9729f8999ffd62ce46fa15e8bfeab4e91c79c3c2e22c1b9",
+      "source_anchor": "export { fluidParams } from './params';"
+    },
+    {
+      "item": "glsl-reexports",
+      "reviewed": true,
+      "intent": "从 ./glsl 复导出 FLUID_SHADERS、fluidProgramName 与 FluidProgramPart。",
+      "source_span": [
+        54,
+        54
+      ],
+      "source_hash": "sha256:f7c7bf8f007a6ba42ee2001b0fa1e54dcd226b7629bae39cacb2d5e60592ba2d",
+      "source_anchor": "export { FLUID_SHADERS, fluidProgramName, type FluidProgramPart } from './glsl';"
+    },
+    {
+      "item": "engine-reexports",
+      "reviewed": true,
+      "intent": "从 ./engine 复导出 FluidEngine 及其诊断/选项类型。",
+      "source_span": [
+        55,
+        55
+      ],
+      "source_hash": "sha256:ae1e686d4932ed4345f61df20d31c7c5a122157272e2ff560da6bd2f66c06e45",
+      "source_anchor": "export { FluidEngine, type FluidDiagnostics, type FluidEngineOptions } from './engine';"
+    }
+  ]
+}

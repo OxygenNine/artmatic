@@ -1,0 +1,199 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "menu-model.ts",
+  "specs": [
+    {
+      "item": "MenuItem",
+      "reviewed": true,
+      "intent": "自绘多级菜单的数据项模型，描述标签、图标、快捷键、禁用/分隔状态、子菜单数组及悬停预览图与说明。",
+      "source_span": [
+        14,
+        36
+      ],
+      "tree_path": "interface.MenuItem",
+      "source_hash": "sha256:c19b1df1b7c1265a531260abb964d20d226442822a7a3422e21a461d0184085b",
+      "source_anchor": "export interface MenuItem {"
+    },
+    {
+      "item": "MenuState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        38,
+        41
+      ],
+      "tree_path": "interface.MenuState",
+      "source_hash": "sha256:84a99680081395ff6af6e58705ffa71a577fdd4ab107366d04771ddf64235daf",
+      "source_anchor": "export interface MenuState {"
+    },
+    {
+      "item": "initialMenuState",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        43,
+        45
+      ],
+      "tree_path": "fn.initialMenuState",
+      "source_hash": "sha256:3ce4e5e25e4704a6f35ee5460d07d7dad253ccf34d66e3f8eb1bb4901e2f7c91",
+      "source_anchor": "export function initialMenuState(items: MenuItem[]): MenuState {"
+    },
+    {
+      "item": "isSelectable",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        47,
+        49
+      ],
+      "tree_path": "fn.isSelectable",
+      "source_hash": "sha256:fc9e4fd759372efbf3d6debfbef3b096d1edde4cf0acce55aae95d2a40f1119e",
+      "source_anchor": "export function isSelectable(it: MenuItem | undefined): boolean {"
+    },
+    {
+      "item": "stepIndex",
+      "reviewed": true,
+      "intent": "在菜单项列表中从 from 沿 delta 方向循环步进查找下一个可选（非分隔线、非禁用）项下标。",
+      "source_span": [
+        51,
+        61
+      ],
+      "tree_path": "fn.stepIndex",
+      "source_hash": "sha256:fe7a5dffd7180047da87ddd8ea7a70b2f7727da54633a911e950a23d8b2f24c0",
+      "source_anchor": "export function stepIndex(items: MenuItem[], from: number, delta: number): number {"
+    },
+    {
+      "item": "edgeIndex",
+      "reviewed": true,
+      "intent": "查找菜单项列表首端或末端第一个可选菜单项的下标，无可选项目时返回 -1。",
+      "source_span": [
+        63,
+        69
+      ],
+      "tree_path": "fn.edgeIndex",
+      "source_hash": "sha256:220d8c70df7eb7553fc667c0ef40a831548999e6ec9017aad173c747a3979998",
+      "source_anchor": "export function edgeIndex(items: MenuItem[], edge: 'first' | 'last'): number {"
+    },
+    {
+      "item": "itemsAtLevel",
+      "reviewed": true,
+      "intent": "根据 MenuState.levels 高亮路径从根菜单逐层下钻提取指定层级的 MenuItem 数组。",
+      "source_span": [
+        72,
+        80
+      ],
+      "tree_path": "fn.itemsAtLevel",
+      "source_hash": "sha256:8b89116c25d6a76eed62ca8382dc681f565ddc24586ea6f3f8a43f92b662c33b",
+      "source_anchor": "export function itemsAtLevel(items: MenuItem[], level: number, state: MenuState): MenuItem[] {"
+    },
+    {
+      "item": "openSubmenu",
+      "reviewed": true,
+      "intent": "若当前层高亮项包含非空 children，则向 levels 追加子菜单首可选下标以进入下一级。",
+      "source_span": [
+        83,
+        89
+      ],
+      "tree_path": "fn.openSubmenu",
+      "source_hash": "sha256:06b18c35488d56de57eedf9c738e5f8176e5e9966bc4710ed821c911d2f91e90",
+      "source_anchor": "export function openSubmenu(items: MenuItem[], state: MenuState): MenuState {"
+    },
+    {
+      "item": "backLevel",
+      "reviewed": true,
+      "intent": "退出当前子菜单返回上一层；若已在根层则返回 null 指示应关闭整个菜单。",
+      "source_span": [
+        92,
+        95
+      ],
+      "tree_path": "fn.backLevel",
+      "source_hash": "sha256:3e2092d28ed447c8807bf76a0cb37b33272b03ff9ac769702fad918099d09193",
+      "source_anchor": "export function backLevel(state: MenuState): MenuState | null {"
+    },
+    {
+      "item": "moveLevel",
+      "reviewed": true,
+      "intent": "在当前最深菜单层按 delta 方向移动高亮下标。",
+      "source_span": [
+        98,
+        109
+      ],
+      "tree_path": "fn.moveLevel",
+      "source_hash": "sha256:34a0a0594514a9ff468de3ab77d27ca65c151d8f62a1208791594641710ad296",
+      "source_anchor": "export function moveLevel("
+    },
+    {
+      "item": "edgeLevel",
+      "reviewed": true,
+      "intent": "将当前最深菜单层的高亮跳转至该层首个或末个可选项。",
+      "source_span": [
+        111,
+        121
+      ],
+      "tree_path": "fn.edgeLevel",
+      "source_hash": "sha256:d994e78d3d38ffb044652d1136ae442b9c09e4fa05b6e543d82ac5cfac634bd7",
+      "source_anchor": "export function edgeLevel("
+    },
+    {
+      "item": "hoverLevel",
+      "reviewed": true,
+      "intent": "处理指针划过第 level 层第 index 项：截断更深子菜单路径、更新该层高亮并在目标带子菜单时自动展开下一级。",
+      "source_span": [
+        132,
+        144
+      ],
+      "tree_path": "fn.hoverLevel",
+      "source_hash": "sha256:a7dc2649a7cb2d543002255c04bc73cf47181e1477912a50f526801870025c5e",
+      "source_anchor": "export function hoverLevel("
+    },
+    {
+      "item": "MenuIntent",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        148,
+        156
+      ],
+      "tree_path": "type.MenuIntent",
+      "source_hash": "sha256:2efc72c6f25204be7fd5be94cc094bb6737903b7977b6083bbc0158b53353732",
+      "source_anchor": "export type MenuIntent ="
+    },
+    {
+      "item": "keyIntent",
+      "reviewed": true,
+      "intent": "将键盘按键映射为菜单导航或输入动作意图（方向键、Home/End、Enter/Space、Esc/Tab 或单字符检索）。",
+      "source_span": [
+        158,
+        181
+      ],
+      "tree_path": "fn.keyIntent",
+      "source_hash": "sha256:1ccb67189920d3d02ab73a823924af8cee92f6c371c50d95210e627ff0106dfa",
+      "source_anchor": "export function keyIntent(key: string): MenuIntent | null {"
+    },
+    {
+      "item": "separator",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        188,
+        190
+      ],
+      "tree_path": "fn.separator",
+      "source_hash": "sha256:6b5580ecc4894631277bd6dec29d781b5a21cc74d280faba69b5ad503f42a6a1",
+      "source_anchor": "export function separator(id: string): MenuItem {"
+    },
+    {
+      "item": "submenu",
+      "reviewed": true,
+      "intent": "构造带子菜单项的父级 MenuItem，若 children 为空则自动标记为 disabled。",
+      "source_span": [
+        192,
+        199
+      ],
+      "tree_path": "fn.submenu",
+      "source_hash": "sha256:79e929ff988eadfd9a5cbc0b073232e32249648fec0f73c61f8dc3fd228942cc",
+      "source_anchor": "export function submenu("
+    }
+  ]
+}

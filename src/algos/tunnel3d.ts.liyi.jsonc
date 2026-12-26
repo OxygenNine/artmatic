@@ -1,0 +1,118 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tunnel3d.ts",
+  "specs": [
+    {
+      "item": "SD",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        56,
+        56
+      ],
+      "source_hash": "sha256:91875444616269ec2a9769ae69b9964f2d5c50ee5e75bf5f9182595bb95d6495",
+      "source_anchor": "const SD = 'sdTunnel';"
+    },
+    {
+      "item": "TUNNEL_STYLES",
+      "reviewed": true,
+      "intent": "隧道着色风格字符串到分支号（neon=0, ruins=1, wire=2, scope=3）的持久化映射表。",
+      "source_span": [
+        62,
+        67
+      ],
+      "source_hash": "sha256:891cf5e9b04347549f500f96218e5d542de1f6597fd17987b0aa8a0143bd576a",
+      "source_anchor": "export const TUNNEL_STYLES: Record<string, number> = {"
+    },
+    {
+      "item": "TUNNEL_WALLS",
+      "reviewed": true,
+      "intent": "管壁形态（solid=0, rift=1, none=2）的持久化映射表。",
+      "source_span": [
+        73,
+        77
+      ],
+      "source_hash": "sha256:88298165ef2d7f438eead4c05910b223c13ed24ad795dfb370a9933c7762d966",
+      "source_anchor": "export const TUNNEL_WALLS: Record<string, number> = {"
+    },
+    {
+      "item": "TUNNEL_SKIES",
+      "reviewed": true,
+      "intent": "隧道背景天空模式（void=0, stars=1, grid=2, aurora=3）的持久化映射表。",
+      "source_span": [
+        80,
+        85
+      ],
+      "source_hash": "sha256:dac0b5cd6ebaa2b8b7db6ebd7d02c3dd5f5d55b35554a51cebd51c82590a5000",
+      "source_anchor": "export const TUNNEL_SKIES: Record<string, number> = {"
+    },
+    {
+      "item": "TUNNEL_SCENES",
+      "reviewed": true,
+      "intent": "隧道外景模式（none=0, monolith=1, city=2, pipes=3）的持久化映射表。",
+      "source_span": [
+        88,
+        93
+      ],
+      "source_hash": "sha256:44a2d56b961e304cbf358322469d1022f5aeb2e8324424fc92d1b0a96724015a",
+      "source_anchor": "export const TUNNEL_SCENES: Record<string, number> = {"
+    },
+    {
+      "item": "TUNNEL_SECTIONS",
+      "reviewed": true,
+      "intent": "隧道横截面形状（round/polygon/star/gear/wave/cross/petal -> 0..6）的持久化映射表。",
+      "source_span": [
+        96,
+        104
+      ],
+      "source_hash": "sha256:391a8cf061c2056fcce6c88d478d402500bfd8812f817de350b2915f0ace2dd9",
+      "source_anchor": "export const TUNNEL_SECTIONS: Record<string, number> = {"
+    },
+    {
+      "item": "BODY",
+      "reviewed": true,
+      "intent": "旧版 SDF 3D 隧道着色器主体：基于双正弦中心线 pathAt/pathDer、截面调制 secR、逐单元平滑起伏与边界对齐拱架/螺旋导管的 sdTunnel 及外景 sdScenery（巨碑/3x3邻域楼群/螺旋管网），结合预计算斜面 Lipschitz 守卫 g_lip 与切线侧倾相机 tunnelSetup()，按风格分支着色拱架光带、刻符、天空与外景，并叠加距离雾与沿射线积分的体积辉光。",
+      "source_span": [
+        106,
+        982
+      ],
+      "source_hash": "sha256:924a53871c24923f78fdb437f7fd3668848c0d5c4641f24ea1a49490827d2100",
+      "source_anchor": "const BODY = `"
+    },
+    {
+      "item": "TUNNEL3D_FRAG",
+      "reviewed": true,
+      "intent": "组合 FBM6_GLSL、sdfKernelMaterial(sdTunnel)、BODY 与 SDF_AA_MAIN 构成的完整 SDF 3D 隧道 fragment。",
+      "source_span": [
+        984,
+        984
+      ],
+      "source_hash": "sha256:e833f31cf503b81276a1fc8c1db044d2a90938ea9f675a159cdecd8539f52f81",
+      "source_anchor": "export const TUNNEL3D_FRAG = FBM6_GLSL + sdfKernelMaterial(SD) + BODY + SDF_AA_MAIN;"
+    },
+    {
+      "item": "qualityParams",
+      "reviewed": true,
+      "intent": "复用 sdfQualityParams(120) 并覆写适应隧道尺度的默认量程（stepScale=0.8、maxDist=6..120 默认72、eps=0.0025、fov=0.85）。",
+      "source_span": [
+        994,
+        1002
+      ],
+      "tree_path": "fn.qualityParams",
+      "source_hash": "sha256:68757cffc988a7e3420d4bfa4e6b7a4044f5c3feb238e760632144cd94312e58",
+      "source_anchor": "function qualityParams(): ParamDef[] {"
+    },
+    {
+      "item": "tunnel3dDef",
+      "reviewed": true,
+      "intent": "已归档的 SDF 版 3D 隧道 realtime 生成器（id: tunnel-3d, archived: true，被 tunnel-3d-three 替代但保留给旧工程兼容）：暴露风格/天空/外景/截面/管壁分段/开口/运镜/质量/光照与阴影参数，setUniforms 按 ctx.t*speed 闭式计算 u_travel 并结合拍网格与低频能量合成 u_beat。",
+      "source_span": [
+        1004,
+        1259
+      ],
+      "source_hash": "sha256:ed2b587b20b196473b9652d160798011ca7e67c0150476c936cc39c8593ab185",
+      "source_anchor": "export const tunnel3dDef: GeneratorDef = {"
+    }
+  ]
+}

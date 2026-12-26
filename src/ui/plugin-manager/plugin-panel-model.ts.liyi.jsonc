@@ -1,0 +1,139 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-panel-model.ts",
+  "specs": [
+    {
+      "item": "Translate",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        25
+      ],
+      "tree_path": "type.Translate",
+      "source_hash": "sha256:f2fb919b4cf9892e40150cd4f5febc8cfe91e801ef5d6a779414612abd543283",
+      "source_anchor": "export type Translate = (key: MessageKey, vars?: MessageVars) => string;"
+    },
+    {
+      "item": "PluginTone",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        81,
+        81
+      ],
+      "tree_path": "type.PluginTone",
+      "source_hash": "sha256:528179c8a23aa33a14a55615483b2e331b26bfb6c530d3ba11315e7167799080",
+      "source_anchor": "export type PluginTone = 'ok' | 'warn' | 'error' | 'muted';"
+    },
+    {
+      "item": "PluginRow",
+      "reviewed": true,
+      "intent": "插件管理面板单行展示视图模型，涵盖名称、元信息、扩展计数、声明面板列表、状态文案/色调、清单问题与运行期钩子报错。",
+      "source_span": [
+        90,
+        112
+      ],
+      "tree_path": "interface.PluginRow",
+      "source_hash": "sha256:0a092dfd12c06776d0d48357137f3e59edf510cb4ff52ea5ae809095821e59d4",
+      "source_anchor": "export interface PluginRow {"
+    },
+    {
+      "item": "PluginPanelRow",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        115,
+        121
+      ],
+      "tree_path": "interface.PluginPanelRow",
+      "source_hash": "sha256:9c3cab2fbc608856d8d9b3f609097d4b388b696015cf8250483ea879fcfcfd6a",
+      "source_anchor": "export interface PluginPanelRow {"
+    },
+    {
+      "item": "issueText",
+      "reviewed": true,
+      "intent": "将 PluginIssue 翻译为可读提示句，对 bad-def 嵌套明细码执行二次本地化映射。",
+      "source_span": [
+        124,
+        136
+      ],
+      "tree_path": "fn.issueText",
+      "source_hash": "sha256:93b8903ec1ccf77de3e276876f972b962044e64eb8a022a82420602122a49788",
+      "source_anchor": "export function issueText(issue: PluginIssue, tr: Translate): string {"
+    },
+    {
+      "item": "metaOf",
+      "reviewed": true,
+      "intent": "拼合插件版本号、作者与许可证为点分隔元信息字符串。",
+      "source_span": [
+        138,
+        144
+      ],
+      "tree_path": "fn.metaOf",
+      "source_hash": "sha256:f8788872e623aee916bba7b7db0759693be7a597afc8cce40c5dfaa1fdf5cfb7",
+      "source_anchor": "function metaOf(p: LoadedPlugin, tr: Translate): string {"
+    },
+    {
+      "item": "countsOf",
+      "reviewed": true,
+      "intent": "将插件包含的特效、生成器、three 片段、钩子、面板与动作数量格式化为摘要串。",
+      "source_span": [
+        146,
+        155
+      ],
+      "tree_path": "fn.countsOf",
+      "source_hash": "sha256:9ed1165fd0cb929cf1d227059796b03056527f972b86f529eb42e6feac224927",
+      "source_anchor": "function countsOf(p: LoadedPlugin, tr: Translate): string {"
+    },
+    {
+      "item": "panelsOf",
+      "reviewed": true,
+      "intent": "将插件声明的面板定义映射为带全局唯一 key（pluginId/panelId）与已解析名称的 PluginPanelRow 数组。",
+      "source_span": [
+        161,
+        169
+      ],
+      "tree_path": "fn.panelsOf",
+      "source_hash": "sha256:394f3b7f55c8005a30f3623073b765aacee209516d380739aed930d21369e267",
+      "source_anchor": "function panelsOf(p: LoadedPlugin, tr: Translate): PluginPanelRow[] {"
+    },
+    {
+      "item": "buildPluginRows",
+      "reviewed": true,
+      "intent": "将 LoadedPlugin 与排版钩子运行期失败列表组装为面向 UI 渲染的 PluginRow 列表，并为无名停用插件补充说明。",
+      "source_span": [
+        177,
+        212
+      ],
+      "tree_path": "fn.buildPluginRows",
+      "source_hash": "sha256:2488ac07953d0a7b895d106494d6740ae06e3ade20f4e6701a50713e93ac238b",
+      "source_anchor": "export function buildPluginRows("
+    },
+    {
+      "item": "missingText",
+      "reviewed": true,
+      "intent": "使用中文顿号拼接缺失插件 id 列表生成提示文本。",
+      "source_span": [
+        220,
+        222
+      ],
+      "tree_path": "fn.missingText",
+      "source_hash": "sha256:8ec9f8075d33e65d8b332dc3babe00ede52defe0ed6d0948fa6f57953b128ae3",
+      "source_anchor": "export function missingText(pluginIds: readonly string[], tr: Translate): string {"
+    },
+    {
+      "item": "summaryText",
+      "reviewed": true,
+      "intent": "根据 PluginRow 统计总插件数与异常/警告插件数，返回面板顶部摘要文案。",
+      "source_span": [
+        225,
+        229
+      ],
+      "tree_path": "fn.summaryText",
+      "source_hash": "sha256:773259b3d5c4c012b20f3159da2ec297e0f0905bac51b10e4a4e1ba7f1431e8c",
+      "source_anchor": "export function summaryText(rows: readonly PluginRow[], tr: Translate): string {"
+    }
+  ]
+}

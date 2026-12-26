@@ -1,0 +1,175 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "drag-reorder.ts",
+  "specs": [
+    {
+      "item": "ReorderOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        30,
+        47
+      ],
+      "tree_path": "interface.ReorderOptions",
+      "source_hash": "sha256:a2fcfdefa6e2bf87bf0f787284b78d629e2f7c0fccb2b23b8999707b3752be19",
+      "source_anchor": "export interface ReorderOptions {"
+    },
+    {
+      "item": "ItemBox",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        52,
+        61
+      ],
+      "tree_path": "interface.ItemBox",
+      "source_hash": "sha256:2725d2225dd5fe16d927b97a9ccddd5a732f775abd55e83b1e785a67dd269b30",
+      "source_anchor": "interface ItemBox {"
+    },
+    {
+      "item": "readGap",
+      "reviewed": true,
+      "intent": "从容器计算样式读取对应排列轴的 CSS gap 像素值，非有限数回退 0。",
+      "source_span": [
+        63,
+        68
+      ],
+      "tree_path": "fn.readGap",
+      "source_hash": "sha256:409157e58bf3aadf1872aaf90410a6943afe481923b6445260514229fe0d13b0",
+      "source_anchor": "function readGap(node: HTMLElement, axis: 'x' | 'y'): number {"
+    },
+    {
+      "item": "reorder",
+      "reviewed": true,
+      "intent": "Svelte action：基于指针事件与 CSS transform 实现横向/纵向列表拖拽排序（支持可选把手、4px 起拖阈值、其余项实时让位、边缘自动滚动及吞掉拖后 click）。",
+      "source_span": [
+        70,
+        250
+      ],
+      "tree_path": "fn.reorder",
+      "source_hash": "sha256:be45a0efde41d35ebd88d631195006287195e77797a5f5d9a17b7757c2f31c06",
+      "source_anchor": "export function reorder(node: HTMLElement, opts: ReorderOptions) {"
+    },
+    {
+      "item": "reorder::boxes",
+      "reviewed": true,
+      "intent": "采集当前所有匹配排序项沿轴的起点、尺寸、中心坐标与原始样式快照。",
+      "source_span": [
+        74,
+        88
+      ],
+      "tree_path": "fn.reorder::fn.boxes",
+      "source_hash": "sha256:77549365285732d45e264f53ca8aacc94582c7b7994fa91473bd767b72e55032",
+      "source_anchor": "  function boxes(axis: 'x' | 'y'): ItemBox[] {"
+    },
+    {
+      "item": "reorder::onDown",
+      "reviewed": true,
+      "intent": "处理左键按下：校验可选把手与列表项（至少 2 项），初始化滚动基准、指针监听与可取消清理函数。",
+      "source_span": [
+        90,
+        219
+      ],
+      "tree_path": "fn.reorder::fn.onDown",
+      "source_hash": "sha256:3df466215dbaf375174b14559b62fa98da734f9603aecf21af1a4622b4ea8a20",
+      "source_anchor": "  function onDown(e: PointerEvent): void {"
+    },
+    {
+      "item": "onDown::scrollDeltaNow",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        146,
+        149
+      ],
+      "tree_path": "fn.reorder::fn.onDown::fn.scrollDeltaNow",
+      "source_hash": "sha256:aeade878a906109fb517a478536f69a2432e03e5444e9ed252a0ccb5855d84b7",
+      "source_anchor": "    function scrollDeltaNow(): number {"
+    },
+    {
+      "item": "onDown::apply",
+      "reviewed": true,
+      "intent": "结合指针位移与滚动容器增量计算被抓项越过中心线的目标下标 to，更新被抓项位移并使区间内其余项反向平移让位。",
+      "source_span": [
+        151,
+        175
+      ],
+      "tree_path": "fn.reorder::fn.onDown::fn.apply",
+      "source_hash": "sha256:2f7310cf64d690243dc7b29ae69f5b07d3d0b514b7de71ec91618f411ac2db90",
+      "source_anchor": "    function apply(): void {"
+    },
+    {
+      "item": "onDown::autoScroll",
+      "reviewed": true,
+      "intent": "拖拽指针靠近滚动容器边界 24px 内时按固定步长自动滚动容器。",
+      "source_span": [
+        178,
+        190
+      ],
+      "tree_path": "fn.reorder::fn.onDown::fn.autoScroll",
+      "source_hash": "sha256:85d14b519ab6fbc0aa4dc23d1db974d511c449650138ebf9d97be60f4a9e2145",
+      "source_anchor": "    function autoScroll(ev: PointerEvent): void {"
+    },
+    {
+      "item": "onDown::restore",
+      "reviewed": true,
+      "intent": "恢复所有列表项的原始 transform、zIndex 与拖拽样式类名。",
+      "source_span": [
+        192,
+        200
+      ],
+      "tree_path": "fn.reorder::fn.onDown::fn.restore",
+      "source_hash": "sha256:f934c7a1441358e9e5f6f8fb870a35488437e0d29c158689e30201b5f6c2f203",
+      "source_anchor": "    function restore(): void {"
+    },
+    {
+      "item": "reorder::suppressNextClick",
+      "reviewed": true,
+      "intent": "在捕获阶段临时拦截拖拽结束紧随的点击事件一次，防止误触发选项卡切换或行点击。",
+      "source_span": [
+        228,
+        235
+      ],
+      "tree_path": "fn.reorder::fn.suppressNextClick",
+      "source_hash": "sha256:dafbad03648e00556ac0ae705e43a944aabffb081981a19892766eca1f6fa286",
+      "source_anchor": "  function suppressNextClick(): void {"
+    },
+    {
+      "item": "reorder::update",
+      "reviewed": true,
+      "intent": "更新排序配置，拖拽进行中忽略更新以免更换回调目标。",
+      "source_span": [
+        240,
+        244
+      ],
+      "tree_path": "fn.reorder::method.update",
+      "source_hash": "sha256:475c5d3c6da21ef1d0d6954deca0f70aeb63386c4d3e9e8552372e8974035253",
+      "source_anchor": "    update(next: ReorderOptions) {"
+    },
+    {
+      "item": "reorder::destroy",
+      "reviewed": true,
+      "intent": "卸载时中止未完成拖拽并移除 pointerdown 监听。",
+      "source_span": [
+        245,
+        248
+      ],
+      "tree_path": "fn.reorder::method.destroy",
+      "source_hash": "sha256:8917a7f97f6a6485d4099f1c23c35ecc89295869b86cce47891cf8d67fc92552",
+      "source_anchor": "    destroy() {"
+    },
+    {
+      "item": "findScroller",
+      "reviewed": true,
+      "intent": "沿父链向上查找首个 overflowX/overflowY 为 auto 或 scroll 的滚动祖先容器。",
+      "source_span": [
+        253,
+        261
+      ],
+      "tree_path": "fn.findScroller",
+      "source_hash": "sha256:1c54fe782b1fa822d6fa8795aac1cd8e26424d5327fa5274570c474403c7b3c2",
+      "source_anchor": "function findScroller(node: HTMLElement): HTMLElement | null {"
+    }
+  ]
+}

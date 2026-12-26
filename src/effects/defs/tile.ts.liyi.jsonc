@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tile.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:eba023b1c4a9448df04bbe7cea6192b6b430951a1c71b654d430b72d4b7e51cc",
+      "source_anchor": "export const id = 'tile';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:c499d19c95b776f6680a9380c204b70023365db2f79812da5f0cc0102103c839",
+      "source_anchor": "export const nameKey = 'fx.tile';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义平铺特效参数：平铺网格倍率 size（1..10，默认 2）、坐标偏置 offset（0..1）、旋转角度 angle（0..360°）与水平滚动速度 speed（0..50，默认 0）。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:873c993f6af9d39016564918c646fcb6b6687e6b4742068952e62a3522b408c9",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

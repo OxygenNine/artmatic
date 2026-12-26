@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "runtime-errors.svelte.ts",
+  "specs": [
+    {
+      "item": "RuntimeErrorRecord",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        21
+      ],
+      "tree_path": "interface.RuntimeErrorRecord",
+      "source_hash": "sha256:7995668d17ecd1a81f1ad22d25a06b94259f6783f51210e4700c832416157eda",
+      "source_anchor": "export interface RuntimeErrorRecord {"
+    },
+    {
+      "item": "runtimeErrors",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        36
+      ],
+      "tree_path": "fn.runtimeErrors",
+      "source_hash": "sha256:f913cb0b62faaf992488f18f83a3979f4d0cba7bcedf5b653ea143af540c8d1e",
+      "source_anchor": "export function runtimeErrors(): RuntimeErrorRecord[] {"
+    },
+    {
+      "item": "clearRuntimeErrors",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        40
+      ],
+      "tree_path": "fn.clearRuntimeErrors",
+      "source_hash": "sha256:304a08b017590f75cf7eae823e4101a71641d96425e813ff2d4a7dbb6beec8b8",
+      "source_anchor": "export function clearRuntimeErrors(): void {"
+    },
+    {
+      "item": "recentConsoleErrors",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        43,
+        45
+      ],
+      "tree_path": "fn.recentConsoleErrors",
+      "source_hash": "sha256:04b0f77b36859ae0135ce2c09fa5b43fff1e79218c35ca9b4f25fa126ea71f2c",
+      "source_anchor": "export function recentConsoleErrors(): readonly string[] {"
+    },
+    {
+      "item": "stringify",
+      "reviewed": true,
+      "intent": "将未知异常或参数值安全转为可读字符串（优先 stack / name: message / JSON.stringify，异常时回退 String）。",
+      "source_span": [
+        47,
+        55
+      ],
+      "tree_path": "fn.stringify",
+      "source_hash": "sha256:54c897d264eb87d9b835fe7aa9af132f8e4c972a1d1980f523f70b3f324ab21a",
+      "source_anchor": "function stringify(v: unknown): string {"
+    },
+    {
+      "item": "push",
+      "reviewed": true,
+      "intent": "记录一条未捕获错误或 rejection，2 秒内相同 message 去重且仅保留最新 5 条于响应式列表。",
+      "source_span": [
+        57,
+        67
+      ],
+      "tree_path": "fn.push",
+      "source_hash": "sha256:2937a636a79fe05da1fff52c4e23c5805be408d19a271469799e8a3cadf59c04",
+      "source_anchor": "function push(source: RuntimeErrorRecord['source'], reason: unknown): void {"
+    },
+    {
+      "item": "installErrorCapture",
+      "reviewed": true,
+      "intent": "幂等在 window 上安装全局 error（仅采集含 e.error 的 JS 异常，忽略资源 404）与 unhandledrejection 监听，并包装 console.error 缓存最近 10 条错误文本。",
+      "source_span": [
+        73,
+        101
+      ],
+      "tree_path": "fn.installErrorCapture",
+      "source_hash": "sha256:3ac8b7718a22bbb966c0cb6de9a70873148bcc3b3d3149e920fc95e494b10c36",
+      "source_anchor": "export function installErrorCapture(): void {"
+    },
+    {
+      "item": "diagnosticText",
+      "reviewed": true,
+      "intent": "组装包含应用版本、当前 URL、UserAgent、运行期错误栈及最近 console.error 的完整诊断文本，供一键复制反馈。",
+      "source_span": [
+        104,
+        125
+      ],
+      "tree_path": "fn.diagnosticText",
+      "source_hash": "sha256:8b8de19be61e540af334809d2bd14fa232901ba5c5e7bec648b53d04e6ea3431",
+      "source_anchor": "export function diagnosticText(): string {"
+    }
+  ]
+}

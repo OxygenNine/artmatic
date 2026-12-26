@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grain.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:5deb52e19ed9de17aaa6822ef58037c0c70c8784499b82ce8fe1d9290e7eb8c7",
+      "source_anchor": "export const id = 'grain';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:5f993cdf49164f2efc01b245a5d7ff01b3459e2a54f13de89567ed15b16bc263",
+      "source_anchor": "export const nameKey = 'fx.grain';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义胶片颗粒参数表：颗粒强度 amount（0..1，默认 0.3）、彩色/单色颗粒开关 rgb（checkbox，默认 1 彩色）及混合模式 blendMode（additive/softlight/multiply，默认 additive）。",
+      "source_span": [
+        5,
+        19
+      ],
+      "source_hash": "sha256:60d99d9241799704f557e191ce651fa4556afbe16c631c96403a4950ad2c83d7",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

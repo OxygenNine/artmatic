@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-session.ts",
+  "specs": [
+    {
+      "item": "gradeClip",
+      "reviewed": true,
+      "intent": "根据 appState.gradeClipId 查找并返回当前正在调色的 EffectClip；未打开或片段无效时返回 null。",
+      "source_span": [
+        21,
+        26
+      ],
+      "tree_path": "fn.gradeClip",
+      "source_hash": "sha256:3e43e6b659be9b1f3ed10fb4dc6265854ae4ad0599947239ccb31bff9359f659",
+      "source_anchor": "export function gradeClip(): EffectClip | null {"
+    },
+    {
+      "item": "writeOn",
+      "reviewed": true,
+      "intent": "按调用方显式传入的 instanceId 修改当前调色片段的对应特效实例；若未在事务中则自动开启事务以合并连续拖拽。",
+      "source_span": [
+        42,
+        52
+      ],
+      "tree_path": "fn.writeOn",
+      "source_hash": "sha256:bf9341f9be0e7d90829529fce1413e008172d8b70b9eeafb74ae7d1e4f5f3fe0",
+      "source_anchor": "export function writeOn(instanceId: string, mutate: (inst: EffectInstance) => void): void {"
+    },
+    {
+      "item": "commit",
+      "reviewed": true,
+      "intent": "若 store 当前处于未收口事务中则结束事务并提交一笔撤销记录。",
+      "source_span": [
+        54,
+        57
+      ],
+      "tree_path": "fn.commit",
+      "source_hash": "sha256:fde45349b5b82ec59a242114599b7381d0ac39588d67b1d03c5805da6ae70624",
+      "source_anchor": "export function commit(): void {"
+    },
+    {
+      "item": "addModule",
+      "reviewed": true,
+      "intent": "用默认参数新建指定 defId 的调色模块，在单笔撤销中追加到当前调色片段链尾，并将 appState.gradeInstanceId 切为新实例。",
+      "source_span": [
+        60,
+        70
+      ],
+      "tree_path": "fn.addModule",
+      "source_hash": "sha256:7fc0dc98de48994d660fa8112792680fb4804d1a65a625ff7797e133065a21d4",
+      "source_anchor": "export function addModule(defId: string): string {"
+    },
+    {
+      "item": "resetAllWheels",
+      "reviewed": true,
+      "intent": "若给定实例为 grade-basic，则通过 writeOn + resetBasic + commit 在单笔撤销中复位全部轮盘与基本滑杆。",
+      "source_span": [
+        73,
+        77
+      ],
+      "tree_path": "fn.resetAllWheels",
+      "source_hash": "sha256:af19fff8e67545ae249d5ba1fa88445a86beb17e5cc4368a0e1c414a8242eafd",
+      "source_anchor": "export function resetAllWheels(inst: EffectInstance): void {"
+    },
+    {
+      "item": "isBasic",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        80,
+        82
+      ],
+      "tree_path": "fn.isBasic",
+      "source_hash": "sha256:9f769906a7d47839ab846c6a524fa8e806b137084a8c7c80cd24d1da76760cf6",
+      "source_anchor": "export function isBasic(inst: EffectInstance): boolean {"
+    }
+  ]
+}

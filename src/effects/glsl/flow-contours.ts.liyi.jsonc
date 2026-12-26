@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "flow-contours.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "流线等高线反馈着色器（feedback: true）：用像素差分计算亮度梯度，按 u_bands 量化亮度层，奇偶层沿梯度相反方向偏移采样 u_feedback 形成剪切流动；对量化层保色相提亮并按层序号与 u_time 执行 hueRotate（乘 u_cycle），利用 fwidth 提取恒定像素宽等高线接缝结合定向朗伯光照以 screen 方式叠加强度 u_sheen 的高光，最后按指数衰减权重与历史 u_feedback 混合。",
+      "source_span": [
+        14,
+        69
+      ],
+      "source_hash": "sha256:8b52fd19e5074a4fdbe7938411c56a499eb4b55f1313deffb626519a80227617",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

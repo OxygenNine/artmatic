@@ -1,0 +1,111 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "brians-brain.ts",
+  "specs": [
+    {
+      "item": "BB_READY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:443305d3525b7abf6f0e83987c0ce77125f6adb8b6cc6e56e44991bb2c6f27ff",
+      "source_anchor": "export const BB_READY = 0;"
+    },
+    {
+      "item": "BB_FIRING",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:3e197491f69bff87f15634c182729a41b775d11bdda264d8161d5a50ba84ce35",
+      "source_anchor": "export const BB_FIRING = 1;"
+    },
+    {
+      "item": "BB_REFRACTORY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:72898b41578da9b7b6fd84ab5a18eed23f0c6a84a6307b5d766b6727e3b8cde9",
+      "source_anchor": "export const BB_REFRACTORY = 2;"
+    },
+    {
+      "item": "briansStep",
+      "reviewed": true,
+      "intent": "Brian's Brain 环面单步演化：firing→refractory、refractory→ready、ready 在 8 邻居中恰好 2 个 firing 时转为 firing。",
+      "source_span": [
+        41,
+        72
+      ],
+      "tree_path": "fn.briansStep",
+      "source_hash": "sha256:d4db58da25d3f291c6a2b1fbbdefd6b4967e1dc1554834a72fd7095d0237fc81",
+      "source_anchor": "export function briansStep(cur: Uint8Array, w: number, h: number): Uint8Array {"
+    },
+    {
+      "item": "createBriansBrain",
+      "reviewed": true,
+      "intent": "构建 Brian's Brain 模拟句柄：按 width/height 初始化手绘图案或随机撒种状态，并维护间隔 16 步、上限 64 张的 SnapshotRing。",
+      "source_span": [
+        74,
+        123
+      ],
+      "tree_path": "fn.createBriansBrain",
+      "source_hash": "sha256:88232a01d2c9040abd4fbc216ed8f5d4326b59286488c7c67eb31f176a1a759f",
+      "source_anchor": "export function createBriansBrain("
+    },
+    {
+      "item": "createBriansBrain::seek",
+      "reviewed": true,
+      "intent": "定位到目标模拟步：回退时从最近快照恢复并顺序补步到 target，前进时直接顺序推演并按步存快照。",
+      "source_span": [
+        109,
+        117
+      ],
+      "tree_path": "fn.createBriansBrain::method.seek",
+      "source_hash": "sha256:190007e1bc3b977e202f617548c4453ef26170b8de1fd48eee131b962e95843b",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createBriansBrain::current",
+      "reviewed": true,
+      "intent": "将内部三态（0/1/2）查表映射为 R8 输出字节（0/255/128）。",
+      "source_span": [
+        118,
+        121
+      ],
+      "tree_path": "fn.createBriansBrain::method.current",
+      "source_hash": "sha256:4ba64a27dab1b72e6fed05bcd164e9684b5a2d40396e42ca6c2bd707c732f393",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "seedRandom",
+      "reviewed": true,
+      "intent": "使用带种子的 mulberry32 按给定密度在网格上随机播撒初始 firing 细胞。",
+      "source_span": [
+        126,
+        130
+      ],
+      "tree_path": "fn.seedRandom",
+      "source_hash": "sha256:ac1936943493ab96c142712930c62b2c8af557174c77a6bd6cc04ec56c2e1f1a",
+      "source_anchor": "function seedRandom(g: Uint8Array, seed: number, density: number): void {"
+    },
+    {
+      "item": "briansBrainDef",
+      "reviewed": true,
+      "intent": "Brian's Brain（brians-brain）sim 生成器定义：配置矩形网格尺寸、随机/手绘种子模式、速度及透明底配色（volatile 排除渲染期参数）。",
+      "source_span": [
+        135,
+        184
+      ],
+      "source_hash": "sha256:98dbc1bf4515e82c421a370cf82c77135411a19cc014eb7f7829549eda050a9a",
+      "source_anchor": "export const briansBrainDef: GeneratorDef = {"
+    }
+  ]
+}

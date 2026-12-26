@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-qualifier.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        23
+      ],
+      "source_hash": "sha256:438d0f1a17edde9d6c0a9fc475e134723ad7cfd8ec9a95e20ec754fe753a2234",
+      "source_anchor": "export const id = 'grade-qualifier';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:ba8352a20a7612b4eeb1d2159b12a3a5172951a0890271787501819eed9c5315",
+      "source_anchor": "export const nameKey: MessageKey = 'fx.gradeQualifier';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义限定器局部调色参数表：选区键组含中心色相 hue（0..360 度）、色相容差 hueRange（0..180 度）、最低饱和度 satMin（0..1）、亮度上下限 lumaMin/lumaMax（0..1）、统一柔化度 softness（0..0.5）与反选开关 invert；局部校正组含曝光 exposure（-3..3 EV）、饱和度 saturation（0..2）、色相偏移 hueShift（-180..180 度）及效果混合量 amount（0..1）。",
+      "source_span": [
+        25,
+        125
+      ],
+      "source_hash": "sha256:cc467bebd3a5efb5485d933185725d8036d94344e3421843144a713d1718d17f",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

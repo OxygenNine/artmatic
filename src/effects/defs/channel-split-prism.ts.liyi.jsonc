@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "channel-split-prism.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'channel-split-prism'，与 glsl/channel-split-prism.ts 配对注册通道错位扩展特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:d1fb18998c5745416d6de5ba1c55f862f12dabeda61f701e2d3b540e10e568e1",
+      "source_anchor": "export const id = 'channel-split-prism';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.channelSplitPrism'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:99ce6eb4aca612c942fab7b6af9960acbe4e38e408bf4d80db494d7d83e0d642",
+      "source_anchor": "export const nameKey = 'fx.channelSplitPrism';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义通道错位扩展（径向与棱镜模式）特效参数表：mode（select: radial/prismatic，默认 radial；保留 linear 仅作着色器降级分支）、amount（0..50 步长 0.1 默认 10，色散偏移强度）、angle（0..360 度步长 1 默认 0，仅 linear/prismatic 可见）、falloff（0..1 默认 0.5，仅 radial 可见，控制距中心衰减幂次）、speed（0..5 步长 0.1 默认 1，仅 prismatic 可见，控制棱镜漂移与色相滚动速度）与 saturation（0..1 默认 0.5，仅 prismatic 可见，控制色相旋转混入权重）。",
+      "source_span": [
+        5,
+        60
+      ],
+      "source_hash": "sha256:78dc5a445f38e38d8ce21162275129da2f4706d00be784cbdb438037b1ed3ed2",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

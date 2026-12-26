@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "dla.ts",
+  "specs": [
+    {
+      "item": "DlaOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        51,
+        61
+      ],
+      "tree_path": "interface.DlaOptions",
+      "source_hash": "sha256:8ab9876028e0a9faf4432fe869cb3af3a9e59fd0418105c8baa96aee5fd67cde",
+      "source_anchor": "export interface DlaOptions {"
+    },
+    {
+      "item": "dlaRun",
+      "reviewed": true,
+      "intent": "执行扩散受限聚集（DLA）模拟：由中心种子圆盘出发，每粒子从当前聚集体半径+LAUNCH_PAD 处四向随机游走并在接触 4/8 邻域时粘附、超出 killR 时丢弃重投，最后按到达序号的 0.42 次幂映射到 1..255（背景为 0）。",
+      "source_span": [
+        69,
+        180
+      ],
+      "tree_path": "fn.dlaRun",
+      "source_hash": "sha256:b0a6d03358da6b421b58a7ad75174588f0857aef4244bb576a7a851674564b51",
+      "source_anchor": "export function dlaRun(o: DlaOptions): { data: Uint8Array; w: number; h: number; placed: number } {"
+    },
+    {
+      "item": "dlaDef",
+      "reviewed": true,
+      "intent": "扩散受限聚集（dla）bake 生成器定义：采用 value 揭示（frontMax=255），支持尺寸、粒子数、种子半径、4/8 邻粘附判据、揭示速度及透明底配色。",
+      "source_span": [
+        182,
+        223
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:012863c8111f36e26f666b160099a7d0a37f6b4655fd0a65cb04fe0ac1c4b025",
+      "source_anchor": "export const dlaDef: GeneratorDef = {"
+    },
+    {
+      "item": "bake",
+      "reviewed": true,
+      "intent": "烘焙入口：读取参数调用 dlaRun 并返回以 255 为 frontMax 的 BakeResult。",
+      "source_span": [
+        213,
+        222
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:c1eea96616bc76617fc148d3dfe7aa2409b2131a95cae71058652bbbc0268c63",
+      "source_anchor": "  bake(params, seed) {"
+    }
+  ]
+}

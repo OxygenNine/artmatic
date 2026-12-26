@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "paste-assets.ts",
+  "specs": [
+    {
+      "item": "preferredTrackId",
+      "reviewed": true,
+      "intent": "读取当前主选中片段所在轨道 ID 作为粘贴新建片段的优先落轨，无选中时返回 null。",
+      "source_span": [
+        29,
+        32
+      ],
+      "tree_path": "fn.preferredTrackId",
+      "source_hash": "sha256:2864e7db68f08a48e97ab558f65725aa1e935ba155dbc29d7e8a8e62a9e101b0",
+      "source_anchor": "function preferredTrackId(): string | null {"
+    },
+    {
+      "item": "placeAssetsAtPlayhead",
+      "reviewed": true,
+      "intent": "将剪贴板素材按播放头吸附位置与优先轨道导入并建片段，返回成功导入条数。",
+      "source_span": [
+        35,
+        44
+      ],
+      "tree_path": "fn.placeAssetsAtPlayhead",
+      "source_hash": "sha256:c28f25b0407d9d6174178a42dc096a70ba9759f76af3918187684d7547ddd30a",
+      "source_anchor": "export function placeAssetsAtPlayhead(assets: readonly ClipboardAsset[]): Promise<number> {"
+    },
+    {
+      "item": "addAssetsToPool",
+      "reviewed": true,
+      "intent": "将剪贴板素材仅导入媒体池（不建片段），有成功条目时闪现提示。",
+      "source_span": [
+        52,
+        56
+      ],
+      "tree_path": "fn.addAssetsToPool",
+      "source_hash": "sha256:6ddab081c0c71b503ad151e63d9aa20e82889f7f534da0b0ea162927e49a91bc",
+      "source_anchor": "export async function addAssetsToPool(assets: readonly ClipboardAsset[]): Promise<number> {"
+    },
+    {
+      "item": "pasteAssetsIntoTypography",
+      "reviewed": true,
+      "intent": "在排版编辑器内粘贴素材：若文档尺寸不可用则全部退回媒体池；否则将图片按文档短边 2% 阶梯错开置入画布中心，视频与音频条目转入媒体池。",
+      "source_span": [
+        65,
+        98
+      ],
+      "tree_path": "fn.pasteAssetsIntoTypography",
+      "source_hash": "sha256:13e6b11edff4a0ba6d36941cd40f891c45670bac5c085daa49ed4559ef39d079",
+      "source_anchor": "export async function pasteAssetsIntoTypography(assets: readonly ClipboardAsset[]): Promise<void> {"
+    }
+  ]
+}

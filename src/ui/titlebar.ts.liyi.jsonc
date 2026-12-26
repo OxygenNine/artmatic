@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "titlebar.ts",
+  "specs": [
+    {
+      "item": "titleBarHeight",
+      "reviewed": true,
+      "intent": "从根元素计算样式读取 --topbar-h 像素高度，不可用时回退 30px。",
+      "source_span": [
+        23,
+        28
+      ],
+      "tree_path": "fn.titleBarHeight",
+      "source_hash": "sha256:1027d6c030aff8366a0aa3899638258de0764b6febd585824d2130afae9b4cfa",
+      "source_anchor": "function titleBarHeight(): number {"
+    },
+    {
+      "item": "colorToken",
+      "reviewed": true,
+      "intent": "读取 CSS 颜色自定义属性并展开单层 var(--...) 引用为实际颜色字符串以供 Electron 消费。",
+      "source_span": [
+        37,
+        42
+      ],
+      "tree_path": "fn.colorToken",
+      "source_hash": "sha256:61d6a74e91358372f408279a60809e712f72bd284e2e6a3d1bc315e4ac2dd8c2",
+      "source_anchor": "function colorToken(name: string): string {"
+    },
+    {
+      "item": "syncTitleBarOverlay",
+      "reviewed": true,
+      "intent": "存在桌面壳接口时解析 --bar-bg 与 --bar-fg 的合法 hex 色值及顶栏高度，推送给主进程更新系统窗口按钮配色。",
+      "source_span": [
+        48,
+        55
+      ],
+      "tree_path": "fn.syncTitleBarOverlay",
+      "source_hash": "sha256:276f488f69778292f21bb9aa73a95c4a73821feaaf0c813a99736106cad96771",
+      "source_anchor": "export function syncTitleBarOverlay(): void {"
+    },
+    {
+      "item": "ControlsOverlay",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        61,
+        64
+      ],
+      "tree_path": "interface.ControlsOverlay",
+      "source_hash": "sha256:14390b8d8117cc7f67b3302f3ab46f980fc08b1a676a2f85d1dcb386800ee342",
+      "source_anchor": "interface ControlsOverlay extends EventTarget {"
+    },
+    {
+      "item": "installWindowChrome",
+      "reviewed": true,
+      "intent": "在存在桌面壳且支持 windowControlsOverlay 时计算右侧系统按钮占位 --wco-w、写入 data-wco 状态并同步配色，同时监听 geometrychange 与 resize。",
+      "source_span": [
+        67,
+        92
+      ],
+      "tree_path": "fn.installWindowChrome",
+      "source_hash": "sha256:4ab0a805797d25b4cb3f92d646dea2d0466a10a4adbfc79c4182db96eb877c3b",
+      "source_anchor": "export function installWindowChrome(): void {"
+    }
+  ]
+}

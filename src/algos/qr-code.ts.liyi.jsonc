@@ -1,0 +1,88 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "qr-code.ts",
+  "specs": [
+    {
+      "item": "TINT",
+      "reviewed": true,
+      "intent": "二维码着色器片段（拼在 TINT_HEAD 后）：按 containUv 适配与 u_modW/u_modH 还原模块坐标，round<0.02 时仅对邻格为白的边沿模块空间 fwidth 做并集抗锯齿以消除实心区细网格缝，round>=0.02 时逐格计算圆角矩形/圆点 SDF（含格内负距离项），乘 insideUv 后按 u_bgMode 输出直通 alpha 或底色混合。",
+      "source_span": [
+        46,
+        106
+      ],
+      "source_hash": "sha256:7699f61d49da6854093c3bd1c87a6884f1dd44cfe4779a3ba72b80c87b8c2e72",
+      "source_anchor": "const TINT = `"
+    },
+    {
+      "item": "MEMO_MAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        119,
+        119
+      ],
+      "source_hash": "sha256:ce84b2d3552c4171182cf92d3419d09d8667ce4cf58542cb255923b7780b4d8c",
+      "source_anchor": "const MEMO_MAX = 4;"
+    },
+    {
+      "item": "EC_LEVELS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        122,
+        122
+      ],
+      "source_hash": "sha256:9163013530870b0e0aaaf611e3b7eed182b09968eb781d8cb0488c466f7f453e",
+      "source_anchor": "const EC_LEVELS: readonly QrEcLevel[] = ['L', 'M', 'Q', 'H'];"
+    },
+    {
+      "item": "matrixOf",
+      "reviewed": true,
+      "intent": "根据参数（符号类型、内容、QR 纠错级别、静区、条高）查/写入容量 4 的 LRU 编码缓存并返回 CodeMatrix，确保 sim 创建与每帧 tint uniform 读取尺寸严格一致。",
+      "source_span": [
+        124,
+        140
+      ],
+      "tree_path": "fn.matrixOf",
+      "source_hash": "sha256:b8ffd7370812dbaa1cbe84cf900b8d6875c799d1bba29b27ec53928f4703f9f0",
+      "source_anchor": "function matrixOf(v: Record<string, number | string>): CodeMatrix {"
+    },
+    {
+      "item": "qrCodeDef",
+      "reviewed": true,
+      "intent": "注册机器可读符号 sim 生成器（id: qr-code）：将 round/colorBg/colorLive/bgMode 设为 volatile 避免改外观时重跑编码器；提供文本 content（最长256 默认 ARTMATIC）、七种符号下拉 symbology、QR 纠错级别 ec、静区 quiet、Code 128 条高 barHeight、模块圆角 round 与双色/背景模式参数，并在 setTintUniforms 中派发 u_round/u_modW/u_modH。",
+      "source_span": [
+        142,
+        253
+      ],
+      "tree_path": "method.create",
+      "source_hash": "sha256:dce8b8aa3fa9a13168e345f9480cbd44607b6a8fcc7cc102255d0cc521017c9a",
+      "source_anchor": "export const qrCodeDef: GeneratorDef = {"
+    },
+    {
+      "item": "create",
+      "reviewed": true,
+      "intent": "实现 sim 型创建接口：调用 matrixOf 一次编码生成只读模块矩阵，seek 设为无操作（静态内容无需步进），current 返回模块字节数据。",
+      "source_span": [
+        233,
+        243
+      ],
+      "tree_path": "method.create",
+      "source_hash": "sha256:d57e8409e2419537d894c3a159ceb9f3dc5bf5fb9c167ce7a1ff10bb5c79b5d6",
+      "source_anchor": "  create(params) {"
+    },
+    {
+      "item": "create::seek",
+      "reviewed": true,
+      "intent": "无操作空函数：二维码没有逐帧步进状态，静态纹理满足 seek(f)≡顺序 step f 次。",
+      "source_span": [
+        240,
+        240
+      ],
+      "tree_path": "method.create::method.seek",
+      "source_hash": "sha256:7a66a508e6c3649f0371cd45b7b61bb3d8e169ad8898023a7f0d13c647d54038",
+      "source_anchor": "      seek() {},"
+    }
+  ]
+}

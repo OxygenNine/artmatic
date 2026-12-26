@@ -1,0 +1,171 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shared.ts",
+  "specs": [
+    {
+      "item": "BOX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        16,
+        16
+      ],
+      "source_hash": "sha256:4e52a262c1782fad9eb917ff6505f2fbad4a0001afe7eacdae9d7911a6a8b918",
+      "source_anchor": "export const BOX = 100;"
+    },
+    {
+      "item": "CENTER",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        17,
+        17
+      ],
+      "source_hash": "sha256:30104845ec4181a345fc791077e87dd8058be1f2b98971f8e10dc8e5ce14f640",
+      "source_anchor": "export const CENTER = BOX / 2;"
+    },
+    {
+      "item": "range",
+      "reviewed": true,
+      "intent": "构造统一的滑杆型 RangeParam 参数定义对象。",
+      "source_span": [
+        19,
+        28
+      ],
+      "tree_path": "fn.range",
+      "source_hash": "sha256:d5b0dfc491e7aca0c278a1cbf3ebf71f115fbfd1caad42eaac0cff30518cb808",
+      "source_anchor": "export function range("
+    },
+    {
+      "item": "select",
+      "reviewed": true,
+      "intent": "构造下拉选择型 SelectParam 参数定义对象。",
+      "source_span": [
+        30,
+        37
+      ],
+      "tree_path": "fn.select",
+      "source_hash": "sha256:f9722899057d29a5783af456342072a428807659a4d75f7337f0b3e887f78f1a",
+      "source_anchor": "export function select("
+    },
+    {
+      "item": "check",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        42
+      ],
+      "tree_path": "fn.check",
+      "source_hash": "sha256:bfa2a0a4ee50afeb012109a0a895a2c1623f423874f991da2a03216f9e230dc1",
+      "source_anchor": "export function check(key: string, labelKey: MessageKey, on: boolean): CheckboxParam {"
+    },
+    {
+      "item": "SHAPE_OPTIONS",
+      "reviewed": true,
+      "intent": "dotgrid 等网格生成器共用的基础图元形状下拉选项列表（圆、方、菱形、三角、十字）。",
+      "source_span": [
+        50,
+        56
+      ],
+      "source_hash": "sha256:a4306b0e63d77aca784b41b69d948c9c22042dafd5ee691f24ebab1bc922b89b",
+      "source_anchor": "export const SHAPE_OPTIONS: { labelKey: MessageKey; value: string }[] = ["
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        58,
+        61
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:0d4896d94b75e9b3ffa7aea9d09ca4fac781de93036a2fe57d4b561309a82aa4",
+      "source_anchor": "export function num(p: SvgGenParams, key: string, fallback = 0): number {"
+    },
+    {
+      "item": "flag",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        63,
+        65
+      ],
+      "tree_path": "fn.flag",
+      "source_hash": "sha256:001f98703156f528aec0a71d356fba89c8058ecbfbbeec5593c72cafde239df3",
+      "source_anchor": "export function flag(p: SvgGenParams, key: string): boolean {"
+    },
+    {
+      "item": "str",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        70
+      ],
+      "tree_path": "fn.str",
+      "source_hash": "sha256:694aab98c18ab09346583c8c74e680c3ab55c9a856ec962f4b0830e9b9bc4f03",
+      "source_anchor": "export function str(p: SvgGenParams, key: string, fallback: string): string {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        72,
+        74
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:a90fafd1836a179fa333f74f2dee441303e6c1a58ad0d7a5aabe342d5ead625e",
+      "source_anchor": "export function clamp(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "lerp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        78
+      ],
+      "tree_path": "fn.lerp",
+      "source_hash": "sha256:c4d2cd7dd2b3cdabc52c0add676b16220e58ee5f55ff1859045547fab494b12f",
+      "source_anchor": "export function lerp(a: number, b: number, t: number): number {"
+    },
+    {
+      "item": "rad",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        80,
+        82
+      ],
+      "tree_path": "fn.rad",
+      "source_hash": "sha256:8a0897478e7003e3cc61d5d29fb8d882431493a6f243822db511ebf9fa08e31d",
+      "source_anchor": "export function rad(deg: number): number {"
+    },
+    {
+      "item": "TAU",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        84,
+        84
+      ],
+      "source_hash": "sha256:3ca560c5051d2485a55a9d5928c83aa51e13068fb3896c6407533ddeda0235b9",
+      "source_anchor": "export const TAU = Math.PI * 2;"
+    },
+    {
+      "item": "rngOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        87,
+        89
+      ],
+      "tree_path": "fn.rngOf",
+      "source_hash": "sha256:af6ecbd89b92fc75d94479ab3a48d7283ec08847ff611b2303338776b40d1e33",
+      "source_anchor": "export function rngOf(seed: number): () => number {"
+    }
+  ]
+}

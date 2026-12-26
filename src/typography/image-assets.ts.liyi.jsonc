@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "image-assets.ts",
+  "specs": [
+    {
+      "item": "putImageAsset",
+      "reviewed": true,
+      "intent": "登记或更新图片素材的对象 URL；若同 assetId 原有不同 URL 则先 revoke 旧句柄，确保换字节时 URL 随之变更以配合软缓存。",
+      "source_span": [
+        14,
+        18
+      ],
+      "tree_path": "fn.putImageAsset",
+      "source_hash": "sha256:86be6408eaf76aa94e22eceb61ebe9ca447238faae635172383dd3deb26ee399",
+      "source_anchor": "export function putImageAsset(assetId: string, url: string): void {"
+    },
+    {
+      "item": "putImageBytes",
+      "reviewed": true,
+      "intent": "由二进制图片数据创建 Blob objectURL 并通过 putImageAsset 登记返回。",
+      "source_span": [
+        21,
+        25
+      ],
+      "tree_path": "fn.putImageBytes",
+      "source_hash": "sha256:37c608b8f457fba7f669790e206ae43bcce41d43df81cf8be0a1581240c246e1",
+      "source_anchor": "export function putImageBytes(assetId: string, data: ArrayBuffer, mime = 'image/png'): string {"
+    },
+    {
+      "item": "resolveImageAsset",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        29
+      ],
+      "tree_path": "fn.resolveImageAsset",
+      "source_hash": "sha256:ed1b1868c2f3d5fe3e491a033b0922e47b47fdada1af272c89f0bb11746eef60",
+      "source_anchor": "export function resolveImageAsset(assetId: string): string | null {"
+    },
+    {
+      "item": "hasImageAsset",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        33
+      ],
+      "tree_path": "fn.hasImageAsset",
+      "source_hash": "sha256:08c701cebba9306d9280fcca984043ea341b36cf494431dd95e67fad40b277e4",
+      "source_anchor": "export function hasImageAsset(assetId: string): boolean {"
+    },
+    {
+      "item": "forgetImageAsset",
+      "reviewed": true,
+      "intent": "幂等移除图片素材记录并调用 URL.revokeObjectURL 释放底层内存占用。",
+      "source_span": [
+        42,
+        47
+      ],
+      "tree_path": "fn.forgetImageAsset",
+      "source_hash": "sha256:632ebcb8be390c34c37a8940f3dbb57f53e84181abc4be9a22d64a5d01db2ff8",
+      "source_anchor": "export function forgetImageAsset(assetId: string): void {"
+    },
+    {
+      "item": "mimeForImageFilename",
+      "reviewed": true,
+      "intent": "根据文件扩展名推断图片 MIME 类型（支持 jpeg/webp/gif/svg），未知扩展名回落为 'image/png'。",
+      "source_span": [
+        50,
+        65
+      ],
+      "tree_path": "fn.mimeForImageFilename",
+      "source_hash": "sha256:6fa929620c36853c13f68dab7dc93cb5c4a3151c2b7b6f709005c7c1f997c948",
+      "source_anchor": "export function mimeForImageFilename(name: string): string {"
+    }
+  ]
+}

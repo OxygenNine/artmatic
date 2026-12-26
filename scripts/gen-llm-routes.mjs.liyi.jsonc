@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "gen-llm-routes.mjs",
+  "specs": [
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "通过 Vite SSR 打包 src/agent/llm/providers/registry.ts 提取 PROXY_ROUTES，按键名排序序列化为 JSON，仅在内容变化时写回 server/llm-routes.json。",
+      "source_span": [
+        27,
+        88
+      ],
+      "source_hash": "sha256:431c76b35102250d8a862be7f9c97810f0e40e17732dda0706f292c6b9947e5d",
+      "source_anchor": "const REPO_ROOT = realpathSync.native(fileURLToPath(new URL('..', import.meta.url)));"
+    }
+  ]
+}

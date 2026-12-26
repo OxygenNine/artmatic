@@ -1,0 +1,527 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "subagents.ts",
+  "specs": [
+    {
+      "item": "MAX_CONCURRENT_SUBAGENTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:11a33678762874c00d9d8dd1dd96790748781e4a4818c926ad0e95db5d95de7f",
+      "source_anchor": "export const MAX_CONCURRENT_SUBAGENTS = 8;"
+    },
+    {
+      "item": "SUBAGENT_WALL_MS",
+      "reviewed": true,
+      "intent": "单个子代理默认墙钟超时上限（1800000 毫秒 = 30 分钟）。",
+      "source_span": [
+        41,
+        41
+      ],
+      "source_hash": "sha256:2ff0e7f8d4ce2e185730baa4d4cf56b7d4aeb617018385d3e7a354986efaa858",
+      "source_anchor": "export const SUBAGENT_WALL_MS = 1_800_000;"
+    },
+    {
+      "item": "SUBAGENT_CONTEXT_TOKENS",
+      "reviewed": true,
+      "intent": "子代理默认上下文窗口上限（400000 token）。",
+      "source_span": [
+        49,
+        49
+      ],
+      "source_hash": "sha256:1512b6d8a41d659766cc6208db64f56ebc0796e51668fcd7e2b1d3b49019905d",
+      "source_anchor": "export const SUBAGENT_CONTEXT_TOKENS = 400_000;"
+    },
+    {
+      "item": "SUMMARY_MAX_CHARS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        51,
+        51
+      ],
+      "source_hash": "sha256:717caecc453ae9797438090a7f53f8f7d997b0985884f4c4584f09e880d596b6",
+      "source_anchor": "export const SUMMARY_MAX_CHARS = 20_000;"
+    },
+    {
+      "item": "PARENT_OWNER",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        54,
+        54
+      ],
+      "source_hash": "sha256:d66ad89d76697f18385c1d549dbd7a01b29e720601dac8cb4c7360a852c4076b",
+      "source_anchor": "export const PARENT_OWNER = 'parent';"
+    },
+    {
+      "item": "SubagentPreset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        66,
+        66
+      ],
+      "tree_path": "type.SubagentPreset",
+      "source_hash": "sha256:0ced1ad675ece3542573c4c7bf27786165847b399f4d91608593a60e1f79c769",
+      "source_anchor": "export type SubagentPreset = 'view' | 'modify' | 'full';"
+    },
+    {
+      "item": "SubagentPresetDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        76,
+        88
+      ],
+      "tree_path": "interface.SubagentPresetDef",
+      "source_hash": "sha256:c70825bc9b9fdeae6b7fd138851a854ce9d2bdba1e86ada8a831a316e87ed741",
+      "source_anchor": "export interface SubagentPresetDef {"
+    },
+    {
+      "item": "PRESET_NAMES",
+      "reviewed": true,
+      "intent": "合法子代理预设名称列表（view、modify、full）。",
+      "source_span": [
+        340,
+        340
+      ],
+      "source_hash": "sha256:853df4c2d8ef62261184885b002218e550e6a4e9cf86089db798872047c72738",
+      "source_anchor": "export const PRESET_NAMES: readonly SubagentPreset[] = ['view', 'modify', 'full'];"
+    },
+    {
+      "item": "presetDef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        342,
+        344
+      ],
+      "tree_path": "fn.presetDef",
+      "source_hash": "sha256:3625213947e4ddf1268f7ac78eecc21ed0412492167dfbd6e98aa7f1bce682ae",
+      "source_anchor": "export function presetDef(preset: SubagentPreset): SubagentPresetDef {"
+    },
+    {
+      "item": "presetSystemPrompt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        346,
+        348
+      ],
+      "tree_path": "fn.presetSystemPrompt",
+      "source_hash": "sha256:45ad882bc8bc17da14ad8738d7a68f1267c491b66c2982d192f4692365786086",
+      "source_anchor": "export function presetSystemPrompt(preset: SubagentPreset): string {"
+    },
+    {
+      "item": "isPreset",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        350,
+        352
+      ],
+      "tree_path": "fn.isPreset",
+      "source_hash": "sha256:4b5ab3f0c8f09ff85854bfdeccf55b835ecd6a9707caec5ba43207354d83b369",
+      "source_anchor": "export function isPreset(v: unknown): v is SubagentPreset {"
+    },
+    {
+      "item": "presetTools",
+      "reviewed": true,
+      "intent": "按预设拼装可用 ToolSpec 列表，忽略工具表中不存在的名称，并在只读预设下剔除任何 writes:true 工具。",
+      "source_span": [
+        361,
+        374
+      ],
+      "tree_path": "fn.presetTools",
+      "source_hash": "sha256:64c4ca0431d12b846bb8f70e68dd7c7b11a04d6522c9c7b60bc70e10ca412f89",
+      "source_anchor": "export function presetTools(preset: SubagentPreset): ToolSpec[] {"
+    },
+    {
+      "item": "presetWritable",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        377,
+        379
+      ],
+      "tree_path": "fn.presetWritable",
+      "source_hash": "sha256:cd93d961c0472101c6d6bc75085be31d5b22901c0adbb9086126b660b6365146",
+      "source_anchor": "export function presetWritable(preset: SubagentPreset): boolean {"
+    },
+    {
+      "item": "presetNeedsScope",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        382,
+        384
+      ],
+      "tree_path": "fn.presetNeedsScope",
+      "source_hash": "sha256:e4a13914d20a2110e20f1a76523b6078dd54d908cea6cfd9247647e7e2fc8909",
+      "source_anchor": "export function presetNeedsScope(preset: SubagentPreset): boolean {"
+    },
+    {
+      "item": "GLOBAL_DOMAIN",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        394,
+        394
+      ],
+      "source_hash": "sha256:844add0f8133efc8f0f666a7f932a7302f835b46179cd99e1fe674bb1cec0961",
+      "source_anchor": "export const GLOBAL_DOMAIN = 'global';"
+    },
+    {
+      "item": "SubagentScope",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        397,
+        407
+      ],
+      "tree_path": "interface.SubagentScope",
+      "source_hash": "sha256:2e0ff3553d908c63ef8166c4397db21ee38cf07696e7b86cf56f5460ece75c6c",
+      "source_anchor": "export interface SubagentScope {"
+    },
+    {
+      "item": "strList",
+      "reviewed": true,
+      "intent": "将未知值过滤并 trim 为非空字符串数组，非数组返回空数组。",
+      "source_span": [
+        409,
+        412
+      ],
+      "tree_path": "fn.strList",
+      "source_hash": "sha256:408bc4ded939dedf7c6be19b5802229df8fe5a4fdade5e081c0acd2e1a1b0ace",
+      "source_anchor": "function strList(v: unknown): string[] {"
+    },
+    {
+      "item": "claimDomains",
+      "reviewed": true,
+      "intent": "将结构化 SubagentScope 展开为去重域键列表（track/clip+typo/modulator/plugin/media/structure/project）。",
+      "source_span": [
+        415,
+        429
+      ],
+      "tree_path": "fn.claimDomains",
+      "source_hash": "sha256:d66800bb0272f53ee1ecb8b49ad99f2b7fd6d1323f758d07e362aca4240e8a22",
+      "source_anchor": "export function claimDomains(scope: SubagentScope | null | undefined): string[] {"
+    },
+    {
+      "item": "argStr",
+      "reviewed": true,
+      "intent": "读取参数对象中的字符串字段并去首尾空白，非字符串返回空串。",
+      "source_span": [
+        432,
+        435
+      ],
+      "tree_path": "fn.argStr",
+      "source_hash": "sha256:adb802e1373b43a9d2ec0c5ceff0f36034891194838878d7d3de6a08659193a9",
+      "source_anchor": "function argStr(args: Record<string, unknown>, key: string): string {"
+    },
+    {
+      "item": "clipDomain",
+      "reviewed": true,
+      "intent": "从参数提取 clipId 生成 ['clip:<id>']，缺失时 fail-closed 回退 [GLOBAL_DOMAIN]。",
+      "source_span": [
+        437,
+        440
+      ],
+      "tree_path": "fn.clipDomain",
+      "source_hash": "sha256:90c6b6ccbeb4bd8429e306bba44c38a9342795e35cb69a80891c70133aeb37d2",
+      "source_anchor": "function clipDomain(args: Record<string, unknown>): string[] {"
+    },
+    {
+      "item": "typoDomain",
+      "reviewed": true,
+      "intent": "推导排版写工具的作用域：theme 增删或 project/default 作用域归 ['project']，其余按 clipId 返回 ['typo:<id>']，缺 clipId 返回空数组以触发未解析校验。",
+      "source_span": [
+        442,
+        456
+      ],
+      "tree_path": "fn.typoDomain",
+      "source_hash": "sha256:0b768553514105452362c406cd7d6b69ffecdc71e6a4dd446c9f077945f4bf4a",
+      "source_anchor": "function typoDomain(name: string, args: Record<string, unknown>): string[] {"
+    },
+    {
+      "item": "WRITE_TARGETS",
+      "reviewed": true,
+      "intent": "所有具副作用工具到受影响写栅栏域键集合的映射函数表。",
+      "source_span": [
+        471,
+        665
+      ],
+      "source_hash": "sha256:458561c6a51dd7fce70c0988ce0613ad5d03bd6f1fa82e3f03a108dbc3e77724",
+      "source_anchor": "export const WRITE_TARGETS: Record<string, (args: Record<string, unknown>) => string[]> = {"
+    },
+    {
+      "item": "writeTargetsOf",
+      "reviewed": true,
+      "intent": "查询 WRITE_TARGETS 解析工具调用将触及的域键，未登记工具 fail-closed 返回 [GLOBAL_DOMAIN]。",
+      "source_span": [
+        668,
+        671
+      ],
+      "tree_path": "fn.writeTargetsOf",
+      "source_hash": "sha256:18461d4e5a0074643c243aa7ee110a7a53b916138baf582cb19b87f7e06b0110",
+      "source_anchor": "export function writeTargetsOf(name: string, args: Record<string, unknown>): string[] {"
+    },
+    {
+      "item": "WriteClaim",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        673,
+        676
+      ],
+      "tree_path": "interface.WriteClaim",
+      "source_hash": "sha256:c590184a873b8b8e888d41d2cca546c0d0c162f1949f053575ea9cb39318cc30",
+      "source_anchor": "export interface WriteClaim {"
+    },
+    {
+      "item": "WriteVerdict",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        678,
+        680
+      ],
+      "tree_path": "type.WriteVerdict",
+      "source_hash": "sha256:e600e230a25be42b39feff2f1a770b28936beb2ce300e5ec194375dd1c5a9f75",
+      "source_anchor": "export type WriteVerdict ="
+    },
+    {
+      "item": "checkWrite",
+      "reviewed": true,
+      "intent": "纯函数写栅栏冲突判定：未解析目标在子代理或有他方占位时拒为 unresolved；子代理还须满足事务开启（tx-closed）且全部目标落入自身 claim（scope）；所有目标不得与他方 reservation 交叠（reserved）。",
+      "source_span": [
+        688,
+        720
+      ],
+      "tree_path": "fn.checkWrite",
+      "source_hash": "sha256:41ac6a9c5810c8f31c575d0a0f39c2ca71e8d2d751ad180b601440e0de741dc8",
+      "source_anchor": "export function checkWrite("
+    },
+    {
+      "item": "WriteFence",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        722,
+        730
+      ],
+      "tree_path": "interface.WriteFence",
+      "source_hash": "sha256:307d8e32883daf71e342d0678d6df8d35eadefa925ea44ce611c08c3eebc8551",
+      "source_anchor": "export interface WriteFence {"
+    },
+    {
+      "item": "createWriteFence",
+      "reviewed": true,
+      "intent": "创建有状态写栅栏实例，维护各 owner 的域占位集合并结合外部 txOpen 回调执行冲突检查。",
+      "source_span": [
+        732,
+        751
+      ],
+      "tree_path": "fn.createWriteFence",
+      "source_hash": "sha256:e5b637099581fc801b4e717ae8e626d1d912f270e59ae2e8c3c996b127fe5dff",
+      "source_anchor": "export function createWriteFence(opts: { txOpen: () => boolean }): WriteFence {"
+    },
+    {
+      "item": "createWriteFence::reserve",
+      "reviewed": true,
+      "intent": "为 owner 登记非空域名集合的写占位，空集不占位。",
+      "source_span": [
+        736,
+        739
+      ],
+      "tree_path": "fn.createWriteFence::method.reserve",
+      "source_hash": "sha256:50c03c28901e25ea3a48a6fe8af26ae27de0fdb5ed9e64fb7bbea0e13c7e5f08",
+      "source_anchor": "    reserve(ownerId, domains) {"
+    },
+    {
+      "item": "createWriteFence::release",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        740,
+        742
+      ],
+      "tree_path": "fn.createWriteFence::method.release",
+      "source_hash": "sha256:8e30d30f120028ea8482505f315fc3894e5942f55153f06135efe0d52a71bd8f",
+      "source_anchor": "    release(ownerId) {"
+    },
+    {
+      "item": "createWriteFence::check",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        743,
+        745
+      ],
+      "tree_path": "fn.createWriteFence::method.check",
+      "source_hash": "sha256:a41bd1c612c1f15054e86dde17f50768a1ef900ceb52b6946712281a7b3f26d7",
+      "source_anchor": "    check(ownerId, targets) {"
+    },
+    {
+      "item": "createWriteFence::active",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        746,
+        748
+      ],
+      "tree_path": "fn.createWriteFence::method.active",
+      "source_hash": "sha256:5744ae1313f021e6027322f55893cebe401a3be5899cca410768208680501a94",
+      "source_anchor": "    active() {"
+    },
+    {
+      "item": "domainsOverlap",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        754,
+        758
+      ],
+      "tree_path": "fn.domainsOverlap",
+      "source_hash": "sha256:86932c8583e2b8d7982bd01b079e99b991ad6c3afc6ad8aa16acec188d85a7b3",
+      "source_anchor": "export function domainsOverlap(a: readonly string[], b: readonly string[]): boolean {"
+    },
+    {
+      "item": "SubagentImageRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        762,
+        766
+      ],
+      "tree_path": "interface.SubagentImageRef",
+      "source_hash": "sha256:765f29a71c4378da9fa210d147fb30367c6c34c48bf1c7c066c3b00815d1608a",
+      "source_anchor": "export interface SubagentImageRef {"
+    },
+    {
+      "item": "SubagentDeliveryImage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        769,
+        774
+      ],
+      "tree_path": "interface.SubagentDeliveryImage",
+      "source_hash": "sha256:f00b024b04853d76804f7cd1d416a5db7facf7feb9802daf9c68620315e1eba1",
+      "source_anchor": "export interface SubagentDeliveryImage {"
+    },
+    {
+      "item": "SubagentDelivery",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        777,
+        780
+      ],
+      "tree_path": "interface.SubagentDelivery",
+      "source_hash": "sha256:7a94d25ed05332b4926478d218584e6ad7666cc2b80ced40b0b066977acce96a",
+      "source_anchor": "export interface SubagentDelivery {"
+    },
+    {
+      "item": "SubagentResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        782,
+        799
+      ],
+      "tree_path": "interface.SubagentResult",
+      "source_hash": "sha256:c02e04520ef00d0a553306d1538d12e56d5009aafeaeb011d0279d4235543d3b",
+      "source_anchor": "export interface SubagentResult {"
+    },
+    {
+      "item": "strArray",
+      "reviewed": true,
+      "intent": "过滤并 trim 字符串数组至最多 24 条非空项。",
+      "source_span": [
+        801,
+        807
+      ],
+      "tree_path": "fn.strArray",
+      "source_hash": "sha256:999fc2c37daa750f6cc61948eaeecbb89cb6df3cb8317b158d4d6381a42720df",
+      "source_anchor": "function strArray(v: unknown): string[] {"
+    },
+    {
+      "item": "parseResultImages",
+      "reviewed": true,
+      "intent": "从结构化字段与文本内联链接中提取 artmatic-image:// 地址，去重并限制最多 12 条（caption 截断 300 字符）。",
+      "source_span": [
+        811,
+        840
+      ],
+      "tree_path": "fn.parseResultImages",
+      "source_hash": "sha256:032eee4f2007abfda6cf17da71a0b84b66dbad45469e3c507040975aea3f11d8",
+      "source_anchor": "function parseResultImages(raw: unknown, texts: readonly string[]): SubagentImageRef[] {"
+    },
+    {
+      "item": "parseSubagentResult",
+      "reviewed": true,
+      "intent": "容错解析子代理最终回复：依次尝试 markdown 代码块、首尾花括号切片与原文 JSON，提取 summary/evidence/gaps/verdict/images/needsDecision；空输出或未按契约输出时降级返回 unstructured:true。",
+      "source_span": [
+        843,
+        896
+      ],
+      "tree_path": "fn.parseSubagentResult",
+      "source_hash": "sha256:594617b74835e0297b3a797a837eb585e7db4be278cd0e54fd5ace7a5d7e21dc",
+      "source_anchor": "export function parseSubagentResult(text: string): SubagentResult {"
+    },
+    {
+      "item": "SpawnRequest",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        900,
+        916
+      ],
+      "tree_path": "interface.SpawnRequest",
+      "source_hash": "sha256:c8cd92e843346c0382deda9c180af448e786b213f06c7fe10ad78de753df239f",
+      "source_anchor": "export interface SpawnRequest {"
+    },
+    {
+      "item": "DetachedOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        919,
+        924
+      ],
+      "tree_path": "interface.DetachedOutcome",
+      "source_hash": "sha256:27b07e40f7f1b4d0b675e9d6738f552c6e9a216e6e6688aaa0a791ee5136193d",
+      "source_anchor": "export interface DetachedOutcome {"
+    },
+    {
+      "item": "SubagentInbox",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        927,
+        939
+      ],
+      "tree_path": "interface.SubagentInbox",
+      "source_hash": "sha256:73da1b3a71267db31a5ba0618fbd8fc2d50a749ac90997a1cc5a6463045329c5",
+      "source_anchor": "export interface SubagentInbox {"
+    },
+    {
+      "item": "SubagentHost",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        942,
+        948
+      ],
+      "tree_path": "interface.SubagentHost",
+      "source_hash": "sha256:bb2b4169b1a97d695f8c5de05e1cbb8330a2ac39c57bad74498a0d325f34b9e9",
+      "source_anchor": "export interface SubagentHost extends SubagentInbox {"
+    }
+  ]
+}

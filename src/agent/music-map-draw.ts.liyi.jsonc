@@ -1,0 +1,281 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "music-map-draw.ts",
+  "specs": [
+    {
+      "item": "MapRect",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        18,
+        23
+      ],
+      "tree_path": "interface.MapRect",
+      "source_hash": "sha256:92806842117e527f5e8c6b5d2008edd2a16c0d00155befde09f85875a6869793",
+      "source_anchor": "export interface MapRect {"
+    },
+    {
+      "item": "MusicMapLayout",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        65
+      ],
+      "tree_path": "interface.MusicMapLayout",
+      "source_hash": "sha256:21dddd4a7b4221be15b9739fd90c591594bbdf6926d4e94fa006f468134d25ea",
+      "source_anchor": "export interface MusicMapLayout {"
+    },
+    {
+      "item": "NOVELTY_THRESHOLD",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        77,
+        77
+      ],
+      "source_hash": "sha256:4fc3cff014e0a5c52d5f20a31c3245e2e35abc2b67d5a1138103e9757f97b721",
+      "source_anchor": "export const NOVELTY_THRESHOLD = 1 / 3;"
+    },
+    {
+      "item": "MAP_COLORS",
+      "reviewed": true,
+      "intent": "音乐地图绘制专用的暗底高对比 ASCII 图表配色常量表（含 5 频段与 8 段落簇色板）。",
+      "source_span": [
+        79,
+        104
+      ],
+      "source_hash": "sha256:fc1be30b0880a93c978dc336b3eaa2c8ff7955e5aba615f51a6618f451c2953a",
+      "source_anchor": "export const MAP_COLORS = {"
+    },
+    {
+      "item": "layoutMusicMap",
+      "reviewed": true,
+      "intent": "纯算术计算音乐地图画布布局：按权重划分 RMS/BANDS/ONSET/NOVELTY 四条泳道、按小节时长分配列宽、用 p90 计算归一化刻度并定位段落色带、drop 标记与播放头。",
+      "source_span": [
+        106,
+        193
+      ],
+      "tree_path": "fn.layoutMusicMap",
+      "source_hash": "sha256:c8d4cbb275f98b4a72473f75648f2e15e323debaa3d46b64f3b0182d3430fd17",
+      "source_anchor": "export function layoutMusicMap("
+    },
+    {
+      "item": "drawMusicMap",
+      "reviewed": true,
+      "intent": "按预设 MusicMapLayout 在 Canvas2D 上依次绘制背景、标题、泳道框、小节标尺、段落色带、四条特征泳道、边界线、时间轴与播放头。",
+      "source_span": [
+        195,
+        218
+      ],
+      "tree_path": "fn.drawMusicMap",
+      "source_hash": "sha256:0d72447e2d4612a71a56402ab49a9254af96d2b7a7b9c8742d3b12173022f4a5",
+      "source_anchor": "export function drawMusicMap("
+    },
+    {
+      "item": "drawTitle",
+      "reviewed": true,
+      "intent": "在地图顶部绘制 BPM、拍号、小节数、总时长与段落数的等宽 ASCII 摘要栏。",
+      "source_span": [
+        222,
+        233
+      ],
+      "tree_path": "fn.drawTitle",
+      "source_hash": "sha256:4443b42aab0531759cf8271c23989f539925952f627e4e41779a161a66ca37f9",
+      "source_anchor": "function drawTitle(ctx: CanvasRenderingContext2D, map: MusicMap, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "drawLaneFrames",
+      "reviewed": true,
+      "intent": "在左侧标注四条泳道名称与 RMS/ONSET 绝对显示刻度，并绘制泳道顶部分隔线。",
+      "source_span": [
+        235,
+        258
+      ],
+      "tree_path": "fn.drawLaneFrames",
+      "source_hash": "sha256:f6204a3ca642946db2865b79a236de92d8a633b6ef551e4d78527deaefb94287",
+      "source_anchor": "function drawLaneFrames(ctx: CanvasRenderingContext2D, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "drawRuler",
+      "reviewed": true,
+      "intent": "按自适应 2 的幂次步长（最小标签距 34px）绘制小节刻度线与小节号。",
+      "source_span": [
+        260,
+        286
+      ],
+      "tree_path": "fn.drawRuler",
+      "source_hash": "sha256:68298a36a7b8dd60f1fbab442c4acc4cdbf0e686fd57bb2d97ac7af2622ad162",
+      "source_anchor": "function drawRuler(ctx: CanvasRenderingContext2D, map: MusicMap, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "drawRibbon",
+      "reviewed": true,
+      "intent": "绘制裁剪后的段落结构色带（按宽度分级显示字母、能量与角色/小节数）并叠加 drop 红条。",
+      "source_span": [
+        288,
+        332
+      ],
+      "tree_path": "fn.drawRibbon",
+      "source_hash": "sha256:d63c52528712da12c90f043c04a8e99ffdad9d7956cdcaa384bbde28d3334933",
+      "source_anchor": "function drawRibbon("
+    },
+    {
+      "item": "drawRms",
+      "reviewed": true,
+      "intent": "按 rmsScale 归一绘制每小节阶梯状 RMS 能量填充包络与描边。",
+      "source_span": [
+        334,
+        354
+      ],
+      "tree_path": "fn.drawRms",
+      "source_hash": "sha256:340c51b812544c68bcc9f3c6feafe96eedd218e84df3f5c7c9b40bbe83e2584f",
+      "source_anchor": "function drawRms(ctx: CanvasRenderingContext2D, map: MusicMap, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "drawBands",
+      "reviewed": true,
+      "intent": "在每个小节列内自底向上堆叠绘制 sub/bass/mid/high/air 五频段占比条。",
+      "source_span": [
+        356,
+        374
+      ],
+      "tree_path": "fn.drawBands",
+      "source_hash": "sha256:2a8504620faf228931d31ad5402fbe086721c8e52f810bbc7c7f5da7816948e3",
+      "source_anchor": "function drawBands(ctx: CanvasRenderingContext2D, map: MusicMap, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "drawOnsets",
+      "reviewed": true,
+      "intent": "按 onsetScale 归一绘制每小节起音密度柱状条。",
+      "source_span": [
+        376,
+        389
+      ],
+      "tree_path": "fn.drawOnsets",
+      "source_hash": "sha256:136c3c1fe65a6f960f9a5d64c8e89b8ec279dccaf1085f9810a1d18b27047130",
+      "source_anchor": "function drawOnsets(ctx: CanvasRenderingContext2D, map: MusicMap, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "drawNovelty",
+      "reviewed": true,
+      "intent": "绘制逐小节新奇度曲线填充区并叠加虚线判据阈值线。",
+      "source_span": [
+        391,
+        420
+      ],
+      "tree_path": "fn.drawNovelty",
+      "source_hash": "sha256:0d861c112ee5ad388ae5c4137235e49528b5bc37f52b9085a15d596995cad34d",
+      "source_anchor": "function drawNovelty(ctx: CanvasRenderingContext2D, map: MusicMap, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "drawBoundaries",
+      "reviewed": true,
+      "intent": "在除首段外的每个段落起点绘制贯穿色带与四条泳道的垂直边界线。",
+      "source_span": [
+        422,
+        435
+      ],
+      "tree_path": "fn.drawBoundaries",
+      "source_hash": "sha256:3e2f7cbb175fba75823deb59509d8ffcf5d47d56df1fbdeb54ed993d60d3844c",
+      "source_anchor": "function drawBoundaries(ctx: CanvasRenderingContext2D, map: MusicMap, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "drawTimeAxis",
+      "reviewed": true,
+      "intent": "按时间跨度自动选择刻度步长（5s..600s）在底部绘制 m:ss 时间刻度标签。",
+      "source_span": [
+        437,
+        457
+      ],
+      "tree_path": "fn.drawTimeAxis",
+      "source_hash": "sha256:5f81221363e1c6eb9e31daa922382aa4c073f6f60ae593a60c16a3fbd4b315a8",
+      "source_anchor": "function drawTimeAxis(ctx: CanvasRenderingContext2D, map: MusicMap, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "drawPlayhead",
+      "reviewed": true,
+      "intent": "当 playheadX 非空时绘制贯穿色带与泳道的白色竖直播放头线。",
+      "source_span": [
+        459,
+        468
+      ],
+      "tree_path": "fn.drawPlayhead",
+      "source_hash": "sha256:5f54d7c7126d6630b39744cd48e515caf685ed5c50a571442e5e88ef2b14e14a",
+      "source_anchor": "function drawPlayhead(ctx: CanvasRenderingContext2D, layout: MusicMapLayout): void {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        472,
+        475
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:adce249aaf60ba4d5f64f2af2df88c6e69ec55746690d6638974d33ca6ee9a45",
+      "source_anchor": "function clamp(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        477,
+        479
+      ],
+      "tree_path": "fn.clamp01",
+      "source_hash": "sha256:f14fcc1288bcee6efdf31b74f4a9623c9e0dcfbda85c97cad1df1e749628204c",
+      "source_anchor": "function clamp01(v: number): number {"
+    },
+    {
+      "item": "round",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        481,
+        483
+      ],
+      "tree_path": "fn.round",
+      "source_hash": "sha256:480071c1d3c7fd14f36bfbb4e3f2ba8c0ca7a012de636efad7b6f5928856ae23",
+      "source_anchor": "function round(v: number): number {"
+    },
+    {
+      "item": "fmtScale",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        486,
+        488
+      ],
+      "tree_path": "fn.fmtScale",
+      "source_hash": "sha256:fe44f00e1e1f1c3252195a7ec806c4e1b35278f78e4b50ae0e9056c9456029c1",
+      "source_anchor": "function fmtScale(v: number): string {"
+    },
+    {
+      "item": "percentile",
+      "reviewed": true,
+      "intent": "无副作用排序并计算数值序列在分位数 p ∈ [0,1] 处的样本值。",
+      "source_span": [
+        491,
+        496
+      ],
+      "tree_path": "fn.percentile",
+      "source_hash": "sha256:c824c959a20bdf87c522e2689d05abdb700773167b592b95edacd4c13edfb4c9",
+      "source_anchor": "function percentile(values: readonly number[], p: number): number {"
+    },
+    {
+      "item": "mmss",
+      "reviewed": true,
+      "intent": "将非负秒数格式化为 m:ss 字符串，非法或负数返回 0:00。",
+      "source_span": [
+        499,
+        505
+      ],
+      "tree_path": "fn.mmss",
+      "source_hash": "sha256:ab932427be207fff1ff51ee0d8e539bf7b1b12c011281f30a7167d283118bbb0",
+      "source_anchor": "function mmss(sec: number): string {"
+    }
+  ]
+}

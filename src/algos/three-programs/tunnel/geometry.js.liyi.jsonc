@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "geometry.js",
+  "specs": [
+    {
+      "item": "buildShell",
+      "reviewed": true,
+      "intent": "一次性构建归一化管壁柱面拓扑（rings × (segs+1) 顶点，首尾点重合保证 uv 与法线连续），zc∈[0,48]，绕序朝内供顶点着色器实时形变。",
+      "source_span": [
+        23,
+        69
+      ],
+      "tree_path": "fn.buildShell",
+      "source_hash": "sha256:c77b7f5035459da19f209e75203374d53f2844a18283d56bff141dc8902ba1d1",
+      "source_anchor": "function buildShell(rings, segs) {"
+    },
+    {
+      "item": "buildDecor",
+      "reviewed": true,
+      "intent": "一次性构建所有 cell × slots 根径向装饰棱柱拓扑（固定 12 段圆周与内外两端，附带 (slot, cell) tag 属性），供顶点着色器按 uShapeN 吸附棱数并控制显隐缩放。",
+      "source_span": [
+        81,
+        127
+      ],
+      "tree_path": "fn.buildDecor",
+      "source_hash": "sha256:edff4cb12ebbe3838bf6baaf4fe4354ae6878d03092366c0fe306a9eebcb5f03",
+      "source_anchor": "function buildDecor(cells, slots) {"
+    }
+  ]
+}

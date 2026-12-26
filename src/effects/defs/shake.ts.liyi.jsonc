@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shake.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:8171910c48813c211d478b7e29e625fea735b01dc4acd02346e592850b8dae80",
+      "source_anchor": "export const id = 'shake';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f9137e9ccb980137fbc0cda8c1ae24e8c00f91ca9fc9b89fcc079300d60dde5d",
+      "source_anchor": "export const nameKey = 'fx.shake';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义整帧抖动特效参数：像素平移幅度 amount（0..50，默认 10）与跳变速率 speed（1..60，curve 5，默认 20）。",
+      "source_span": [
+        5,
+        8
+      ],
+      "source_hash": "sha256:e41769d393609cf45468bb0ca64e0bd821b6684f790586afaddf7003f3fd0c9d",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

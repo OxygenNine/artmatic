@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bakers.ts",
+  "specs": [
+    {
+      "item": "BAKERS",
+      "reviewed": true,
+      "intent": "全部内置 bake 型生成器的 id 到纯 TS 烘焙函数只读映射表（rule110/bifurcation/lsystem/chaos-game/dla），作为 Worker 与单测守卫共享的唯一真源。",
+      "source_span": [
+        31,
+        35
+      ],
+      "source_hash": "sha256:24876bf082bcd1a2c6a8f7c35e937d75f260dfcbbba41a260bf7428e7dd21326",
+      "source_anchor": "export const BAKERS: Readonly<Record<string, BakeFn>> = Object.freeze("
+    }
+  ]
+}

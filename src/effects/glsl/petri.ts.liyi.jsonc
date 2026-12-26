@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "petri.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "培养皿着色器定义（开启 feedback 与 hdrFeedback 以 16F 浮点缓冲保留微小反应增量，引入 HASH_PLAIN_GLSL 并绑定 reaction/drift/scale/takeover）：以 (1 + u_scale * 3) px 步长对 u_feedback 做 3×3 邻域均值 avg，并将 RGB 分别沿相隔 120° 且随 u_time * 0.15 旋转的方向偏移采样后按 abs(curl) * 0.6 混入实现纯输运手性漂移；随后执行三试剂零和循环反应（红吃绿、绿吃蓝、蓝吃红）并叠加微弱随机噪声起核；最后按基于 u_takeover 与 u_delta 的指数渗回系数 seed 将输入帧 u_texture 的 RGB 与 Alpha 混回输出。",
+      "source_span": [
+        23,
+        75
+      ],
+      "source_hash": "sha256:7a1247a5bd10db0e2507b91d5b88a59229511c880a0a050635c72b5d4443ea94",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

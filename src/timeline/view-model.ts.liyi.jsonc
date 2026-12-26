@@ -1,0 +1,146 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "view-model.ts",
+  "specs": [
+    {
+      "item": "pxPerSec",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        12,
+        14
+      ],
+      "tree_path": "fn.pxPerSec",
+      "source_hash": "sha256:1490071d1eb71045846233a1755c72944420967b7adfb81bbc9e121801b7a77e",
+      "source_anchor": "export function pxPerSec(pxPerBeat: number, grid: BeatGrid): number {"
+    },
+    {
+      "item": "xOfTime",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        16,
+        18
+      ],
+      "tree_path": "fn.xOfTime",
+      "source_hash": "sha256:e795bdbe2784829d21255712bf58702dda7453d33fa74a05fe954840d31dbc97",
+      "source_anchor": "export function xOfTime(t: number, pxPerBeat: number, grid: BeatGrid): number {"
+    },
+    {
+      "item": "timeAtX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        20,
+        22
+      ],
+      "tree_path": "fn.timeAtX",
+      "source_hash": "sha256:169fa7f2e368ab948e73a656a98a6831579b85955bcdeb618ce3f49350936f93",
+      "source_anchor": "export function timeAtX(x: number, pxPerBeat: number, grid: BeatGrid): number {"
+    },
+    {
+      "item": "xOfBeat",
+      "reviewed": true,
+      "intent": "计算第 b 拍在时间轴上的内容 x 坐标，必须计入 BeatGrid.offset 偏移以与吸附拍号对齐。",
+      "source_span": [
+        31,
+        33
+      ],
+      "tree_path": "fn.xOfBeat",
+      "source_hash": "sha256:ca0495835f8b9a86e63cc06691355f33e615ff252319ae278db31e27b5fb1779",
+      "source_anchor": "export function xOfBeat(b: number, pxPerBeat: number, grid: BeatGrid): number {"
+    },
+    {
+      "item": "RULER_HEIGHT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:e5dfa51fc42086c6c22e7018666d387c8a4f20288cb26a7f2bf0dc7b1ebc8375",
+      "source_anchor": "export const RULER_HEIGHT = DENSITY.rulerH;"
+    },
+    {
+      "item": "ROW_HEIGHT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:bd09b815ff8ed470f004a89789b527f611872d94c08bff74558a5580261d9070",
+      "source_anchor": "export const ROW_HEIGHT = DENSITY.rowH;"
+    },
+    {
+      "item": "SECTION_BAND_HEIGHT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        50,
+        50
+      ],
+      "source_hash": "sha256:a679a5ab2ce4f8579edbdc3b0573a25f5f6d75825dd0253646c4c0fbbfdefa0c",
+      "source_anchor": "export const SECTION_BAND_HEIGHT = 12;"
+    },
+    {
+      "item": "TimelineMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        57,
+        57
+      ],
+      "tree_path": "type.TimelineMode",
+      "source_hash": "sha256:beda3f4dadf40066ab2d4a6b054e47598f70ed8ec2cc4e16ae478aff957e2c7c",
+      "source_anchor": "export type TimelineMode = 'beat' | 'standard';"
+    },
+    {
+      "item": "TIMELINE_MODE_ICONS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        60,
+        63
+      ],
+      "source_hash": "sha256:7f7ad5a50082bb69a86e45605cee48722f61d089f884b543b23f5c207e3c42d4",
+      "source_anchor": "export const TIMELINE_MODE_ICONS: Record<TimelineMode, 'activity' | 'timer'> = {"
+    },
+    {
+      "item": "SNAP_MODES_FOR",
+      "reviewed": true,
+      "intent": "定义节奏模式与标准模式各自可选的吸附档位顺序（均包含要素磁吸 magnet）。",
+      "source_span": [
+        75,
+        78
+      ],
+      "source_hash": "sha256:e91697ac7d83c275216d97022f4b886dda497cb0e3d7c9ac6ac09fed566df068",
+      "source_anchor": "export const SNAP_MODES_FOR: Record<TimelineMode, readonly SnapMode[]> = {"
+    },
+    {
+      "item": "snapFitsMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        80,
+        82
+      ],
+      "tree_path": "fn.snapFitsMode",
+      "source_hash": "sha256:3ff4b65bc3847b4f71776d38554927896e024b06788afed9ae42ffddfd5d023a",
+      "source_anchor": "export function snapFitsMode(mode: SnapMode, timeline: TimelineMode): boolean {"
+    },
+    {
+      "item": "defaultSnapForMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        87
+      ],
+      "tree_path": "fn.defaultSnapForMode",
+      "source_hash": "sha256:97ffd6a5d89fdf7fa99376d7d8387146b7ffae21dab2f8a9edd4c12f6351a972",
+      "source_anchor": "export function defaultSnapForMode(mode: TimelineMode): SnapMode {"
+    }
+  ]
+}

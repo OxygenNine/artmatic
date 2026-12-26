@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "stryker.config.mjs",
+  "specs": [
+    {
+      "item": "default",
+      "reviewed": true,
+      "intent": "Stryker 变异测试配置：基于 vitest（vite.config.ts）与 perTest 覆盖分析，支持通过 STRYKER_MUTATE 限定变异范围（默认 src/core/**/*.ts），输出终端摘要、只读 JSON 与 HTML 报告。",
+      "source_span": [
+        14,
+        31
+      ],
+      "source_hash": "sha256:a01eb0310e89fef046de7367bc81c141007c0495e3b921887d8cc58de8ede0e9",
+      "source_anchor": "const changed = process.env.STRYKER_MUTATE;"
+    }
+  ]
+}

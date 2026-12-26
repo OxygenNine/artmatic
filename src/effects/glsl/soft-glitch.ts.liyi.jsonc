@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "soft-glitch.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "多频段软故障着色器：基于 t = u_time * u_speed 的一维值噪声生成平滑发作包络 burst；遍历 6 条独立时钟速率的条带并依概率触发盗行替换、水平位移+色相旋转、条纹复制卡顿、垂直滑移或幽灵重影，发作期偶发整帧撕裂、反相闪烁或 π 色相翻转，最终应用弧度色相旋转 hrot 与幽灵最大值混合。",
+      "source_span": [
+        14,
+        108
+      ],
+      "source_hash": "sha256:00de8986f82dd70f0b6187b398579d0545a2ac697159dee0eb7c59f9fbc92315",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

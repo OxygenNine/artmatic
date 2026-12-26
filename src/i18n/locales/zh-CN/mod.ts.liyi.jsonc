@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mod.ts",
+  "specs": [
+    {
+      "item": "mod",
+      "reviewed": true,
+      "intent": "工程级表达式调制器面板中文文案表（mod.*），涵盖调制器新建/重命名/删除确认、表达式与显示范围编辑、积木与文本双视图及积木分类、10 种词法/语法/求值错误提示、参数调制槽（增益/叠加模式/失效态）、KC/M/KC+M 角标，以及拖拽绑定与撤销标签。",
+      "source_span": [
+        12,
+        94
+      ],
+      "source_hash": "sha256:4ee52567056a7e814424e733d854d52184fe6967e208234bfc7576ed7f98055c",
+      "source_anchor": "export const mod = {"
+    }
+  ]
+}

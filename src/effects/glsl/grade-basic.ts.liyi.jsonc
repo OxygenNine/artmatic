@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-basic.ts",
+  "specs": [
+    {
+      "item": "KEYS",
+      "reviewed": true,
+      "intent": "参数键名到 GLSL uniform 名称的映射表，将带 # 的色轮扁平键（如 offset#r、lift#m）映射到合法 uniform 标识符 u_offsetR、u_liftM 等。",
+      "source_span": [
+        45,
+        67
+      ],
+      "source_hash": "sha256:4e24605344a67167e2d3ca225b9ae522763189ab8bb8948f6dcb3f680996d345",
+      "source_anchor": "const KEYS: [param: string, uniform: string][] = ["
+    },
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "一级校色线性岛着色器：在 toLinear 线性域内依次执行整体偏移（带 OFFSET_FLOOR = 1/1024 底值以联动黑位）、色温/色调（tint 权重减半）、暗部 lift 加性偏移、亮部 gain EV 乘法、中间调 gamma 幂次、以线性 PIVOT = 0.18 为支点的对比度、Rec.709 饱和度及列优先 YIQ 矩阵 hueYIQ 色相旋转，不夹上界经 toSrgb 编码输出；setUniforms 按 KEYS 逐项派发 float uniform。",
+      "source_span": [
+        69,
+        169
+      ],
+      "source_hash": "sha256:d10a37044e916472b8005fd4ca4b00d3952971929ea0224291493cef0fb38d42",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "chroma.ts",
+  "specs": [
+    {
+      "item": "CHROMA_DIM",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        23
+      ],
+      "source_hash": "sha256:8ea51dd323bfce9e7638b44461e0b8d9ec92520d2a62b8947feddb22b62210f5",
+      "source_anchor": "export const CHROMA_DIM = 12;"
+    },
+    {
+      "item": "ChromaFilterbank",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        38
+      ],
+      "tree_path": "interface.ChromaFilterbank",
+      "source_hash": "sha256:0c1553c37bd193d16858a78abf58e2912f3482fe84f0317ac1248906e5124d67",
+      "source_anchor": "export interface ChromaFilterbank {"
+    },
+    {
+      "item": "buildChromaFilterbank",
+      "reviewed": true,
+      "intent": "按 bins 与 sampleRate 在 130.81 Hz（C3）至 min(8000, nyquist * 0.45) 间按半音构造稀疏三角滤波器三元组（bin 下标、权重、音级），半宽取相邻半音距一半与 1.5 bin 的较大值；频率参数无效或无有效滤波器时返回空表。",
+      "source_span": [
+        51,
+        90
+      ],
+      "tree_path": "fn.buildChromaFilterbank",
+      "source_hash": "sha256:17f2a40ec7e6fd21cf611280b3b436336d0ad00cdbb15c53937c189a93296e9b",
+      "source_anchor": "export function buildChromaFilterbank(bins: number, sampleRate: number): ChromaFilterbank {"
+    },
+    {
+      "item": "ChromaAccumulator",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        92,
+        97
+      ],
+      "tree_path": "interface.ChromaAccumulator",
+      "source_hash": "sha256:03bac9f53c57f0c70ad65e05c2b2356f3563ac5b58247400b62a288bb7efeee9",
+      "source_anchor": "export interface ChromaAccumulator {"
+    },
+    {
+      "item": "createChromaAccumulator",
+      "reviewed": true,
+      "intent": "构建 12 音级三角滤波器组并预分配 frames * 12 连续 Float32Array 缓冲，返回逐帧写入与汇总的流式累加器。",
+      "source_span": [
+        106,
+        138
+      ],
+      "tree_path": "fn.createChromaAccumulator",
+      "source_hash": "sha256:633016decf79cb5f7562cbeadace2bf68fb8bee23381dc19534dc57d675c6808",
+      "source_anchor": "export function createChromaAccumulator(opts: {"
+    },
+    {
+      "item": "createChromaAccumulator::push",
+      "reviewed": true,
+      "intent": "超出预设 frames 后直接返回；将当前帧 mag 平方按滤波器权重累加到 12 个音级并做 L2 归一（范数 <= 1e-12 时保持全 0），写入当前帧槽位并推进游标。",
+      "source_span": [
+        118,
+        133
+      ],
+      "tree_path": "fn.createChromaAccumulator::method.push",
+      "source_hash": "sha256:318ea81634edc32f22236361b4824ed767b7f1996555f4424038c095e7f13152",
+      "source_anchor": "    push(mag: Float32Array): void {"
+    },
+    {
+      "item": "createChromaAccumulator::finish",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        134,
+        136
+      ],
+      "tree_path": "fn.createChromaAccumulator::method.finish",
+      "source_hash": "sha256:bbada7d31e5587b3764464d87d2894e2f7cf711e55e324e855ab2ecabb041436",
+      "source_anchor": "    finish(): Float32Array {"
+    }
+  ]
+}

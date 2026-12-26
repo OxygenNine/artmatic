@@ -1,0 +1,137 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grid.ts",
+  "specs": [
+    {
+      "item": "GridMode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        17,
+        17
+      ],
+      "tree_path": "type.GridMode",
+      "source_hash": "sha256:426382054d6a389e3f8cf759d12f41445382d4197cc7bcce6569e8f5200bfdc0",
+      "source_anchor": "export type GridMode = 'px' | 'percent';"
+    },
+    {
+      "item": "TypoGridPrefs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        19,
+        40
+      ],
+      "tree_path": "interface.TypoGridPrefs",
+      "source_hash": "sha256:85570dd748fc7c755c284e29716cfa6dbac1ea3d9910e93d4c04e593426ccaa1",
+      "source_anchor": "export interface TypoGridPrefs {"
+    },
+    {
+      "item": "GRID_LIMITS",
+      "reviewed": true,
+      "intent": "网格步长的 px（4..2000）与百分比（0.5..50）上下限常量表。",
+      "source_span": [
+        42,
+        47
+      ],
+      "source_hash": "sha256:4d4c1cac843f38ee18e31bb74ca090ab920aca44531cda46c097d9d1d99d8ed4",
+      "source_anchor": "export const GRID_LIMITS = {"
+    },
+    {
+      "item": "DEFAULT_TYPO_GRID",
+      "reviewed": true,
+      "intent": "画布网格与画幅线框的默认偏好配置（enabled 与 snap 默认为 false，避免未开启网格时拖动被默认 60px 量化）。",
+      "source_span": [
+        49,
+        69
+      ],
+      "source_hash": "sha256:497bd88e9928066c40dc0d756ed27fb015ef5feab7c47b80f9d13d0c62b3a001",
+      "source_anchor": "export const DEFAULT_TYPO_GRID: TypoGridPrefs = {"
+    },
+    {
+      "item": "normalizeTypoGrid",
+      "reviewed": true,
+      "intent": "校验并归一化持久化读取的网格设置，对非法 mode、非有限/非正 size 及非布尔字段回落到 baseline 并按模式钳位步长。",
+      "source_span": [
+        80,
+        95
+      ],
+      "tree_path": "fn.normalizeTypoGrid",
+      "source_hash": "sha256:03bb854fef0de85562d0c675158c30f4ec5fefaf494524c251f00d672b739b0f",
+      "source_anchor": "export function normalizeTypoGrid(v: unknown, baseline: TypoGridPrefs = DEFAULT_TYPO_GRID): TypoGridPrefs {"
+    },
+    {
+      "item": "clampSize",
+      "reviewed": true,
+      "intent": "按 px 或 percent 模式将网格步长钳位到 GRID_LIMITS 对应区间，非有限值回落到下限。",
+      "source_span": [
+        97,
+        103
+      ],
+      "tree_path": "fn.clampSize",
+      "source_hash": "sha256:c6445022dc519e1cce42dd61676701811f95d9468ae93b52936bb5f59bf7366f",
+      "source_anchor": "export function clampSize(size: number, mode: GridMode): number {"
+    },
+    {
+      "item": "gridSpacing",
+      "reviewed": true,
+      "intent": "将网格设置换算为文档坐标 px 步长 { x, y }：percent 模式下分别按画幅宽高的百分比计算且不小于 1px。",
+      "source_span": [
+        111,
+        118
+      ],
+      "tree_path": "fn.gridSpacing",
+      "source_hash": "sha256:fdcbd5f8205bb16dce0f98887e24021438487220389363bf1ad2e2d05bd5e504",
+      "source_anchor": "export function gridSpacing(g: TypoGridPrefs, size: Size): { x: number; y: number } {"
+    },
+    {
+      "item": "gridLines",
+      "reviewed": true,
+      "intent": "生成单轴上严格位于 (0, extent) 内的网格线坐标列表（不含画幅边界线，最多 4000 条；步长 <= 1 时返回空）。",
+      "source_span": [
+        121,
+        132
+      ],
+      "tree_path": "fn.gridLines",
+      "source_hash": "sha256:cf6e3cc375cf902c34a5fbf72f5e87ed02ea5b68ec697a1aa92ae528468b3819",
+      "source_anchor": "export function gridLines(spacing: number, extent: number): number[] {"
+    },
+    {
+      "item": "quantizeToGrid",
+      "reviewed": true,
+      "intent": "将二维点位置按 x/y 网格步长四舍五入量化到最近格点（步长 > 1 时生效），并用 normZero 消除 -0。",
+      "source_span": [
+        145,
+        153
+      ],
+      "tree_path": "fn.quantizeToGrid",
+      "source_hash": "sha256:8ddfc0f6a8cb3da7881203cab453f8756a095830a8e73431cb530fab0c1d5630",
+      "source_anchor": "export function quantizeToGrid("
+    },
+    {
+      "item": "normZero",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        163,
+        165
+      ],
+      "tree_path": "fn.normZero",
+      "source_hash": "sha256:7d0ac8acb8185301f3c69a95881a2270748f2230b061740c79676bcc30f518e6",
+      "source_anchor": "function normZero(v: number): number {"
+    },
+    {
+      "item": "quantizeEdge",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        168,
+        170
+      ],
+      "tree_path": "fn.quantizeEdge",
+      "source_hash": "sha256:84f09340f2593a534c1d75ac45d17b30c1fbdb450edf2bbffa3404dd1cb6a5a4",
+      "source_anchor": "export function quantizeEdge(v: number, spacing: number): number {"
+    }
+  ]
+}

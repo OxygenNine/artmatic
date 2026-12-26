@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "hint.ts",
+  "specs": [
+    {
+      "item": "hint",
+      "reviewed": true,
+      "intent": "底栏状态提示条的紧凑短标签文案表（hint.*），涵盖时间轴框选计数与非法落点解释、选中集提示、空时间轴/拖拽/微调/缩放/暂停/取消操作提示，以及排版元素移动短标签。",
+      "source_span": [
+        16,
+        64
+      ],
+      "source_hash": "sha256:1e024f1cdd08330e91e26cfce3a96008ca72714bf4d8358e73e06861370bf867",
+      "source_anchor": "export const hint = {"
+    }
+  ]
+}

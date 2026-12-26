@@ -1,0 +1,64 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grade-basic.ts",
+  "specs": [
+    {
+      "item": "WheelGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        5
+      ],
+      "tree_path": "type.WheelGroup",
+      "source_hash": "sha256:cbb5d1a311601da38b7453780e894c5de3d406c6038655a779c2f0d607451cce",
+      "source_anchor": "export type WheelGroup = 'lift' | 'gamma' | 'gain' | 'offset';"
+    },
+    {
+      "item": "wheel",
+      "reviewed": true,
+      "intent": "为指定色轮组生成包含主量 group#m（按传入 range 配置）及 R/G/B 零亮度方向分量（-1..1，默认 0）的四个扁平 ParamDef 参数项。",
+      "source_span": [
+        26,
+        37
+      ],
+      "tree_path": "fn.wheel",
+      "source_hash": "sha256:9f822c8d7c3b4a9a38613c5c49c5349d835e2aa5313a37e016b604d531cc07a6",
+      "source_anchor": "function wheel("
+    },
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:7dc756c31d73fbd84788bfff4f63b346c2ae9be77cf728de3a4438a1585fa905",
+      "source_anchor": "export const id = 'grade-basic';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:c6396828210c67b68673bc0ce1b7d6b4537c951ffc6d7306ec0834ad26efdfa9",
+      "source_anchor": "export const nameKey: MessageKey = 'fx.gradeBasic';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义一级校色参数表：通过 wheel 依次展开暗部 lift（主量 -0.5..0.5）、中间调 gamma（主量 0.2..3，默认 1）、亮部 gain（主量 -3..3 EV，默认 0）与整体偏移 offset（主量 -2..2 EV，默认 0）四组 #m/#r/#g/#b 扁平标量，后接对比度 contrast（0.5..2）、饱和度 saturation（0..2）、色相 hue（-180..180 度）、色温 temp（-1..1）和色调 tint（-1..1）。",
+      "source_span": [
+        41,
+        91
+      ],
+      "source_hash": "sha256:b9ba6084738d264859e6e6a464309825a9147cf84e0f738ace2ccc9ab24cd719",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

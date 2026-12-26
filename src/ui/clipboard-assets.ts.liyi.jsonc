@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "clipboard-assets.ts",
+  "specs": [
+    {
+      "item": "ClipboardItemLike",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        29
+      ],
+      "tree_path": "interface.ClipboardItemLike",
+      "source_hash": "sha256:d9088d26135257f85bf248c3b38deaf99845e68d25a8784c993fae65d8b1b4b7",
+      "source_anchor": "export interface ClipboardItemLike {"
+    },
+    {
+      "item": "ClipboardAsset",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        35
+      ],
+      "tree_path": "interface.ClipboardAsset",
+      "source_hash": "sha256:e7416a347b98c102aad9a092b4bcd6f75b3e4fb7298a214aa81110902f1a8691",
+      "source_anchor": "export interface ClipboardAsset {"
+    },
+    {
+      "item": "clipboardAssets",
+      "reviewed": true,
+      "intent": "从剪贴板条目中过滤出文件项，结合 file.type 与 item.type 调用 kindOfFile 识别可导入媒体类型，不认识的文本或网页条目静默跳过。",
+      "source_span": [
+        44,
+        56
+      ],
+      "tree_path": "fn.clipboardAssets",
+      "source_hash": "sha256:8eef950ec691369a2cd408539d1642cc07b371cd204b5aaa92ecf62fb625f555",
+      "source_anchor": "export function clipboardAssets(items: readonly ClipboardItemLike[]): ClipboardAsset[] {"
+    },
+    {
+      "item": "fallbackAssetName",
+      "reviewed": true,
+      "intent": "根据 MIME 子类型（经别名表映射或取纯字母数字子类型，否则使用默认扩展名）为无名素材构造带准确扩展名的文件名。",
+      "source_span": [
+        80,
+        84
+      ],
+      "tree_path": "fn.fallbackAssetName",
+      "source_hash": "sha256:a9304e552b27328da438cf05b93eaf6e241755ad07d60595cb176b2d9ad46a7d",
+      "source_anchor": "export function fallbackAssetName(base: string, kind: PoolKind, mime: string): string {"
+    },
+    {
+      "item": "clipboardAssetName",
+      "reviewed": true,
+      "intent": "返回剪贴板素材的显示名称，非空文件原名优先，空名时使用本地化默认基名加真实 MIME 推导扩展名兜底。",
+      "source_span": [
+        94,
+        97
+      ],
+      "tree_path": "fn.clipboardAssetName",
+      "source_hash": "sha256:6e729f0f1bf29d2da82eceecb2a353a508635611fdf4f78475667c928f90d07b",
+      "source_anchor": "export function clipboardAssetName(asset: ClipboardAsset): string {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "vignette.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:28b3c842d0d80416e34ca8d58705d591c1d5e76ec88837bc8910867d93422de4",
+      "source_anchor": "export const id = 'vignette';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:56420ebe2b1ed6730e77f15742813f30cc1bfb7164e7df80658cda0f24a33889",
+      "source_anchor": "export const nameKey = 'fx.vignette';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义暗角特效参数：暗角半径收缩量 size（0..1，默认 0.5）、压暗或透空强度 amount（0..1，默认 0.5）与边缘转透明开关 transparent（checkbox，默认 0）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:d833ca1b2aef59039a0b6a72e4920f9fb33162eab136ee9df2df246d3ba40b93",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

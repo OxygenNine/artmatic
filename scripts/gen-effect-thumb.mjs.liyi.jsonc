@@ -1,0 +1,65 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "gen-effect-thumb.mjs",
+  "specs": [
+    {
+      "item": "parseCli",
+      "reviewed": true,
+      "intent": "解析 --height 与必填的特效 ID 列表，未传入任何 ID 时打印用法并退出。",
+      "source_span": [
+        34,
+        43
+      ],
+      "source_hash": "sha256:0d24d589ce9d15a1657a9662861ff0b57c832672ec91af5a99f8f3e1cf322823",
+      "source_anchor": "const args = process.argv.slice(2);"
+    },
+    {
+      "item": "run",
+      "reviewed": true,
+      "intent": "直接 spawn 执行子命令并继承 stdio，非零退出时 reject。",
+      "source_span": [
+        45,
+        51
+      ],
+      "tree_path": "fn.run",
+      "source_hash": "sha256:a99cb6a8f124f58be35b956109b6e05b04bf8eb0df573f2d8a196c2cbb7b9c2f",
+      "source_anchor": "function run(cmd, argv, opts = {}) {"
+    },
+    {
+      "item": "waitForPort",
+      "reviewed": true,
+      "intent": "轮询直到目标 URL 返回 HTTP 2xx 或超时报错。",
+      "source_span": [
+        53,
+        65
+      ],
+      "tree_path": "fn.waitForPort",
+      "source_hash": "sha256:3800662547acfb0f9777810e4e3ce517bb9a4def222b51ffd15f1c78a8c75fbb",
+      "source_anchor": "async function waitForPort(url, timeoutMs = 30_000) {"
+    },
+    {
+      "item": "decodeDataUrl",
+      "reviewed": true,
+      "intent": "剥离 data URL 头部并将 base64 负载解码为 Buffer。",
+      "source_span": [
+        67,
+        71
+      ],
+      "tree_path": "fn.decodeDataUrl",
+      "source_hash": "sha256:cb19c94fc0d3b1e60a899e85130419276cc3b746e62cd726d8a8091f93c714a2",
+      "source_anchor": "function decodeDataUrl(url) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "构建并启动 preview 打开 /lab/，按指定特效 ID 列表调用 __lab.effectThumb 渲染静态 WebP 并写入 src/assets/effect-thumbnails/，任一失败时置退出码 1。",
+      "source_span": [
+        73,
+        124
+      ],
+      "source_hash": "sha256:6d8ae80ad7c4c8efe9feab2946054d0cf60538a5e824e8ade0759e7b965ef4a6",
+      "source_anchor": "let server = null;"
+    }
+  ]
+}

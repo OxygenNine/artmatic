@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "jitter.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "逐行/逐列随机错位着色器：以 floor(u_time * u_speed * 15.0) 按 15Hz 生成步进刻度，使用不带种子的 HASH_PLAIN_GLSL 对 500 级离散行/列坐标哈希出正负偏移，乘以 u_amount / textureSize 偏移采样 u_texture。",
+      "source_span": [
+        15,
+        30
+      ],
+      "source_hash": "sha256:736b422fd496a12f704939647d4ecb6d19f21e5b28febb95f90530488578b9df",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

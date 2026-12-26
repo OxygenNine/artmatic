@@ -1,0 +1,53 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "capacity-profile.ts",
+  "specs": [
+    {
+      "item": "loadCapacityProfile",
+      "reviewed": true,
+      "intent": "异步向宿主请求一次机器硬件能力并写入容量策略（并发调用复用同一 Promise）；探测为空时静默保留保守默认值并记录日志，不阻塞启动。",
+      "source_span": [
+        40,
+        61
+      ],
+      "tree_path": "fn.loadCapacityProfile",
+      "source_hash": "sha256:4d1f4548836f5e06dd0ae58e2b6ebcefc4334193f888768b11ae927151cc8c73",
+      "source_anchor": "export function loadCapacityProfile(): Promise<CapacitySnapshot> {"
+    },
+    {
+      "item": "overrideLimits",
+      "reviewed": true,
+      "intent": "测试与诊断入口：通过 setLimits 强制覆盖容量上限配置并返回最新容量快照。",
+      "source_span": [
+        64,
+        67
+      ],
+      "tree_path": "fn.overrideLimits",
+      "source_hash": "sha256:cde109e54ddcc4002b8c665dc5ab9ed35f08084f3519f2a955786c51c1f8b882",
+      "source_anchor": "export function overrideLimits(patch: Partial<CapacityLimits>): CapacitySnapshot {"
+    },
+    {
+      "item": "currentCapacity",
+      "reviewed": true,
+      "intent": "从 core/capacity 透传导出当前生效容量快照查询函数，供装配与诊断接口读取。",
+      "source_span": [
+        69,
+        69
+      ],
+      "source_hash": "sha256:b7f8314b7f539adf4f68ee8504c6aee44513ad8cb9dd1c8e0ea949d7ac2fe32a",
+      "source_anchor": "export { currentCapacity, resetCapacity };"
+    },
+    {
+      "item": "resetCapacity",
+      "reviewed": true,
+      "intent": "从 core/capacity 透传导出容量策略重置函数，供测试与诊断还原默认预算。",
+      "source_span": [
+        69,
+        69
+      ],
+      "source_hash": "sha256:b7f8314b7f539adf4f68ee8504c6aee44513ad8cb9dd1c8e0ea949d7ac2fe32a",
+      "source_anchor": "export { currentCapacity, resetCapacity };"
+    }
+  ]
+}

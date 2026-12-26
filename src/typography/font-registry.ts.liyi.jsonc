@@ -1,0 +1,354 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "font-registry.ts",
+  "specs": [
+    {
+      "item": "FontFaceSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        36,
+        67
+      ],
+      "tree_path": "interface.FontFaceSource",
+      "source_hash": "sha256:29ff3aaff94076a08e33b0ed121cce126cdbbd0a0d74b951b6ee9d86df96ae68",
+      "source_anchor": "export interface FontFaceSource {"
+    },
+    {
+      "item": "BUILTIN_FONTS",
+      "reviewed": true,
+      "intent": "随应用打包的 4 族 8 个内置 SFNT(TTF) 字面清单（Inter、JetBrains Mono、Lora、Outfit 的 400/700）。",
+      "source_span": [
+        78,
+        91
+      ],
+      "source_hash": "sha256:35ed784a9d195871a0e88dd396c6e71d2db732d9aa6a378d9906bb57c8f88daf",
+      "source_anchor": "export const BUILTIN_FONTS: { family: string; file: string; weight: number; style: 'normal' | 'italic' }[] = ["
+    },
+    {
+      "item": "bytesToBase64",
+      "reviewed": true,
+      "intent": "按 chunk(默认 32KB) 分块将 Uint8Array 编码为 Base64 字符串，避免大字体爆调用栈。",
+      "source_span": [
+        94,
+        100
+      ],
+      "tree_path": "fn.bytesToBase64",
+      "source_hash": "sha256:f555d15d6a19879826f359eeb379ca0954c7bf7604f25b2180615cc61ca2e186",
+      "source_anchor": "export function bytesToBase64(bytes: Uint8Array, chunk = 0x8000): string {"
+    },
+    {
+      "item": "dataUrlFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        102,
+        104
+      ],
+      "tree_path": "fn.dataUrlFor",
+      "source_hash": "sha256:a3d4491af633d44c88885386ce3666766b1a3a83205deda789c568f0fc7cc200",
+      "source_anchor": "export function dataUrlFor(bytes: Uint8Array, mime: string): string {"
+    },
+    {
+      "item": "cssUrl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        116,
+        118
+      ],
+      "tree_path": "fn.cssUrl",
+      "source_hash": "sha256:567b72471288e73601dc08fea9cf513ae9614c4e3f1856bfb6ec7578e0eed7ab",
+      "source_anchor": "export function cssUrl(url: string): string {"
+    },
+    {
+      "item": "isSubsettable",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        121,
+        123
+      ],
+      "tree_path": "fn.isSubsettable",
+      "source_hash": "sha256:52ebbc9bcdbe3fca9b7db9829490833c5d5ed8498d4064589e6f8030e7826f92",
+      "source_anchor": "export function isSubsettable(mime: string): boolean {"
+    },
+    {
+      "item": "mimeForFilename",
+      "reviewed": true,
+      "intent": "根据字体文件后缀（.otf/.woff2/.woff/默认 .ttf）返回对应 MIME 类型。",
+      "source_span": [
+        126,
+        132
+      ],
+      "tree_path": "fn.mimeForFilename",
+      "source_hash": "sha256:de12d32d71f15d5a1f7752be38b5a0f2055bd47c4e4142610baf92cd476544dd",
+      "source_anchor": "export function mimeForFilename(name: string): string {"
+    },
+    {
+      "item": "familyFromFilename",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        135,
+        137
+      ],
+      "tree_path": "fn.familyFromFilename",
+      "source_hash": "sha256:736dc76d01d81c604cfdd1d9fd329a45ecd7b128f116fe9ecea63673b7eeab5d",
+      "source_anchor": "export function familyFromFilename(name: string): string {"
+    },
+    {
+      "item": "familyRenders",
+      "reviewed": true,
+      "intent": "使用 Canvas2D 在 monospace/serif/sans-serif 三种 fallback 下测量纯 ASCII 探测串宽度是否全等（差<0.01），判断族名在当前系统/环境是否真实可渲染并缓存结果。",
+      "source_span": [
+        155,
+        179
+      ],
+      "tree_path": "fn.familyRenders",
+      "source_hash": "sha256:95dd8dfffba6a077c63e41116633b9a45c8b0bcd48ef9dec94213bccbed361ba",
+      "source_anchor": "export function familyRenders(family: string): boolean {"
+    },
+    {
+      "item": "FontRegistry",
+      "reviewed": true,
+      "intent": "运行期字体注册表（实现 FontProvider）：按 family/weight/style 管理内置与用户导入字面，提供 CSS Fonts 4 匹配、HarfBuzz 按字形集哈希子集化并缓存 data URL、document.fonts 加载及缺失探测。",
+      "source_span": [
+        189,
+        601
+      ],
+      "tree_path": "class.FontRegistry",
+      "source_hash": "sha256:6da4ff7b903d82f8f0c3f11ff08cae0658351dfd5316ead5b2d1a652ff1054f2",
+      "source_anchor": "export class FontRegistry implements FontProvider {"
+    },
+    {
+      "item": "FontRegistry::invalidatePrepared",
+      "reviewed": true,
+      "intent": "清空子集缓存、已备 dataUrl 与 in-flight 记录（切换 subsetting 开关后调用）。",
+      "source_span": [
+        220,
+        227
+      ],
+      "tree_path": "class.FontRegistry::method.invalidatePrepared",
+      "source_hash": "sha256:2dda322ea84183759004a779a39ac4accbab187656404ff7728f777ee46c36e7",
+      "source_anchor": "  invalidatePrepared(): void {"
+    },
+    {
+      "item": "FontRegistry::faceReports",
+      "reviewed": true,
+      "intent": "返回所有已注册字面的字节大小与 dataUrl 长度快照供测试/诊断使用。",
+      "source_span": [
+        230,
+        237
+      ],
+      "tree_path": "class.FontRegistry::method.faceReports",
+      "source_hash": "sha256:2be8f6c42254f40ca2ce3baaa1285db43043fcc3257353afa17d6d5cdeea8c3d",
+      "source_anchor": "  faceReports(): { id: string; mime: string; fullBytes: number; dataUrlLen: number }[] {"
+    },
+    {
+      "item": "FontRegistry::registerBuiltin",
+      "reviewed": true,
+      "intent": "登记随包内置字面 URL 并标记 bundled: true，延迟到首次 ensure 或预加载时拉取。",
+      "source_span": [
+        240,
+        243
+      ],
+      "tree_path": "class.FontRegistry::method.registerBuiltin",
+      "source_hash": "sha256:33b6bab9b3739811b3503ef4d50edf17c454b6e31f500dd6f7f9fd345aa9b18d",
+      "source_anchor": "  registerBuiltin(family: string, url: string, weight = 400, style: 'normal' | 'italic' = 'normal', mime = 'font/woff2'): void {"
+    },
+    {
+      "item": "FontRegistry::registerBundled",
+      "reviewed": true,
+      "intent": "幂等登记 BUILTIN_FONTS 全部 8 个字面，并在浏览器环境中主动预加载其 FontFace。",
+      "source_span": [
+        246,
+        260
+      ],
+      "tree_path": "class.FontRegistry::method.registerBundled",
+      "source_hash": "sha256:aa7165ae0b83799d91ecc76da75dbc50566d6c615ff97ece0d530490cbbc796a",
+      "source_anchor": "  registerBundled(): void {"
+    },
+    {
+      "item": "FontRegistry::registerFile",
+      "reviewed": true,
+      "intent": "注册用户导入的字体字节（默认 400 normal）并立即等待 FontFace 加载进 document.fonts。",
+      "source_span": [
+        263,
+        274
+      ],
+      "tree_path": "class.FontRegistry::method.registerFile",
+      "source_hash": "sha256:5a98ae2fe8601a33f2741cc827d83cb417016392b0c1032a6c8728235117dd63",
+      "source_anchor": "  async registerFile(name: string, bytes: ArrayBuffer, family?: string): Promise<FontFaceSource> {"
+    },
+    {
+      "item": "FontRegistry::put",
+      "reviewed": true,
+      "intent": "按 family/weight/style 写入或更新字面记录；若字节或 URL 变更则失效旧 dataUrl、loaded 标志及对应子集缓存。",
+      "source_span": [
+        276,
+        326
+      ],
+      "tree_path": "class.FontRegistry::method.put",
+      "source_hash": "sha256:1a4e92d3fe68242e39ffe8dea3546abc94ab0c35c9ec862142b033b47d261b5c",
+      "source_anchor": "  private put(spec: {"
+    },
+    {
+      "item": "FontRegistry::has",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        328,
+        330
+      ],
+      "tree_path": "class.FontRegistry::method.has",
+      "source_hash": "sha256:8196d1baf8cffcce1509c90eb4ab7544645a9214eec98cd58dfa28fb17bdeeea",
+      "source_anchor": "  has(family: string): boolean {"
+    },
+    {
+      "item": "FontRegistry::families",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        332,
+        334
+      ],
+      "tree_path": "class.FontRegistry::method.families",
+      "source_hash": "sha256:8a77d82ed186ed8a40fdea9412d678f3862942d2d91b86e4df6ec94e3726e90d",
+      "source_anchor": "  families(): string[] {"
+    },
+    {
+      "item": "FontRegistry::facesOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        336,
+        338
+      ],
+      "tree_path": "class.FontRegistry::method.facesOf",
+      "source_hash": "sha256:cdb5fee5fa8761e152be39567edc9bb23cde5d7b34981783dee490b844c24ec0",
+      "source_anchor": "  facesOf(family: string): FontFaceSource[] {"
+    },
+    {
+      "item": "FontRegistry::pickFace",
+      "reviewed": true,
+      "intent": "按 CSS Fonts 4 规则从已注册字面中挑最接近的字面并报告是否需要合成粗体（>=600 落到 <600）或合成斜体。",
+      "source_span": [
+        352,
+        370
+      ],
+      "tree_path": "class.FontRegistry::method.pickFace",
+      "source_hash": "sha256:065b8e737e42811a01542129783d9b17644255f3d07371e9bee9faeb51f53720",
+      "source_anchor": "  pickFace("
+    },
+    {
+      "item": "FontRegistry::sfntBytes",
+      "reviewed": true,
+      "intent": "仅对 SFNT（TTF/OTF）字面返回原始字节（必要时按 URL fetch 内置字体），woff/woff2 或拉取失败返回 null。",
+      "source_span": [
+        378,
+        391
+      ],
+      "tree_path": "class.FontRegistry::method.sfntBytes",
+      "source_hash": "sha256:2f56d99020f79b1a4d0996fcf172b8622e188c37f531b830431b01f138fa06b1",
+      "source_anchor": "  async sfntBytes(face: FontFaceSource): Promise<ArrayBuffer | null> {"
+    },
+    {
+      "item": "FontRegistry::missing",
+      "reviewed": true,
+      "intent": "检测文档使用的字体族中未就绪项：已注册内置族仅在 failed && !loaded 时报缺，非内置已注册族看 !loaded，未注册族委托 familyRenders 判别。",
+      "source_span": [
+        418,
+        433
+      ],
+      "tree_path": "class.FontRegistry::method.missing",
+      "source_hash": "sha256:c97791560f315f9b26018b0697a5f1772618d7abce8d730fa465620635cd2728",
+      "source_anchor": "  missing(doc: TypographyDocument): string[] {"
+    },
+    {
+      "item": "FontRegistry::ready",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        435,
+        437
+      ],
+      "tree_path": "class.FontRegistry::method.ready",
+      "source_hash": "sha256:c744648df49bba2dbb84f92a7c8ebafdbc4020d13df8ff3e4812b1ca8d453267",
+      "source_anchor": "  ready(doc: TypographyDocument): boolean {"
+    },
+    {
+      "item": "FontRegistry::localFonts",
+      "reviewed": true,
+      "intent": "同步提取文档用到的所有已备妥 dataUrl 的 FontAsset 列表供 snapDOM 内联字体。",
+      "source_span": [
+        443,
+        457
+      ],
+      "tree_path": "class.FontRegistry::method.localFonts",
+      "source_hash": "sha256:220f64d83bd624f79e55414246dd0108c80b8318545328ba965ac827f6223ad4",
+      "source_anchor": "  localFonts(doc: TypographyDocument): FontAsset[] | undefined {"
+    },
+    {
+      "item": "FontRegistry::ensure",
+      "reviewed": true,
+      "intent": "按文档经 text-transform 后的实际字形集并发确保所有已注册使用族完成 fetch、FontFace 加载与子集 dataUrl 编码，并 await document.fonts.ready。",
+      "source_span": [
+        459,
+        470
+      ],
+      "tree_path": "class.FontRegistry::method.ensure",
+      "source_hash": "sha256:d6eef5c59c606d72ad08adfdaf926373d84dc0bf47f14aa016a995af74d4ac65",
+      "source_anchor": "  async ensure(doc: TypographyDocument): Promise<void> {"
+    },
+    {
+      "item": "FontRegistry::ensureFamily",
+      "reviewed": true,
+      "intent": "合并并发请求加载指定族下全部字面：按需 fetch 内置字节、loadFace、prepareDataUrl，完成后清理 inflight。",
+      "source_span": [
+        472,
+        509
+      ],
+      "tree_path": "class.FontRegistry::method.ensureFamily",
+      "source_hash": "sha256:af2ef22dc0181db7e74af4e2e9dd822974c3d58e1912e5dda2abb62e1ab34748",
+      "source_anchor": "  private ensureFamily(family: string, glyphs: string): Promise<void> {"
+    },
+    {
+      "item": "FontRegistry::prepareDataUrl",
+      "reviewed": true,
+      "intent": "在开启 subsetting 且为 SFNT 时按 faceId|fnv1a(glyphs) 缓存 HarfBuzz 子集字节及 dataUrl（命中 dataUrlKey 免重复 base64）；子集化失败或不支持时回退整量内联。",
+      "source_span": [
+        521,
+        566
+      ],
+      "tree_path": "class.FontRegistry::method.prepareDataUrl",
+      "source_hash": "sha256:df37db479b2942a44db1d17d2b87e0e5fc36f5e4485f89092ef2c0abf7a84f86",
+      "source_anchor": "  private async prepareDataUrl(face: FontFaceSource, glyphs: string): Promise<void> {"
+    },
+    {
+      "item": "FontRegistry::loadFace",
+      "reviewed": true,
+      "intent": "使用 ArrayBuffer 或 cssUrl 包裹的 URL 构造 FontFace 加载并加入 document.fonts，异常时标记 failed=true。",
+      "source_span": [
+        568,
+        586
+      ],
+      "tree_path": "class.FontRegistry::method.loadFace",
+      "source_hash": "sha256:b9394e56eeb21f0e0283bb3aebb0cd66ca21b8af3f6c226421d79e3e4c49ab62",
+      "source_anchor": "  private async loadFace(face: FontFaceSource): Promise<void> {"
+    },
+    {
+      "item": "FontRegistry::refFor",
+      "reviewed": true,
+      "intent": "生成可写入文档 TypographyDocument.fonts 的 FontRef 元数据（不含字节）。",
+      "source_span": [
+        589,
+        600
+      ],
+      "tree_path": "class.FontRegistry::method.refFor",
+      "source_hash": "sha256:05f17ec31791afbcae2342158c813a87b83d4d8b126b04c00949017832179c7b",
+      "source_anchor": "  refFor(family: string): FontRef | null {"
+    }
+  ]
+}

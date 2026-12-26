@@ -1,0 +1,65 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mandelbrot.ts",
+  "specs": [
+    {
+      "item": "MANDELBROT_FRAG",
+      "reviewed": true,
+      "intent": "逃逸时间分形五变体共用片元着色器（mandel/ship/julia/tricorn/celtic）：支持任意幂次 u_power（2 走 fast csq、其余走防零点 cpowz）、三种着色（平滑迭代/幅角条带/轨道陷获）及双色/余弦调色板。",
+      "source_span": [
+        33,
+        105
+      ],
+      "source_hash": "sha256:b4fd2aa0c3395feccd58b0e4fd342072e164621cbd33432bc9c79e1fe285413a",
+      "source_anchor": "export const MANDELBROT_FRAG = `"
+    },
+    {
+      "item": "uniform3",
+      "reviewed": true,
+      "intent": "将 hex 颜色转换为归一化 RGB 三元组后写入 vec3 uniform。",
+      "source_span": [
+        107,
+        111
+      ],
+      "tree_path": "fn.uniform3",
+      "source_hash": "sha256:dcdf128dfbbf4fc6514d74b009dcc85cdf3235f74bf4708fa985733cbdd83f33",
+      "source_anchor": "function uniform3(gl: WebGL2RenderingContext, loc: WebGLUniformLocation | null | undefined, hex: string): void {"
+    },
+    {
+      "item": "uniform1",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        113,
+        115
+      ],
+      "tree_path": "fn.uniform1",
+      "source_hash": "sha256:6d191c69604b48984db0ce3a8d0dfd3cecd15c679c8e6ba0ef0690f83fd2454b",
+      "source_anchor": "function uniform1(gl: WebGL2RenderingContext, loc: WebGLUniformLocation | null | undefined, v: number): void {"
+    },
+    {
+      "item": "uniform1i",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        117,
+        119
+      ],
+      "tree_path": "fn.uniform1i",
+      "source_hash": "sha256:0c5a7cb77f2c631d64783fc84dec5226e1ed485d971db5de6fcb95f435906590",
+      "source_anchor": "function uniform1i(gl: WebGL2RenderingContext, loc: WebGLUniformLocation | null | undefined, v: number): void {"
+    },
+    {
+      "item": "mandelbrotDef",
+      "reviewed": true,
+      "intent": "曼德博分形家族（mandelbrot）realtime 生成器定义：声明变体、对数缩放、幂次、Julia 常数（仅 julia 变体可见）、着色/调色板与经典高对比默认黑白配色，并在 setUniforms 中将 zoom 指数化及映射枚举。",
+      "source_span": [
+        125,
+        230
+      ],
+      "source_hash": "sha256:519cb6b4c3a50b4962614039fb73eb4adba9b006d73687195183b8554a0d3bd3",
+      "source_anchor": "export const mandelbrotDef: GeneratorDef = {"
+    }
+  ]
+}

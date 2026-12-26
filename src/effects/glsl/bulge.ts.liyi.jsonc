@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bulge.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "局部凸起/凹陷畸变单 pass 着色器：以中心 vec2(0.5) 计算偏移 uv 与半径 dist，仅在 0<dist<u_radius 内按 pct=dist/u_radius 计算重映射半径 pow(pct, 1.0+u_amount)*u_radius 并反查采样 u_texture（u_amount>0 凸起、u_amount<0 凹陷、0 恒等），半径外保持原坐标采样。",
+      "source_span": [
+        18,
+        34
+      ],
+      "source_hash": "sha256:c412d84a75a933b7fb0508c16cf89a04b713a304d02f2b289e8e47dc19bd2ba3",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sandpile.ts",
+  "specs": [
+    {
+      "item": "TOPPLE_AT",
+      "reviewed": true,
+      "intent": "二维 von Neumann 邻域沙堆触发崩塌的沙粒阈值（4）。",
+      "source_span": [
+        62,
+        62
+      ],
+      "source_hash": "sha256:4c0edd442b555a8114769fccaf0ddf05111abb55f1b0b13ab232ed63bff308bf",
+      "source_anchor": "export const TOPPLE_AT = 4;"
+    },
+    {
+      "item": "MAX_TOPPLE_PER_STEP",
+      "reviewed": true,
+      "intent": "单步最大崩塌次数上限（400000），在接近满容量饱和时作为防卡死闸门截断雪崩，且截断仅依赖步数故保持确定性。",
+      "source_span": [
+        82,
+        82
+      ],
+      "source_hash": "sha256:b510651d50a41edaf539be22cf21be342504099b6764a3bd111a86f0acbbc8a0",
+      "source_anchor": "export const MAX_TOPPLE_PER_STEP = 400_000;"
+    },
+    {
+      "item": "stabilize",
+      "reviewed": true,
+      "intent": "阿贝尔沙堆就地稳定化核心：使用带 queued 去重标记的工作队列（支持 fifo/lifo 两种顺序用于验证阿贝尔性），将所有 >=4 粒的格子减 4 并向环面四邻各加 1，单步最多处理 maxTopple 次防止饱和雪崩卡死。",
+      "source_span": [
+        92,
+        176
+      ],
+      "tree_path": "fn.stabilize",
+      "source_hash": "sha256:9661c30b07dbe8f97d7f1a7544b4ac234353a9f53ea96b63b74926d5e9f8effa",
+      "source_anchor": "export function stabilize("
+    },
+    {
+      "item": "createSandpile",
+      "reviewed": true,
+      "intent": "构造阿贝尔沙堆 SimHandle：按帧号派生确定性 hashSeed 撒下 batch 粒沙（中心或随机，上限夹在 total/32 内防永不稳态），每 8 步存一次 Uint32Array 快照（上限 48 张），current() 用 sqrt(v)*96 拉开 0..3 稳定态的灰度对比。",
+      "source_span": [
+        178,
+        240
+      ],
+      "tree_path": "fn.createSandpile",
+      "source_hash": "sha256:63045347853bed196c859e07cc3df4b8ae9e6c709af5651fe4e6f7e946f70331",
+      "source_anchor": "export function createSandpile(params: Record<string, number | string>, seed: number): SimHandle {"
+    },
+    {
+      "item": "createSandpile::seek",
+      "reviewed": true,
+      "intent": "通过快照环回退或逐步撒沙+稳定化推进到指定步号。",
+      "source_span": [
+        221,
+        229
+      ],
+      "tree_path": "fn.createSandpile::method.seek",
+      "source_hash": "sha256:570ec5c2d47189f75a50a6177f3adb720bb0db8e56ea3af174a8896305f89aec",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createSandpile::current",
+      "reviewed": true,
+      "intent": "将内部 Uint32Array 沙粒高度按 sqrt(v)*96 映射并钳制为 0..255 R8 字节流。",
+      "source_span": [
+        230,
+        238
+      ],
+      "tree_path": "fn.createSandpile::method.current",
+      "source_hash": "sha256:b2052e6197e920b68cc16ec8bc8be3f2e813ad6fc527fbb6ddf089d3ea07b740",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "sandpileDef",
+      "reviewed": true,
+      "intent": "注册阿贝尔沙堆 sim 生成器（id: sandpile）：将 rate/配色/palette/bgMode 设为 volatile；提供默认 160x160 网格、每步撒沙量 batch(默认60)、落点模式(center/random)、步频与配色参数。",
+      "source_span": [
+        242,
+        291
+      ],
+      "source_hash": "sha256:16150f26f159c155e8ac12807ee1a2fe6935303c56a433c94fd5da7781035c4a",
+      "source_anchor": "export const sandpileDef: GeneratorDef = {"
+    }
+  ]
+}

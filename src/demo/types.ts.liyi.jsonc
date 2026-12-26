@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "DemoMeta",
+      "reviewed": true,
+      "intent": "内置范例条目的完整元数据，在公共 DemoMetaView 基础上补充内部使用的共享素材 id 列表 assets。",
+      "source_span": [
+        9,
+        12
+      ],
+      "tree_path": "interface.DemoMeta",
+      "source_hash": "sha256:88180deb543d3b3d3503e7fc1561f8b52b9bf71e299acd5959d3cb12719ba7b1",
+      "source_anchor": "export interface DemoMeta extends DemoMetaView {"
+    },
+    {
+      "item": "LoadedDemo",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        18
+      ],
+      "tree_path": "interface.LoadedDemo",
+      "source_hash": "sha256:fda2afe8a7854b705e937ce6100f0460610497a7170cb090f595684ffe115c4a",
+      "source_anchor": "export interface LoadedDemo {"
+    },
+    {
+      "item": "demoIdFromPath",
+      "reviewed": true,
+      "intent": "从 ./<id>/<file> 形式的 import.meta.glob 路径中提取范例目录 id，路径结构不匹配时返回 null。",
+      "source_span": [
+        21,
+        27
+      ],
+      "tree_path": "fn.demoIdFromPath",
+      "source_hash": "sha256:435c1c90e6c95ffe7ad35629f5596de3a4a5d4fd05f6178e9e9b896bae05ab73",
+      "source_anchor": "export function demoIdFromPath(path: string, file: 'demo.json' | 'project.json'): string | null {"
+    }
+  ]
+}

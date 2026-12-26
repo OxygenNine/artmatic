@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "common.ts",
+  "specs": [
+    {
+      "item": "common",
+      "reviewed": true,
+      "intent": "跨模块共用的基础动作词、并列分隔符（common.listSep）及相对时间格式化文案表（common.*）。",
+      "source_span": [
+        10,
+        30
+      ],
+      "source_hash": "sha256:2238431e19649663a8a9cdaca5622c3bc59aa321c8580e8bb2ff7027ccfd891e",
+      "source_anchor": "export const common = {"
+    }
+  ]
+}

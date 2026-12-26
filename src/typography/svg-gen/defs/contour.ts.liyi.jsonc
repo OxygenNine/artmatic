@@ -1,0 +1,78 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "contour.ts",
+  "specs": [
+    {
+      "item": "Seg",
+      "reviewed": true,
+      "intent": "单层等高线散段结构，除端点坐标外记录网格边唯一编号 ka/kb 作为串线连接依据。",
+      "source_span": [
+        62,
+        68
+      ],
+      "tree_path": "interface.Seg",
+      "source_hash": "sha256:c9ddc2c8d89c1193c209d26fd8a8783563eeb0672a9df2dec2dcd78eee9336d7",
+      "source_anchor": "interface Seg {"
+    },
+    {
+      "item": "marchLevel",
+      "reviewed": true,
+      "intent": "对 n×n 标量高度场执行 marching squares 提取等值线散段，使用 h:i:j/v:i:j 网格边结构编号标记交点以避免浮点误差导致的断线。",
+      "source_span": [
+        71,
+        125
+      ],
+      "tree_path": "fn.marchLevel",
+      "source_hash": "sha256:4091d1b7da47bfdd54bb0753f4e260246065808c9352ea7c630be56966d66be8",
+      "source_anchor": "export function marchLevel(field: Float32Array, n: number, step: number, level: number): Seg[] {"
+    },
+    {
+      "item": "stitchSegments",
+      "reviewed": true,
+      "intent": "按网格边结构编号建立邻接表并双向遍历，将单层等值线散段无缝拼接成连续折线链。",
+      "source_span": [
+        135,
+        184
+      ],
+      "tree_path": "fn.stitchSegments",
+      "source_hash": "sha256:f3d2818bb7766f3e834488d7714dc83178eadaf72889dc69f2bd91d4349551a2",
+      "source_anchor": "export function stitchSegments(segs: readonly Seg[]): Pt[][] {"
+    },
+    {
+      "item": "simplify",
+      "reviewed": true,
+      "intent": "按点到前后端点弦线的垂直偏离阈值 eps 顺序剔除共线冗余中间点，在不损失明显拐角前提下压缩路径命令数。",
+      "source_span": [
+        193,
+        209
+      ],
+      "tree_path": "fn.simplify",
+      "source_hash": "sha256:1714a84ead2c8f5f4144132471e9a87696eb2bae971b82b55bdd2dafad440cb7",
+      "source_anchor": "function simplify(pts: readonly Pt[], eps: number): Pt[] {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "contour 生成器 build 方法：基于 seed 构造 2D fBm 高度场，按 peaks 幂次塑形并归一化到 [0, 1]，逐层执行 marching squares、串线与简化后输出 strokeOnly 折线路径。",
+      "source_span": [
+        230,
+        281
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:ba913e9a3fa153cb20f523751c1918dc40023d3e7c2042c759d20ca0702581b4",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "CONTOUR_GENERATORS",
+      "reviewed": true,
+      "intent": "等高线生成器导出列表（contour）。",
+      "source_span": [
+        284,
+        284
+      ],
+      "source_hash": "sha256:ffa48bcbeb91aeed44f569103ee0460fb4985f8669f5ccf21406197db9d5503d",
+      "source_anchor": "export const CONTOUR_GENERATORS: SvgGenSpec[] = [contour];"
+    }
+  ]
+}

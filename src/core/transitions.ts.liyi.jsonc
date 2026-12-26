@@ -1,0 +1,245 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/transitions.ts",
+  "specs": [
+    {
+      "item": "ADJACENT_EPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        49
+      ],
+      "source_hash": "sha256:9a8a2e2dae5235094bf983a9fff826f5fd6b9d286d9ba9e36c4f0620a40c37a8",
+      "source_anchor": "export const ADJACENT_EPS = 1e-6;"
+    },
+    {
+      "item": "MIN_TRANSITION_DURATION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        55,
+        55
+      ],
+      "source_hash": "sha256:3c0ee76e2633ba1e2c6b122d06f75a6a5e91b8f30e7c25a16202cbc0e280b365",
+      "source_anchor": "export const MIN_TRANSITION_DURATION = 0.05;"
+    },
+    {
+      "item": "TransitionSide",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        57,
+        57
+      ],
+      "tree_path": "type.TransitionSide",
+      "source_hash": "sha256:9bceedfd2f5f78ef8a17e2e17a3f301f5aebc6dbc7b02c975645fad263e7409b",
+      "source_anchor": "export type TransitionSide = 'in' | 'out';"
+    },
+    {
+      "item": "clampTransitionDuration",
+      "reviewed": true,
+      "intent": "转场时长的唯一钳制入口：下限保底为 MIN_TRANSITION_DURATION（非有限值同此），max > 0 时再夹到不超过 max；max <= 0 时不压回上限以免片段暂短时丢失用户原值。",
+      "source_span": [
+        65,
+        70
+      ],
+      "tree_path": "fn.clampTransitionDuration",
+      "source_hash": "sha256:ef4190438673c54e112078056abe81007fc45539f493608eb52635a684e045ca",
+      "source_anchor": "export function clampTransitionDuration(requested: number, max: number): number {"
+    },
+    {
+      "item": "lengthOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        73,
+        75
+      ],
+      "tree_path": "fn.lengthOf",
+      "source_hash": "sha256:e06583f68c3524f4e68a86e1bf8e0745dff6450e5e932cfdd553801154b8ac72",
+      "source_anchor": "function lengthOf(c: { start: number; end: number }): number {"
+    },
+    {
+      "item": "sourceAt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        77,
+        80
+      ],
+      "tree_path": "fn.sourceAt",
+      "source_hash": "sha256:50322b113aaeb3e4aa0f0b55ac092bf863b440fa69b17051bddf8d69ae3a14e0",
+      "source_anchor": "function sourceAt(track: VisualTrack, index: number): SourceClip | null {"
+    },
+    {
+      "item": "refOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        82,
+        84
+      ],
+      "tree_path": "fn.refOf",
+      "source_hash": "sha256:e635a77633d396138c273a557f248582efb1f6dea821aad01e544cc8ee49c42a",
+      "source_anchor": "function refOf(clip: SourceClip, side: TransitionSide) {"
+    },
+    {
+      "item": "adjacentSource",
+      "reviewed": true,
+      "intent": "查找同轨紧邻的上/下一个 SourceClip（边界容差 ADJACENT_EPS）；不紧邻或邻居非源片段则返回 null（按全透明层处理）。",
+      "source_span": [
+        92,
+        103
+      ],
+      "tree_path": "fn.adjacentSource",
+      "source_hash": "sha256:603336f808a3ab4fa47d0e271729aa20faca01c8e67fbebcdfc12c4ce9f4fc1a",
+      "source_anchor": "export function adjacentSource(track: VisualTrack, index: number, side: TransitionSide): SourceClip | null {"
+    },
+    {
+      "item": "halfIn",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        108,
+        113
+      ],
+      "tree_path": "fn.halfIn",
+      "source_hash": "sha256:b45325625a8f895a5b8a4e8d8c1e497d45ad05ea59044daabd8bb6e1a2c8aff8",
+      "source_anchor": "function halfIn(track: VisualTrack, index: number): number {"
+    },
+    {
+      "item": "halfOut",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        115,
+        117
+      ],
+      "tree_path": "fn.halfOut",
+      "source_hash": "sha256:c1ca4090b4775a3ce3d85606fff214e3714405ad64f1577cabf8bc1369cfc3a2",
+      "source_anchor": "function halfOut(clip: SourceClip | null): number {"
+    },
+    {
+      "item": "headUsed",
+      "reviewed": true,
+      "intent": "计算片段头部已被占用的半窗总长（自身未被遮蔽的入场半窗 + 前一紧邻片段可落地的出场半窗），防止相邻转场窗口重叠。",
+      "source_span": [
+        126,
+        133
+      ],
+      "tree_path": "fn.headUsed",
+      "source_hash": "sha256:8f710f783921cfd9c0a7aa419af5a16e30db935dfe04ec06d444cafdf5b038f0",
+      "source_anchor": "function headUsed(track: VisualTrack, index: number): number {"
+    },
+    {
+      "item": "isTransitionInShadowed",
+      "reviewed": true,
+      "intent": "判定入场转场是否被同一边界上紧邻前一段可落地的出场转场接管遮蔽；前一段出场放不下时不遮蔽。",
+      "source_span": [
+        141,
+        148
+      ],
+      "tree_path": "fn.isTransitionInShadowed",
+      "source_hash": "sha256:b6f631eb330d2fe018cee59aa6d991641db8aa62e40f37e61e92a7dd94881bb7",
+      "source_anchor": "export function isTransitionInShadowed(track: VisualTrack, index: number): boolean {"
+    },
+    {
+      "item": "outCut",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        151,
+        153
+      ],
+      "tree_path": "fn.outCut",
+      "source_hash": "sha256:b7289400d4e5b1ecb3e0784f8b2ac0d93e07e763589203b520a2d5715662846f",
+      "source_anchor": "function outCut(track: VisualTrack, index: number): CutResult {"
+    },
+    {
+      "item": "CutResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        156,
+        171
+      ],
+      "tree_path": "type.CutResult",
+      "source_hash": "sha256:95c4080b7793d9671af2f4f767e136c9f7769a20f2018c5a46db08be412562c4",
+      "source_anchor": "export type CutResult ="
+    },
+    {
+      "item": "transitionCut",
+      "reviewed": true,
+      "intent": "计算片段边界的转场几何与最大可用窗口总长（不要求转场引用已存在），入场被遮蔽返回 shadowed，无可用空间返回 too-short；单侧空档时入场窗口不得早于 0。",
+      "source_span": [
+        179,
+        216
+      ],
+      "tree_path": "fn.transitionCut",
+      "source_hash": "sha256:574122ce6012aa7d47628e960d5792067de72b25abadfbcb35fec3acd35dfa51",
+      "source_anchor": "export function transitionCut(track: VisualTrack, index: number, side: TransitionSide = 'out'): CutResult {"
+    },
+    {
+      "item": "transitionMaxDuration",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        219,
+        226
+      ],
+      "tree_path": "fn.transitionMaxDuration",
+      "source_hash": "sha256:8edf4313514840b8bae72f7f269f3fa65db91e4451af08144147730978e07f5a",
+      "source_anchor": "export function transitionMaxDuration("
+    },
+    {
+      "item": "ResolvedTransition",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        234,
+        243
+      ],
+      "tree_path": "interface.ResolvedTransition",
+      "source_hash": "sha256:165e12cb619fcb0f86bf6ec4611376698c993a74c50ad94b5f852f7a0749e131",
+      "source_anchor": "export interface ResolvedTransition {"
+    },
+    {
+      "item": "TransitionWindow",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        246,
+        250
+      ],
+      "tree_path": "interface.TransitionWindow",
+      "source_hash": "sha256:20542d68882ce4402412d1c318d2fb26d03feeaee63d5ec3cd1b952a3aab23ee",
+      "source_anchor": "export interface TransitionWindow extends ResolvedTransition {"
+    },
+    {
+      "item": "resolveTransition",
+      "reviewed": true,
+      "intent": "结合边界几何上限与存储转场参数解析实际生效的窗口总长；无转场或边界无法落地返回 null。",
+      "source_span": [
+        253,
+        276
+      ],
+      "tree_path": "fn.resolveTransition",
+      "source_hash": "sha256:366578dfc99fe8d6ceda352c2478346496fbb11bd08af1d235a30cd33a214186",
+      "source_anchor": "export function resolveTransition("
+    },
+    {
+      "item": "transitionAt",
+      "reviewed": true,
+      "intent": "判定工程时刻 t 是否命中左闭右开转场窗口 [start, end) 并计算 [0, 1) 归一化进度，未命中返回 null。",
+      "source_span": [
+        284,
+        299
+      ],
+      "tree_path": "fn.transitionAt",
+      "source_hash": "sha256:ad29b4b35675d75dfd6f2f99bbb2949440b445bc1c0b9b40e6ecae36b8d98475",
+      "source_anchor": "export function transitionAt("
+    }
+  ]
+}

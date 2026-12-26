@@ -1,0 +1,139 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shape-convert.ts",
+  "specs": [
+    {
+      "item": "convertShapeToPath",
+      "reviewed": true,
+      "intent": "就地将参数化图形转为 0..100 authored 坐标的 shape:'svg' 路径：经 shapeGeometry 取几何后缩放归一化并保留 evenOdd 洞规则，同时清空 radius/sides/waist/inner/angle/corners/gen。",
+      "source_span": [
+        48,
+        79
+      ],
+      "tree_path": "fn.convertShapeToPath",
+      "source_hash": "sha256:c0afc61f3d6855b2eaf6771d43e912ad261a8241af8d2f45107abf0318937724",
+      "source_anchor": "export function convertShapeToPath(el: ShapeElement): boolean {"
+    },
+    {
+      "item": "booleanResultFrom",
+      "reviewed": true,
+      "intent": "基于源图形样式构建布尔/拆分产物 ShapeElement：路径写入 0..100 authored、旋转置 0、清除翻转/参数/evenOdd/freehand/animations，并按 keepGroup 决定是否保留 groupId。",
+      "source_span": [
+        90,
+        126
+      ],
+      "tree_path": "fn.booleanResultFrom",
+      "source_hash": "sha256:3b686b443c8914b4248a87e7e886b21f24e6feb02c10efcb73eb695fea247810",
+      "source_anchor": "export function booleanResultFrom("
+    },
+    {
+      "item": "operands",
+      "reviewed": true,
+      "intent": "筛选未锁定且在 ids 中的图形元素，保持文档 z 序（底→顶）。",
+      "source_span": [
+        129,
+        134
+      ],
+      "tree_path": "fn.operands",
+      "source_hash": "sha256:4fbbadb5bffbe5537508e17925ce40c885c5471aa2b5059d0ebd8ca2386fe171",
+      "source_anchor": "function operands(doc: TypographyDocument, ids: readonly string[]): ShapeElement[] {"
+    },
+    {
+      "item": "spliceAt",
+      "reviewed": true,
+      "intent": "从文档移除参与运算的旧元素并在原最顶层操作数所在 z 位置插入新生成图形。",
+      "source_span": [
+        137,
+        143
+      ],
+      "tree_path": "fn.spliceAt",
+      "source_hash": "sha256:8dc5ba8a65288aab3f65f50d6fabb7f128fb30009b7d5b0bda88475a93d047d3",
+      "source_anchor": "function spliceAt(doc: TypographyDocument, ids: Set<string>, topId: string, fresh: ShapeElement[]): void {"
+    },
+    {
+      "item": "applyBoolean",
+      "reviewed": true,
+      "intent": "对至少 2 个未锁定图形执行布尔运算（差集以最底层为被减数），结果为空不改文档返回 null；成功则替换并清 groupId 返回新元素 id。",
+      "source_span": [
+        152,
+        168
+      ],
+      "tree_path": "fn.applyBoolean",
+      "source_hash": "sha256:becac4651b81a49c4d162b3b40684f525c8a81f199ed7d69ccacc4ae10437f1a",
+      "source_anchor": "export function applyBoolean("
+    },
+    {
+      "item": "applyDivide",
+      "reviewed": true,
+      "intent": "调用 dividePolygons 将至少 2 个图形切分为互不重叠的面片，每片继承最上层覆盖操作数的外观并保留 groupId，替换原操作数返回新 id 列表。",
+      "source_span": [
+        177,
+        190
+      ],
+      "tree_path": "fn.applyDivide",
+      "source_hash": "sha256:a9f1fb8fe4dbcb1874d844dc0c6e9e0898823f9d85c554fa593b6e978113fc6e",
+      "source_anchor": "export function applyDivide(doc: TypographyDocument, ids: readonly string[]): string[] {"
+    },
+    {
+      "item": "buildTextOutlineShapes",
+      "reviewed": true,
+      "intent": "将 outlineTextElement 产出的轮廓项转为 ShapeElement 数组：字形/装饰线为像素坐标路径（pathUnit:'px'、clipFrame:true）且带文字阴影+元素阴影与实线字形描边；box 为矩形底框仅带元素阴影；首项沿用原 id、动画各自换新 id。",
+      "source_span": [
+        201,
+        267
+      ],
+      "tree_path": "fn.buildTextOutlineShapes",
+      "source_hash": "sha256:582dd2f66737046409ee7b4ddd8f203db8111c588bd7f9806d23de68efc6999f",
+      "source_anchor": "export function buildTextOutlineShapes("
+    },
+    {
+      "item": "applyTextToPath",
+      "reviewed": true,
+      "intent": "用文字转路径产物就地替换文档中的源文本元素；产物多于 1 个且源元素未成组时自动包裹一个 padding=0 的组合。",
+      "source_span": [
+        275,
+        298
+      ],
+      "tree_path": "fn.applyTextToPath",
+      "source_hash": "sha256:3a752b960315f59f45874dbaa2624f6c1f18c40bef8c73e55ae0670948fb51e2",
+      "source_anchor": "export function applyTextToPath("
+    },
+    {
+      "item": "canBoolean",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        301,
+        303
+      ],
+      "tree_path": "fn.canBoolean",
+      "source_hash": "sha256:767b20292102696d582c3dc01fc0a2c815f0e0052a82a1ead0a88a636ad81ae8",
+      "source_anchor": "export function canBoolean(doc: TypographyDocument, ids: readonly string[]): boolean {"
+    },
+    {
+      "item": "applyHandDrawn",
+      "reviewed": true,
+      "intent": "批量对选中的未锁定图形调用 handDrawnShape 转为手绘风格路径，返回实际被修改的元素 id 列表。",
+      "source_span": [
+        311,
+        323
+      ],
+      "tree_path": "fn.applyHandDrawn",
+      "source_hash": "sha256:793fb5189d640ef09d6e14d69e569af5d2c37ed7516fd938a3f7f40d55668119",
+      "source_anchor": "export function applyHandDrawn("
+    },
+    {
+      "item": "clipImagesToShape",
+      "reviewed": true,
+      "intent": "将未锁定图片元素就地替换为指定图形预设（排除 line）+ cover 模式 imageFill，保留原 id、框、混合/不透明度/动画/3D/阴影/虚化及组归属，返回成功转换的 id 列表。",
+      "source_span": [
+        337,
+        376
+      ],
+      "tree_path": "fn.clipImagesToShape",
+      "source_hash": "sha256:11f72076016145eaca996794805776620a38115b974214a0ef126aa7537e2451",
+      "source_anchor": "export function clipImagesToShape("
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tunnel.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:eb6fa9696fc96ed94573d53ffe8eb392176165236171c935f4688e633de17c45",
+      "source_anchor": "export const id = 'tunnel';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:19c4bff03d273848493ee5178409cd0fa5562252b47bd1315e655be20857e175",
+      "source_anchor": "export const nameKey = 'fx.tunnel';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义隧道反馈特效参数：向心缩放速率 zoom（0..1，默认 0.3）、旋转角速度 spin（-180..180°/s，默认 0）与历史衰减速率 decay（0..1，默认 0.2）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:b196fc75551e6f23213887b9d3cd018ddf32ba9a7099eb57976ffeb7131de5ea",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "curve.ts",
+  "specs": [
+    {
+      "item": "curve",
+      "reviewed": true,
+      "intent": "关键帧曲线编辑器中文文案表（curve.*），涵盖面板标题与折叠调整、参数分组（片段/生成器/three/特效/音频/其它）、空态与新建引导、插值模式（线性/阶梯/平滑/贝塞尔）、关键帧与手柄编辑撤销标签及交互提示。",
+      "source_span": [
+        9,
+        54
+      ],
+      "source_hash": "sha256:e43df5aae9294b56fdef4b6ad19f8738aec723fcc2ab4bade106e8941a236133",
+      "source_anchor": "export const curve = {"
+    }
+  ]
+}

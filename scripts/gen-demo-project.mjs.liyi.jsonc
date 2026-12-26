@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "gen-demo-project.mjs",
+  "specs": [
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "通过 Vite SSR 打包 src/core/demo-project.ts 并执行其导出的 demoProjectJson()，仅当序列化文本与现有内容不同时才写入 src/demo/builtin-default/project.json。",
+      "source_span": [
+        19,
+        60
+      ],
+      "source_hash": "sha256:d3e8b1b9fe2a29de20be03f117e716393fc5ab307e0d25c9f504aceb41bbb376",
+      "source_anchor": "const REPO_ROOT = realpathSync.native(fileURLToPath(new URL('..', import.meta.url)));"
+    }
+  ]
+}

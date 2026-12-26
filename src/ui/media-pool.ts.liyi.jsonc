@@ -1,0 +1,352 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "media-pool.ts",
+  "specs": [
+    {
+      "item": "PoolItem",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        44,
+        83
+      ],
+      "tree_path": "interface.PoolItem",
+      "source_hash": "sha256:eb9cc3fca4ca3385e5091995a105562bed661c6124ce5a2977370c69e0445543",
+      "source_anchor": "export interface PoolItem {"
+    },
+    {
+      "item": "PoolSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        91,
+        92
+      ],
+      "tree_path": "type.PoolSource",
+      "source_hash": "sha256:48bc7d8b99c9e22a146884e00c776797df1788de86a0993b1a20ccc9045330eb",
+      "source_anchor": "type PoolSource = Pick<AssetStore, 'ids' | 'input' | 'size'> &"
+    },
+    {
+      "item": "sourcePathOf",
+      "reviewed": true,
+      "intent": "从资产仓读取本机原文件路径，将浏览器 fsa: 句柄键过滤为 null。",
+      "source_span": [
+        95,
+        98
+      ],
+      "tree_path": "fn.sourcePathOf",
+      "source_hash": "sha256:3dc16d0b1547822dda866a42ef790080dc726301214647aa17f9e3bf80d3d641",
+      "source_anchor": "function sourcePathOf(store: PoolSource, id: string): string | null {"
+    },
+    {
+      "item": "buildPoolItems",
+      "reviewed": true,
+      "intent": "合并 Project.assets 声明与 AssetStore 运行期字节状态生成媒体池列表（过滤非媒体类型如 lut，补全未提交中间态条目与缺失/引用/过期标记及视频预剪辑范围）。",
+      "source_span": [
+        100,
+        156
+      ],
+      "tree_path": "fn.buildPoolItems",
+      "source_hash": "sha256:9222c4a3afe452308bb1902a666d7dd814b3ac949b40f4d82312cab50ce1de31",
+      "source_anchor": "export function buildPoolItems("
+    },
+    {
+      "item": "PoolKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        159,
+        159
+      ],
+      "tree_path": "type.PoolKind",
+      "source_hash": "sha256:17afcdb848d218adaeebf5dbe819b13cf4f9da9c5a171425470da86e9c647d00",
+      "source_anchor": "export type PoolKind = MediaKind;"
+    },
+    {
+      "item": "isPoolKind",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        161,
+        163
+      ],
+      "tree_path": "fn.isPoolKind",
+      "source_hash": "sha256:e94551c1db0855fa474e77c4af86d7587ca499166cbb45ac8642dcfcc57efc97",
+      "source_anchor": "export function isPoolKind(kind: string): kind is PoolKind {"
+    },
+    {
+      "item": "ASSET_DRAG_MIME",
+      "reviewed": true,
+      "intent": "媒体池条目拖放载荷的自定义 MIME 类型，供时间轴 dragover 阶段精准识别。",
+      "source_span": [
+        174,
+        174
+      ],
+      "source_hash": "sha256:556e73b4c419767565b97ba92421f6fdf7882abe6044a49d716145e5b4b4d2be",
+      "source_anchor": "export const ASSET_DRAG_MIME = 'application/x-artmatic-asset';"
+    },
+    {
+      "item": "POOL_KINDS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        177,
+        177
+      ],
+      "source_hash": "sha256:d7bff77e51796b67a4b2f2bc6d045da333123c20c782da9358d60e4448f6457b",
+      "source_anchor": "export const POOL_KINDS = ['video', 'image', 'audio'] as const satisfies readonly PoolKind[];"
+    },
+    {
+      "item": "PoolGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        179,
+        182
+      ],
+      "tree_path": "interface.PoolGroup",
+      "source_hash": "sha256:23461bd99ab0a9a4c20853bb8c78b2f20180ca9c38f6f3d8c4e9e42d3b82bd23",
+      "source_anchor": "export interface PoolGroup {"
+    },
+    {
+      "item": "groupPool",
+      "reviewed": true,
+      "intent": "按 video -> image -> audio 固定顺序分组并剔除空组。",
+      "source_span": [
+        185,
+        190
+      ],
+      "tree_path": "fn.groupPool",
+      "source_hash": "sha256:0e62adff0eaf9152bbd800353a45b170a7edf3d509606ae8e7a3f2c00c829b2c",
+      "source_anchor": "export function groupPool(items: readonly PoolItem[]): PoolGroup[] {"
+    },
+    {
+      "item": "PoolView",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        194,
+        194
+      ],
+      "tree_path": "type.PoolView",
+      "source_hash": "sha256:a09e4fa2acd96c8f9c96e064e25021304bcb9f170bc4a68b4e636fefd2769c0e",
+      "source_anchor": "export type PoolView = 'thumbs' | 'compact';"
+    },
+    {
+      "item": "PoolSort",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        203,
+        203
+      ],
+      "tree_path": "type.PoolSort",
+      "source_hash": "sha256:2afd0c33140994bed9acba9707ea4f3858eb345df1ad1157917df4a8c8eecc57",
+      "source_anchor": "export type PoolSort = 'added' | 'name' | 'size' | 'modified' | 'duration';"
+    },
+    {
+      "item": "POOL_SORTS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        205,
+        205
+      ],
+      "source_hash": "sha256:a46f2044aeb725a9ce7509487d7b304686f5daf8a9b3293052e65ce5baae0afe",
+      "source_anchor": "export const POOL_SORTS: readonly PoolSort[] = ['added', 'name', 'size', 'modified', 'duration'];"
+    },
+    {
+      "item": "filterPoolItems",
+      "reviewed": true,
+      "intent": "按展示名、原始文件名、id 及可注入的拼音检索串执行大小写不敏感包含匹配，查询长度 >= 2 时额外启用子序列匹配。",
+      "source_span": [
+        220,
+        236
+      ],
+      "tree_path": "fn.filterPoolItems",
+      "source_hash": "sha256:8d3ded906b6c57ba00180219245b6b598fb0866d0cd95d356659d55bf4d3936e",
+      "source_anchor": "export function filterPoolItems("
+    },
+    {
+      "item": "subsequence",
+      "reviewed": true,
+      "intent": "大小写不敏感判断 q 是否为 text 的按序字符子序列。",
+      "source_span": [
+        239,
+        246
+      ],
+      "tree_path": "fn.subsequence",
+      "source_hash": "sha256:2a79d746202652055306b254558e41515086857231bea6d89ebaba722cd0079c",
+      "source_anchor": "function subsequence(text: string, q: string): boolean {"
+    },
+    {
+      "item": "sortPoolItems",
+      "reviewed": true,
+      "intent": "对媒体池条目执行稳定排序（added 保持导入序；name 中文排序；size/modified 降序且 null 置后；duration 按时间轴已用总时长降序）。",
+      "source_span": [
+        255,
+        281
+      ],
+      "tree_path": "fn.sortPoolItems",
+      "source_hash": "sha256:f2e1fe798a0213c0a95ab28894280cc38c296ba3966cbb9343222c6aae22f345",
+      "source_anchor": "export function sortPoolItems("
+    },
+    {
+      "item": "modifiedOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        284,
+        286
+      ],
+      "tree_path": "fn.modifiedOf",
+      "source_hash": "sha256:5630e51e7ae86f7a569a9e532cd4639dc67c32752b71ba82eae3cf23f734697b",
+      "source_anchor": "function modifiedOf(it: PoolItem): number | null {"
+    },
+    {
+      "item": "descNullable",
+      "reviewed": true,
+      "intent": "可空数值的降序比较器，null 值统一排在非空值之后。",
+      "source_span": [
+        289,
+        294
+      ],
+      "tree_path": "fn.descNullable",
+      "source_hash": "sha256:050c1f616cb952076ba2386eac6ce08ffc4fe844f16a87b181cbc0dd04d46b51",
+      "source_anchor": "function descNullable(a: number | null, b: number | null): number {"
+    },
+    {
+      "item": "poolItemById",
+      "reviewed": true,
+      "intent": "复用 buildPoolItems 按 id 查找单条合成后的媒体池条目。",
+      "source_span": [
+        302,
+        308
+      ],
+      "tree_path": "fn.poolItemById",
+      "source_hash": "sha256:f8f7baef20005fd97d7f817ef9faaeccd1225916f35bd4284382289085d69cb3",
+      "source_anchor": "export function poolItemById("
+    },
+    {
+      "item": "AssetUsage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        313,
+        318
+      ],
+      "tree_path": "interface.AssetUsage",
+      "source_hash": "sha256:eabcee8b3e1cf8b4031a8c919e26b2b3866d45b9c3e6019c1961d9ef94629d74",
+      "source_anchor": "export interface AssetUsage {"
+    },
+    {
+      "item": "clipsUsingAsset",
+      "reviewed": true,
+      "intent": "遍历工程所有轨道与片段，收集引用指定 assetId 的片段列表（供媒体池删前引用检查）。",
+      "source_span": [
+        327,
+        337
+      ],
+      "tree_path": "fn.clipsUsingAsset",
+      "source_hash": "sha256:72cfd6d5516445c52ebf7679be0b5e80f4ab93f0d32e67b4e3d06f3c9eecc0ba",
+      "source_anchor": "export function clipsUsingAsset(project: Project, assetId: string): AssetUsage[] {"
+    },
+    {
+      "item": "clipAssetId",
+      "reviewed": true,
+      "intent": "提取音频或图片/视频源片段引用的素材 ID，其余片段类型返回 null。",
+      "source_span": [
+        345,
+        351
+      ],
+      "tree_path": "fn.clipAssetId",
+      "source_hash": "sha256:b00a3749b51c82f3a34c26138ac100a94ee617585baae3ed2465eb0ad7b41c0c",
+      "source_anchor": "export function clipAssetId(clip: AnyClip): string | null {"
+    },
+    {
+      "item": "assetUsageSeconds",
+      "reviewed": true,
+      "intent": "汇总每条素材在时间轴上所有引用片段的累计时长（秒）。",
+      "source_span": [
+        354,
+        364
+      ],
+      "tree_path": "fn.assetUsageSeconds",
+      "source_hash": "sha256:efc75ef38e8b4f316cf5f5c20fdceb033c357226cf16a53c4167814916b2eb32",
+      "source_anchor": "export function assetUsageSeconds(project: Project): Map<string, number> {"
+    },
+    {
+      "item": "kindOfFile",
+      "reviewed": true,
+      "intent": "优先依据 MIME 前缀（video/image/audio），其次依据文件扩展名映射表识别可导入媒体类别，不认识返回 null。",
+      "source_span": [
+        401,
+        408
+      ],
+      "tree_path": "fn.kindOfFile",
+      "source_hash": "sha256:6e185e9f61962ab7f9229a7d20cba8fdef6acfe6f8ae19c4f4e2119bbec81b37",
+      "source_anchor": "export function kindOfFile(name: string, mime: string): PoolKind | null {"
+    },
+    {
+      "item": "stillLength",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        418,
+        420
+      ],
+      "tree_path": "fn.stillLength",
+      "source_hash": "sha256:7e45dab453f4d99430179812a4f9169f92d769d94184979091af3fab150d3e95",
+      "source_anchor": "export function stillLength(grid: BeatGrid): number {"
+    },
+    {
+      "item": "clipLength",
+      "reviewed": true,
+      "intent": "计算新片段默认时长：带预剪辑范围的视频取 rangeDurationSec（至少 1 帧），图片取 4 拍，音视频默认取 durationSec（下限 0.1s）。",
+      "source_span": [
+        428,
+        439
+      ],
+      "tree_path": "fn.clipLength",
+      "source_hash": "sha256:0f16f450ab7745f56db468f25aa58a3cc0e612c6ac1892e649431d18e6f1750e",
+      "source_anchor": "function clipLength("
+    },
+    {
+      "item": "clipForAsset",
+      "reviewed": true,
+      "intent": "将可用 PoolItem 构造为对应片段（缺失返回 null）：音频为 AudioClip，图片为 fit='contain' 的 SourceClip，视频应用预剪辑 srcIn 且 fit='cover'。",
+      "source_span": [
+        448,
+        496
+      ],
+      "tree_path": "fn.clipForAsset",
+      "source_hash": "sha256:6a6ff0c9fae494e8bf47a11436a5407b8da72696adc0859c9df18a23ea6dde50",
+      "source_anchor": "export function clipForAsset("
+    },
+    {
+      "item": "InsertOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        498,
+        510
+      ],
+      "tree_path": "interface.InsertOptions",
+      "source_hash": "sha256:ffa73d137d6d2282937fb90d57538622df0938f7516a4309d559cbc91ca05ea7",
+      "source_anchor": "export interface InsertOptions {"
+    },
+    {
+      "item": "insertAssetClip",
+      "reviewed": true,
+      "intent": "按指定或激活的预剪辑范围构造片段，优先放入兼容的 preferredTrackId 或首个可用同类型轨道（无可用轨道时先补建新轨），提交 addClip 并返回新片段 id。",
+      "source_span": [
+        519,
+        547
+      ],
+      "tree_path": "fn.insertAssetClip",
+      "source_hash": "sha256:3d68e228eb8c5302a760d946bf67050f7d0b1bec27d78a2888477564eb44c6c9",
+      "source_anchor": "export function insertAssetClip("
+    }
+  ]
+}

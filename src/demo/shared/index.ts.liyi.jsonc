@@ -1,0 +1,137 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "index.ts",
+  "specs": [
+    {
+      "item": "DEMO_MASCOT_ID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:46990887870bf1824c5944af67d8445948938958a0b63da8ae09de726a05933d",
+      "source_anchor": "export const DEMO_MASCOT_ID = 'demo-mascot';"
+    },
+    {
+      "item": "SharedAssetSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        26,
+        29
+      ],
+      "tree_path": "type.SharedAssetSource",
+      "source_hash": "sha256:918eda49ce062747e55c2bcda11bed18b0828a51b6015127d530dbad92e97059",
+      "source_anchor": "export type SharedAssetSource ="
+    },
+    {
+      "item": "SharedAssetDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        42
+      ],
+      "tree_path": "interface.SharedAssetDef",
+      "source_hash": "sha256:1b5ae77328d047daa35a1ce566543b580db1e67f37e855f5aaa8d9c4ad6b7636",
+      "source_anchor": "export interface SharedAssetDef {"
+    },
+    {
+      "item": "fetchBytes",
+      "reviewed": true,
+      "intent": "fetch 指定资源 URL 并将响应体读取为 Uint8Array，非 2xx 响应时抛出错误。",
+      "source_span": [
+        44,
+        48
+      ],
+      "tree_path": "fn.fetchBytes",
+      "source_hash": "sha256:c3a92975146a11bdc8f9ab90315776602838e411555d7ec7fad83d6e7d7f2735",
+      "source_anchor": "async function fetchBytes(url: string): Promise<Uint8Array> {"
+    },
+    {
+      "item": "SHARED_ASSETS",
+      "reviewed": true,
+      "intent": "范例库共享素材注册表，定义随包共享素材（程序生成的演示节拍 demo-song 与打包图片 demo-mascot）的元数据与加载方式。",
+      "source_span": [
+        57,
+        74
+      ],
+      "source_hash": "sha256:c4956c86c4cd2fd15d7ec106d8210b7d7f63597d79ba8ffd842dd0cc8202a44d",
+      "source_anchor": "export const SHARED_ASSETS: Record<string, SharedAssetDef> = {"
+    },
+    {
+      "item": "isSharedAsset",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        78
+      ],
+      "tree_path": "fn.isSharedAsset",
+      "source_hash": "sha256:a43dba6af55043cc23101d06a86209dc13b70a1d369cb16f504f8a23036f1870",
+      "source_anchor": "export function isSharedAsset(id: string): boolean {"
+    },
+    {
+      "item": "allSharedAssetIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        81,
+        83
+      ],
+      "tree_path": "fn.allSharedAssetIds",
+      "source_hash": "sha256:42daf116559a8daeb10314804c37f5310c1b7201181aaa4f3dc10fd569218953",
+      "source_anchor": "export function allSharedAssetIds(): string[] {"
+    },
+    {
+      "item": "declareSharedAssets",
+      "reviewed": true,
+      "intent": "将指定共享素材的展示元数据补全进目标工程的 assets 表（仅补充缺失键，不覆盖工程已有声明）。",
+      "source_span": [
+        93,
+        107
+      ],
+      "tree_path": "fn.declareSharedAssets",
+      "source_hash": "sha256:b0573237a69b047cc8156b878343a1203c83610f5fe81e4a4aa85584885c3557",
+      "source_anchor": "export function declareSharedAssets("
+    },
+    {
+      "item": "displayNameOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        109,
+        111
+      ],
+      "tree_path": "fn.displayNameOf",
+      "source_hash": "sha256:720b9ff63dd49162f549f5734c91a43beb7d363331362aef1c0c28d0d413eba5",
+      "source_anchor": "function displayNameOf(def: SharedAssetDef): string {"
+    },
+    {
+      "item": "loadSharedAudio",
+      "reviewed": true,
+      "intent": "按需合成并缓存 generated-audio 类型共享素材的 AudioBuffer（失败时清除缓存以便重试），非音频或未知 id 返回 null。",
+      "source_span": [
+        120,
+        132
+      ],
+      "tree_path": "fn.loadSharedAudio",
+      "source_hash": "sha256:fa57515cd9325f30e021d97758296e372fc9c77ad94480198c6ae419666114a9",
+      "source_anchor": "export function loadSharedAudio(id: string): Promise<AudioBuffer | null> {"
+    },
+    {
+      "item": "registerSharedAssets",
+      "reviewed": true,
+      "intent": "将指定共享素材登记进会话级 AssetStore（bytes 类拉取字节并计算指纹走 put，生成类走 putGenerated）；未知 id 或读取失败直接抛错。",
+      "source_span": [
+        140,
+        160
+      ],
+      "tree_path": "fn.registerSharedAssets",
+      "source_hash": "sha256:ab381d34c3ec66bdd11de4011110e7109080d49b01af3814949f9ccbabc9986f",
+      "source_anchor": "export async function registerSharedAssets("
+    }
+  ]
+}

@@ -1,0 +1,565 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "runtime.ts",
+  "specs": [
+    {
+      "item": "REVEAL_FRAG",
+      "reviewed": true,
+      "intent": "bake 型生成器共用的揭示着色器：结合 containUv 适配与 u_reveal 模式（0 纵坐标、1 横坐标、2 像素值）对 u_front 做阶跃裁剪，并按 u_bgMode 输出纯色混合或直通 alpha。",
+      "source_span": [
+        64,
+        87
+      ],
+      "source_hash": "sha256:f304e25553a750b0677b169e1a7614c7977d16ba31c87de6898e5635aa7aeb3d",
+      "source_anchor": "const REVEAL_FRAG = `#version 300 es"
+    },
+    {
+      "item": "SimEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        89,
+        116
+      ],
+      "tree_path": "interface.SimEntry",
+      "source_hash": "sha256:5e00baf86eaa4d119279c08d9516d3ed2d42f76b32baaceef0acb4aa25c2b205",
+      "source_anchor": "interface SimEntry {"
+    },
+    {
+      "item": "GpuSimEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        124,
+        126
+      ],
+      "tree_path": "type.GpuSimEntry",
+      "source_hash": "sha256:e012051418ba4534d7ed6ffd126ddf7028e8c41dda91b0c855b7959217a185f6",
+      "source_anchor": "type GpuSimEntry = Omit<SimEntry, 'handle' | 'tex' | 'channels'> & {"
+    },
+    {
+      "item": "ParticleRuntimeDiagnostics",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        129,
+        137
+      ],
+      "tree_path": "interface.ParticleRuntimeDiagnostics",
+      "source_hash": "sha256:691142e4f51eb4bf84bb67dc95f8a3fec77ffb70706c2c9e22f1cadd4260df44",
+      "source_anchor": "export interface ParticleRuntimeDiagnostics {"
+    },
+    {
+      "item": "AlgoRuntimeStats",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        139,
+        149
+      ],
+      "tree_path": "interface.AlgoRuntimeStats",
+      "source_hash": "sha256:ddf889591d954cb027d151f062a3fb81daadedbf36abb71f337ae5a75436e2d7",
+      "source_anchor": "export interface AlgoRuntimeStats {"
+    },
+    {
+      "item": "BudgetedSim",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        155,
+        161
+      ],
+      "tree_path": "interface.BudgetedSim",
+      "source_hash": "sha256:3a91f4cd6f0113165cdc9ccdb7bb0f02c28b8d602dbc7cb8e8eb03fff49dd842",
+      "source_anchor": "interface BudgetedSim {"
+    },
+    {
+      "item": "SIM_TOKEN_FRAMES",
+      "reviewed": true,
+      "intent": "步进预算令牌桶允许积攒的最大帧数倍数（3），避免长时间积攒额度导致单帧大跳。",
+      "source_span": [
+        169,
+        169
+      ],
+      "source_hash": "sha256:099e1a8995017f30b06aec555675e9ba260e034d58d909d7c668e04abe50b0f7",
+      "source_anchor": "export const SIM_TOKEN_FRAMES = 3;"
+    },
+    {
+      "item": "SIM_CHUNK_STEPS",
+      "reviewed": true,
+      "intent": "分块步进的单块步数上限（8），防止单步耗时突变的模拟器在估算偏差下造成主线程长卡顿。",
+      "source_span": [
+        183,
+        183
+      ],
+      "source_hash": "sha256:d273c423e037ad5c8e77c8ed3efab9ed20d77c11919c6b33ad7dea46701761dc",
+      "source_anchor": "export const SIM_CHUNK_STEPS = 8;"
+    },
+    {
+      "item": "planSimStep",
+      "reviewed": true,
+      "intent": "纯函数步进规划器：回退时直接跳至 target 并清零令牌；前进时按令牌桶容量（budgetMs*SIM_TOKEN_FRAMES）与估算单步成本 planCost 计算本帧可负担的 show 帧号与剩余令牌。",
+      "source_span": [
+        213,
+        231
+      ],
+      "tree_path": "fn.planSimStep",
+      "source_hash": "sha256:c7b31be22dd5941e561c9f72d7cb6741bfdba5f3f61a43c0543d6f309743b5f1",
+      "source_anchor": "export function planSimStep("
+    },
+    {
+      "item": "planCost",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        234,
+        236
+      ],
+      "tree_path": "fn.planCost",
+      "source_hash": "sha256:759411934068430c13dc2ca5339968ddf0ba1704ade3bc4b6031fe6f78087f74",
+      "source_anchor": "function planCost(msPerStep: number): number {"
+    },
+    {
+      "item": "SCRUB_STEP_BUDGET_MS",
+      "reviewed": true,
+      "intent": "拖动播放头期间每帧允许的模拟步进预算（6 ms）。",
+      "source_span": [
+        245,
+        245
+      ],
+      "source_hash": "sha256:6775e25cf3c1660eb0620a914806fd373c9c7f3ecf9aa348fdc66349aa387e10",
+      "source_anchor": "export const SCRUB_STEP_BUDGET_MS = 6;"
+    },
+    {
+      "item": "SCRUB_CATCHUP_BUDGET_MS",
+      "reviewed": true,
+      "intent": "松手后追赶目标帧期间每帧允许的模拟步进预算（12 ms）。",
+      "source_span": [
+        246,
+        246
+      ],
+      "source_hash": "sha256:2a96e243d2448aca4f122bff9bdae7e615e4e47bd064a9b89f0a9e9eba702938",
+      "source_anchor": "export const SCRUB_CATCHUP_BUDGET_MS = 12;"
+    },
+    {
+      "item": "RecallProvider",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        257,
+        262
+      ],
+      "tree_path": "type.RecallProvider",
+      "source_hash": "sha256:45c8a7f5ce33995116e0d853b22187766e3d56f6e400e18043da227fe1657732",
+      "source_anchor": "export type RecallProvider = ("
+    },
+    {
+      "item": "AlgoRuntime",
+      "reviewed": true,
+      "intent": "算法生成器渲染期运行时：统一管理 bake 异步揭示、sim CPU 状态纹理上传与自定义/默认着色、gpu-sim 显存双缓冲步进渲染、realtime 异步编译与参数/音频/aux 纹理绑定、three 与 recall 宿主回调分发、交互步进预算与输出目标池 LRU 淘汰。",
+      "source_span": [
+        264,
+        1103
+      ],
+      "tree_path": "class.AlgoRuntime",
+      "source_hash": "sha256:52e890914ab991737f5829c5d4a9386214f365766e0cd4870f6dafcabd1d839c",
+      "source_anchor": "export class AlgoRuntime {"
+    },
+    {
+      "item": "AlgoRuntime::constructor",
+      "reviewed": true,
+      "intent": "保存 Kit 与 BakeClient 引用，计算安全 scratchUnit（最大纹理单元减一）并预编译 algo-reveal 与 algo-tint 基础着色程序。",
+      "source_span": [
+        335,
+        344
+      ],
+      "tree_path": "class.AlgoRuntime::method.constructor",
+      "source_hash": "sha256:fafe17d88cc948eab97def9205fd209acdf17cf09bf6e209130ea7a602a1fb1a",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "AlgoRuntime::setFeatureSource",
+      "reviewed": true,
+      "intent": "注入离线音频特征源并提取 musicSampler 供表达式求值绑定音频调制量。",
+      "source_span": [
+        346,
+        354
+      ],
+      "tree_path": "class.AlgoRuntime::method.setFeatureSource",
+      "source_hash": "sha256:70060b277e57743b28d2269b1b02aef96f2292e4ef3298fc425028db4d5c8511",
+      "source_anchor": "  setFeatureSource(source: AudioFeatureSource | null): void {"
+    },
+    {
+      "item": "AlgoRuntime::setSpectrumTextures",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        362,
+        364
+      ],
+      "tree_path": "class.AlgoRuntime::method.setSpectrumTextures",
+      "source_hash": "sha256:a59e6734e4a396f7dba2b8470879b69c631a14752889fc797cf7dedab6821d65",
+      "source_anchor": "  setSpectrumTextures(spectrum: SpectrumTextures | null): void {"
+    },
+    {
+      "item": "AlgoRuntime::setWaveformTextures",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        367,
+        369
+      ],
+      "tree_path": "class.AlgoRuntime::method.setWaveformTextures",
+      "source_hash": "sha256:3f4d02bdb512217a2bbe32b6fcc532562c603a3cd3d17649a23edd708b431ddc",
+      "source_anchor": "  setWaveformTextures(wave: WaveformTextures | null): void {"
+    },
+    {
+      "item": "AlgoRuntime::setAssetResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        378,
+        380
+      ],
+      "tree_path": "class.AlgoRuntime::method.setAssetResolver",
+      "source_hash": "sha256:4b13aa1508ada2145afa4fc1a6728701e9d1e2dc0c936fa54970ccd3f72e9710",
+      "source_anchor": "  setAssetResolver(fn: AssetResolver | null): void {"
+    },
+    {
+      "item": "AlgoRuntime::setAssetPixelsResolver",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        390,
+        392
+      ],
+      "tree_path": "class.AlgoRuntime::method.setAssetPixelsResolver",
+      "source_hash": "sha256:a58140b0cc3166fa02f0dca4b1280f59e281f0d6c436bfd0a315a0f391b82bfb",
+      "source_anchor": "  setAssetPixelsResolver(fn: AssetPixelsResolver | null): void {"
+    },
+    {
+      "item": "AlgoRuntime::setRecallProvider",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        400,
+        402
+      ],
+      "tree_path": "class.AlgoRuntime::method.setRecallProvider",
+      "source_hash": "sha256:64cb4818a3ddf1fe2af80b2d4ab94b63e1f829a704062f25f7bd706ace12a500",
+      "source_anchor": "  setRecallProvider(fn: RecallProvider | null): void {"
+    },
+    {
+      "item": "AlgoRuntime::setThreeSource",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        405,
+        407
+      ],
+      "tree_path": "class.AlgoRuntime::method.setThreeSource",
+      "source_hash": "sha256:b559ee54f00d74ff9e2a635e9cbd64a72e8f976cbc7bdd9c0883a2b80374e8e9",
+      "source_anchor": "  setThreeSource(fn: ThreeSourceProvider | null): void {"
+    },
+    {
+      "item": "AlgoRuntime::setStepBudget",
+      "reviewed": true,
+      "intent": "设置单帧模拟步进时间预算（ms），0 表示精确同步推进。",
+      "source_span": [
+        415,
+        417
+      ],
+      "tree_path": "class.AlgoRuntime::method.setStepBudget",
+      "source_hash": "sha256:457d9db7164f540454861d1c89142d0d5d9a738dc1efc31c82198fc40a14daac",
+      "source_anchor": "  setStepBudget(ms: number): void {"
+    },
+    {
+      "item": "AlgoRuntime::alignSims",
+      "reviewed": true,
+      "intent": "在 Renderer.onSeek() 后将所有 sim 与 gpu-sim 记账项标记为 needsAlign，防止跳帧后跳过 seek 复用错误句柄状态。",
+      "source_span": [
+        451,
+        454
+      ],
+      "tree_path": "class.AlgoRuntime::method.alignSims",
+      "source_hash": "sha256:613c94567434dd0e7f4f40b2007634f2e9f17a71ce4f1b8746cba300132513b6",
+      "source_anchor": "  alignSims(): void {"
+    },
+    {
+      "item": "AlgoRuntime::takeSimLag",
+      "reviewed": true,
+      "intent": "返回上一帧实际渲染过的模拟源中的最大帧滞后（target - frame）并清空 liveSims 集合。",
+      "source_span": [
+        473,
+        481
+      ],
+      "tree_path": "class.AlgoRuntime::method.takeSimLag",
+      "source_hash": "sha256:c8ff583dcc7ffeba0d895fec59966babe7b8a46f340a9f72a627d4fc4ed71ed6",
+      "source_anchor": "  takeSimLag(): number {"
+    },
+    {
+      "item": "AlgoRuntime::stepTo",
+      "reviewed": true,
+      "intent": "统一调度 sim 与 gpu-sim 的步进：记录活跃集，预算为 0 时直接精确 seek，否则经 planSimStep 与 advanceBudgeted 分块受限推进。",
+      "source_span": [
+        502,
+        523
+      ],
+      "tree_path": "class.AlgoRuntime::method.stepTo",
+      "source_hash": "sha256:fb02394e6218314b067fb0f8a53b25424980a8af3d6b062672794332a7c4a7b3",
+      "source_anchor": "  private stepTo(entry: BudgetedSim, simFrame: number, clipId: string): void {"
+    },
+    {
+      "item": "AlgoRuntime::advanceBudgeted",
+      "reviewed": true,
+      "intent": "按每块最多 SIM_CHUNK_STEPS 步分块推进模拟，每块检查 performance.now() 超时截止时间并用指数滑动平均更新 msPerStep。",
+      "source_span": [
+        525,
+        546
+      ],
+      "tree_path": "class.AlgoRuntime::method.advanceBudgeted",
+      "source_hash": "sha256:65abced84c2723e79ed3282eebc4c4d23d9a321d42b40fe119899ce82dc70f2d",
+      "source_anchor": "  private advanceBudgeted(entry: BudgetedSim, want: number): void {"
+    },
+    {
+      "item": "AlgoRuntime::resolve",
+      "reviewed": true,
+      "intent": "算法片段单帧求值主入口：按 generator def.kind 分派至 three 宿主回调、recall 回放回调、bake 缓存读取与 reveal pass、sim 状态哈希重建/对齐/步进/上传与 tint pass、gpu-sim 重建/对齐/aux 注入/步进/渲染，或 realtime 异步编译/aux 绑定/参数与音频绑定/全屏渲染。",
+      "source_span": [
+        548,
+        793
+      ],
+      "source_hash": "sha256:8efde6dc7abd94aa08c11c8b3ed041e6910074a69e35d9659a3667494d3d41f4",
+      "source_anchor": "  readonly resolve = ("
+    },
+    {
+      "item": "AlgoRuntime::makeCtx",
+      "reviewed": true,
+      "intent": "填充复用的音频特征结构体并构造传递给 setUniforms 与 gpu-sim 的 AlgoUniformCtx。",
+      "source_span": [
+        797,
+        811
+      ],
+      "tree_path": "class.AlgoRuntime::method.makeCtx",
+      "source_hash": "sha256:20a8681c6da94d739ea4368aeb14fafbf3675e65f9bd84fc0968db09bd636eac",
+      "source_anchor": "  private makeCtx("
+    },
+    {
+      "item": "AlgoRuntime::bindAux",
+      "reviewed": true,
+      "intent": "按声明的 auxTextures 绑定辅助纹理：复用字形图集、计算/缓存最多 2 张的 logo-sdf、或解析 asset-image 并触发缺失告警状态切换。",
+      "source_span": [
+        824,
+        851
+      ],
+      "tree_path": "class.AlgoRuntime::method.bindAux",
+      "source_hash": "sha256:2787e95c022691a4695e3966d3f1821263700a73e7e639a9f27b3dca39c48497",
+      "source_anchor": "  private bindAux("
+    },
+    {
+      "item": "AlgoRuntime::logoField",
+      "reviewed": true,
+      "intent": "计算或从容量为 2 的 LRU 缓存获取指定素材的 CPU 有符号距离场并上传为 R16F 纹理；素材未就绪或空串时使用占位图形轮廓并按 rev 对象身份失效。",
+      "source_span": [
+        864,
+        888
+      ],
+      "tree_path": "class.AlgoRuntime::method.logoField",
+      "source_hash": "sha256:25accc48985ae31bb5a8116c83b0cbb03847a2a717df1292b17128668ac86a0a",
+      "source_anchor": "  private logoField(assetId: string): AlgoAuxTexture {"
+    },
+    {
+      "item": "AlgoRuntime::uploadField",
+      "reviewed": true,
+      "intent": "切到 scratchUnit 后创建并上传 R16F 线性过滤 CLAMP_TO_EDGE 距离场纹理。",
+      "source_span": [
+        891,
+        904
+      ],
+      "tree_path": "class.AlgoRuntime::method.uploadField",
+      "source_hash": "sha256:3805a2f7ba16e32bfed23f822b89dc32477189b2d5110b874670a40200e97555",
+      "source_anchor": "  private uploadField(field: ReturnType<typeof buildLogoField>): AlgoAuxTexture {"
+    },
+    {
+      "item": "AlgoRuntime::discardTexture",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        906,
+        908
+      ],
+      "tree_path": "class.AlgoRuntime::method.discardTexture",
+      "source_hash": "sha256:d905bcafe0ef7e26bc3ee103ac7de1dfc560f027c47c1139ad99f24d52774f0f",
+      "source_anchor": "  private discardTexture(st: AlgoAuxTexture): void {"
+    },
+    {
+      "item": "AlgoRuntime::noteAssetMissing",
+      "reviewed": true,
+      "intent": "在素材贴图就绪/缺失状态变化时记录标记并仅在首次转缺失时输出一次控制台警告。",
+      "source_span": [
+        913,
+        917
+      ],
+      "tree_path": "class.AlgoRuntime::method.noteAssetMissing",
+      "source_hash": "sha256:cfd9dcbebe98db7da1e564cd679fbe936a98d6541d91b565e9e30c8516aa8ae7",
+      "source_anchor": "  private noteAssetMissing(missing: boolean): void {"
+    },
+    {
+      "item": "AlgoRuntime::assetNotices",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        920,
+        922
+      ],
+      "tree_path": "class.AlgoRuntime::method.assetNotices",
+      "source_hash": "sha256:586759c5cc17f50f947403c9b59310e9813740ff04b09287a9f02f5bc7fe2d5e",
+      "source_anchor": "  assetNotices(): string[] {"
+    },
+    {
+      "item": "AlgoRuntime::auxFor",
+      "reviewed": true,
+      "intent": "懒构建并长期缓存唯一的系统等宽字形图集 aux 纹理（glyph-atlas）。",
+      "source_span": [
+        925,
+        939
+      ],
+      "tree_path": "class.AlgoRuntime::method.auxFor",
+      "source_hash": "sha256:2bab6b7a72633af4c5236e50aa4a3401b06eb21c86301397acc89acc7d14b9e4",
+      "source_anchor": "  private auxFor(): AlgoAuxTexture {"
+    },
+    {
+      "item": "AlgoRuntime::evalParams",
+      "reviewed": true,
+      "intent": "合并静态参数与默认值，对所有 range 型参数通过 resolveParam 求取关键帧与调制器值，其余类型保持静态值。",
+      "source_span": [
+        947,
+        965
+      ],
+      "tree_path": "class.AlgoRuntime::method.evalParams",
+      "source_hash": "sha256:7f4e635b097317fecdd05da7fa47324a09535424d3732a7230363e8f0f60ab7e",
+      "source_anchor": "  private evalParams("
+    },
+    {
+      "item": "AlgoRuntime::outFor",
+      "reviewed": true,
+      "intent": "按分辨率 key 复用或新建渲染输出 Target，更新取用时钟并触发超预算淘汰。",
+      "source_span": [
+        976,
+        986
+      ],
+      "tree_path": "class.AlgoRuntime::method.outFor",
+      "source_hash": "sha256:5129bb30d1f7ac2970f40ace5a40702b5569b33ba4869d190f81558c47df85c0",
+      "source_anchor": "  private outFor(w: number, h: number): Target {"
+    },
+    {
+      "item": "AlgoRuntime::evictOutPool",
+      "reviewed": true,
+      "intent": "按 simStateMB 预算从 outPool 中按最久未用顺序淘汰并销毁输出 Target，保留当前请求的 keepKey。",
+      "source_span": [
+        989,
+        1012
+      ],
+      "tree_path": "class.AlgoRuntime::method.evictOutPool",
+      "source_hash": "sha256:f12e9b9f1d36853fa5c3db163248fc53f2ff9d98c9444eb4594c79bc96b2d457",
+      "source_anchor": "  private evictOutPool(keepKey: string): void {"
+    },
+    {
+      "item": "AlgoRuntime::forget",
+      "reviewed": true,
+      "intent": "在片段删除或工程关闭时显式释放对应 clipId 的 sim 状态纹理或 gpu-sim 显存句柄并清除活跃记录。",
+      "source_span": [
+        1021,
+        1035
+      ],
+      "tree_path": "class.AlgoRuntime::method.forget",
+      "source_hash": "sha256:aee30b480bbdba87af1e906925eeed6189e4a7749fe025409d6149db6b14687c",
+      "source_anchor": "  forget(clipId: string): void {"
+    },
+    {
+      "item": "AlgoRuntime::stats",
+      "reviewed": true,
+      "intent": "汇总当前 sim/gpu-sim 数量与字节占用、粒子诊断信息、素材缺失通知、输出池大小及容量预算。",
+      "source_span": [
+        1038,
+        1066
+      ],
+      "tree_path": "class.AlgoRuntime::method.stats",
+      "source_hash": "sha256:93441438b61382ebb7ece353711a78a2348c7558906fddfc5d8b643bc49b8603",
+      "source_anchor": "  stats(): AlgoRuntimeStats {"
+    },
+    {
+      "item": "AlgoRuntime::createSimTex",
+      "reviewed": true,
+      "intent": "按通道数（1→R8、2→RG8、4→RGBA8）创建 NEAREST/CLAMP_TO_EDGE 模拟状态纹理。",
+      "source_span": [
+        1073,
+        1089
+      ],
+      "tree_path": "class.AlgoRuntime::method.createSimTex",
+      "source_hash": "sha256:dd92b7251fd01ef6060af1cbdbc05412f36e1b63f3cf850bc7973116a0b2f0b2",
+      "source_anchor": "  private createSimTex(w: number, h: number, channels: 1 | 2 | 4): WebGLTexture {"
+    },
+    {
+      "item": "AlgoRuntime::uploadSim",
+      "reviewed": true,
+      "intent": "将当前模拟字节流通过 texSubImage2D 上传至对应通道格式的模拟纹理。",
+      "source_span": [
+        1091,
+        1102
+      ],
+      "tree_path": "class.AlgoRuntime::method.uploadSim",
+      "source_hash": "sha256:f47c7a2850116285e68c6613405f6bd2d81ed3f13f43949c0f0b77b52d8d2517",
+      "source_anchor": "  private uploadSim("
+    },
+    {
+      "item": "cacheHash",
+      "reviewed": true,
+      "intent": "基于生成器 id、剔除 volatile 键后的参数快照 JSON 与种子生成确定性缓存哈希。",
+      "source_span": [
+        1112,
+        1119
+      ],
+      "tree_path": "fn.cacheHash",
+      "source_hash": "sha256:409c7fe6251af19c29aad7e9f195631b1da27c38cee0192740a208f0e23668d1",
+      "source_anchor": "export function cacheHash("
+    },
+    {
+      "item": "normalizeChannels",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1122,
+        1124
+      ],
+      "tree_path": "fn.normalizeChannels",
+      "source_hash": "sha256:9748ce07e948d3e5d69925f9cb112ee42356c93f3f9b1583b0c42af8ddfb3586",
+      "source_anchor": "function normalizeChannels(ch: SimHandle['channels']): 1 | 2 | 4 {"
+    },
+    {
+      "item": "liveRate",
+      "reviewed": true,
+      "intent": "每帧从当前参数实时读取正有限值 rate 作为模拟步频，缺省或非法时回退句柄默认 stepsPerSec。",
+      "source_span": [
+        1133,
+        1136
+      ],
+      "tree_path": "fn.liveRate",
+      "source_hash": "sha256:c6a85c4e26f9abb9b128fe217194f4a6adc54ce9158a0eec8907aebdd34349d0",
+      "source_anchor": "export function liveRate(params: Record<string, number | string>, fallback: number): number {"
+    },
+    {
+      "item": "stripVolatile",
+      "reviewed": true,
+      "intent": "从构造参数对象中过滤掉 volatileKeys 列出的键，使纯渲染/速度参数变化不触发重建。",
+      "source_span": [
+        1139,
+        1149
+      ],
+      "tree_path": "fn.stripVolatile",
+      "source_hash": "sha256:4eb7bcffba59af82a98fde25089ee4ebf6ade18482a34d5e713a36b5723a79f1",
+      "source_anchor": "export function stripVolatile("
+    }
+  ]
+}

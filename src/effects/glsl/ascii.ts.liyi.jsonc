@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ascii.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "ASCII 字符画单 pass 着色器（依赖 HASH_FAST_GLSL、asciiCharsetText 与 GlyphAtlases）。通过 glyphs 钩子生成按字形覆盖率升序排列的 u_atlas 图集及 u_glyphCount/u_glyphCols；按 u_columns 与 u_lineHeight 计算整行网格并取整数行数。当 u_jitter>0 时用 cellId 与量化 tick 的 hash21 对采样中心在格子内随机偏移；采样中心及四向 1/4 格加权计算 Rec.601 亮度 lum（0.4+4×0.15），若开启 u_edges 则改为 3×3 Sobel 梯度强度（×1.6 限幅），经 u_invert 反转后映射图集索引。字形在格子内保持正方形并按 1-clamp(u_spacing,0,0.9) 缩放、翻转 Y（1-gp.y）且内缩半纹素 [0.0078125,0.9921875] 采样 u_atlas.a；背景在 u_bgColor 与 u_cellBgColor 间按 cellBgOn 与可反转的亮度插值，u_keepOriginal>0.5 时取原图底色，最后按字符覆盖率混合 u_charColor 并保留 src.a。",
+      "source_span": [
+        32,
+        155
+      ],
+      "source_hash": "sha256:ea0d39b945ef6d4a885d2a1c1d0707cdff295a796b611a4dac6f747248d9003f",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

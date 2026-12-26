@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tile.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "镜像平铺着色器：将 UV 绕中心 0.5 旋转 u_angle 后乘 u_size 并叠加 u_offset 与水平漂移 u_time * u_speed * 0.2，依整数格号 mod(cell, 2.0) 对小数坐标做交替镜像采样；通过 floats 绑定全部参数。",
+      "source_span": [
+        12,
+        30
+      ],
+      "source_hash": "sha256:913651e1c6c3d7789dfbe3499eabcfe1a213ceef7b17a4a96b97e8ebe064624a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "black-hole-three.ts",
+  "specs": [
+    {
+      "item": "blackHoleThreeDef",
+      "reviewed": true,
+      "intent": "新版引力透镜黑洞（black-hole-three）three 生成器定义：通过 defineThreeGenerator 将 three-programs/black-hole.js 源码及其派生参数表注册为 id 'black-hole-three'。",
+      "source_span": [
+        23,
+        27
+      ],
+      "source_hash": "sha256:f2e548159dca856b820c7992f27529d3d96eb03a0d77c7d8688e21060ad854f1",
+      "source_anchor": "export const blackHoleThreeDef: GeneratorDef = defineThreeGenerator({"
+    }
+  ]
+}

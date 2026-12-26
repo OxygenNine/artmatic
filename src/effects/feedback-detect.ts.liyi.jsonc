@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "feedback-detect.ts",
+  "specs": [
+    {
+      "item": "stackNeedsReplay",
+      "reviewed": true,
+      "intent": "构建时刻 t 的渲染栈（支持 onlyTrackId 限定轨）并遍历其中启用的特效实例，若任一实例声明了 shader.feedback、prePasses[].feedback 或 prePasses[].delayedInput 则返回 true，指示单帧取材需从第 0 帧顺序重放。",
+      "source_span": [
+        42,
+        70
+      ],
+      "tree_path": "fn.stackNeedsReplay",
+      "source_hash": "sha256:fe4fa03a0dc2cea092cd6acf1edc2f3aeddcd6f85ae016109cb4b3e7b51b745b",
+      "source_anchor": "export function stackNeedsReplay(project: Project, t: number, onlyTrackId?: string): boolean {"
+    }
+  ]
+}

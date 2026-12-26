@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "emboss.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'emboss'，与 glsl/emboss.ts 配对注册浮雕特效。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:da8ae920d8c82c273b12b628cbc8e2f68c74e73a550fcc82c16fa2b1ad82662c",
+      "source_anchor": "export const id = 'emboss';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.emboss'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:9807ed5701999a72cc8e500720b537087f7f733a66ae4fd37d8e4439010d0288",
+      "source_anchor": "export const nameKey = 'fx.emboss';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义方向差分浮雕特效参数表：strength（0..5 默认 1，亮度差分浮雕深度）、angle（0..360 度步长 1 默认 135，差分采样方向角）与 mix（0..1 默认 0.5，原图与 0.5 灰底浮雕图的混合比例）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:20311b920d5db4fd2035fafe385657084872a5b2f4bcddcda3f90c36385564a5",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# src/typography/ Context
+
+<!-- @liyi:note typography-invariants -->
+## `src/typography/` 模块不变量（顶层 45 个文件）
+
+1. **文档模型是单一真源，z 序 = `elements` 数组下标**（`document.ts`）：无独立 z 字段；组合（`groups.ts`）是「数组里连续的一段 + 共享 `groupId`」，成组时必须把成员挪到一起，写库后经 `pruneGroups` 清理成员不足或不再连续的组合；整组操作先 `expandToGroups`。可选字段（`groups`/`theme`/`camera`/`depth`/`animations` 等）缺省语义明确，不抬 `SCHEMA_VERSION`，构造函数必须逐项显式搬运可选字段，否则静默丢弃。
+2. **颜色是引用，渲染出口唯一**：`TextStyle.color`/`Paint`/`Stroke`/阴影色均可为 `@slot[.shade]` 或语义角色引用，所有渲染出口（`css.ts` 声明表、`render-dom.ts` 的 `<defs>`）必须经 `theme.ts::resolveThemeColor`；`themeById` 查找顺序为自定义 → 内置 → 默认且永不抛错；`sanitizeCustomThemes` 整条丢弃坏方案；明暗变体三支规则（端点混合用截断、极亮乘亮度系数、常规走 lumMod/lumOff）为实测标定，改前先对照取色卡。
+3. **几何与路径只有一个真源**：图形几何唯一入口是 `shapes.ts::shapeGeometry`（`evenOdd` 必须透传，否则环/刻度盘被填实），`pathUnitScale` 是路径坐标系换算唯一处；SVG `d` 的词法只在 `path-ops.ts::tokenize`（`A/a` 的 flag 走逐字符扫描）、结构化编辑只在 `path-nodes.ts`，且序列化统一保留两位小数以稳定缓存键；布尔/拆分、手绘风格、文字转路径、图标合并都在**子路径层**操作，结果经 `multiToShape` 归一化回 0..100 authored 或使用 `pathUnit:'px'`。
+4. **光栅化缓存键与时间纪律**（`cache-key.ts`）：键为 `docHash|WxH|frame|模式盐[|逐帧盐]`，`docHash` 只哈希文档本身且剔除 `camera`/元素 `depth`/空轨道；生效的镜头视差由 `camera.ts::parallaxSignature` 表达，无元素吃镜头时摘要为空；静态文档（`docIsAnimated` 为假）帧号为 `null`；模式盐（脚本/钩子开关、继承色板）跨帧恒定并决定 `runtime.ts::sizeKeyOf` 的缺帧回退桶，逐帧盐（视差 + 超采样密度）必须单独成段不进桶。时间只来自传入的局部秒，本目录纯函数层不读时钟。
+4a. **随机必须确定**：`hand-drawn.ts` 的 `valueNoise2D`、`image-effects.ts` 的 `hash01` 等均为坐标/种子哈希，禁止 `Math.random()`，同参数同种子逐点相同。
+5. **动画模型与求值**：元素动画主模型是 `tracks`（一条动画一个属性，关键帧存相对片段起点的绝对秒），`preset`/`custom` 在打开工程或 agent 写入时展开成轨道（`animation-migrate.ts`，拆不动的 transform 整条存原始属性以保画面）；作用层缺省为 `box`，旧工程由 `pinAnimationTargets`（v17→v18）显式钉成 `content`；`animationCurrentTimeMs` 只做秒→毫秒、**绝不再减 delay**；`iterationsOf` 是循环次数唯一归一函数（`Infinity`/`'infinite'`/`null` 均为无限）；属性名过 `isValidPropName`、值过 `isValidPropValue`、手写 CSS 过 `parseCustomCss`，防止注入唯一 `<style>`；`insertAnimationsAt` 增量插入关键帧且不破坏播放头之前的帧。
+6. **动画烘焙顺序**（`bake-animation.ts`）：必须先 seek，再读计算值快照（属性名取 `effect.getKeyframes()` 并集而非写死），再把 `animation` 置为 `none`，最后逐项 `setProperty`；顺序反了会被动画计算值盖掉。
+7. **镜头是纯函数且只有一个实现**：`camera.ts` 中 `A_d` 必须是相似变换（统一缩放 + 旋转 + 平移），命中、选择框与手势逆变换（`inverseParallax`）依赖此性质；`d=0` 恒等、`d=1` 等价整个文档被镜头推过；镜头关键帧（`camera-tracks.ts`）不发射 CSS，渲染侧唯一入口是 `withCameraAt`（无生效轨道时原样返回入参，视图对象不得回写）；`cameraAt`/`mergeCamera` 是夹取唯一处；超采样密度策略唯一处是 `camera.ts::rasterDensity`（播放中降为 1，导出与一次性烘焙永不降，再按 `rasterEdge` 夹）。
+8. **运行时缓存与淘汰**（`runtime.ts`）：`protectedKeys`（当前帧 ∪ 上一帧在屏键）与 `justUploaded` 不得被淘汰，预算无法罩住时置 `overBudget` 而不是删到缺层；预览异步烘焙按（片段 id，位图尺寸）槽位去重，导出路径 `bakeNow` 不去重；缺帧回退只在预览用 `latest` 同桶最近帧顶上；纹理上传必须 `UNPACK_FLIP_Y_WEBGL`；镜头下放合成器（live）仅在播放中且结构性条件全满足（无元素动画/脚本/钩子、非 normal 混合、连续 ≤4 段、留边按 64px 量化且不超长边一半）时启用，任一段缺席整层不画。
+9. **字体与子集化**：字形集必须按 `text-transform` 之后的显示文本收集（`collectGlyphs`，按码点排序去重）；`FontRegistry` 按 face（family+weight+style）组织，`ensure` 走 `prepareDataUrl` 按字形集哈希缓存子集字节与 data URL（`dataUrlKey`），woff/woff2 不可子集化只能原样内联；`missing()` 只对自己登记过的族负责，未登记族交给 `familyRenders` 的双基线宽差判断；本机字体通过 `globalThis.queryLocalFonts`（不是 `navigator`）枚举，字节只放内存 LRU（4 条）不进工程，`denied`/`unsupported`/`not-found`/`no-bytes`/`failed` 分别报告。
+10. **文字转路径与图片 CPU 处理边界**：`text-outline.ts` 布局取自浏览器 `Range.getClientRects()`、轮廓取自 HarfBuzz，不做 `hb_shape`，拒绝竖排、拿不到 SFNT 字节、合成粗体/斜体与缺字（变量字体按 `wght` 轴实例化不算合成）；下划线/删除线尺寸取实测值；图片抠图/四角/校正/重着色/滤镜在 `image-fx.ts` 以固定顺序（校正→柔化→锐化→滤镜→重着色→抠图→四角）CPU 处理，缓存键含全部输入，每元素 50ms 去抖串行，光栅化前必须 `await ensureDocImagesFx`，带空间滤波时长边上限降至 2048。
+11. **agent 写入原语的收口纪律**（`agent-ops.ts`）：校验前置、修改就地、失败抛在改动之前；`coercePaint`/`coerceDocument` 永不抛，坏元素整条丢弃、未知键与坏动画记入 `CoerceReport`；agent 新建图形默认 `fill:{kind:'none'}`、`stroke:null`（覆盖工厂实心紫与 line 白描边）；文本 `fill` 的纯色翻译成 `style.color`；`typo_replace_doc` 必须一并搬运动画、镜头、脚本与景深；`animationView` 读回形状必须能被 `parseAnimationInput` 原样读回（始终输出 `target`，`iterations` 无限写 `"infinite"`）。
+12. **插件文档钩子**（`hook-registry.ts`）：三阶段 `open`/`save`/`render`，钩子输入为冻结深拷贝，输出必须同步返回普通对象并经 `coerceDocument` 校验，抛错、非对象/Promise、出现未知键或被丢弃动画一律视为失败并保留上一份文档；注册按 `pluginId` 整体替换，失败表上限 32 条。
+13. **光栅化后端契约**（`rasterizer.ts`）：后端无状态、只负责「文档 + 尺寸 + 时刻 → 位图」，缓存与预算归 `runtime.ts`；离屏宿主移出视口而不能用 `display:none`/`visibility:hidden`/`opacity:0`；预览与导出走同一后端同一请求构造（`requestFor`）。
+<!-- @liyi:end-note -->

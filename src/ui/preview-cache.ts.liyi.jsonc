@@ -1,0 +1,487 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "preview-cache.ts",
+  "specs": [
+    {
+      "item": "PreviewCacheHooks",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        51,
+        75
+      ],
+      "tree_path": "interface.PreviewCacheHooks",
+      "source_hash": "sha256:22ad704df152ca33c682cec1f7b8721ae6c8fec00d1c45682cdd1b221d3d5865",
+      "source_anchor": "export interface PreviewCacheHooks {"
+    },
+    {
+      "item": "PreviewCacheController",
+      "reviewed": true,
+      "intent": "管理预览渲染缓存的闲时离屏烘焙、分段内容签名校验、播放前瞻解码队列以及拖动随机解码调度，播放命中或不足时仅复用缓存帧而不回退精确合成。",
+      "source_span": [
+        77,
+        842
+      ],
+      "tree_path": "class.PreviewCacheController",
+      "source_hash": "sha256:166b9b97db18e94139c930f13cbd6fe3cfaf6c28771627ed6c42fe8ad82014b5",
+      "source_anchor": "export class PreviewCacheController {"
+    },
+    {
+      "item": "PreviewCacheController::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        135,
+        138
+      ],
+      "tree_path": "class.PreviewCacheController::method.constructor",
+      "source_hash": "sha256:100638be8f68c59973bc16e81631492c63f4087ded9bdf316e16b850920bbf03",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "PreviewCacheController::cacheSize",
+      "reviewed": true,
+      "intent": "从 hooks.size() 读取预览渲染尺寸并经 evenDims 取偶，保证编码、缓存条目键与解码纹理使用同一偶数维度。",
+      "source_span": [
+        146,
+        149
+      ],
+      "tree_path": "class.PreviewCacheController::method.cacheSize",
+      "source_hash": "sha256:46a552da0ae6bc723e0292a2ec15ba6fa6dbea17ea03b86fcaedcb18e051c015",
+      "source_anchor": "  private cacheSize(): { w: number; h: number } {"
+    },
+    {
+      "item": "PreviewCacheController::setEnabled",
+      "reviewed": true,
+      "intent": "启停预览缓存：关闭时取消烘焙会话、释放解码器并清空 store 与内存索引，开启时触发一次刷新（不主动补烘）。",
+      "source_span": [
+        152,
+        166
+      ],
+      "tree_path": "class.PreviewCacheController::method.setEnabled",
+      "source_hash": "sha256:b836063ac4af373c4eb5c25d36a9496479fc8294b7d7a0c47b59a5800e8f8102",
+      "source_anchor": "  async setEnabled(on: boolean): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::markPlayed",
+      "reviewed": true,
+      "intent": "首次播放时打开后台烘焙许可闸并调度闲时烘焙定时器，后续帧直接返回。",
+      "source_span": [
+        178,
+        182
+      ],
+      "tree_path": "class.PreviewCacheController::method.markPlayed",
+      "source_hash": "sha256:c239970c4febcba5c9c8b9ca56ba0d0e6069e1d7770f741e251ad15c0a4305d1",
+      "source_anchor": "  markPlayed(): void {"
+    },
+    {
+      "item": "PreviewCacheController::noteIdle",
+      "reviewed": true,
+      "intent": "在播放停止或交互结束后重新排期闲时烘焙，接续此前被打断的缓存生成。",
+      "source_span": [
+        190,
+        193
+      ],
+      "tree_path": "class.PreviewCacheController::method.noteIdle",
+      "source_hash": "sha256:d4388f9e19dd3b27ce79894e5dd9766897c9fffaf31179e162394a5eb5e445ac",
+      "source_anchor": "  noteIdle(): void {"
+    },
+    {
+      "item": "PreviewCacheController::noteDoc",
+      "reviewed": true,
+      "intent": "按 docVersion 去重检测工程变更，仅在版本号变化时触发 refresh()。",
+      "source_span": [
+        200,
+        204
+      ],
+      "tree_path": "class.PreviewCacheController::method.noteDoc",
+      "source_hash": "sha256:678751b96ef43aef33c00a59c634ef0bc31ec359a58468efb91e15539a87484a",
+      "source_anchor": "  noteDoc(version: number): void {"
+    },
+    {
+      "item": "PreviewCacheController::refresh",
+      "reviewed": true,
+      "intent": "清空当前签名记忆并在目录切换时打开 PreviewCacheStore、按当前几何区间执行容量 GC，按 regen 决定是否排期闲时烘焙（保留未变动分段）。",
+      "source_span": [
+        212,
+        234
+      ],
+      "tree_path": "class.PreviewCacheController::method.refresh",
+      "source_hash": "sha256:450a11018ba5c1a0a17719852880c84112bd8316f047a05932bf45cd1b36912a",
+      "source_anchor": "  async refresh(regen = true): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::encoding",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        240,
+        242
+      ],
+      "tree_path": "class.PreviewCacheController::method.encoding",
+      "source_hash": "sha256:52615abdcef91b14dce36f8c50102a8c31d950c491a9524ed936cb2c2a0a7607",
+      "source_anchor": "  get encoding(): { from: number; to: number } | null {"
+    },
+    {
+      "item": "PreviewCacheController::sigFor",
+      "reviewed": true,
+      "intent": "计算并缓存指定帧区间在当前工程、素材指纹与偶数尺寸下的 rangeSignature。",
+      "source_span": [
+        247,
+        262
+      ],
+      "tree_path": "class.PreviewCacheController::method.sigFor",
+      "source_hash": "sha256:325b41eac36a34959a26fbc449e3aff0096cfc3d453db9b72d6a25adc2a1e5a7",
+      "source_anchor": "  private sigFor(from: number, to: number): string {"
+    },
+    {
+      "item": "PreviewCacheController::isFresh",
+      "reviewed": true,
+      "intent": "校验缓存条目是否仍匹配当前区间签名、帧率与偶数缓存尺寸。",
+      "source_span": [
+        265,
+        275
+      ],
+      "tree_path": "class.PreviewCacheController::method.isFresh",
+      "source_hash": "sha256:e8886970bff3dc329319cd0b757adb2009c50d28ae30ec9a36374f8072ec3845",
+      "source_anchor": "  private isFresh(e: PreviewCacheEntry): boolean {"
+    },
+    {
+      "item": "PreviewCacheController::validEntryAt",
+      "reviewed": true,
+      "intent": "查找覆盖指定帧的有效缓存条目，遇到过期条目时顺手从索引和磁盘 store 删除。",
+      "source_span": [
+        283,
+        291
+      ],
+      "tree_path": "class.PreviewCacheController::method.validEntryAt",
+      "source_hash": "sha256:28ecf37b0468ef74c259fc6fb2ec759c290a2ca85ca5680a962a2f47a726ecbe",
+      "source_anchor": "  private validEntryAt(frame: number): PreviewCacheEntry | null {"
+    },
+    {
+      "item": "PreviewCacheController::coverage",
+      "reviewed": true,
+      "intent": "收集当前所有通过 isFresh 校验的缓存分段范围与字节大小，供时间轴缓存条绘制。",
+      "source_span": [
+        294,
+        300
+      ],
+      "tree_path": "class.PreviewCacheController::method.coverage",
+      "source_hash": "sha256:69c329a1964353052c42479e7c1cf35244ddb1052aa48852eef35c6bb5f31e22",
+      "source_anchor": "  coverage(): { from: number; to: number; bytes: number }[] {"
+    },
+    {
+      "item": "PreviewCacheController::encodingRange",
+      "reviewed": true,
+      "intent": "返回当前正在烘焙的帧区间及已完成帧数，空闲时返回 null。",
+      "source_span": [
+        306,
+        310
+      ],
+      "tree_path": "class.PreviewCacheController::method.encodingRange",
+      "source_hash": "sha256:42357ddcd49419129c72b18299da494d25c61ed090fd2a8ee152cab85b50aa77",
+      "source_anchor": "  encodingRange(): { from: number; to: number; done: number } | null {"
+    },
+    {
+      "item": "PreviewCacheController::pickFromQueue",
+      "reviewed": true,
+      "intent": "清理落后超 2 帧的陈旧解码帧，并在不取未来帧（d <= 0.5）的前提下选取 1.5 帧容差内最接近 want 的已解码帧下标。",
+      "source_span": [
+        323,
+        339
+      ],
+      "tree_path": "class.PreviewCacheController::method.pickFromQueue",
+      "source_hash": "sha256:0658f9b09ba27343131712cb232acb7f579d6c549dacb8ed889dccf782ae62a6",
+      "source_anchor": "  private pickFromQueue(want: number, fps: number): number {"
+    },
+    {
+      "item": "PreviewCacheController::draw",
+      "reviewed": true,
+      "intent": "同步播放路径：从前瞻队列取帧 blit 并调度补帧；队列暂时未命中时复用 player.lastTex() 保持不闪回精确合成，仅在完全无缓存覆盖时返回 false。",
+      "source_span": [
+        347,
+        368
+      ],
+      "tree_path": "class.PreviewCacheController::method.draw",
+      "source_hash": "sha256:6ce6be33bda77e5599d6f6bf76bc330aec617fa2413556e4c3590843ce85a328",
+      "source_anchor": "  draw(renderer: Renderer, t: number): boolean {"
+    },
+    {
+      "item": "PreviewCacheController::scrubbing",
+      "reviewed": true,
+      "intent": "暂停拖动播放头路径：命中有效缓存分段时异步请求最新一帧随机解码，同时立即绘制已有 scrubTex/lastTex 兜底；无缓存覆盖返回 false 交由精确渲染。",
+      "source_span": [
+        379,
+        395
+      ],
+      "tree_path": "class.PreviewCacheController::method.scrubbing",
+      "source_hash": "sha256:0818b268cf7a5aa48daac346e585365088c2de858191ab7b2de2bf32b5f9657b",
+      "source_anchor": "  scrubbing(renderer: Renderer, t: number): boolean {"
+    },
+    {
+      "item": "PreviewCacheController::holdScrub",
+      "reviewed": true,
+      "intent": "在拖动解码尚未返回时重绘最近一帧缓存纹理以防画面闪烁。",
+      "source_span": [
+        397,
+        402
+      ],
+      "tree_path": "class.PreviewCacheController::method.holdScrub",
+      "source_hash": "sha256:13cc3c67fac4b5e0dde3b870296b2b981b13ef9632170aa40e7b39a3f28ee667",
+      "source_anchor": "  private holdScrub(renderer: Renderer): boolean {"
+    },
+    {
+      "item": "PreviewCacheController::requestScrub",
+      "reviewed": true,
+      "intent": "合并连发的拖动时间请求至 scrubWanted，若当前无解码循环在跑则启动 pumpScrub。",
+      "source_span": [
+        409,
+        413
+      ],
+      "tree_path": "class.PreviewCacheController::method.requestScrub",
+      "source_hash": "sha256:b6beda1c7759104028d6c6787c20d18bf0940135ae9869f1f576ff37674e2893",
+      "source_anchor": "  private requestScrub(t: number, renderer: Renderer): void {"
+    },
+    {
+      "item": "PreviewCacheController::pumpScrub",
+      "reviewed": true,
+      "intent": "串行循环消费最新的 scrubWanted 请求调用 player.decodeAt(t) 并立即 blit 上屏。",
+      "source_span": [
+        415,
+        431
+      ],
+      "tree_path": "class.PreviewCacheController::method.pumpScrub",
+      "source_hash": "sha256:0a4254fda1b5382120ef1dc4e4aacaeba48de393da5615908be3d7a5f0c11097",
+      "source_anchor": "  private async pumpScrub(renderer: Renderer): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::prime",
+      "reviewed": true,
+      "intent": "按当前时间 t 定位所属有效缓存分段，进入新段时打开对应 slice 解码器、离开缓存段时关闭旧解码器。",
+      "source_span": [
+        434,
+        447
+      ],
+      "tree_path": "class.PreviewCacheController::method.prime",
+      "source_hash": "sha256:3cf1acec24efc3974c7fc49dae649471e48b88fa572ef19d3b97f8d40ac17b6c",
+      "source_anchor": "  async prime(t: number): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::openPlayer",
+      "reviewed": true,
+      "intent": "关闭旧解码器，从 store 读取分段视频 Blob 并创建 PreviewSlicePlayer，成功后立即调度填充前瞻队列。",
+      "source_span": [
+        450,
+        471
+      ],
+      "tree_path": "class.PreviewCacheController::method.openPlayer",
+      "source_hash": "sha256:68e11f9e002ef644fedfa3f9f5ddebaa4eeadd212840b21cb0b75fdcdb46f59d",
+      "source_anchor": "  private async openPlayer(entry: PreviewCacheEntry, fps: number): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::scheduleFill",
+      "reviewed": true,
+      "intent": "通过 setTimeout(..., 0) 将前瞻队列解码排到当前 rAF 上屏任务之后执行，避免拖慢本帧绘制。",
+      "source_span": [
+        479,
+        486
+      ],
+      "tree_path": "class.PreviewCacheController::method.scheduleFill",
+      "source_hash": "sha256:9a8f161dfdf058602044b63ad511b7dc995f1e70dfafe10b8c91f50ec9c3d756",
+      "source_anchor": "  private scheduleFill(project: Project): void {"
+    },
+    {
+      "item": "PreviewCacheController::fill",
+      "reviewed": true,
+      "intent": "单飞将解码队列补满 LOOKAHEAD 帧；落后超过 CATCHUP_FRAMES 时先 skipTo 丢弃中间帧再按帧栅格时间戳顺序解码。",
+      "source_span": [
+        489,
+        529
+      ],
+      "tree_path": "class.PreviewCacheController::method.fill",
+      "source_hash": "sha256:1701765d32fe5537d346a9cb3f9dfc1cc90492d88c05eea823f7bc3e4743e693",
+      "source_anchor": "  private async fill(project: Project): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::releaseQueue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        531,
+        534
+      ],
+      "tree_path": "class.PreviewCacheController::method.releaseQueue",
+      "source_hash": "sha256:273a63aaaeb76a839b8d0d59d19b80d551a95f8ba32b45406bb9100fdb45df36",
+      "source_anchor": "  private releaseQueue(): void {"
+    },
+    {
+      "item": "PreviewCacheController::closePlayer",
+      "reviewed": true,
+      "intent": "取消补帧定时器、释放前瞻队列纹理与拖动缓存状态，并销毁当前分段解码器。",
+      "source_span": [
+        536,
+        546
+      ],
+      "tree_path": "class.PreviewCacheController::method.closePlayer",
+      "source_hash": "sha256:a385b5abe0463e41623c6f3fd3992457ab43bb59f4828c490ea4eafe5df07117",
+      "source_anchor": "  private async closePlayer(): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::scheduleIdle",
+      "reviewed": true,
+      "intent": "重置 1.5s 空闲烘焙定时器并记录 idleDoc，到期时若工程未再次编辑则触发 encodeNext。",
+      "source_span": [
+        550,
+        561
+      ],
+      "tree_path": "class.PreviewCacheController::method.scheduleIdle",
+      "source_hash": "sha256:2c54d14e4d9328b12ea535fb5953272988fd3b10aa4b71998ceef0f307502e4f",
+      "source_anchor": "  private scheduleIdle(project: Project): void {"
+    },
+    {
+      "item": "PreviewCacheController::encodeNext",
+      "reviewed": true,
+      "intent": "在允许生成且未播放/未烘焙时，从播放头所在分段起环形查找首个未覆盖的缓存区间启动一段烘焙。",
+      "source_span": [
+        569,
+        591
+      ],
+      "tree_path": "class.PreviewCacheController::method.encodeNext",
+      "source_hash": "sha256:29497e824dbb0f8916eb0f6f8fb4a2e706af19342d85dc4e7458ec37ef8a8539",
+      "source_anchor": "  private async encodeNext(project: Project): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::encodeRange",
+      "reviewed": true,
+      "intent": "手动触发烘焙指定帧区间（绕过播放历史门槛）：先刷新打开 store，钳制合法帧范围后等待该段烘焙结束。",
+      "source_span": [
+        599,
+        612
+      ],
+      "tree_path": "class.PreviewCacheController::method.encodeRange",
+      "source_hash": "sha256:56c2da39eb427a93b60d952d3f24ca27444097d8f39974e1af26e502dda10806",
+      "source_anchor": "  async encodeRange(fromFrame: number, toFrame: number): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::startSlice",
+      "reviewed": true,
+      "intent": "锁定开工时工程快照与内容签名打开离屏 BakeSession，处理启动期取消或编码器不可用情况后挂起等待 finishSlice 信号。",
+      "source_span": [
+        619,
+        695
+      ],
+      "tree_path": "class.PreviewCacheController::method.startSlice",
+      "source_hash": "sha256:3bc6da842666ade05e23e86f0cd2df636444c5955e7684ce8710986aa9028a66",
+      "source_anchor": "  private async startSlice("
+    },
+    {
+      "item": "PreviewCacheController::pump",
+      "reviewed": true,
+      "intent": "每帧 rAF 末尾调用：检测到正在播放则立即取消烘焙，否则在到达自适应节流间隔 nextBakeAt 且非忙时推进一步 stepBake。",
+      "source_span": [
+        708,
+        717
+      ],
+      "tree_path": "class.PreviewCacheController::method.pump",
+      "source_hash": "sha256:bb39102713c903dbedb0a6e08ccc7b624547b0161ed7c51d0c37b91d9cf93ad5",
+      "source_anchor": "  pump(now: number): void {"
+    },
+    {
+      "item": "PreviewCacheController::stepBake",
+      "reviewed": true,
+      "intent": "推进一帧离屏烘焙、用 EMA 平滑单帧耗时计算下次间隔并上报进度，无更多帧或异常时进入 finishSlice 收尾。",
+      "source_span": [
+        719,
+        736
+      ],
+      "tree_path": "class.PreviewCacheController::method.stepBake",
+      "source_hash": "sha256:00670266977e39a56ea01aafd672a8b487c6d032263d99bafd3f7a774ce3f318",
+      "source_anchor": "  private async stepBake(s: BakeSession): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::bakeInterval",
+      "reviewed": true,
+      "intent": "取最小帧间隔与实测耗时 EMA × PREVIEW_BAKE_IDLE_FACTOR 的较大值，控制后台烘焙占空比。",
+      "source_span": [
+        738,
+        741
+      ],
+      "tree_path": "class.PreviewCacheController::method.bakeInterval",
+      "source_hash": "sha256:df5e4f8a31fa54707006c3b418f3ef98d6f5e9f8a6617f561385a63590f17e29",
+      "source_anchor": "  private bakeInterval(): number {"
+    },
+    {
+      "item": "PreviewCacheController::finishSlice",
+      "reviewed": true,
+      "intent": "清理烘焙会话态，若 save 为真则完成编码并落盘（storeSlice），否则取消编码器，最后才通知空闲状态与 resolve 完成信号。",
+      "source_span": [
+        744,
+        774
+      ],
+      "tree_path": "class.PreviewCacheController::method.finishSlice",
+      "source_hash": "sha256:fa7d836f2db99a14f7e1a7c37009b03f59f191dd8dc7e63781c59fbef872de91",
+      "source_anchor": "  private async finishSlice(save: boolean): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::storeSlice",
+      "reviewed": true,
+      "intent": "将编码好的片段字节与开工时签名写入磁盘 store、更新内存索引并触发容量预算 GC。",
+      "source_span": [
+        777,
+        802
+      ],
+      "tree_path": "class.PreviewCacheController::method.storeSlice",
+      "source_hash": "sha256:9d187db8886b90161e99478810d40d7ae9834036406438b5dd855d7512c043dc",
+      "source_anchor": "  private async storeSlice("
+    },
+    {
+      "item": "PreviewCacheController::clear",
+      "reviewed": true,
+      "intent": "取消进行中的烘焙、关闭解码器、清空内存索引并清除磁盘缓存目录。",
+      "source_span": [
+        805,
+        815
+      ],
+      "tree_path": "class.PreviewCacheController::method.clear",
+      "source_hash": "sha256:1039028fb13d8afaf539dcb13d70d6f96939aad5c81037876333f750f68d25f6",
+      "source_anchor": "  async clear(): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::reset",
+      "reviewed": true,
+      "intent": "切换工程时取消烘焙、关闭解码器并清空 store 句柄与全部内存索引缓存。",
+      "source_span": [
+        818,
+        826
+      ],
+      "tree_path": "class.PreviewCacheController::method.reset",
+      "source_hash": "sha256:980364127a5179137be73fda8134628db09c5fc31f06807220e0598a5bed7753",
+      "source_anchor": "  async reset(): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::cancelEncoding",
+      "reviewed": true,
+      "intent": "标记主动取消并调用 finishSlice(false) 中止当前烘焙分段。",
+      "source_span": [
+        829,
+        833
+      ],
+      "tree_path": "class.PreviewCacheController::method.cancelEncoding",
+      "source_hash": "sha256:67ce41d43bb807936f68f0fd0ab8dbb254e6cd82c4090123f25b91dee1a6e76a",
+      "source_anchor": "  async cancelEncoding(): Promise<void> {"
+    },
+    {
+      "item": "PreviewCacheController::dispose",
+      "reviewed": true,
+      "intent": "标记销毁、取消烘焙与空闲定时器并关闭分段解码器释放全部资源。",
+      "source_span": [
+        835,
+        841
+      ],
+      "tree_path": "class.PreviewCacheController::method.dispose",
+      "source_hash": "sha256:b5fa670e07d665447baa2177d70bff985b79051a13c49965b1f4d1a9e3438403",
+      "source_anchor": "  async dispose(): Promise<void> {"
+    }
+  ]
+}

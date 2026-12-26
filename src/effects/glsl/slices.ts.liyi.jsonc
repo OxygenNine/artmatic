@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "slices.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "切片错位着色器：按 floor(vUv.y * u_count) 划分水平行条带并与 u_seed 组合，调用无 sin 的 hash11 分别独立判定行触发门限（>= 1 - u_coverage）与 [-1, 1] 水平偏移量，乘以 u_amount 后 clamp 到 [0, 1] 采样。",
+      "source_span": [
+        26,
+        42
+      ],
+      "source_hash": "sha256:8c1eb8aab55a5c215b362ab8763c825b8f27087f460b0403fff46ea5a57a16f8",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

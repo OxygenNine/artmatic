@@ -1,0 +1,151 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "grid-draw.ts",
+  "specs": [
+    {
+      "item": "DrawRange",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        61,
+        64
+      ],
+      "tree_path": "interface.DrawRange",
+      "source_hash": "sha256:c8ff9f4fd156aa4141ae8e0df54cf0ef3872d37c8a7af26e7178aecaa38822c0",
+      "source_anchor": "export interface DrawRange {"
+    },
+    {
+      "item": "sizeCanvas",
+      "reviewed": true,
+      "intent": "按 Math.round(w * dpr) 比较并仅在物理像素尺寸确实变化时重设 canvas 宽高与 CSS 尺寸，避免非整数 dpr 下无谓重建位图。",
+      "source_span": [
+        73,
+        82
+      ],
+      "tree_path": "fn.sizeCanvas",
+      "source_hash": "sha256:a7ce6b4f1f0e576fd5b457991fa6d41eb324e6491780eac0750dc964ec4c340d",
+      "source_anchor": "function sizeCanvas(canvas: HTMLCanvasElement, w: number, h: number, dpr: number): boolean {"
+    },
+    {
+      "item": "clipTo",
+      "reviewed": true,
+      "intent": "将 Canvas2D 裁剪区域限定到内容区间 [cx0, cx1) 对应的画布坐标范围。",
+      "source_span": [
+        85,
+        95
+      ],
+      "tree_path": "fn.clipTo",
+      "source_hash": "sha256:488da533ae3b3e8c4368a2a8bf5e2110df66f736cb682c2e24597a1f9c137081",
+      "source_anchor": "function clipTo("
+    },
+    {
+      "item": "firstBeatIn",
+      "reviewed": true,
+      "intent": "计入第 0 拍偏移 offsetPx 后计算可见左边界 cx0 处按 stepBeats 对齐的第一根拍线拍号。",
+      "source_span": [
+        104,
+        111
+      ],
+      "tree_path": "fn.firstBeatIn",
+      "source_hash": "sha256:0b3af69c4f7654271171fa9f91c53b74a418875db304b21808bb53dc231bb549",
+      "source_anchor": "function firstBeatIn("
+    },
+    {
+      "item": "beatStep",
+      "reviewed": true,
+      "intent": "按最小像素间距 minPx 倍增计算拍线抽稀步长（1/2/4/8…拍）。",
+      "source_span": [
+        114,
+        118
+      ],
+      "tree_path": "fn.beatStep",
+      "source_hash": "sha256:42a804c8526ad1851c82de23d3b4e46e06a356c538da2b23cb4fe31a98563853",
+      "source_anchor": "function beatStep(pxPerBeat: number, minPx: number): number {"
+    },
+    {
+      "item": "timecode",
+      "reviewed": true,
+      "intent": "按工程帧率将秒数格式化为 mm:ss.ff 标准时间码刻度文案。",
+      "source_span": [
+        127,
+        134
+      ],
+      "tree_path": "fn.timecode",
+      "source_hash": "sha256:2408e2047ec2124a55823cc44ff144153bb3960ef36e187ef6d4559098e4c370",
+      "source_anchor": "function timecode(t: number, fps: number): string {"
+    },
+    {
+      "item": "rulerLabelAt",
+      "reviewed": true,
+      "intent": "根据时间轴形态生成指定拍号的标尺刻度文本：节奏模式输出从 1 起算的「小节.拍」，标准模式经 timeAtBeat 计入 offset 后输出时间码。",
+      "source_span": [
+        143,
+        153
+      ],
+      "tree_path": "fn.rulerLabelAt",
+      "source_hash": "sha256:8b171531ee7daca620cd72a3d2c3fc487c127584056952c490c92fbcfe05381b",
+      "source_anchor": "export function rulerLabelAt("
+    },
+    {
+      "item": "drawRuler",
+      "reviewed": true,
+      "intent": "在滑动窗口画布的 view 裁剪区间内绘制时间轴标尺背景、抽稀拍线与刻度文本、手动节奏点虚线、t=0 起点线及底边预览缓存进度带；返回画布是否发生尺寸重建。",
+      "source_span": [
+        155,
+        271
+      ],
+      "tree_path": "fn.drawRuler",
+      "source_hash": "sha256:e9f5a6784b5ba8b30457f6e5d6e0d7cbd175f50f75223577e1ff286e1f00bac7",
+      "source_anchor": "export function drawRuler("
+    },
+    {
+      "item": "drawCacheBand",
+      "reviewed": true,
+      "intent": "在 drawRuler 裁剪上下文内沿标尺底边按三态颜色与线型（缺失红实线、编码中绿虚线、已缓存绿实线）绘制预览缓存区间。",
+      "source_span": [
+        292,
+        332
+      ],
+      "tree_path": "fn.drawCacheBand",
+      "source_hash": "sha256:ea80ddc6acc25e258d461981f4c04e37a4ab0f5da9de093df8e08a19de343041",
+      "source_anchor": "function drawCacheBand("
+    },
+    {
+      "item": "GridTrackRow",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        334,
+        350
+      ],
+      "tree_path": "interface.GridTrackRow",
+      "source_hash": "sha256:3b4cfd2fe31cdba100fbfdd13873a0c67ec3018e73656ed91901a6d77a665815",
+      "source_anchor": "export interface GridTrackRow {"
+    },
+    {
+      "item": "drawGrid",
+      "reviewed": true,
+      "intent": "在滑动窗口画布的 view 区间内绘制时间轴轨道底色与分隔线、音频波形、可见区间节拍网格线及合批后的手动节奏点虚线；返回画布是否重建。",
+      "source_span": [
+        352,
+        456
+      ],
+      "tree_path": "fn.drawGrid",
+      "source_hash": "sha256:b4dee617878edde9480cbce5d21edfa24c462de9545efc53ccb69515126b6b56",
+      "source_anchor": "export function drawGrid("
+    },
+    {
+      "item": "drawWaveforms",
+      "reviewed": true,
+      "intent": "在音频轨可见区间绘制中心基准线，将同轨所有音频片段的 min/max 像素包络合并为单条闭合路径一次 fill()，并用半透明行底色按比例钳制淡入淡出区压暗显示。",
+      "source_span": [
+        475,
+        561
+      ],
+      "tree_path": "fn.drawWaveforms",
+      "source_hash": "sha256:a2aa22b2a612cc49dd106af7bf627053a8a7c2c977cff53ff750a344d01664db",
+      "source_anchor": "function drawWaveforms("
+    }
+  ]
+}

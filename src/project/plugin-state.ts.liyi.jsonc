@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-state.ts",
+  "specs": [
+    {
+      "item": "PLUGIN_STATE_FORMAT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:aa8e20dbe0c5b51dd9f001f671b121554e89a46925271f299d29b39cd45dcafa",
+      "source_anchor": "export const PLUGIN_STATE_FORMAT = 1;"
+    },
+    {
+      "item": "PLUGIN_STATE_MAX_BYTES",
+      "reviewed": true,
+      "intent": "单个插件状态文件的最大字节上限（256 KiB），超限时拒绝写盘。",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:d9631ea0cdb029473041baf054a8cb1d8ddaf147f16e686bfc1db56b9fbf4813",
+      "source_anchor": "export const PLUGIN_STATE_MAX_BYTES = 256 * 1024;"
+    },
+    {
+      "item": "pluginStateFileName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        38
+      ],
+      "tree_path": "fn.pluginStateFileName",
+      "source_hash": "sha256:df9b6a0fef70deff9c0487adf959eb5467e48f0cff803786ef80c0b592400132",
+      "source_anchor": "export function pluginStateFileName(pluginId: string): string {"
+    },
+    {
+      "item": "PluginState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        41
+      ],
+      "tree_path": "type.PluginState",
+      "source_hash": "sha256:3992b3735c21f9f282bdd428f0aa5e6c486028334c06f1d33387174416348d7c",
+      "source_anchor": "export type PluginState = Record<string, unknown>;"
+    },
+    {
+      "item": "jsonSafe",
+      "reviewed": true,
+      "intent": "剔除值为 undefined 或 JSON.stringify 抛错（如循环引用、BigInt）的字段，确保落盘数据可无损 JSON 往返。",
+      "source_span": [
+        50,
+        62
+      ],
+      "tree_path": "fn.jsonSafe",
+      "source_hash": "sha256:3465d8d73dbc71173b7a662f13358e960632ac9c2f81730ec93b8baaee79e67d",
+      "source_anchor": "function jsonSafe(data: PluginState): PluginState {"
+    },
+    {
+      "item": "readPluginState",
+      "reviewed": true,
+      "intent": "读取 plugins/<id>.state.json 并兼容信封结构与裸对象形态；文件缺失、JSON 损坏或类型非对象均返回空对象。",
+      "source_span": [
+        70,
+        89
+      ],
+      "tree_path": "fn.readPluginState",
+      "source_hash": "sha256:6e694339659db3c6bb53722ebfae440218bc2c5d096dee630cb0de92835eadf8",
+      "source_anchor": "export async function readPluginState(dir: FsDirHandle, pluginId: string): Promise<PluginState> {"
+    },
+    {
+      "item": "writePluginState",
+      "reviewed": true,
+      "intent": "将经 jsonSafe 过滤的状态包成信封 JSON，校验字符长度不超过 PLUGIN_STATE_MAX_BYTES 后以 verify:false 原子写盘；超限或异常返回 false。",
+      "source_span": [
+        92,
+        108
+      ],
+      "tree_path": "fn.writePluginState",
+      "source_hash": "sha256:e3a18c9c1baa0061e3c33832fbdbacf2c87dca08710d9a923f6dd08714e77e97",
+      "source_anchor": "export async function writePluginState("
+    },
+    {
+      "item": "removePluginState",
+      "reviewed": true,
+      "intent": "删除 plugins/<id>.state.json，目录或文件不存在及删除错误均静默忽略。",
+      "source_span": [
+        111,
+        119
+      ],
+      "tree_path": "fn.removePluginState",
+      "source_hash": "sha256:c34abaac63c2ecf11764c21b22f0535555795064f317b16c138b2311692b787e",
+      "source_anchor": "export async function removePluginState(dir: FsDirHandle, pluginId: string): Promise<void> {"
+    }
+  ]
+}

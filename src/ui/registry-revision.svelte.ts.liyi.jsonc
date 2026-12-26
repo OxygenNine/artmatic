@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "registry-revision.svelte.ts",
+  "specs": [
+    {
+      "item": "registryRevision",
+      "reviewed": true,
+      "intent": "订阅并汇总特效与算法注册表的响应式修订版本号（effectsRev + algosRev），专供 Svelte $derived 建立插件注册变更依赖。",
+      "source_span": [
+        42,
+        44
+      ],
+      "tree_path": "fn.registryRevision",
+      "source_hash": "sha256:8280612ac0e9870b26fa6f0c813f905c427eacd4a843bf966c29b473bb95305e",
+      "source_anchor": "export function registryRevision(): number {"
+    }
+  ]
+}

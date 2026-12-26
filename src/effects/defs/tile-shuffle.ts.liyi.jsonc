@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "tile-shuffle.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:25759c8bac9a190e00bb7b26b78d03b7f8f76b9539deca43ff1d2c37ff7ce92d",
+      "source_anchor": "export const id = 'tile-shuffle';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:81c9cf04a941c15d0a99f127f99ee1773f61c05ba84c0761b66fca3ef62e7477",
+      "source_anchor": "export const nameKey = 'fx.tileShuffle';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义碎片位移特效参数：方块输出像素边长 cellPx（8..200，默认 48）、洗牌密度 density（0..1，默认 0.5）与每秒重洗次数 rate（0..24，0 为静止，默认 6）。",
+      "source_span": [
+        5,
+        12
+      ],
+      "source_hash": "sha256:99effdb457ebbc3e9419988c2ae66c2e8827996c1b758e43f4b787166d440a52",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

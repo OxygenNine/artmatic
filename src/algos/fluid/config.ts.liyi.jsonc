@@ -1,0 +1,205 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "config.ts",
+  "specs": [
+    {
+      "item": "FLUID_DOMAIN_ASPECT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        27
+      ],
+      "source_hash": "sha256:50a2d861f53a1896b14856434fe15724f2d0b7e6cd5a5cf33ed5c5dfeb80f85a",
+      "source_anchor": "export const FLUID_DOMAIN_ASPECT = 16 / 9;"
+    },
+    {
+      "item": "FLUID_MOTIONS",
+      "reviewed": true,
+      "intent": "流体喷嘴四种轨迹模式有序列表（orbit/lissajous/sweep/still），作为整型索引映射真源。",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:d06148078d74182e404d87bea43620430f13710ec0246fa887792554813026c4",
+      "source_anchor": "export const FLUID_MOTIONS = ['orbit', 'lissajous', 'sweep', 'still'] as const;"
+    },
+    {
+      "item": "FluidMotion",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        31
+      ],
+      "tree_path": "type.FluidMotion",
+      "source_hash": "sha256:2096458a6c05a01c2a526713b8322caad27c987c60014dc271c6ca8c82b717ea",
+      "source_anchor": "export type FluidMotion = (typeof FLUID_MOTIONS)[number];"
+    },
+    {
+      "item": "FLUID_SIM_RES_OPTIONS",
+      "reviewed": true,
+      "intent": "由 core/capacity::FLUID_SIM_STEPS 派生的模拟域高度可选字符串档位列表。",
+      "source_span": [
+        34,
+        34
+      ],
+      "source_hash": "sha256:388b25e54cf9ce4c6267d0aede1d73e90cce048641a0dcfd2ed633cf94ecb176",
+      "source_anchor": "export const FLUID_SIM_RES_OPTIONS = FLUID_SIM_STEPS.map((h) => String(h));"
+    },
+    {
+      "item": "FLUID_MASK_CHANNELS",
+      "reviewed": true,
+      "intent": "流体注入蒙版采样通道模式表（luma=0 / alpha=1）。",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:faa37edfaba717d4306e28696e2128114262358efc433739f8f6c7591bfd1df7",
+      "source_anchor": "export const FLUID_MASK_CHANNELS = ['luma', 'alpha'] as const;"
+    },
+    {
+      "item": "fluidHexRgb",
+      "reviewed": true,
+      "intent": "将 #rrggbb 字符串解析为归一化 0..1 RGB 三元组，非法值回落 fallback。",
+      "source_span": [
+        50,
+        53
+      ],
+      "tree_path": "fn.fluidHexRgb",
+      "source_hash": "sha256:347b58dc414db484a62a6bbce20c1d547f624b6c7d42ea8ffa154f5386c97fa7",
+      "source_anchor": "export function fluidHexRgb(v: unknown, fallback: [number, number, number]): [number, number, number] {"
+    },
+    {
+      "item": "FluidConfig",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        55,
+        93
+      ],
+      "tree_path": "interface.FluidConfig",
+      "source_hash": "sha256:3fe2631e17e8c0286f2b1fb7599474bebb535ff0948e56b79ae11a46d4d6e0ba",
+      "source_anchor": "export interface FluidConfig {"
+    },
+    {
+      "item": "dissipationPerStep",
+      "reviewed": true,
+      "intent": "将每秒衰减系数按固定步长 dt 换算为单步乘性衰减因子 1/(1+d*dt)。",
+      "source_span": [
+        96,
+        98
+      ],
+      "tree_path": "fn.dissipationPerStep",
+      "source_hash": "sha256:6b0fb3be880fe5483e9409cacd3258bb1fecd8ece3d28af35ef5ad627efea335",
+      "source_anchor": "export function dissipationPerStep(d: number, dt: number): number {"
+    },
+    {
+      "item": "FLUID_DEFAULTS",
+      "reviewed": true,
+      "intent": "流体全部出厂默认值单一真源，同时供 params.ts 参数表与 normalizeFluidConfig 兜底读取以消除分叉。",
+      "source_span": [
+        109,
+        131
+      ],
+      "source_hash": "sha256:b4a875b0041b87847ed46cf3fdec59cdb0773a247657fb8fe125f9a22b972289",
+      "source_anchor": "export const FLUID_DEFAULTS = {"
+    },
+    {
+      "item": "normalizeFluidConfig",
+      "reviewed": true,
+      "intent": "将工程原始参数归一化为全数值 FluidConfig：依流体容量上限限制 simRes 高度并按 16:9 推算 texW，将步频、轨迹/蒙版枚举及颜色钳制整理到位。",
+      "source_span": [
+        136,
+        182
+      ],
+      "tree_path": "fn.normalizeFluidConfig",
+      "source_hash": "sha256:85144a0c973a8b2fcf32589d873e8668218a2c617be492626ce2a2c5c4d4c75b",
+      "source_anchor": "export function normalizeFluidConfig("
+    },
+    {
+      "item": "Jet",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        186,
+        193
+      ],
+      "tree_path": "interface.Jet",
+      "source_hash": "sha256:a651d3bb5ae00a5e5e1d854d8b6ccea4387c5546a6f80b3c2a8f7d2d02faf7c9",
+      "source_anchor": "export interface Jet {"
+    },
+    {
+      "item": "jetAt",
+      "reviewed": true,
+      "intent": "基于步号 step 计算第 i 个喷嘴的位置与连续前向差分归一化方向（速度为 0 返回零向量），确保重放逐位相同。",
+      "source_span": [
+        212,
+        227
+      ],
+      "tree_path": "fn.jetAt",
+      "source_hash": "sha256:312cc769f0fb964885f46d492e460f8326f7499bf0d2c532025270020d164ac4",
+      "source_anchor": "export function jetAt(i: number, step: number, cfg: FluidConfig): Jet {"
+    },
+    {
+      "item": "jetPath",
+      "reviewed": true,
+      "intent": "按 orbit/lissajous/sweep/still 四种连续 sin/cos 轨迹生成喷嘴 UV 坐标，避免阶跃跳变破坏差分方向。",
+      "source_span": [
+        230,
+        254
+      ],
+      "tree_path": "fn.jetPath",
+      "source_hash": "sha256:416c8f697b8c788065853b12791de4930f151bfab0db16ea0295d394b1abf78c",
+      "source_anchor": "function jetPath(i: number, step: number, cfg: FluidConfig): { x: number; y: number } {"
+    },
+    {
+      "item": "jetColor",
+      "reviewed": true,
+      "intent": "将喷嘴色相按 cfg.saturation 与 cfg.brightness 转为归一化 RGB 染料注入色。",
+      "source_span": [
+        262,
+        271
+      ],
+      "tree_path": "fn.jetColor",
+      "source_hash": "sha256:582d8c07a989cae77361c0ada45f2472079aed0cdce598f46a434a71d5facea2",
+      "source_anchor": "export function jetColor(hue: number, cfg: FluidConfig): [number, number, number] {"
+    },
+    {
+      "item": "jetHue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        274,
+        276
+      ],
+      "tree_path": "fn.jetHue",
+      "source_hash": "sha256:5859d9ba423e4890b70fa17698705c022cd5872270fefa7916a41513491be853",
+      "source_anchor": "export function jetHue(i: number, cfg: FluidConfig): number {"
+    },
+    {
+      "item": "FLUID_VOLATILE_KEYS",
+      "reviewed": true,
+      "intent": "流体仅在显示 pass 读取、不参与构造哈希与模拟重放的渲染期参数键清单。",
+      "source_span": [
+        281,
+        283
+      ],
+      "source_hash": "sha256:951834d9b80d8c6bd98cf3488e6daee15fc0ee8f6b3ff9220e66874f7b5e014b",
+      "source_anchor": "export const FLUID_VOLATILE_KEYS: readonly string[] = ["
+    },
+    {
+      "item": "fluidParamKeys",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        286,
+        288
+      ],
+      "tree_path": "fn.fluidParamKeys",
+      "source_hash": "sha256:9c09b8ef4fce7978ff195b7a6c4d21c6c425a1e23d8a9b5c719b8daa01d7c00f",
+      "source_anchor": "export function fluidParamKeys(params: ParamDef[]): Set<string> {"
+    }
+  ]
+}

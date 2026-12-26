@@ -1,0 +1,715 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "fs.ts",
+  "specs": [
+    {
+      "item": "FsEntryInfo",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        44,
+        47
+      ],
+      "tree_path": "interface.FsEntryInfo",
+      "source_hash": "sha256:4895fded8e84cf9389e5addd87a167812180469fafe7f0ecebe7d52bdb024309",
+      "source_anchor": "export interface FsEntryInfo {"
+    },
+    {
+      "item": "FsFile",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        49,
+        73
+      ],
+      "tree_path": "interface.FsFile",
+      "source_hash": "sha256:c0d3a1f9678a25909c612adb62ef61f8e866d349b70019ee587d814da76e439b",
+      "source_anchor": "export interface FsFile {"
+    },
+    {
+      "item": "FsWritable",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        75,
+        81
+      ],
+      "tree_path": "interface.FsWritable",
+      "source_hash": "sha256:3eb2cc773dd7f3528ab274afbccab0219946bd563c3af16a528ccd8e039125bd",
+      "source_anchor": "export interface FsWritable {"
+    },
+    {
+      "item": "FsWriteOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        83,
+        92
+      ],
+      "tree_path": "interface.FsWriteOptions",
+      "source_hash": "sha256:79a1d7329ce7ea156cf1edd08bc76c44e1cf3e9c437e385cf69bbbbd09f7cc42",
+      "source_anchor": "export interface FsWriteOptions {"
+    },
+    {
+      "item": "FsFileHandle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        94,
+        98
+      ],
+      "tree_path": "interface.FsFileHandle",
+      "source_hash": "sha256:1231b23742074558f74787ac99e3e7f2df24fb9716067abc8e518f8b9f0b055d",
+      "source_anchor": "export interface FsFileHandle {"
+    },
+    {
+      "item": "FsDirHandle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        100,
+        107
+      ],
+      "tree_path": "interface.FsDirHandle",
+      "source_hash": "sha256:d824f6d01eacb8e84f065e4cc89ef7d5045d54ea761221c5f7e6dc841c292fb6",
+      "source_anchor": "export interface FsDirHandle {"
+    },
+    {
+      "item": "NativeBackedDir",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        110,
+        114
+      ],
+      "tree_path": "interface.NativeBackedDir",
+      "source_hash": "sha256:79d8874abb4eb05536c68f310cf24c2ae5eea0697ab4fc4159f456f88cc8727e",
+      "source_anchor": "export interface NativeBackedDir extends FsDirHandle {"
+    },
+    {
+      "item": "isNativeBacked",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        116,
+        118
+      ],
+      "tree_path": "fn.isNativeBacked",
+      "source_hash": "sha256:bf60f4979464830f03567d11fa3155ac565e344ad05df78afb6446235ce78c08",
+      "source_anchor": "export function isNativeBacked(dir: FsDirHandle): dir is NativeBackedDir {"
+    },
+    {
+      "item": "NotFoundError",
+      "reviewed": true,
+      "intent": "表示文件或目录不存在的专用错误类（固定 name='NotFoundError'），供跨存储实现统一识别缺失状态。",
+      "source_span": [
+        121,
+        126
+      ],
+      "tree_path": "class.NotFoundError",
+      "source_hash": "sha256:c113ba1397f06e324b732606ca33dc9670c4128b0969fbd75e26b9313018cf49",
+      "source_anchor": "export class NotFoundError extends Error {"
+    },
+    {
+      "item": "NotFoundError::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        122,
+        125
+      ],
+      "tree_path": "class.NotFoundError::method.constructor",
+      "source_hash": "sha256:3d05c411e9e248a040c8b312a6da9492245fb45ba07ab2908ebb9790ef76a984",
+      "source_anchor": "  constructor(what: string) {"
+    },
+    {
+      "item": "DirExtras",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        144,
+        149
+      ],
+      "tree_path": "interface.DirExtras",
+      "source_hash": "sha256:bcf29fedae1045a49cb38b16d4deacfee68f18518cc01ab63987c084d80f1f24",
+      "source_anchor": "interface DirExtras {"
+    },
+    {
+      "item": "extras",
+      "reviewed": true,
+      "intent": "将原生 FileSystemDirectoryHandle 类型断言为包含 values/entries 与权限方法的内部扩展接口。",
+      "source_span": [
+        151,
+        153
+      ],
+      "tree_path": "fn.extras",
+      "source_hash": "sha256:25f84e29bf52c8ef9839388dfa58ccf57c880c3a651c88817a25eafbc29f5ad8",
+      "source_anchor": "function extras(dir: FileSystemDirectoryHandle): DirExtras {"
+    },
+    {
+      "item": "resolveDir",
+      "reviewed": true,
+      "intent": "按段数组逐级进入（或创建）子目录并返回最末级句柄。",
+      "source_span": [
+        158,
+        162
+      ],
+      "tree_path": "fn.resolveDir",
+      "source_hash": "sha256:b56a27da892086530248c2c26b5d1d2dc38c419428bcaced86be2f76f5c122be",
+      "source_anchor": "export async function resolveDir(root: FsDirHandle, segments: string[], create = true): Promise<FsDirHandle> {"
+    },
+    {
+      "item": "ensureDirs",
+      "reviewed": true,
+      "intent": "遍历多条段数组路径依次创建目录树。",
+      "source_span": [
+        165,
+        167
+      ],
+      "tree_path": "fn.ensureDirs",
+      "source_hash": "sha256:508647984f4ce5340a6714c4bdd31315fa078b9e61357a31ad56915cbe8d9b78",
+      "source_anchor": "export async function ensureDirs(root: FsDirHandle, dirs: readonly (readonly string[])[]): Promise<void> {"
+    },
+    {
+      "item": "exists",
+      "reviewed": true,
+      "intent": "列出目录直接子项检查指定名称及可选 kind 是否存在。",
+      "source_span": [
+        169,
+        172
+      ],
+      "tree_path": "fn.exists",
+      "source_hash": "sha256:4ef29ee3129d01ff0a5b774a5d6bfdc153635c097a36dd4c66404f1a57b65a9d",
+      "source_anchor": "export async function exists(dir: FsDirHandle, name: string, kind?: 'file' | 'directory'): Promise<boolean> {"
+    },
+    {
+      "item": "readBytesIfExists",
+      "reviewed": true,
+      "intent": "读取目录中指定文件的完整字节，缺失（isNotFound）返回 null，其它异常上抛。",
+      "source_span": [
+        174,
+        182
+      ],
+      "tree_path": "fn.readBytesIfExists",
+      "source_hash": "sha256:10dc1330e54a1ddf345fc41c17d3c6513e8da83fd77226497fe6ebb333115997",
+      "source_anchor": "export async function readBytesIfExists(dir: FsDirHandle, name: string): Promise<Uint8Array | null> {"
+    },
+    {
+      "item": "readTextIfExists",
+      "reviewed": true,
+      "intent": "读取存在的文件并按 UTF-8 解码为字符串，文件不存在返回 null。",
+      "source_span": [
+        184,
+        187
+      ],
+      "tree_path": "fn.readTextIfExists",
+      "source_hash": "sha256:2072a382a256e138bea3c8683178dad4507b4be024c27b7f21820e2fc5ba50e8",
+      "source_anchor": "export async function readTextIfExists(dir: FsDirHandle, name: string): Promise<string | null> {"
+    },
+    {
+      "item": "isNotFound",
+      "reviewed": true,
+      "intent": "同时识别自定义 NotFoundError 实例与浏览器原生 DOMException('NotFoundError')。",
+      "source_span": [
+        193,
+        196
+      ],
+      "tree_path": "fn.isNotFound",
+      "source_hash": "sha256:7ebc1d6473e13ee1d195fd2823869120ceeeddd9c387e65b7ceab4ae95daee5b",
+      "source_anchor": "export function isNotFound(e: unknown): boolean {"
+    },
+    {
+      "item": "WriteReport",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        200,
+        208
+      ],
+      "tree_path": "interface.WriteReport",
+      "source_hash": "sha256:a6a3ae47f45c364e29ba6044983f92515e329baa6919ac204b5ab9496ee97614",
+      "source_anchor": "export interface WriteReport {"
+    },
+    {
+      "item": "WriteBytesOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        227,
+        232
+      ],
+      "tree_path": "interface.WriteBytesOptions",
+      "source_hash": "sha256:e68f13481efa7ed2f9138fb6b6d1cae25f24079e19b14688949d814fdc565b3d",
+      "source_anchor": "export interface WriteBytesOptions {"
+    },
+    {
+      "item": "writeBytesAtomic",
+      "reviewed": true,
+      "intent": "原子写入整块字节或字符串：可选先行将旧文件备份（失败仅记 warning），以 exclusive 模式写入并 close（失败 abort），随后在未关闭 verify 且体积不超 32 MiB 时读回校验长度与（≤8 MiB 时）逐字节内容。",
+      "source_span": [
+        245,
+        305
+      ],
+      "tree_path": "fn.writeBytesAtomic",
+      "source_hash": "sha256:5459a0ae5b11a85c0a6fd349e1b7f76de687d67ad3e2d13e5cbe90bc6b3c54cb",
+      "source_anchor": "export async function writeBytesAtomic("
+    },
+    {
+      "item": "WriteStreamOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        308,
+        313
+      ],
+      "tree_path": "interface.WriteStreamOptions",
+      "source_hash": "sha256:ec567c457ee7802875644adfa8bf7c995bf661759b72f86e6981b993788a278e",
+      "source_anchor": "export interface WriteStreamOptions {"
+    },
+    {
+      "item": "writeStreamAtomic",
+      "reviewed": true,
+      "intent": "流式原子写入（支持异步迭代、字节或字符串）：可选先行写 .bak，以 exclusive 模式分块写入并统计总字节数后提交，默认通过比对落盘 size 完成无体积上限的轻量校验。",
+      "source_span": [
+        324,
+        384
+      ],
+      "tree_path": "fn.writeStreamAtomic",
+      "source_hash": "sha256:a10c59fd39ab324e113ea2c27a498d3ba0927fd6a3b00b81704e73b2e70ed103",
+      "source_anchor": "export async function writeStreamAtomic("
+    },
+    {
+      "item": "sameBytes",
+      "reviewed": true,
+      "intent": "逐字节比较两个 Uint8Array 的长度与所有字节是否完全一致。",
+      "source_span": [
+        386,
+        390
+      ],
+      "tree_path": "fn.sameBytes",
+      "source_hash": "sha256:11bc4eb50b4d021fd7c0d09f31b712bba571425fee27559a002e578815136f5c",
+      "source_anchor": "function sameBytes(a: Uint8Array, b: Uint8Array): boolean {"
+    },
+    {
+      "item": "errText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        392,
+        394
+      ],
+      "tree_path": "fn.errText",
+      "source_hash": "sha256:87ebaf98de6a85d421e52de0e307f2ea1739527ed078b115381f51aac1c68202",
+      "source_anchor": "function errText(e: unknown): string {"
+    },
+    {
+      "item": "MemoryRoot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        404,
+        413
+      ],
+      "tree_path": "interface.MemoryRoot",
+      "source_hash": "sha256:2f09e914f5fcb1d97df80e77ccba1fe4e5d7765960548d4ff6a4e199f76b16f4",
+      "source_anchor": "export interface MemoryRoot extends FsDirHandle {"
+    },
+    {
+      "item": "MemoryOp",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        415,
+        415
+      ],
+      "tree_path": "type.MemoryOp",
+      "source_hash": "sha256:8d9c6009e6dcf911dd8e8e86e8a27722906f90b923a9bd6f5894da2eae59176e",
+      "source_anchor": "export type MemoryOp = 'write' | 'read' | 'list' | 'remove';"
+    },
+    {
+      "item": "MemFile",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        417,
+        421
+      ],
+      "tree_path": "interface.MemFile",
+      "source_hash": "sha256:4fd06e0e1179d2812539a094cca3e04d3e62d78557b2a7e2e46b1165e6e10800",
+      "source_anchor": "interface MemFile {"
+    },
+    {
+      "item": "MemDirNode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        422,
+        425
+      ],
+      "tree_path": "interface.MemDirNode",
+      "source_hash": "sha256:7a3ce31ef87982e97c3995f95fb83d6613ba9f078ea719df44312d4e6421e1c8",
+      "source_anchor": "interface MemDirNode {"
+    },
+    {
+      "item": "MemNode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        426,
+        426
+      ],
+      "tree_path": "type.MemNode",
+      "source_hash": "sha256:8f92b70cffd5389637e8e1540800f18bc9f844f8a381d2d568ee5d44e6983ac0",
+      "source_anchor": "type MemNode = MemFile | MemDirNode;"
+    },
+    {
+      "item": "memoryRoot",
+      "reviewed": true,
+      "intent": "创建供单元测试使用的内存文件系统根，完整模拟写入缓冲到 close 才提交的 swap 语义、exclusive 写入互斥及按操作类型注入故障的测试能力。",
+      "source_span": [
+        428,
+        589
+      ],
+      "tree_path": "fn.memoryRoot",
+      "source_hash": "sha256:19cc763f65dfbd29231bbfcf1f9fbcc128b811b91ac043f0f53cb891f41182fd",
+      "source_anchor": "export function memoryRoot(): MemoryRoot {"
+    },
+    {
+      "item": "memoryRoot::maybeFault",
+      "reviewed": true,
+      "intent": "查询已注入的 fault 回调，若对当前操作返回错误对象则立即抛出。",
+      "source_span": [
+        434,
+        437
+      ],
+      "tree_path": "fn.memoryRoot::fn.maybeFault",
+      "source_hash": "sha256:caa5b879fc62be70f63e15db97dee9bb3822af656971d421c28204f03bb2cdc0",
+      "source_anchor": "  function maybeFault(op: MemoryOp): void {"
+    },
+    {
+      "item": "memoryRoot::walk",
+      "reviewed": true,
+      "intent": "沿 '/' 分割路径遍历内存节点树，create 为真时自动补建中间目录与末级文件，遇类型冲突返回 null。",
+      "source_span": [
+        439,
+        455
+      ],
+      "tree_path": "fn.memoryRoot::fn.walk",
+      "source_hash": "sha256:0b7f2634a91343ba74b0361800b065369239cea8bf0b686b03d5e0663d00236b",
+      "source_anchor": "  function walk(path: string, create: boolean): MemNode | null {"
+    },
+    {
+      "item": "memoryRoot::asDir",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        457,
+        459
+      ],
+      "tree_path": "fn.memoryRoot::fn.asDir",
+      "source_hash": "sha256:555e5b95a6a7ec373d8ec2d8f038da808b6b63747dd76ed87f8b98c8bd220105",
+      "source_anchor": "  function asDir(node: MemNode | null): MemDirNode | null {"
+    },
+    {
+      "item": "memoryRoot::makeFileHandle",
+      "reviewed": true,
+      "intent": "为内存文件构造具备读故障检查、exclusive 排他锁与临时缓冲提交语义的 FsFileHandle。",
+      "source_span": [
+        461,
+        513
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeFileHandle",
+      "source_hash": "sha256:fbce0e51e31a823363459742cc9d663555e8e2fc7b1e5bc8ce238ee532b8c3de",
+      "source_anchor": "  function makeFileHandle(name: string, parent: MemDirNode): FsFileHandle {"
+    },
+    {
+      "item": "makeFileHandle::get",
+      "reviewed": true,
+      "intent": "触发 read 故障校验并读取父目录下文件字节快照与 mtime，封装为 FsFile。",
+      "source_span": [
+        464,
+        477
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeFileHandle::method.get",
+      "source_hash": "sha256:54482ae724392904dbce0d71f57a46e02bbfc490d8d966415d5bce0f45186afb",
+      "source_anchor": "      async get() {"
+    },
+    {
+      "item": "makeFileHandle::openWrite",
+      "reviewed": true,
+      "intent": "除 siloed 外检查全局 writers>0 互斥（冲突抛 NoModificationAllowedError），分配临时缓冲返回 FsWritable。",
+      "source_span": [
+        478,
+        511
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeFileHandle::method.openWrite",
+      "source_hash": "sha256:2ce1cf63827a670367ca059ee952b3f01e19f18bd280e65d19354072eab30008",
+      "source_anchor": "      async openWrite(opts) {"
+    },
+    {
+      "item": "openWrite::write",
+      "reviewed": true,
+      "intent": "将输入字符串或字节切片拷贝存入临时缓冲并累加长度。",
+      "source_span": [
+        487,
+        491
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeFileHandle::method.openWrite::method.write",
+      "source_hash": "sha256:bb30db97d702fbe0017ad65f6c0df4f894df7741437153ce126f4c8160ee2635",
+      "source_anchor": "          async write(data) {"
+    },
+    {
+      "item": "openWrite::close",
+      "reviewed": true,
+      "intent": "幂等递减 writers、执行 write 故障校验后拼接所有缓冲块原子替换目标文件节点。",
+      "source_span": [
+        492,
+        504
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeFileHandle::method.openWrite::method.close",
+      "source_hash": "sha256:44f4b7b9d40b8e2e1c7932b4868baee410349cfc1af9a5600aa4bffc5e0b1acf",
+      "source_anchor": "          async close() {"
+    },
+    {
+      "item": "openWrite::abort",
+      "reviewed": true,
+      "intent": "幂等递减 writers 并丢弃临时缓冲，使原文件保持写入前状态。",
+      "source_span": [
+        505,
+        509
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeFileHandle::method.openWrite::method.abort",
+      "source_hash": "sha256:9bb048641ebd08f1609c592aebce5b07c9d0f82798e4781e27408d65648cd939",
+      "source_anchor": "          async abort() {"
+    },
+    {
+      "item": "memoryRoot::makeDirHandle",
+      "reviewed": true,
+      "intent": "为内存目录节点构造实现 openFile、openDir、remove 与 list 的 FsDirHandle。",
+      "source_span": [
+        515,
+        550
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeDirHandle",
+      "source_hash": "sha256:e405c0f69c292235ac79c3807f0f24b0cd61abf9e047f3d3e5c00ee8fe83c30c",
+      "source_anchor": "  function makeDirHandle(name: string, node: MemDirNode): FsDirHandle {"
+    },
+    {
+      "item": "makeDirHandle::openFile",
+      "reviewed": true,
+      "intent": "检查 read 故障与同名目录冲突，缺失时按 opts.create 抛 NotFoundError 或建空文件后返回句柄。",
+      "source_span": [
+        518,
+        525
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeDirHandle::method.openFile",
+      "source_hash": "sha256:f4f10cbe04b3b3f6bacd64df55e146c62766f6ed106be152e6103865fc6f759c",
+      "source_anchor": "      async openFile(fname, opts) {"
+    },
+    {
+      "item": "makeDirHandle::openDir",
+      "reviewed": true,
+      "intent": "检查同名文件冲突，缺失时按 opts.create 抛 NotFoundError 或建空子目录并返回目录句柄。",
+      "source_span": [
+        526,
+        535
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeDirHandle::method.openDir",
+      "source_hash": "sha256:60f2b950cf593d58557688fc6a58945e879a0a817bf58b737ad3af7a17ff1b2c",
+      "source_anchor": "      async openDir(dname, opts) {"
+    },
+    {
+      "item": "makeDirHandle::remove",
+      "reviewed": true,
+      "intent": "检查 remove 故障，目标不存在抛 NotFoundError，非空目录未设 recursive 抛 InvalidModificationError，否则删除节点。",
+      "source_span": [
+        536,
+        544
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeDirHandle::method.remove",
+      "source_hash": "sha256:e8581e5cfd0be7d53ae35e863a6a2e4de45342e8ba5567042655c4e696b77dd9",
+      "source_anchor": "      async remove(rname, opts) {"
+    },
+    {
+      "item": "makeDirHandle::list",
+      "reviewed": true,
+      "intent": "检查 list 故障后返回当前目录下直接子项的 { name, kind } 列表。",
+      "source_span": [
+        545,
+        548
+      ],
+      "tree_path": "fn.memoryRoot::fn.makeDirHandle::method.list",
+      "source_hash": "sha256:e660762ab3a40b452096a38ceffa408e5940de49f647257c12ee3c2ab526cbd7",
+      "source_anchor": "      async list() {"
+    },
+    {
+      "item": "adoptFileHandle",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        600,
+        602
+      ],
+      "tree_path": "fn.adoptFileHandle",
+      "source_hash": "sha256:22525a66fe41b4f0dfe1effb1e9bffb2dbcfed05b7e92e626bdbad5fda1bdb61",
+      "source_anchor": "export function adoptFileHandle(fh: FileSystemFileHandle): FsFileHandle {"
+    },
+    {
+      "item": "wrapNativeFile",
+      "reviewed": true,
+      "intent": "将原生 FileSystemFileHandle 适配为 FsFileHandle：零拷贝透传 File 为 readBlob/readStream，并在 openWrite 中仅对 TypeError 降级省略 exclusive 模式。",
+      "source_span": [
+        604,
+        643
+      ],
+      "tree_path": "fn.wrapNativeFile",
+      "source_hash": "sha256:6831490d23d93c6f734543ba119f72210ca960b5ecd1a796f950995f4b87161d",
+      "source_anchor": "function wrapNativeFile(fh: FileSystemFileHandle): FsFileHandle {"
+    },
+    {
+      "item": "wrapNativeFile::get",
+      "reviewed": true,
+      "intent": "调用 fh.getFile() 并暴露零拷贝 readBlob/readStream 与整块读取方法。",
+      "source_span": [
+        607,
+        619
+      ],
+      "tree_path": "fn.wrapNativeFile::method.get",
+      "source_hash": "sha256:840397dba2864edf0139d96f784983ad4e6e2600b1927e7bbfcafef3ee1eab38",
+      "source_anchor": "    async get() {"
+    },
+    {
+      "item": "wrapNativeFile::openWrite",
+      "reviewed": true,
+      "intent": "以 mode:'exclusive' 创建写入流，仅当抛出 TypeError 时降级不带 mode 重试，确保不吞掉并发写冲突错误。",
+      "source_span": [
+        620,
+        641
+      ],
+      "tree_path": "fn.wrapNativeFile::method.openWrite",
+      "source_hash": "sha256:cee6e39778fc3b43b1840775740c81ababfc84351f340ed7d5105471bb30e4d1",
+      "source_anchor": "    async openWrite(opts) {"
+    },
+    {
+      "item": "wrapNativeDir",
+      "reviewed": true,
+      "intent": "将原生 FileSystemDirectoryHandle 包装为 NativeBackedDir，列目录时优先使用 values() 并退化到 entries()。",
+      "source_span": [
+        645,
+        670
+      ],
+      "tree_path": "fn.wrapNativeDir",
+      "source_hash": "sha256:94f85c2ac250806c7e0fbb5355274b8d4083ed7f6dbe6c83eec85a478535bb82",
+      "source_anchor": "function wrapNativeDir(dir: FileSystemDirectoryHandle): NativeBackedDir {"
+    },
+    {
+      "item": "opfsRoot",
+      "reviewed": true,
+      "intent": "获取 navigator.storage.getDirectory() 并包装为 NativeBackedDir，环境不支持 OPFS 时抛错。",
+      "source_span": [
+        673,
+        679
+      ],
+      "tree_path": "fn.opfsRoot",
+      "source_hash": "sha256:9279471a37a278c2135bb3f76ebb40e082327426b038dd0f82628d71ce6ff704",
+      "source_anchor": "export async function opfsRoot(): Promise<NativeBackedDir> {"
+    },
+    {
+      "item": "hasDirectoryPicker",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        682,
+        684
+      ],
+      "tree_path": "fn.hasDirectoryPicker",
+      "source_hash": "sha256:730cd5bb97fbc27c651cfef7ba1f530c7f5159a82a5fff8f6ff2e464d76c8ef8",
+      "source_anchor": "export function hasDirectoryPicker(): boolean {"
+    },
+    {
+      "item": "PickedDir",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        686,
+        690
+      ],
+      "tree_path": "interface.PickedDir",
+      "source_hash": "sha256:89b615234bc889a08e6560e22614bd189c6ae835bba5329bfe183b3d6dc95706",
+      "source_anchor": "export interface PickedDir {"
+    },
+    {
+      "item": "PickDirOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        692,
+        697
+      ],
+      "tree_path": "interface.PickDirOptions",
+      "source_hash": "sha256:c8023fcdd1f61eba767909e23da2eaacef5ca655c75dfcc9bbb96f2931fa1ace",
+      "source_anchor": "export interface PickDirOptions {"
+    },
+    {
+      "item": "pickDirectory",
+      "reviewed": true,
+      "intent": "调用 showDirectoryPicker 弹出系统目录选择器（默认 readwrite 与 id:'artmatic-project'），用户取消（AbortError）返回 null，缺少 API 或其它异常抛出。",
+      "source_span": [
+        705,
+        717
+      ],
+      "tree_path": "fn.pickDirectory",
+      "source_hash": "sha256:ef4d81227997ece72eb21a9528cd4bd4480f2e0033ad39b419dac33c5923af2d",
+      "source_anchor": "export async function pickDirectory(opts: PickDirOptions = {}): Promise<PickedDir | null> {"
+    },
+    {
+      "item": "adoptNativeDir",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        720,
+        722
+      ],
+      "tree_path": "fn.adoptNativeDir",
+      "source_hash": "sha256:5419ba971571125e7f914c44a0e9611e291e175941ce1b26003d28223efa04b0",
+      "source_anchor": "export function adoptNativeDir(raw: unknown): NativeBackedDir {"
+    },
+    {
+      "item": "PermissionStateName",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        724,
+        724
+      ],
+      "tree_path": "type.PermissionStateName",
+      "source_hash": "sha256:c78d79dae1c6b3130b8e1d202ee8307ee67a65cb23b11d46a8cc40f0eeca3513",
+      "source_anchor": "export type PermissionStateName = 'granted' | 'denied' | 'prompt';"
+    },
+    {
+      "item": "queryPermission",
+      "reviewed": true,
+      "intent": "查询目录句柄指定模式权限，非原生目录或缺少 queryPermission 方法时返回 'granted'。",
+      "source_span": [
+        727,
+        732
+      ],
+      "tree_path": "fn.queryPermission",
+      "source_hash": "sha256:18c4b82adcb2c882c7ca169a0c7521dcf741842d9bb5d9499668d6820f4c38a7",
+      "source_anchor": "export async function queryPermission(dir: FsDirHandle, mode: 'read' | 'readwrite' = 'readwrite'): Promise<PermissionStateName> {"
+    },
+    {
+      "item": "requestPermission",
+      "reviewed": true,
+      "intent": "向用户请求目录句柄指定模式权限，非原生目录或缺少 requestPermission 方法时返回 'granted'。",
+      "source_span": [
+        738,
+        743
+      ],
+      "tree_path": "fn.requestPermission",
+      "source_hash": "sha256:d9ab3aad8be9afa52a12aa57a72f3067827df583a31e5298fc33b3fcf1863c44",
+      "source_anchor": "export async function requestPermission(dir: FsDirHandle, mode: 'read' | 'readwrite' = 'readwrite'): Promise<PermissionStateName> {"
+    }
+  ]
+}

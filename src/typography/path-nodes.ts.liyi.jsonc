@@ -1,0 +1,259 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "path-nodes.ts",
+  "specs": [
+    {
+      "item": "Vec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        38,
+        41
+      ],
+      "tree_path": "interface.Vec",
+      "source_hash": "sha256:fcb70e4341b8f1826ca6325b0ad5c9e5263138e7de7112d174efff9e596e0bff",
+      "source_anchor": "export interface Vec {"
+    },
+    {
+      "item": "PathNode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        51,
+        58
+      ],
+      "tree_path": "interface.PathNode",
+      "source_hash": "sha256:57ee3995253a3f44cc95d74aba4589902cd3d97caf113d0db9e2cbdd3f5788ad",
+      "source_anchor": "export interface PathNode {"
+    },
+    {
+      "item": "SubPath",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        60,
+        63
+      ],
+      "tree_path": "interface.SubPath",
+      "source_hash": "sha256:bafa1ba839c0b4e071e0c88ac76aab683f7b48dab6ff39810b7025a94ecc2bca",
+      "source_anchor": "export interface SubPath {"
+    },
+    {
+      "item": "parsePathNodes",
+      "reviewed": true,
+      "intent": "解析任意 SVG path d 字符串并归一化为仅含直线与三次贝塞尔手柄的结构化子路径数组（H/V 转节点、Q/T 升次为 C、S/T 按前段控制点反射、A 调 arcToCubics 逼近、Z 调 closeSubPath 合并重合终点）。",
+      "source_span": [
+        83,
+        254
+      ],
+      "tree_path": "fn.parsePathNodes",
+      "source_hash": "sha256:a3815b7337893f161747a4433478b9d7461f94ea237c051bf4a68f7784687e21",
+      "source_anchor": "export function parsePathNodes(d: string): SubPath[] {"
+    },
+    {
+      "item": "closeSubPath",
+      "reviewed": true,
+      "intent": "闭合子路径收尾：若末节点与首节点距离小于 EPS(1e-3) 则合并并把末节点进入手柄赋给首节点，否则保留末端清掉相连手柄以保持 Z 闭合直线语义。",
+      "source_span": [
+        266,
+        277
+      ],
+      "tree_path": "fn.closeSubPath",
+      "source_hash": "sha256:1f48d27334e102cd74f06bab4fe4a17b01551f5552262b08fa1489fe5bca6f65",
+      "source_anchor": "function closeSubPath(nodes: PathNode[]): void {"
+    },
+    {
+      "item": "ArcEmit",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        281,
+        283
+      ],
+      "tree_path": "interface.ArcEmit",
+      "source_hash": "sha256:a7565749d9f34dcb422f7cd3fa15354841b979fd5c02fc30ba8f2aa828a409a7",
+      "source_anchor": "interface ArcEmit {"
+    },
+    {
+      "item": "arcToCubics",
+      "reviewed": true,
+      "intent": "按 SVG 规范 F.6.5 将椭圆弧从端点参数化转中心参数化，按 <=90° 分段并缩放过小半径，用 4/3·tan(Δθ/4) 系数发射三次贝塞尔逼近段；起终点重合或半轴为零返回 false。",
+      "source_span": [
+        296,
+        389
+      ],
+      "tree_path": "fn.arcToCubics",
+      "source_hash": "sha256:06edf1154f428bd92ef6c5524cd05b98fd9c8d44e8ff7f804fc7766fc7ac5a95",
+      "source_anchor": "function arcToCubics("
+    },
+    {
+      "item": "f",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        393,
+        397
+      ],
+      "tree_path": "fn.f",
+      "source_hash": "sha256:2fc7a6d912256a595b6fcbb7ffab6acbe86c4eea5a1c014da5c6931a9270e987",
+      "source_anchor": "function f(v: number): string {"
+    },
+    {
+      "item": "segmentD",
+      "reviewed": true,
+      "intent": "序列化单个锚点对之间路径段：双侧无手柄输出 L，任一侧有手柄输出 C（缺失侧退化为锚点本身）。",
+      "source_span": [
+        400,
+        405
+      ],
+      "tree_path": "fn.segmentD",
+      "source_hash": "sha256:1b5ea8590a40271644dc7f80ad36b47dd246b2b999dd7f91631430f2587dc8b7",
+      "source_anchor": "function segmentD(a: PathNode, b: PathNode): string {"
+    },
+    {
+      "item": "serializePathNodes",
+      "reviewed": true,
+      "intent": "将 SubPath 数组序列化为保留两位小数的 M/L/C/Z SVG 路径字符串。",
+      "source_span": [
+        407,
+        420
+      ],
+      "tree_path": "fn.serializePathNodes",
+      "source_hash": "sha256:ed284b9b6092f829818d1711479afb2f01339a8894d0017202318bde01230402",
+      "source_anchor": "export function serializePathNodes(subs: readonly SubPath[]): string {"
+    },
+    {
+      "item": "segmentCount",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        423,
+        426
+      ],
+      "tree_path": "fn.segmentCount",
+      "source_hash": "sha256:aeb016f6115a0f4f5f4b70baa23299784d824c70b2a273e125e0ba5d8dda3379",
+      "source_anchor": "export function segmentCount(sp: SubPath): number {"
+    },
+    {
+      "item": "lerp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        430,
+        432
+      ],
+      "tree_path": "fn.lerp",
+      "source_hash": "sha256:042374ddd444cc7c884eda3bb3a0619774c676bf092c41649418a40a09ac652e",
+      "source_anchor": "function lerp(a: Vec, b: Vec, t: number): Vec {"
+    },
+    {
+      "item": "insertNodeOnSegment",
+      "reviewed": true,
+      "intent": "在子路径第 segIndex 段参数 t 处无损插入节点并返回新 SubPath：直线段直接取线性插值点，曲线段用 de Casteljau 细分保持原始轮廓完全不变。",
+      "source_span": [
+        444,
+        479
+      ],
+      "tree_path": "fn.insertNodeOnSegment",
+      "source_hash": "sha256:2ffb25374587a67272daa9ad1bcc5a142907ca51fe863f455ffa90df46876e50",
+      "source_anchor": "export function insertNodeOnSegment(sp: SubPath, segIndex: number, t: number): SubPath {"
+    },
+    {
+      "item": "removeNode",
+      "reviewed": true,
+      "intent": "移除子路径指定锚点（闭合路径至少保留 3 点、开放路径至少保留 2 点），返回新 SubPath。",
+      "source_span": [
+        489,
+        497
+      ],
+      "tree_path": "fn.removeNode",
+      "source_hash": "sha256:6e29fa4ae9acfb4f6df5b857bd41397af09b6ea862858510f2d327ab0a1e321e",
+      "source_anchor": "export function removeNode(sp: SubPath, index: number): SubPath {"
+    },
+    {
+      "item": "moveNode",
+      "reviewed": true,
+      "intent": "将指定锚点移动至目标位置 to 并将其绝对坐标的 in/out 手柄同步平移，返回新 SubPath。",
+      "source_span": [
+        505,
+        518
+      ],
+      "tree_path": "fn.moveNode",
+      "source_hash": "sha256:6614831dec4592a152ef3890251c00c0cde2e120ad31d57dea290b88f2b8a623",
+      "source_anchor": "export function moveNode(sp: SubPath, index: number, to: Vec): SubPath {"
+    },
+    {
+      "item": "setHandle",
+      "reviewed": true,
+      "intent": "更新节点指定侧控制手柄坐标；当 mirror 为真且对侧手柄已存在时同步做中心对称镜像，对侧缺失时不凭空创建。",
+      "source_span": [
+        529,
+        545
+      ],
+      "tree_path": "fn.setHandle",
+      "source_hash": "sha256:68475344d7509f41e43e4080f84cf49ab80c82b5fe6730a277962f93030d46f1",
+      "source_anchor": "export function setHandle(sp: SubPath, index: number, side: 'in' | 'out', at: Vec, mirror: boolean): SubPath {"
+    },
+    {
+      "item": "cubicAt",
+      "reviewed": true,
+      "intent": "求线段或三次贝塞尔段在参数 t 处的坐标点（无手柄直线段直接走线性 lerp 保持均匀参数化）。",
+      "source_span": [
+        550,
+        573
+      ],
+      "tree_path": "fn.cubicAt",
+      "source_hash": "sha256:49d56cd718bf00ae2d9be9a7ef13999cd9e430cb2a5085b47aa2def8b5bd574b",
+      "source_anchor": "export function cubicAt(a: PathNode, b: PathNode, t: number): Vec {"
+    },
+    {
+      "item": "PathHit",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        575,
+        582
+      ],
+      "tree_path": "interface.PathHit",
+      "source_hash": "sha256:f24b58b87b0d7f82bd835f7a18e475175ae04d5cf69ee22c14f45003e3ba06e3",
+      "source_anchor": "export interface PathHit {"
+    },
+    {
+      "item": "nearestOnPath",
+      "reviewed": true,
+      "intent": "在所有子路径段上查找距离 pt 不超过 maxDist 的最近点：直线段用投影解析解，曲线段用 24 点粗采样加 12 次三分收敛。",
+      "source_span": [
+        591,
+        645
+      ],
+      "tree_path": "fn.nearestOnPath",
+      "source_hash": "sha256:d4583a0cbca7c786bc57477a0fe3b8c926d9a080db72e516642963ff928abb32",
+      "source_anchor": "export function nearestOnPath("
+    },
+    {
+      "item": "mapNodes",
+      "reviewed": true,
+      "intent": "对子路径数组内所有锚点及非空手柄坐标应用变换函数 f 并返回新数组。",
+      "source_span": [
+        648,
+        657
+      ],
+      "tree_path": "fn.mapNodes",
+      "source_hash": "sha256:159c2128a741e2b555ba8abb640ed87e15562a895fab575dcb52eddda1939d36",
+      "source_anchor": "export function mapNodes(subs: readonly SubPath[], f: (p: Vec) => Vec): SubPath[] {"
+    },
+    {
+      "item": "nodesBounds",
+      "reviewed": true,
+      "intent": "计算子路径所有锚点与控制手柄的轴对齐外接矩形，空路径返回 null。",
+      "source_span": [
+        660,
+        680
+      ],
+      "tree_path": "fn.nodesBounds",
+      "source_hash": "sha256:01ebb51de90176ee3e3c348ed6f43d2164babd0235e6e1b221c56eb209f73636",
+      "source_anchor": "export function nodesBounds(subs: readonly SubPath[]): { x: number; y: number; w: number; h: number } | null {"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sdf-compose.ts",
+  "specs": [
+    {
+      "item": "renameWord",
+      "reviewed": true,
+      "intent": "按正则词边界将源码中的标识符全局替换为新名称。",
+      "source_span": [
+        32,
+        34
+      ],
+      "tree_path": "fn.renameWord",
+      "source_hash": "sha256:15d96058cb6dd8dfffc99c2287ac5a076e4b43a7cb982025928286faa4a260f0",
+      "source_anchor": "function renameWord(src: string, from: string, to: string): string {"
+    },
+    {
+      "item": "geomFunctions",
+      "reviewed": true,
+      "intent": "用行首返回类型正则提取几何体 GLSL 源码中声明的全部顶层函数名。",
+      "source_span": [
+        37,
+        41
+      ],
+      "tree_path": "fn.geomFunctions",
+      "source_hash": "sha256:9aa4f0d4e27ab2435092583420aa6d1565cf3ebf5d8e0eeb4ca39727713bb02e",
+      "source_anchor": "export function geomFunctions(src: string): string[] {"
+    },
+    {
+      "item": "namespaceGeom",
+      "reviewed": true,
+      "intent": "为 SdfGeom 的全部顶层函数名与 u_ 开头的 uniform 名分别加上槽前缀 prefix（如 s1_），防止多槽拼装时 GLSL 重定义或参数串槽。",
+      "source_span": [
+        48,
+        57
+      ],
+      "tree_path": "fn.namespaceGeom",
+      "source_hash": "sha256:c8db2b65fa12c76b55ebd2b89e8764b96d48c6a0fc3424592696c697cb167b9e",
+      "source_anchor": "export function namespaceGeom("
+    },
+    {
+      "item": "slotValues",
+      "reviewed": true,
+      "intent": "从带槽前缀的参数字典中提取并剥离指定 prefix 的局部参数键值，供单几何体 setUniforms 直接读取。",
+      "source_span": [
+        65,
+        74
+      ],
+      "tree_path": "fn.slotValues",
+      "source_hash": "sha256:ac9d11342afffd2188115ed710e1667df3ffa4c1bac801072c6bc5b7d215e149",
+      "source_anchor": "export function slotValues("
+    },
+    {
+      "item": "prefixedLocs",
+      "reviewed": true,
+      "intent": "用 Proxy 将裸 uniform 名（如 u_power）透明转发为带槽前缀的 location（如 u_s1_power），避免每帧重建位置映射表。",
+      "source_span": [
+        83,
+        95
+      ],
+      "tree_path": "fn.prefixedLocs",
+      "source_hash": "sha256:23cd529c12a994aa24945c2c098b19e51a1597b4fdfeb34eae59c153af209638",
+      "source_anchor": "export function prefixedLocs("
+    },
+    {
+      "item": "prefixedLocs::get",
+      "reviewed": true,
+      "intent": "拦截字符串属性访问，将 u_ 开头键改写为 u_${prefix}${name} 查询目标 location 表。",
+      "source_span": [
+        88,
+        93
+      ],
+      "tree_path": "fn.prefixedLocs::method.get",
+      "source_hash": "sha256:40e5c1ac732d8233166506b0e8e97ddbd82ad5198d8d01ca9205806c38c93e00",
+      "source_anchor": "    get(target, prop) {"
+    }
+  ]
+}

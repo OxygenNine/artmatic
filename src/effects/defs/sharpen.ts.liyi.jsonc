@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sharpen.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ff317e1d9e8925e6924c4832a64945bad496753dc3bac3ecbc9cf9cdff517005",
+      "source_anchor": "export const id = 'sharpen';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:b0d343fd351b613a68a1612cb92351c2ff31e0ed8ffb6f0fbdbf846077f3b511",
+      "source_anchor": "export const nameKey = 'fx.sharpen';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义锐化特效参数：锐化强度 amount（0..10，默认 3）、采样步距半径 radius（0.5..25，默认 5）与细节增强阈值 threshold（0..0.25，默认 0）。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:d2fd066ce950e2c02128c4468a52f65dd84c0b62c033a5fb35b22a81fd2eb829",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

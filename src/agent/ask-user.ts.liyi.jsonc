@@ -1,0 +1,89 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ask-user.ts",
+  "specs": [
+    {
+      "item": "AskQuestion",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        10,
+        16
+      ],
+      "tree_path": "interface.AskQuestion",
+      "source_hash": "sha256:5efe6cc02a88f5f304fe520086246b94a053cea96958880275b5ebadcb268f8d",
+      "source_anchor": "export interface AskQuestion {"
+    },
+    {
+      "item": "AskAnswer",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        18,
+        21
+      ],
+      "tree_path": "interface.AskAnswer",
+      "source_hash": "sha256:4a4cb85aa9ff479a178552c76f01a14a3bee78fc750d3b87e0f5234814b45931",
+      "source_anchor": "export interface AskAnswer {"
+    },
+    {
+      "item": "ASK_MAX_QUESTIONS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        23
+      ],
+      "source_hash": "sha256:9eb6fb03d61ef565b8cf4103220003517db130a54196b1d951939ab3fd45831d",
+      "source_anchor": "export const ASK_MAX_QUESTIONS = 5;"
+    },
+    {
+      "item": "ASK_MAX_OPTIONS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:16723e47df45862a4d29bbb44e3fa1a236397f4451738ddf3eb3c74a4a561dd3",
+      "source_anchor": "export const ASK_MAX_OPTIONS = 6;"
+    },
+    {
+      "item": "normalizeOptions",
+      "reviewed": true,
+      "intent": "清洗选项数组：过滤非字符串项并去重去空白，达到 ASK_MAX_OPTIONS 上限后截断。",
+      "source_span": [
+        26,
+        36
+      ],
+      "tree_path": "fn.normalizeOptions",
+      "source_hash": "sha256:3d294992c1f7b9e0843065941d1e715f374b310c5a7a07ebbe0f7b2d34eb7d54",
+      "source_anchor": "function normalizeOptions(raw: unknown): string[] {"
+    },
+    {
+      "item": "normalizeQuestion",
+      "reviewed": true,
+      "intent": "将字符串或对象形式的单条提问归一化为 AskQuestion；过滤空问题，仅保留存在于 options 内的 recommended，并将 allowFreeText 缺省设为 true。",
+      "source_span": [
+        38,
+        57
+      ],
+      "tree_path": "fn.normalizeQuestion",
+      "source_hash": "sha256:eca41c1448e214d4940b4be5e60ae18aa68dc6119a0ef28bb0fe2aedf7f8abb3",
+      "source_anchor": "function normalizeQuestion(raw: unknown): AskQuestion | null {"
+    },
+    {
+      "item": "parseAskQuestions",
+      "reviewed": true,
+      "intent": "解析 ask_user 工具入参为标准化 AskQuestion 数组：优先读取 questions 列表（截断至 ASK_MAX_QUESTIONS），为空时回退解析旧版单问字段。",
+      "source_span": [
+        63,
+        82
+      ],
+      "tree_path": "fn.parseAskQuestions",
+      "source_hash": "sha256:5253e90cdfb4c0bb001f79654d163ad6db5e4d4567a4e4c9dcf9fba71e3b14cf",
+      "source_anchor": "export function parseAskQuestions(args: Record<string, unknown>): AskQuestion[] {"
+    }
+  ]
+}

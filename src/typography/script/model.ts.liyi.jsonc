@@ -1,0 +1,197 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "model.ts",
+  "specs": [
+    {
+      "item": "SCRIPT_NEEDS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        19,
+        19
+      ],
+      "source_hash": "sha256:047d93ddc731b8809bfc3962f8d4fba746ca184ac4aba5771d863f1de4b08dac",
+      "source_anchor": "export const SCRIPT_NEEDS = ['chars', 'canvas'] as const;"
+    },
+    {
+      "item": "ScriptNeed",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        20
+      ],
+      "tree_path": "type.ScriptNeed",
+      "source_hash": "sha256:044f1524e7f60d1bee9758c3d5c46260cf9901680f8d8902f46ca2ca4171e9bf",
+      "source_anchor": "export type ScriptNeed = (typeof SCRIPT_NEEDS)[number];"
+    },
+    {
+      "item": "TypographyScript",
+      "reviewed": true,
+      "intent": "文档级脚本模型定义，包含唯一 id、展示名、同步函数体源码、单条启用标志及可选预处理需求（needs）与目标元素列表（targets）。",
+      "source_span": [
+        22,
+        46
+      ],
+      "tree_path": "interface.TypographyScript",
+      "source_hash": "sha256:5f2afa80571b349cc59805528d6bdc8764a28fa45f9b277c680d4a549b19264a",
+      "source_anchor": "export interface TypographyScript {"
+    },
+    {
+      "item": "SCRIPT_LIMITS",
+      "reviewed": true,
+      "intent": "脚本系统的数量、源码长度、目标数、单帧软/硬时间预算、写入次数与路径变形节点数硬上限常量表。",
+      "source_span": [
+        49,
+        66
+      ],
+      "source_hash": "sha256:26ac3a11711dfbfb8f5ca19d7d49024eb74e275bec4f9d09581986d8f23d08f5",
+      "source_anchor": "export const SCRIPT_LIMITS = {"
+    },
+    {
+      "item": "SanitizedScripts",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        68,
+        74
+      ],
+      "tree_path": "interface.SanitizedScripts",
+      "source_hash": "sha256:09820a64a8a20f600a1956ddddc9e09435aae35c7bbc1a99849defe71d70dd85",
+      "source_anchor": "export interface SanitizedScripts {"
+    },
+    {
+      "item": "isRecord",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        78
+      ],
+      "tree_path": "fn.isRecord",
+      "source_hash": "sha256:63443d3788846f02e7357814ec8d0ced5ed908b1227c0a3c81346314113b442c",
+      "source_anchor": "function isRecord(v: unknown): v is Record<string, unknown> {"
+    },
+    {
+      "item": "asName",
+      "reviewed": true,
+      "intent": "清洗脚本名称并截断至 120 字符，无效或空白时回退为 ASCII 默认名 Script N。",
+      "source_span": [
+        80,
+        83
+      ],
+      "tree_path": "fn.asName",
+      "source_hash": "sha256:3ac593fbc2e515a6f335b797d32435c8bc08555e9f0ef90327a3c320b57cfcf6",
+      "source_anchor": "function asName(raw: unknown, index: number): string {"
+    },
+    {
+      "item": "asNeeds",
+      "reviewed": true,
+      "intent": "校验并去重 needs 预处理声明数组，非法结构或未知枚举项的路径记入 dropped。",
+      "source_span": [
+        85,
+        100
+      ],
+      "tree_path": "fn.asNeeds",
+      "source_hash": "sha256:404b9d459cc5f3619d2bbb6fce922ce7556cb24ba2b7be4c53e73e08074c1a57",
+      "source_anchor": "function asNeeds(raw: unknown, at: string, dropped: string[]): ScriptNeed[] | undefined {"
+    },
+    {
+      "item": "asTargets",
+      "reviewed": true,
+      "intent": "校验并去重 targets 元素 id 列表，超出 maxTargets 上限或无效项的路径记入 dropped。",
+      "source_span": [
+        102,
+        125
+      ],
+      "tree_path": "fn.asTargets",
+      "source_hash": "sha256:9086dd848a7e4154e13ecd83b969a2f68c33df26426b83967d21e2f9b532526a",
+      "source_anchor": "function asTargets(raw: unknown, at: string, dropped: string[]): string[] | undefined {"
+    },
+    {
+      "item": "sanitizeScripts",
+      "reviewed": true,
+      "intent": "永不抛错地清洗未知脚本列表：去重 id、忽略空代码与超条数条目、对超单条或总长度上限的源码截断并强制 disabled，同时收集问题路径到 dropped。",
+      "source_span": [
+        134,
+        197
+      ],
+      "tree_path": "fn.sanitizeScripts",
+      "source_hash": "sha256:a84fe59b49385e931a382f03df2a92c9ce433a44065b8cb62504826b0c3a3082",
+      "source_anchor": "export function sanitizeScripts(raw: unknown): SanitizedScripts {"
+    },
+    {
+      "item": "hasRunnableScripts",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        200,
+        202
+      ],
+      "tree_path": "fn.hasRunnableScripts",
+      "source_hash": "sha256:76c471faac81ad4f2f9413690006d29c0b6770f5e03507ee9884f79ce2a5dbc2",
+      "source_anchor": "export function hasRunnableScripts(doc: { scripts?: TypographyScript[] }): boolean {"
+    },
+    {
+      "item": "scriptCount",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        204,
+        206
+      ],
+      "tree_path": "fn.scriptCount",
+      "source_hash": "sha256:fb8b6ffed4b71b0c3f2941fb3d6207bb9d172eaea0cf5060c3ac21638f6d681b",
+      "source_anchor": "export function scriptCount(doc: { scripts?: TypographyScript[] }): number {"
+    },
+    {
+      "item": "scriptSignature",
+      "reviewed": true,
+      "intent": "汇总每条脚本的 id、启停状态、needs 与 targets 生成 DOM 结构签名字符串，触发必要的 DOM 重建。",
+      "source_span": [
+        209,
+        216
+      ],
+      "tree_path": "fn.scriptSignature",
+      "source_hash": "sha256:0a6630440a02209c6e8a887ddf38d78e7af82a9797612deb470bf9cac9ee7bc6",
+      "source_anchor": "export function scriptSignature(doc: { scripts?: TypographyScript[] }): string {"
+    },
+    {
+      "item": "ElementScriptNeeds",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        218,
+        221
+      ],
+      "tree_path": "interface.ElementScriptNeeds",
+      "source_hash": "sha256:9e5a6c672d4cb030484c48ea47f9061163a64ceacecf32ddf658774b26ef9c67",
+      "source_anchor": "export interface ElementScriptNeeds {"
+    },
+    {
+      "item": "scriptNeedsByElement",
+      "reviewed": true,
+      "intent": "汇总文档中所有已启用脚本对每个元素的 chars 与 canvas 结构预处理需求，缺省 targets 时作用于全部元素。",
+      "source_span": [
+        229,
+        245
+      ],
+      "tree_path": "fn.scriptNeedsByElement",
+      "source_hash": "sha256:31c6eff94ca47bc467165cb9ffab45de90e6bca3e06f47090db374ca1bcca37a",
+      "source_anchor": "export function scriptNeedsByElement(doc: TypographyDocument): Map<string, ElementScriptNeeds> {"
+    },
+    {
+      "item": "codeHash",
+      "reviewed": true,
+      "intent": "计算脚本源码的 8 位十六进制 FNV-1a 哈希字符串，用于编译缓存键与变更判定。",
+      "source_span": [
+        248,
+        255
+      ],
+      "tree_path": "fn.codeHash",
+      "source_hash": "sha256:48aa1c69b8072a22b9740eb021af6fc2db32cd422149ed31f50c11a274a0c2e5",
+      "source_anchor": "export function codeHash(code: string): string {"
+    }
+  ]
+}

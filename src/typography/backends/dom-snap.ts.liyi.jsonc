@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "dom-snap.ts",
+  "specs": [
+    {
+      "item": "DomSnapRasterizer",
+      "reviewed": true,
+      "intent": "基于 snapDOM 的排版光栅化后端实现，通过内部 Promise 串行链独占共享 host 容器，依次完成渲染钩子、资源就绪等待、DOM 挂载、动画与脚本求值及超采样缩回出图。",
+      "source_span": [
+        29,
+        191
+      ],
+      "tree_path": "class.DomSnapRasterizer",
+      "source_hash": "sha256:67299f19de0b4ca3675024e558a72141b6fbd870416445d01f0d891d9569f96c",
+      "source_anchor": "export class DomSnapRasterizer implements TextRasterizer {"
+    },
+    {
+      "item": "DomSnapRasterizer::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        56
+      ],
+      "tree_path": "class.DomSnapRasterizer::method.constructor",
+      "source_hash": "sha256:336f5afe941667a013c9cf455220ccd58e4b78010c51e81da683601f950e6f36",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "DomSnapRasterizer::isAvailable",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        58,
+        60
+      ],
+      "tree_path": "class.DomSnapRasterizer::method.isAvailable",
+      "source_hash": "sha256:82925c5d99c55c301c931e36eaf55710851ca3d587134f9c1b8a0114d06652e5",
+      "source_anchor": "  isAvailable(): boolean {"
+    },
+    {
+      "item": "DomSnapRasterizer::rasterize",
+      "reviewed": true,
+      "intent": "将光栅化请求串行排入内部 chain 队列以确保同一时刻仅一次异步截图操作共享 host，且单次失败不会阻断后续任务。",
+      "source_span": [
+        62,
+        70
+      ],
+      "tree_path": "class.DomSnapRasterizer::method.rasterize",
+      "source_hash": "sha256:f7f7614dd0682fd20f5485e7f82656b158b50de9db7341e4994a3d72634c1da0",
+      "source_anchor": "  rasterize(req: RasterRequest): Promise<HTMLCanvasElement> {"
+    },
+    {
+      "item": "DomSnapRasterizer::rasterizeOne",
+      "reviewed": true,
+      "intent": "执行单次离线截图：先触发 render 钩子并等待字体与图片 FX 就绪，再构建 DOM 挂载到 host、烘焙动画并运行脚本，按钳制在 [1, 2] 的 density 以 dpr:1、透明底及 cache:'soft' 调 snapDOM 截图，超采样时缩回目标尺寸并在 finally 清空 host。",
+      "source_span": [
+        72,
+        186
+      ],
+      "tree_path": "class.DomSnapRasterizer::method.rasterizeOne",
+      "source_hash": "sha256:42e143bbb15bc403c915b9f41462e148f795a07c4d3847c52134b462e186c837",
+      "source_anchor": "  private async rasterizeOne(req: RasterRequest): Promise<HTMLCanvasElement> {"
+    },
+    {
+      "item": "DomSnapRasterizer::dispose",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        188,
+        190
+      ],
+      "tree_path": "class.DomSnapRasterizer::method.dispose",
+      "source_hash": "sha256:988c9a29b2ce61b5cd8d3cdc437b9598e75748d2560f6b589ede668c847d4f27",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "shrinkCanvas",
+      "reviewed": true,
+      "intent": "在 2D Canvas 预乘空间以高质量插值将超采样位图缩放到目标宽高，防止直通 alpha 位图在 GPU 线性降采样时边缘渗出暗边；无法获取上下文时退回原画布。",
+      "source_span": [
+        202,
+        212
+      ],
+      "tree_path": "fn.shrinkCanvas",
+      "source_hash": "sha256:6d6333dc8280fb7445077b3a11d9173fac26bfd9e4de86c363b750c0a86edd22",
+      "source_anchor": "function shrinkCanvas(src: HTMLCanvasElement, w: number, h: number): HTMLCanvasElement {"
+    }
+  ]
+}

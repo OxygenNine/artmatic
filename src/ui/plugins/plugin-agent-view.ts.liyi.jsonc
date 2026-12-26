@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugin-agent-view.ts",
+  "specs": [
+    {
+      "item": "panelView",
+      "reviewed": true,
+      "intent": "将插件面板定义的 Label 名称解析为已翻译纯字符串，构造 AgentPluginPanelView。",
+      "source_span": [
+        23,
+        31
+      ],
+      "tree_path": "fn.panelView",
+      "source_hash": "sha256:35a47844eab3b2925dc851aad3eee6f7964739adaba90977e2ead2d695faeb74",
+      "source_anchor": "function panelView(panel: LoadedPlugin['panels'][number]): AgentPluginPanelView {"
+    },
+    {
+      "item": "actionView",
+      "reviewed": true,
+      "intent": "将插件动作定义的名称、说明及参数标签与枚举选项全部解析为已翻译纯字符串，构造 AgentPluginActionView。",
+      "source_span": [
+        33,
+        50
+      ],
+      "tree_path": "fn.actionView",
+      "source_hash": "sha256:cd92e72aba487d3e5ff37bffc897012823c8a3da9d37c167980f670228d3a290",
+      "source_anchor": "function actionView(action: LoadedPlugin['actions'][number]): AgentPluginActionView {"
+    },
+    {
+      "item": "agentPluginView",
+      "reviewed": true,
+      "intent": "将宿主 LoadedPlugin 翻译为去除 Label 结构的纯字符串视图 AgentLoadedPlugin 供 Agent 查询使用。",
+      "source_span": [
+        52,
+        77
+      ],
+      "tree_path": "fn.agentPluginView",
+      "source_hash": "sha256:601dbdb4330ab666a8ef6eaa85792079ce88bd9a145504415f2ef100bf0006b8",
+      "source_anchor": "export function agentPluginView(p: LoadedPlugin): AgentLoadedPlugin {"
+    }
+  ]
+}

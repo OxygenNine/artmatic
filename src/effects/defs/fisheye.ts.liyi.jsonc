@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "fisheye.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:57d8da2517a0d76636c17ca69e8c55682501a77471d2db37eda3a3e498b98ad2",
+      "source_anchor": "export const id = 'fisheye';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:320849d7992c4b3ef5a88944c092c9bcb226a41c514503b630fe6979a98b6560",
+      "source_anchor": "export const nameKey = 'fx.fisheye';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义鱼眼镜头参数表：畸变强度 strength（0..1，默认 0.6）、采样取景裁剪倍率 crop（0.4..2，大于 1 放大裁去黑角，默认 1）及反向凹陷模式开关 reverse（checkbox，默认 0）。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:9f417576e2f6f4414e290e39296905f9921c78f1637fa238f1587d466e194aba",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

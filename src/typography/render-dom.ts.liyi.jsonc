@@ -1,0 +1,439 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "render-dom.ts",
+  "specs": [
+    {
+      "item": "BuildDocOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        88,
+        142
+      ],
+      "tree_path": "interface.BuildDocOptions",
+      "source_hash": "sha256:7bff921f5552939f7c6a69a116386e720f34164e99c5fff27f7ce0a635746e52",
+      "source_anchor": "export interface BuildDocOptions {"
+    },
+    {
+      "item": "docSignature",
+      "reviewed": true,
+      "intent": "生成文档结构签名（含元素 id/种类/可见性/动画 id 与 box 作用层标记/组合列表、启用脚本签名及按需包含的 editingId），供舞台判定重建 DOM 或就地 sync。",
+      "source_span": [
+        170,
+        202
+      ],
+      "tree_path": "fn.docSignature",
+      "source_hash": "sha256:d2469f5e4b7158bd5c246d92f963727a8a7f91b98277e2b1eea1bfc848e08d17",
+      "source_anchor": "export function docSignature("
+    },
+    {
+      "item": "buildDocDom",
+      "reviewed": true,
+      "intent": "构建舞台与光栅化共用的排版 DOM 子树：在顶层解析一次主题对象与脚本预处理需求，注入 <style> 动画表，按 z 序生成组合共享底板外壳与可见元素节点；若指定画布外留边 cover 则包裹 .typo-cover 并将根设为 overflow:visible。",
+      "source_span": [
+        204,
+        271
+      ],
+      "tree_path": "fn.buildDocDom",
+      "source_hash": "sha256:8532ba27b6ae40c165c92b9db627b0425fc7c51b4376429c9290813d609c5989",
+      "source_anchor": "export function buildDocDom(doc: TypographyDocument, opts: BuildDocOptions = {}): HTMLElement {"
+    },
+    {
+      "item": "groupDepthOf",
+      "reviewed": true,
+      "intent": "取组合内所有可见成员的最大景深 depth 作为组合底板共享景深。",
+      "source_span": [
+        279,
+        287
+      ],
+      "tree_path": "fn.groupDepthOf",
+      "source_hash": "sha256:8e03b7f18fa3fd79feb2ca08f54cbda6543e5512285c8260204db0459ac2100a",
+      "source_anchor": "function groupDepthOf(doc: TypographyDocument, gid: string): number {"
+    },
+    {
+      "item": "buildGroupShell",
+      "reviewed": true,
+      "intent": "创建组合的 .typo-group 底板 DOM 节点并写入 groupStyle（无可见成员返回 null）。",
+      "source_span": [
+        289,
+        302
+      ],
+      "tree_path": "fn.buildGroupShell",
+      "source_hash": "sha256:21f096e7f6e0f0edb7a5d6f87e531488ff5a5b75150eb8a69ee4405259f5659f",
+      "source_anchor": "function buildGroupShell("
+    },
+    {
+      "item": "isAutoHeight",
+      "reviewed": true,
+      "intent": "判定文本元素是否启用正常流自增高（要求 autoHeight 为真且非 vertical-rl 竖排）。",
+      "source_span": [
+        312,
+        314
+      ],
+      "tree_path": "fn.isAutoHeight",
+      "source_hash": "sha256:5e40606460501519289e6052262f653800e65ab1f94d8c36216a51fee7da08f5",
+      "source_anchor": "function isAutoHeight(el: TypographyElement): boolean {"
+    },
+    {
+      "item": "syncRunsWrapper",
+      "reviewed": true,
+      "intent": "重放富文本内层包装盒样式，确保贴字底板参数修改时就地刷新。",
+      "source_span": [
+        317,
+        320
+      ],
+      "tree_path": "fn.syncRunsWrapper",
+      "source_hash": "sha256:8b3e17ae5178bec5a1508438e5987230e72808de25f7ce0ec6f09eac39049cee",
+      "source_anchor": "function syncRunsWrapper(box: HTMLElement, el: TextElement, theme: TypographyTheme): void {"
+    },
+    {
+      "item": "buildElement",
+      "reviewed": true,
+      "intent": "按从外到内层级装配单个元素 DOM：最外层可选嵌套 .typo-box 承担 box 动画与定位 → .typo-el 外壳（几何/旋转/3D/视差/混合/filter/文本框底板）→ 嵌套 .typo-anim（content 动画）→ .typo-script（及可选脚本 canvas）→ 内容节点。",
+      "source_span": [
+        322,
+        393
+      ],
+      "tree_path": "fn.buildElement",
+      "source_hash": "sha256:6df585bfccdfcbb4aea6cf50a47aac5b03681a86468364cbb14d8381733cd059",
+      "source_anchor": "function buildElement("
+    },
+    {
+      "item": "appendScriptCanvas",
+      "reviewed": true,
+      "intent": "向脚本层头部插入按元素帧取整尺寸的 2D <canvas>。",
+      "source_span": [
+        396,
+        403
+      ],
+      "tree_path": "fn.appendScriptCanvas",
+      "source_hash": "sha256:21e55f11a23136d91570a147b5b37a0716fbe55736c8ccbc2448299fc67e07b2",
+      "source_anchor": "function appendScriptCanvas(layer: HTMLElement, el: TypographyElement): void {"
+    },
+    {
+      "item": "syncScriptCanvas",
+      "reviewed": true,
+      "intent": "仅在元素取整宽高实际变化时更新脚本 canvas 像素尺寸，避免无条件写 width 误清空画布。",
+      "source_span": [
+        413,
+        420
+      ],
+      "tree_path": "fn.syncScriptCanvas",
+      "source_hash": "sha256:6416fbd5226310a1f9b87942812b82614e8f4405279e8c4d93d687e46d7a6b34",
+      "source_anchor": "function syncScriptCanvas(layer: HTMLElement, el: TypographyElement): void {"
+    },
+    {
+      "item": "textFillOf",
+      "reviewed": true,
+      "intent": "读取文本字形填充Paint；若任意 run 存在行内 color 覆盖则抑制 background-clip:text 返回 undefined，保留行内配色语义。",
+      "source_span": [
+        431,
+        437
+      ],
+      "tree_path": "fn.textFillOf",
+      "source_hash": "sha256:b3ed3cfd5bf4fa891c5d83bfc5ec31f79e8ff2fc087e251de1667731f33a3ebe",
+      "source_anchor": "function textFillOf(el: TextElement): Paint | undefined {"
+    },
+    {
+      "item": "buildContent",
+      "reviewed": true,
+      "intent": "依元素类型构建内容节点：text 写入排版样式/字形填充/字形描边/runs 并标记可编辑；shape 建 <svg> 调 syncShape；image 解析 URL（未就绪返回 null、脱机返回暗红占位符、就绪调 buildImageNode）。",
+      "source_span": [
+        439,
+        498
+      ],
+      "tree_path": "fn.buildContent",
+      "source_hash": "sha256:ad7c81b7880274a761a92f5d252e111bff6995905f212c38f2cad9d1196f5607",
+      "source_anchor": "function buildContent("
+    },
+    {
+      "item": "buildImageNode",
+      "reviewed": true,
+      "intent": "构建图片内容节点：需要 CPU 效果（抠图/非恒等四角/调色/滤镜/重着色）且缓存就绪时挂 <canvas>，否则先显示 <img> 并异步触发 ensureImageFx（就绪后回调重绘）。",
+      "source_span": [
+        508,
+        535
+      ],
+      "tree_path": "fn.buildImageNode",
+      "source_hash": "sha256:768bef73ba6d20b933605bde7346dd3304797f916e7eba274ab5230cf3c6541e",
+      "source_anchor": "function buildImageNode("
+    },
+    {
+      "item": "fxCanvasNode",
+      "reviewed": true,
+      "intent": "同步获取图片 CPU 处理结果 canvas 并写入 data-typo-fx 键与 100% 铺满样式，未命中缓存返回 null。",
+      "source_span": [
+        543,
+        554
+      ],
+      "tree_path": "fn.fxCanvasNode",
+      "source_hash": "sha256:cdf8ef178c6fff220c838a11419ca4dae73e04ea0a18cb861dfc9b9efdd9698b",
+      "source_anchor": "function fxCanvasNode(el: ImageElement, url: string): HTMLCanvasElement | null {"
+    },
+    {
+      "item": "buildOfflineImage",
+      "reviewed": true,
+      "intent": "构建完全内联样式（含 cqw 响应尺寸）的暗红脱机媒体占位 DOM 节点（SVG 断档图标 + 标签文本），确保舞台与 snapDOM 一致。",
+      "source_span": [
+        567,
+        620
+      ],
+      "tree_path": "fn.buildOfflineImage",
+      "source_hash": "sha256:57a12f4f3ad895c5971c0a2bb93c4f595dda2fe471584c53a2aad423ddc95f27",
+      "source_anchor": "function buildOfflineImage(el: ImageElement, label: string, theme?: TypographyTheme): HTMLElement {"
+    },
+    {
+      "item": "syncDocDom",
+      "reviewed": true,
+      "intent": "就地同步既有文档 DOM 子树而不触发重建：自动定位文档根，刷新根样式、<style> 动画表、组合底板，并经 unwrapShell 解开 box 包装后逐元素调用 syncElement。",
+      "source_span": [
+        629,
+        664
+      ],
+      "tree_path": "fn.syncDocDom",
+      "source_hash": "sha256:0d5918d6629e4a24f14cf7e7727f96873e21e1191067e8aaf05ae6ebb2c1b9b4",
+      "source_anchor": "export function syncDocDom(host: HTMLElement, doc: TypographyDocument, opts: BuildDocOptions = {}): void {"
+    },
+    {
+      "item": "syncGroupShells",
+      "reviewed": true,
+      "intent": "就地更新所有组合底板 .typo-group 的位置尺寸与样式，无可见成员或已解组时暂设为 display:none。",
+      "source_span": [
+        673,
+        692
+      ],
+      "tree_path": "fn.syncGroupShells",
+      "source_hash": "sha256:0386d36404ddd0486a43f0adbad9e91dd47774be13f3a1b7f66598451da7cda2",
+      "source_anchor": "function syncGroupShells(root: HTMLElement, doc: TypographyDocument, theme: TypographyTheme): void {"
+    },
+    {
+      "item": "unwrapShell",
+      "reviewed": true,
+      "intent": "剥除嵌套的 data-anim-box 包装层以获取元素外壳 .typo-el。",
+      "source_span": [
+        700,
+        708
+      ],
+      "tree_path": "fn.unwrapShell",
+      "source_hash": "sha256:b90c886e6d42ce1700f38230d61635ec30967f090578de4c7e2b8daace003f8f",
+      "source_anchor": "function unwrapShell(node: HTMLElement): HTMLElement {"
+    },
+    {
+      "item": "syncBoxLayers",
+      "reviewed": true,
+      "intent": "由内向外遍历外壳的 box 动画包装层：仅最外层写 frame 绝对定位，内层写 100% 铺满样式。",
+      "source_span": [
+        716,
+        727
+      ],
+      "tree_path": "fn.syncBoxLayers",
+      "source_hash": "sha256:cd3dbaef9338d727b84a417b8490f45bca6f607c02a0b4cd45f2aac58203f862",
+      "source_anchor": "function syncBoxLayers(shell: HTMLElement, el: TypographyElement, autoHeight: boolean): void {"
+    },
+    {
+      "item": "syncStyleSheet",
+      "reviewed": true,
+      "intent": "就地更新、前置插入或移除文档根下的动画 <style> 节点。",
+      "source_span": [
+        729,
+        745
+      ],
+      "tree_path": "fn.syncStyleSheet",
+      "source_hash": "sha256:315f54a8dc35006188807e9ac587b0f79575d08e43c56fecc4a6b3ab17347868",
+      "source_anchor": "function syncStyleSheet(root: HTMLElement, doc: TypographyDocument): void {  // 第一个子节点是 <style>（buildDocDom 里 prepend 的形态）。动画参数改了"
+    },
+    {
+      "item": "syncElement",
+      "reviewed": true,
+      "intent": "就地同步单个元素的全层样式与内容：刷新 box 层、外壳、content 动画层、脚本层及内容节点；text 仅在 runs 签名变化时重建 span 并更新 editing 状态；shape 调 syncShape；image 处理 脱机↔真图 与 <img>↔fx<canvas> 的就地切换。",
+      "source_span": [
+        747,
+        880
+      ],
+      "tree_path": "fn.syncElement",
+      "source_hash": "sha256:c842eedac1339cc483bfd15c23dcc92fc72b830f3696f8a99cfce8b47da13f48",
+      "source_anchor": "function syncElement("
+    },
+    {
+      "item": "syncShape",
+      "reviewed": true,
+      "intent": "就地同步图形 <svg> 的 viewBox、clipFrame 溢出裁切、<defs> 渐变/纹理、可选 0..100 scale 组、<path> 几何与属性，并在 syncPaintDefs 之后调用 syncImageFill 避免 clipPath 被抹除。",
+      "source_span": [
+        890,
+        954
+      ],
+      "tree_path": "fn.syncShape",
+      "source_hash": "sha256:e708764c62f679518d73647ccc749404becf05f569c746764a85cd3a9026c91d",
+      "source_anchor": "export function syncShape("
+    },
+    {
+      "item": "syncImageFill",
+      "reviewed": true,
+      "intent": "为图形同步插在 <g> 之前的 <image> 与 <defs> 中的 <clipPath>（几何与路径同坐标系），无 imageFill 或缺 URL 时清理节点。",
+      "source_span": [
+        968,
+        1031
+      ],
+      "tree_path": "fn.syncImageFill",
+      "source_hash": "sha256:cd6531e62422b245485ab976d5baed58489fb72d1937ee5df5c8d2e7c862fad6",
+      "source_anchor": "function syncImageFill("
+    },
+    {
+      "item": "findDefs",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1033,
+        1036
+      ],
+      "tree_path": "fn.findDefs",
+      "source_hash": "sha256:369b7ed6ef900e819c558f79dd55a4d7c979d297082dbe83a6fbe92901018dca",
+      "source_anchor": "function findDefs(svg: SVGSVGElement): SVGDefsElement | null {"
+    },
+    {
+      "item": "syncPaintDefs",
+      "reviewed": true,
+      "intent": "按需创建、清空或移除 <svg> 下的 <defs>，分别以独立 id 生成填充与描边的渐变或纹理定义。",
+      "source_span": [
+        1052,
+        1080
+      ],
+      "tree_path": "fn.syncPaintDefs",
+      "source_hash": "sha256:183119c7fc4c1a5b1cf74f2c67b0b5f4439dd97268c3f670437e2f5e6bfe576a",
+      "source_anchor": "function syncPaintDefs("
+    },
+    {
+      "item": "appendPaintDef",
+      "reviewed": true,
+      "intent": "向 <defs> 写入单个 Paint 的 <linearGradient>/<radialGradient>（含 stop-opacity）或换算 scaleFrom100 像素周期的 <pattern>。",
+      "source_span": [
+        1083,
+        1151
+      ],
+      "tree_path": "fn.appendPaintDef",
+      "source_hash": "sha256:fcfc99c554885d9809e1be123d828fd83d43621724996cb1069705af6a74d71b",
+      "source_anchor": "function appendPaintDef("
+    },
+    {
+      "item": "textureMotifs",
+      "reviewed": true,
+      "intent": "将 css.ts::textureMotifSpec 的纯数据图元实例化为 SVG DOM 元素列表。",
+      "source_span": [
+        1159,
+        1170
+      ],
+      "tree_path": "fn.textureMotifs",
+      "source_hash": "sha256:1082a17f871ba93285b4aaa522b210dc3e9b0f01fdfb081c85c16ed05949ad9a",
+      "source_anchor": "function textureMotifs("
+    },
+    {
+      "item": "sortedStops",
+      "reviewed": true,
+      "intent": "调用 normalizeStops 排序色标并保底补齐至少 2 个色标。",
+      "source_span": [
+        1173,
+        1187
+      ],
+      "tree_path": "fn.sortedStops",
+      "source_hash": "sha256:d205069ffc4b62c29edd499977d11451e626963b5601f2061970a6e946e4a359",
+      "source_anchor": "export function sortedStops(stops: PaintStop[]): PaintStop[] {"
+    },
+    {
+      "item": "applyRuns",
+      "reviewed": true,
+      "intent": "在 .typo-text 内层包装 span 中以 textContent 安全渲染各段文本（perChar 模式按码点拆分单字 span、换行转 <br>），并写入 runsSignature 标记。",
+      "source_span": [
+        1200,
+        1272
+      ],
+      "tree_path": "fn.applyRuns",
+      "source_hash": "sha256:cf80652608451c0a6e8259093cf62663d871d4eba72183f5cdaaf6224caad1c2",
+      "source_anchor": "export function applyRuns("
+    },
+    {
+      "item": "serializeRuns",
+      "reviewed": true,
+      "intent": "遍历编辑区 DOM 文本节点与 <br>，按最近祖先 data-run 属性还原并归一化为 TextRun[]。",
+      "source_span": [
+        1281,
+        1301
+      ],
+      "tree_path": "fn.serializeRuns",
+      "source_hash": "sha256:f83c1fb3d6cd6050adc9813a191a5e31d79bb428d7c97bfe7e8e5ae3f3155e66",
+      "source_anchor": "export function serializeRuns(root: HTMLElement): TextRun[] {"
+    },
+    {
+      "item": "parseSpanAttr",
+      "reviewed": true,
+      "intent": "安全解析 data-run JSON 属性为 TextSpanStyle，空对象或格式损坏返回 undefined。",
+      "source_span": [
+        1303,
+        1312
+      ],
+      "tree_path": "fn.parseSpanAttr",
+      "source_hash": "sha256:c9b4261d47d8c0d6dc1954c71771f451d816450d4c8de16f12747ffbe0a3deb9",
+      "source_anchor": "function parseSpanAttr(raw: string | null): TextSpanStyle | undefined {"
+    },
+    {
+      "item": "plainIndex",
+      "reviewed": true,
+      "intent": "遍历文本节点与 <br>（均计 1 字符）构建纯文本字符串及 DOM 节点到 [start, end) 下标的映射表。",
+      "source_span": [
+        1327,
+        1345
+      ],
+      "tree_path": "fn.plainIndex",
+      "source_hash": "sha256:7cc1caf59a72a42caf8e4ccf7fd1274cd57046a95947bb7ab33b6d654ddf65d4",
+      "source_anchor": "function plainIndex(root: HTMLElement): { text: string; at: Map<Node, { start: number; end: number }> } {"
+    },
+    {
+      "item": "plainTextOfDom",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1348,
+        1350
+      ],
+      "tree_path": "fn.plainTextOfDom",
+      "source_hash": "sha256:68e8c183626552e2dbf9e765ef0db674899d8064086961c178e87ce52bdb9c9a",
+      "source_anchor": "export function plainTextOfDom(root: HTMLElement): string {"
+    },
+    {
+      "item": "caretRange",
+      "reviewed": true,
+      "intent": "将当前浏览器 Selection 区间换算为基于 plainIndex 的归一化纯文本 [start, end] 下标。",
+      "source_span": [
+        1358,
+        1383
+      ],
+      "tree_path": "fn.caretRange",
+      "source_hash": "sha256:c66680c39a014fa072c7ca147d043ae7c5f0bd92a0802ebae22898b03182eb5e",
+      "source_anchor": "export function caretRange(root: HTMLElement): { start: number; end: number } | null {"
+    },
+    {
+      "item": "setCaretRange",
+      "reviewed": true,
+      "intent": "将纯文本 [start, end] 下标（<br> 计 1 字符）反向定位并恢复到编辑区 DOM Selection。",
+      "source_span": [
+        1391,
+        1427
+      ],
+      "tree_path": "fn.setCaretRange",
+      "source_hash": "sha256:ccfe79d37eb3e50b8028bfaed7471333b610853c31272924f265267c366de28c",
+      "source_anchor": "export function setCaretRange(root: HTMLElement, start: number, end: number): void {"
+    },
+    {
+      "item": "applyEditingState",
+      "reviewed": true,
+      "intent": "仅在状态变化时切换文本节点 contentEditable、pointerEvents、userSelect 与 cursor，避免打断输入法组合。",
+      "source_span": [
+        1438,
+        1446
+      ],
+      "tree_path": "fn.applyEditingState",
+      "source_hash": "sha256:415ce2e962d1ca0646de5320b8d17f1aed7784287606cbc5e3a2b41da38f8d6d",
+      "source_anchor": "function applyEditingState(node: HTMLElement, editing: boolean): void {"
+    }
+  ]
+}

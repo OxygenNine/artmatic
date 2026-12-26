@@ -1,0 +1,232 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/blob-track.ts",
+  "specs": [
+    {
+      "item": "DetectMode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "tree_path": "type.DetectMode",
+      "source_hash": "sha256:0733c29658fce6502f6729a0c70d21150f2e5f0411c3e0e371fb9c81d1dcc389",
+      "source_anchor": "export type DetectMode = 'contrast' | 'motion' | 'luma' | 'saturation';"
+    },
+    {
+      "item": "Saliency",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        36
+      ],
+      "tree_path": "interface.Saliency",
+      "source_hash": "sha256:111fd7873a488530d4b596ec6315a686c49a0794b51a3ea26b1efffd71ec9e84",
+      "source_anchor": "export interface Saliency {"
+    },
+    {
+      "item": "makeSaliency",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        42,
+        44
+      ],
+      "tree_path": "fn.makeSaliency",
+      "source_hash": "sha256:d302953f17fed4fe8952d2c3715c997d995bcb2f39bc8e37661c99a21f45202a",
+      "source_anchor": "export function makeSaliency(w: number, h: number): Saliency {"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        46
+      ],
+      "source_hash": "sha256:23673f53943fe79ae0d9e46421f0d1a25d1e7761106ae128c671904587f4d88e",
+      "source_anchor": "const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);"
+    },
+    {
+      "item": "saliency",
+      "reviewed": true,
+      "intent": "从 RGBA 探针帧计算 0..1 显著性图与亮度缓存：支持 luma、saturation、motion（无 prevLuma 时回落 contrast）及 contrast（3×3 实际样本均值差，防止边框假目标）。",
+      "source_span": [
+        61,
+        125
+      ],
+      "tree_path": "fn.saliency",
+      "source_hash": "sha256:37273c7e2e7e0addee0bb72737bf81297f9314526096d687c43d88542f364220",
+      "source_anchor": "export function saliency("
+    },
+    {
+      "item": "DetectOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        129,
+        138
+      ],
+      "tree_path": "interface.DetectOptions",
+      "source_hash": "sha256:bf2db91f1675443e21f237a4f83a44df006ca6b13e9e6de203893c2c2236071a",
+      "source_anchor": "export interface DetectOptions {"
+    },
+    {
+      "item": "Blob",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        140,
+        151
+      ],
+      "tree_path": "interface.Blob",
+      "source_hash": "sha256:45c4b6520b4516718b4ccb137424d17a9f29e7e19346302aeb0a7de4ff1f5ac3",
+      "source_anchor": "export interface Blob {"
+    },
+    {
+      "item": "defaultDetectOptions",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        153,
+        155
+      ],
+      "tree_path": "fn.defaultDetectOptions",
+      "source_hash": "sha256:b5ede373d9ba78c017f34d54de39d5bd8d3c9f867b33289c0067e073b39f66ec",
+      "source_anchor": "export function defaultDetectOptions(): DetectOptions {"
+    },
+    {
+      "item": "DetectDiag",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        158,
+        166
+      ],
+      "tree_path": "interface.DetectDiag",
+      "source_hash": "sha256:c5a081d3f1735c1e6ef8347bf1c624050bbcbaccacedf451a6981c7da1a888c6",
+      "source_anchor": "export interface DetectDiag {"
+    },
+    {
+      "item": "detectBlobs",
+      "reviewed": true,
+      "intent": "在 3×3 盒滤波与粗网格上按自适应阈值（max(mean + k*std, 0.0012)）找局部峰并 4 邻接区域生长成包围盒，用能量质心定中心并过滤高重叠冗余框，按得分降序返回至多 maxBlobs 个斑点。",
+      "source_span": [
+        190,
+        393
+      ],
+      "tree_path": "fn.detectBlobs",
+      "source_hash": "sha256:9572a0bd5eaf436c68d748aa4d036bc51dd7e78c3ddcf9a4462fabe40f675ddf",
+      "source_anchor": "export function detectBlobs("
+    },
+    {
+      "item": "TrackOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        397,
+        407
+      ],
+      "tree_path": "interface.TrackOptions",
+      "source_hash": "sha256:9e0ef7aa215fe09f417edd70e0f307b98522df42a4fa0fa63fc2fc0cc31fb8cf",
+      "source_anchor": "export interface TrackOptions {"
+    },
+    {
+      "item": "TrackBox",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        409,
+        426
+      ],
+      "tree_path": "interface.TrackBox",
+      "source_hash": "sha256:c5cc65d749673caa3c4f442a6aa16374fac6a97fdbcc652b76127cb3329190b9",
+      "source_anchor": "export interface TrackBox {"
+    },
+    {
+      "item": "TrackState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        428,
+        431
+      ],
+      "tree_path": "interface.TrackState",
+      "source_hash": "sha256:08b12a384b0c72a0102571bb5f76807c3eb17e65fa1ab3c5578fb6676cf3c2b3",
+      "source_anchor": "export interface TrackState {"
+    },
+    {
+      "item": "emptyTrackState",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        433,
+        435
+      ],
+      "tree_path": "fn.emptyTrackState",
+      "source_hash": "sha256:432ab77a0144147dc00e0894c167174359b5246458b3ea4321632a5af831825a",
+      "source_anchor": "export function emptyTrackState(): TrackState {"
+    },
+    {
+      "item": "defaultTrackOptions",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        437,
+        439
+      ],
+      "tree_path": "fn.defaultTrackOptions",
+      "source_hash": "sha256:dc517468126054b1caba6a674f3958715981bfe52e614eddbc69b7e3eb91bc14",
+      "source_anchor": "export function defaultTrackOptions(): TrackOptions {"
+    },
+    {
+      "item": "GATE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        442,
+        442
+      ],
+      "source_hash": "sha256:98a6b2681c202bda0189370c97b508bef9065a8dfbf489772712e1e2e7555287",
+      "source_anchor": "const GATE = 0.3;"
+    },
+    {
+      "item": "lerp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        444,
+        444
+      ],
+      "source_hash": "sha256:60699943849cf3c523119a5de56c6a6f842a5ecb3961d89dd93bedd1271b0552",
+      "source_anchor": "const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;"
+    },
+    {
+      "item": "stepTracker",
+      "reviewed": true,
+      "intent": "确定性推进一帧多目标追踪状态：按位置预测加尺寸惩罚做贪心最近邻匹配、平滑位置与速度、对丢失目标按速度外推直至超过 hold、使用带种子 PRNG 为新目标分配标签下标，并按上限裁剪与钳制边界。",
+      "source_span": [
+        453,
+        560
+      ],
+      "tree_path": "fn.stepTracker",
+      "source_hash": "sha256:c6394f4a3cea87808b48c15d6d2fb47327623beea6ffb14b5ea37bf5c6a97cc6",
+      "source_anchor": "export function stepTracker("
+    },
+    {
+      "item": "jitteredView",
+      "reviewed": true,
+      "intent": "基于确定性帧种子生成用于渲染展示的抖动方框副本，不得修改底层 TrackState 中的平滑位置与速度。",
+      "source_span": [
+        568,
+        592
+      ],
+      "tree_path": "fn.jitteredView",
+      "source_hash": "sha256:9838c2421887816e481df65e4f2212ff874b5f1f19776f8c9edaa64214110f9e",
+      "source_anchor": "export function jitteredView("
+    }
+  ]
+}

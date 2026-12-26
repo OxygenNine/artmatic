@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ref.ts",
+  "specs": [
+    {
+      "item": "ThreeRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        18
+      ],
+      "tree_path": "interface.ThreeRef",
+      "source_hash": "sha256:8be8b9e0f7786f381f12010645b0c52b7cc406c02824136f313418f6bb038e8a",
+      "source_anchor": "export interface ThreeRef {"
+    },
+    {
+      "item": "ThreeCodeResolver",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        21
+      ],
+      "tree_path": "type.ThreeCodeResolver",
+      "source_hash": "sha256:b3ee7e1c928389c26e2ddec5dd4e83b0c149f2c3e831053f2151aa3836c268cb",
+      "source_anchor": "export type ThreeCodeResolver = (ref: ThreeRef) => string | null;"
+    },
+    {
+      "item": "threeRefOf",
+      "reviewed": true,
+      "intent": "从 ThreeSource 中提取有效的插件程序引用（需同时非空具备 plugin 与 name），否则返回 null。",
+      "source_span": [
+        24,
+        27
+      ],
+      "tree_path": "fn.threeRefOf",
+      "source_hash": "sha256:0ff1609dc15a3b6c045264d4d950bb62c309125823e570be0ebad14efdfb0f5b",
+      "source_anchor": "export function threeRefOf(source: ThreeSource): ThreeRef | null {"
+    },
+    {
+      "item": "resolveThreeCode",
+      "reviewed": true,
+      "intent": "统一解析 ThreeSource 的可执行 JS 代码：若存在插件引用则经 resolve 回调读取（缺失或停用返回 null），否则回落至内联 code 字段。",
+      "source_span": [
+        35,
+        42
+      ],
+      "tree_path": "fn.resolveThreeCode",
+      "source_hash": "sha256:df9e8e5855da2223179b49f0b04cb1514fc31fd4a9c78645acac5a33cb313e4d",
+      "source_anchor": "export function resolveThreeCode("
+    }
+  ]
+}

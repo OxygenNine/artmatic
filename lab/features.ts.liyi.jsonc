@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "features.ts",
+  "specs": [
+    {
+      "item": "excite",
+      "reviewed": true,
+      "intent": "基于 LAB_BEAT_GRID 计算给定时间 t 的确定性节拍瞬时激励（底鼓、反拍踩镲与两拍贝斯包络），产出归一化到 [0, 1] 的 rms、各频段及 flux 值。",
+      "source_span": [
+        24,
+        51
+      ],
+      "tree_path": "fn.excite",
+      "source_hash": "sha256:d7fffa1fb5d6ae25ef6fb0c2e16da8d8bad84b4e4f1b998db1d6ef9937a14c8d",
+      "source_anchor": "function excite(t: number): {"
+    },
+    {
+      "item": "createLabFeatures",
+      "reviewed": true,
+      "intent": "构造试炼场用的确定性合成音频特征源：预先按 TABLE_FPS 离散积分生成 travel 累积表，返回通过查表线性插值与节拍 onset 年龄填充 AudioFeatures 的接口。",
+      "source_span": [
+        59,
+        99
+      ],
+      "tree_path": "fn.createLabFeatures",
+      "source_hash": "sha256:1065d4e47b0ac86acb684efec2a098226dcf591ab8c5121971f597df763d1aae",
+      "source_anchor": "export function createLabFeatures(): AudioFeatureSource {"
+    },
+    {
+      "item": "createLabFeatures::at",
+      "reviewed": true,
+      "intent": "按时间 t 计算各频段能量、频谱质心与平坦度，线性插值读取 travel，并依据当前拍与前序拍位置写入 ages[0..3]（负拍号填 AGE_SENTINEL）。",
+      "source_span": [
+        74,
+        97
+      ],
+      "tree_path": "fn.createLabFeatures::method.at",
+      "source_hash": "sha256:0b9f23f24483ce8894350cbca8965faba023a9631eac85784e21a9703a7a9caa",
+      "source_anchor": "    at(t: number, out: AudioFeatures): void {"
+    }
+  ]
+}

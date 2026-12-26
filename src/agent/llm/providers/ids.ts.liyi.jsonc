@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ids.ts",
+  "specs": [
+    {
+      "item": "ProviderId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        38
+      ],
+      "tree_path": "type.ProviderId",
+      "source_hash": "sha256:8e043f298e48046567e187151e7cf84d83eccfb2abdf620a2e64af6f190f4f4d",
+      "source_anchor": "export type ProviderId ="
+    }
+  ]
+}

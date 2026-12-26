@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "feature-source.ts",
+  "specs": [
+    {
+      "item": "AudioFeatures",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        54
+      ],
+      "tree_path": "interface.AudioFeatures",
+      "source_hash": "sha256:9bbda60edbfd7b343b4d0d1e21997414d2f80e36373a9b4249c6a3650dfa39ec",
+      "source_anchor": "export interface AudioFeatures {"
+    },
+    {
+      "item": "AudioFeatureSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        57,
+        67
+      ],
+      "tree_path": "interface.AudioFeatureSource",
+      "source_hash": "sha256:ed94afaa226540fa1630e1c6f86be7477b42c14ef752063ba145371f8d42d763",
+      "source_anchor": "export interface AudioFeatureSource {"
+    },
+    {
+      "item": "zeroFeatures",
+      "reviewed": true,
+      "intent": "不分配内存地将复用 AudioFeatures 对象的所有连续特征清零，并将 4 个 onset 年龄置为 AGE_SENTINEL（9 秒）使闭式冲量自然归零。",
+      "source_span": [
+        70,
+        82
+      ],
+      "tree_path": "fn.zeroFeatures",
+      "source_hash": "sha256:c48476223b7ac834c5293979757a4625ff261ad65fd18d1c0932e877ca75ef5a",
+      "source_anchor": "export function zeroFeatures(out: AudioFeatures): void {"
+    },
+    {
+      "item": "AGE_SENTINEL",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        85
+      ],
+      "source_hash": "sha256:67796d83eba81cc5e1b6764f3ee436f63369ae35fecdcf92ffba79f88bc59de6",
+      "source_anchor": "export const AGE_SENTINEL = 9;"
+    },
+    {
+      "item": "emptyFeatures",
+      "reviewed": true,
+      "intent": "分配一个新的 AudioFeatures 模板对象（含 4 元 Float32Array ages）并初始化为静音状态。",
+      "source_span": [
+        88,
+        104
+      ],
+      "tree_path": "fn.emptyFeatures",
+      "source_hash": "sha256:08546f097bbd8a5e2de2015e2e3eb438ca4a34a926a696524dcacb5b4ef58e30",
+      "source_anchor": "export function emptyFeatures(): AudioFeatures {"
+    }
+  ]
+}

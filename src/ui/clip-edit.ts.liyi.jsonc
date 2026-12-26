@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "clip-edit.ts",
+  "specs": [
+    {
+      "item": "baseOf",
+      "reviewed": true,
+      "intent": "读取 source 片段的基础数值属性（opacity 或 transform.* 对应字段），非 source 片段或未知键返回 0。",
+      "source_span": [
+        15,
+        23
+      ],
+      "tree_path": "fn.baseOf",
+      "source_hash": "sha256:a89de6e31b4e29754084eef6ca59ea479a38c3abf4af14e748486090dad68f8c",
+      "source_anchor": "export function baseOf(clip: AnyClip, key: string): number {"
+    },
+    {
+      "item": "setBase",
+      "reviewed": true,
+      "intent": "原地写入 source 片段的 opacity 或 transform.* 基础数值属性，非 source 片段或未知键不执行写入。",
+      "source_span": [
+        25,
+        35
+      ],
+      "tree_path": "fn.setBase",
+      "source_hash": "sha256:530cc93aae6397d8457cbaad8c9c1db79ecac5a10423d185b5d1f7d54f232af4",
+      "source_anchor": "export function setBase(clip: AnyClip, key: string, v: number): void {"
+    },
+    {
+      "item": "upsertCurveKey",
+      "reviewed": true,
+      "intent": "按绝对时刻 t 结合 beatAnchor 换算局部时间，在片段曲线新增或更新关键帧；1e-3 容差内命中已有关键帧时只改写数值以保留原有插值与贝塞尔手柄，否则插入默认 linear 关键帧。",
+      "source_span": [
+        38,
+        63
+      ],
+      "tree_path": "fn.upsertCurveKey",
+      "source_hash": "sha256:56dde3d23e6414a0a3ac29fa0967bf2d26a061ec17692651e7a176e5283616df",
+      "source_anchor": "export function upsertCurveKey("
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "enter.ts",
+  "specs": [
+    {
+      "item": "ENTER_ICONS",
+      "reviewed": true,
+      "intent": "定义进入类动画预设（淡入、四向滑入、缩放、弹跳、翻转、擦除、圆形展开、斜切、字距收拢、滚动、硬切等）在 32×32 坐标系下的示意图形图元表（虚线在来处、实心在中心落点）。",
+      "source_span": [
+        11,
+        87
+      ],
+      "source_hash": "sha256:e6c968a6b76a427639ada64594dc7a66decd287c4e912a49a4b35c9f950978c8",
+      "source_anchor": "export const ENTER_ICONS: Record<string, AnimIconPrim[]> = {"
+    }
+  ]
+}

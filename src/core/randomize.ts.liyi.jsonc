@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/randomize.ts",
+  "specs": [
+    {
+      "item": "lerp2",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        38
+      ],
+      "tree_path": "fn.lerp2",
+      "source_hash": "sha256:427122271b5bd8df4db586b8c2e5d3376a900eaccf5f6dfdca24463130d4230e",
+      "source_anchor": "function lerp2(range: [number, number], t: number): number {"
+    },
+    {
+      "item": "defaultRandomSpec",
+      "reviewed": true,
+      "intent": "推断参数的随机策略：显式 random=false 或 rebuild=true 的参数不参与随机；select 默认排除 'auto' 选项；color 无显式 hsl 窗口时不参与。",
+      "source_span": [
+        41,
+        60
+      ],
+      "tree_path": "fn.defaultRandomSpec",
+      "source_hash": "sha256:22f2a138756a866964d7e2096f1ff1fb33b544e6a200573a1684a71eec5d3062",
+      "source_anchor": "export function defaultRandomSpec(p: ParamDef): RandomSpec | null {"
+    },
+    {
+      "item": "isRandomizable",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        63,
+        65
+      ],
+      "tree_path": "fn.isRandomizable",
+      "source_hash": "sha256:d3615fd0cabd2b2c496c91daf05d8f71440192874c41d29feadd2868024153fc",
+      "source_anchor": "export function isRandomizable(p: ParamDef): boolean {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        69
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:3fd7c92d8863bc19da6bca991722dc8c51d69336834dcfd1c69d18963af8d0f0",
+      "source_anchor": "function clamp(v: number, lo: number, hi: number): number {"
+    },
+    {
+      "item": "randomizeValues",
+      "reviewed": true,
+      "intent": "使用注入的确定性 rand 函数为参数表抽样生成部分更新对象（仅包含参与随机的键），按步长吸附并钳制范围，不覆盖未参与参数的现有值。",
+      "source_span": [
+        77,
+        118
+      ],
+      "tree_path": "fn.randomizeValues",
+      "source_hash": "sha256:db36d51a339df154870369713111c048f4564164be45ff57dafe105e75f5d2e1",
+      "source_anchor": "export function randomizeValues("
+    }
+  ]
+}

@@ -1,0 +1,721 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "session.ts",
+  "specs": [
+    {
+      "item": "MAX_STEPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        90,
+        90
+      ],
+      "source_hash": "sha256:fcf7ddb98d39a3b8673267c8e2e77a8db92d3d374980230c0fceec14dd55b50a",
+      "source_anchor": "export const MAX_STEPS = 200;"
+    },
+    {
+      "item": "MAX_STEPS_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        91,
+        91
+      ],
+      "source_hash": "sha256:f7b448a4946f064052b6accff575fd78190a326c86bb99f0defbb98bb4084094",
+      "source_anchor": "export const MAX_STEPS_LIMIT = 2000;"
+    },
+    {
+      "item": "CONTEXT_LIMIT_TOKENS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        101,
+        101
+      ],
+      "source_hash": "sha256:ae6557bfd7af00b7f2379efb02f7840ef9f82c53c949959d0ce54ef4fa542f2f",
+      "source_anchor": "export const CONTEXT_LIMIT_TOKENS = 1_000_000;"
+    },
+    {
+      "item": "COMPACT_AT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        102,
+        102
+      ],
+      "source_hash": "sha256:508867312a9e1f197f9bf725f2491273bca4dec8bef6573835bdc9d150578837",
+      "source_anchor": "export const COMPACT_AT = 0.75;"
+    },
+    {
+      "item": "CompactOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        113,
+        113
+      ],
+      "tree_path": "type.CompactOutcome",
+      "source_hash": "sha256:92ebbd73b4aff448e617a6d4febe900f12e64be6fc43a687bc3fdf20809287fa",
+      "source_anchor": "export type CompactOutcome = 'ok' | 'busy' | 'short' | 'failed';"
+    },
+    {
+      "item": "MAX_CONTEXT_CHARS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        115,
+        115
+      ],
+      "source_hash": "sha256:bdfe117c4732e07c0680529aff534b46d62a270985ef6900d0490cd96b1e2ed8",
+      "source_anchor": "export const MAX_CONTEXT_CHARS = 2_400_000;"
+    },
+    {
+      "item": "shouldCompact",
+      "reviewed": true,
+      "intent": "判断当前 token 数是否达到上下文窗口的 COMPACT_AT（0.75）阈值。",
+      "source_span": [
+        135,
+        137
+      ],
+      "tree_path": "fn.shouldCompact",
+      "source_hash": "sha256:1e3e053a765c3ef011eac0407d45f700613b0a41c5f10e3600380e15ecde5dc7",
+      "source_anchor": "export function shouldCompact(tokens: number, limit = CONTEXT_LIMIT_TOKENS): boolean {"
+    },
+    {
+      "item": "estimateTokens",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        140,
+        142
+      ],
+      "tree_path": "fn.estimateTokens",
+      "source_hash": "sha256:13450035913e52aeed956298ce9e7f4d64c615c291ffb126a0d5da617eae1861",
+      "source_anchor": "export function estimateTokens(text: string): number {"
+    },
+    {
+      "item": "RepeatStreak",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        162,
+        165
+      ],
+      "tree_path": "interface.RepeatStreak",
+      "source_hash": "sha256:2578e3bb562ea1ea8f35fc5cf0a79d72e3b78a3bdfec0c9b15236169b1a974f0",
+      "source_anchor": "export interface RepeatStreak {"
+    },
+    {
+      "item": "NO_STREAK",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        168,
+        168
+      ],
+      "source_hash": "sha256:dff71fd7096c67938c36857fea8137a1acb9a73d3df58f6c57cae2c2e9d31686",
+      "source_anchor": "export const NO_STREAK: RepeatStreak = { key: null, count: 0 };"
+    },
+    {
+      "item": "advanceStreak",
+      "reviewed": true,
+      "intent": "更新连续相同调用计数：键与上次一致则递增，否则重置为 1。",
+      "source_span": [
+        171,
+        173
+      ],
+      "tree_path": "fn.advanceStreak",
+      "source_hash": "sha256:cfb9dabff713836da2a8e264d0930e752b80f7f85660547d66fc524de0b8834a",
+      "source_anchor": "export function advanceStreak(prev: RepeatStreak, key: string): RepeatStreak {"
+    },
+    {
+      "item": "repeatKeyOf",
+      "reviewed": true,
+      "intent": "生成连续重复判定键（name:argsJson）；对 render_frame 与 frame_signature 额外附带场景版本号与播放头时间以避免误判工程变更后的重渲。",
+      "source_span": [
+        185,
+        193
+      ],
+      "tree_path": "fn.repeatKeyOf",
+      "source_hash": "sha256:9945645244baf768460d2f9bd35fc2fa031fcffae9fa8244d6455b32ae59738a",
+      "source_anchor": "export function repeatKeyOf("
+    },
+    {
+      "item": "outcomeOf",
+      "reviewed": true,
+      "intent": "将控制平面 ControlResult 包装为会话层可用的 ToolOutcome 格式。",
+      "source_span": [
+        197,
+        206
+      ],
+      "tree_path": "fn.outcomeOf",
+      "source_hash": "sha256:566a131b87be3c1497ebaa2386b6a2e1d6e66a05f42f4055b7e841d64a582f1e",
+      "source_anchor": "function outcomeOf<T>(r: ControlResult<T>): ToolOutcome {"
+    },
+    {
+      "item": "RepeatAction",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        208,
+        208
+      ],
+      "tree_path": "type.RepeatAction",
+      "source_hash": "sha256:681487bedd716c0d805c9f00fbd98d68e00050b548c006c0d763b6609ac9a07b",
+      "source_anchor": "export type RepeatAction = 'none' | 'hint' | 'stop';"
+    },
+    {
+      "item": "repeatAction",
+      "reviewed": true,
+      "intent": "根据连续重复次数返回处置动作：第 3/6 次返回 hint 注入提示，>=12 次返回 stop 中止，其余为 none。",
+      "source_span": [
+        210,
+        214
+      ],
+      "tree_path": "fn.repeatAction",
+      "source_hash": "sha256:d0e04f4ef46b06609803f23c70a20cd0bf915d1e83351f05c233406e55403455",
+      "source_anchor": "export function repeatAction(n: number): RepeatAction {"
+    },
+    {
+      "item": "ResumeEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        217,
+        221
+      ],
+      "tree_path": "interface.ResumeEntry",
+      "source_hash": "sha256:ef90ce0dd5a70c4bf48d16d1029d49c816a58ea42f67e780c1a3bc8e5e626124",
+      "source_anchor": "export interface ResumeEntry {"
+    },
+    {
+      "item": "SessionOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        223,
+        325
+      ],
+      "tree_path": "interface.SessionOptions",
+      "source_hash": "sha256:c9510e260264993c14062ff2fc785bf6c4611f6a3de22967bfe552d8a915e2eb",
+      "source_anchor": "export interface SessionOptions {  config: LlmConfig;"
+    },
+    {
+      "item": "SessionSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        327,
+        331
+      ],
+      "tree_path": "interface.SessionSnapshot",
+      "source_hash": "sha256:8d59d7f15ed666262ce427a98f79a1358bcd4a1f334cbf2913f09c178833a44b",
+      "source_anchor": "export interface SessionSnapshot {"
+    },
+    {
+      "item": "messageChars",
+      "reviewed": true,
+      "intent": "估算单条 WireMessage 占用的字符权重（含推理文本、正文及按 IMAGE_CHARS 折算的非文本 part、工具调用名与参数）。",
+      "source_span": [
+        333,
+        341
+      ],
+      "tree_path": "fn.messageChars",
+      "source_hash": "sha256:8439315115a5838cf11de665d00072b8be0e70973e625cfc5a300c6c710483b3",
+      "source_anchor": "function messageChars(m: WireMessage): number {"
+    },
+    {
+      "item": "messageTokens",
+      "reviewed": true,
+      "intent": "估算单条 WireMessage 的 token 数，图片 part 按固定 IMAGE_TOKENS（1024）而非 base64 长度计。",
+      "source_span": [
+        343,
+        355
+      ],
+      "tree_path": "fn.messageTokens",
+      "source_hash": "sha256:a0abf534e0b3283403e75d7255f5820a40f449df5784a88031f01e5689b25a16",
+      "source_anchor": "function messageTokens(m: WireMessage): number {"
+    },
+    {
+      "item": "estimateMessagesTokens",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        357,
+        361
+      ],
+      "tree_path": "fn.estimateMessagesTokens",
+      "source_hash": "sha256:6658746cad5a4569e1f4af182ecd7e25c646d2aad72dd711d89da562ced2c480",
+      "source_anchor": "export function estimateMessagesTokens(messages: WireMessage[]): number {"
+    },
+    {
+      "item": "recentTail",
+      "reviewed": true,
+      "intent": "从倒数第 keep 条起向前寻找最近一条 user 消息作为安全切分边界返回尾部片段，防止切断 assistant/tool 配对；找不到返回空数组。",
+      "source_span": [
+        367,
+        379
+      ],
+      "tree_path": "fn.recentTail",
+      "source_hash": "sha256:df7f59bfa9bf9a282062ee3140e68cc0ba440fadf8a15ac180cc6864a91c000f",
+      "source_anchor": "export function recentTail(messages: WireMessage[], keep = KEEP_RECENT_MESSAGES): WireMessage[] {"
+    },
+    {
+      "item": "transcriptOf",
+      "reviewed": true,
+      "intent": "将除 system 外的消息列表整理为供摘要模型阅读的纯文本转录（图片缩为 [image]、单条与工具参数截断、总长上限尾部 240000 字符）。",
+      "source_span": [
+        382,
+        401
+      ],
+      "tree_path": "fn.transcriptOf",
+      "source_hash": "sha256:2bd41250a2daba2113bd02651a1dee4503111cb7dae50e4cb32d562fa523eea6",
+      "source_anchor": "function transcriptOf(messages: WireMessage[]): string {"
+    },
+    {
+      "item": "trimMessages",
+      "reviewed": true,
+      "intent": "在保留首条 system 消息的前提下，从后往前按字符预算裁剪超长历史，并确保切分点落在 user 消息边界上以防出现孤立 tool_call_id。",
+      "source_span": [
+        407,
+        430
+      ],
+      "tree_path": "fn.trimMessages",
+      "source_hash": "sha256:1da36d2fa6c57486e5ff7242d03807d9221a0a99c40834fb3719cc96b6aec66a",
+      "source_anchor": "export function trimMessages(messages: WireMessage[], budget = MAX_CONTEXT_CHARS): WireMessage[] {"
+    },
+    {
+      "item": "SessionReset",
+      "reviewed": true,
+      "intent": "内部标记错误，用于在 clear() 重置会话代次后立即中止在飞旧轮次而不污染新历史。",
+      "source_span": [
+        433,
+        438
+      ],
+      "tree_path": "class.SessionReset",
+      "source_hash": "sha256:4d0432acf54e49a4d90641b5dcef2c8780c4c4cd99180d23010ed741f417687e",
+      "source_anchor": "class SessionReset extends Error {"
+    },
+    {
+      "item": "SessionReset::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        434,
+        437
+      ],
+      "tree_path": "class.SessionReset::method.constructor",
+      "source_hash": "sha256:b106af0a8fbe7e17f6ff073b07ccf72fbc02d142ae9f35bb6a4ff279253d9b83",
+      "source_anchor": "  constructor() {"
+    },
+    {
+      "item": "AgentSession",
+      "reviewed": true,
+      "intent": "应用内 Agent 对话与工具循环核心：维护不变系统前缀与历史消息、一轮一笔撤销事务、挂起闸门与中断控制、动态工具集切换、插话/子代理结果/备忘/色板/模式注入、自动与手动上下文压缩、重复调用阶梯引导、审批重放与图片上传/内联、用量与费用统计及 400/context 自愈。",
+      "source_span": [
+        447,
+        1794
+      ],
+      "tree_path": "class.AgentSession",
+      "source_hash": "sha256:733401f3043f73b41e9c0cadb17a54762a24296bf1918f02f1d8ac2fa9c8095a",
+      "source_anchor": "export class AgentSession {"
+    },
+    {
+      "item": "AgentSession::constructor",
+      "reviewed": true,
+      "intent": "写入常量系统提示词，并在提供 initialMessages 时过滤仅保留 user/assistant 文本与有效图片引用、追加 RESUME_NOTE 并初始化上下文用量。",
+      "source_span": [
+        476,
+        492
+      ],
+      "tree_path": "class.AgentSession::method.constructor",
+      "source_hash": "sha256:8ce92f0df685af9b6274308d61f4d08fb1c8da704b6e6f18e6c72481b5373a8d",
+      "source_anchor": "  constructor(private readonly opts: SessionOptions) {"
+    },
+    {
+      "item": "AgentSession::resumedContent",
+      "reviewed": true,
+      "intent": "转换恢复历史条目的内容：对未过期的 Files API 引用若当前提供商支持 files 则重建 file 块，否则降级附加图片不可用文本提示。",
+      "source_span": [
+        504,
+        514
+      ],
+      "tree_path": "class.AgentSession::method.resumedContent",
+      "source_hash": "sha256:9672dad4a632b994609f7d05432df02b3d6aa011f0cabf5fd1fa8a289b9af03c",
+      "source_anchor": "  private resumedContent(m: ResumeEntry): WireMessage['content'] {"
+    },
+    {
+      "item": "AgentSession::uiSnapshotText",
+      "reviewed": true,
+      "intent": "安全读取并渲染当前界面上下文快照文本，钩子缺失或抛错时返回空串。",
+      "source_span": [
+        528,
+        537
+      ],
+      "tree_path": "class.AgentSession::method.uiSnapshotText",
+      "source_hash": "sha256:d5368ddc2eb05530ac2030483f99e220c0c7592c5bfab91090846561eabb7cea",
+      "source_anchor": "  private uiSnapshotText(): string {"
+    },
+    {
+      "item": "AgentSession::snapshot",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        541,
+        543
+      ],
+      "tree_path": "class.AgentSession::method.snapshot",
+      "source_hash": "sha256:8206e3dc999a16c59d0703befd2552d2b70210b15c79ea206166d42e34a8c365",
+      "source_anchor": "  snapshot(): SessionSnapshot {"
+    },
+    {
+      "item": "AgentSession::isBusy",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        545,
+        547
+      ],
+      "tree_path": "class.AgentSession::method.isBusy",
+      "source_hash": "sha256:b3187325e9994c7698dc8c3b38c103e7fbd4b1b7c8a1c8722841a03ea39fcb10",
+      "source_anchor": "  get isBusy(): boolean {"
+    },
+    {
+      "item": "AgentSession::context",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        549,
+        551
+      ],
+      "tree_path": "class.AgentSession::method.context",
+      "source_hash": "sha256:c4364cc3a4416c6ccb8ffb42ab4e833aad9679f66e89390d4a65c37aa94a05e5",
+      "source_anchor": "  get context(): { tokens: number; limit: number } {"
+    },
+    {
+      "item": "AgentSession::sysPrompt",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        554,
+        556
+      ],
+      "tree_path": "class.AgentSession::method.sysPrompt",
+      "source_hash": "sha256:c4f6e4c6ffa409ba085b6230baaa02cf5c29954e61474e8e9482308e5ceab666",
+      "source_anchor": "  private get sysPrompt(): string {"
+    },
+    {
+      "item": "AgentSession::limit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        559,
+        561
+      ],
+      "tree_path": "class.AgentSession::method.limit",
+      "source_hash": "sha256:48266b9b736b202b719dedca0aca3c59a12d45b97df08cf9cab22411bb9dc51f",
+      "source_anchor": "  private limit(): number {"
+    },
+    {
+      "item": "AgentSession::emitContext",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        563,
+        565
+      ],
+      "tree_path": "class.AgentSession::method.emitContext",
+      "source_hash": "sha256:57d63dc1c4e96c2842111efbb4f7ed81a1f81d88f594cb1516a54a75dfd0fa58",
+      "source_anchor": "  private emitContext(): void {"
+    },
+    {
+      "item": "AgentSession::clear",
+      "reviewed": true,
+      "intent": "中止进行中请求并递增 generation，重置消息历史为系统提示词、清空用量/警告标记与已挂载工具集并通知界面归零。",
+      "source_span": [
+        567,
+        583
+      ],
+      "tree_path": "class.AgentSession::method.clear",
+      "source_hash": "sha256:003bcefa45e37747a5b4ac01d822d2de09c70ae0d3bb9e129b69e364e9ac3ba3",
+      "source_anchor": "  clear(): void {"
+    },
+    {
+      "item": "AgentSession::handleToolsetCall",
+      "reviewed": true,
+      "intent": "在会话层直接处理 toolsets 查询与 use_toolset 挂载/卸载，校验参数合法性并返回更新后的 activeToolsets 供下一步请求重建 schema。",
+      "source_span": [
+        591,
+        647
+      ],
+      "tree_path": "class.AgentSession::method.handleToolsetCall",
+      "source_hash": "sha256:cbd2b3c4b9188c5456fcd971ec884dd21a79030a5dcac553e25bdef65d1930be",
+      "source_anchor": "  private handleToolsetCall("
+    },
+    {
+      "item": "AgentSession::stop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        649,
+        651
+      ],
+      "tree_path": "class.AgentSession::method.stop",
+      "source_hash": "sha256:d46561851825f1d31a2da5c3537a9664b6ea0a55eaf18bde70df4f15c40ba06d",
+      "source_anchor": "  stop(): void {"
+    },
+    {
+      "item": "AgentSession::waitWhileSuspended",
+      "reviewed": true,
+      "intent": "若挂起闸门关闭则切状态为 suspended 并等待开闸或取消，唤醒后若已中止则抛出 cancelled。",
+      "source_span": [
+        659,
+        665
+      ],
+      "tree_path": "class.AgentSession::method.waitWhileSuspended",
+      "source_hash": "sha256:72fa57991061d92aae316581cb9a54b9a94b27300109d1bc6c47c7e6a53488de",
+      "source_anchor": "  private async waitWhileSuspended(signal: AbortSignal): Promise<void> {"
+    },
+    {
+      "item": "AgentSession::setStatus",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        667,
+        670
+      ],
+      "tree_path": "class.AgentSession::method.setStatus",
+      "source_hash": "sha256:3b84016e1184dda7ca80c8205f415413de1f447ec6b11c82bb13ec68417658e0",
+      "source_anchor": "  private setStatus(s: AgentStatus): void {"
+    },
+    {
+      "item": "AgentSession::ensureCurrent",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        673,
+        675
+      ],
+      "tree_path": "class.AgentSession::method.ensureCurrent",
+      "source_hash": "sha256:4582f31081b34f392934164023e784da5bc51cfb6e208b55eea8ed46c736a073",
+      "source_anchor": "  private ensureCurrent(generation: number): void {"
+    },
+    {
+      "item": "AgentSession::canSeeImages",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        690,
+        692
+      ],
+      "tree_path": "class.AgentSession::method.canSeeImages",
+      "source_hash": "sha256:560d0722ea83038fe3af9f14907e559002bec4b8fbaa1d232820d98b130cb2f7",
+      "source_anchor": "  get canSeeImages(): boolean {"
+    },
+    {
+      "item": "AgentSession::imagesAllowed",
+      "reviewed": true,
+      "intent": "检查当前模型是否支持图片；不支持时每会话仅发一次提示 notice 并返回 false。",
+      "source_span": [
+        694,
+        701
+      ],
+      "tree_path": "class.AgentSession::method.imagesAllowed",
+      "source_hash": "sha256:a7e9696b3f54fb2853e985fd32784500754f462923cf575d1007637e1919d5e9",
+      "source_anchor": "  private imagesAllowed(): boolean {"
+    },
+    {
+      "item": "AgentSession::mediaParts",
+      "reviewed": true,
+      "intent": "将文本与图片列表组装为 user 消息的 WirePart 数组（文本固定置前）：若提供商支持 Files API 则优先上传为 file 块并记录 StoredFile，否则或上传失败时回退为内联 image_url（detail:'low'）。",
+      "source_span": [
+        714,
+        747
+      ],
+      "tree_path": "class.AgentSession::method.mediaParts",
+      "source_hash": "sha256:cef5be8cb093504e4fab8398308c5357f3d97ddfb6d5530b3bd38d89b983965a",
+      "source_anchor": "  private async mediaParts("
+    },
+    {
+      "item": "AgentSession::warnUpload",
+      "reviewed": true,
+      "intent": "在 Files API 上传失败回退内联时发一次截断后的通知 notice（每会话只提示一次）。",
+      "source_span": [
+        749,
+        756
+      ],
+      "tree_path": "class.AgentSession::method.warnUpload",
+      "source_hash": "sha256:5cac00bd7f15f774a9f6dc3f2246fa16d79ffcb50c9265060c8477fbece45737",
+      "source_anchor": "  private warnUpload(e: unknown): void {"
+    },
+    {
+      "item": "AgentSession::drainInterjections",
+      "reviewed": true,
+      "intent": "从回调取出非空排队插话并逐条注入历史，返回实际注入条数。",
+      "source_span": [
+        768,
+        775
+      ],
+      "tree_path": "class.AgentSession::method.drainInterjections",
+      "source_hash": "sha256:a7009cdf53c7dcc9b2b6d935e9257522b13cf355657100e8932301d5bcb98f4d",
+      "source_anchor": "  private async drainInterjections(signal?: AbortSignal): Promise<number> {"
+    },
+    {
+      "item": "AgentSession::pushInterjection",
+      "reviewed": true,
+      "intent": "将单条用户插话（含附加技能正文与图片）追加为 user 消息并向面板派发 user 事件；模型不支持看图时附带图片数文本说明。",
+      "source_span": [
+        777,
+        799
+      ],
+      "tree_path": "class.AgentSession::method.pushInterjection",
+      "source_hash": "sha256:eaa554c1778cab7344c098a8ba2b1c33b3ef12e92a292d519f203c3a358b8776",
+      "source_anchor": "  private async pushInterjection(item: InterjectionInput, signal?: AbortSignal): Promise<void> {"
+    },
+    {
+      "item": "AgentSession::drainSubagents",
+      "reviewed": true,
+      "intent": "从子代理收件箱取出已完成结果并逐条投递到父历史中。",
+      "source_span": [
+        810,
+        813
+      ],
+      "tree_path": "class.AgentSession::method.drainSubagents",
+      "source_hash": "sha256:d0a6680e0204aee7ddb8137661af82287c0614e6e9bb15b401ffc94ea188ae61",
+      "source_anchor": "  private async drainSubagents(signal?: AbortSignal): Promise<void> {"
+    },
+    {
+      "item": "AgentSession::deliverSubagentResult",
+      "reviewed": true,
+      "intent": "将子代理结果以 role:'user' 注入父历史（不触发 user 气泡），带图且允许看图时通过 mediaParts 注入否则附带文本说明，同时向面板发出 image 事件。",
+      "source_span": [
+        816,
+        840
+      ],
+      "tree_path": "class.AgentSession::method.deliverSubagentResult",
+      "source_hash": "sha256:0a1a70fee5d764018bd577cbc21defe13f4a348fd0a0dade5a030abb21bef563",
+      "source_anchor": "  private async deliverSubagentResult(item: SubagentDelivery, signal?: AbortSignal): Promise<void> {"
+    },
+    {
+      "item": "AgentSession::memoText",
+      "reviewed": true,
+      "intent": "读取工程 note 与 plan，通过历史中是否存在对应 memoTag(kind, rev) 避免重复注入，拼接未曾注入或已更新的备忘上下文。",
+      "source_span": [
+        849,
+        863
+      ],
+      "tree_path": "class.AgentSession::method.memoText",
+      "source_hash": "sha256:237a93044dc9121fa6e8eca57a22a305db9e455514a9e5fd268fe3d80e8791ba",
+      "source_anchor": "  private async memoText(): Promise<string> {"
+    },
+    {
+      "item": "AgentSession::projectAssetsText",
+      "reviewed": true,
+      "intent": "读取当前工程色板与 Design Token 并生成带版本首行 tag 的上下文文本，若历史中已含同 tag 则跳过重复注入。",
+      "source_span": [
+        869,
+        882
+      ],
+      "tree_path": "class.AgentSession::method.projectAssetsText",
+      "source_hash": "sha256:3424b37f4aa7c7a743359c6eedd559c875f8d7ab83efbc6c1dc99e10764c51d0",
+      "source_anchor": "  private async projectAssetsText(): Promise<string> {"
+    },
+    {
+      "item": "AgentSession::modeDirectiveFor",
+      "reviewed": true,
+      "intent": "扫描历史中最后出现的模式标记 [agent mode — X]，仅当与当前 mode 不一致或已被压缩/裁剪移除时返回新的模式指令文本。",
+      "source_span": [
+        891,
+        913
+      ],
+      "tree_path": "class.AgentSession::method.modeDirectiveFor",
+      "source_hash": "sha256:0dd04cf8b28b23ba5a8eb3bc0567bb9652e8b8417892e196b1e44f65e8c0b205",
+      "source_anchor": "  private modeDirectiveFor(mode: AgentMode | undefined): string {"
+    },
+    {
+      "item": "AgentSession::maybeRemindPlan",
+      "reviewed": true,
+      "intent": "每隔 PLAN_REMINDER_STEPS 步检查 plan 是否仍有未勾选项，若有则静默追加一条计划提醒 user 消息。",
+      "source_span": [
+        923,
+        934
+      ],
+      "tree_path": "class.AgentSession::method.maybeRemindPlan",
+      "source_hash": "sha256:80b10086a3e1a85aff9d60e02e9ca02c1d75db821aa1eddba01e69f763567d3d",
+      "source_anchor": "  private async maybeRemindPlan(step: number, signal: AbortSignal): Promise<void> {"
+    },
+    {
+      "item": "AgentSession::compact",
+      "reviewed": true,
+      "intent": "供用户手动触发（/compact）的上下文压缩入口，空闲时创建可中止信号并调用 summarize 返回状态码。",
+      "source_span": [
+        945,
+        954
+      ],
+      "tree_path": "class.AgentSession::method.compact",
+      "source_hash": "sha256:73197abba0bfffa92fa525a105a2fe3fe99486a843323c22cc2b5144f450dacc",
+      "source_anchor": "  async compact(): Promise<CompactOutcome> {"
+    },
+    {
+      "item": "AgentSession::maybeCompact",
+      "reviewed": true,
+      "intent": "在每步请求前检查用量是否达到压缩阈值，达到则自动调用 summarize（失败静默放行）。",
+      "source_span": [
+        960,
+        963
+      ],
+      "tree_path": "class.AgentSession::method.maybeCompact",
+      "source_hash": "sha256:423f4cabe805090a5fe796aa6bf336de1883408c1b61ed2d3f74da7641f1af05",
+      "source_anchor": "  private async maybeCompact(signal: AbortSignal): Promise<void> {"
+    },
+    {
+      "item": "AgentSession::summarize",
+      "reviewed": true,
+      "intent": "执行上下文压缩：若消息数不足返回 short；否则用 SUMMARY_SYSTEM 发起无工具总结请求，成功且存在安全 recentTail 时用交接摘要替换前半段消息、重算用量并发出 notice，取消则透传异常。",
+      "source_span": [
+        966,
+        1013
+      ],
+      "tree_path": "class.AgentSession::method.summarize",
+      "source_hash": "sha256:858a90ea76aa27743d6aa9cb61bbf6399cd5431e843e1c30c4676632d39180a7",
+      "source_anchor": "  private async summarize(signal: AbortSignal): Promise<Exclude<CompactOutcome, 'busy'>> {"
+    },
+    {
+      "item": "AgentSession::send",
+      "reviewed": true,
+      "intent": "驱动完整的一轮用户对话与工具循环：拼接尾部上下文（模式/标注/技能/UI/备忘/色板）与待投递子代理结果，开启事务（子代理除外）与费用/缓存账本；每步执行挂起检查、子代理投递、自动压缩与边界裁剪、流式模型调用；对工具调用校验预设白名单、解析参数、内联处理 toolsets/ask_user、执行连续重复阶梯引导、经 execute 调度并在 needs-approval 时做写栅栏复查与审批重放、收集并在批末统一注入截图，随后注入插话与计划提醒；异常时对 context 抬高用量促压缩、对 400 重置模型历史，并在 finally 闭环事务与上报 turn-end。",
+      "source_span": [
+        1025,
+        1789
+      ],
+      "tree_path": "class.AgentSession::method.send",
+      "source_hash": "sha256:7d225d88043875d9caa0bb3d5b10b15deac8671245884c7bc4f2986c538bebbc",
+      "source_anchor": "  async send("
+    },
+    {
+      "item": "AgentSession::pushToolResult",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1791,
+        1793
+      ],
+      "tree_path": "class.AgentSession::method.pushToolResult",
+      "source_hash": "sha256:aee646c36e66399a77ab251293af856ac7c36f1b8ef21c742a55d805dad3a824",
+      "source_anchor": "  private pushToolResult(callId: string, out: ToolOutcome): void {"
+    },
+    {
+      "item": "describeError",
+      "reviewed": true,
+      "intent": "将 LlmError（按 error.code 与 timeoutMs/status/detail）及普通异常翻译为面向用户的 i18n 错误文案。",
+      "source_span": [
+        1796,
+        1833
+      ],
+      "tree_path": "fn.describeError",
+      "source_hash": "sha256:abea54943ca0e415c16a5e3b7e3314de2195ff8c76f6c18f400d33589626ef2c",
+      "source_anchor": "function describeError(e: unknown): string {"
+    }
+  ]
+}

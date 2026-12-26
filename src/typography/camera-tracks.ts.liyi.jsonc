@@ -1,0 +1,387 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "camera-tracks.ts",
+  "specs": [
+    {
+      "item": "CameraChannel",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        40
+      ],
+      "tree_path": "type.CameraChannel",
+      "source_hash": "sha256:5d5886c7c741b843c0d3ebebf521a7ba1bccd3691580e2772d7ed654475853a9",
+      "source_anchor": "export type CameraChannel = 'camera.x' | 'camera.y' | 'camera.zoom' | 'camera.rot';"
+    },
+    {
+      "item": "CameraKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        42
+      ],
+      "tree_path": "type.CameraKey",
+      "source_hash": "sha256:e4aa6248006aed32a9d24bf7006a54563ce7133c14f926b1e92fc29c319841d4",
+      "source_anchor": "export type CameraKey = 'x' | 'y' | 'zoom' | 'rot';"
+    },
+    {
+      "item": "CAMERA_CHANNELS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        44,
+        49
+      ],
+      "source_hash": "sha256:345617260358b9de09bc24800ed8bd3273171aab0d99b140e5494ad747e161a1",
+      "source_anchor": "export const CAMERA_CHANNELS: CameraChannel[] = ["
+    },
+    {
+      "item": "CameraChannelMeta",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        51,
+        60
+      ],
+      "tree_path": "interface.CameraChannelMeta",
+      "source_hash": "sha256:0548ad9699507e4c49f6f681fb3d9ae2efc8169f3753d45175bac32c148db82d",
+      "source_anchor": "export interface CameraChannelMeta {"
+    },
+    {
+      "item": "CAMERA_CHANNEL_META",
+      "reviewed": true,
+      "intent": "镜头四通道（x/y/zoom/rot）的单位、恒等初值及缩放边界常量表。",
+      "source_span": [
+        66,
+        79
+      ],
+      "source_hash": "sha256:2fc3ae7a4109571836b634be96fc5e6c652e8eb69989d24f547b9fa318368a90",
+      "source_anchor": "export const CAMERA_CHANNEL_META: Record<CameraChannel, CameraChannelMeta> = {"
+    },
+    {
+      "item": "isCameraChannel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        81,
+        83
+      ],
+      "tree_path": "fn.isCameraChannel",
+      "source_hash": "sha256:c3e0be9244224f133c373b85ac3c493d8d0f1e52a3d6de9fe1fb6fccab289302",
+      "source_anchor": "export function isCameraChannel(prop: string): prop is CameraChannel {"
+    },
+    {
+      "item": "cameraKeyOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        86,
+        88
+      ],
+      "tree_path": "fn.cameraKeyOf",
+      "source_hash": "sha256:0431cd6cf2270b04eaf02e3cf97e78aed177e00844413a8134219fb95782206c",
+      "source_anchor": "export function cameraKeyOf(prop: string): CameraKey | null {"
+    },
+    {
+      "item": "cameraChannelOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        90,
+        92
+      ],
+      "tree_path": "fn.cameraChannelOf",
+      "source_hash": "sha256:d22ab1b3d0cc476f9a8ab1ace53f7017f58fd89bc3e797d8382e544efd1549b3",
+      "source_anchor": "export function cameraChannelOf(key: CameraKey): CameraChannel {"
+    },
+    {
+      "item": "CAMERA_OWNER_ID",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        101,
+        101
+      ],
+      "source_hash": "sha256:18243f643cb7d101c23721d518b812e1bc1bda346a80185b12d9adc197114f0e",
+      "source_anchor": "export const CAMERA_OWNER_ID = '@camera';"
+    },
+    {
+      "item": "CAMERA_ROW_PREFIX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        111,
+        111
+      ],
+      "source_hash": "sha256:f56a5ac2e634a64ffcd95f26c0f331eec9af48cb82aa00e72147ba5392d6db19",
+      "source_anchor": "export const CAMERA_ROW_PREFIX = 'cam:';"
+    },
+    {
+      "item": "cameraRowId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        113,
+        115
+      ],
+      "tree_path": "fn.cameraRowId",
+      "source_hash": "sha256:fdacda08eb11405e7d8db3c4ff5d4cbc7809e7969450c39c046b605871f1ffa2",
+      "source_anchor": "export function cameraRowId(key: CameraKey): string {"
+    },
+    {
+      "item": "cameraKeyOfRowId",
+      "reviewed": true,
+      "intent": "将面板轨道行 id（cam:*）还原为对应的 CameraKey，前缀或通道不匹配返回 null。",
+      "source_span": [
+        118,
+        122
+      ],
+      "tree_path": "fn.cameraKeyOfRowId",
+      "source_hash": "sha256:831f79807c7e7ade2248e75da204e9bf34eec7e6e5866d0225f7e85dd3efcdeb",
+      "source_anchor": "export function cameraKeyOfRowId(animId: string): CameraKey | null {"
+    },
+    {
+      "item": "bezierX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        142,
+        145
+      ],
+      "tree_path": "fn.bezierX",
+      "source_hash": "sha256:c6de04c390f6b8066553e097c7261dfa04f3b9dd868717c4383d4cbf02ae7ad0",
+      "source_anchor": "function bezierX(t: number, x1: number, x2: number): number {"
+    },
+    {
+      "item": "bezierY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        148,
+        151
+      ],
+      "tree_path": "fn.bezierY",
+      "source_hash": "sha256:e0f8d976e03a68e9057ce61dc51ca0e75ac3bf2f6469c8588b9b3e5d22a5f943",
+      "source_anchor": "function bezierY(t: number, y1: number, y2: number): number {"
+    },
+    {
+      "item": "cubicBezierAt",
+      "reviewed": true,
+      "intent": "以固定 24 次二分法按 x 反解标准三次贝塞尔参数 t 并求取 y（线性直线走快路径），用于与 CSS 缓动逐段对齐。",
+      "source_span": [
+        159,
+        173
+      ],
+      "tree_path": "fn.cubicBezierAt",
+      "source_hash": "sha256:ddf7433b039fef5f7ef0874f5b9676b73551b26c8cd5e712e9b438016d34c9ab",
+      "source_anchor": "export function cubicBezierAt("
+    },
+    {
+      "item": "StepJump",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        176,
+        176
+      ],
+      "tree_path": "type.StepJump",
+      "source_hash": "sha256:b7359f3470ffa85ee386ce8aa96c545585829ece457f64510470413a8fcdf42a",
+      "source_anchor": "type StepJump = 'jump-start' | 'jump-end' | 'jump-none' | 'jump-both' | 'start' | 'end';"
+    },
+    {
+      "item": "stepsAt",
+      "reviewed": true,
+      "intent": "按 CSS steps(n, jump) 语义计算五种跳变模式（jump-start/start/jump-none/jump-both/end）下的阶梯进度。",
+      "source_span": [
+        178,
+        192
+      ],
+      "tree_path": "fn.stepsAt",
+      "source_hash": "sha256:3af1d7b8ae0c8c38628483018c63766c97d711c23a99c444cdefee05157f1462",
+      "source_anchor": "function stepsAt(p: number, n: number, jump: StepJump): number {"
+    },
+    {
+      "item": "easeProgress",
+      "reviewed": true,
+      "intent": "统一求值 CSS 关键字、三次贝塞尔数组与 StepEase 对象的 [0,1] 进度映射，空值或未知关键字返回线性 p。",
+      "source_span": [
+        201,
+        207
+      ],
+      "tree_path": "fn.easeProgress",
+      "source_hash": "sha256:a35fdaf0ba7be065dd00d15e6ed56fff5ffa2cb98921924d18b8cd48b38d8ae2",
+      "source_anchor": "export function easeProgress(ease: TrackEase | null | undefined, p: number): number {"
+    },
+    {
+      "item": "sampleTrackEased",
+      "reviewed": true,
+      "intent": "按出向缓动（默认 linear）对关键帧轨道在时刻 t 执行逐段插值求值，边界外钳位到首/末帧。",
+      "source_span": [
+        217,
+        236
+      ],
+      "tree_path": "fn.sampleTrackEased",
+      "source_hash": "sha256:82fa6a33e1c2332d1404a999a734ec53b33bec9e54fc59f13c223ca9282aa20d",
+      "source_anchor": "export function sampleTrackEased("
+    },
+    {
+      "item": "cameraTracksOf",
+      "reviewed": true,
+      "intent": "筛选文档 doc.animations 中 prop 为 camera.* 通道的轨道列表。",
+      "source_span": [
+        241,
+        243
+      ],
+      "tree_path": "fn.cameraTracksOf",
+      "source_hash": "sha256:117296492597def2ec6e0d7c3de59248ed181390587a0d107a0b8f937aacea93",
+      "source_anchor": "export function cameraTracksOf(doc: TypographyDocument): TracksAnimation[] {"
+    },
+    {
+      "item": "hasCameraAnimation",
+      "reviewed": true,
+      "intent": "判定文档是否存在至少一条非空（keys.length > 0）的镜头轨道。",
+      "source_span": [
+        246,
+        248
+      ],
+      "tree_path": "fn.hasCameraAnimation",
+      "source_hash": "sha256:e74646b327d7af4ed729138be16334d99b490d1f881f1cae0c89352c46950a62",
+      "source_anchor": "export function hasCameraAnimation(doc: TypographyDocument): boolean {"
+    },
+    {
+      "item": "createCameraTrack",
+      "reviewed": true,
+      "intent": "创建固定行 id、缺省 linear 缓动的镜头 TracksAnimation 并回填时序。",
+      "source_span": [
+        254,
+        276
+      ],
+      "tree_path": "fn.createCameraTrack",
+      "source_hash": "sha256:e9945b216745fa515be581ba13e1c07dab609c106a1bbceefd5200ab0cb34056",
+      "source_anchor": "export function createCameraTrack("
+    },
+    {
+      "item": "ensureCameraTrack",
+      "reviewed": true,
+      "intent": "查找或就地创建指定通道的镜头轨道并挂载到 doc.animations。",
+      "source_span": [
+        282,
+        289
+      ],
+      "tree_path": "fn.ensureCameraTrack",
+      "source_hash": "sha256:b82bf69f3747c3c54048fbec6cc07165d223b0b7b51eaa758f2c36c0cfb0d8f6",
+      "source_anchor": "export function ensureCameraTrack(doc: TypographyDocument, key: CameraKey): TracksAnimation {"
+    },
+    {
+      "item": "removeCameraTrack",
+      "reviewed": true,
+      "intent": "从 doc.animations 移除指定镜头通道轨道；若全部清空则删除 animations 字段。",
+      "source_span": [
+        292,
+        297
+      ],
+      "tree_path": "fn.removeCameraTrack",
+      "source_hash": "sha256:18e328efeb06be1a816db16f76d96ff250a3592ea95929c29fbc1a7a1233aa13",
+      "source_anchor": "export function removeCameraTrack(doc: TypographyDocument, key: CameraKey): void {"
+    },
+    {
+      "item": "setCameraTrack",
+      "reviewed": true,
+      "intent": "整串写入指定镜头通道的关键帧（null 或空数组时删除轨道），归一化后同步轨道时序。",
+      "source_span": [
+        305,
+        317
+      ],
+      "tree_path": "fn.setCameraTrack",
+      "source_hash": "sha256:375f2f67e01a51cbb8e9db98f6afeac3b6ef28b47326cbba7495aadaa9edc10e",
+      "source_anchor": "export function setCameraTrack("
+    },
+    {
+      "item": "upsertCameraKey",
+      "reviewed": true,
+      "intent": "在时刻 t（< 1e-6 秒视为同刻更新，否则追加）写入或覆盖单帧镜头关键帧并重算时序。",
+      "source_span": [
+        320,
+        332
+      ],
+      "tree_path": "fn.upsertCameraKey",
+      "source_hash": "sha256:c1379766ab08cee7cf499ca7963de16bd72ab7736ff8ea8f58c9027d75d5e413",
+      "source_anchor": "export function upsertCameraKey("
+    },
+    {
+      "item": "cameraBaseValue",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        335,
+        337
+      ],
+      "tree_path": "fn.cameraBaseValue",
+      "source_hash": "sha256:5a1b5ec800e67300845bd740e089d1445be3ee35284e5c05db688728851032b1",
+      "source_anchor": "export function cameraBaseValue(doc: TypographyDocument, key: CameraKey): number {"
+    },
+    {
+      "item": "cameraAt",
+      "reviewed": true,
+      "intent": "在 localSec 时刻同步求值所有非空镜头轨道并经 mergeCamera 与 doc.camera 基准值合并及夹取（无轨道返回基准拷贝）。",
+      "source_span": [
+        345,
+        355
+      ],
+      "tree_path": "fn.cameraAt",
+      "source_hash": "sha256:fab3fba988533bde6f5b3ef752bd508a958fde193666784af152ef8766ca076b",
+      "source_anchor": "export function cameraAt(doc: TypographyDocument, localSec: number): Camera {"
+    },
+    {
+      "item": "cameraChannelValueAt",
+      "reviewed": true,
+      "intent": "求值指定镜头通道在 localSec 的当前值（无非空轨道时回落 doc.camera 基准值）。",
+      "source_span": [
+        358,
+        367
+      ],
+      "tree_path": "fn.cameraChannelValueAt",
+      "source_hash": "sha256:e45b2c3278f51ed9db551803be6e2c49c28d613c439d98aa180b1d2baeb81d26",
+      "source_anchor": "export function cameraChannelValueAt("
+    },
+    {
+      "item": "withCameraAt",
+      "reviewed": true,
+      "intent": "渲染侧统一镜头视图入口：无生效镜头轨道时原样返回入参（零拷贝快路径）；有轨道时返回共享 elements 的浅拷贝视图并替换 camera（恒等时省略该键）。",
+      "source_span": [
+        378,
+        385
+      ],
+      "tree_path": "fn.withCameraAt",
+      "source_hash": "sha256:e1023af5bed87a8d5a4a5abe2c9fcfcafdaea6f551da77a9c10a6995c2fa2ab7",
+      "source_anchor": "export function withCameraAt(doc: TypographyDocument, localSec: number): TypographyDocument {"
+    },
+    {
+      "item": "cameraMarginOverTrack",
+      "reviewed": true,
+      "intent": "在 [0, durationSec] 内按轨道数等分采样（segments * 4 + 1 个点）求取所有可见非零景深层在整段轨道上的最大画布外视差留边 { x, y }。",
+      "source_span": [
+        397,
+        426
+      ],
+      "tree_path": "fn.cameraMarginOverTrack",
+      "source_hash": "sha256:f99e3a4e5ebfa316f48a47e717a67a47defa0eee54123e3d8d80e8de526128a7",
+      "source_anchor": "export function cameraMarginOverTrack("
+    },
+    {
+      "item": "cameraKeysMap",
+      "reviewed": true,
+      "intent": "将文档非空镜头轨道按通道键导出为关键帧字典副本，供面板与 Agent 读回。",
+      "source_span": [
+        429,
+        439
+      ],
+      "tree_path": "fn.cameraKeysMap",
+      "source_hash": "sha256:5ca840e9c8fe4bdebb955baee9f87035536d7cfc1d382e6a686322c7774a8a22",
+      "source_anchor": "export function cameraKeysMap("
+    }
+  ]
+}

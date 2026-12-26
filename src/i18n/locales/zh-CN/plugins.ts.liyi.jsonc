@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "plugins.ts",
+  "specs": [
+    {
+      "item": "plugins",
+      "reviewed": true,
+      "intent": "插件管理器与宿主运行状态中文文案表（pl.*），涵盖面板列表与动作执行、四种插件状态、无沙箱任意代码执行风险确认框、缺失插件提醒、导入/启停/移除提示、21 种清单/着色器/钩子问题码（pl.issue.* / pl.def.*）、加载失败原因（pl.fail.*），以及排版文档钩子各阶段改写诊断。",
+      "source_span": [
+        27,
+        147
+      ],
+      "source_hash": "sha256:b566aa388659063793bef85f0997cc708bbe309e8dde29e676641c4de8ce6d60",
+      "source_anchor": "export const plugins = {"
+    }
+  ]
+}

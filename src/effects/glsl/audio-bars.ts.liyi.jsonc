@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "audio-bars.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "频谱柱状图单 pass 着色器，读取 runner 绑定的音频频谱纹理 u_spectrum.r。将横向 UV 分为 floor(u_bars) 根槽位，对槽位归一化坐标做平方映射（lo=idx², hi=(idx+1/bars)²）以放大低频分辨率，在 [lo,hi] 内取 8 个 tap 的最大峰值；setUniforms 将 punch 转为指数 0.5+punch×2.5 后计算柱高 clamp(pow(level,u_punch)*u_gain,0,1)*u_height。按 u_anchor（0 底部、1 顶部、2 居中）求纵向距离 d，结合槽间横向软边（0.10..0.90）与 u_style==1 分段切分（fract(d*26)）得到遮罩 fill，并在柱顶 0.12 范围内将 u_color 最高提亮 1.8 倍；输出 RGB 按 fill*u_opacity 混回原图，alpha 取 max(src.a, w) 使透明底素材也能显现频谱柱。",
+      "source_span": [
+        21,
+        84
+      ],
+      "source_hash": "sha256:61075893715661333bdab02812d9f089ac690671eb87c626b110ec8f21af6ce2",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

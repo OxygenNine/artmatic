@@ -1,0 +1,246 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "handles.ts",
+  "specs": [
+    {
+      "item": "DEMO_ROOT_HANDLE_KEY",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        38,
+        38
+      ],
+      "source_hash": "sha256:711969e91fa7f93a987d2d907befa8c7ad17b30d9f4967ac26055cc0055b2332",
+      "source_anchor": "export const DEMO_ROOT_HANDLE_KEY = 'artmatic.demoRoot';"
+    },
+    {
+      "item": "ProjectRef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        49,
+        73
+      ],
+      "tree_path": "interface.ProjectRef",
+      "source_hash": "sha256:83f5b0a1e31a30b1b82f3226b0b8e1b2b278a5918dfb46a89dbf1bc3fee33f9d",
+      "source_anchor": "export interface ProjectRef {"
+    },
+    {
+      "item": "onStorageBlocked",
+      "reviewed": true,
+      "intent": "订阅 IndexedDB 打开被低版本标签页阻塞的通知回调，返回取消订阅函数。",
+      "source_span": [
+        102,
+        105
+      ],
+      "tree_path": "fn.onStorageBlocked",
+      "source_hash": "sha256:f930bb28545d5daa808b8cef952368bf8b0e5c12ea8dffb2387077a643903b4f",
+      "source_anchor": "export function onStorageBlocked(cb: () => void): () => void {"
+    },
+    {
+      "item": "isStorageBlocked",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        108,
+        110
+      ],
+      "tree_path": "fn.isStorageBlocked",
+      "source_hash": "sha256:4771a0f71d37d97df2ca539686c80feb103611c0ab109e66f3092db35d9ad8b0",
+      "source_anchor": "export function isStorageBlocked(): boolean {"
+    },
+    {
+      "item": "openDb",
+      "reviewed": true,
+      "intent": "打开 artmatic v3 IndexedDB（建 dirHandles/covers/demoPrefs）：设 4000 ms 超时并关闭迟到连接，onblocked 时置位状态并单次通知订阅者，成功时清除阻塞标记并挂载 onversionchange 主动关库让路。",
+      "source_span": [
+        112,
+        170
+      ],
+      "tree_path": "fn.openDb",
+      "source_hash": "sha256:ae689a2de045303ec71c9d7a6d77e2bc29bd646357a309330561052ac533304c",
+      "source_anchor": "function openDb(): Promise<IDBDatabase> {"
+    },
+    {
+      "item": "txDone",
+      "reviewed": true,
+      "intent": "将 IndexedDB 事务的完成、错误与中止事件包装为 Promise。",
+      "source_span": [
+        172,
+        178
+      ],
+      "tree_path": "fn.txDone",
+      "source_hash": "sha256:918f0592c9e4f54cff861aa0632efec22e2ef2a2b30fcf1f21cc9c3bcf084c43",
+      "source_anchor": "function txDone(tx: IDBTransaction): Promise<void> {"
+    },
+    {
+      "item": "putHandle",
+      "reviewed": true,
+      "intent": "将目录句柄按 key 写入 dirHandles store 并关闭数据库连接，异常降级返回 false。",
+      "source_span": [
+        181,
+        192
+      ],
+      "tree_path": "fn.putHandle",
+      "source_hash": "sha256:163660e7c3e2662f1d2043f846d6fdfc948dbb88fef9709a03f36cbea28eb1eb",
+      "source_anchor": "export async function putHandle(key: string, handle: unknown): Promise<boolean> {"
+    },
+    {
+      "item": "getHandle",
+      "reviewed": true,
+      "intent": "从 dirHandles 按 key 读取目录句柄并关闭连接，缺失或异常降级返回 null。",
+      "source_span": [
+        194,
+        209
+      ],
+      "tree_path": "fn.getHandle",
+      "source_hash": "sha256:198a20666a452da900a326733922451b86323794a538ab1ff51489deede381b7",
+      "source_anchor": "export async function getHandle(key: string): Promise<unknown | null> {"
+    },
+    {
+      "item": "deleteHandle",
+      "reviewed": true,
+      "intent": "从 dirHandles 删除指定 key 的句柄并关闭连接，异常静默忽略。",
+      "source_span": [
+        211,
+        221
+      ],
+      "tree_path": "fn.deleteHandle",
+      "source_hash": "sha256:045cf7afe3b79c076213ec92a2a1ff95b8c4e86ea51a666179d4932afd373815",
+      "source_anchor": "export async function deleteHandle(key: string): Promise<void> {"
+    },
+    {
+      "item": "putCover",
+      "reviewed": true,
+      "intent": "将工程封面 Blob 按 key 写入 IndexedDB covers store 并关闭连接，失败返回 false。",
+      "source_span": [
+        234,
+        245
+      ],
+      "tree_path": "fn.putCover",
+      "source_hash": "sha256:94e19eec9fdf3e32acc3d0eef799f0949bc212898320eeb4fd8ca7cca6ab0fc2",
+      "source_anchor": "export async function putCover(key: string, blob: Blob): Promise<boolean> {"
+    },
+    {
+      "item": "getCover",
+      "reviewed": true,
+      "intent": "从 covers store 读取封面并校验结果为 Blob（非 Blob 或异常返回 null），随后关闭连接。",
+      "source_span": [
+        247,
+        262
+      ],
+      "tree_path": "fn.getCover",
+      "source_hash": "sha256:6af3e97ed4cc7988fda35e927fdc57b8aac46519e983ea00a8ab9c690ac38086",
+      "source_anchor": "export async function getCover(key: string): Promise<Blob | null> {"
+    },
+    {
+      "item": "deleteCover",
+      "reviewed": true,
+      "intent": "从 covers store 删除指定 key 的封面缓存并关闭连接，异常静默忽略。",
+      "source_span": [
+        264,
+        274
+      ],
+      "tree_path": "fn.deleteCover",
+      "source_hash": "sha256:0ad6b8f932ed139ad1b5c66dc5357fac3d70b070dd0300e0fe21b27e4da7beb0",
+      "source_anchor": "export async function deleteCover(key: string): Promise<void> {"
+    },
+    {
+      "item": "getDemoHiddenIds",
+      "reviewed": true,
+      "intent": "从 demoPrefs 读取用户隐藏的内置演示 id 列表并过滤非字符串项，缺失或异常返回空数组。",
+      "source_span": [
+        281,
+        296
+      ],
+      "tree_path": "fn.getDemoHiddenIds",
+      "source_hash": "sha256:4b97cafe7a95715ddf5e541bfe9aae8595c558a70fca293c957649e537aea692",
+      "source_anchor": "export async function getDemoHiddenIds(): Promise<string[]> {"
+    },
+    {
+      "item": "setDemoHiddenIds",
+      "reviewed": true,
+      "intent": "去重后将隐藏的内置演示 id 数组写入 demoPrefs store 并关闭连接，异常静默忽略。",
+      "source_span": [
+        299,
+        309
+      ],
+      "tree_path": "fn.setDemoHiddenIds",
+      "source_hash": "sha256:a5a69b9a8c026497396f4455549addfc451a5c435a6306b80afd4a99706adda6",
+      "source_anchor": "export async function setDemoHiddenIds(ids: readonly string[]): Promise<void> {"
+    },
+    {
+      "item": "listRecentProjects",
+      "reviewed": true,
+      "intent": "从 localStorage 读取最近工程引用列表，过滤有效对象后按 openedAt 降序排列，损坏或异常返回空数组。",
+      "source_span": [
+        313,
+        325
+      ],
+      "tree_path": "fn.listRecentProjects",
+      "source_hash": "sha256:1a82ab7da1fd3ee47098ab297bcaf6059919382cebff4e167268768bc45e79f2",
+      "source_anchor": "export function listRecentProjects(): ProjectRef[] {"
+    },
+    {
+      "item": "writeRecents",
+      "reviewed": true,
+      "intent": "将最近工程列表截断至 MAX_RECENT（12）条并写回 localStorage，写入异常静默忽略。",
+      "source_span": [
+        327,
+        333
+      ],
+      "tree_path": "fn.writeRecents",
+      "source_hash": "sha256:3a8eea7770aa5d5f87f8933aa64114f694a6fb4a7e9044bc068c450e43485dc7",
+      "source_anchor": "function writeRecents(list: ProjectRef[]): void {"
+    },
+    {
+      "item": "rememberProject",
+      "reviewed": true,
+      "intent": "将指定 ProjectRef 去重并置顶至最近工程列表（上限 12 条），并异步删除被挤出列表项的句柄与封面缓存。",
+      "source_span": [
+        336,
+        346
+      ],
+      "tree_path": "fn.rememberProject",
+      "source_hash": "sha256:9620df98fa0ce69e21c69b4dc535d231569489c8e1b363b4dd04cc816e2cb103",
+      "source_anchor": "export function rememberProject(ref: ProjectRef): ProjectRef[] {"
+    },
+    {
+      "item": "renameRecent",
+      "reviewed": true,
+      "intent": "按 key 原地修补最近工程的展示字段而保持列表顺序不变，写回后返回更新列表。",
+      "source_span": [
+        354,
+        358
+      ],
+      "tree_path": "fn.renameRecent",
+      "source_hash": "sha256:ceea65454b5f723250e6f0858a3deaaefb8ba3a32afa764c00bc47f987514ab8",
+      "source_anchor": "export function renameRecent(key: string, patch: Partial<Omit<ProjectRef, 'key'>>): ProjectRef[] {"
+    },
+    {
+      "item": "forgetProject",
+      "reviewed": true,
+      "intent": "从最近工程列表移除指定 key 并写回，同时异步删除对应的句柄与封面缓存。",
+      "source_span": [
+        360,
+        366
+      ],
+      "tree_path": "fn.forgetProject",
+      "source_hash": "sha256:b70aa044c481baa8f9d3f406937b9ca0b0876f115a09c9ac404ab33aa6f3659c",
+      "source_anchor": "export function forgetProject(key: string): ProjectRef[] {"
+    },
+    {
+      "item": "keyForHandle",
+      "reviewed": true,
+      "intent": "通过句柄的 isSameEntry 与已记录句柄逐一比对（跳过失效句柄）以复用稳定 key；不可比或未命中时回退 'dir:' + name。",
+      "source_span": [
+        378,
+        393
+      ],
+      "tree_path": "fn.keyForHandle",
+      "source_hash": "sha256:2e5b7e71f3103defbb221c0aea5ffbcd7f0e0738c21eaea3ea74821561bf29eb",
+      "source_anchor": "export async function keyForHandle(handle: unknown, name: string): Promise<string> {"
+    }
+  ]
+}

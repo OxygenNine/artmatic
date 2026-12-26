@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "TransitionUniform",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        32
+      ],
+      "tree_path": "interface.TransitionUniform",
+      "source_hash": "sha256:b0e35fb07e67009a5f7d423ee05db7a678e96b106748f8641139972e3af54b8f",
+      "source_anchor": "export interface TransitionUniform {"
+    },
+    {
+      "item": "TransitionParamDef",
+      "reviewed": true,
+      "intent": "转场可编辑标量参数定义（range 或 checkbox），label 保留上游 GLSL uniform 原始名或分量下标形式不翻译，向量分量通过 group 与 index 归属同一 uniform。",
+      "source_span": [
+        40,
+        54
+      ],
+      "tree_path": "interface.TransitionParamDef",
+      "source_hash": "sha256:871d7171c8637de6b8db70a8efa71f502e2915bcceffedf0631454a87603403e",
+      "source_anchor": "export interface TransitionParamDef {"
+    },
+    {
+      "item": "TransitionEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        57,
+        68
+      ],
+      "tree_path": "interface.TransitionEntry",
+      "source_hash": "sha256:3eb69617b508611684b699cfc42bce1a534eb3eed92d8430e8b9451eca4b8287",
+      "source_anchor": "export interface TransitionEntry {"
+    }
+  ]
+}

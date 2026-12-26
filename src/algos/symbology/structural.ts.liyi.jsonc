@@ -1,0 +1,138 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "structural.ts",
+  "specs": [
+    {
+      "item": "utf8",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        32
+      ],
+      "tree_path": "fn.utf8",
+      "source_hash": "sha256:385197269250db652f81d167ad69b3947e2f362183548ab5b5afdf8c5bce3e16",
+      "source_anchor": "function utf8(text: string): Uint8Array {"
+    },
+    {
+      "item": "withParity",
+      "reviewed": true,
+      "intent": "在数据字节后附加按比例（3..48 字）计算的 Reed-Solomon 纠错字节。",
+      "source_span": [
+        35,
+        41
+      ],
+      "tree_path": "fn.withParity",
+      "source_hash": "sha256:324ed881d6c99eae1efadb116b9b7c1cc7f4d392dbf7150fb680879ba32dbd8d",
+      "source_anchor": "function withParity(data: Uint8Array, ratio: number, gf = GF256_DM, maxEc = 48): Uint8Array {"
+    },
+    {
+      "item": "fitBytes",
+      "reviewed": true,
+      "intent": "将字节数组截断或用 padFor 确定性伪随机字节补齐至目标容量 n。",
+      "source_span": [
+        44,
+        51
+      ],
+      "tree_path": "fn.fitBytes",
+      "source_hash": "sha256:ec74a3630ce91fb2f957b72dd6332b293034e604c89c5c4ec67bf73a9b681869",
+      "source_anchor": "function fitBytes(data: Uint8Array, n: number, seed: string): Uint8Array {"
+    },
+    {
+      "item": "ringOrder",
+      "reviewed": true,
+      "intent": "按到中心 (cx, cy) 的切比雪夫距离升序及方位角排序所有未占用格，生成同心环填充路径。",
+      "source_span": [
+        60,
+        76
+      ],
+      "tree_path": "fn.ringOrder",
+      "source_hash": "sha256:d2a4d8d5d909589a36a973a7652543386a19ad2861814812ec57a863bb52d8ca",
+      "source_anchor": "function ringOrder(m: ModuleMatrix, cx: number, cy: number): number[] {"
+    },
+    {
+      "item": "DM_SIZES",
+      "reviewed": true,
+      "intent": "Data Matrix ECC200 方形符号标准边长阶梯表（10..144）。",
+      "source_span": [
+        84,
+        87
+      ],
+      "source_hash": "sha256:13a5a40f3c75b2483ec618699b572d8ecc86ba23cc7e4f7501644ff195e49a57",
+      "source_anchor": "const DM_SIZES: readonly number[] = ["
+    },
+    {
+      "item": "encodeDataMatrix",
+      "reviewed": true,
+      "intent": "结构复刻 Data Matrix（ECC200 方形档位 10..144）：绘制标准实线 L 与交替时钟边框，内部使用 GF256_DM 纠错并按蛇形逐行填充（不保证可扫）。",
+      "source_span": [
+        96,
+        143
+      ],
+      "tree_path": "fn.encodeDataMatrix",
+      "source_hash": "sha256:24f3a020a883ec5ea8bee6620044e2c50f7d80f521ca20d785158c7950247bd4",
+      "source_anchor": "export function encodeDataMatrix(content: string): ModuleMatrix {"
+    },
+    {
+      "item": "encodeAztec",
+      "reviewed": true,
+      "intent": "结构复刻 Aztec Code（紧凑 1..4 层 / 完整 1..12 层）：绘制中心切比雪夫牛眼与三枚定向角标、GF(16) 模式消息环，数据区以 ringOrder 同心外扩填充（不保证可扫）。",
+      "source_span": [
+        154,
+        215
+      ],
+      "tree_path": "fn.encodeAztec",
+      "source_hash": "sha256:47aec03d272de3c185a86ef19b94b3da13420b4ce4b0309747b6292b42dcd9d3",
+      "source_anchor": "export function encodeAztec(content: string): ModuleMatrix {"
+    },
+    {
+      "item": "drawRingBits",
+      "reviewed": true,
+      "intent": "沿半径 r 的方形环从左上角起顺时针循环写入模式比特位。",
+      "source_span": [
+        218,
+        228
+      ],
+      "tree_path": "fn.drawRingBits",
+      "source_hash": "sha256:c1613613ebf734d19c619abb69a3212d086c1f6d2f7ede80717a0a13fb303a3d",
+      "source_anchor": "function drawRingBits(m: ModuleMatrix, cx: number, r: number, bits: readonly number[]): void {"
+    },
+    {
+      "item": "encodeMaxiCode",
+      "reviewed": true,
+      "intent": "结构复刻 MaxiCode（30×33 错行六角栅格近似）：按六角距离绘制中心牛眼、纯白隔离空腔与 6 个单模块定向点，周围以 ringOrder 填充带 RS 纠错的数据位（不保证可扫）。",
+      "source_span": [
+        239,
+        284
+      ],
+      "tree_path": "fn.encodeMaxiCode",
+      "source_hash": "sha256:88a23bee2924730c23af7c7c24174710c3628067746a323f156dad4d485255d1",
+      "source_anchor": "export function encodeMaxiCode(content: string): ModuleMatrix {"
+    },
+    {
+      "item": "encodeGridMatrix",
+      "reviewed": true,
+      "intent": "结构复刻 Grid Matrix（2×2 模块块，最大 24×24 块）：绘制四角空心定位框，每块写入 3 位数据与 1 位按 (bx+by)%4 轮换位置的块内奇偶校验（不保证可扫）。",
+      "source_span": [
+        295,
+        353
+      ],
+      "tree_path": "fn.encodeGridMatrix",
+      "source_hash": "sha256:3bc18339d3d2f6ed5cbc873bb438aa735bdb23fc5e4bc2f41c7b9d97fc16cbf4",
+      "source_anchor": "export function encodeGridMatrix(content: string): ModuleMatrix {"
+    },
+    {
+      "item": "encodeHanXin",
+      "reviewed": true,
+      "intent": "结构复刻汉信码（23..189 奇数边长）：绘制四角 7×7 定位图形及分隔符、尺寸 >=31 时绘制中央 5×5 辅助定位框，其余空间按 ringOrder 填充带纠错数据（不保证可扫）。",
+      "source_span": [
+        364,
+        412
+      ],
+      "tree_path": "fn.encodeHanXin",
+      "source_hash": "sha256:c8f629626b43fd82eed9bccdf1327749b43ea9ad4e3ea60a71c656916a6c8a14",
+      "source_anchor": "export function encodeHanXin(content: string): ModuleMatrix {"
+    }
+  ]
+}

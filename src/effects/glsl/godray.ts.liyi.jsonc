@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "godray.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "平行体积光着色器：沿 u_angle 投影等比坐标 d，调用本地实现的 6 阶周期 3D Perlin 湍流 turb/pnoise 并以 u_time * u_speed 驱动演化，经 mix(noise, 0, 0.3)、垂直渐变 mix(1, 1 - vUv.y, u_fade) 与 u_alpha 调制生成光雾 mist，加性叠加至 u_texture 并取 max(src.a, mist)。",
+      "source_span": [
+        21,
+        121
+      ],
+      "source_hash": "sha256:526f9aa843c8a2aac7d7588eba755453b6e9fc2320b0bb7a0953975a9594e00a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

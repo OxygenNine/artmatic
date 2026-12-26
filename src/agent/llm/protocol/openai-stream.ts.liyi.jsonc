@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "openai-stream.ts",
+  "specs": [
+    {
+      "item": "DeltaToolCall",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        30
+      ],
+      "tree_path": "interface.DeltaToolCall",
+      "source_hash": "sha256:2cf54a1657757bd02e4205d67b41cbd32b1aa03f544c6c00acacc4712af783b4",
+      "source_anchor": "interface DeltaToolCall {"
+    },
+    {
+      "item": "StreamChunk",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        45
+      ],
+      "tree_path": "interface.StreamChunk",
+      "source_hash": "sha256:34ca838a56914557825a087c1919e419e26260f6c0475b085934347d93dcfbe8",
+      "source_anchor": "interface StreamChunk {"
+    },
+    {
+      "item": "detailText",
+      "reviewed": true,
+      "intent": "从 OpenRouter reasoning_details 对象数组中提取可展示的 text 或 summary 文本并拼接返回。",
+      "source_span": [
+        48,
+        57
+      ],
+      "tree_path": "fn.detailText",
+      "source_hash": "sha256:51e9b1013f20a14826345beddad97acd2d93547b6fd760588da692b76f55f2c1",
+      "source_anchor": "function detailText(items: unknown[]): string {"
+    },
+    {
+      "item": "createOpenAiReducer",
+      "reviewed": true,
+      "intent": "创建 OpenAI SSE 流式归约器：识别 [DONE] 结束帧，跳过解析失败帧，遇 chunk.error 抛出 classifyStreamError；按思考字段策略累积正文与推理内容并保留原始 reasoning_details，按 index 拼合分片工具调用参数并在首次出现名称时触发 onToolStart。",
+      "source_span": [
+        59,
+        171
+      ],
+      "tree_path": "fn.createOpenAiReducer",
+      "source_hash": "sha256:694e2e98c4e40c6a47f4a91ddc7e8cd1a765e7613892bf78041f3a5d88be23e8",
+      "source_anchor": "export function createOpenAiReducer("
+    },
+    {
+      "item": "createOpenAiReducer::finish",
+      "reviewed": true,
+      "intent": "按 index 升序过滤空名称项产出 toolCalls，必要时附带 openrouter-details 原始推理数据，返回完整 ChatResult。",
+      "source_span": [
+        152,
+        169
+      ],
+      "tree_path": "fn.createOpenAiReducer::method.finish",
+      "source_hash": "sha256:10c68f95528e38f383fc71829eb7998191169d874f0402950f141193f42ea560",
+      "source_anchor": "    finish(): ChatResult {"
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "theme-apply.ts",
+  "specs": [
+    {
+      "item": "applyTokens",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        20,
+        22
+      ],
+      "tree_path": "fn.applyTokens",
+      "source_hash": "sha256:91e1811fd4cfdf0050f760c68166e9f1fbadfd3767060332c3418b58641290bf",
+      "source_anchor": "export function applyTokens(vars: Record<string, string>, el: HTMLElement | SVGElement): void {"
+    },
+    {
+      "item": "installTheme",
+      "reviewed": true,
+      "intent": "将 ThemeSpec 解析后的全部 CSS 变量写入目标根元素，同步设置原生 colorScheme（按 themeFamily 映射 light/dark）与 data-theme 属性，并确保纸面作用域样式已注入。",
+      "source_span": [
+        31,
+        37
+      ],
+      "tree_path": "fn.installTheme",
+      "source_hash": "sha256:1ea9fa0f9c59ba839497ecb680be93bdb74af7766ad3b61617ba08d11918e3a6",
+      "source_anchor": "export function installTheme(spec: ThemeSpec, el?: HTMLElement): void {"
+    },
+    {
+      "item": "installPaperScope",
+      "reviewed": true,
+      "intent": "幂等向 document.head 注入由 tokens.paperScopeRule() 生成的 [data-paper] CSS 规则块，使浮层容器在灰模式下反相到纸面色阶。",
+      "source_span": [
+        51,
+        58
+      ],
+      "tree_path": "fn.installPaperScope",
+      "source_hash": "sha256:23e1f07f413170c4d357a26932ce9b9f27db49ebdc8e3835e4bd00e54193fe57",
+      "source_anchor": "function installPaperScope(): void {"
+    },
+    {
+      "item": "applyFontScale",
+      "reviewed": true,
+      "intent": "按缩放系数写入 --ui-scale 及字号、间距、图标、控件/栏高/Ribbon 等关联尺寸变量（保留精确小数 0.1px），刻意不缩放轨道行高与标尺高度以与 Canvas2D 对齐。",
+      "source_span": [
+        87,
+        95
+      ],
+      "tree_path": "fn.applyFontScale",
+      "source_hash": "sha256:736cb21db9c14550943e789c94036c112eb9555cfb68309339a0b6d777c7a647",
+      "source_anchor": "export function applyFontScale(scale: number, el?: HTMLElement): void {"
+    },
+    {
+      "item": "applyMotion",
+      "reviewed": true,
+      "intent": "将 resolveMotionTokens 生成的微动效时长 CSS 变量写入目标根元素（关闭时保留为 0ms）。",
+      "source_span": [
+        104,
+        107
+      ],
+      "tree_path": "fn.applyMotion",
+      "source_hash": "sha256:25b63c48892a8070feebec0c857f7b6ff79c3742ddb46589932d00c09ff80a2e",
+      "source_anchor": "export function applyMotion(enabled: boolean, speed: MotionSpeed, el?: HTMLElement): void {"
+    }
+  ]
+}

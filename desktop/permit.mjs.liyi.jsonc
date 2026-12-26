@@ -1,0 +1,150 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "permit.mjs",
+  "specs": [
+    {
+      "item": "MAX_FILES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:ed232385e68b843de8b461d125a9d47ce65c43ed1057c7c8fca40950c0cbd489",
+      "source_anchor": "export const MAX_FILES = 800;"
+    },
+    {
+      "item": "parsePermit",
+      "reviewed": true,
+      "intent": "容错解析授权账本 JSON 字符串，对 roots 去重并过滤非字符串空项；任何异常或畸形数据均降级为空账本。",
+      "source_span": [
+        30,
+        41
+      ],
+      "tree_path": "fn.parsePermit",
+      "source_hash": "sha256:701487a73c37179506f700a68cd3c32f4cc587d8b7ae3f244a84c2e121c435d2",
+      "source_anchor": "export function parsePermit(raw) {"
+    },
+    {
+      "item": "serializePermit",
+      "reviewed": true,
+      "intent": "将 roots 与 files 集合去重序列化为 JSON，并将 files 截断保留最新的 maxFiles 条。",
+      "source_span": [
+        44,
+        51
+      ],
+      "tree_path": "fn.serializePermit",
+      "source_hash": "sha256:02630878a8e32792257cac74fc37cca5fb9188fe3a85367db4819b285ecc4eb3",
+      "source_anchor": "export function serializePermit({ roots, files, maxFiles = MAX_FILES }) {"
+    },
+    {
+      "item": "PermitBook",
+      "reviewed": true,
+      "intent": "跨会话持久化用户已选工程根目录与文件授权集合的账本类，通过注入文件系统依赖支持纯单测。",
+      "source_span": [
+        58,
+        130
+      ],
+      "tree_path": "class.PermitBook",
+      "source_hash": "sha256:1b9448f949f53866f4c1713567512b0586603f26f27a2c56fbd3e8b4395d0195",
+      "source_anchor": "export class PermitBook {"
+    },
+    {
+      "item": "PermitBook::constructor",
+      "reviewed": true,
+      "intent": "保存账本路径与注入的文件系统 IO 接口，并初始化 roots 与 files 内存集合。",
+      "source_span": [
+        68,
+        73
+      ],
+      "tree_path": "class.PermitBook::method.constructor",
+      "source_hash": "sha256:63d3fbc1246b55800e7b41f0e89066993e932e7bc4c275347cc130f0c2b7c461",
+      "source_anchor": "  constructor(file, io) {"
+    },
+    {
+      "item": "PermitBook::hydrate",
+      "reviewed": true,
+      "intent": "从磁盘读取账本文件并用 parsePermit 填充内存集合，文件不存在时静默为空账本。",
+      "source_span": [
+        76,
+        87
+      ],
+      "tree_path": "class.PermitBook::method.hydrate",
+      "source_hash": "sha256:66266e918240fe471f93c24932d2027e68f96c55b7e580fb85f6475dc400fa0e",
+      "source_anchor": "  hydrate() {"
+    },
+    {
+      "item": "PermitBook::save",
+      "reviewed": true,
+      "intent": "确保父目录存在后将内存授权集合序列化写盘，写盘失败仅回调日志而不抛出异常。",
+      "source_span": [
+        90,
+        97
+      ],
+      "tree_path": "class.PermitBook::method.save",
+      "source_hash": "sha256:e75d2fac8061f48350565f2d774f65c9027a7e05fe3a720cb3f8ed885b0d24e7",
+      "source_anchor": "  save(log = () => {}) {"
+    },
+    {
+      "item": "PermitBook::isRoot",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        99,
+        101
+      ],
+      "tree_path": "class.PermitBook::method.isRoot",
+      "source_hash": "sha256:43362f6d503b742e2cd0dbe0e3608005b2edbd08a811cc6d74c0533e192cc53c",
+      "source_anchor": "  isRoot(abs) {"
+    },
+    {
+      "item": "PermitBook::isFile",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        103,
+        105
+      ],
+      "tree_path": "class.PermitBook::method.isFile",
+      "source_hash": "sha256:2464f6b8399144551a8650a9b77121d4f03f68b8318f0442b6d6b937a2198b17",
+      "source_anchor": "  isFile(abs) {"
+    },
+    {
+      "item": "PermitBook::rememberRoot",
+      "reviewed": true,
+      "intent": "向内存集合登记一条工程根目录并返回是否为新增项。",
+      "source_span": [
+        113,
+        117
+      ],
+      "tree_path": "class.PermitBook::method.rememberRoot",
+      "source_hash": "sha256:7209fd2c02abe42e35b5b81e5b301440c449fcfffae17a4f68f5e5a49b255ade",
+      "source_anchor": "  rememberRoot(abs) {"
+    },
+    {
+      "item": "PermitBook::forgetRoot",
+      "reviewed": true,
+      "intent": "从内存工程根目录集合中移除指定路径并返回是否存在被删项。",
+      "source_span": [
+        120,
+        122
+      ],
+      "tree_path": "class.PermitBook::method.forgetRoot",
+      "source_hash": "sha256:104bd7c5a1285f3ca96a1102253f7f06541de2c114cf30cb1335fb0e72a70983",
+      "source_anchor": "  forgetRoot(abs) {"
+    },
+    {
+      "item": "PermitBook::rememberFile",
+      "reviewed": true,
+      "intent": "向内存允许文件集合登记一条路径并返回是否为新增项。",
+      "source_span": [
+        125,
+        129
+      ],
+      "tree_path": "class.PermitBook::method.rememberFile",
+      "source_hash": "sha256:ba5265e35c49c7ce748afdc59a05997de788c989ca11f8e359c57e37e34c3cfa",
+      "source_anchor": "  rememberFile(abs) {"
+    }
+  ]
+}

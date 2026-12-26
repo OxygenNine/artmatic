@@ -1,0 +1,122 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "assets.ts",
+  "specs": [
+    {
+      "item": "PARTICLE_AUX_REFS",
+      "reviewed": true,
+      "intent": "粒子系统向 AlgoRuntime 声明的两路静态图片辅助纹理引用（u_sprite 绑定 spriteAsset，u_emitMask 绑定 emitAsset）。",
+      "source_span": [
+        20,
+        23
+      ],
+      "source_hash": "sha256:b01bbee4453f5b78e94431202c5efa8ddf567a9bd5823695953bbf34a76bad63",
+      "source_anchor": "export const PARTICLE_AUX_REFS: readonly AlgoAuxRef[] = ["
+    },
+    {
+      "item": "ParticleAssetKey",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        25,
+        25
+      ],
+      "tree_path": "type.ParticleAssetKey",
+      "source_hash": "sha256:954dbab189f72c4560861f7b6bfbfacc72c4e0f5530b9d99f863ec594c244d04",
+      "source_anchor": "export type ParticleAssetKey = (typeof PARTICLE_ASSET_KEYS)[number];"
+    },
+    {
+      "item": "assetIdOf",
+      "reviewed": true,
+      "intent": "从参数表安全读取粒子素材参数键的 assetId 字符串，非字符串或未绑定时返回空串。",
+      "source_span": [
+        28,
+        31
+      ],
+      "tree_path": "fn.assetIdOf",
+      "source_hash": "sha256:d7f1e9e3d59541bf1a828aa9e822126b48d727b292dc6b56ea3fbdbe79bde543",
+      "source_anchor": "export function assetIdOf(values: Record<string, number | string>, key: ParticleAssetKey): string {"
+    },
+    {
+      "item": "auxOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        34,
+        39
+      ],
+      "tree_path": "fn.auxOf",
+      "source_hash": "sha256:7a1c74e6ec6d120f3c328a9a2365208194ce89232792a3684eacff2d9f1e949a",
+      "source_anchor": "export function auxOf("
+    },
+    {
+      "item": "AssetFallback",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        51
+      ],
+      "tree_path": "interface.AssetFallback",
+      "source_hash": "sha256:8e5a5ba50d355393d3fcb0e3954371260dbb601a7d141257c372af6539a3ecee",
+      "source_anchor": "export interface AssetFallback {"
+    },
+    {
+      "item": "SPRITE_FALLBACK",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        53,
+        53
+      ],
+      "source_hash": "sha256:b107b037b7f641cb0ca1cda53cb1f1f3a81f2238a3ddf9fc91cd62154d657d09",
+      "source_anchor": "export const SPRITE_FALLBACK: AssetFallback = { on: 0, noticeKey: 'spriteMissing' };"
+    },
+    {
+      "item": "EMIT_FALLBACK",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        54,
+        54
+      ],
+      "source_hash": "sha256:0f2804ee5fd45127a288c4883da2df991eb87511224cab286c80e4b85c814ab5",
+      "source_anchor": "export const EMIT_FALLBACK: AssetFallback = { on: 0, noticeKey: 'emitMissing' };"
+    },
+    {
+      "item": "validAssetParamValue",
+      "reviewed": true,
+      "intent": "从 core/asset-params 复导出素材引用写入前置校验工具。",
+      "source_span": [
+        57,
+        57
+      ],
+      "source_hash": "sha256:4bd1ed1b5c4a7063ef5847202aa9437bf4b72ae189dbcb25e07957a92a10dd8c",
+      "source_anchor": "export { validAssetParamValue };"
+    },
+    {
+      "item": "clearParticleAssetRefs",
+      "reviewed": true,
+      "intent": "清除单个粒子参数表中指向指定被删 assetId 的 spriteAsset/emitAsset 引用并记录变更键列表。",
+      "source_span": [
+        63,
+        76
+      ],
+      "tree_path": "fn.clearParticleAssetRefs",
+      "source_hash": "sha256:3708861ba856f587d529a17140565fd6c86ef487129ce215098e6546e5fa8101",
+      "source_anchor": "export function clearParticleAssetRefs("
+    },
+    {
+      "item": "clearAssetRefsInProject",
+      "reviewed": true,
+      "intent": "从 core/asset-params 复导出工程级批量清理素材引用函数。",
+      "source_span": [
+        79,
+        79
+      ],
+      "source_hash": "sha256:0630b5816ecc52f1b7e36e13a290fcdec5dc90483a7f2c6a08227d7058466d7f",
+      "source_anchor": "export { clearAssetRefsInProject };"
+    }
+  ]
+}

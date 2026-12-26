@@ -1,0 +1,114 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "pattern-image.ts",
+  "specs": [
+    {
+      "item": "ALPHA_LIVE",
+      "reviewed": true,
+      "intent": "图片导入采样判定为活格的 alpha 阈值（128）：保留抗锯齿细线的半覆盖率，避免要求 255 导致 1px 描边丢失。",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:bfd91773fa61c48c298bf89cde79d99436dd3a83f9a5934b53913a036b6b48fd",
+      "source_anchor": "export const ALPHA_LIVE = 128;"
+    },
+    {
+      "item": "ContainRect",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        38
+      ],
+      "tree_path": "interface.ContainRect",
+      "source_hash": "sha256:e93d7bce3ef89d320f8c422aba54e4e74089611a46360c53e2a94539b6840041",
+      "source_anchor": "export interface ContainRect {"
+    },
+    {
+      "item": "containRect",
+      "reviewed": true,
+      "intent": "纯函数计算 srcW×srcH 等比缩放并居中嵌入 dstW×dstH 的目标矩形，防止不同宽高比下图案被拉伸变形。",
+      "source_span": [
+        46,
+        53
+      ],
+      "tree_path": "fn.containRect",
+      "source_hash": "sha256:b21df264ceacae681d269c00e5b1564c2e069f83aa9fd0afb924abea90fd0cfb",
+      "source_anchor": "export function containRect(srcW: number, srcH: number, dstW: number, dstH: number): ContainRect {"
+    },
+    {
+      "item": "bitmapFromAlpha",
+      "reviewed": true,
+      "intent": "从步进提取后的 alpha 数组中按阈值（默认 ALPHA_LIVE=128）二值化生成位图，数组不足部分补 0 不抛错。",
+      "source_span": [
+        61,
+        72
+      ],
+      "tree_path": "fn.bitmapFromAlpha",
+      "source_hash": "sha256:949560b3b834db6ed03624d8a0a930aefbad7f24e2514e4f58ff8650ad9317b0",
+      "source_anchor": "export function bitmapFromAlpha("
+    },
+    {
+      "item": "patternSizeFor",
+      "reviewed": true,
+      "intent": "将目标宽高按最大边不超过 MAX_PATTERN_DIM 等比缩放且保证至少为 1。",
+      "source_span": [
+        75,
+        80
+      ],
+      "tree_path": "fn.patternSizeFor",
+      "source_hash": "sha256:1e69a60217e30960b3be3c75f73f4c4ca8331dc4aaabfd1ee2ab264db79aa89f",
+      "source_anchor": "export function patternSizeFor(w: number, h: number): { w: number; h: number } {"
+    },
+    {
+      "item": "bitmapFromImageSource",
+      "reviewed": true,
+      "intent": "将 CanvasImageSource 按 containRect 等比绘制到目标尺寸画布（保留平滑抗锯齿覆盖率）并提取 alpha 采样为二值位图。",
+      "source_span": [
+        89,
+        109
+      ],
+      "tree_path": "fn.bitmapFromImageSource",
+      "source_hash": "sha256:fa6449992e1596000eed1595c22ed356d9671e0356b098f967ed9e8610ff94a4",
+      "source_anchor": "export function bitmapFromImageSource("
+    },
+    {
+      "item": "stridedAlpha",
+      "reviewed": true,
+      "intent": "从紧凑 RGBA 字节流中按步长 4 抽取每像素 alpha 分量（索引 i*4+3）至 Uint8Array。",
+      "source_span": [
+        112,
+        116
+      ],
+      "tree_path": "fn.stridedAlpha",
+      "source_hash": "sha256:1f4cbebec64ae8449759bc1370d2cab4c171a0b1367e30247d6a6d9acb41cfd7",
+      "source_anchor": "export function stridedAlpha(rgba: ArrayLike<number>, pixels: number): Uint8Array {"
+    },
+    {
+      "item": "bitmapFromImageBlob",
+      "reviewed": true,
+      "intent": "通过 <img> 解码图片或 SVG Blob（规避 createImageBitmap 不支持 SVG 的限制），按目标尺寸采样为二值位图，失败返回 null 并释放 ObjectURL。",
+      "source_span": [
+        123,
+        142
+      ],
+      "tree_path": "fn.bitmapFromImageBlob",
+      "source_hash": "sha256:2f4221eb0215b964ffd61dc90dc28e285e3d039148561271f83c6d59295a8428",
+      "source_anchor": "export async function bitmapFromImageBlob("
+    },
+    {
+      "item": "createCanvas",
+      "reviewed": true,
+      "intent": "按运行环境创建 OffscreenCanvas（Worker 可用）或 HTMLCanvasElement，不可用时返回 null。",
+      "source_span": [
+        144,
+        151
+      ],
+      "tree_path": "fn.createCanvas",
+      "source_hash": "sha256:7951e1f256bb4c913f8ae2b911679e5a044a78ccf38430732d2fc3693628e515",
+      "source_anchor": "function createCanvas(w: number, h: number): OffscreenCanvas | HTMLCanvasElement | null {"
+    }
+  ]
+}

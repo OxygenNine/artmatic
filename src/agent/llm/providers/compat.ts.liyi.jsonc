@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "compat.ts",
+  "specs": [
+    {
+      "item": "DEFAULT_COMPAT",
+      "reviewed": true,
+      "intent": "OpenAI 标准请求体方言基线配置（max_tokens、启用 streamUsage 与 reasoning_effort、不强制工具名或 assistant 间隔、原样发送 temperature）。",
+      "source_span": [
+        21,
+        28
+      ],
+      "source_hash": "sha256:0dd88499d22a3cbee368f925f8595941d05f7fac163e3f809dec06b7d16e707c",
+      "source_anchor": "export const DEFAULT_COMPAT: Compat = {"
+    },
+    {
+      "item": "detectCompat",
+      "reviewed": true,
+      "intent": "对传入 baseUrl 做去空小写后的主机子串匹配，返回首个命中 HOST_RULES 的方言覆盖，未命中或空串返回 {}。",
+      "source_span": [
+        45,
+        52
+      ],
+      "tree_path": "fn.detectCompat",
+      "source_hash": "sha256:a231871f0fcc9c5e7828aadb2dc83adebf7d3a7a0b3548f8e3307e65f6c99680",
+      "source_anchor": "export function detectCompat(baseUrl: string): CompatOverrides {"
+    },
+    {
+      "item": "mergeCompat",
+      "reviewed": true,
+      "intent": "以 DEFAULT_COMPAT 为基底，按传入顺序将各非 undefined 的方言键逐层覆盖合并为完整 Compat。",
+      "source_span": [
+        60,
+        72
+      ],
+      "tree_path": "fn.mergeCompat",
+      "source_hash": "sha256:4f1eb926e7ac98f9db7a48f3bb8a780e6083e3214bfab487ad13a4da735aea51",
+      "source_anchor": "export function mergeCompat("
+    },
+    {
+      "item": "endpointIsCustom",
+      "reviewed": true,
+      "intent": "判断端点是否为用户自定义：def.baseUrlRequired 为真或归一化（去空白、去尾斜杠、小写）后的 baseUrl 与注册表默认值不同。",
+      "source_span": [
+        81,
+        85
+      ],
+      "tree_path": "fn.endpointIsCustom",
+      "source_hash": "sha256:ff1aab2d086762681bde4ba1bc77c31dab88f9af1f7b165b52912e68f706e14a",
+      "source_anchor": "export function endpointIsCustom(def: { baseUrl: string; baseUrlRequired?: boolean }, baseUrl: string): boolean {"
+    },
+    {
+      "item": "resolveCompat",
+      "reviewed": true,
+      "intent": "合成有效方言：仅当 endpointIsCustom 为真时启用 detectCompat 嗅探，再依次覆盖 def.compat 与模型规则 ruleCompat。",
+      "source_span": [
+        88,
+        96
+      ],
+      "tree_path": "fn.resolveCompat",
+      "source_hash": "sha256:5c2c7f9c0fdd4e636fde38dca056c5a89a139722f293b56b30881ad6a968549f",
+      "source_anchor": "export function resolveCompat("
+    }
+  ]
+}

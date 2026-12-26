@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "effects.ts",
+  "specs": [
+    {
+      "item": "effects",
+      "reviewed": true,
+      "intent": "特效目录中文文案表（fx.*），包含 14 个画面意图分组名与说明、归档组提示与插件角标、方框跟踪 4 套标签词库（wordsMil/Tech/Id/Bio），以及各内置特效的一句话界面短说明（fx.desc.*）与面向 Agent 的详细能力边界说明（fx.agentDesc.*）。",
+      "source_span": [
+        18,
+        345
+      ],
+      "source_hash": "sha256:8622c07c31b3210be50f5f2896b94c9248169ac03a2fb4c16257ddea3257e645",
+      "source_anchor": "export const effects = {"
+    }
+  ]
+}

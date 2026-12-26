@@ -1,0 +1,175 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "typo-measure.ts",
+  "specs": [
+    {
+      "item": "MeasureRect",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        24,
+        29
+      ],
+      "tree_path": "interface.MeasureRect",
+      "source_hash": "sha256:f2da9f07bd0bc8d44860374eb8df4e1fb10a6477a67b2a70ad4c831e2bf7fe4d",
+      "source_anchor": "export interface MeasureRect {"
+    },
+    {
+      "item": "TextContentMeasure",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        31,
+        44
+      ],
+      "tree_path": "interface.TextContentMeasure",
+      "source_hash": "sha256:f86f6a7341fb92d273f3152257c4e9a002c8339826c5b42f940e6069d227ec1d",
+      "source_anchor": "export interface TextContentMeasure {"
+    },
+    {
+      "item": "MeasuredElement",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        46,
+        64
+      ],
+      "tree_path": "interface.MeasuredElement",
+      "source_hash": "sha256:1e35ea2fc12b042064473a1606245caf44b8ff8a7cd5a34c6b2cc3cd14a46d52",
+      "source_anchor": "export interface MeasuredElement {"
+    },
+    {
+      "item": "MeasuredOverlap",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        66,
+        74
+      ],
+      "tree_path": "interface.MeasuredOverlap",
+      "source_hash": "sha256:6b32d1c3ce6404672edbf564758887f18d1dad35fe8c242a44870b5a0171c1cc",
+      "source_anchor": "export interface MeasuredOverlap {"
+    },
+    {
+      "item": "TypographyMeasure",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        76,
+        95
+      ],
+      "tree_path": "interface.TypographyMeasure",
+      "source_hash": "sha256:9d67ab80ddc0008bae50b5a728099182f275362e7ad6b11e6e3b15ae57a0db8d",
+      "source_anchor": "export interface TypographyMeasure {"
+    },
+    {
+      "item": "MeasureOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        97,
+        104
+      ],
+      "tree_path": "interface.MeasureOptions",
+      "source_hash": "sha256:cdc571c4c68e56442d80ce245b7222671906e9e14c996ee12e68df014af8083a",
+      "source_anchor": "export interface MeasureOptions {"
+    },
+    {
+      "item": "round1",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        108,
+        110
+      ],
+      "tree_path": "fn.round1",
+      "source_hash": "sha256:ead9274c3d2a9df641ca95fe4eff6730764699613ce20458f5c0420d27b214f6",
+      "source_anchor": "function round1(n: number): number {"
+    },
+    {
+      "item": "clampPositive",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        112,
+        114
+      ],
+      "tree_path": "fn.clampPositive",
+      "source_hash": "sha256:3b20e44bef41b24d7e1833e66a4720648bb13ca846810d28022d139820aa58ea",
+      "source_anchor": "function clampPositive(n: number): number {"
+    },
+    {
+      "item": "textBoxOf",
+      "reviewed": true,
+      "intent": "扣除文本框双向内收边框（boxStroke.width×2）计算可用文本内容宽高（下限 1px）。",
+      "source_span": [
+        117,
+        123
+      ],
+      "tree_path": "fn.textBoxOf",
+      "source_hash": "sha256:ca24f927762b5b28d60c25da66668002813c5bb0551dd4d3f41898a150281658",
+      "source_anchor": "function textBoxOf(el: TextElement): { w: number; h: number } {"
+    },
+    {
+      "item": "cjkHeavy",
+      "reviewed": true,
+      "intent": "采样前 64 个字符判断文本是否以 CJK/全角字符为主（占比超 1/3），用于无 DOM 估算字宽。",
+      "source_span": [
+        126,
+        130
+      ],
+      "tree_path": "fn.cjkHeavy",
+      "source_hash": "sha256:92a8e9d569996959232ecc8c3bc3ac2eae84a4d8b54f4033209eebc4fd0d99f2",
+      "source_anchor": "function cjkHeavy(text: string): boolean {"
+    },
+    {
+      "item": "estimateTextContent",
+      "reviewed": true,
+      "intent": "无 DOM 环境下按字体大小、字距、行高及横竖排方向估算文本行数、内容尺寸与溢出量，并固定标注 estimated: true（横排 autoHeight 时 overflowY 置 0）。",
+      "source_span": [
+        135,
+        163
+      ],
+      "tree_path": "fn.estimateTextContent",
+      "source_hash": "sha256:c64742bf1ed9fee3defa75603847dd7067bd016b288a014615d510d6de66087d",
+      "source_anchor": "export function estimateTextContent(el: TextElement): TextContentMeasure {"
+    },
+    {
+      "item": "measureTextWithDom",
+      "reviewed": true,
+      "intent": "在视口外挂载与 render-dom 同样式属性的临时 DOM 节点读取真实折行宽高与溢出，完成后移除节点并标 estimated: false；无 DOM 或异常返回 null。",
+      "source_span": [
+        173,
+        230
+      ],
+      "tree_path": "fn.measureTextWithDom",
+      "source_hash": "sha256:d7b1de3ceb0ffcf2372a01bfc0b83a87adb285ccf46855097112e52cc49fd2da",
+      "source_anchor": "export function measureTextWithDom(el: TextElement): TextContentMeasure | null {"
+    },
+    {
+      "item": "intersect",
+      "reviewed": true,
+      "intent": "计算两个未旋转轴对齐矩形的交集矩形，无重叠时返回 null。",
+      "source_span": [
+        234,
+        241
+      ],
+      "tree_path": "fn.intersect",
+      "source_hash": "sha256:e5970e512b942019fb017ab7d228e84a4f5471cb1be7fd9b932d0aaad93d2385",
+      "source_anchor": "function intersect(a: MeasureRect, b: MeasureRect): MeasureRect | null {"
+    },
+    {
+      "item": "measureDocument",
+      "reviewed": true,
+      "intent": "纯读体检排版文档：优先用 DOM 量测文本实际高度（横排 autoHeight 扩展有效碰撞高度）、检查元素及行内 runs 字体是否可渲染、统计越界与两两重叠对（最多 50 对）并汇总 summary。",
+      "source_span": [
+        250,
+        345
+      ],
+      "tree_path": "fn.measureDocument",
+      "source_hash": "sha256:e7c45637daf7d497220b51b50b9d14280a66c0d0aff5083aa680aa3a4f9a2e12",
+      "source_anchor": "export function measureDocument("
+    }
+  ]
+}

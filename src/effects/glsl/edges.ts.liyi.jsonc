@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "edges.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "3×3 Sobel 边缘检测单 pass 着色器：基于 textureSize(u_texture,0) 步长采样 9 个邻域点，对 RGBA 通道分别卷积横向梯度 gx 与纵向梯度 gy，计算 sqrt(gx²+gy²)*u_strength 并按 u_mix 与原图混合，保留 orig.a。",
+      "source_span": [
+        10,
+        31
+      ],
+      "source_hash": "sha256:1542c9d9531668508337555c026139ef3dcdf3f2830f8afb82df1c9eda0f6f4e",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

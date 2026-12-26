@@ -1,0 +1,125 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "web-tools.ts",
+  "specs": [
+    {
+      "item": "SEARCH_DEFAULT_COUNT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        29,
+        29
+      ],
+      "source_hash": "sha256:aca56bba134752be696335bf3a6b38731b75e1037b7774e9523c0f64e21d5bcc",
+      "source_anchor": "export const SEARCH_DEFAULT_COUNT = 8;"
+    },
+    {
+      "item": "FETCH_TEXT_LIMIT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:83b5989c21251a7bb0ff178c7879979318914d8be085513409f53f9874e38b65",
+      "source_anchor": "export const FETCH_TEXT_LIMIT = 20_000;"
+    },
+    {
+      "item": "SearchArgs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        38
+      ],
+      "tree_path": "interface.SearchArgs",
+      "source_hash": "sha256:19507fe7d5f87cbd40bad0350701d282ab47d0b883ce0e871f9b83d2dca4d490",
+      "source_anchor": "export interface SearchArgs {"
+    },
+    {
+      "item": "SearchHit",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        40,
+        51
+      ],
+      "tree_path": "interface.SearchHit",
+      "source_hash": "sha256:82acec01046516b1829599a95cd207e8a38a8431db7e0b97685215223a86868f",
+      "source_anchor": "export interface SearchHit {"
+    },
+    {
+      "item": "searchBody",
+      "reviewed": true,
+      "intent": "构造联网搜索请求体：trim query、将 count 夹在 1..50、可选截断 oriQuestion 至 128 字符，并固定写入 need_content: false。",
+      "source_span": [
+        54,
+        61
+      ],
+      "tree_path": "fn.searchBody",
+      "source_hash": "sha256:7a59a1fb12e61c078dd5d1a4e5f03e113b5d7412168ec739546a17fe13029e10",
+      "source_anchor": "export function searchBody(args: SearchArgs): Record<string, unknown> {"
+    },
+    {
+      "item": "str",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        63,
+        65
+      ],
+      "tree_path": "fn.str",
+      "source_hash": "sha256:03b9c160d327b8130e80e927a3e5f9185750c8d904d340a1ad2fe1abb108e7d6",
+      "source_anchor": "function str(v: unknown): string {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        67,
+        70
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:fcae07c401145067fc120851355b36808c2a33f1694f9562e1976eac4c3b9e65",
+      "source_anchor": "function num(v: unknown): number | null {"
+    },
+    {
+      "item": "parseSearchResults",
+      "reviewed": true,
+      "intent": "容错解析搜索响应中的 results 数组，跳过无 url 或非对象条目，提取标题（空则回落 url）、摘要（空则回落 snippet）、站点、日期、权威度与重排分。",
+      "source_span": [
+        78,
+        100
+      ],
+      "tree_path": "fn.parseSearchResults",
+      "source_hash": "sha256:a673c8de8fc7bd9c23da27104d658b53f0260db55be390891f865445af42f6e1",
+      "source_anchor": "export function parseSearchResults(json: unknown): SearchHit[] {"
+    },
+    {
+      "item": "searchWeb",
+      "reviewed": true,
+      "intent": "调用提供商 search 接口发起 POST 请求并返回 SearchHit 列表；无接口或空 query 抛 unsupported，非 JSON 响应抛 bad-response。",
+      "source_span": [
+        103,
+        126
+      ],
+      "tree_path": "fn.searchWeb",
+      "source_hash": "sha256:03d17cf278f2b334e367959c93bf7f5e1a27d63cef4ec43903cef4982ec46591",
+      "source_anchor": "export async function searchWeb("
+    },
+    {
+      "item": "fetchPage",
+      "reviewed": true,
+      "intent": "校验绝对 http(s) URL（<=8192 字符）后调用提供商 fetch 接口抓取页面正文；无接口或非法 URL 抛 unsupported，非 JSON 或无正文 content 抛 bad-response。",
+      "source_span": [
+        129,
+        162
+      ],
+      "tree_path": "fn.fetchPage",
+      "source_hash": "sha256:7930726c101e1615d4be942d6d2d2b6632c5771137bc380051a4c2fb8a126ba6",
+      "source_anchor": "export async function fetchPage("
+    }
+  ]
+}

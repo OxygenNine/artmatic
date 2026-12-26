@@ -1,0 +1,294 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "ReasoningEffort",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        41
+      ],
+      "tree_path": "type.ReasoningEffort",
+      "source_hash": "sha256:96da0074d2bdc8a1802f3fb65765f282d76b14eb1d72c1d2ac14f66ed5383368",
+      "source_anchor": "export type ReasoningEffort = 'off' | 'low' | 'high' | 'max';"
+    },
+    {
+      "item": "LlmConfig",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        43,
+        71
+      ],
+      "tree_path": "interface.LlmConfig",
+      "source_hash": "sha256:2401d24b5a5b7fbb7c35d0b15260faa77d00ef203bab38844f708dfea8791ac4",
+      "source_anchor": "export interface LlmConfig {"
+    },
+    {
+      "item": "DEFAULT_LLM_CONFIG",
+      "reviewed": true,
+      "intent": "应用内模型层的默认连接配置（DeepSeek 端点、deepseek-flash、温度 0.3、高思考强度、同源代理 /__llm）。",
+      "source_span": [
+        73,
+        81
+      ],
+      "source_hash": "sha256:82bef17d65fc59f33d8e8af16f0c951fe1d5704de218c0408ebf4730d9c50bef",
+      "source_anchor": "export const DEFAULT_LLM_CONFIG: LlmConfig = {"
+    },
+    {
+      "item": "WirePart",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        85,
+        96
+      ],
+      "tree_path": "type.WirePart",
+      "source_hash": "sha256:bbd50f0c4a4a0e6b389c2c3992633f0833e0f6c10d7ecfa8815a180ba441090c",
+      "source_anchor": "export type WirePart ="
+    },
+    {
+      "item": "WireToolCall",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        98,
+        102
+      ],
+      "tree_path": "interface.WireToolCall",
+      "source_hash": "sha256:af512a35f90858e7ed8001460d1eec730c8794fcd897c096d96c46d4714776c3",
+      "source_anchor": "export interface WireToolCall {"
+    },
+    {
+      "item": "AnthropicBlock",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        114,
+        118
+      ],
+      "tree_path": "type.AnthropicBlock",
+      "source_hash": "sha256:77a81de4df1737fdd8117d0e846152a5af4b7ce4df00c511917f0f906d2fb96f",
+      "source_anchor": "export type AnthropicBlock ="
+    },
+    {
+      "item": "ReasoningRaw",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        120,
+        122
+      ],
+      "tree_path": "type.ReasoningRaw",
+      "source_hash": "sha256:fe01e4786fcecb4e061033e1246554c0338430bd96249200da5df1ce57fd7321",
+      "source_anchor": "export type ReasoningRaw ="
+    },
+    {
+      "item": "WireProviderMeta",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        125,
+        129
+      ],
+      "tree_path": "interface.WireProviderMeta",
+      "source_hash": "sha256:e4fb63302eb03135947bff638e8973659582d0ddaab7f010757e3a755781e3a1",
+      "source_anchor": "export interface WireProviderMeta {"
+    },
+    {
+      "item": "WireMessage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        131,
+        145
+      ],
+      "tree_path": "interface.WireMessage",
+      "source_hash": "sha256:d2139a110acd6a27066d74c6d3816f2e76b481d33ff2f2d120772efbf67b19a1",
+      "source_anchor": "export interface WireMessage {"
+    },
+    {
+      "item": "LlmUsage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        159,
+        179
+      ],
+      "tree_path": "interface.LlmUsage",
+      "source_hash": "sha256:06fa50ed44bc8223756e3a0d7fa3ece7981a057fbc9be84d88894c3d8631b165",
+      "source_anchor": "export interface LlmUsage {"
+    },
+    {
+      "item": "InterjectionInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        187,
+        192
+      ],
+      "tree_path": "interface.InterjectionInput",
+      "source_hash": "sha256:45027084dbc9f72bc676ac6c4b10501a3b15447f182b578590eb07441e58f276",
+      "source_anchor": "export interface InterjectionInput {"
+    },
+    {
+      "item": "StoredFile",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        202,
+        207
+      ],
+      "tree_path": "interface.StoredFile",
+      "source_hash": "sha256:d777762c235aff7182903f673e09830bf84e56d88bd67f85b2b64492a08cb387",
+      "source_anchor": "export interface StoredFile {"
+    },
+    {
+      "item": "ToolCallResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        209,
+        214
+      ],
+      "tree_path": "interface.ToolCallResult",
+      "source_hash": "sha256:0d10825a7ffda5c4856ea91b3cb6813e08f154fa53dcd6dc7dc28b103455d2f1",
+      "source_anchor": "export interface ToolCallResult {"
+    },
+    {
+      "item": "ChatResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        216,
+        229
+      ],
+      "tree_path": "interface.ChatResult",
+      "source_hash": "sha256:4de38af27bdde6c77f5c0c65619a4471b4aabdf99215bfb5141f8bc2394b8346",
+      "source_anchor": "export interface ChatResult {"
+    },
+    {
+      "item": "LlmErrorCode",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        233,
+        248
+      ],
+      "tree_path": "type.LlmErrorCode",
+      "source_hash": "sha256:57101bbf0e794e7ac76d545807574eee5c691dbb1f8b62d0736a96187cb5a064",
+      "source_anchor": "export type LlmErrorCode ="
+    },
+    {
+      "item": "LlmError",
+      "reviewed": true,
+      "intent": "模型层统一错误类，携带机器错误码 code、可选 HTTP 状态码 status、响应详情 detail 与本地静默超时阈值 timeoutMs。",
+      "source_span": [
+        250,
+        267
+      ],
+      "tree_path": "class.LlmError",
+      "source_hash": "sha256:3502fcd0041cff9d7c4b7beed1d3da989bc24aefe24810593db7540c99903b2b",
+      "source_anchor": "export class LlmError extends Error {"
+    },
+    {
+      "item": "LlmError::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        251,
+        266
+      ],
+      "tree_path": "class.LlmError::method.constructor",
+      "source_hash": "sha256:55c8c23190a2ee12dc3ed5d00ac2b8d6d427d99db8c0d490e3b6a6db2a7dd9fd",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "RetryInfo",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        276,
+        285
+      ],
+      "tree_path": "interface.RetryInfo",
+      "source_hash": "sha256:0fe79b5d3b62145b1b24ed715be7542f853bbb1fc3390ebceb97e2566f5b1f7a",
+      "source_anchor": "export interface RetryInfo {"
+    },
+    {
+      "item": "AgentStatus",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        289,
+        300
+      ],
+      "tree_path": "type.AgentStatus",
+      "source_hash": "sha256:e79f66071632ba471843c967cb667304b59dee9c5172df11ae7d02e0ff9ec44f",
+      "source_anchor": "export type AgentStatus ="
+    },
+    {
+      "item": "CacheStats",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        308,
+        319
+      ],
+      "tree_path": "interface.CacheStats",
+      "source_hash": "sha256:9215b9ee2117d786cc3b9f0e88990404edac454803ab0c0f6dfebc19828680d1",
+      "source_anchor": "export interface CacheStats {"
+    },
+    {
+      "item": "TurnCost",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        328,
+        341
+      ],
+      "tree_path": "interface.TurnCost",
+      "source_hash": "sha256:d33fb5aedf488d9846d27ffc215f471479c388f5aaceda960ad9c942510b94c0",
+      "source_anchor": "export interface TurnCost {"
+    },
+    {
+      "item": "ToolCallEvent",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        343,
+        358
+      ],
+      "tree_path": "interface.ToolCallEvent",
+      "source_hash": "sha256:698e7a4988220c5bb1631bf4f6e645ee1a33c79120841da9a8480da576914842",
+      "source_anchor": "export interface ToolCallEvent {"
+    },
+    {
+      "item": "SessionEvent",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        360,
+        410
+      ],
+      "tree_path": "type.SessionEvent",
+      "source_hash": "sha256:78b242fbc43ba2c0599c9bf1c5d7b54c54884a2bdb17a265a45edb13cd434824",
+      "source_anchor": "export type SessionEvent ="
+    },
+    {
+      "item": "ToolOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        414,
+        438
+      ],
+      "tree_path": "interface.ToolOutcome",
+      "source_hash": "sha256:a84aa75cd2761e8aa57b5392151ac25a63d3433d6f23cb218d7d35b53fe136ab",
+      "source_anchor": "export interface ToolOutcome {"
+    }
+  ]
+}

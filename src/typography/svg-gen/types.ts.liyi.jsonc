@@ -1,0 +1,89 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "GEN_BOX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:75d4b53dad00e821aaef312aadb2ac0fcef530b10ada290f3765a6fddc2d76d7",
+      "source_anchor": "export const GEN_BOX = 100;"
+    },
+    {
+      "item": "GEN_MAX_COMMANDS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:cbc33fe61bbebca04632131a9cc90597b1aff715304e501f1ebf5137b1b6cd7a",
+      "source_anchor": "export const GEN_MAX_COMMANDS = 3000;"
+    },
+    {
+      "item": "SvgGenGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        29,
+        29
+      ],
+      "tree_path": "type.SvgGenGroup",
+      "source_hash": "sha256:fec9b8f5718bda3a9f06de4c6a54d0be2f71afb01d66bbfbb0a002df60b2bd16",
+      "source_anchor": "export type SvgGenGroup = 'grid' | 'radial' | 'line' | 'outline' | 'iso' | 'code';"
+    },
+    {
+      "item": "SvgGenParams",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        32,
+        32
+      ],
+      "tree_path": "type.SvgGenParams",
+      "source_hash": "sha256:99be7871b6558cbaf7e1af43a6036f3e8504702077e6fb63ca53cbb1b617c6a8",
+      "source_anchor": "export type SvgGenParams = Record<string, number | string>;"
+    },
+    {
+      "item": "SvgGenResult",
+      "reviewed": true,
+      "intent": "SVG 生成器构建结果接口，包含 0..100 坐标系路径 d、奇偶填充规则提示 evenOdd、仅描边外观提示 strokeOnly 与真实命令计数 commands。",
+      "source_span": [
+        34,
+        49
+      ],
+      "tree_path": "interface.SvgGenResult",
+      "source_hash": "sha256:1b07f71f5f45970fed8156f4c142beb3baa34a98b54b2f690c09bdda58d948f3",
+      "source_anchor": "export interface SvgGenResult {"
+    },
+    {
+      "item": "SvgGenSpec",
+      "reviewed": true,
+      "intent": "单个 SVG 素材生成器的注册规格定义，声明 id、文案键、所属分组、参数定义、默认种子、可选宽高比、语义说明及确定性 build 方法。",
+      "source_span": [
+        51,
+        70
+      ],
+      "tree_path": "interface.SvgGenSpec",
+      "source_hash": "sha256:64a7e93c5513ed8dd4d55ababe4deaff70737fd0f45ddb906bbdfee243414470",
+      "source_anchor": "export interface SvgGenSpec {"
+    },
+    {
+      "item": "ShapeGenState",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        79,
+        84
+      ],
+      "tree_path": "interface.ShapeGenState",
+      "source_hash": "sha256:e01dbdf2b4dd43e8d8d3f1991ce12e724d775806c2cc376e9441de4d20353dcf",
+      "source_anchor": "export interface ShapeGenState {"
+    }
+  ]
+}

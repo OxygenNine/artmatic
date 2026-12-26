@@ -1,0 +1,88 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "history.ts",
+  "specs": [
+    {
+      "item": "SHEET_WARMUP_SECONDS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        13,
+        13
+      ],
+      "source_hash": "sha256:e9c660aebbaceff85ec856fb5d7d12ab29d77a5ced53c2f3577235f9d85238a9",
+      "source_anchor": "export const SHEET_WARMUP_SECONDS = 0.4;"
+    },
+    {
+      "item": "SHEET_WARMUP_MIN_FRAMES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        14,
+        14
+      ],
+      "source_hash": "sha256:1b27bfce90cca84fbc127840ef8da630ba65001277594df2fa2beba11cd3f025",
+      "source_anchor": "export const SHEET_WARMUP_MIN_FRAMES = 4;"
+    },
+    {
+      "item": "SHEET_WARMUP_MAX_FRAMES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        15,
+        15
+      ],
+      "source_hash": "sha256:133e94408ef48d72e0edbfc0e618aec70e30ca6046202bb89600e7e657a164a8",
+      "source_anchor": "export const SHEET_WARMUP_MAX_FRAMES = 12;"
+    },
+    {
+      "item": "shaderNeedsHistory",
+      "reviewed": true,
+      "intent": "判定特效着色器是否依赖跨帧历史缓冲：主 pass 的 feedback、hdrFeedback、stateful 任一为真，或任一 prePass 含 feedback/delayedInput 时返回 true。",
+      "source_span": [
+        17,
+        24
+      ],
+      "tree_path": "fn.shaderNeedsHistory",
+      "source_hash": "sha256:a2bef9ee39e52ef470f647536822b21107f03bde4c168b679c0420c902ea8cb4",
+      "source_anchor": "export function shaderNeedsHistory(shader: EffectShaderDef): boolean {"
+    },
+    {
+      "item": "sheetWarmupFrames",
+      "reviewed": true,
+      "intent": "按工程 fps 计算覆盖 0.4 秒所需的预热帧数，并钳制在 [4, 12] 帧区间内。",
+      "source_span": [
+        27,
+        30
+      ],
+      "tree_path": "fn.sheetWarmupFrames",
+      "source_hash": "sha256:e084ef498896de21c3c7f9ee0f8e1fe068acb50ba89299b1d2da11381a5632e4",
+      "source_anchor": "export function sheetWarmupFrames(fps: number): number {"
+    },
+    {
+      "item": "finiteFps",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        32,
+        34
+      ],
+      "tree_path": "fn.finiteFps",
+      "source_hash": "sha256:0130a48b8a6bc8193961e0f3ffeca8dce60fb23e662a9d0d9ae53ea0f9b06f28",
+      "source_anchor": "function finiteFps(fps: number): number {"
+    },
+    {
+      "item": "warmupTimesFor",
+      "reviewed": true,
+      "intent": "计算目标时刻 t 之前 frames 帧的顺序预热时间点数组（均落在帧栅格上、不含目标帧本身，越界到 0 前的帧钳制为第 0 帧重复渲染）。",
+      "source_span": [
+        42,
+        48
+      ],
+      "tree_path": "fn.warmupTimesFor",
+      "source_hash": "sha256:3f6bf1874fdcf3029d1426597995888607edf6ba23e0b422a62d07c2cda27955",
+      "source_anchor": "export function warmupTimesFor(t: number, fps: number, frames: number): number[] {"
+    }
+  ]
+}

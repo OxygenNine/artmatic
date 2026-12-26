@@ -1,0 +1,241 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/issues.ts",
+  "specs": [
+    {
+      "item": "ISSUE_DEFAULT_W",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:9b85cc7b944f72c27b71fbaf5330df9ce0ec0a760a3041ea39c0f3dc0d75cbfb",
+      "source_anchor": "export const ISSUE_DEFAULT_W = 0.05;"
+    },
+    {
+      "item": "ISSUE_MIN_SIZE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        23,
+        23
+      ],
+      "source_hash": "sha256:a206b27e92c86c0402483eb03a30381d6e0c6775a68eb5a733dec5186a7a725f",
+      "source_anchor": "export const ISSUE_MIN_SIZE = 0.006;"
+    },
+    {
+      "item": "ISSUE_MAX_NOTE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        25,
+        25
+      ],
+      "source_hash": "sha256:f647cfac699fe4b6a94e67029b1bcf684ef1aadcb64d90ec950aede5e6cbbd62",
+      "source_anchor": "export const ISSUE_MAX_NOTE = 400;"
+    },
+    {
+      "item": "ISSUE_COLORS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        40
+      ],
+      "source_hash": "sha256:9560a3f13e0f77fdde0a1a1a5a0e8d3c491a33280ae146f69bbfede325896e59",
+      "source_anchor": "export const ISSUE_COLORS = ["
+    },
+    {
+      "item": "DEFAULT_ISSUE_COLOR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        42,
+        42
+      ],
+      "source_hash": "sha256:6f96f06595b29f333de2f6d4e409e2145f9ef9cbb26f2e1f8f63da3c50241f66",
+      "source_anchor": "export const DEFAULT_ISSUE_COLOR: string = ISSUE_COLORS[0];"
+    },
+    {
+      "item": "IssueMarker",
+      "reviewed": true,
+      "intent": "画面批注数据结构：包含左闭右开区间 [start, end)、归一化中心与尺寸 (x,y,w,h)、#rrggbb 颜色与注释；仅用于标注展示，不参与渲染合成。",
+      "source_span": [
+        44,
+        65
+      ],
+      "tree_path": "interface.IssueMarker",
+      "source_hash": "sha256:a842e463c71d036b578623a2eb378cc9003db2e1d04742c7b80e41b5f8785724",
+      "source_anchor": "export interface IssueMarker {"
+    },
+    {
+      "item": "IssueInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        68,
+        79
+      ],
+      "tree_path": "interface.IssueInput",
+      "source_hash": "sha256:b79db97e72600215f61df0f08cb9c4add1f9b11b805822931f030da4e71c4cf9",
+      "source_anchor": "export interface IssueInput {"
+    },
+    {
+      "item": "IssuePatch",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        82,
+        91
+      ],
+      "tree_path": "interface.IssuePatch",
+      "source_hash": "sha256:73208ef184243803c1fd4cee2e60615510f2cbae9f87148c7aaacc6a64798efb",
+      "source_anchor": "export interface IssuePatch {"
+    },
+    {
+      "item": "IssueRect",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        94,
+        99
+      ],
+      "tree_path": "interface.IssueRect",
+      "source_hash": "sha256:bf7461320e0476b8f1d63bd59159377df25635d333df73727047894910091119",
+      "source_anchor": "export interface IssueRect {"
+    },
+    {
+      "item": "HEX_COLOR",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        101,
+        101
+      ],
+      "source_hash": "sha256:952a3531ae090fd1583bb6d388b4f76f952d37cc88554a0f413008492463a548",
+      "source_anchor": "const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;"
+    },
+    {
+      "item": "isIssueColor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        103,
+        105
+      ],
+      "tree_path": "fn.isIssueColor",
+      "source_hash": "sha256:99bbe308485928a9d39d773506eaa407453377ac3246ecd48d602ba10d682e5e",
+      "source_anchor": "export function isIssueColor(v: unknown): v is string {"
+    },
+    {
+      "item": "finite",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        107,
+        110
+      ],
+      "tree_path": "fn.finite",
+      "source_hash": "sha256:822d7205d5f6b5ab27b1f9dc23f667bb07af04e5581d823322d9ef133dcef03b",
+      "source_anchor": "function finite(v: unknown, fallback: number): number {"
+    },
+    {
+      "item": "normalizeIssueRect",
+      "reviewed": true,
+      "intent": "将批注矩形宽高钳制在 [ISSUE_MIN_SIZE, 1] 内，并将中心点向内收拢使矩形不越出归一化画面边界 [0, 1]。",
+      "source_span": [
+        116,
+        128
+      ],
+      "tree_path": "fn.normalizeIssueRect",
+      "source_hash": "sha256:a8fb1c70c5354b868cf30b8b335dfe60cd412b3a13be5568017b11fe9e1b99a3",
+      "source_anchor": "export function normalizeIssueRect(input: {"
+    },
+    {
+      "item": "normalizeIssueSpan",
+      "reviewed": true,
+      "intent": "钳制批注时间段：起点非负且不超 maxTime，终点至少比起点长一帧（避免产生不可见的 0 长标记）。",
+      "source_span": [
+        138,
+        150
+      ],
+      "tree_path": "fn.normalizeIssueSpan",
+      "source_hash": "sha256:c9266ac890ee79a0023768fa52ca3eafbeeb2f07e20082bf4b218938252a8310",
+      "source_anchor": "export function normalizeIssueSpan("
+    },
+    {
+      "item": "issueDuration",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        153,
+        155
+      ],
+      "tree_path": "fn.issueDuration",
+      "source_hash": "sha256:ab000fa71be720872e72b95ed118e7724b5f02ace99b7902e39566707ed8f4c9",
+      "source_anchor": "export function issueDuration(issue: Pick<IssueMarker, 'start' | 'end'>): number {"
+    },
+    {
+      "item": "issueCovers",
+      "reviewed": true,
+      "intent": "按左闭右开区间 [start, end) 判定播放头是否命中批注，带 1e-9 容差以吸收帧栅格浮点误差。",
+      "source_span": [
+        158,
+        160
+      ],
+      "tree_path": "fn.issueCovers",
+      "source_hash": "sha256:1e3d245684263f0c42ccc027e5d677862f2d3cbebbd55013467d3d831c96176a",
+      "source_anchor": "export function issueCovers(issue: Pick<IssueMarker, 'start' | 'end'>, t: number): boolean {"
+    },
+    {
+      "item": "issueRectOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        163,
+        170
+      ],
+      "tree_path": "fn.issueRectOf",
+      "source_hash": "sha256:ed22776f6118251268f22b7e326868825eb0465e9bbcecca93c5437250ff2357",
+      "source_anchor": "export function issueRectOf(issue: Pick<IssueMarker, 'x' | 'y' | 'w' | 'h'>): IssueRect {"
+    },
+    {
+      "item": "squareSize",
+      "reviewed": true,
+      "intent": "按画幅宽高比计算视觉正方形批注的归一化宽高，画幅未知时默认 16:9。",
+      "source_span": [
+        176,
+        179
+      ],
+      "tree_path": "fn.squareSize",
+      "source_hash": "sha256:1c2c5e96845b1a88b1a2bc825e3cdc770730c97fa4e9df30963cba0065950233",
+      "source_anchor": "export function squareSize(size?: { w: number; h: number } | null): { w: number; h: number } {"
+    },
+    {
+      "item": "issueAt",
+      "reviewed": true,
+      "intent": "按倒序（上层优先）命中测试归一化坐标 (u, v) 落入的批注矩形，未命中返回 null。",
+      "source_span": [
+        182,
+        192
+      ],
+      "tree_path": "fn.issueAt",
+      "source_hash": "sha256:d96f05bf3c2b925681a7d96e1023b878d7e18dd254ed3b4e7a676ce9e37a6a12",
+      "source_anchor": "export function issueAt("
+    },
+    {
+      "item": "sanitizeIssues",
+      "reviewed": true,
+      "intent": "打开工程时容错清洗批注列表：丢弃缺少有效 id/start 或重复 id 的坏条目，兼容旧版单时刻 time 字段，截断注释并按 start 升序返回。",
+      "source_span": [
+        201,
+        231
+      ],
+      "tree_path": "fn.sanitizeIssues",
+      "source_hash": "sha256:d2b2280eee2eca0d2ef9082d6875cf4dfbd10ca41b11ea0f729ec1055bd1c751",
+      "source_anchor": "export function sanitizeIssues(raw: unknown, fps = 30): IssueMarker[] {"
+    }
+  ]
+}

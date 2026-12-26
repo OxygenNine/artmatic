@@ -1,0 +1,175 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "types.ts",
+  "specs": [
+    {
+      "item": "ParamBase",
+      "reviewed": true,
+      "intent": "所有 ParamDef 变体的公共基接口，定义 key、labelKey、条件可见性 visibleWhen、three 重建标记 rebuild、界面分组 group 与一键随机规则 random。",
+      "source_span": [
+        27,
+        64
+      ],
+      "tree_path": "interface.ParamBase",
+      "source_hash": "sha256:fa4c02fc6b23c3c1c2c8530378d7a1990823627c7530879b095eb43d86df85a1",
+      "source_anchor": "interface ParamBase {"
+    },
+    {
+      "item": "RandomSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        70,
+        78
+      ],
+      "tree_path": "type.RandomSpec",
+      "source_hash": "sha256:b9ec88fea83d58701de88ff495ce90bb93daf0a251c405f5920b1e12e6e068f1",
+      "source_anchor": "export type RandomSpec ="
+    },
+    {
+      "item": "RangeParam",
+      "reviewed": true,
+      "intent": "连续数值参数定义，支持范围/步长、非线性滑杆指数 curve 与对数刻度 scale（仅 min > 0 时生效）。",
+      "source_span": [
+        80,
+        101
+      ],
+      "tree_path": "interface.RangeParam",
+      "source_hash": "sha256:79b8f14fb6e9e9513559b54a19533594e439607628dcada3787f19d9ec0e2dc4",
+      "source_anchor": "export interface RangeParam extends ParamBase {"
+    },
+    {
+      "item": "SelectParam",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        103,
+        107
+      ],
+      "tree_path": "interface.SelectParam",
+      "source_hash": "sha256:8ec318613a6b0a87f2f00130ada00e1537aa68be4158bacffe5c69b184ded731",
+      "source_anchor": "export interface SelectParam extends ParamBase {"
+    },
+    {
+      "item": "CheckboxParam",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        109,
+        112
+      ],
+      "tree_path": "interface.CheckboxParam",
+      "source_hash": "sha256:606b2a6105d7796d33981f2dc6c8982906302be094ebb6c7252e5da84ccbebdc",
+      "source_anchor": "export interface CheckboxParam extends ParamBase {"
+    },
+    {
+      "item": "ColorParam",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        114,
+        117
+      ],
+      "tree_path": "interface.ColorParam",
+      "source_hash": "sha256:976ef6dc7520d7fc9d1083f2455cb2a603ede3cacef42a7b77dca46dbdffb334",
+      "source_anchor": "export interface ColorParam extends ParamBase {"
+    },
+    {
+      "item": "BitmaskGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        126,
+        130
+      ],
+      "tree_path": "interface.BitmaskGroup",
+      "source_hash": "sha256:36f556a5fe66b3e95efa34c0e01210b4f2f0d2863dcb55e0f60d8044f38b9d71",
+      "source_anchor": "export interface BitmaskGroup {"
+    },
+    {
+      "item": "BitmaskParam",
+      "reviewed": true,
+      "intent": "整数位掩码参数定义（不可打关键帧），通过 groups（eca 邻域或 count 计数）渲染可点击位表，可选附带滑杆与快捷预设。",
+      "source_span": [
+        144,
+        153
+      ],
+      "tree_path": "interface.BitmaskParam",
+      "source_hash": "sha256:4f2aafade9a98aaef2e8c78008b07fc7435a668be89ee4d713396156019eb1cc",
+      "source_anchor": "export interface BitmaskParam extends ParamBase {"
+    },
+    {
+      "item": "PatternParam",
+      "reviewed": true,
+      "intent": "手绘位图参数定义（不可打关键帧），值为 WxH:<base64> 编码串（空串表示随机撒种），支持 2d/1d 模式与初始边长。",
+      "source_span": [
+        164,
+        171
+      ],
+      "tree_path": "interface.PatternParam",
+      "source_hash": "sha256:f6d1dd3e26d94a552cb88d6781f33fc7e9209c6bf2df45c451fe8bca1c2bf8ca",
+      "source_anchor": "export interface PatternParam extends ParamBase {"
+    },
+    {
+      "item": "TextParam",
+      "reviewed": true,
+      "intent": "纯文本内容参数定义（不可打关键帧），支持 maxLength、多行输入 multiline 与空值占位键 placeholderKey。",
+      "source_span": [
+        185,
+        194
+      ],
+      "tree_path": "interface.TextParam",
+      "source_hash": "sha256:e4d3dd5056ab87fc2fd9e3d61e5d6f4ef89a2314bbde4eda190a2e7b39d09b19",
+      "source_anchor": "export interface TextParam extends ParamBase {"
+    },
+    {
+      "item": "AssetParam",
+      "reviewed": true,
+      "intent": "静态图片素材参数定义（不可打关键帧），值为工程素材 assetId（空串表示未绑定），仅接受静态图以保障求值确定性。",
+      "source_span": [
+        210,
+        215
+      ],
+      "tree_path": "interface.AssetParam",
+      "source_hash": "sha256:049d327c89912f73c3a1c94b6fb61d5b7079a0f4d3a1a34b2c05f705a4cfedf0",
+      "source_anchor": "export interface AssetParam extends ParamBase {"
+    },
+    {
+      "item": "ParamDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        217,
+        225
+      ],
+      "tree_path": "type.ParamDef",
+      "source_hash": "sha256:a4910695908fdc534b03cff475ad5987d4a993086fb52c4fb9e4eb9698338975",
+      "source_anchor": "export type ParamDef ="
+    },
+    {
+      "item": "defaultValues",
+      "reviewed": true,
+      "intent": "从参数定义列表提取各参数 key 到 defaultValue 的初始值字典。",
+      "source_span": [
+        227,
+        231
+      ],
+      "tree_path": "fn.defaultValues",
+      "source_hash": "sha256:c7e9a21e8682289ac33c54249f7ef1dabb76f3d36f2e508b9e82f6d5f7f3e49e",
+      "source_anchor": "export function defaultValues(params: ParamDef[]): Record<string, number | string> {"
+    },
+    {
+      "item": "visibleParams",
+      "reviewed": true,
+      "intent": "用默认值补全当前 values 后依次执行各项 visibleWhen 谓词，过滤出检查器当前应显示的参数列表。",
+      "source_span": [
+        234,
+        244
+      ],
+      "tree_path": "fn.visibleParams",
+      "source_hash": "sha256:23f5375cf52d0585f15b7b6a6a9c1549cdb45ea2b45a4a5a901983aa33661f08",
+      "source_anchor": "export function visibleParams("
+    }
+  ]
+}

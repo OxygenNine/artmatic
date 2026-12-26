@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "audio-bars.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "特效注册 ID 常量 'audio-bars'，与 glsl/audio-bars.ts 配对（已归档，被生成器音频可视化取代）。",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:66cf7841d424573ae76a3821e2066a8e51ecaf7323208759f08c56c22566c832",
+      "source_anchor": "export const id = 'audio-bars';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "特效显示名称的 i18n 文案键常量 'fx.audioBars'。",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:9d6bd08a9dab949e1903c3cd75573a5b28f553f1c94a03f5e50e58590afba28a",
+      "source_anchor": "export const nameKey = 'fx.audioBars';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "定义音频频谱柱状图特效参数表：bars（range 8..128 步长 1 默认 48，频谱柱数量）、height（0..1 默认 0.4，最大柱高占帧比例）、gain（0.1..3 步长 0.05 默认 1，归一化频谱幅度增益）、smoothing（0..1 默认 0.45，供音频频谱纹理做包络平滑）、punch（0..1 默认 0.4，控制频谱幅度的幂次响应曲线）、opacity（0..1 默认 0.9，柱状图叠加不透明度）、anchor（select: bottom/top/center，默认 bottom，柱子生长锚点）、style（select: solid/segmented，默认 solid，实心或分段式柱形）与 color（color 默认 #4dffb8）。",
+      "source_span": [
+        5,
+        35
+      ],
+      "source_hash": "sha256:c985a738653b627a759f7396e82172ba20bc478e93dfddd5d23c8966cf80abc0",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

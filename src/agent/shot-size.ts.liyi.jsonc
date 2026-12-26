@@ -1,0 +1,122 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "shot-size.ts",
+  "specs": [
+    {
+      "item": "Size",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        16,
+        19
+      ],
+      "tree_path": "interface.Size",
+      "source_hash": "sha256:aca64a4f4074dfc25c01e849c2c59bae3edef82998786df4a254c90426b38ae9",
+      "source_anchor": "export interface Size {"
+    },
+    {
+      "item": "SHOT_MAX_SIDE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        22,
+        22
+      ],
+      "source_hash": "sha256:50bece3805b00522f71f571e8c6e0ac14b41d38d26b76ad3be87fa63af992546",
+      "source_anchor": "export const SHOT_MAX_SIDE = 1024;"
+    },
+    {
+      "item": "SHEET_MAX_SIDE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        28,
+        28
+      ],
+      "source_hash": "sha256:46e855c3ddd5874461ba9e4779a5a0a8ad96714ecb9952da59f1886c98154759",
+      "source_anchor": "export const SHEET_MAX_SIDE = 1400;"
+    },
+    {
+      "item": "SHEET_MAX_PIXELS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:0218aec489862be92fd5f4f0ec76479dd26ea41bc11d2357897aaeab2178807c",
+      "source_anchor": "export const SHEET_MAX_PIXELS = 1_150_000;"
+    },
+    {
+      "item": "SHEET_GAP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        35,
+        35
+      ],
+      "source_hash": "sha256:926061200a91d6cd016a761f7f2e5fe295a3c1e89ab04d3a3f0d4b1d445f0d69",
+      "source_anchor": "export const SHEET_GAP = 4;"
+    },
+    {
+      "item": "MAX_SEQUENCE_FRAMES",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:9f27faf1cb2aefe1966d00bb5169eb3862812382f2b95261755cb72558849bde",
+      "source_anchor": "export const MAX_SEQUENCE_FRAMES = 24;"
+    },
+    {
+      "item": "shotSize",
+      "reviewed": true,
+      "intent": "根据工程分辨率与长边上限计算单帧截图的偶数像素尺寸，保持宽高比且不超过工程本身分辨率。",
+      "source_span": [
+        49,
+        56
+      ],
+      "tree_path": "fn.shotSize",
+      "source_hash": "sha256:eefdf4a3c441be74dd563ab296df9655f80123778399bcc782d7c2a2ac66e9fd",
+      "source_anchor": "export function shotSize(res: Size, maxSide = SHOT_MAX_SIDE): Size {"
+    },
+    {
+      "item": "SheetLayout",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        58,
+        65
+      ],
+      "tree_path": "interface.SheetLayout",
+      "source_hash": "sha256:d4c3f0f72188ce87b57dd14c51a18b5022cfddb16f06ebf9cbbc3dac7bc07ffb",
+      "source_anchor": "export interface SheetLayout {"
+    },
+    {
+      "item": "SheetOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        67,
+        75
+      ],
+      "tree_path": "interface.SheetOptions",
+      "source_hash": "sha256:8102933e6f16aa5477357d3c1e13ac787ed677888854f6e3aac4be53b1b1716f",
+      "source_anchor": "export interface SheetOptions {"
+    },
+    {
+      "item": "sheetLayout",
+      "reviewed": true,
+      "intent": "在长边上限、总像素预算与格缝约束下枚举列数（1..6 或指定 cols），选出每格宽度最大（平局时空格最少且最接近正方形）的联系表网格布局。",
+      "source_span": [
+        84,
+        128
+      ],
+      "tree_path": "fn.sheetLayout",
+      "source_hash": "sha256:29b64b5629d8e51edf9111f0f71c83c89fa41a49daed728478cb9bf3d6a0ab37",
+      "source_anchor": "export function sheetLayout(n: number, frameAspect: number, opts: SheetOptions = {}): SheetLayout {"
+    }
+  ]
+}

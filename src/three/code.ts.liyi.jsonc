@@ -1,0 +1,279 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "code.ts",
+  "specs": [
+    {
+      "item": "THREE_CODE_MAX_CHARS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        37,
+        37
+      ],
+      "source_hash": "sha256:c80a047f422b1211fb7addc736cc6cc4fe0cf8e58ba4861d29047fbbd66092cb",
+      "source_anchor": "export const THREE_CODE_MAX_CHARS = 1024 * 1024;"
+    },
+    {
+      "item": "THREE_CODE_SCENE_INLINE_MAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        46,
+        46
+      ],
+      "source_hash": "sha256:4e5c265478d68f21c950217536d4963e0f85e196d83e143bfc10dc407dae1a55",
+      "source_anchor": "export const THREE_CODE_SCENE_INLINE_MAX = 16 * 1024;"
+    },
+    {
+      "item": "THREE_PARAM_VALUE_MAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        49,
+        49
+      ],
+      "source_hash": "sha256:24fda6c8536d2689386b90a2bf1a85cbf8c8a39b59668716bcf7289a37a0609e",
+      "source_anchor": "export const THREE_PARAM_VALUE_MAX = 128;"
+    },
+    {
+      "item": "ThreeApiContext",
+      "reviewed": true,
+      "intent": "传给 three 片段 create(THREE, ctx) 的运行期上下文契约（画布尺寸、fps、seed、duration、clipId、共享渲染器、就地更新的 params 及图片纹理查询 texture）。",
+      "source_span": [
+        52,
+        79
+      ],
+      "tree_path": "interface.ThreeApiContext",
+      "source_hash": "sha256:4be27e27c87665d6645e0c41612e22df0a890cfff8c34b17ad00e332d47b60bb",
+      "source_anchor": "export interface ThreeApiContext {"
+    },
+    {
+      "item": "ThreeParamType",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        83,
+        83
+      ],
+      "tree_path": "type.ThreeParamType",
+      "source_hash": "sha256:22cb0bdc5b1a65ff7957bfd454b811f6ea0071828a1cea67999679919e9c2605",
+      "source_anchor": "export type ThreeParamType = 'range' | 'select' | 'checkbox' | 'color' | 'asset';"
+    },
+    {
+      "item": "ThreeParamOption",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        85,
+        88
+      ],
+      "tree_path": "interface.ThreeParamOption",
+      "source_hash": "sha256:d0063dc7d3a9f9d9fc8e1b451cfb14b7638d8bb5986517fa1dc9d66c359365fd",
+      "source_anchor": "export interface ThreeParamOption {"
+    },
+    {
+      "item": "ThreeParamDef",
+      "reviewed": true,
+      "intent": "从 three 代码 params() 归一化后的参数定义，对齐检查器 ParamDef 形状并携带 rebuild 重建标记与 random 规则。",
+      "source_span": [
+        94,
+        132
+      ],
+      "tree_path": "interface.ThreeParamDef",
+      "source_hash": "sha256:653d25a0673f3f597defacc324bd493b85ed29f90bcf1f2ef3bcd783dcaf98e0",
+      "source_anchor": "export interface ThreeParamDef {"
+    },
+    {
+      "item": "readRandomSpec",
+      "reviewed": true,
+      "intent": "从 params() 原始条目中提取并结构规范化一键随机规则（range/hsl/options/chance/false），异常形状静默忽略。",
+      "source_span": [
+        139,
+        172
+      ],
+      "tree_path": "fn.readRandomSpec",
+      "source_hash": "sha256:485806451769c49c54179b0c64e05d218c13f26fceb047a5ce302864766b5137",
+      "source_anchor": "function readRandomSpec(raw: unknown): RandomSpec | false | undefined {"
+    },
+    {
+      "item": "num",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        176,
+        179
+      ],
+      "tree_path": "fn.num",
+      "source_hash": "sha256:87068ce9d7de4ba310ad2a8d4831e2541172264e7cc7d10be5ee392d14cbcc7d",
+      "source_anchor": "function num(v: unknown, fallback: number): number {"
+    },
+    {
+      "item": "clamp",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        181,
+        183
+      ],
+      "tree_path": "fn.clamp",
+      "source_hash": "sha256:6813e0eff125b1f46834a9c7f9a4992ef6348a5aecdd3098143869b08dd76a1b",
+      "source_anchor": "function clamp(v: number, min: number, max: number): number {"
+    },
+    {
+      "item": "shortText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        185,
+        188
+      ],
+      "tree_path": "fn.shortText",
+      "source_hash": "sha256:eb4e51538eec592c355fa3bb832c79f9656b7ed4e1960740afea2fc50a16d1d5",
+      "source_anchor": "function shortText(v: unknown, fallback: string): string {"
+    },
+    {
+      "item": "normalizeThreeParams",
+      "reviewed": true,
+      "intent": "将代码 params() 返回的原始数组容错归一化为去重 ThreeParamDef[]，逐条丢弃或修正非法字段而不抛错。",
+      "source_span": [
+        196,
+        280
+      ],
+      "tree_path": "fn.normalizeThreeParams",
+      "source_hash": "sha256:48f2c9f95632a2bf9dd42e398463bfd30d5bc1b02a49142c4dd9aa9372778bcf",
+      "source_anchor": "export function normalizeThreeParams(raw: unknown): ThreeParamDef[] {"
+    },
+    {
+      "item": "coerceThreeValue",
+      "reviewed": true,
+      "intent": "按 ThreeParamDef 夹取或验证单个参数值（range 钳位、checkbox 转 0/1、select/color 校验回退、asset 截断限长），供写入与求值路径共用。",
+      "source_span": [
+        283,
+        303
+      ],
+      "tree_path": "fn.coerceThreeValue",
+      "source_hash": "sha256:93d27958d8264fef8350f2eff620dd8400039484e4714716ee5cd94e7e2af56d",
+      "source_anchor": "export function coerceThreeValue(def: ThreeParamDef, value: unknown): number | string {"
+    },
+    {
+      "item": "mergeThreeParams",
+      "reviewed": true,
+      "intent": "按定义表合并并夹取静态参数值，剔除不在 defs 中的残留幽灵键。",
+      "source_span": [
+        309,
+        316
+      ],
+      "tree_path": "fn.mergeThreeParams",
+      "source_hash": "sha256:a70031a35cf67ad49792d351d7a969662291afdbd0407abf4a90d5f09bfc1af1",
+      "source_anchor": "export function mergeThreeParams("
+    },
+    {
+      "item": "resolveThreeParams",
+      "reviewed": true,
+      "intent": "求值并夹取本帧参数表：仅非 rebuild 的 range 参数调用 evalRange 求值后再统一经过 coerceThreeValue 夹取。",
+      "source_span": [
+        331,
+        343
+      ],
+      "tree_path": "fn.resolveThreeParams",
+      "source_hash": "sha256:662c705ad18acbcdac81dd1b4c8997525398647282e503cc50dc8080f89e1a00",
+      "source_anchor": "export function resolveThreeParams("
+    },
+    {
+      "item": "threeRebuildSignature",
+      "reviewed": true,
+      "intent": "生成所有标记 rebuild: true 参数的拼接值签名，用于 O(n) 判断是否需要整份重建 three 场景。",
+      "source_span": [
+        349,
+        359
+      ],
+      "tree_path": "fn.threeRebuildSignature",
+      "source_hash": "sha256:6b84e2fd8004eff6c3be215318801f6642a1fcfed7b805b357c3dd7d4607c33c",
+      "source_anchor": "export function threeRebuildSignature("
+    },
+    {
+      "item": "ThreeCompileOk",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        361,
+        367
+      ],
+      "tree_path": "interface.ThreeCompileOk",
+      "source_hash": "sha256:e308c0e0e676aca987c1f156d3a43bab32eed56a579eae6c3a4fa269c690f867",
+      "source_anchor": "export interface ThreeCompileOk {"
+    },
+    {
+      "item": "ThreeCompileErr",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        369,
+        372
+      ],
+      "tree_path": "interface.ThreeCompileErr",
+      "source_hash": "sha256:62c53adce4a64edd07927c2eb0d64f81ba93a33fbd49e9b0c124f4a213a5ea12",
+      "source_anchor": "export interface ThreeCompileErr {"
+    },
+    {
+      "item": "ThreeCompile",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        374,
+        374
+      ],
+      "tree_path": "type.ThreeCompile",
+      "source_hash": "sha256:50e0174f7bb2e426ed18aedf0a4cdd06312dbd5fe28e4c7a60e8be79f6b22014",
+      "source_anchor": "export type ThreeCompile = ThreeCompileOk | ThreeCompileErr;"
+    },
+    {
+      "item": "messageOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        376,
+        379
+      ],
+      "tree_path": "fn.messageOf",
+      "source_hash": "sha256:4e9b2d5b4259f7afed821c34d13cf3d976347794e7b747f699297ecc56759176",
+      "source_anchor": "function messageOf(err: unknown): string {"
+    },
+    {
+      "item": "compileThreeCode",
+      "reviewed": true,
+      "intent": "校验源码非空与长度上限后用严格模式 new Function 编译，返回可分离调用 create(THREE, ctx) 与 params() 的句柄而不立即执行。",
+      "source_span": [
+        387,
+        426
+      ],
+      "tree_path": "fn.compileThreeCode",
+      "source_hash": "sha256:12a747ddc101c787d464c5e27af7ee101af3fd13644c665d41385d5ca1142cbc",
+      "source_anchor": "export function compileThreeCode(code: string): ThreeCompile {"
+    },
+    {
+      "item": "readThreeParams",
+      "reviewed": true,
+      "intent": "带固定上限（32 条）Map 缓存地编译并执行源码 params() 提取归一化参数表；语法或执行异常时静默返回空数组并保持引用稳定。",
+      "source_span": [
+        439,
+        458
+      ],
+      "tree_path": "fn.readThreeParams",
+      "source_hash": "sha256:e1bfe4ecc0daed56ac9e92c4f977b85d5cf0b7e901624aafc63104f41ef6123e",
+      "source_anchor": "export function readThreeParams(code: string): ThreeParamDef[] {"
+    },
+    {
+      "item": "THREE_CODE_CONTRACT",
+      "reviewed": true,
+      "intent": "供能力清单与 Agent 工具描述共用的 three.js 片段编写规范契约文本。",
+      "source_span": [
+        466,
+        497
+      ],
+      "source_hash": "sha256:61d353126d4bd99b81859af10f1ee29ac4815d93a70c090a25a26bb3bc58e1fe",
+      "source_anchor": "export const THREE_CODE_CONTRACT = `A three.js clip is a JavaScript function body that defines create(THREE, ctx) and returns { scene, camera, update?, render?, resize?, dispose? }. It MAY also define params()."
+    }
+  ]
+}

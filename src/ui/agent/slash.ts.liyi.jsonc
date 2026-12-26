@@ -1,0 +1,126 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "slash.ts",
+  "specs": [
+    {
+      "item": "SlashCommand",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        25
+      ],
+      "tree_path": "interface.SlashCommand",
+      "source_hash": "sha256:b3b518d46454940dd7e5e4a17a14eb4674f7d5d9820d4d74fbce67d6fb8e76c6",
+      "source_anchor": "export interface SlashCommand {"
+    },
+    {
+      "item": "SlashSkill",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        32
+      ],
+      "tree_path": "interface.SlashSkill",
+      "source_hash": "sha256:8a9b7a0a3a61e8897b95362fb3c4b455455991d100b0b4fb7c7b44ea5b345368",
+      "source_anchor": "export interface SlashSkill {"
+    },
+    {
+      "item": "SlashItem",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        34,
+        34
+      ],
+      "tree_path": "type.SlashItem",
+      "source_hash": "sha256:f1d61b1c56ad241d25024bd204cfa2becb786d07b36562a4802fce520c1eab46",
+      "source_anchor": "export type SlashItem = SlashCommand | SlashSkill;"
+    },
+    {
+      "item": "SLASH_COMMANDS",
+      "reviewed": true,
+      "intent": "宿主内置斜杠动作注册表（当前包含 /compact 上下文压缩命令）。",
+      "source_span": [
+        40,
+        47
+      ],
+      "source_hash": "sha256:3d468e60dcfc551ffa30822e38427e6393f71e8b720dfb8ce8fe32d673695cb7",
+      "source_anchor": "export const SLASH_COMMANDS: readonly SlashCommand[] = ["
+    },
+    {
+      "item": "slashItems",
+      "reviewed": true,
+      "intent": "合并内置 SLASH_COMMANDS 与注册表全部技能构造有序斜杠菜单条目列表。",
+      "source_span": [
+        50,
+        57
+      ],
+      "tree_path": "fn.slashItems",
+      "source_hash": "sha256:ea802bdee79b9eca07d5f76b3c2d5d0a329cd56d56c9dcc683685f7f56fd7323",
+      "source_anchor": "export function slashItems(): SlashItem[] {"
+    },
+    {
+      "item": "SlashToken",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        60,
+        67
+      ],
+      "tree_path": "interface.SlashToken",
+      "source_hash": "sha256:ba97152b75a8a03867c28da07709d686c24055a998e7e7b190750607528897b0",
+      "source_anchor": "export interface SlashToken {"
+    },
+    {
+      "item": "slashToken",
+      "reviewed": true,
+      "intent": "检查光标前词首是否出现有效斜杠前缀且后续无空白，提取当前斜杠查询词及其在文本中的完整起止范围。",
+      "source_span": [
+        69,
+        81
+      ],
+      "tree_path": "fn.slashToken",
+      "source_hash": "sha256:8545c9750e105d5f4268d2383ff14911aeb667c4b7ed55a9136957370b8fb606",
+      "source_anchor": "export function slashToken(text: string, caret: number): SlashToken | null {"
+    },
+    {
+      "item": "rank",
+      "reviewed": true,
+      "intent": "计算斜杠条目对查询串的匹配优先级：id 前缀匹配(0) > id 包含(1) > 描述或显示名包含(2)，未命中返回 -1。",
+      "source_span": [
+        83,
+        90
+      ],
+      "tree_path": "fn.rank",
+      "source_hash": "sha256:0a2bec2f6f27dac2644022adfaff170b61980c6d438ccb29ee33da7f79b11cd7",
+      "source_anchor": "function rank(item: SlashItem, q: string, labelOf?: (item: SlashItem) => string): number {"
+    },
+    {
+      "item": "filterSlash",
+      "reviewed": true,
+      "intent": "按查询串过滤斜杠条目并按前缀优先、同档保序的方式排序，支持传入命令显示名映射函数；空查询返回全表副本。",
+      "source_span": [
+        98,
+        110
+      ],
+      "tree_path": "fn.filterSlash",
+      "source_hash": "sha256:239793f74b0b2c41262fd2b1f21a7c26ee5dee189d7871307873d5521a2e19cc",
+      "source_anchor": "export function filterSlash("
+    },
+    {
+      "item": "removeSlashToken",
+      "reviewed": true,
+      "intent": "从输入框文本中移除选中的斜杠词（若位于句首则顺带剥除紧随空白）并计算更新后的光标位置。",
+      "source_span": [
+        119,
+        124
+      ],
+      "tree_path": "fn.removeSlashToken",
+      "source_hash": "sha256:d2ae156951d07dcee45a99ea48bb2aa35a76895eb1e18dd175b80ad461621f0b",
+      "source_anchor": "export function removeSlashToken(text: string, token: SlashToken): { text: string; caret: number } {"
+    }
+  ]
+}

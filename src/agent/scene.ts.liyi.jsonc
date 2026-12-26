@@ -1,0 +1,235 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scene.ts",
+  "specs": [
+    {
+      "item": "snapToFrame",
+      "reviewed": true,
+      "intent": "将秒数 t 经 frameOf/timeOf 吸附到当前工程 fps 的帧栅格，保持与引擎渲染同一时钟口径。",
+      "source_span": [
+        44,
+        46
+      ],
+      "tree_path": "fn.snapToFrame",
+      "source_hash": "sha256:feabf1227014076e0a8ec927394e52c2053651c4fc8e3f7765566adf1bc3d88a",
+      "source_anchor": "export function snapToFrame(t: number, fps: number): number {"
+    },
+    {
+      "item": "issueViews",
+      "reviewed": true,
+      "intent": "将 Project.issues 映射为附带 1 基序号、帧号/帧数及分辨率像素矩形 rect 的只读批注视图列表。",
+      "source_span": [
+        54,
+        79
+      ],
+      "tree_path": "fn.issueViews",
+      "source_hash": "sha256:1222633038a001b6c5eb62f14b98bd6c81436b665a6bd9c668a4fdfc453c494b",
+      "source_anchor": "export function issueViews(project: Project): SceneIssueView[] {"
+    },
+    {
+      "item": "visualZ",
+      "reviewed": true,
+      "intent": "仅对视觉轨计算与 engine/stack.ts 一致的合成 z 序（顶部视觉轨 z 最大），音频轨赋为 null。",
+      "source_span": [
+        89,
+        95
+      ],
+      "tree_path": "fn.visualZ",
+      "source_hash": "sha256:d9482603920965bcb7327ac18c2f76314cd6893dfcc88845e25803883388a6df",
+      "source_anchor": "export function visualZ(tracks: Project['tracks']): (number | null)[] {"
+    },
+    {
+      "item": "activeFlags",
+      "reviewed": true,
+      "intent": "判定视觉轨上各片段在时刻 t 是否处于合成命中窗口（含出入画转场及相邻片段转场延伸窗口）。",
+      "source_span": [
+        105,
+        124
+      ],
+      "tree_path": "fn.activeFlags",
+      "source_hash": "sha256:82a7d32310dfb97484fdc16943a5043a02dcfd2e301f9267e6ee465c33b9ac4c",
+      "source_anchor": "function activeFlags(track: VisualTrack, t: number): boolean[] {"
+    },
+    {
+      "item": "textSummary",
+      "reviewed": true,
+      "intent": "将文本片段的 TypographyDocument 压缩为画布尺寸、元素数量、主题与是否含动画的紧凑摘要。",
+      "source_span": [
+        135,
+        142
+      ],
+      "tree_path": "fn.textSummary",
+      "source_hash": "sha256:caf21723c47e4cf7b8c9646bb513cdbdc71d5209d6d7df0a3081d8ca6437cbbf",
+      "source_anchor": "function textSummary(doc: Extract<SourceClip['source'], { type: 'text' }>['doc']): ClipTextSummary {"
+    },
+    {
+      "item": "sourceView",
+      "reviewed": true,
+      "intent": "按 SourceClip.source.type 构造可序列化片段源视图：text/layout 仅给摘要，three 仅在不超过 THREE_CODE_SCENE_INLINE_MAX 时内联源码否则只给字符与行数。",
+      "source_span": [
+        144,
+        207
+      ],
+      "tree_path": "fn.sourceView",
+      "source_hash": "sha256:0061ff92a2de5d9757d9d361c12c5f7fab966bc7dfb0335e871c728a116932dc",
+      "source_anchor": "function sourceView(clip: Extract<AnyClip, { kind: 'source' }>): ClipSourceView {"
+    },
+    {
+      "item": "keysOnly",
+      "reviewed": true,
+      "intent": "过滤掉 keys 为空的曲线记录，无有效曲线时返回 undefined 以节省快照上下文。",
+      "source_span": [
+        210,
+        220
+      ],
+      "tree_path": "fn.keysOnly",
+      "source_hash": "sha256:84284406f0078ae1ae14c5965c2620a7916412581a51afc7e9f971381f502f33",
+      "source_anchor": "function keysOnly(curves: AnyClip['curves']): Record<string, Curve> | undefined {"
+    },
+    {
+      "item": "scenePaletteView",
+      "reviewed": true,
+      "intent": "提取工程当前生效色板的 id、名称、内置标记、Agent 描述与五项语义角色色值。",
+      "source_span": [
+        222,
+        231
+      ],
+      "tree_path": "fn.scenePaletteView",
+      "source_hash": "sha256:6feec84ea5ce50ee334be6b10954169b844a6245c2f3a5f1d42213bea94c7c6f",
+      "source_anchor": "function scenePaletteView(project: Project): SceneSnapshot['palette'] {"
+    },
+    {
+      "item": "privatePaletteOf",
+      "reviewed": true,
+      "intent": "读取文本片段 doc.theme 或视觉/特效片段的私有 palette id。",
+      "source_span": [
+        233,
+        237
+      ],
+      "tree_path": "fn.privatePaletteOf",
+      "source_hash": "sha256:e4e41f7cb9806bebdd3a68a261070382c25712e981683f0e380ba2d1d5e9b07b",
+      "source_anchor": "function privatePaletteOf(clip: AnyClip): string | undefined {"
+    },
+    {
+      "item": "clipViewFull",
+      "reviewed": true,
+      "intent": "构造完整 ClipView：按 effect/audio/source 分支输出非缺省字段（仅在真值时输出 hidden/affectDepth/boundClipId/fadeIn/fadeOut/mask 等），保证读回形状可原样写回。",
+      "source_span": [
+        239,
+        318
+      ],
+      "tree_path": "fn.clipViewFull",
+      "source_hash": "sha256:1d6081e81ac11e2191bb502cab90655e8e0e5276e44fde435097f07a0c3392b7",
+      "source_anchor": "function clipViewFull(clip: AnyClip, active: boolean): ClipView {"
+    },
+    {
+      "item": "clipIdView",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        320,
+        322
+      ],
+      "tree_path": "fn.clipIdView",
+      "source_hash": "sha256:9ae7bc801f1ee5b40d97cbcf260c61c9d167b6bc5ca1f505509e358eafcae3d8",
+      "source_anchor": "function clipIdView(clip: AnyClip): ClipIdView {"
+    },
+    {
+      "item": "head",
+      "reviewed": true,
+      "intent": "构造 SceneSnapshot 与 SceneIdSnapshot 共用的工程头信息（对齐后时刻 t、fps、色板、Design Tokens、分辨率、总长、拍网格、种子、段落、节奏点与批注）。",
+      "source_span": [
+        326,
+        361
+      ],
+      "tree_path": "fn.head",
+      "source_hash": "sha256:f3379fb45b6183876a93022cee2471fedeecf80d7a3e38a4e95b2a55532917c1",
+      "source_anchor": "function head(project: Project, t: number) {"
+    },
+    {
+      "item": "buildSceneSnapshot",
+      "reviewed": true,
+      "intent": "纯函数生成工程在 t 秒（先吸附帧栅格）的 ids 精简或 full 完整快照，计算轨道 z 序、视觉轨 muted 布尔态及片段 active 标记。",
+      "source_span": [
+        368,
+        410
+      ],
+      "tree_path": "fn.buildSceneSnapshot",
+      "source_hash": "sha256:07ada0b2b1baab77ac2d12985ad969acb11bbc979018e0f6c47bf3c4bc1f40f4",
+      "source_anchor": "export function buildSceneSnapshot(project: Project, t: number, detail: SceneDetail = 'full'): SceneSnapshot | SceneIdSnapshot {"
+    },
+    {
+      "item": "buildClipView",
+      "reviewed": true,
+      "intent": "按 clipId 查找单个片段并结合帧对齐时刻的 active 状态返回完整 ClipView，未找到时返回 null 而不抛错。",
+      "source_span": [
+        416,
+        428
+      ],
+      "tree_path": "fn.buildClipView",
+      "source_hash": "sha256:3dd54a6a81aebb406c8e3d5fd7b10916091e1d61432a6446d62bef7831303579",
+      "source_anchor": "export function buildClipView(project: Project, clipId: string, t: number): ClipView | null {"
+    },
+    {
+      "item": "CountEntry",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        433,
+        436
+      ],
+      "tree_path": "interface.CountEntry",
+      "source_hash": "sha256:10f7c9e551175c62c439111a2c8fc448f609a0da4106b5bac6398a10132944dc",
+      "source_anchor": "export interface CountEntry {"
+    },
+    {
+      "item": "ProjectStats",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        439,
+        470
+      ],
+      "tree_path": "interface.ProjectStats",
+      "source_hash": "sha256:09482b8a3dffa48fb473ba668d383713fd08e79f67052b25174adda7e67685b6",
+      "source_anchor": "export interface ProjectStats {"
+    },
+    {
+      "item": "bump",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        472,
+        474
+      ],
+      "tree_path": "fn.bump",
+      "source_hash": "sha256:8fb5184822b529046193a0861ddaa0dad41531ffafa9b6e4a1b37d9865ab5b6f",
+      "source_anchor": "function bump(map: Map<string, number>, key: string): void {"
+    },
+    {
+      "item": "histogram",
+      "reviewed": true,
+      "intent": "将计数 Map 转为按次数降序、同次数按 id 升序排列的 CountEntry 数组。",
+      "source_span": [
+        476,
+        480
+      ],
+      "tree_path": "fn.histogram",
+      "source_hash": "sha256:78eab614e3dc4ef376fb4a1473a46c77dff33e38e0c45d6d9d72d3c44e973afa",
+      "source_anchor": "function histogram(map: Map<string, number>): CountEntry[] {"
+    },
+    {
+      "item": "projectStats",
+      "reviewed": true,
+      "intent": "一次性统计工程轨道、片段分布、累计占位时长、最长 5 段、特效/生成器用量、转场数、关键帧片段数、调制器/段落/节奏点及素材分类汇总。",
+      "source_span": [
+        488,
+        559
+      ],
+      "tree_path": "fn.projectStats",
+      "source_hash": "sha256:d9e49c5fa5e8028bfd9d466520fcd7ea342b416bad702f51d0f598838372e99e",
+      "source_anchor": "export function projectStats(project: Project): ProjectStats {"
+    }
+  ]
+}

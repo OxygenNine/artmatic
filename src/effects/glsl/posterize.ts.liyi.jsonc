@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "posterize.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "色阶量化着色器定义（使用 floats('levels') 绑定）：采样 u_texture 后取 n = max(2.0, u_levels)，对 RGB 三通道执行 floor(c.rgb * n + 0.5) / n 四舍五入分级量化，保留原始 Alpha 输出。",
+      "source_span": [
+        7,
+        16
+      ],
+      "source_hash": "sha256:e6beb139bae58d436c80852310387d081263d0b7f1f4d63de37d8f634e3da2e2",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

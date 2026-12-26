@@ -1,0 +1,102 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/audio-envelope.ts",
+  "specs": [
+    {
+      "item": "AudioGainSource",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        27,
+        28
+      ],
+      "tree_path": "type.AudioGainSource",
+      "source_hash": "sha256:363892172dcaa31236262f88b652eac83e041554fba83112d7854714e4d831d9",
+      "source_anchor": "export type AudioGainSource = Pick<AudioClip, 'start' | 'end' | 'curves'> &"
+    },
+    {
+      "item": "clamp01",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        30,
+        30
+      ],
+      "source_hash": "sha256:23673f53943fe79ae0d9e46421f0d1a25d1e7761106ae128c671904587f4d88e",
+      "source_anchor": "const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);"
+    },
+    {
+      "item": "dbToLinear",
+      "reviewed": true,
+      "intent": "将分贝增益换算为线性倍数；非有限值或 ≤ -60 dB 一律直接归 0（静音）。",
+      "source_span": [
+        33,
+        36
+      ],
+      "tree_path": "fn.dbToLinear",
+      "source_hash": "sha256:3428bf2f1395d1f45892d7ea0fd6d1d20108532dff01f3c1522ca5351d93b626",
+      "source_anchor": "export function dbToLinear(db: number): number {"
+    },
+    {
+      "item": "audioEnvelopeAt",
+      "reviewed": true,
+      "intent": "计算片内位置 posSec 处的淡变包络 [0, 1]：fadeSec 各自钳制到片段长的一半以防相交，fadeIn + fadeOut 超出片段总长时按比例收缩，三段斜坡相乘；dur <= 0 返回 0。",
+      "source_span": [
+        49,
+        72
+      ],
+      "tree_path": "fn.audioEnvelopeAt",
+      "source_hash": "sha256:2943861f64a201769dff26ab3a5680a7eacce6aaeb737295fe49a7367ea2035a",
+      "source_anchor": "export function audioEnvelopeAt(posSec: number, clipDur: number, env: AudioGainSource): number {"
+    },
+    {
+      "item": "AudioModCtx",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        80,
+        91
+      ],
+      "tree_path": "interface.AudioModCtx",
+      "source_hash": "sha256:5342eaeda1417fadb9c99d65f8e87e2fa2e4cdd454cebe49c755e2497f9416f0",
+      "source_anchor": "export interface AudioModCtx {"
+    },
+    {
+      "item": "audioGainAt",
+      "reviewed": true,
+      "intent": "求值工程绝对时刻 tAbs 的增益曲线与调制槽结果（clipStart 固定为 0 以对齐绝对时间基准）；无曲线且无调制时返回 1，非有限结果回落 1 且结果钳为非负。",
+      "source_span": [
+        100,
+        118
+      ],
+      "tree_path": "fn.audioGainAt",
+      "source_hash": "sha256:54957b4efcd67fecd66c4b4e27dce85eca86663053aeaffe2e897c7ceeb989da",
+      "source_anchor": "export function audioGainAt("
+    },
+    {
+      "item": "audioClipGainAt",
+      "reviewed": true,
+      "intent": "预览与导出混流共用的唯一增益表达式（曲线调制 × 淡变包络 × 静态 dB 倍数）；片外时刻（pos < 0 或 pos > dur）返回 0。",
+      "source_span": [
+        126,
+        141
+      ],
+      "tree_path": "fn.audioClipGainAt",
+      "source_hash": "sha256:e0514faebd4d645c4a878b9485af70f06af6d4c670f0fedb412ddc6ad624201f",
+      "source_anchor": "export function audioClipGainAt("
+    },
+    {
+      "item": "sampleAudioEnvelope",
+      "reviewed": true,
+      "intent": "在片内闭区间 [fromSec, toSec] 均匀采样至少 2 个点（含首尾）输出 Float32Array，供 WebAudio setValueCurveAtTime 使用。",
+      "source_span": [
+        151,
+        167
+      ],
+      "tree_path": "fn.sampleAudioEnvelope",
+      "source_hash": "sha256:66fab303cfb9157eabb2fb9b3f775785b03f6de5406ae701c7b6486ffd0d4818",
+      "source_anchor": "export function sampleAudioEnvelope("
+    }
+  ]
+}

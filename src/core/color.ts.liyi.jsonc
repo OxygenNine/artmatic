@@ -1,0 +1,174 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/color.ts",
+  "specs": [
+    {
+      "item": "hexToRgba",
+      "reviewed": true,
+      "intent": "将 #rrggbb 或 #rrggbbaa 解析为 0..255 四分量；用于渲染路径，格式非法时返回显眼的品红 [255, 0, 255, 255]。",
+      "source_span": [
+        11,
+        17
+      ],
+      "tree_path": "fn.hexToRgba",
+      "source_hash": "sha256:b6cf3327be8d973112ab4f0cfa6df2972b5643499617e65146968d87e8dd0371",
+      "source_anchor": "export function hexToRgba(hex: string): [number, number, number, number] {"
+    },
+    {
+      "item": "colorVec3",
+      "reviewed": true,
+      "intent": "将十六进制颜色归一化为 0..1 的 RGB 三元组（丢弃 alpha），供 GLSL vec3 uniform 使用。",
+      "source_span": [
+        20,
+        23
+      ],
+      "tree_path": "fn.colorVec3",
+      "source_hash": "sha256:e9769b62d07ace1b5a5b972826d85c0f5d3fcd0ac47b0a2e56a869c2abdaad7a",
+      "source_anchor": "export function colorVec3(hex: string): [number, number, number] {"
+    },
+    {
+      "item": "SRGB_TRANSFER",
+      "reviewed": true,
+      "intent": "IEC 61966-2-1 分段式 sRGB 传输函数常数真源，GLSL 的 TRANSFER_GLSL 必须由此派生。",
+      "source_span": [
+        36,
+        45
+      ],
+      "source_hash": "sha256:cb4231ba8caf917e177aa6baacb999bf2b3dcfa52fa85bfcd92ae0d5e37fbecf",
+      "source_anchor": "export const SRGB_TRANSFER = {"
+    },
+    {
+      "item": "srgbToLinear",
+      "reviewed": true,
+      "intent": "按 IEC 61966-2-1 分段公式将 sRGB 编码值转为线性光强；负输入按 0 处理以避免 NaN。",
+      "source_span": [
+        48,
+        52
+      ],
+      "tree_path": "fn.srgbToLinear",
+      "source_hash": "sha256:061a2e6b15614f2e717b0cbbe7ad810578e3e261e40448db27d593c6a8f3a242",
+      "source_anchor": "export function srgbToLinear(v: number): number {"
+    },
+    {
+      "item": "linearToSrgb",
+      "reviewed": true,
+      "intent": "按 IEC 61966-2-1 分段公式将线性光强转回 sRGB 编码值；不夹上界以保留 16F 缓冲中的高光信息。",
+      "source_span": [
+        55,
+        59
+      ],
+      "tree_path": "fn.linearToSrgb",
+      "source_hash": "sha256:ec77f4a1059ff470e29968345b6cc32c7e190cada5fe1cbad5594c471caa5121",
+      "source_anchor": "export function linearToSrgb(v: number): number {"
+    },
+    {
+      "item": "Rgb",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        73,
+        77
+      ],
+      "tree_path": "interface.Rgb",
+      "source_hash": "sha256:088345d3c3de13ccfb1f70b0ffcc7dd62ab648d926bbb94e5495e0396bea20a7",
+      "source_anchor": "export interface Rgb {"
+    },
+    {
+      "item": "Hsl",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        79,
+        86
+      ],
+      "tree_path": "interface.Hsl",
+      "source_hash": "sha256:aa83f1800eb0f056362e9d36de644e8526fe8466377be283e494d9b3754c1b02",
+      "source_anchor": "export interface Hsl {"
+    },
+    {
+      "item": "hexToRgb",
+      "reviewed": true,
+      "intent": "解析 #rgb 或 #rrggbb 为 Rgb；用于配色方案与严格解析路径，格式非法时必须返回 null 而非回退颜色。",
+      "source_span": [
+        92,
+        98
+      ],
+      "tree_path": "fn.hexToRgb",
+      "source_hash": "sha256:0942994f949618a10ac911065f8aa877d504c0b953e75d514ae3ef23dfde5bd8",
+      "source_anchor": "export function hexToRgb(hex: string): Rgb | null {"
+    },
+    {
+      "item": "rgbToHex",
+      "reviewed": true,
+      "intent": "将 Rgb 格式化为 #rrggbb；对 NaN/Infinity 先落 0 并钳制到 0..255 整数，防止坏 hex 写入文档。",
+      "source_span": [
+        100,
+        108
+      ],
+      "tree_path": "fn.rgbToHex",
+      "source_hash": "sha256:99daa3ff21bcb9a763a977b7be36080204e1fd83b1015965d5fef3e864e41da8",
+      "source_anchor": "export function rgbToHex(c: Rgb): string {"
+    },
+    {
+      "item": "relativeLuminance",
+      "reviewed": true,
+      "intent": "按 WCAG 2.x 规则计算 0..255 sRGB 颜色的相对亮度。",
+      "source_span": [
+        111,
+        117
+      ],
+      "tree_path": "fn.relativeLuminance",
+      "source_hash": "sha256:3cc7c9af4d52b94b83b2732ab4e4b7d037b499da71b686fb377e2c78f8dc17b0",
+      "source_anchor": "export function relativeLuminance(c: Rgb): number {"
+    },
+    {
+      "item": "contrastRatio",
+      "reviewed": true,
+      "intent": "计算两颜色的 WCAG 对比度（1..21，保留两位小数）；任一颜色无法解析时返回 0。",
+      "source_span": [
+        120,
+        129
+      ],
+      "tree_path": "fn.contrastRatio",
+      "source_hash": "sha256:4b5a3bc604f24c7fc8e7e94cf168e7a47a74d7b160e44e4dc6c76737bceaa240",
+      "source_anchor": "export function contrastRatio(a: string, b: string): number {"
+    },
+    {
+      "item": "rgbToHsl",
+      "reviewed": true,
+      "intent": "将 0..255 RGB 转换为色相 0..360、饱和度与亮度 0..1 的 HSL 表示。",
+      "source_span": [
+        131,
+        146
+      ],
+      "tree_path": "fn.rgbToHsl",
+      "source_hash": "sha256:f72e11348874d38e58c67ae8fa358236ed368c3a0f5896f6f3e0d094455aa073",
+      "source_anchor": "export function rgbToHsl(c: Rgb): Hsl {"
+    },
+    {
+      "item": "hslToRgb",
+      "reviewed": true,
+      "intent": "将 HSL 转换为 0..255 RGB，色相按 360 取模规范化，饱和度与亮度钳制在 0..1。",
+      "source_span": [
+        148,
+        168
+      ],
+      "tree_path": "fn.hslToRgb",
+      "source_hash": "sha256:edc7db58e4d69421e57c5d645eeba17a40c5d8467dc8eedc7e48415df1c92f57",
+      "source_anchor": "export function hslToRgb(h: number, s: number, l: number): Rgb {"
+    },
+    {
+      "item": "mixRgb",
+      "reviewed": true,
+      "intent": "按钳制到 [0, 1] 的权重 t 在两个 RGB 颜色之间线性插值。",
+      "source_span": [
+        171,
+        174
+      ],
+      "tree_path": "fn.mixRgb",
+      "source_hash": "sha256:e1b9b3800c5b89b29b39cd5d3edee157a6867cb10e45e2ccd9e6730ce73e05d5",
+      "source_anchor": "export function mixRgb(a: Rgb, b: Rgb, t: number): Rgb {"
+    }
+  ]
+}

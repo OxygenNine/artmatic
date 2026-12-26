@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "vignette.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "暗角着色器：计算距中心 0.5 的距离并经 smoothstep(1 - u_size, 1 - u_size - 0.45, dist) 得到径向衰减因子 fade；u_transparent > 0.5 时将该因子乘到 alpha 实现边缘透明，否则乘到 RGB 实现压暗。",
+      "source_span": [
+        11,
+        25
+      ],
+      "source_hash": "sha256:23351a119f2ef6a8c8995590f4672be8b056d6c9d535f9c23530c4797a09a3f8",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

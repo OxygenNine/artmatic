@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "sobel-neon.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "霓虹描边着色器：对 RGB 三通道以 u_width / u_resolution 步长执行 3×3 Sobel 横纵卷积求向量模长 sqrt(gx^2 + gy^2)，再将混合底色 mix(u_bgColor, scene.rgb, u_bgFade) 与彩色梯度按 u_neon 混合后乘 u_brightness 并钳制输出。",
+      "source_span": [
+        13,
+        44
+      ],
+      "source_hash": "sha256:5c918e7c7eec03449a4c70bfa1ac6747bad5184dba643de64be5d29c4a704edd",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

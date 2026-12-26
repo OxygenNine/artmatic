@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "project.ts",
+  "specs": [
+    {
+      "item": "project",
+      "reviewed": true,
+      "intent": "工程生命周期与全局态中文文案表（proj.*），涵盖默认工程名、新建/打开/保存及读回校验降级提示、打开四阶段遮罩文案、本地崩溃草稿恢复横幅、目录凭据失效/权限拒绝/跨标签页存储占用提示，以及最近工程右键菜单和删除确认文案。",
+      "source_span": [
+        10,
+        70
+      ],
+      "source_hash": "sha256:4183dd42078312c951af378279ba6d47b27fb657e96039874e7476dd39522085",
+      "source_anchor": "export const project = {"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "package-actions.ts",
+  "specs": [
+    {
+      "item": "msg",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        20,
+        22
+      ],
+      "tree_path": "fn.msg",
+      "source_hash": "sha256:af281344518de362877466c257f309ceb7899c5bce3c8fc509275ca3a66702a7",
+      "source_anchor": "function msg(e: unknown): string {"
+    },
+    {
+      "item": "safeName",
+      "reviewed": true,
+      "intent": "将工程名称中的文件路径非法字符替换为下划线并去首尾空白，空串回退为 'project'。",
+      "source_span": [
+        24,
+        27
+      ],
+      "tree_path": "fn.safeName",
+      "source_hash": "sha256:fade5af6353e67de103cc432de61729ed3c43f4410283829762fdcd3c3891eee",
+      "source_anchor": "function safeName(name: string): string {"
+    },
+    {
+      "item": "packProjectNow",
+      "reviewed": true,
+      "intent": "在存在当前工程且空闲时锁定 projectBusy，通过 platform.saveStream 打开 .artmatic 流并执行 packProject 流式写出工程与全部未移除素材，完成后按缺失报告闪现提示。",
+      "source_span": [
+        35,
+        77
+      ],
+      "tree_path": "fn.packProjectNow",
+      "source_hash": "sha256:c65db415d9132260aa82237eaa62d6eda121ecce15ca79678d34fd5695f15a88",
+      "source_anchor": "export async function packProjectNow(): Promise<boolean> {"
+    },
+    {
+      "item": "PickedPackage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        80,
+        83
+      ],
+      "tree_path": "interface.PickedPackage",
+      "source_hash": "sha256:386e5d5a22820fcb9f687bd6b5c4aba3ca41c4d2e5878f8fa0a6f01cd989faad",
+      "source_anchor": "export interface PickedPackage {"
+    },
+    {
+      "item": "pickProjectPackage",
+      "reviewed": true,
+      "intent": "导入工程包第一步：检查非忙且宿主支持目录选择器后，调用 platform.pickArchiveFile 选择 .artmatic 文件并返回结果，为后续目录选择保留独立用户手势。",
+      "source_span": [
+        100,
+        107
+      ],
+      "tree_path": "fn.pickProjectPackage",
+      "source_hash": "sha256:35634dc9ec30de122619873bd7dd16c817ac230f47fcb53baaaf93de9517a0d9",
+      "source_anchor": "export async function pickProjectPackage(): Promise<PickedPackage | null> {"
+    },
+    {
+      "item": "importProjectPackage",
+      "reviewed": true,
+      "intent": "导入工程包第二步：以 pickDirectory 作为首个 await 获取目标目录，拒绝已含 project.json 的目录，解包校验并按需持久化原生句柄后打开工程与展示警告。",
+      "source_span": [
+        117,
+        145
+      ],
+      "tree_path": "fn.importProjectPackage",
+      "source_hash": "sha256:8b15ec27ae2f8f65bfc1a2fe6e5e789c263f9855b6b51924a5e1b71b7ca24fa5",
+      "source_anchor": "export async function importProjectPackage(picked: PickedPackage): Promise<boolean> {"
+    }
+  ]
+}

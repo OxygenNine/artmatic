@@ -1,0 +1,63 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "lyapunov.ts",
+  "specs": [
+    {
+      "item": "MAX_SEQ_LEN",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        48,
+        48
+      ],
+      "source_hash": "sha256:8fe3de34afb6b6cfb5b4814e09ef84254097671d25e2b6ed0028af605c5424d3",
+      "source_anchor": "export const MAX_SEQ_LEN = 24;"
+    },
+    {
+      "item": "DEFAULT_SEQ",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        51,
+        51
+      ],
+      "source_hash": "sha256:27bc2c2226993409cba0489cab199c86003364abbd83339d8d74c590a4b7cd85",
+      "source_anchor": "export const DEFAULT_SEQ = '##.#.';"
+    },
+    {
+      "item": "LYAPUNOV_FRAG",
+      "reviewed": true,
+      "intent": "Lyapunov 分形片元着色器：按 1D pattern 解码的 A/B 序列交替取 r=(a|b) 迭代 logistic 映射并钳位防发散，丢弃预热步后累加 log|r(1-2x)| 计算指数 λ，支持条带/稳定混沌二分/连续指数着色与双色/余弦调色板。",
+      "source_span": [
+        53,
+        114
+      ],
+      "source_hash": "sha256:109591b8ffd3f33e8128106692ce7eb58669f90470fd1348466ef8a95c3d62de",
+      "source_anchor": "export const LYAPUNOV_FRAG = `"
+    },
+    {
+      "item": "sequenceBits",
+      "reviewed": true,
+      "intent": "将 1D pattern 参数编码串解码为 (bits, len)：截断至 float32 精确整数界 24 位（低位对应第 0 位），若无法解析、长度<2 或全零均回退默认序列 AB（bits=2, len=2）。",
+      "source_span": [
+        129,
+        137
+      ],
+      "tree_path": "fn.sequenceBits",
+      "source_hash": "sha256:97a39ea3fd002cf5bde64839405159828fced44dba689c15487bf16dccf679e5",
+      "source_anchor": "export function sequenceBits(value: unknown): { bits: number; len: number } {"
+    },
+    {
+      "item": "lyapunovDef",
+      "reviewed": true,
+      "intent": "Lyapunov 分形（lyapunov）realtime 生成器定义：配置 1D sequence 图案、迭代/预热步数、a/b 坐标区间、着色/调色板与 intRes，在 setUniforms 中将序列打包为 u_seqBits/u_seqLen。",
+      "source_span": [
+        139,
+        229
+      ],
+      "source_hash": "sha256:ae14755b66e022c1f39039902226ec3203a92c438f8029ff9717ecb305f2dccd",
+      "source_anchor": "export const lyapunovDef: GeneratorDef = {"
+    }
+  ]
+}

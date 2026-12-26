@@ -1,0 +1,139 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "openai.ts",
+  "specs": [
+    {
+      "item": "stripProviderMeta",
+      "reviewed": true,
+      "intent": "剥离消息上的内部 providerMeta 字段；若消息不含 providerMeta 则原样返回同一对象引用。",
+      "source_span": [
+        35,
+        39
+      ],
+      "tree_path": "fn.stripProviderMeta",
+      "source_hash": "sha256:04e201c26268ceee0d26810c5fa72498d5b24de46d259d965c927b8caf7de499",
+      "source_anchor": "export function stripProviderMeta(m: WireMessage): WireMessage {"
+    },
+    {
+      "item": "assistantOut",
+      "reviewed": true,
+      "intent": "将内部 assistant 消息序列化为 OpenAI 线格式；仅当同源且 echo 不为 never 时回传思维链或 reasoning_details，echo 为 required 且缺同源推理时补写空串，并按需附带 tool_calls。",
+      "source_span": [
+        50,
+        76
+      ],
+      "tree_path": "fn.assistantOut",
+      "source_hash": "sha256:5450f10bd41527cc03dd1888ad689d1225ff809febfdeedb5fe55187d4a6bfab",
+      "source_anchor": "function assistantOut("
+    },
+    {
+      "item": "toolNamesById",
+      "reviewed": true,
+      "intent": "扫描消息历史收集所有 tool_call.id 到函数名的映射，供要求 tool 结果带 name 的兼容实现回填。",
+      "source_span": [
+        82,
+        88
+      ],
+      "tree_path": "fn.toolNamesById",
+      "source_hash": "sha256:f5ac389d51bda36b37b978a523a5433f6d79e670abb2e90eb1788f34f6699611",
+      "source_anchor": "function toolNamesById(messages: readonly WireMessage[]): Map<string, string> {"
+    },
+    {
+      "item": "fileFallback",
+      "reviewed": true,
+      "intent": "当消息内容数组包含 file 块时将其降级替换为 [image] 文本块，不含 file 块或非数组时返回 undefined。",
+      "source_span": [
+        97,
+        101
+      ],
+      "tree_path": "fn.fileFallback",
+      "source_hash": "sha256:c9d243a16feefc0e731f3161a20afa0464b4386f7eba2b6cacefeddbc816e2bd",
+      "source_anchor": "function fileFallback(m: WireMessage): WireMessage['content'] | undefined {"
+    },
+    {
+      "item": "serializeOpenAiMessages",
+      "reviewed": true,
+      "intent": "将内部消息列表序列化为 OpenAI 请求消息数组：按方言在 tool 后接 user 时插入空 assistant、为 tool 消息按需补函数 name、对未开启 files API 的提供商降级 file 块，并转换 assistant 回合。",
+      "source_span": [
+        103,
+        143
+      ],
+      "tree_path": "fn.serializeOpenAiMessages",
+      "source_hash": "sha256:6daee1268d9a2ab848f8d0821f495ac0705b605820c9e96606520f972bad9e99",
+      "source_anchor": "export function serializeOpenAiMessages("
+    },
+    {
+      "item": "buildOpenAiBody",
+      "reviewed": true,
+      "intent": "按固定键序组装 OpenAI 流式请求体：依次写入 model、messages、stream:true、可选 stream_options、temperature、动态字段名最大输出 token、tools/tool_choice，再合并思考参数及按 provider→model rule→extraBody 顺序覆盖的自定义字段。",
+      "source_span": [
+        147,
+        179
+      ],
+      "tree_path": "fn.buildOpenAiBody",
+      "source_hash": "sha256:aa2df8ba71bdc731d855aac1f8dbadbac8305fd8ecf206b6f99841d8c04a0f48",
+      "source_anchor": "export function buildOpenAiBody({ config, provider, messages, tools }: BuildBodyArgs): Record<string, unknown> {"
+    },
+    {
+      "item": "openAiAdapter",
+      "reviewed": true,
+      "intent": "OpenAI Chat Completions 协议的 ProtocolAdapter 实现，汇总端点拼接、请求头合成、请求体构建、流式归约与 HTTP 错误分类。",
+      "source_span": [
+        183,
+        208
+      ],
+      "tree_path": "method.headers",
+      "source_hash": "sha256:2df99e2c58be733232ae5693e84f89ba0fb5f1919f70f8e2f01369ffdf1a9c8a",
+      "source_anchor": "export const openAiAdapter: ProtocolAdapter = {"
+    },
+    {
+      "item": "endpoint",
+      "reviewed": true,
+      "intent": "调用 endpointFor 与 ruleFor 生成目标模型的绝对请求 URL。",
+      "source_span": [
+        186,
+        188
+      ],
+      "tree_path": "method.endpoint",
+      "source_hash": "sha256:d4298a6b2157e500fda44923ef664e43bfd12ef8ca7e95ad635d6e2461d14cb4",
+      "source_anchor": "  endpoint(baseUrl: string, def: ProviderDef, model: string): string {"
+    },
+    {
+      "item": "headers",
+      "reviewed": true,
+      "intent": "按 JSON Content-Type、鉴权头、provider 固定头及模型规则头优先级合并请求头。",
+      "source_span": [
+        190,
+        197
+      ],
+      "tree_path": "method.headers",
+      "source_hash": "sha256:726c5e16f74b831e07750de015a00b92ec7b587410b1755dc487c9413512d609",
+      "source_anchor": "  headers(config: LlmConfig, def: ProviderDef, model: string): Record<string, string> {"
+    },
+    {
+      "item": "createReducer",
+      "reviewed": true,
+      "intent": "委托 createOpenAiReducer 创建绑定当前 provider 与模型的流式归约器。",
+      "source_span": [
+        201,
+        203
+      ],
+      "tree_path": "method.createReducer",
+      "source_hash": "sha256:d600ca1264f5985e6d13329d1b079a551136bf2f78f2453e62294e73c68339c0",
+      "source_anchor": "  createReducer(def: ProviderDef, handlers: StreamHandlers, model: string): StreamReducer {"
+    },
+    {
+      "item": "classify",
+      "reviewed": true,
+      "intent": "委托 classifyHttpError 将 HTTP 状态码与响应体归类为 LlmError。",
+      "source_span": [
+        205,
+        207
+      ],
+      "tree_path": "method.classify",
+      "source_hash": "sha256:f7ba1d371c87b7064336cc09be25aea99b785e3ae1a5a0ef2f59f93e10b9ea09",
+      "source_anchor": "  classify(status: number, bodyText: string): LlmError {"
+    }
+  ]
+}

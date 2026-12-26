@@ -1,0 +1,270 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "camera.ts",
+  "specs": [
+    {
+      "item": "CameraDoc",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        53,
+        53
+      ],
+      "tree_path": "type.CameraDoc",
+      "source_hash": "sha256:f697404a65ca38111de0a66d438e8a3ac3d7ae9d0debcffd5545041607ae3cb3",
+      "source_anchor": "export type CameraDoc = { size: Size; camera?: Camera };"
+    },
+    {
+      "item": "Parallax",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        56,
+        64
+      ],
+      "tree_path": "interface.Parallax",
+      "source_hash": "sha256:885b42c867b58de4999e803fc60aa7c10c229cc4d9881f059d1316b5a281b677",
+      "source_anchor": "export interface Parallax {"
+    },
+    {
+      "item": "IDENTITY_PARALLAX",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        66,
+        66
+      ],
+      "source_hash": "sha256:6d7e1a4e312f3744144428ade9878aef9877057e832dd11e37c095c4cc93ff7f",
+      "source_anchor": "export const IDENTITY_PARALLAX: Parallax = { tx: 0, ty: 0, rot: 0, scale: 1 };"
+    },
+    {
+      "item": "depthOf",
+      "reviewed": true,
+      "intent": "读取元素景深并钳位到 [0, 1]，非有限值或缺省返回 0。",
+      "source_span": [
+        69,
+        73
+      ],
+      "tree_path": "fn.depthOf",
+      "source_hash": "sha256:a0efaf32e04f1c227563b4f21dc9e7b6138f50c4c7dc5ad12fb1cd1dd9d8e0bb",
+      "source_anchor": "export function depthOf(el: Pick<TypographyElement, 'depth'>): number {"
+    },
+    {
+      "item": "cameraOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        76,
+        78
+      ],
+      "tree_path": "fn.cameraOf",
+      "source_hash": "sha256:67b607fb73e4eac6f4c3f57362d218f2d0e2761569199c63f3144fda96e88abc",
+      "source_anchor": "export function cameraOf(doc: CameraDoc): Camera {"
+    },
+    {
+      "item": "parallaxIsIdentity",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        80,
+        82
+      ],
+      "tree_path": "fn.parallaxIsIdentity",
+      "source_hash": "sha256:8976b6391ee10bb99c9070da04f2fd24d3bc1c6dd06a3797142714126879a305",
+      "source_anchor": "export function parallaxIsIdentity(p: Parallax): boolean {"
+    },
+    {
+      "item": "docCenter",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        87
+      ],
+      "tree_path": "fn.docCenter",
+      "source_hash": "sha256:832da55da6198e0626c60073f6280f6fc47d27407c219a817c9afbef14c9f5f9",
+      "source_anchor": "export function docCenter(doc: CameraDoc): { x: number; y: number } {"
+    },
+    {
+      "item": "parallaxOf",
+      "reviewed": true,
+      "intent": "按文档相机与元素 depth 计算 2.5D 相似视差参数（s = 1+(zoom-1)d、φ = rot*d 转弧度、t = -d*zoom*R(θ)*c）；相机恒等或 depth=0 时直接返回共享常量 IDENTITY_PARALLAX。",
+      "source_span": [
+        95,
+        112
+      ],
+      "tree_path": "fn.parallaxOf",
+      "source_hash": "sha256:f51a242f649be65889a28aae100ef4516235cc6fa471f1a16f3d8eaa247cd0de",
+      "source_anchor": "export function parallaxOf(doc: CameraDoc, el: Pick<TypographyElement, 'depth'>): Parallax {"
+    },
+    {
+      "item": "maxParallaxScale",
+      "reviewed": true,
+      "intent": "遍历所有可见元素，求取当前相机下最大生效缩放倍数（下限 1）。",
+      "source_span": [
+        115,
+        124
+      ],
+      "tree_path": "fn.maxParallaxScale",
+      "source_hash": "sha256:30e2b59e1e1217fc710f3bcf9dc7c9395e6309646ad1bb2e098baeda110a90c2",
+      "source_anchor": "export function maxParallaxScale(doc: CameraDoc & { elements: readonly TypographyElement[] }): number {"
+    },
+    {
+      "item": "cameraDensity",
+      "reviewed": true,
+      "intent": "将 maxParallaxScale 钳位在 [1, 2] 作为超采样目标密度。",
+      "source_span": [
+        135,
+        138
+      ],
+      "tree_path": "fn.cameraDensity",
+      "source_hash": "sha256:2604af06e1705fd84493b6253158d55025e84118dbbf858d468d959fb8011f39",
+      "source_anchor": "export function cameraDensity(doc: CameraDoc & { elements: readonly TypographyElement[] }): number {"
+    },
+    {
+      "item": "DensityPolicy",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        157,
+        166
+      ],
+      "tree_path": "interface.DensityPolicy",
+      "source_hash": "sha256:6713535010ace212ed8a527d00f3e3ec92298af1e2b73a347ac81234eae2a8dd",
+      "source_anchor": "export interface DensityPolicy {"
+    },
+    {
+      "item": "rasterDensity",
+      "reviewed": true,
+      "intent": "光栅化超采样密度策略：无人吃镜头返回 1；普通预览播放降回 1，导出与一次性烘焙保留最多 2×，最终按 p.edge / max(w, h) 夹紧防止超限。",
+      "source_span": [
+        168,
+        179
+      ],
+      "tree_path": "fn.rasterDensity",
+      "source_hash": "sha256:25266a79ad292c4c092509046bf970d6e90df821defab1e8ad8269acd1ab9912",
+      "source_anchor": "export function rasterDensity("
+    },
+    {
+      "item": "applyParallax",
+      "reviewed": true,
+      "intent": "将视差相似变换 A_d（绕画布中心缩放与旋转并叠加平移）作用到文档坐标点 q。",
+      "source_span": [
+        182,
+        197
+      ],
+      "tree_path": "fn.applyParallax",
+      "source_hash": "sha256:db153d38e958bfac67076a6852207f6651f13af5c8ac0430bfd5afc591e914ab",
+      "source_anchor": "export function applyParallax("
+    },
+    {
+      "item": "inverseParallax",
+      "reviewed": true,
+      "intent": "applyParallax 的精确逆变换（减平移、逆旋转、除以 scale），用于将屏幕指针坐标换算回元素局部文档空间。",
+      "source_span": [
+        205,
+        221
+      ],
+      "tree_path": "fn.inverseParallax",
+      "source_hash": "sha256:19ed1269e7a0ff5dc68f749d435618704f02db567a5c9023973370deab9d72d1",
+      "source_anchor": "export function inverseParallax("
+    },
+    {
+      "item": "screenFrame",
+      "reviewed": true,
+      "intent": "对元素框中心与宽高/旋转角施加视差变换，输出用于命中测试与选择框的屏幕矩形。",
+      "source_span": [
+        229,
+        237
+      ],
+      "tree_path": "fn.screenFrame",
+      "source_hash": "sha256:415d98d7208a844dc860ee7d4c5bcc415319c3b353ba187ad86d563b6c29e2ff",
+      "source_anchor": "export function screenFrame(doc: CameraDoc, el: Pick<TypographyElement, 'frame' | 'depth'>): TextureFrame {"
+    },
+    {
+      "item": "DepthRun",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        255,
+        260
+      ],
+      "tree_path": "interface.DepthRun",
+      "source_hash": "sha256:9af24994e4a2f4f0fb8209c6b15740206037692e7ec0aed76e38c361f02fc44e",
+      "source_anchor": "export interface DepthRun {"
+    },
+    {
+      "item": "depthRuns",
+      "reviewed": true,
+      "intent": "按文档 z 序将相邻且 depth 相等的可见元素合并为连续分段，保住层叠顺序。",
+      "source_span": [
+        263,
+        279
+      ],
+      "tree_path": "fn.depthRuns",
+      "source_hash": "sha256:bafd662e7bdfdd9e84de48c18c056a1443633bbfe35a94be230bccfbd0672c7a",
+      "source_anchor": "export function depthRuns("
+    },
+    {
+      "item": "parallaxMargin",
+      "reviewed": true,
+      "intent": "将画布四角经 inverseParallax 映射回文档空间，计算超出原画布 [0..w, 0..h] 的最大 x/y 外扩留边量（非负）。",
+      "source_span": [
+        291,
+        323
+      ],
+      "tree_path": "fn.parallaxMargin",
+      "source_hash": "sha256:b397d1b826949097566fc43970db4cbcf25775495ddb9e0fba5cd6de30f9e9ba",
+      "source_anchor": "export function parallaxMargin(doc: CameraDoc, p: Parallax): { x: number; y: number } {"
+    },
+    {
+      "item": "px",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        328,
+        330
+      ],
+      "tree_path": "fn.px",
+      "source_hash": "sha256:e3f0d01c1135dca05b6e60159f43dec80ead25e9de5d25cde9a8a9dd6208cccd",
+      "source_anchor": "function px(v: number): string {"
+    },
+    {
+      "item": "parallaxCss",
+      "reviewed": true,
+      "intent": "将绕画布中心的视差变换改写为绕元素自身 transform-origin 的补偿平移 + rotate + scale CSS 字符串；恒等时返回空串。",
+      "source_span": [
+        346,
+        358
+      ],
+      "tree_path": "fn.parallaxCss",
+      "source_hash": "sha256:9ae07b86cfa12dbb64958f5b2aa7afd7c2a7fbc694471926815a62eeb5fe3beb",
+      "source_anchor": "export function parallaxCss(doc: CameraDoc, p: Parallax, origin: { x: number; y: number }): string {"
+    },
+    {
+      "item": "parallaxSignature",
+      "reviewed": true,
+      "intent": "生成所有实际受镜头影响元素的变换及 origin 摘要串，无元素受影响时返回空串避免无谓击穿缓存。",
+      "source_span": [
+        368,
+        384
+      ],
+      "tree_path": "fn.parallaxSignature",
+      "source_hash": "sha256:68181cddb3d58cdc9d61bc356d5607a8f7c5c72d050bbb7021017370c32a5195",
+      "source_anchor": "export function parallaxSignature(doc: CameraDoc & { elements: readonly TypographyElement[] }): string {"
+    },
+    {
+      "item": "round",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        386,
+        388
+      ],
+      "tree_path": "fn.round",
+      "source_hash": "sha256:34175378cc4477ec3542329e5f82b064dffacd6b448e470a906c5acff5f883e0",
+      "source_anchor": "function round(v: number): number {"
+    }
+  ]
+}

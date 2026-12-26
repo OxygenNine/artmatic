@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "transitions.ts",
+  "specs": [
+    {
+      "item": "transitions",
+      "reviewed": true,
+      "intent": "内置转场中文目录文案表（tns.*），涵盖 10 个画面意图分组名与说明（tns.intent.* / tns.intentDesc.*），以及与 transitions/catalog-info.ts 一一对应的全部转场名称（tns.name.*）和一句话行为说明（tns.desc.*）。",
+      "source_span": [
+        19,
+        309
+      ],
+      "source_hash": "sha256:309355bf689493f36a239874477d051abca9b54c72fe866bab8fa4b2131f8a08",
+      "source_anchor": "export const transitions = {"
+    }
+  ]
+}

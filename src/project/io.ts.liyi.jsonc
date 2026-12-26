@@ -1,0 +1,295 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "io.ts",
+  "specs": [
+    {
+      "item": "NotAProjectError",
+      "reviewed": true,
+      "intent": "当目标目录缺少 project.json 时抛出的专用错误类，携带国际化提示消息。",
+      "source_span": [
+        85,
+        90
+      ],
+      "tree_path": "class.NotAProjectError",
+      "source_hash": "sha256:b55ade775999b1514a8af4e82bcaa3c1255606c46cb8b7f5fb528f56c6321a7b",
+      "source_anchor": "export class NotAProjectError extends Error {"
+    },
+    {
+      "item": "NotAProjectError::constructor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        86,
+        89
+      ],
+      "tree_path": "class.NotAProjectError::method.constructor",
+      "source_hash": "sha256:1f319c769493872c3502af5b19659bc88146557a23fa1f6dc17beccf2672131a",
+      "source_anchor": "  constructor(name: string) {"
+    },
+    {
+      "item": "isProjectDir",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        92,
+        94
+      ],
+      "tree_path": "fn.isProjectDir",
+      "source_hash": "sha256:899057581d23a90b1691f64653fb6b7b793acc70346c02019fed97fb511f271d",
+      "source_anchor": "export async function isProjectDir(dir: FsDirHandle): Promise<boolean> {"
+    },
+    {
+      "item": "SaveInput",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        98,
+        116
+      ],
+      "tree_path": "interface.SaveInput",
+      "source_hash": "sha256:8ee4f45e118f2206772ebe12f01a254bcc43b8d95d314506636579353ce0c321",
+      "source_anchor": "export interface SaveInput {"
+    },
+    {
+      "item": "SaveReport",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        118,
+        145
+      ],
+      "tree_path": "interface.SaveReport",
+      "source_hash": "sha256:58b548525342df3808fcea9e8e47cbfd561dd0008c89ead6283cf17bb92d307e",
+      "source_anchor": "export interface SaveReport {"
+    },
+    {
+      "item": "saveProject",
+      "reviewed": true,
+      "intent": "按序原子编排工程保存：校验无台账路径冲突并确保目录树后，先流式写入 diff 出的新增/变更素材（无可用流记警告、绝不删旧文件），再原子写入 assets.json，最后写入 project.json（仅 backup!==false 时轮转 .bak），返回含 persistedAssets 与实际落盘文本的报告。",
+      "source_span": [
+        147,
+        225
+      ],
+      "tree_path": "fn.saveProject",
+      "source_hash": "sha256:675e690aa8f14506c4f2216352855da4a2deba5bc4ed058b2cf817a69c06a8c2",
+      "source_anchor": "export async function saveProject(input: SaveInput): Promise<SaveReport> {"
+    },
+    {
+      "item": "OpenResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        229,
+        241
+      ],
+      "tree_path": "interface.OpenResult",
+      "source_hash": "sha256:8b072b2a1df8259a09939a9419a23bc566f5e121d5b234934cba4993381d44c7",
+      "source_anchor": "export interface OpenResult {"
+    },
+    {
+      "item": "openProject",
+      "reviewed": true,
+      "intent": "打开工程目录：读取校验并迁移 project.json（缺失抛 NotAProjectError），解析或从空台账重建 assets.json 并 relinkPaths，执行磁盘审计并将多条 untracked 合并为一条孤儿汇总提示，最后只读加载 session.json。",
+      "source_span": [
+        243,
+        296
+      ],
+      "tree_path": "fn.openProject",
+      "source_hash": "sha256:c324e4b720cdf2b6ca35576f135d27c33dbb73b7b4ab3fff89b29936a7420289",
+      "source_anchor": "export async function openProject(dir: FsDirHandle): Promise<OpenResult> {"
+    },
+    {
+      "item": "summarizeOrphans",
+      "reviewed": true,
+      "intent": "统计磁盘上有但台账未记录的孤儿文件数量与仅靠 sizeOf 元数据累加的总字节数，生成一条聚合的 info 级 untracked 提示（无孤儿返回 null）。",
+      "source_span": [
+        304,
+        326
+      ],
+      "tree_path": "fn.summarizeOrphans",
+      "source_hash": "sha256:503d64edbafb55870375b3403b4f0eb580c0d524c518715a061ccee8240f2052",
+      "source_anchor": "async function summarizeOrphans("
+    },
+    {
+      "item": "assetPathBytes",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        329,
+        331
+      ],
+      "tree_path": "fn.assetPathBytes",
+      "source_hash": "sha256:45189ffa56c987a9a4cb98bfbe177594a92a75c24f04da96d46e105d4672dbea",
+      "source_anchor": "export function assetPathBytes(dir: FsDirHandle, relPath: string): Promise<number> {"
+    },
+    {
+      "item": "sizeOf",
+      "reviewed": true,
+      "intent": "按相对路径打开文件句柄并仅读取元数据 size，文件不存在或异常时返回 0。",
+      "source_span": [
+        334,
+        345
+      ],
+      "tree_path": "fn.sizeOf",
+      "source_hash": "sha256:1e5ef363dfb2a645aa26306c0dfc6cff63e3a8790aac73a9837a46b6bbe00671",
+      "source_anchor": "async function sizeOf(dir: FsDirHandle, relPath: string): Promise<number> {"
+    },
+    {
+      "item": "openAssetFile",
+      "reviewed": true,
+      "intent": "只读打开台账条目对应的工程内素材文件句柄（不读取字节）；generated、无工程路径或文件缺失返回 null，其它异常上抛。",
+      "source_span": [
+        351,
+        364
+      ],
+      "tree_path": "fn.openAssetFile",
+      "source_hash": "sha256:0b778bab7f5c3188afcd2b584e24c0715c47384013bcd08c53fb8df0b4b7552c",
+      "source_anchor": "export async function openAssetFile(dir: FsDirHandle, entry: AssetEntry): Promise<FsFileHandle | null> {"
+    },
+    {
+      "item": "readLedgerOrDefault",
+      "reviewed": true,
+      "intent": "读取工程目录内的 assets.json 并经 parseLedger 容错解析（文件不存在返回空台账）。",
+      "source_span": [
+        368,
+        370
+      ],
+      "tree_path": "fn.readLedgerOrDefault",
+      "source_hash": "sha256:745dcc74d59196d11930dfa963c95aa2ad0905d8a7bb00c6053e3adff3f5ae26",
+      "source_anchor": "async function readLedgerOrDefault(dir: FsDirHandle): Promise<{ ledger: AssetLedger; warnings: string[] }> {"
+    },
+    {
+      "item": "listAssetPaths",
+      "reviewed": true,
+      "intent": "列出 assets/ 下的所有直接子文件相对路径并过滤回收站路径；目录不存在返回空数组，其它异常上抛。",
+      "source_span": [
+        373,
+        386
+      ],
+      "tree_path": "fn.listAssetPaths",
+      "source_hash": "sha256:e7774949c47b0f87dc4d39dcf2dc9840540b483eb9f3b91a5dae9b0bc10cf832",
+      "source_anchor": "export async function listAssetPaths(dir: FsDirHandle): Promise<string[]> {"
+    },
+    {
+      "item": "probe",
+      "reviewed": true,
+      "intent": "探测工程内素材文件是否存在及字节数，仅当 needFp 为真时才计算采样指纹；文件缺失返回 null，其它异常上抛。",
+      "source_span": [
+        395,
+        414
+      ],
+      "tree_path": "fn.probe",
+      "source_hash": "sha256:1d17218507baee7e4eff3be5261c775544412b87a0011b1956d70675bf63a4b3",
+      "source_anchor": "async function probe("
+    },
+    {
+      "item": "rebuildLedgerFromDir",
+      "reviewed": true,
+      "intent": "在台账丢失时扫描 assets/ 文件名拆出 assetId，结合 Project.assets 恢复 kind 并现场探算采样指纹重建台账，对工程未知文件记录警告。",
+      "source_span": [
+        426,
+        462
+      ],
+      "tree_path": "fn.rebuildLedgerFromDir",
+      "source_hash": "sha256:dfa516e6b6918e1df895c9a081496bb73ef9b3a7c7d707776613f3faa53df3f7",
+      "source_anchor": "async function rebuildLedgerFromDir("
+    },
+    {
+      "item": "moveAssetToTrash",
+      "reviewed": true,
+      "intent": "先将工程内素材流式原子写入带时间戳的 assets/.trash/ 文件（verify:false），成功后再删除原文件，返回回收站相对路径（原文件不存在返回 null）。",
+      "source_span": [
+        495,
+        522
+      ],
+      "tree_path": "fn.moveAssetToTrash",
+      "source_hash": "sha256:43ace4811d0e2a99bd1998e96b80a7067fa4e053e6c9c829d4d697d9de9ad771",
+      "source_anchor": "export async function moveAssetToTrash("
+    },
+    {
+      "item": "deleteAssetFile",
+      "reviewed": true,
+      "intent": "直接删除台账条目对应的工程内素材文件；无工程路径返回 false，文件已不存在视作成功返回 true。",
+      "source_span": [
+        525,
+        539
+      ],
+      "tree_path": "fn.deleteAssetFile",
+      "source_hash": "sha256:586ac8659c3a24bf01bf4e9c4345f1a03da118acacf2ea7c5e2728ebdce75869",
+      "source_anchor": "export async function deleteAssetFile(dir: FsDirHandle, entry: AssetEntry): Promise<boolean> {"
+    },
+    {
+      "item": "TrashFile",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        542,
+        546
+      ],
+      "tree_path": "interface.TrashFile",
+      "source_hash": "sha256:f65dc3c0f680b22f2d029b3d6f2029ac28a7eced5cfe47663bd66a5ac62506c6",
+      "source_anchor": "export interface TrashFile {"
+    },
+    {
+      "item": "listTrashFiles",
+      "reviewed": true,
+      "intent": "列出 assets/.trash/ 中所有文件及其元信息体积（单文件 stat 失败计 0），回收站目录不存在返回空数组。",
+      "source_span": [
+        549,
+        570
+      ],
+      "tree_path": "fn.listTrashFiles",
+      "source_hash": "sha256:f69e636d1531b746b02412204fdc9119642f09c850636386346329f6084a8e4a",
+      "source_anchor": "export async function listTrashFiles(dir: FsDirHandle): Promise<TrashFile[]> {"
+    },
+    {
+      "item": "clearTrash",
+      "reviewed": true,
+      "intent": "遍历删除 assets/.trash/ 中的全部文件，跳过单个删除失败并返回实际移除个数与总字节数。",
+      "source_span": [
+        573,
+        591
+      ],
+      "tree_path": "fn.clearTrash",
+      "source_hash": "sha256:b095a7cac3c43d83a2cd05a3d222a18f654a05a79d066c1e3867f9563de4082c",
+      "source_anchor": "export async function clearTrash(dir: FsDirHandle): Promise<{ removed: number; bytes: number }> {"
+    },
+    {
+      "item": "deleteAssetPath",
+      "reviewed": true,
+      "intent": "按工程相对路径删除文件（供清理孤儿使用）；无效路径返回 false，文件缺失视作成功返回 true。",
+      "source_span": [
+        594,
+        606
+      ],
+      "tree_path": "fn.deleteAssetPath",
+      "source_hash": "sha256:0eac072a39860ecfbd78cd2f61a093422c785dc0a6230f653ba1a5c27848064b",
+      "source_anchor": "export async function deleteAssetPath(dir: FsDirHandle, relPath: string): Promise<boolean> {"
+    },
+    {
+      "item": "listOrphanPaths",
+      "reviewed": true,
+      "intent": "筛选 assets/ 中未被台账任何条目 projectPath 跟踪的直接子文件相对路径。",
+      "source_span": [
+        614,
+        621
+      ],
+      "tree_path": "fn.listOrphanPaths",
+      "source_hash": "sha256:0d36cd237f9f92d439bb13470e555c196487f4f27c1e5ea1c75e29ecbcb73567",
+      "source_anchor": "export async function listOrphanPaths(dir: FsDirHandle, ledger: AssetLedger): Promise<string[]> {"
+    },
+    {
+      "item": "relPathFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        624,
+        626
+      ],
+      "tree_path": "fn.relPathFor",
+      "source_hash": "sha256:e6f649414c06c5dc0efef82920187a9e2d7359fe33a826d1c391ee705bfd7a10",
+      "source_anchor": "export function relPathFor(id: string, originName: string): string {"
+    }
+  ]
+}

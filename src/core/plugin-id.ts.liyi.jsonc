@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/core/plugin-id.ts",
+  "specs": [
+    {
+      "item": "PLUGIN_ID_SEP",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        21,
+        21
+      ],
+      "source_hash": "sha256:bb4b79074f42da55d805881325c3a5bb16c3f7a6c4116653484b170cbede59c7",
+      "source_anchor": "export const PLUGIN_ID_SEP = '/';"
+    },
+    {
+      "item": "SEGMENT_RE",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        24,
+        24
+      ],
+      "source_hash": "sha256:9ca55b056de8fbcd555e44b1a2f1e13b7e99231e7c881eabd4bb4b6dc64e066b",
+      "source_anchor": "const SEGMENT_RE = /^[a-z0-9][a-z0-9._-]{0,63}$/;"
+    },
+    {
+      "item": "isValidPluginSegment",
+      "reviewed": true,
+      "intent": "校验插件 ID 或局部 ID 段是否符合小写字母数字开头且长度不超过 64 的规则，拒绝空串、'.' 与 '..'。",
+      "source_span": [
+        27,
+        29
+      ],
+      "tree_path": "fn.isValidPluginSegment",
+      "source_hash": "sha256:5cb6509bef36d02af1b6eeb0ca100de88a0294a28e8b0dc9253b2195dfc569a2",
+      "source_anchor": "export function isValidPluginSegment(id: unknown): id is string {"
+    },
+    {
+      "item": "pluginDefId",
+      "reviewed": true,
+      "intent": "将插件 ID 与局部 ID 拼接为统一的命名空间对外 ID（pluginId/localId）。",
+      "source_span": [
+        32,
+        34
+      ],
+      "tree_path": "fn.pluginDefId",
+      "source_hash": "sha256:0d59bbc2334589544409367557caa0aae60bff58c5ff6ee6d085d90606c313b0",
+      "source_anchor": "export function pluginDefId(pluginId: string, localId: string): string {"
+    },
+    {
+      "item": "PluginDefIssue",
+      "reviewed": true,
+      "intent": "表示插件注册时机器可读的错误描述（仅含错误码与局部 ID，不含面向上层 UI 的自然语言文案）。",
+      "source_span": [
+        45,
+        49
+      ],
+      "tree_path": "interface.PluginDefIssue",
+      "source_hash": "sha256:25d4a868d95271e74693e32d27d06e24f1581191af02d87cbd4ad58fa96b1859",
+      "source_anchor": "export interface PluginDefIssue {"
+    },
+    {
+      "item": "isPluginDefId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        52,
+        54
+      ],
+      "tree_path": "fn.isPluginDefId",
+      "source_hash": "sha256:8c3e5a2d24f1ef5637543ea242cedf8145d4b1a68d150b3e133520e13fe1b4ff",
+      "source_anchor": "export function isPluginDefId(id: unknown): id is string {"
+    },
+    {
+      "item": "pluginIdOf",
+      "reviewed": true,
+      "intent": "从带命名空间的插件 def ID 中提取并校验插件 ID；非插件 ID 或插件段非法时返回 null。",
+      "source_span": [
+        57,
+        62
+      ],
+      "tree_path": "fn.pluginIdOf",
+      "source_hash": "sha256:5e24be42fabdfbe317454d39540c42caaba419d049d6d253c7823c3b507f863f",
+      "source_anchor": "export function pluginIdOf(id: unknown): string | null {"
+    },
+    {
+      "item": "localDefIdOf",
+      "reviewed": true,
+      "intent": "从插件 def ID 中提取分隔符后的局部 ID；非插件 ID 时返回 null。",
+      "source_span": [
+        65,
+        68
+      ],
+      "tree_path": "fn.localDefIdOf",
+      "source_hash": "sha256:c624be2f7e9d31292be23e639146a2bb7cc9cbccdfda04fcbeba170a6745e441",
+      "source_anchor": "export function localDefIdOf(id: unknown): string | null {"
+    }
+  ]
+}

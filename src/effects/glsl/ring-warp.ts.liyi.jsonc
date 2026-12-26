@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "ring-warp.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "同心环扭曲着色器（启用 linearFilter）：在像素空间计算极坐标 (r, a) 与相对对角线比例 pct，依 u_mode 选择单频正弦或双层调频正弦将半径折算为 r*(1+wave)*0.5，再按 1 - u_xSmear/u_ySmear 与原始偏移混合，越界 [0, 1] 输出透明黑；通过 compose 绑定标量、selectInt 与 clockUniforms。",
+      "source_span": [
+        12,
+        58
+      ],
+      "source_hash": "sha256:7177a0e825b577f9eee7096df6dc71a9979d03142c5cd42df7089422d1147213",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

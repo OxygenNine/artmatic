@@ -1,0 +1,103 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "bake-animation.ts",
+  "specs": [
+    {
+      "item": "AnimValueSnapshot",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        20,
+        24
+      ],
+      "tree_path": "type.AnimValueSnapshot",
+      "source_hash": "sha256:698e933c0c51eb8fae91add4e2cc77f764560921d6fc652e985cee2b9d7b374c",
+      "source_anchor": "export type AnimValueSnapshot = {"
+    },
+    {
+      "item": "animationSpecs",
+      "reviewed": true,
+      "intent": "收集文档内所有元素的动画定义，建立按动画 id 索引的查找表。",
+      "source_span": [
+        27,
+        31
+      ],
+      "tree_path": "fn.animationSpecs",
+      "source_hash": "sha256:ab5f03aed34560c30843da0abf95f9e891d51e11be1500ec6a8c459d2998270d",
+      "source_anchor": "export function animationSpecs(doc: TypographyDocument): Map<string, ElementAnimation> {"
+    },
+    {
+      "item": "animLayers",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        35
+      ],
+      "tree_path": "fn.animLayers",
+      "source_hash": "sha256:29c3b7967d40d431d24d170970347b14307c0b6fe19ee2a06a16e8cf3cdbe5c7",
+      "source_anchor": "function animLayers(root: HTMLElement): HTMLElement[] {"
+    },
+    {
+      "item": "seekAnimations",
+      "reviewed": true,
+      "intent": "将已挂载到文档的 root 内所有已登记动画层暂停，并统一把 WAAPI 的 currentTime 设为由 localSec 换算的毫秒值（不再扣除 delay）。",
+      "source_span": [
+        48,
+        63
+      ],
+      "tree_path": "fn.seekAnimations",
+      "source_hash": "sha256:5efb3a6998a543f748a0ae7f79d9106b49cd15925544a01013a638829dd1382d",
+      "source_anchor": "export function seekAnimations("
+    },
+    {
+      "item": "cssPropName",
+      "reviewed": true,
+      "intent": "将 WAAPI keyframe 的属性键过滤元数据键后转为 CSS 属性名：自定义属性 --* 原样保留，驼峰属性转为 kebab-case。",
+      "source_span": [
+        73,
+        79
+      ],
+      "tree_path": "fn.cssPropName",
+      "source_hash": "sha256:f9d25133c92ab12dae839f23d6d54a0889308ee50f8c428821cc79077fa05759",
+      "source_anchor": "function cssPropName(key: string): string | null {"
+    },
+    {
+      "item": "animatedProps",
+      "reviewed": true,
+      "intent": "遍历动画层上所有 WAAPI 动画的 KeyframeEffect.getKeyframes()，收集非 null 值出现过的 CSS 属性名并集，避免遗漏手写 CSS 动画的任意属性。",
+      "source_span": [
+        90,
+        106
+      ],
+      "tree_path": "fn.animatedProps",
+      "source_hash": "sha256:4bfc191ad73f4a85c3ae2eaf89832a1e9a67992184e63b48e0fc3dbaedb782d5",
+      "source_anchor": "function animatedProps(layer: HTMLElement): string[] {"
+    },
+    {
+      "item": "snapshot",
+      "reviewed": true,
+      "intent": "读取每个动画层当前计算样式中所有动态属性的 kebab-case 值并形成快照。",
+      "source_span": [
+        109,
+        119
+      ],
+      "tree_path": "fn.snapshot",
+      "source_hash": "sha256:2eefb7dc2e90ea2a4bb4b69bbf88d5ec324abf8a1022c7fd730025248295462e",
+      "source_anchor": "function snapshot(layers: HTMLElement[]): AnimValueSnapshot[] {"
+    },
+    {
+      "item": "bakeAnimations",
+      "reviewed": true,
+      "intent": "对动画层执行 seekAnimations，先读取计算样式快照，再将层内联 animation 置为 'none'，最后逐项写入计算值到内联样式以固化该帧状态供截图。",
+      "source_span": [
+        132,
+        148
+      ],
+      "tree_path": "fn.bakeAnimations",
+      "source_hash": "sha256:6584274b883f8866ce28c0eaac625e198cc51de4684f172886f995dd5889c9eb",
+      "source_anchor": "export function bakeAnimations("
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "screen-jump.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "画面滚卷着色器：将 clockPhase 与抽动位移 u_jump 相加得到滚动相位，按 u_direction 分支（0 时对 uv.x 加相位回绕、1 时对 uv.y 减相位回绕）并与原坐标按 u_intensity 混合后 fract 采样；通过 compose 绑定 intensity、direction、clockUniforms 与 jumpUniform。",
+      "source_span": [
+        23,
+        51
+      ],
+      "source_hash": "sha256:3a2472492e8c642012a9d9b55997d9e7b5a3c70226e5e18c09bf37e906ff0b86",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    },
+    {
+      "item": "jumpUniform",
+      "reviewed": true,
+      "intent": "每帧调用 jerkOffset(ctx.t, jerkRate, jerk, clip.id ?? \"screen-jump\") 计算当前刻度内恒定、跨刻度突变的有界抽动偏移并写入 u_jump uniform。",
+      "source_span": [
+        59,
+        69
+      ],
+      "tree_path": "fn.jumpUniform",
+      "source_hash": "sha256:ba316b729c7d085b7df01f0debb84a83bb946c1c7cc36dd48440371133ab6220",
+      "source_anchor": "function jumpUniform("
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "preclip-preview.ts",
+  "specs": [
+    {
+      "item": "Ctx2D",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        18,
+        18
+      ],
+      "tree_path": "type.Ctx2D",
+      "source_hash": "sha256:6a03786aaa05cdff6d3df07cfb62bd97bca358585d7450f34bf36eab745c9dcc",
+      "source_anchor": "type Ctx2D = CanvasRenderingContext2D;"
+    },
+    {
+      "item": "PreClipPreview",
+      "reviewed": true,
+      "intent": "预剪辑弹窗专用轻量化视频预览控制器，基于 mediabunny VideoSampleSink 提供稀疏抽帧与按墙钟配速的区间顺序播放。",
+      "source_span": [
+        20,
+        174
+      ],
+      "tree_path": "class.PreClipPreview",
+      "source_hash": "sha256:1d0ae359050b4ded0b2c69ebf438d3a631389db34214ccf11109ec3e7ddda814",
+      "source_anchor": "export class PreClipPreview {"
+    },
+    {
+      "item": "PreClipPreview::ready",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        38
+      ],
+      "tree_path": "class.PreClipPreview::method.ready",
+      "source_hash": "sha256:6cb30e2354ae6fc2618f372db069ac28aa308fcf5f7790f1dd36f9840a40bd30",
+      "source_anchor": "  get ready(): boolean {"
+    },
+    {
+      "item": "PreClipPreview::open",
+      "reviewed": true,
+      "intent": "打开 VideoMedia 输入源、校验可读性并获取主视频轨的显示宽高与 VideoSampleSink。",
+      "source_span": [
+        41,
+        56
+      ],
+      "tree_path": "class.PreClipPreview::method.open",
+      "source_hash": "sha256:3e57481c81551479ce13db4dedbad7b4c45a50a9feb472229d71f49c74cdbe19",
+      "source_anchor": "  async open(media: VideoMedia): Promise<boolean> {"
+    },
+    {
+      "item": "PreClipPreview::drawAt",
+      "reviewed": true,
+      "intent": "按最新请求令牌执行稀疏解码并在画布上绘制指定源内秒数的帧，丢弃过时解码结果并静默忽略关键帧边界异常。",
+      "source_span": [
+        59,
+        73
+      ],
+      "tree_path": "class.PreClipPreview::method.drawAt",
+      "source_hash": "sha256:edba32a9abe5141c961a9462dba974b4cec6dd060df9c3a830b0f99db29bc994",
+      "source_anchor": "  async drawAt(sec: number, canvas: HTMLCanvasElement): Promise<void> {"
+    },
+    {
+      "item": "PreClipPreview::play",
+      "reviewed": true,
+      "intent": "按顺序解码 samples(fromSec, toSec) 并以首帧落地的墙钟时刻为基准用 paceUntil 限速播放到指定画布，支持随时取消。",
+      "source_span": [
+        81,
+        137
+      ],
+      "tree_path": "class.PreClipPreview::method.play",
+      "source_hash": "sha256:adf4321fca174aa13b46e0cb4f6bdb488526134eeef20f3ca0acff770580c4f9",
+      "source_anchor": "  play("
+    },
+    {
+      "item": "PreClipPreview::paceUntil",
+      "reviewed": true,
+      "intent": "按最长 20ms 分片等待直至墙钟 deadline，使停止请求能在一帧内中断播放循环。",
+      "source_span": [
+        145,
+        151
+      ],
+      "tree_path": "class.PreClipPreview::method.paceUntil",
+      "source_hash": "sha256:cc8f63bfe59820ca319cb78b1d4c4bd7b732d95bcf67a484cf119785264ebbc9",
+      "source_anchor": "  private async paceUntil(deadline: number, mine: number): Promise<void> {"
+    },
+    {
+      "item": "PreClipPreview::stop",
+      "reviewed": true,
+      "intent": "递增播放令牌与稀疏取帧令牌，使进行中的顺序播放或取帧回调在下一次检查时静默中止。",
+      "source_span": [
+        153,
+        156
+      ],
+      "tree_path": "class.PreClipPreview::method.stop",
+      "source_hash": "sha256:eb73b0e77f80e9f37d85e8f130aa231c0a684d462263309fd18de182704dabb9",
+      "source_anchor": "  stop(): void {"
+    },
+    {
+      "item": "PreClipPreview::dispose",
+      "reviewed": true,
+      "intent": "停止当前播放与取帧请求，置空 sink 并释放底层 mediabunny Input 解码资源。",
+      "source_span": [
+        158,
+        163
+      ],
+      "tree_path": "class.PreClipPreview::method.dispose",
+      "source_hash": "sha256:6411856e7da26c09b0e86e30c0c5e37bd35b29263aedb091e354f6a75dd0dfc5",
+      "source_anchor": "  dispose(): void {"
+    },
+    {
+      "item": "PreClipPreview::drawSample",
+      "reviewed": true,
+      "intent": "在需要时同步 canvas 像素尺寸并将 VideoSample 绘制到 2D 上下文。",
+      "source_span": [
+        165,
+        173
+      ],
+      "tree_path": "class.PreClipPreview::method.drawSample",
+      "source_hash": "sha256:a4f174b9f7415e3875dfdfe053c19164b1bbd8857ba7dbf0130302d858378e75",
+      "source_anchor": "  private drawSample(sample: VideoSample, canvas: HTMLCanvasElement): void {"
+    }
+  ]
+}
