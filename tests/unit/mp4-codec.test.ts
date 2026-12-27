@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { MP4_CODEC, MP4_CODEC_LADDER, pickMp4Codec } from '../../src/exporters/mp4-sink';
+import {
+  MP4_CODEC,
+  MP4_CODEC_LADDER,
+  pickMp4AudioCodec,
+  pickMp4Codec,
+} from '../../src/exporters/mp4-sink';
 
 /**
  * 编码阶梯的选择。
@@ -49,5 +54,24 @@ describe('MP4 codec 阶梯', () => {
 
   it('四档全不支持才返回 null（调用方退回 PNG）', () => {
     expect(pickMp4Codec([false, false, false, false])).toBeNull();
+  });
+});
+
+describe('MP4 音频编码选择', () => {
+  it('偏好可用时直接采用偏好', () => {
+    expect(pickMp4AudioCodec({ aac: true, opus: true }, 'opus')).toBe('opus');
+    expect(pickMp4AudioCodec({ aac: true, opus: true }, 'aac')).toBe('aac');
+  });
+
+  it('偏好不可用时优先 AAC，否则回退 Opus', () => {
+    expect(pickMp4AudioCodec({ aac: true, opus: false }, 'opus')).toBe('aac');
+    expect(pickMp4AudioCodec({ aac: false, opus: true }, 'aac')).toBe('opus');
+    expect(pickMp4AudioCodec({ aac: false, opus: true })).toBe('opus');
+    expect(pickMp4AudioCodec({ aac: true, opus: true })).toBe('aac');
+  });
+
+  it('两者皆不支持时返回 null', () => {
+    expect(pickMp4AudioCodec({ aac: false, opus: false }, 'aac')).toBeNull();
+    expect(pickMp4AudioCodec({ aac: false, opus: false })).toBeNull();
   });
 });

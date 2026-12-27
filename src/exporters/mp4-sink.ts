@@ -86,7 +86,59 @@ export const MP4_CODEC = MP4_CODEC_LADDER[0];
 /** FrameSink.configure 的 codec 参数值 —— 用来做运行期校验（必须是阶梯里的一档）。 */
 export const MP4_SINK_CODEC = MP4_CODEC;
 const ENCODER_VIDEO_CODEC = 'avc';
-const ENCODER_AUDIO_CODEC = 'aac';
+
+export type Mp4AudioCodec = 'aac' | 'opus';
+
+export interface Mp4AudioSupport {
+  aac: boolean;
+  opus: boolean;
+}
+
+/**
+ * 纯函数：按偏好与支持情况选出 MP4 音轨编码器。
+ * 偏好可用则直接采用；否则优先 AAC，次选 Opus；皆不可用返回 null。
+ */
+export function pickMp4AudioCodec(
+  support: Mp4AudioSupport,
+  preferred?: Mp4AudioCodec,
+): Mp4AudioCodec | null {
+  if (preferred && support[preferred]) return preferred;
+  if (support.aac) return 'aac';
+  if (support.opus) return 'opus';
+  return null;
+}
+
+const audioProbeCache = new Map<number, Mp4AudioSupport>();
+
+/**
+ * 探测浏览器 `AudioEncoder` 对 AAC (`mp4a.40.2`) 与 Opus (`opus`) 的编码支持。
+ * Firefox 全平台桌面端不支持 AAC 编码，但支持 Opus。
+ */
+export async function probeMp4AudioSupport(bitrate = 192_000): Promise<Mp4AudioSupport> {
+  if (typeof AudioEncoder === 'undefined' || typeof AudioEncoder.isConfigSupported !== 'function') {
+    return { aac: false, opus: false };
+  }
+  const hit = audioProbeCache.get(bitrate);
+  if (hit) return hit;
+
+  const check = async (codec: string): Promise<boolean> => {
+    try {
+      const res = await AudioEncoder.isConfigSupported({
+        codec,
+        sampleRate: EXPORT_SAMPLE_RATE,
+        numberOfChannels: 2,
+        bitrate,
+      });
+      return res.supported === true;
+    } catch {
+      return false;
+    }
+  };
+  const [aac, opus] = await Promise.all([check('mp4a.40.2'), check('opus')]);
+  const support: Mp4AudioSupport = { aac, opus };
+  audioProbeCache.set(bitrate, support);
+  return support;
+}
 
 /** 一档探测结果。`software` = 落在 baseline（软件编码器）上。 */
 export interface Mp4CodecChoice {
@@ -185,6 +237,8 @@ export interface Mp4SinkOptions {
    * 那段纯逻辑可单测，sink 只做编码与封装。
    */
   audio?: MixedAudio | null;
+  /** 音轨编码格式。缺省 `'aac'`；Firefox 等无原生 AAC 编码器环境传 `'opus'`。 */
+  audioCodec?: Mp4AudioCodec;
   /** 码率（bps）。不传则按分辨率分档。 */
   bitrate?: number;
   /** 音频码率。默认 192 kbps，AAC-LC 的甜点。 */
@@ -225,6 +279,7 @@ export class Mp4Sink implements FrameSink {
   private target: BufferTarget | null = null;
   private fps = 30;
   private audio: MixedAudio | null;
+  private audioCodec: Mp4AudioCodec;
   private bitrate: number | undefined;
   private audioBitrate: number | undefined;
   private started = false;
@@ -238,6 +293,7 @@ export class Mp4Sink implements FrameSink {
 
   constructor(opts: Mp4SinkOptions = {}) {
     this.audio = opts.audio ?? null;
+    this.audioCodec = opts.audioCodec ?? 'aac';
     this.bitrate = opts.bitrate;
     this.audioBitrate = opts.audioBitrate;
     this.stream = opts.stream ?? null;
@@ -323,7 +379,7 @@ export class Mp4Sink implements FrameSink {
     // 所以这里只建源 + 加轨，灌 PCM 挪到 `startIfNeeded()`。
     if (this.audio) {
       this.audioSource = new AudioBufferSource({
-        codec: ENCODER_AUDIO_CODEC,
+        codec: this.audioCodec,
         bitrate: this.audioBitrate ?? 192_000,
       });
       this.output.addAudioTrack(this.audioSource);

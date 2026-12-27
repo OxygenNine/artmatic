@@ -113,8 +113,11 @@
   也不 error），而它是「首页封面」与「点最近工程」的**唯一入口** —— 挂一次就是
   整片功能静默消失：缩略图全空、点卡片毫无反应、控制台一个字不报。超时按
   「没有这条记录」降级（下次调用重开即自愈），`asset-handles.ts` 同一套。
-- 三个根来源（`project/fs.ts` 定义最小句柄接口）：`fsaRoot`（生产，首次需点一次）/
-  `opfsRoot`（E2E 与 dev，无授权）/ `memoryRoot`（单测，**模拟 swap 语义** + `setFault()` 注入失败）。
+- 四个根来源（`project/fs.ts` 定义最小句柄接口）：`fsaRoot`（Chromium 生产，首次需点一次）/
+  `opfsRoot`（E2E、dev 与无 FSA 的 Firefox 130+ 托管模式，`projects/<safeName>-<shortId>`，
+  配合 `navigator.locks` 做跨标签页互斥写）/ `memoryRoot`（单测，**模拟 swap 语义** + `setFault()` 注入失败）/
+  `pathDir`（桌面壳本机绝对路径）。
+  **`QuotaExceededError` 一律按 `e.name` 判断**（`isQuotaExceededError`），Firefox 中它仍是 `DOMException`。
   句柄存 IndexedDB，跨会话保留，但**权限不一定跟着** —— 新会话里 `queryPermission()`
   通常是 `'prompt'`，要 `requestPermission()` 且那一下必须有用户手势。所以「打开最近工程」
   天然只能由点击触发，**页面加载时不能自动恢复**。同名目录靠 `isSameEntry()` 区分。

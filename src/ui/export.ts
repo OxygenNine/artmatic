@@ -28,7 +28,14 @@
 import { appState } from './app-state.svelte';
 import { ExportCancelled, runExport } from '../exporters/export-runner';
 import { tryAcquireExport } from '../exporters/export-gate';
-import { Mp4Sink, probeMp4Codec } from '../exporters/mp4-sink';
+import {
+  Mp4Sink,
+  pickMp4AudioCodec,
+  probeMp4AudioSupport,
+  probeMp4Codec,
+  type Mp4AudioCodec,
+  type Mp4AudioSupport,
+} from '../exporters/mp4-sink';
 import { PngSequenceSink } from '../exporters/png-sequence';
 import { GifSink, GIF_SINK_CODEC } from '../exporters/gif-sink';
 import { planGif, type GifPlan } from '../exporters/gif-plan';
@@ -94,7 +101,7 @@ export function mp4Supported(): boolean {
 
 /** MP4 三态：可用（硬件 / 软件路径）/ 没有 WebCodecs / 没有可用 H.264 profile。 */
 export type Mp4Availability =
-  | { kind: 'ok'; codec: string; software: boolean }
+  | { kind: 'ok'; codec: string; software: boolean; audio: Mp4AudioSupport }
   | { kind: 'no-webcodecs' }
   | { kind: 'no-h264' };
 
@@ -110,9 +117,12 @@ export type Mp4Availability =
 export async function probeMp4Availability(): Promise<Mp4Availability> {
   if (!mp4Supported()) return { kind: 'no-webcodecs' };
   const p = appState.store.project;
-  const choice = await probeMp4Codec({ w: p.resolution.w, h: p.resolution.h, fps: p.fps });
+  const [choice, audio] = await Promise.all([
+    probeMp4Codec({ w: p.resolution.w, h: p.resolution.h, fps: p.fps }),
+    probeMp4AudioSupport(),
+  ]);
   if (!choice) return { kind: 'no-h264' };
-  return { kind: 'ok', codec: choice.codec, software: choice.software };
+  return { kind: 'ok', codec: choice.codec, software: choice.software, audio };
 }
 
 /**
@@ -352,18 +362,26 @@ export async function samplePngFrameBytes(t: number, onlyTrackId?: string): Prom
  * 混流在开跑之前做完，这样渲染循环里一次 `await` 都不用为音频分心，
  * 而且混流出的 PCM 长度与工程时长对齐，音视频时间戳共用一个 fps。
  */
-export async function exportMp4(name?: string, onlyTrackId?: string): Promise<void> {
+export async function exportMp4(
+  name?: string,
+  onlyTrackId?: string,
+  opts?: { audioCodec?: Mp4AudioCodec },
+): Promise<void> {
   // 必须在第一个 await 之前拿：后面的保存 / 探测 / 音频预热都可能让连点穿过去。
   const release = tryAcquireExport('ui');
   if (!release) return;
   try {
-    await exportMp4Inner(name, onlyTrackId);
+    await exportMp4Inner(name, onlyTrackId, opts);
   } finally {
     release();
   }
 }
 
-async function exportMp4Inner(name?: string, onlyTrackId?: string): Promise<void> {
+async function exportMp4Inner(
+  name?: string,
+  onlyTrackId?: string,
+  opts?: { audioCodec?: Mp4AudioCodec },
+): Promise<void> {
   if (appState.exportProgress !== null) return;
   if (blockedByTypoScripts()) return;
   if (!mp4Supported()) {
@@ -412,6 +430,17 @@ async function exportMp4Inner(name?: string, onlyTrackId?: string): Promise<void
       (id) => appState.player.buffer(id),
       (t) => appState.audio.musicAt(t),
     );
+    let resolvedAudioCodec: Mp4AudioCodec = 'aac';
+    if (audio) {
+      const audioSupport = await probeMp4AudioSupport();
+      const pickedAudio = pickMp4AudioCodec(audioSupport, opts?.audioCodec);
+      if (!pickedAudio) {
+        await discardStream(stream);
+        appState.flash(tr('err.export.noAudioEncoder'), 'error');
+        return;
+      }
+      resolvedAudioCodec = pickedAudio;
+    }
     if (audio && audio.peak < 1e-4) {
       // 全静音还给用户一个带音轨的 MP4，会让人以为混流坏了。
       appState.flash(tr('err.export.silentAudio'), 'info');
@@ -422,7 +451,7 @@ async function exportMp4Inner(name?: string, onlyTrackId?: string): Promise<void
     appState.exportAbort = ctrl;
     appState.exportProgress = 0;
 
-    const sink = new Mp4Sink({ audio, stream });
+    const sink = new Mp4Sink({ audio, audioCodec: resolvedAudioCodec, stream });
     // 只导某视觉轨时音轨照常混入（音频不属视觉轨，见 onlyTrackId 语义）。
     const result = await runExport(appState.renderer, project, {
       sink,

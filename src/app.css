@@ -100,6 +100,10 @@ select,
 /* ------------------------------------------------------------ 滚动条
  * 窄、无圆角、无阴影——属于「层次靠纯色表面」的一部分。
  */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar) transparent;
+}
 ::-webkit-scrollbar {
   width: 9px;
   height: 9px;

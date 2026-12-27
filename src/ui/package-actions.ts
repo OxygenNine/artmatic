@@ -11,9 +11,16 @@
 import { appState } from './app-state.svelte';
 import { platform } from '../platform/index';
 import { packProject, unpackProject } from '../project/package';
-import { hasDirectoryPicker, isNativeBacked, pickDirectory } from '../project/fs';
+import {
+  createManagedProjectDir,
+  hasDirectoryPicker,
+  hasOpfs,
+  isManagedOpfsMode,
+  isNativeBacked,
+  pickDirectory,
+} from '../project/fs';
 import { keyForHandle, putHandle } from '../project/handles';
-import { openProjectDirectory } from './project-actions';
+import { openProjectDirectory, requestPersistentStorageOnce } from './project-actions';
 import { formatBytes } from '../core/format';
 import { tr } from '../i18n/index.svelte';
 
@@ -99,7 +106,7 @@ export interface PickedPackage {
  */
 export async function pickProjectPackage(): Promise<PickedPackage | null> {
   if (appState.projectBusy) return null;
-  if (!hasDirectoryPicker()) {
+  if (!platform.fs && !hasDirectoryPicker() && !hasOpfs()) {
     appState.flash(tr('err.platform.openDirUnsupported'), 'error');
     return null;
   }
@@ -109,13 +116,18 @@ export async function pickProjectPackage(): Promise<PickedPackage | null> {
 /**
  * 导入的第二半：选空目录 → 校验并解包 → 按普通工程打开。
  *
- * ⚠️ `pickDirectory()` 必须是下面**第一个 `await`**，前面不许插任何异步步骤
+ * 在无 FSA、支持 OPFS 的托管模式下直接解包进 OPFS `projects/` 并打开。
+ *
+ * ⚠️ `pickDirectory()` 必须是 FSA 分支下面**第一个 `await`**，前面不许插任何异步步骤
  * （读包、申请权限都会用掉刚拿到的那次手势）。写完一段代码想往前挪东西时先看这里。
  *
  * **不自动执行包里的插件**：`unpackProject` 只会跳过并告警。
  */
 export async function importProjectPackage(picked: PickedPackage): Promise<boolean> {
-  const dest = await pickDirectory({ mode: 'readwrite', id: 'artmatic-import' });
+  const managed = isManagedOpfsMode(Boolean(platform.fs));
+  const dest = managed
+    ? await createManagedProjectDir(picked.name.replace(/\.artmatic$/i, ''))
+    : await pickDirectory({ mode: 'readwrite', id: 'artmatic-import' });
   if (!dest) return false;
 
   appState.projectBusy = true;
@@ -128,8 +140,14 @@ export async function importProjectPackage(picked: PickedPackage): Promise<boole
     }
     appState.flash(tr('app.importingPack'), 'info');
     const res = await unpackProject(picked.blob, dest.dir);
-    const key = await keyForHandle(dest.raw, dest.dir.name);
+    const key =
+      'key' in dest && typeof dest.key === 'string'
+        ? dest.key
+        : await keyForHandle(dest.raw, dest.dir.name);
     if (isNativeBacked(dest.dir)) await putHandle(key, dest.raw);
+    if (managed) requestPersistentStorageOnce();
+    // openProjectDirectory 内部的 openAt 会自行获取并释放 projectBusy，必须先放锁。
+    appState.projectBusy = false;
     const ok = await openProjectDirectory(dest.dir, { raw: dest.raw, key });
     if (ok) {
       appState.flash(tr('app.imported', { name: res.project.name, n: res.assets }), 'success');

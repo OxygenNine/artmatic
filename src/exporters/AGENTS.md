@@ -78,8 +78,12 @@
 - **磁盘纪律**（这个项目的导出是会产生真实大文件的）：E2E 一律 320×180 / 0.5s（15 帧），
   产物落 `os.tmpdir()`，`afterEach` **无条件**删目录（断言失败时也删），并有体积上限断言
   （`< 1 MB`）。**不要为了「看得更清楚」把 E2E 时长调大** —— 长时导出稳定性是手工验一次的事。
+- **MP4 音轨编码走探测 + 下拉选择**（`mp4-sink.ts::probeMp4AudioSupport` / `pickMp4AudioCodec`）：
+  优先 `aac`（`mp4a.40.2`），不支持时（如 Firefox 全平台桌面端）在导出面板标灰禁用 AAC 并自动选中 `opus`
+  （`mediabunny` 原生 MP4+Opus 封装）。
 - **落盘方式由体积决定**（见 `src/core/AGENTS.md`）：预估超过 `exportMemoryMB` 就先要一个保存位置、
-  边编边写（`Platform.saveStream`）；否则在内存里产完再 `download()`。
+  边编边写（`Platform.saveStream`）；无 `showSaveFilePicker` 但支持 OPFS 时用 `.tmp-exports/` 临时文件中转
+  再触发 `download()`（启动期清理残留）；否则在内存里产完再 `download()`。
   内存那条路的收场是**崩**（标签页 OOM 会把没保存的编辑一起带走），所以它是唯一
   按容量裁的导出路径。预估要取**峰值**而不是成品体积：PNG 那条的峰值 ≈ 3 × 成品
   （全部帧 + `zipSync` 产出的整包 + 为 `Blob` 复制的那一份），按成品算会放过本该

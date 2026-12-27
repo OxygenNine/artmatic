@@ -33,6 +33,8 @@ import { createBlankProject } from '../core/demo-project';
 import { saveProject } from '../project/io';
 import {
   adoptNativeDir,
+  hasDirectoryPicker,
+  hasOpfs,
   isNativeBacked,
   opfsRoot,
   pickDirectory,
@@ -154,6 +156,12 @@ export async function pickDemoRoot(): Promise<FsDirHandle | null> {
     if (!path) return null;
     const dir = pathDir(path, fs);
     await putHandle(DEMO_ROOT_HANDLE_KEY, pathHandleMarker(path));
+    return dir;
+  }
+  if (!hasDirectoryPicker() && hasOpfs()) {
+    const root = await opfsRoot();
+    const dir = (await root.openDir('demos', { create: true })) as { raw?: unknown } & FsDirHandle;
+    await putHandle(DEMO_ROOT_HANDLE_KEY, dir.raw);
     return dir;
   }
   const picked = await pickDirectory({ mode: 'readwrite', id: 'artmatic-demo-library' });

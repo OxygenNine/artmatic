@@ -1,6 +1,9 @@
 import { defineConfig } from '@playwright/test';
 
+const chromeBin = process.env.CHROME_BIN;
+
 // E2E 用系统 Chrome（channel: 'chrome'），不需要 playwright install。
+// 若 Chrome 装在非默认路径（如 /usr/bin/google-chrome-stable），可经 CHROME_BIN 指定。
 // webServer 起 vite preview——vite 天生返回正确的 .mjs MIME，
 // 不要换成 python http.server（它不返回 text/javascript，ESM import 会被拦）。
 export default defineConfig({
@@ -10,7 +13,9 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   use: {
-    channel: 'chrome',
+    ...(chromeBin
+      ? { launchOptions: { executablePath: chromeBin } }
+      : { channel: 'chrome' }),
     headless: true,
     baseURL: 'http://localhost:4173',
   },

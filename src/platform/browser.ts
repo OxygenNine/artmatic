@@ -64,9 +64,16 @@ function pickFileHandle(accept: string): Promise<File | null> {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = accept;
-    input.onchange = () => resolve(input.files?.[0] ?? null);
+    let settled = false;
+    const finish = (v: File | null): void => {
+      if (settled) return;
+      settled = true;
+      resolve(v);
+    };
+    input.onchange = () => finish(input.files?.[0] ?? null);
+    input.addEventListener('cancel', () => finish(null), { once: true });
     // 用户取消时部分浏览器不发任何事件——focus 回来视为取消。
-    window.addEventListener('focus', () => setTimeout(() => resolve(null), 400), { once: true });
+    window.addEventListener('focus', () => setTimeout(() => finish(null), 500), { once: true });
     input.click();
   });
 }
@@ -76,13 +83,20 @@ function pick(accept: string): Promise<PickedFile | null> {
     const input = document.createElement('input');
     input.type = 'file';
     input.accept = accept;
+    let settled = false;
+    const finish = (v: PickedFile | null): void => {
+      if (settled) return;
+      settled = true;
+      resolve(v);
+    };
     input.onchange = async () => {
       const file = input.files?.[0];
-      if (!file) return resolve(null);
-      resolve({ name: file.name, data: await file.arrayBuffer() });
+      if (!file) return finish(null);
+      finish({ name: file.name, data: await file.arrayBuffer() });
     };
+    input.addEventListener('cancel', () => finish(null), { once: true });
     // 用户取消时部分浏览器不发任何事件——focus 回来视为取消。
-    window.addEventListener('focus', () => setTimeout(() => resolve(null), 400), { once: true });
+    window.addEventListener('focus', () => setTimeout(() => finish(null), 500), { once: true });
     input.click();
   });
 }
@@ -94,14 +108,21 @@ function pickMany(accept: string): Promise<PickedFile[] | null> {
     input.type = 'file';
     input.multiple = true;
     input.accept = accept;
+    let settled = false;
+    const finish = (v: PickedFile[] | null): void => {
+      if (settled) return;
+      settled = true;
+      resolve(v);
+    };
     input.onchange = async () => {
       const files = Array.from(input.files ?? []);
-      if (!files.length) return resolve(null);
+      if (!files.length) return finish(null);
       const out: PickedFile[] = [];
       for (const f of files) out.push({ name: f.name, data: await f.arrayBuffer() });
-      resolve(out);
+      finish(out);
     };
-    window.addEventListener('focus', () => setTimeout(() => resolve(null), 400), { once: true });
+    input.addEventListener('cancel', () => finish(null), { once: true });
+    window.addEventListener('focus', () => setTimeout(() => finish(null), 500), { once: true });
     input.click();
   });
 }
@@ -173,11 +194,18 @@ export const browserPlatform: Platform = {
       const input = document.createElement('input');
       input.type = 'file';
       input.accept = '.artmatic,application/zip';
+      let settled = false;
+      const finish = (v: { name: string; blob: Blob } | null): void => {
+        if (settled) return;
+        settled = true;
+        resolve(v);
+      };
       input.onchange = () => {
         const f = input.files?.[0];
-        resolve(f ? { name: f.name, blob: f } : null);
+        finish(f ? { name: f.name, blob: f } : null);
       };
-      window.addEventListener('focus', () => setTimeout(() => resolve(null), 400), { once: true });
+      input.addEventListener('cancel', () => finish(null), { once: true });
+      window.addEventListener('focus', () => setTimeout(() => finish(null), 500), { once: true });
       input.click();
     }),
 
@@ -298,7 +326,7 @@ export const browserPlatform: Platform = {
    */
   async saveStream(opts): Promise<SaveStream | null> {
     const picker = savePicker();
-    if (!picker) return null;
+    if (!picker) return openOpfsTempSaveStream(opts);
     let handle: SaveHandleLike;
     try {
       handle = await picker({
@@ -331,3 +359,93 @@ export const browserPlatform: Platform = {
     };
   },
 };
+
+const OPFS_TMP_EXPORTS_DIR = '.tmp-exports';
+const OPFS_MIN_FREE_BYTES = 16 * 1024 * 1024;
+
+/** 清理上次异常退出遗留的 OPFS 临时导出文件。 */
+export async function cleanupTempExports(): Promise<void> {
+  const storage = (navigator as Navigator & {
+    storage?: { getDirectory?: () => Promise<FileSystemDirectoryHandle> };
+  }).storage;
+  if (!storage?.getDirectory) return;
+  try {
+    const root = await storage.getDirectory();
+    const tmp = await root.getDirectoryHandle(OPFS_TMP_EXPORTS_DIR);
+    const entries: string[] = [];
+    const ex = tmp as FileSystemDirectoryHandle & {
+      keys?: () => AsyncIterable<string>;
+      values?: () => AsyncIterable<FileSystemHandle>;
+    };
+    if (ex.keys) {
+      for await (const k of ex.keys()) entries.push(k);
+    } else if (ex.values) {
+      for await (const h of ex.values()) entries.push(h.name);
+    }
+    for (const name of entries) {
+      await tmp.removeEntry(name, { recursive: true }).catch(() => {});
+    }
+  } catch {
+    /* 目录不存在或无权限时静默忽略 */
+  }
+}
+
+async function openOpfsTempSaveStream(opts: {
+  suggestedName: string;
+}): Promise<SaveStream | null> {
+  const storage = (navigator as Navigator & {
+    storage?: {
+      getDirectory?: () => Promise<FileSystemDirectoryHandle>;
+      estimate?: () => Promise<{ usage?: number; quota?: number }>;
+    };
+  }).storage;
+  if (!storage?.getDirectory) return null;
+  try {
+    if (storage.estimate) {
+      const est = await storage.estimate();
+      if (
+        typeof est.quota === 'number' &&
+        typeof est.usage === 'number' &&
+        est.quota - est.usage < OPFS_MIN_FREE_BYTES
+      ) {
+        return null;
+      }
+    }
+    const root = await storage.getDirectory();
+    const tmpDir = await root.getDirectoryHandle(OPFS_TMP_EXPORTS_DIR, { create: true });
+    const tmpName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.tmp`;
+    const fh = await tmpDir.getFileHandle(tmpName, { create: true });
+    const w = await fh.createWritable();
+    let closed = false;
+    const removeTmp = (): void => {
+      void tmpDir.removeEntry(tmpName).catch(() => {});
+    };
+    return {
+      name: opts.suggestedName,
+      writable: w as unknown as WritableStream,
+      write: async (data) => {
+        await w.write(data as never);
+      },
+      close: async () => {
+        if (closed) return;
+        closed = true;
+        await w.close();
+        const file = await fh.getFile();
+        await browserPlatform.download(file, opts.suggestedName);
+        setTimeout(removeTmp, 15_000);
+      },
+      abort: async (reason) => {
+        if (closed) return;
+        closed = true;
+        try {
+          if (w.abort) await w.abort(reason);
+          else await w.close();
+        } finally {
+          removeTmp();
+        }
+      },
+    };
+  } catch {
+    return null;
+  }
+}

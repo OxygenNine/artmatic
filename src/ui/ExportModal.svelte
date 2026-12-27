@@ -36,6 +36,7 @@
     totalFrames,
     type Mp4Availability,
   } from './export';
+  import type { Mp4AudioCodec } from '../exporters/mp4-sink';
   import { tr } from '../i18n/index.svelte';
 
   interface Props {
@@ -114,19 +115,33 @@
    * 真点下去时 `exportMp4` 会自己再探一次，并以底栏提示收场。
    */
   let mp4 = $state<Mp4Availability | { kind: 'checking' }>({ kind: 'checking' });
+  let mp4AudioCodec = $state<Mp4AudioCodec>('aac');
   $effect(() => {
     // 探测与 coded area 相关，跟着工程分辨率走（`res` 是响应式派生）。
     void res.w;
     void res.h;
     let live = true;
     void probeMp4Availability().then((a) => {
-      if (live) mp4 = a;
+      if (!live) return;
+      mp4 = a;
+      if (a.kind === 'ok') {
+        if (!a.audio.aac && a.audio.opus && mp4AudioCodec === 'aac') {
+          mp4AudioCodec = 'opus';
+        } else if (a.audio.aac && !a.audio.opus && mp4AudioCodec === 'opus') {
+          mp4AudioCodec = 'aac';
+        }
+      }
     });
     return () => {
       live = false;
     };
   });
   const mp4Blocked = $derived(mp4.kind === 'no-webcodecs' || mp4.kind === 'no-h264');
+  const audioCodecOptions = $derived<SelectOption<Mp4AudioCodec>[]>([
+    { value: 'aac', label: 'AAC', disabled: mp4.kind === 'ok' && !mp4.audio.aac },
+    { value: 'opus', label: 'Opus', disabled: mp4.kind === 'ok' && !mp4.audio.opus },
+  ]);
+  const noAacFallback = $derived(mp4.kind === 'ok' && !mp4.audio.aac && mp4.audio.opus);
 
   /**
    * 工程带脚本、总开关却关着 —— 导出的是一份**没有脚本效果的静态版**。
@@ -351,6 +366,26 @@
       </div>
     </div>
 
+    <div class="exp-mp4-opts">
+      <span class="exp-lbl">{tr('app.exportAudioCodec')}</span>
+      <div class="exp-mp4-sel">
+        <Select
+          value={mp4AudioCodec}
+          options={audioCodecOptions}
+          ariaLabel={tr('app.exportAudioCodec')}
+          testid="export-audio-codec"
+          optionTestidPrefix="export-audio-codec-opt"
+          disabled={mp4Blocked}
+          onchange={(v) => (mp4AudioCodec = v)}
+        />
+      </div>
+      {#if noAacFallback}
+        <span class="exp-audio-note" data-testid="export-audio-no-aac">
+          {tr('app.exportAudioNoAac')}
+        </span>
+      {/if}
+    </div>
+
     <div class="exp-actions">
       <div class="exp-action">
         <Button
@@ -403,7 +438,7 @@
           size="lg"
           testid="export-mp4"
           disabled={mp4Blocked}
-          onclick={() => void exportMp4(name, trackSel || undefined)}
+          onclick={() => void exportMp4(name, trackSel || undefined, { audioCodec: mp4AudioCodec })}
         />
         <p class="exp-hint" data-testid="export-mp4-hint">
           {#if mp4.kind === 'no-h264'}
@@ -411,7 +446,7 @@
           {:else if mp4.kind === 'no-webcodecs'}
             {tr('app.exportMp4Unsupported')}
           {:else}
-            {tr('app.exportMp4Hint', { size: mp4Size })}
+            {tr('app.exportMp4Hint', { codec: mp4AudioCodec.toUpperCase(), size: mp4Size })}
             {#if mp4.kind === 'ok' && mp4.software}
               <span class="exp-hint-soft" data-testid="export-mp4-software">
                 {tr('app.exportMp4Software')}
@@ -461,6 +496,27 @@
   }
   .exp-track-sel :global(.sel) {
     width: 100%;
+  }
+  .exp-mp4-opts {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+    margin-bottom: var(--sp-5);
+  }
+  .exp-mp4-opts .exp-lbl {
+    width: 84px;
+    flex-shrink: 0;
+  }
+  .exp-mp4-sel {
+    width: 120px;
+    flex-shrink: 0;
+  }
+  .exp-mp4-sel :global(.sel) {
+    width: 100%;
+  }
+  .exp-audio-note {
+    font-size: var(--fs-xs);
+    color: var(--text-muted);
   }
   /*
    * GIF 参数行。与下面三个导出按钮之间划一条线：上面是「选参数」，

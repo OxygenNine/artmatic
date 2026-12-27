@@ -601,7 +601,12 @@ export function adoptFileHandle(fh: FileSystemFileHandle): FsFileHandle {
   return wrapNativeFile(fh);
 }
 
-function wrapNativeFile(fh: FileSystemFileHandle): FsFileHandle {
+/** 判断是否为磁盘/配额超限错误（Firefox 中仍为 DOMException，不能用 instanceof）。 */
+export function isQuotaExceededError(e: unknown): boolean {
+  return (e as { name?: string } | null)?.name === 'QuotaExceededError';
+}
+
+function wrapNativeFile(fh: FileSystemFileHandle, lockKey?: string): FsFileHandle {
   return {
     name: fh.name,
     async get() {
@@ -619,36 +624,83 @@ function wrapNativeFile(fh: FileSystemFileHandle): FsFileHandle {
     },
     async openWrite(opts) {
       const want = { keepExistingData: opts?.keepExistingData ?? false, mode: opts?.mode ?? 'exclusive' };
+      let releaseLock: (() => void) | null = null;
+      const unlock = (): void => {
+        const fn = releaseLock;
+        releaseLock = null;
+        fn?.();
+      };
+      // OPFS 在 Firefox 上对 exclusive 锁语义不一，配合 Web Locks 维持跨标签页互斥写。
+      if (lockKey && typeof navigator !== 'undefined' && navigator.locks?.request) {
+        let acquired = false;
+        await new Promise<void>((resolveReady, rejectReady) => {
+          void navigator.locks
+            .request(`artmatic-write:${lockKey}`, { ifAvailable: true }, async (lock) => {
+              if (!lock) {
+                rejectReady(new DOMException('File is locked by another writer', 'NoModificationAllowedError'));
+                return;
+              }
+              acquired = true;
+              await new Promise<void>((done) => {
+                releaseLock = done;
+                resolveReady();
+              });
+            })
+            .catch((err) => {
+              if (!acquired) rejectReady(err);
+            });
+        });
+      }
+
+      let w: FileSystemWritableFileStream;
       try {
-        const w = await fh.createWritable(want as never);
-        return {
-          write: (d) => w.write(d as never),
-          close: () => w.close(),
-          abort: (r) => w.abort(r),
-        };
+        w = await fh.createWritable(want as never);
       } catch (e) {
         // WebIDL 字典的未知成员本应被忽略，但旧版实现有抛 TypeError 的先例。
         // **只认 TypeError 降级**：把「已经有 writer」这类真错误一起吞掉的话，
         // 多标签页并发写就会退化成静默互相覆盖。
-        if (!(e instanceof TypeError)) throw e;
-        const w = await fh.createWritable({ keepExistingData: want.keepExistingData } as never);
-        return {
-          write: (d) => w.write(d as never),
-          close: () => w.close(),
-          abort: (r) => w.abort(r),
-        };
+        if (!(e instanceof TypeError)) {
+          unlock();
+          throw e;
+        }
+        try {
+          w = await fh.createWritable({ keepExistingData: want.keepExistingData } as never);
+        } catch (err) {
+          unlock();
+          throw err;
+        }
       }
+
+      return {
+        write: (d) => w.write(d as never),
+        close: async () => {
+          try {
+            await w.close();
+          } finally {
+            unlock();
+          }
+        },
+        abort: async (r) => {
+          try {
+            await w.abort(r);
+          } finally {
+            unlock();
+          }
+        },
+      };
     },
   };
 }
 
-function wrapNativeDir(dir: FileSystemDirectoryHandle): NativeBackedDir {
+function wrapNativeDir(dir: FileSystemDirectoryHandle, lockPrefix?: string): NativeBackedDir {
+  const childLock = (name: string): string | undefined =>
+    lockPrefix ? `${lockPrefix}/${name}` : undefined;
   return {
     name: dir.name,
     native: true,
     raw: dir,
-    openFile: async (name, opts) => wrapNativeFile(await dir.getFileHandle(name, opts)),
-    openDir: async (name, opts) => wrapNativeDir(await dir.getDirectoryHandle(name, opts)),
+    openFile: async (name, opts) => wrapNativeFile(await dir.getFileHandle(name, opts), childLock(name)),
+    openDir: async (name, opts) => wrapNativeDir(await dir.getDirectoryHandle(name, opts), childLock(name)),
     remove: (name, opts) => dir.removeEntry(name, opts),
     list: async () => {
       const out: FsEntryInfo[] = [];
@@ -669,13 +721,69 @@ function wrapNativeDir(dir: FileSystemDirectoryHandle): NativeBackedDir {
   };
 }
 
-/** OPFS 根。无需授权、无需用户手势 —— E2E 与 dev 用它当真实文件系统。 */
+/** 是否支持 OPFS（navigator.storage.getDirectory）。 */
+export function hasOpfs(): boolean {
+  return (
+    typeof navigator !== 'undefined' &&
+    typeof (navigator as Navigator & { storage?: { getDirectory?: unknown } }).storage?.getDirectory ===
+      'function'
+  );
+}
+
+/** 是否运行在无 FSA 选择器、由 OPFS 托管工程目录的模式（如 Firefox 130+）。 */
+export function isManagedOpfsMode(hasPlatformFs: boolean): boolean {
+  return !hasPlatformFs && !hasDirectoryPicker() && hasOpfs();
+}
+
+/** 清洗 OPFS 托管工程目录名（纯函数）。 */
+export function sanitizeOpfsDirName(name: string): string {
+  const cleaned = name
+    .replace(new RegExp('[\\\\/:*?"<>|\\u0000-\\u001f]+', 'g'), '-')
+    .replace(/^\.+/, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 48);
+  return cleaned || 'project';
+}
+
+export const OPFS_PROJECTS_DIR = 'projects';
+export const OPFS_PROJECTS_KEY_PREFIX = 'opfs:projects/';
+
+/** OPFS 根。无需授权、无需用户手势 —— E2E、dev 与无 FSA 浏览器用它当真实文件系统。 */
 export async function opfsRoot(): Promise<NativeBackedDir> {
   const storage = (navigator as Navigator & {
     storage?: { getDirectory?: () => Promise<FileSystemDirectoryHandle> };
   }).storage;
   if (!storage?.getDirectory) throw new Error('此环境不支持 OPFS（navigator.storage.getDirectory）');
-  return wrapNativeDir(await storage.getDirectory());
+  return wrapNativeDir(await storage.getDirectory(), 'opfs');
+}
+
+/** OPFS 托管工程目录根（`projects/`）。 */
+export async function opfsProjectsRoot(): Promise<NativeBackedDir> {
+  const root = await opfsRoot();
+  return (await root.openDir(OPFS_PROJECTS_DIR, { create: true })) as NativeBackedDir;
+}
+
+/** 在 OPFS `projects/` 下创建一个唯一的托管工程目录。 */
+export async function createManagedProjectDir(name: string): Promise<{
+  dir: NativeBackedDir;
+  raw: FileSystemDirectoryHandle;
+  key: string;
+}> {
+  const parent = await opfsProjectsRoot();
+  const base = sanitizeOpfsDirName(name);
+  const existing = new Set((await parent.list().catch(() => [])).map((e) => e.name));
+  const suffix =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID().slice(0, 8)
+      : Math.random().toString(36).slice(2, 10);
+  let dirName = `${base}-${suffix}`;
+  while (existing.has(dirName)) {
+    dirName = `${base}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+  const dir = (await parent.openDir(dirName, { create: true })) as NativeBackedDir;
+  return { dir, raw: dir.raw as FileSystemDirectoryHandle, key: `${OPFS_PROJECTS_KEY_PREFIX}${dirName}` };
 }
 
 /** 是否具备 FSA 目录选择器（Chrome/Edge 有，Firefox/Safari 没有）。 */
@@ -717,8 +825,8 @@ export async function pickDirectory(opts: PickDirOptions = {}): Promise<PickedDi
 }
 
 /** 用 IndexedDB 里取回的原生句柄重新包一层。 */
-export function adoptNativeDir(raw: unknown): NativeBackedDir {
-  return wrapNativeDir(raw as FileSystemDirectoryHandle);
+export function adoptNativeDir(raw: unknown, lockPrefix?: string): NativeBackedDir {
+  return wrapNativeDir(raw as FileSystemDirectoryHandle, lockPrefix);
 }
 
 export type PermissionStateName = 'granted' | 'denied' | 'prompt';
