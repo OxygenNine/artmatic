@@ -198,13 +198,13 @@
     {
       "item": "buildAnthropicBody",
       "reviewed": true,
-      "intent": "构造 Anthropic 流式请求体：合并系统提示、序列化消息并打尾部缓存断点，确保必填 max_tokens（缺省 8192）满足思考预算下界，并按提供商→模型→请求级叠加扩展参数。",
+      "intent": "构造 Anthropic 流式请求体：通过 effectiveModelName 处理 stripPrefix、合并系统提示、序列化消息并打尾部缓存断点，确保必填 max_tokens（缺省 8192）满足思考预算下界，并按提供商→模型→请求级叠加扩展参数。",
       "source_span": [
         321,
-        344
+        346
       ],
       "tree_path": "fn.buildAnthropicBody",
-      "source_hash": "sha256:f496b52a4eb8b4ad441fa827c5abf8afdeb0779eb9222ad9a53dc22b8a8343d4",
+      "source_hash": "sha256:45401c9a3909a9c441c19c0dafbba5ed01050425007af89cd19e233557b2454b",
       "source_anchor": "export function buildAnthropicBody({ config, provider, messages, tools }: BuildBodyArgs): Record<string, unknown> {"
     },
     {
@@ -212,11 +212,11 @@
       "reviewed": true,
       "intent": "Anthropic Messages 协议适配器，负责该协议下的端点解析、请求头合成、请求体构建、流式归约与 HTTP 错误分类。",
       "source_span": [
-        346,
-        371
+        348,
+        368
       ],
-      "tree_path": "method.headers",
-      "source_hash": "sha256:62fa16d22e9b8b2a86c5c92751c54db94a35f46133ed007dd080b990c4e03e6f",
+      "tree_path": "method.classify",
+      "source_hash": "sha256:64ac8090c96ae2f966bfc62b01104ee27d26f0da0e050d13cb6dd2f8dc9f22d2",
       "source_anchor": "export const anthropicAdapter: ProtocolAdapter = {"
     },
     {
@@ -224,8 +224,8 @@
       "reviewed": true,
       "intent": "按基础地址、提供商定义与模型规则解析 Anthropic 目标请求 URL。",
       "source_span": [
-        349,
-        351
+        351,
+        353
       ],
       "tree_path": "method.endpoint",
       "source_hash": "sha256:d4298a6b2157e500fda44923ef664e43bfd12ef8ca7e95ad635d6e2461d14cb4",
@@ -234,13 +234,13 @@
     {
       "item": "headers",
       "reviewed": true,
-      "intent": "合并 JSON Content-Type、鉴权头及提供商与模型级覆写头（null 删除同名键）。",
+      "intent": "委托 resolveAuthHeaders 合并 JSON Content-Type、主鉴权、提供商头、可选上游鉴权及模型级覆写头（null 删除同名键）。",
       "source_span": [
-        353,
-        360
+        355,
+        357
       ],
       "tree_path": "method.headers",
-      "source_hash": "sha256:726c5e16f74b831e07750de015a00b92ec7b587410b1755dc487c9413512d609",
+      "source_hash": "sha256:4244d3b6530bf7923c611d952bcca4ecfd621e52baae747c52d57da60c7528ac",
       "source_anchor": "  headers(config: LlmConfig, def: ProviderDef, model: string): Record<string, string> {"
     },
     {
@@ -248,8 +248,8 @@
       "reviewed": true,
       "intent": "创建绑定提供商与模型上下文的 Anthropic 流式响应归约器。",
       "source_span": [
-        364,
-        366
+        361,
+        363
       ],
       "tree_path": "method.createReducer",
       "source_hash": "sha256:1e51047a144155e74f5887e89725dd614633a8ad624154ccdb14a0afa6a76c8f",
@@ -260,8 +260,8 @@
       "reviewed": true,
       "intent": "将非 2xx HTTP 状态码与响应体归类为统一 LlmError。",
       "source_span": [
-        368,
-        370
+        365,
+        367
       ],
       "tree_path": "method.classify",
       "source_hash": "sha256:f7ba1d371c87b7064336cc09be25aea99b785e3ae1a5a0ef2f59f93e10b9ea09",

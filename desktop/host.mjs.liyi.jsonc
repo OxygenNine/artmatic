@@ -52,13 +52,13 @@
     {
       "item": "handleLlmProxy",
       "reviewed": true,
-      "intent": "代理 /__llm/* 请求：仅放行 GET/POST，校验目标 origin 与上游一致以防路径逃逸；仅透传白名单头并以 no-store 流式转发上游响应。",
+      "intent": "代理 /__llm/* 请求：仅放行 GET/POST，传递 parsed.search 构造目标 URL 并校验 origin 与上游一致以防路径逃逸；仅透传白名单头并以 no-store 流式转发上游响应。",
       "source_span": [
         127,
         166
       ],
       "tree_path": "fn.handleLlmProxy",
-      "source_hash": "sha256:5707740c16b6bc7bb3563346373952cc2bb1c8d9674f1e11ad5ac3a69bb53291",
+      "source_hash": "sha256:8ddfa1c1480b16ad374a6c640e925a9d510bb21315b90f31cbfbc755111623bf",
       "source_anchor": "export async function handleLlmProxy(request) {"
     },
     {

@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/agent/llm/protocol/gemini-stream.ts",
+  "specs": [
+    {
+      "item": "pushTextPart",
+      "reviewed": true,
+      "intent": "合并相邻且均无 thoughtSignature、thought 标志一致的文本或思考分片，否则追加独立 GeminiPart 以保留签名边界。",
+      "source_span": [
+        54,
+        75
+      ],
+      "tree_path": "fn.pushTextPart",
+      "source_hash": "sha256:b31e6fb72289c09f2033f97c683a471898265ebcb2d8c464fa4194e495278db1",
+      "source_anchor": "function pushTextPart("
+    },
+    {
+      "item": "createGeminiReducer",
+      "reviewed": true,
+      "intent": "解析 Gemini 原生 streamGenerateContent?alt=sse JSON 帧：分发 thought/text 增量与 functionCall 开始事件，完整保留 thoughtSignature 与原 part 顺序供下一轮回传，映射 usageMetadata（含 cachedContentTokenCount）到 LlmUsage，并将流内 error 经 classifyStreamError 抛出。",
+      "source_span": [
+        77,
+        190
+      ],
+      "tree_path": "fn.createGeminiReducer",
+      "source_hash": "sha256:11a4259dc82110b04a8f415672577bcba2b055b762c463d10e103a3eb9903b30",
+      "source_anchor": "export function createGeminiReducer("
+    },
+    {
+      "item": "attachSignature",
+      "reviewed": true,
+      "intent": "将仅含 thoughtSignature 的尾部 part 附着到前一个尚无签名的 part 上，否则作为独立签名 part 追加进 rawParts。",
+      "source_span": [
+        192,
+        199
+      ],
+      "tree_path": "fn.attachSignature",
+      "source_hash": "sha256:8335bc3d84e45848df992417a0a900b886c07aa4b1cc5cf7ea2e433eacb9c9bc",
+      "source_anchor": "function attachSignature(parts: GeminiPart[], sig: string): void {"
+    }
+  ]
+}

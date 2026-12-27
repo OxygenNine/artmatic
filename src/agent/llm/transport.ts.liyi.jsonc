@@ -144,15 +144,27 @@
       "source_anchor": "export function planTransports(config: LlmConfig, def: ProviderDef): TransportPlan[] {"
     },
     {
+      "item": "hasCredentials",
+      "reviewed": true,
+      "intent": "判断凭证是否充足：主 apiKey 非空，或 keyOptional 为真的提供商填写了 upstreamApiKey。",
+      "source_span": [
+        202,
+        205
+      ],
+      "tree_path": "fn.hasCredentials",
+      "source_hash": "sha256:c63fd5402b9c78dbb9daaf389f5141e434138da7dae23486f9a8ab6cfd682941",
+      "source_anchor": "export function hasCredentials(config: LlmConfig, def: ProviderDef): boolean {"
+    },
+    {
       "item": "auxPlans",
       "reviewed": true,
-      "intent": "为附加 API 绝对路径生成直连与代理候选传输计划，与 planTransports 保持相同的 stock 代理准入规则。",
+      "intent": "为附加 API 绝对路径生成直连与代理候选传输计划；与 planTransports 一致，允许 stock 或空 baseUrl 的动态上游（附带 upstream 头）走代理。",
       "source_span": [
-        201,
-        211
+        207,
+        222
       ],
       "tree_path": "fn.auxPlans",
-      "source_hash": "sha256:2265a3831b03130453bcae0f7b7e421e477d14da02611f36d0af67dde6c55018",
+      "source_hash": "sha256:190b5eb33dc095cb702208ef2a872787ac5f17e3917ba151e1a73314ff1c767e",
       "source_anchor": "export function auxPlans(config: LlmConfig, def: ProviderDef, path: string): TransportPlan[] {"
     },
     {
@@ -160,8 +172,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        217,
-        220
+        228,
+        231
       ],
       "tree_path": "fn.resetTransportPreference",
       "source_hash": "sha256:9f8c7e7a07eda8a862ea50d44cbfe07c7db2a8f1f1bbe14fc05155424e573334",
@@ -172,8 +184,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        239,
-        241
+        250,
+        252
       ],
       "tree_path": "fn.markProxyDead",
       "source_hash": "sha256:65a4342c4fc9279c6516d39c0e83f08f5233422b7e84f8baba58ab4c3c0ca312",
@@ -184,8 +196,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        244,
-        247
+        255,
+        258
       ],
       "tree_path": "fn.resetProxyMemory",
       "source_hash": "sha256:8f63ca4887d1b91d06d81c6bc692f6bfe18b25a291aabe4ce54fb534d59b4033",
@@ -196,8 +208,8 @@
       "reviewed": true,
       "intent": "通过 GET <proxyPath>/__probe 的响应 content-type 是否含 json 探测同源代理是否存在，并按路径缓存 Promise 结果。",
       "source_span": [
-        260,
-        275
+        271,
+        286
       ],
       "tree_path": "fn.proxyUsable",
       "source_hash": "sha256:fe4c297b6686603553d77a93535c230ed15c01a4cccad39ff5c5323115c2b524",
@@ -208,8 +220,8 @@
       "reviewed": true,
       "intent": "从候选传输计划中剔除已标记不可用的同源代理路径。",
       "source_span": [
-        278,
-        281
+        289,
+        292
       ],
       "tree_path": "fn.usablePlans",
       "source_hash": "sha256:02870234ae2b018fb1f8db5aa6d238f63344cfbcdf656a28d3561f5737978f9b",
@@ -220,8 +232,8 @@
       "reviewed": true,
       "intent": "过滤已知死代理，并在候选含代理时执行一次 proxyUsable 探测以剔除不可用代理计划。",
       "source_span": [
-        289,
-        297
+        300,
+        308
       ],
       "tree_path": "fn.livePlans",
       "source_hash": "sha256:ff21881366478c33bbe256c5e7e8c5f80d59059d22c19417b0c13693e6cae56b",
@@ -232,8 +244,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        300,
-        302
+        311,
+        313
       ],
       "tree_path": "fn.proxyHeaders",
       "source_hash": "sha256:f86be2931c13513b2d05ceeb9765325ba798f32403083cf0ac283acef3469933",
@@ -244,8 +256,8 @@
       "reviewed": true,
       "intent": "根据本次强制优先或历史 preferProxy 记忆，将 proxy 计划重排到 direct 之前。",
       "source_span": [
-        305,
-        308
+        316,
+        319
       ],
       "tree_path": "fn.orderPlans",
       "source_hash": "sha256:b00f02b1f819ccfb08e7917363ecaa02352b583870fe679adfcd162764ff6efd",
@@ -254,13 +266,13 @@
     {
       "item": "providerFetch",
       "reviewed": true,
-      "intent": "附加 API 请求入口：校验 key 与可用传输计划，依次尝试直连与代理；将非 2xx 归一为 LlmError、拦截伪装成 200 HTML 的 SPA 回落并标记死代理，仅在网络/服务端错误且有备用代理时自动降级换路。",
+      "intent": "附加 API 请求入口：经 resolveProviderDef 与 hasCredentials 校验，依次尝试直连与代理；将非 2xx 归一为 LlmError、拦截伪装成 200 HTML 的 SPA 回落并标记死代理，仅在网络/服务端错误且有备用代理时自动降级换路。",
       "source_span": [
-        319,
-        370
+        330,
+        381
       ],
       "tree_path": "fn.providerFetch",
-      "source_hash": "sha256:8616a0d1533ae1cb8d38a2fd15dd6802cd76ce1319e43015bc38c820713379c1",
+      "source_hash": "sha256:3fbdb30a14b65161a032a3dd9f2ac77792dfbd498561e0e528216725052f5ff1",
       "source_anchor": "export async function providerFetch("
     },
     {
@@ -268,8 +280,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        380,
-        382
+        391,
+        393
       ],
       "tree_path": "fn.reconnectDelay",
       "source_hash": "sha256:b33696ebb9201f4947a6ce75f50b8066e4350ccd4c22ae3e4fd81c145bdfd38a",
@@ -280,8 +292,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        385,
-        387
+        396,
+        398
       ],
       "tree_path": "fn.isTransportFailure",
       "source_hash": "sha256:e43ddcf5e554e163cdf542e5e9fbc59d46adb053d4671c9d563f9b985d42ad04",
@@ -292,8 +304,8 @@
       "reviewed": true,
       "intent": "仅当尚未输出任何文本/推理字节且错误属于 network/server 传输故障时允许重连。",
       "source_span": [
-        400,
-        402
+        411,
+        413
       ],
       "tree_path": "fn.shouldReconnect",
       "source_hash": "sha256:b728a57b6d649ca54fda39d723e77c0f35b182259935b4bcd29c9e68df7fab83",
@@ -304,8 +316,8 @@
       "reviewed": true,
       "intent": "可被 AbortSignal 立即中断的退避等待函数，中止时抛出 LlmError('cancelled')。",
       "source_span": [
-        405,
-        422
+        416,
+        433
       ],
       "tree_path": "fn.sleep",
       "source_hash": "sha256:81ce6b63e5efde3e27d7504021dc4d0816572413a89cce660e7f455a41b76255",
@@ -316,8 +328,8 @@
       "reviewed": true,
       "intent": "检查响应 content-type 是否缺省或包含 event-stream/ndjson，用于拦截 HTML 回落页。",
       "source_span": [
-        426,
-        431
+        437,
+        442
       ],
       "tree_path": "fn.looksLikeStream",
       "source_hash": "sha256:30f1e42046f440dc5e1c783d7ad9d2e521bd03fa587d5a86a9472fa0ed8b9ac0",
@@ -328,8 +340,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        434,
-        436
+        445,
+        447
       ],
       "tree_path": "fn.isHtml",
       "source_hash": "sha256:7fa82c31517fef574006f83d7ef9bad50a85ced7eb7c5dadb3cf11e1a7e10486",
@@ -340,8 +352,8 @@
       "reviewed": true,
       "intent": "执行单次流式 POST 请求：以可续期计时器监控首字节（first-byte）与流间静默（stream），校验流式响应头并标记死代理，使用 SSE 解析器与协议归约器消费响应体直至结束。",
       "source_span": [
-        444,
-        553
+        455,
+        564
       ],
       "tree_path": "fn.once",
       "source_hash": "sha256:949b5f669c6d4453b910a9f181089c8931479cb1f6be66ed2db49d0d087ecf1d",
@@ -350,13 +362,13 @@
     {
       "item": "streamChat",
       "reviewed": true,
-      "intent": "流式对话总入口：校验 key 与端点，执行一次内联图字节裁剪后一次性序列化请求体以保前缀缓存；在零输出传输失败时支持直连→代理同轮降级及最多 3 次指数退避重连。",
+      "intent": "流式对话总入口：经 resolveProviderDef 与 hasCredentials 校验端点与凭证，执行一次内联图字节裁剪后一次性序列化请求体以保前缀缓存；在零输出传输失败时支持直连→代理同轮降级及最多 3 次指数退避重连。",
       "source_span": [
-        557,
-        650
+        568,
+        660
       ],
       "tree_path": "fn.streamChat",
-      "source_hash": "sha256:d56f8bbcbd3b0ea85133e611808ef6bc72dca04316b10fbb5d35767fdeab5569",
+      "source_hash": "sha256:94413041f661fe8e69b624bf22d877d985d98f881375b944a1495fa5f2138311",
       "source_anchor": "export async function streamChat("
     },
     {
@@ -364,8 +376,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        653,
-        653
+        663,
+        663
       ],
       "source_hash": "sha256:c2a5d8046795d24918b6f9661140fa1cc93fefbbfeee47783e2d16e9bd1cf4ce",
       "source_anchor": "export { PROVIDER_BY_ID };"

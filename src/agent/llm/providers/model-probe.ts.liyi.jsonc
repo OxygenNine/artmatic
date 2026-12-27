@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/agent/llm/providers/model-probe.ts",
+  "specs": [
+    {
+      "item": "probeCacheKey",
+      "reviewed": true,
+      "intent": "按 providerId、去尾斜杠并小写的 baseUrl、protocol 与 endpointMode 生成稳定缓存键，隔离不同端点与协议的上游探测结果。",
+      "source_span": [
+        26,
+        30
+      ],
+      "tree_path": "fn.probeCacheKey",
+      "source_hash": "sha256:9568314965b75fb33fec9536e59b26f54f9cee722a8618c18ed9fc55a3f08196",
+      "source_anchor": "export function probeCacheKey("
+    },
+    {
+      "item": "modelsEndpointTail",
+      "reviewed": true,
+      "intent": "生成 /models 探测路径与查询串：Gemini 剥除对话流式专用的 alt 参数并补 pageSize=100，Anthropic 补 limit=100，其余按 modelsPath 与 def.query 拼接。",
+      "source_span": [
+        39,
+        49
+      ],
+      "tree_path": "fn.modelsEndpointTail",
+      "source_hash": "sha256:97a10b2a8848845022fdd8fb1117474ce3329c9a63afdf1c7501a735c8612075",
+      "source_anchor": "export function modelsEndpointTail(def: ProviderDef): string {"
+    },
+    {
+      "item": "modelsHeaders",
+      "reviewed": true,
+      "intent": "复用 resolveAuthHeaders 生成 GET /models 请求头，设 Accept: application/json 且不带 Content-Type。",
+      "source_span": [
+        52,
+        54
+      ],
+      "tree_path": "fn.modelsHeaders",
+      "source_hash": "sha256:aaddf7bfbd358ebb629535897eaaf7e6b462ec9726a585dfbd19a85e62e3c137",
+      "source_anchor": "export function modelsHeaders(config: LlmConfig, def: ProviderDef): Record<string, string> {"
+    },
+    {
+      "item": "parseProbedModels",
+      "reviewed": true,
+      "intent": "解析 OpenAI/Anthropic {data}、Gemini {models}（剥除 models/ 前缀并过滤非 generateContent）及裸数组，去重保序返回模型 id 列表；坏输入返回空数组不抛错。",
+      "source_span": [
+        75,
+        123
+      ],
+      "tree_path": "fn.parseProbedModels",
+      "source_hash": "sha256:166cf0154b3ee996ef5f3407e19652a12ab595f271421827a5fde92dec1bc054",
+      "source_anchor": "export function parseProbedModels(payload: unknown, protocol: ProtocolId): string[] {"
+    },
+    {
+      "item": "probeProviderModels",
+      "reviewed": true,
+      "intent": "经 resolveProviderDef 与 providerFetch（复用直连→代理回落）请求上游 /models 并解析返回模型列表。",
+      "source_span": [
+        126,
+        138
+      ],
+      "source_hash": "sha256:db715de6e24e0492ea526dcbdb7511924e2de5aaa5a092e17b18e145e45854ed",
+      "source_anchor": "export async function probeProviderModels("
+    }
+  ]
+}

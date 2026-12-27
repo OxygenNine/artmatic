@@ -8,8 +8,8 @@
       "reviewed": true,
       "intent": "Agent 偏好本地存储结构版本号（当前为 4，表示按提供商拆分覆盖表），变更存储格式时必须递增以触发迁移。",
       "source_span": [
-        21,
-        21
+        23,
+        23
       ],
       "source_hash": "sha256:929cab6f28c84c95077074f48146eb101f5c42c3d96ee6e70ebeb61147e18126",
       "source_anchor": "export const PREFS_REV = 4;"
@@ -19,11 +19,11 @@
       "reviewed": true,
       "intent": "=self-doc",
       "source_span": [
-        23,
-        28
+        25,
+        36
       ],
       "tree_path": "interface.ProviderOverride",
-      "source_hash": "sha256:4e24bd1fa78e5ff304b14d0791ce23fc31594a13039022e1f9245dfbe187e460",
+      "source_hash": "sha256:7bf100453de2d37bcb64592407ff1678aeb80703a7bec6213b531224c3e85de1",
       "source_anchor": "export interface ProviderOverride {"
     },
     {
@@ -31,8 +31,8 @@
       "reviewed": true,
       "intent": "=self-doc",
       "source_span": [
-        31,
-        31
+        39,
+        39
       ],
       "tree_path": "type.AgentSendKey",
       "source_hash": "sha256:1df0ff5fa4d1ca727fd69c04fc3a69f75c947a5298ac1de81864f66fe95e0320",
@@ -43,8 +43,8 @@
       "reviewed": true,
       "intent": "Agent 面板偏好结构，约束当前提供商、按提供商覆盖配置、采样与步数上限、权限及交互开关。",
       "source_span": [
-        33,
-        67
+        41,
+        75
       ],
       "tree_path": "interface.AgentPrefs",
       "source_hash": "sha256:835fe393b149998805ebcccecb5ae1a286381afac8c6a5d29d1547b91ce6111e",
@@ -55,8 +55,8 @@
       "reviewed": true,
       "intent": "返回默认 Agent 偏好：启用截图回传、媒体池确认与子代理，关闭自动审查与仅内存模式，步数上限 200，模式为 wish，Enter 发送。",
       "source_span": [
-        69,
-        84
+        77,
+        92
       ],
       "tree_path": "fn.defaultPrefs",
       "source_hash": "sha256:1a9e9b215bd4da2eed8287d1e05d50f71809d596fce41005c44757ad91318bdb",
@@ -67,8 +67,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        88,
-        90
+        96,
+        98
       ],
       "tree_path": "fn.isRecord",
       "source_hash": "sha256:63443d3788846f02e7357814ec8d0ced5ed908b1227c0a3c81346314113b442c",
@@ -79,8 +79,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        95,
-        97
+        103,
+        105
       ],
       "tree_path": "fn.text",
       "source_hash": "sha256:62dbbf8bb322c662cc056c0748193ffaae1ac157534ef7bdee01c490ca0609f4",
@@ -91,8 +91,8 @@
       "reviewed": true,
       "intent": "根据旧版 baseUrl 归一化并双向前缀匹配提供商注册表，优先最长前缀；空串回落默认提供商，未匹配返回 custom 防止密钥误发。",
       "source_span": [
-        107,
-        125
+        115,
+        133
       ],
       "tree_path": "fn.inferProviderId",
       "source_hash": "sha256:7194c296e7233348b23a68f9aa7befc23986bab29c1d222f9da8dff6ebe0b0f8",
@@ -103,8 +103,8 @@
       "reviewed": true,
       "intent": "按 prefs.providerId 查找提供商定义，未知 id 时必须回落到 custom 而非抛出异常。",
       "source_span": [
-        127,
-        129
+        135,
+        137
       ],
       "tree_path": "fn.providerOfPrefs",
       "source_hash": "sha256:2340f699309c4c63ff7dc97753d2e2a77968c251539d44a142aba66ba3bb47ef",
@@ -115,8 +115,8 @@
       "reviewed": true,
       "intent": "解析当前提供商的有效模型名，优先取用户覆盖项，缺省依次回落注册表首项或空串。",
       "source_span": [
-        132,
-        135
+        140,
+        143
       ],
       "tree_path": "fn.activeModel",
       "source_hash": "sha256:6fcd1bb33167e3699fe77cddca2c7807e0676c91a6d71590678865660fc849a9",
@@ -125,22 +125,82 @@
     {
       "item": "activeBaseUrl",
       "reviewed": true,
-      "intent": "解析当前提供商的有效 API 端点并剥除末尾斜杠，优先取用户覆盖项，缺省回落注册表默认端点。",
+      "intent": "解析当前提供商的有效 API 端点并剥除末尾斜杠，优先级为手动覆写 baseUrl > 自动拼接 assembleBaseUrl > 注册表默认端点。",
       "source_span": [
-        138,
-        141
+        183,
+        190
       ],
       "tree_path": "fn.activeBaseUrl",
-      "source_hash": "sha256:9d0bd35d9197a775fdfee41ec878777d8501ccf3c155deefdc3461aed38c98c4",
+      "source_hash": "sha256:2dc734902ebf7a0c6bc94f9fa466bde910391f8db33239b17a59e4f3eaa7564a",
       "source_anchor": "export function activeBaseUrl(prefs: AgentPrefs): string {"
+    },
+    {
+      "item": "activeProviderFields",
+      "reviewed": true,
+      "intent": "返回当前提供商的结构化字段字典，合并注册表 defaultValue 与用户覆盖值。",
+      "source_span": [
+        146,
+        159
+      ],
+      "tree_path": "fn.activeProviderFields",
+      "source_hash": "sha256:dbd2686fa893290091d6ba0faef9b686616e54112052166b16aab830aa5827df",
+      "source_anchor": "export function activeProviderFields(prefs: AgentPrefs): Record<string, string> {"
+    },
+    {
+      "item": "activeEndpointMode",
+      "reviewed": true,
+      "intent": "调用 resolveEndpointMode 解析当前提供商生效的端点模式（旧 Azure 域名自动识别为 classic）。",
+      "source_span": [
+        162,
+        166
+      ],
+      "tree_path": "fn.activeEndpointMode",
+      "source_hash": "sha256:b2e2fc05dcfa0df7a7d18a46d59f86bff00c81cf270d484591ed2f727a08f710",
+      "source_anchor": "export function activeEndpointMode(prefs: AgentPrefs): string | undefined {"
+    },
+    {
+      "item": "activeProtocol",
+      "reviewed": true,
+      "intent": "解析当前提供商生效协议，仅 protocolSelectable 的提供商允许覆写为 openai/anthropic/gemini。",
+      "source_span": [
+        169,
+        174
+      ],
+      "tree_path": "fn.activeProtocol",
+      "source_hash": "sha256:57b91d693d96240702ca464115915595c55421200fabf6ea624044adc5e0ce48",
+      "source_anchor": "export function activeProtocol(prefs: AgentPrefs): ProtocolId {"
+    },
+    {
+      "item": "activeAssembledBaseUrl",
+      "reviewed": true,
+      "intent": "按当前声明式字段与端点模式计算自动拼接的 baseUrl 预览。",
+      "source_span": [
+        177,
+        180
+      ],
+      "tree_path": "fn.activeAssembledBaseUrl",
+      "source_hash": "sha256:431c2b1c7d1300e70b22db6623cdfb75ee7ecaced389b9404d7a9b9ea94e3e7f",
+      "source_anchor": "export function activeAssembledBaseUrl(prefs: AgentPrefs): string {"
+    },
+    {
+      "item": "activeHasCredentials",
+      "reviewed": true,
+      "intent": "判断当前凭证是否充足：主 apiKey 非空，或 keyOptional 提供商填写了 upstreamApiKey。",
+      "source_span": [
+        197,
+        201
+      ],
+      "tree_path": "fn.activeHasCredentials",
+      "source_hash": "sha256:79efe364db08334bacd1bace768b175a9f154863725891f6d179a02c181659a5",
+      "source_anchor": "export function activeHasCredentials(prefs: AgentPrefs): boolean {"
     },
     {
       "item": "activeApiKey",
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        143,
-        145
+        192,
+        194
       ],
       "tree_path": "fn.activeApiKey",
       "source_hash": "sha256:7e557d5a2b4596bbb564ea21394484e7dbdd19f91f5faeb574a70e594fc5e3f1",
@@ -151,8 +211,8 @@
       "reviewed": true,
       "intent": "将旧版 effort（含 medium）或布尔型 thinking 标记迁移为当前推理档位，未知值回落默认档位。",
       "source_span": [
-        149,
-        155
+        205,
+        211
       ],
       "tree_path": "fn.effortOf",
       "source_hash": "sha256:29fbded185aafe50a1f37351e9e4b1f59550ffd27c71b91ba3a7870311de9ace",
@@ -161,13 +221,13 @@
     {
       "item": "sanitizeOverrides",
       "reviewed": true,
-      "intent": "清洗按提供商拆分的覆盖表：丢弃未知提供商与非对象条目，仅保留非空裁剪后的字段（apiKey 保留原文）。",
+      "intent": "清洗按提供商拆分的覆盖表：丢弃未知提供商与非对象条目，仅保留合法 protocol、非空 endpointMode/baseUrl/model、非空 fields 与原文 apiKey。",
       "source_span": [
-        157,
-        173
+        217,
+        243
       ],
       "tree_path": "fn.sanitizeOverrides",
-      "source_hash": "sha256:e391952b3ffb11961e91e8bd3ee347f4201279aad286c377da38d4e1c767d500",
+      "source_hash": "sha256:f71bc5413b2710e87f11686aab5ae8cce7b5d8e70bf80a73b75a40a0a9523164",
       "source_anchor": "function sanitizeOverrides(raw: unknown): Partial<Record<string, ProviderOverride>> {"
     },
     {
@@ -175,8 +235,8 @@
       "reviewed": true,
       "intent": "从任意存储值无异常迁移为完整 AgentPrefs：钳制温度至 [0,2]、步数至 [1,2000]（旧版至少抬至 200），安全开关偏保守、功能开关偏可用，并折叠旧版扁平配置。",
       "source_span": [
-        179,
-        228
+        249,
+        298
       ],
       "tree_path": "fn.migratePrefs",
       "source_hash": "sha256:792a634d3cb667d8f73ff54309db272c445212b47b85792fce18bdda172d3035",
@@ -185,25 +245,25 @@
     {
       "item": "resolveLlmConfig",
       "reviewed": true,
-      "intent": "将 AgentPrefs 与代理路径映射为会话层 LlmConfig；模型、端点与密钥均从当前激活提供商与覆盖表解析。",
+      "intent": "将 AgentPrefs 与代理路径映射为会话层 LlmConfig；包含可选 protocol、endpointMode 与 fields，端点与密钥从当前激活提供商与覆盖表解析。",
       "source_span": [
-        233,
-        247
+        303,
+        322
       ],
       "tree_path": "fn.resolveLlmConfig",
-      "source_hash": "sha256:ed63ac924a1bc1041e4f25bd9cf1e1c555753add51fe5df7a8a36b039446bca7",
+      "source_hash": "sha256:d6c6db82791b093027131de72d60eefef201348f444bcf0dacc2b3e678093714",
       "source_anchor": "export function resolveLlmConfig("
     },
     {
       "item": "prefsForStorage",
       "reviewed": true,
-      "intent": "生成可落盘的偏好副本：开启 sessionOnly 时必须剥离所有提供商的 apiKey 并移除空覆盖项，且不修改原内存对象。",
+      "intent": "生成可落盘的偏好副本：开启 sessionOnly 时必须剥离所有提供商的 apiKey 及 endpointFields 中标记 secret 的附加字段并移除空覆盖项，且不修改原内存对象。",
       "source_span": [
-        250,
-        258
+        325,
+        345
       ],
       "tree_path": "fn.prefsForStorage",
-      "source_hash": "sha256:43ccfb38d09c52c093833da8bcb7250ad3df9adc27e62bc915b21c5ed3ae9df1",
+      "source_hash": "sha256:3694469183f41126b348f40f701a6dd065911262a933d08683f7cf5d6f63cf84",
       "source_anchor": "export function prefsForStorage(prefs: AgentPrefs): AgentPrefs {"
     }
   ]

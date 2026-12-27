@@ -180,12 +180,23 @@
       "source_anchor": "export { canDisableThinking, thinkingParamsFor } from './providers/reasoning';"
     },
     {
-      "item": "ProviderId",
+      "item": "modelProbeExports",
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
         98,
-        98
+        104
+      ],
+      "source_hash": "sha256:7b7865f416d041eb255335f02c58fae5eaf1e04f0aa44a7aa4e279570e727e2f",
+      "source_anchor": "export {"
+    },
+    {
+      "item": "ProviderId",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        105,
+        105
       ],
       "source_hash": "sha256:1242af39f4801926d3646c12b550d9edd698069485f4cc08f9f87d73d6d82cb3",
       "source_anchor": "export type { ProviderId } from './providers/ids';"
@@ -195,10 +206,10 @@
       "reviewed": true,
       "intent": "=self-doc",
       "source_span": [
-        99,
-        107
+        106,
+        116
       ],
-      "source_hash": "sha256:bc45670adeac9545d1671004875535fdf5902862b6f827c62323b091b8c3bf68",
+      "source_hash": "sha256:46a93c560af02190481431e05e7a6080a077456445f1f7f9ab0f759528e3a495",
       "source_anchor": "export type {"
     },
     {
@@ -206,8 +217,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        109,
-        109
+        118,
+        118
       ],
       "source_hash": "sha256:4781a062f3fa03336f5b210590abe66b48060adb87b3a448f587363978c8c377",
       "source_anchor": "export { DEFAULT_COMPAT, detectCompat, endpointIsCustom, mergeCompat, resolveCompat } from './providers/compat';"
@@ -217,32 +228,32 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        110,
-        110
+        119,
+        127
       ],
-      "source_hash": "sha256:eb64ce0fdc7cf67cf02c8075788fd001a1b24b4183a263e921153fd7b5f9e752",
-      "source_anchor": "export { authHeaders, endpointFor, endpointTail, mergeHeaders } from './providers/endpoint';"
+      "source_hash": "sha256:4867888dd45333b341907ce18d76ec747568ac17c8c42cb22c9dc0b27d6dda5d",
+      "source_anchor": "export {"
     },
     {
       "item": "routingExports",
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        111,
-        111
+        128,
+        128
       ],
-      "source_hash": "sha256:b4a5c22b2450926c24d4ddefa77409abe478159f228d46e7929ad27b3e4fb213",
-      "source_anchor": "export { protocolFor, ruleFor, thinkingPolicyFor } from './providers/routing';"
+      "source_hash": "sha256:3db48ea791a494d86bb006b03f22893e96da10c0beb75b3a82d489e59ddd095b",
+      "source_anchor": "export { protocolFor, resolveEndpointMode, resolveProviderDef, ruleFor, thinkingPolicyFor } from './providers/routing';"
     },
     {
       "item": "llmTypeExports",
       "reviewed": true,
       "intent": "=self-doc",
       "source_span": [
-        113,
-        131
+        130,
+        149
       ],
-      "source_hash": "sha256:9c37ca5930a1e3ef62c8f205c53bd72608f2893f9113230f9871ddae6818ba48",
+      "source_hash": "sha256:c4d33ed1109f9c8d4756881c26a77925a2602e5ccd51bc7dd095bea329f2c8d7",
       "source_anchor": "export type {"
     },
     {
@@ -250,8 +261,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        132,
-        132
+        150,
+        150
       ],
       "source_hash": "sha256:10815f4e06f116f731498238fd46b3c8e89c86ec1e6d797fd553c04217115bfd",
       "source_anchor": "export { LlmError } from './types';"
