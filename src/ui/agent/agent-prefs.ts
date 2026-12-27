@@ -13,7 +13,7 @@
  */
 
 import { DEFAULT_PROVIDER_ID, PROVIDER_BY_ID, PROVIDERS } from '../../agent/llm/providers/registry';
-import type { ProviderDef } from '../../agent/llm/providers/types';
+import type { ProtocolId, ProviderDef } from '../../agent/llm/providers/types';
 import { DEFAULT_LLM_CONFIG, type LlmConfig, type ReasoningEffort } from '../../agent/llm/types';
 import { isAgentMode, type AgentMode } from '../../agent/mode';
 
@@ -25,6 +25,8 @@ export interface ProviderOverride {
   baseUrl?: string;
   model?: string;
   apiKey?: string;
+  /** 可选协议覆写（`custom` 用）。 */
+  protocol?: ProtocolId;
 }
 
 /** 输入框的发送键：`enter` = Enter 发送 / Shift+Enter 换行；`shift-enter` 反之。 */
@@ -140,6 +142,14 @@ export function activeBaseUrl(prefs: AgentPrefs): string {
   return trimSlash(text(prefs.overrides[def.id]?.baseUrl)) || def.baseUrl;
 }
 
+/** 当前 provider 生效的协议（仅 `protocolSelectable` 可覆写）。 */
+export function activeProtocol(prefs: AgentPrefs): ProtocolId {
+  const def = providerOfPrefs(prefs);
+  const ov = prefs.overrides[def.id]?.protocol;
+  if (def.protocolSelectable && (ov === 'openai' || ov === 'anthropic' || ov === 'gemini')) return ov;
+  return def.protocol;
+}
+
 export function activeApiKey(prefs: AgentPrefs): string {
   return text(prefs.overrides[prefs.providerId]?.apiKey);
 }
@@ -152,6 +162,10 @@ function effortOf(raw: Record<string, unknown>): ReasoningEffort {
   // 旧版的 `medium` 与更早的 `thinking:true` 统一迁到原生 high。
   if (value === 'medium' || raw.thinking === true) return 'high';
   return DEFAULT_LLM_CONFIG.effort;
+}
+
+function isProtocolId(v: unknown): v is ProtocolId {
+  return v === 'openai' || v === 'anthropic' || v === 'gemini';
 }
 
 function sanitizeOverrides(raw: unknown): Partial<Record<string, ProviderOverride>> {
@@ -167,6 +181,7 @@ function sanitizeOverrides(raw: unknown): Partial<Record<string, ProviderOverrid
     if (baseUrl) entry.baseUrl = baseUrl;
     if (model) entry.model = model;
     if (apiKey) entry.apiKey = apiKey;
+    if (isProtocolId(value.protocol)) entry.protocol = value.protocol;
     if (Object.keys(entry).length) out[id] = entry;
   }
   return out;
@@ -243,6 +258,7 @@ export function resolveLlmConfig(
     temperature: prefs.temperature,
     effort: prefs.effort,
     proxyPath,
+    ...(def.protocolSelectable ? { protocol: activeProtocol(prefs) } : {}),
   };
 }
 

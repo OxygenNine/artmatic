@@ -347,20 +347,20 @@ export const PROVIDERS: readonly ProviderDef[] = [
     id: 'gemini',
     labelKey: 'agent.provider.gemini',
     group: 'intl',
-    protocol: 'openai',
-    // 走官方 OpenAI 兼容层：tools / 图片 / 流式 / reasoning_effort 都有。
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    endpointPath: OPENAI_PATH,
-    auth: 'bearer',
+    protocol: 'gemini',
+    // 走原生 v1beta 端点：thoughtSignature 回传、thinkingConfig 与缓存命中。
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    endpointPath: '/models/{model}:streamGenerateContent',
+    query: { alt: 'sse' },
+    auth: { header: 'x-goog-api-key' },
     models: ['gemini-4-argon', 'gemini-3.8-flash', 'gemini-flash-latest'],
     contextWindow: 1_048_576,
     thinking: {
-      style: 'effort',
-      field: 'none',
-      echo: 'never',
+      style: 'gemini',
+      field: 'gemini_parts',
+      echo: 'required',
       canDisable: true,
-      // 官方映射表：minimal / low / medium / high；没有 max 档。
-      effortMap: { low: 'low', high: 'high', max: 'high' },
+      budgets: { low: 1_024, high: 8_192, max: 24_576 },
     },
     compat: openAiCompat,
     transport: { browserDirect: true, proxy: true },
@@ -473,6 +473,7 @@ export const PROVIDERS: readonly ProviderDef[] = [
     models: [
       'anthropic/claude-fable-5-2',
       'openai/gpt-6.1-terra',
+      'google-ai-studio/gemini-4-argon',
       'workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017',
     ],
     contextWindow: 262_144,
@@ -491,6 +492,10 @@ export const PROVIDERS: readonly ProviderDef[] = [
         protocol: 'anthropic',
         pathPrefix: '/anthropic/v1',
         endpointPath: '/messages',
+        headers: {
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
         contextWindow: 1_000_000,
         // 走真 Anthropic 协议：thinking 块带 signature，必须原样回传。
         thinking: {
@@ -499,6 +504,22 @@ export const PROVIDERS: readonly ProviderDef[] = [
           echo: 'required',
           canDisable: true,
           budgets: { low: 2_048, high: 8_192, max: 24_576 },
+        },
+      },
+      {
+        prefix: 'google-ai-studio/',
+        stripPrefix: true,
+        protocol: 'gemini',
+        pathPrefix: '/google-ai-studio/v1beta',
+        endpointPath: '/models/{model}:streamGenerateContent',
+        query: { alt: 'sse' },
+        contextWindow: 1_048_576,
+        thinking: {
+          style: 'gemini',
+          field: 'gemini_parts',
+          echo: 'required',
+          canDisable: true,
+          budgets: { low: 1_024, high: 8_192, max: 24_576 },
         },
       },
       {
@@ -518,6 +539,7 @@ export const PROVIDERS: readonly ProviderDef[] = [
     labelKey: 'agent.provider.custom',
     group: 'custom',
     protocol: 'openai',
+    protocolSelectable: true,
     // 用户必须自己填 baseUrl（设置里空值时也能用，请求会明确报「未填端点」）。
     baseUrl: '',
     baseUrlRequired: true,

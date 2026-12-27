@@ -28,7 +28,7 @@ import type { ProtocolAdapter, StreamHandlers } from './protocol/types';
 import { endpointTail } from './providers/endpoint';
 import { classifyHttpError } from './providers/errors';
 import { PROVIDER_BY_ID, providerOf } from './providers/registry';
-import { protocolFor, ruleFor } from './providers/routing';
+import { protocolFor, resolveProviderDef, ruleFor } from './providers/routing';
 import type { ProviderDef } from './providers/types';
 import { LlmError, type ChatResult, type LlmConfig, type WireMessage } from './types';
 
@@ -323,7 +323,7 @@ export async function providerFetch(
   signal?: AbortSignal,
 ): Promise<Response> {
   if (!config.apiKey.trim()) throw new LlmError('no-key', 'missing api key');
-  const def = providerOf(config.providerId);
+  const def = resolveProviderDef(providerOf(config.providerId), config);
   const plans = orderPlans(await livePlans(auxPlans(config, def, path), config.proxyPath), def.id);
   if (!plans.length) {
     throw new LlmError('transport', `provider ${def.id} has no reachable endpoint for ${path}`);
@@ -564,7 +564,7 @@ export async function streamChat(
   if (!config.apiKey.trim()) throw new LlmError('no-key', 'missing api key');
 
   // 未知 provider 立刻炸：静默回落到某一家的后果是「配置没生效」看起来像「模型答得不对」。
-  const def = providerOf(config.providerId);
+  const def = resolveProviderDef(providerOf(config.providerId), config);
   const plans = await livePlans(planTransports(config, def), config.proxyPath);
   if (!plans.length) {
     throw new LlmError(

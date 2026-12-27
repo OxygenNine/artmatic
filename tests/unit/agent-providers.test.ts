@@ -58,7 +58,7 @@ describe('提供商注册表', () => {
     for (const def of PROVIDERS) {
       const protocols = [def.protocol, ...(def.modelRules ?? []).map((r) => r.protocol ?? def.protocol)];
       for (const protocol of protocols) {
-        expect(['openai', 'anthropic']).toContain(protocol);
+        expect(['openai', 'anthropic', 'gemini']).toContain(protocol);
         expect(() => adapterFor(protocol)).not.toThrow();
       }
     }
@@ -87,10 +87,13 @@ describe('提供商注册表', () => {
       for (const rule of [null, ...(def.modelRules ?? [])]) {
         const protocol = rule?.protocol ?? def.protocol;
         const path = endpointTail(def, 'MODEL', rule).split('?')[0]!;
-        expect(
-          path.endsWith(protocol === 'anthropic' ? '/messages' : '/chat/completions'),
-          `${def.id}/${rule?.prefix ?? ''} → ${path}`,
-        ).toBe(true);
+        const suffix =
+          protocol === 'anthropic'
+            ? '/messages'
+            : protocol === 'gemini'
+              ? ':streamGenerateContent'
+              : '/chat/completions';
+        expect(path.endsWith(suffix), `${def.id}/${rule?.prefix ?? ''} → ${path}`).toBe(true);
       }
     }
   });
@@ -119,6 +122,8 @@ describe('提供商注册表', () => {
       if (def.thinking.echo === 'required') expect(def.thinking.field, def.id).not.toBe('none');
       if (def.thinking.style === 'anthropic') expect(def.protocol).toBe('anthropic');
       if (def.protocol === 'anthropic') expect(def.thinking.style).toBe('anthropic');
+      if (def.thinking.style === 'gemini') expect(def.protocol).toBe('gemini');
+      if (def.protocol === 'gemini') expect(def.thinking.style).toBe('gemini');
 
       // 网关：模型的协议与思考形态必须成对，否则会往 `/messages` 发 OpenAI 的
       // `thinking:{type}` 或反过来。
@@ -127,6 +132,8 @@ describe('提供商注册表', () => {
         const policy = rule.thinking ?? def.thinking;
         if (policy.style === 'anthropic') expect(protocol, `${def.id}/${rule.prefix}`).toBe('anthropic');
         if (protocol === 'anthropic') expect(policy.style, `${def.id}/${rule.prefix}`).toBe('anthropic');
+        if (policy.style === 'gemini') expect(protocol, `${def.id}/${rule.prefix}`).toBe('gemini');
+        if (protocol === 'gemini') expect(policy.style, `${def.id}/${rule.prefix}`).toBe('gemini');
       }
     }
   });
@@ -235,6 +242,12 @@ describe('代理路由（由注册表派生）', () => {
     expect(parseProxyPath('/__llm/anthropic/messages?x=1')).toEqual({
       providerId: 'anthropic',
       tail: '/messages',
+      search: '?x=1',
+    });
+    expect(parseProxyPath('/__llm/gemini/models/g:streamGenerateContent?alt=sse')).toEqual({
+      providerId: 'gemini',
+      tail: '/models/g:streamGenerateContent',
+      search: '?alt=sse',
     });
     expect(parseProxyPath('/__llm/deepseek')).toBeNull();
     expect(parseProxyPath('/__llm/deepseek/')).toBeNull();
@@ -250,6 +263,7 @@ describe('代理路由（由注册表派生）', () => {
     const picked = pickForwardHeaders({
       authorization: 'Bearer sk-x',
       'x-api-key': 'k',
+      'x-goog-api-key': 'AIza-x',
       'anthropic-version': '2023-06-01',
       cookie: 'session=1',
       origin: 'http://localhost:5173',
@@ -258,6 +272,7 @@ describe('代理路由（由注册表派生）', () => {
     expect(picked).toEqual({
       authorization: 'Bearer sk-x',
       'x-api-key': 'k',
+      'x-goog-api-key': 'AIza-x',
       'anthropic-version': '2023-06-01',
     });
   });
@@ -300,9 +315,14 @@ describe('代理路由（由注册表派生）', () => {
   it('每一家都能拼出自己 baseUrl 下的端点', () => {
     for (const [id, base] of Object.entries(PROXY_ROUTES)) {
       const def = PROVIDER_BY_ID.get(id)!;
-      const url = proxyTargetUrl(base, def.endpointPath);
+      const tail = endpointTail(def, def.models[0] ?? 'MODEL', null);
+      const qIdx = tail.indexOf('?');
+      const path = qIdx >= 0 ? tail.slice(0, qIdx) : tail;
+      const search = qIdx >= 0 ? tail.slice(qIdx) : '';
+      const url = proxyTargetUrl(base, path, search);
       expect(url.origin).toBe(new URL(base).origin);
-      expect(url.pathname, id).toBe(`${new URL(base).pathname.replace(/\/+$/, '')}${def.endpointPath}`);
+      expect(url.pathname, id).toBe(`${new URL(base).pathname.replace(/\/+$/, '')}${path}`);
+      expect(url.search, id).toBe(search);
     }
   });
 });

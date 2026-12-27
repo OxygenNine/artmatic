@@ -27,7 +27,7 @@ import {
 } from '../../src/agent/llm/providers/endpoint';
 import { providerOf } from '../../src/agent/llm/providers/registry';
 import { thinkingBudgetFor, thinkingParamsFor } from '../../src/agent/llm/providers/reasoning';
-import { protocolFor, ruleFor, thinkingPolicyFor } from '../../src/agent/llm/providers/routing';
+import { protocolFor, resolveProviderDef, ruleFor, thinkingPolicyFor } from '../../src/agent/llm/providers/routing';
 import { DEFAULT_LLM_CONFIG, type LlmConfig, type WireMessage } from '../../src/agent/llm/types';
 import { planTransports } from '../../src/agent/llm/transport';
 
@@ -114,10 +114,14 @@ describe('端点：模板 / 查询串 / 网关分流', () => {
     expect(authHeaders(azure.auth, 'k')).toEqual({ 'api-key': 'k' });
   });
 
-  it('网关：按模型前缀切协议与子路径', () => {
+  it('网关：按模型前缀切协议与子路径（含 google-ai-studio 剥前缀）', () => {
     const cf = providerOf('cloudflare');
     expect(protocolFor(cf, 'anthropic/claude-sonnet-4-5')).toBe('anthropic');
     expect(endpointTail(cf, 'anthropic/claude-sonnet-4-5')).toBe('/anthropic/v1/messages');
+    expect(protocolFor(cf, 'google-ai-studio/gemini-4-argon')).toBe('gemini');
+    expect(endpointTail(cf, 'google-ai-studio/gemini-4-argon')).toBe(
+      '/google-ai-studio/v1beta/models/gemini-4-argon:streamGenerateContent?alt=sse',
+    );
     expect(endpointTail(cf, 'openai/gpt-5')).toBe('/openai/v1/chat/completions');
     expect(endpointTail(cf, 'workers-ai/@cf/moonshotai/kimi-k2')).toBe('/compat/chat/completions');
     // 未知前缀落回提供商默认协议，而不是静默变成 Anthropic。
@@ -268,6 +272,23 @@ describe('传输计划跟着模型走', () => {
     expect(plans[0]!.url).toBe('https://gw.example.com/v1/chat/completions');
     expect(plans[1]!.url).toBe('/__llm/custom/chat/completions');
     expect(plans[1]!.upstream).toBe('https://gw.example.com/v1');
+  });
+
+  it('custom 切换 anthropic / gemini 协议后 planTransports 跟着变', () => {
+    const ant = resolveProviderDef(providerOf('custom'), { protocol: 'anthropic' });
+    const antPlans = planTransports(
+      config({ providerId: 'custom', baseUrl: 'https://gw.example.com/v1', model: 'claude-x', protocol: 'anthropic' }),
+      ant,
+    );
+    expect(antPlans[0]!.url).toBe('https://gw.example.com/v1/messages');
+    expect(antPlans[1]!.url).toBe('/__llm/custom/messages');
+
+    const gem = resolveProviderDef(providerOf('custom'), { protocol: 'gemini' });
+    const gemPlans = planTransports(
+      config({ providerId: 'custom', baseUrl: 'https://gw.example.com/v1beta', model: 'gemini-x', protocol: 'gemini' }),
+      gem,
+    );
+    expect(gemPlans[0]!.url).toBe('https://gw.example.com/v1beta/models/gemini-x:streamGenerateContent?alt=sse');
   });
 
   it('自定义端点没填就不出计划（不发一个必然失败的请求）', () => {

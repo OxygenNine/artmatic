@@ -603,13 +603,18 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
 分层：`transport`（fetch / SSE 取帧 / 直连降级）→ `protocol/*`（请求体 · 鉴权 ·
 流式归约）→ `session`（工具循环）→ `executor`（控制平面）。
 
-- **协议只有两种**：`openai`（Chat Completions）与 `anthropic`（Messages）。
+- **协议有三种**：`openai`（Chat Completions）、`anthropic`（Messages）与 `gemini`
+  （原生 `v1beta/models/{model}:streamGenerateContent?alt=sse`）。
   差异全部在 `providers/registry.ts` 的数据里，别在适配器里写
   `if (providerId === ...)` —— **`session.ts` 里一个 provider 分支都不许有**。
-- **一家可以有多种路由**：`ModelRule.protocol / pathPrefix / endpointPath` 让网关
-  （Cloudflare AI Gateway、自建 one-api / LiteLLM）按模型前缀切协议与子路径。
-  问「这个模型走哪条路」只问 `providers/routing.ts::protocolFor`（连带
-  `thinkingPolicyFor`）—— `transport.ts` 不许读 `def.protocol`。
+  `gemini` 原生端点必须原样回传 `thought: true` 与 `thoughtSignature`（`gemini-parts`）、
+  思考参数走 `generationConfig.thinkingConfig`、工具 schema 清洗掉 Gemini 不认的键
+  （`additionalProperties` / `$schema` / `default` / `const` / 数组型 `type`）。
+- **一家可以有多种路由**：`ModelRule.protocol / pathPrefix / endpointPath / stripPrefix / auth / query`
+  让网关（Cloudflare AI Gateway、自建 one-api / LiteLLM）按模型前缀切协议、子路径、
+  鉴权与查询串；`custom` 另支持在三种协议间切换。`resolveProviderDef(def, config)` 是
+  派生有效定义的唯一入口，问「这个模型走哪条路」只问 `providers/routing.ts::protocolFor`
+  （连带 `thinkingPolicyFor`）—— `transport.ts` 不许读 `def.protocol`。
 - **新增一家 = 注册表一条 + 一张 logo + 一个 i18n 键**；资源级端点（Azure /
   网关 / 自定义）把 `baseUrl` 留空并标 `baseUrlRequired: true`，由用户填。
   端点 / 思考形态 / 回传策略 / 方言 / 代理白名单 / UI 下拉全部由这条数据派生。
@@ -636,18 +641,18 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
 - **手写 SSE**（不引 SDK）：`delta.tool_calls[i].function.arguments` 是**分片**，
   按 `index` 累积再拼。Anthropic 的 `partial_json` / `signature` 同理，
   且 `signature` 是**追加到块上**而不是拼进正文。
-- **思考参数有五形态**（`thinking` / `enable_thinking`+`thinking_budget` /
-  `reasoning_effort` / `reasoning.effort` / `thinking.budget_tokens`），
+- **思考参数有六形态**（`thinking` / `enable_thinking`+`thinking_budget` /
+  `reasoning_effort` / `reasoning.effort` / `thinking.budget_tokens` / `thinkingConfig`），
   翻译**只在** `providers/reasoning.ts::thinkingParamsFor`。UI 档位固定四档，
   不要把档位写成提示词。
 - **「关不掉思考」是模型级的**（GLM 5.3 / MiniMax M3）：传 `disabled` 直接 400。
   写在 `ModelRule.alwaysThinking` 上，UI 据此隐藏「关闭」档。
 - **思维链回传策略是 per-provider 的** `thinking.echo`：
-  `required`（DeepSeek 带 tools 漏传 = 400、Anthropic 的 signature 必须原样）、
-  `optional`、`never`（智谱明确不回传）。判据在适配器的 `serializeMessages`，
-  session 只管把 `reasoning_content` 与 `providerMeta` 写进历史。
+  `required`（DeepSeek 带 tools 漏传 = 400、Anthropic 的 signature 与 Gemini 的
+  `thoughtSignature` 必须原样）、`optional`、`never`（智谱明确不回传）。判据在适配器的
+  `serializeMessages`，session 只管把 `reasoning_content` 与 `providerMeta` 写进历史。
 - **`WireMessage` 是内部表示**，`providerMeta`（Anthropic 的 thinking 块、
-  OpenRouter 的 `reasoning_details`）**绝不上线**，任何序列化器都要剥掉它。
+  OpenRouter 的 `reasoning_details`、Gemini 的 `gemini-parts`）**绝不上线**，任何序列化器都要剥掉它。
 - **图片只能出现在 user 消息**。不支持图片的模型（`ModelRule.noImages`）要
   **跳过注入**，否则模型会凭空描述画面。截图在工具轮结束后以一条 user 消息注入。
 - **图片走 Files API 的 `file_id`，不走 base64**（`llm/files.ts`）。一张 640px 截图

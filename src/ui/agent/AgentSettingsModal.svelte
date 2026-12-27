@@ -23,7 +23,14 @@
   import IconButton from '../controls/IconButton.svelte';
   import ProviderLogo from './ProviderLogo.svelte';
   import { agentState, type AgentEffort } from './agent-state.svelte';
-  import { PROVIDERS, MAX_STEPS_LIMIT, currencySymbol, isPeak, priceEntryOf } from '../../agent/llm/index';
+  import {
+    PROVIDERS,
+    MAX_STEPS_LIMIT,
+    currencySymbol,
+    isPeak,
+    priceEntryOf,
+    type ProtocolId,
+  } from '../../agent/llm/index';
   import { tr } from '../../i18n/index.svelte';
 
   type Section = 'access' | 'model' | 'behavior' | 'security';
@@ -74,6 +81,12 @@
   };
 
   const providersIn = (group: string) => PROVIDERS.filter((p) => p.group === group);
+
+  const PROTOCOL_OPTIONS: { value: ProtocolId; labelKey: 'agent.protocol.openai' | 'agent.protocol.anthropic' | 'agent.protocol.gemini' }[] = [
+    { value: 'openai', labelKey: 'agent.protocol.openai' },
+    { value: 'anthropic', labelKey: 'agent.protocol.anthropic' },
+    { value: 'gemini', labelKey: 'agent.protocol.gemini' },
+  ];
 
   function close(): void {
     agentState.closeSettings();
@@ -131,6 +144,22 @@
         <p class="agent-hint">{tr('agent.providerHint')}</p>
         {#if agentState.needsProxy}
           <p class="agent-hint">{tr('agent.provider.proxyOnly')}</p>
+        {/if}
+
+        {#if agentState.provider.protocolSelectable}
+          <div class="agent-row">
+            <span class="agent-lbl">{tr('agent.protocol')}</span>
+            <div class="agent-ctl">
+              <Select
+                value={agentState.customProtocol}
+                options={PROTOCOL_OPTIONS.map((o) => ({ value: o.value, label: tr(o.labelKey) }))}
+                onchange={(v) => agentState.setCustomProtocol(v as ProtocolId)}
+                ariaLabel={tr('agent.protocol')}
+                testid="agent-custom-protocol"
+                optionTestidPrefix="agent-custom-protocol-opt"
+              />
+            </div>
+          </div>
         {/if}
 
         <Field label={tr('agent.key')}>

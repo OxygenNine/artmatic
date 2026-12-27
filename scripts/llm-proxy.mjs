@@ -42,17 +42,21 @@ const FORWARD_HEADERS = [
   'accept',
   'authorization',
   'x-api-key',
+  'x-goog-api-key',
   'anthropic-version',
   'anthropic-beta',
   'anthropic-dangerous-direct-browser-access',
 ];
 
 /**
- * `/__llm/deepseek/chat/completions` → `{ providerId:'deepseek', tail:'/chat/completions' }`。
+ * `/__llm/deepseek/chat/completions?alt=sse` → `{ providerId:'deepseek', tail:'/chat/completions', search:'?alt=sse' }`。
  * 解析不出（缺 id、缺端点）返回 `null`。
  */
 export function parseProxyPath(url, prefix = DEFAULT_PREFIX) {
-  const path = String(url ?? '').split('?')[0];
+  const raw = String(url ?? '');
+  const qIdx = raw.indexOf('?');
+  const path = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
+  const search = qIdx >= 0 ? raw.slice(qIdx) : '';
   if (!path.startsWith(`${prefix}/`)) return null;
   const rest = path.slice(prefix.length + 1);
   const slash = rest.indexOf('/');
@@ -60,7 +64,7 @@ export function parseProxyPath(url, prefix = DEFAULT_PREFIX) {
   const providerId = rest.slice(0, slash);
   const tail = rest.slice(slash);
   if (!providerId || tail === '/') return null;
-  return { providerId, tail };
+  return search ? { providerId, tail, search } : { providerId, tail };
 }
 
 /** 只放行白名单里的头，值必须是字符串。 */
@@ -140,8 +144,9 @@ function fail(res, status, code, message) {
  * 根下的 `/chat/completions`，16 家里有 15 家直接 404（只有 baseUrl 无路径的
  * deepseek 碰巧对）。纯函数，便于单测。
  */
-export function proxyTargetUrl(base, tail) {
-  return new URL(`${base.replace(/\/+$/, '')}${tail}`);
+export function proxyTargetUrl(base, tail, search = '') {
+  const suffix = search && !tail.includes('?') ? (search.startsWith('?') ? search : `?${search}`) : '';
+  return new URL(`${base.replace(/\/+$/, '')}${tail}${suffix}`);
 }
 
 /**
@@ -173,7 +178,7 @@ export function createLlmProxyHandler({ routes = {}, prefix = DEFAULT_PREFIX } =
 
     let target;
     try {
-      target = proxyTargetUrl(base, parsed.tail);
+      target = proxyTargetUrl(base, parsed.tail, parsed.search);
     } catch {
       return fail(res, 400, 'bad-path', 'malformed upstream path');
     }

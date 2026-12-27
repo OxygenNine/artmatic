@@ -11,7 +11,7 @@ import type { MessageKey } from '../../../i18n/locales';
 import type { ReasoningEffort } from '../types';
 import type { ProviderId } from './ids';
 
-export type ProtocolId = 'openai' | 'anthropic';
+export type ProtocolId = 'openai' | 'anthropic' | 'gemini';
 
 /**
  * 思考开关的原生形态。响应里读哪个字段是另一件事（`field`），两者刻意分开：
@@ -30,7 +30,9 @@ export type ReasoningStyle =
   /** `reasoning:{effort}`（OpenRouter） */
   | 'openrouter'
   /** `thinking:{type:'enabled',budget_tokens:N}`（Anthropic） */
-  | 'anthropic';
+  | 'anthropic'
+  /** `generationConfig.thinkingConfig`（Gemini 原生） */
+  | 'gemini';
 
 /** 响应里思维链所在的位置。 */
 export type ReasoningField =
@@ -38,6 +40,7 @@ export type ReasoningField =
   | 'reasoning'
   | 'reasoning_details'
   | 'thinking_blocks'
+  | 'gemini_parts'
   | 'none';
 
 /**
@@ -95,6 +98,12 @@ export interface ModelRule {
   pathPrefix?: string;
   /** 完整端点路径覆盖，可含 `{model}` 占位符。 */
   endpointPath?: string;
+  /** 替换 `{model}` 前是否剥掉 `prefix`（如 Cloudflare 的 `google-ai-studio/`）。 */
+  stripPrefix?: boolean;
+  /** 覆盖鉴权形态（如 Foundry 下 `claude-*` 走 Anthropic `x-api-key`）。 */
+  auth?: AuthSpec;
+  /** 附加 / 覆盖查询串（如 Gemini 原生的 `alt=sse`）。 */
+  query?: Readonly<Record<string, string>>;
   /** 覆盖思考策略（同一个网关下 Claude 与 GPT 的形态不同）。 */
   thinking?: ThinkingPolicy;
   /** 该模型独有的静态请求参数（厂商参数的数据化出口）。 */
@@ -173,9 +182,11 @@ export interface ProviderDef {
   labelKey: MessageKey;
   group: 'cn' | 'intl' | 'custom';
   protocol: ProtocolId;
+  /** 允许用户在「访问」页切换协议（目前只有 `custom`）。 */
+  protocolSelectable?: boolean;
   /** 不带尾斜杠、不含端点路径。 */
   baseUrl: string;
-  /** `/chat/completions` 或 `/messages`。 */
+  /** `/chat/completions`、`/messages` 或 `/models/{model}:streamGenerateContent`。 */
   endpointPath: string;
   auth: AuthSpec;
   /** 协议固定头（不含鉴权）。值为 `null` 时**删掉**同名默认头。 */

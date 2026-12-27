@@ -60,9 +60,11 @@ import {
   fetchBalance,
   MAX_STEPS_LIMIT,
   providerOf,
+  resolveProviderDef,
   setAgentImageStorage,
   SuspendGate,
   type BalanceSnapshot,
+  type ProtocolId,
   type SubagentHost,
 } from '../../agent/llm/index';
 import type { ProviderDef } from '../../agent/llm/index';
@@ -85,12 +87,14 @@ import {
   activeApiKey,
   activeBaseUrl,
   activeModel,
+  activeProtocol,
   defaultPrefs,
   migratePrefs,
   prefsForStorage,
   providerOfPrefs,
   resolveLlmConfig,
   type AgentPrefs,
+  type ProviderOverride,
 } from './agent-prefs';
 import { modelCatalog } from './model-catalog.svelte';
 import { appState } from '../app-state.svelte';
@@ -1318,6 +1322,11 @@ class AgentUiState {
     return providerOfPrefs(this.prefs);
   }
 
+  /** 派生后的有效提供商定义（反映 `custom` 协议切换）。 */
+  get effectiveProvider(): ProviderDef {
+    return resolveProviderDef(this.provider, this.cfg);
+  }
+
   /** 自主度：Wish（Agent 决定画面）/ Edit（用户决定画面）。 */
   get mode(): AgentMode {
     return this.prefs.mode;
@@ -1341,13 +1350,17 @@ class AgentUiState {
     return activeBaseUrl(this.prefs);
   }
 
+  get customProtocol(): ProtocolId {
+    return activeProtocol(this.prefs);
+  }
+
   get contextLimit(): number {
     return contextLimitOf(this.cfg);
   }
 
   /** 这一家这一型能选的思考档位（有的模型关不掉思考）。 */
   get efforts(): readonly ReasoningEffort[] {
-    return canDisableThinking(this.provider, this.model)
+    return canDisableThinking(this.effectiveProvider, this.model)
       ? ALL_EFFORTS
       : ALL_EFFORTS.filter((e) => e !== 'off');
   }
@@ -1737,17 +1750,21 @@ class AgentUiState {
     void this.refreshBalance();
   }
 
+  setCustomProtocol(protocol: ProtocolId): void {
+    this.patchOverride({ protocol });
+  }
+
   clearApiKey(): void {
     this.patchOverride({ apiKey: undefined });
   }
 
   /** 只改当前 provider 的覆盖项；清空即回到注册表默认。 */
-  private patchOverride(patch: { model?: string; baseUrl?: string; apiKey?: string }): void {
+  private patchOverride(patch: Partial<ProviderOverride>): void {
     const id = this.prefs.providerId;
     const current = { ...(this.prefs.overrides[id] ?? {}) };
-    for (const [key, value] of Object.entries(patch) as [keyof typeof patch, string | undefined][]) {
+    for (const [key, value] of Object.entries(patch) as [keyof ProviderOverride, unknown][]) {
       if (value === undefined) delete current[key];
-      else current[key] = value;
+      else (current as Record<string, unknown>)[key] = value;
     }
     const overrides = { ...this.prefs.overrides };
     if (Object.keys(current).length) overrides[id] = current;
@@ -1782,6 +1799,8 @@ class AgentUiState {
     // 强度是 UI 词汇，翻译成各家原生参数发生在 providers/reasoning.ts。
     this.cfg.effort = next.effort;
     this.cfg.proxyPath = next.proxyPath;
+    if (next.protocol) this.cfg.protocol = next.protocol;
+    else delete this.cfg.protocol;
   }
 
   get ready(): boolean {

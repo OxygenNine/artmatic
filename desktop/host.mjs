@@ -140,7 +140,7 @@ export async function handleLlmProxy(request) {
 
   let target
   try {
-    target = mod.proxyTargetUrl(base, parsed.tail)
+    target = mod.proxyTargetUrl(base, parsed.tail, parsed.search)
   } catch {
     return jsonError(400, 'malformed upstream path', 'bad-path')
   }

@@ -15,7 +15,7 @@
 
 import { openAiTools } from '../../tools';
 import { resolveCompat } from '../providers/compat';
-import { authHeaders, endpointFor, mergeHeaders } from '../providers/endpoint';
+import { resolveAuthHeaders, endpointFor } from '../providers/endpoint';
 import { classifyHttpError } from '../providers/errors';
 import {
   maxTokensFieldFor,
@@ -188,12 +188,7 @@ export const openAiAdapter: ProtocolAdapter = {
   },
 
   headers(config: LlmConfig, def: ProviderDef, model: string): Record<string, string> {
-    return mergeHeaders(
-      { 'Content-Type': 'application/json' },
-      authHeaders(def.auth, config.apiKey),
-      def.headers,
-      ruleFor(def, model)?.headers,
-    );
+    return resolveAuthHeaders({ 'Content-Type': 'application/json' }, config, def, model);
   },
 
   buildBody: buildOpenAiBody,

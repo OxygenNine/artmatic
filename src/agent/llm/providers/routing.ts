@@ -10,8 +10,58 @@
  * `def.protocol === ...` —— 一旦出现，网关类就只能在「一半模型能用」之间摆动。
  */
 
+import type { LlmConfig } from '../types';
 import { modelRule } from './registry';
 import type { ModelRule, ProtocolId, ProviderDef, ThinkingPolicy } from './types';
+
+const CUSTOM_ANTHROPIC_DEFAULTS: Partial<ProviderDef> = {
+  protocol: 'anthropic',
+  endpointPath: '/messages',
+  auth: 'anthropic',
+  headers: {
+    'anthropic-version': '2023-06-01',
+    'anthropic-dangerous-direct-browser-access': 'true',
+  },
+  defaultMaxTokens: 16_384,
+  thinking: {
+    style: 'anthropic',
+    field: 'thinking_blocks',
+    echo: 'required',
+    canDisable: true,
+    budgets: { low: 2_048, high: 8_192, max: 24_576 },
+  },
+};
+
+const CUSTOM_GEMINI_DEFAULTS: Partial<ProviderDef> = {
+  protocol: 'gemini',
+  endpointPath: '/models/{model}:streamGenerateContent',
+  query: { alt: 'sse' },
+  auth: { header: 'x-goog-api-key' },
+  thinking: {
+    style: 'gemini',
+    field: 'gemini_parts',
+    echo: 'required',
+    canDisable: true,
+    budgets: { low: 1_024, high: 8_192, max: 24_576 },
+  },
+};
+
+/** 派生运行期有效的 `ProviderDef`（`custom` 切换 OpenAI / Anthropic / Gemini）。 */
+export function resolveProviderDef(
+  def: ProviderDef,
+  config?: Partial<Pick<LlmConfig, 'protocol'>>,
+): ProviderDef {
+  if (def.protocolSelectable && config?.protocol && config.protocol !== def.protocol) {
+    const patch =
+      config.protocol === 'anthropic'
+        ? CUSTOM_ANTHROPIC_DEFAULTS
+        : config.protocol === 'gemini'
+          ? CUSTOM_GEMINI_DEFAULTS
+          : null;
+    if (patch) return { ...def, ...patch };
+  }
+  return def;
+}
 
 export function ruleFor(def: ProviderDef, model: string): ModelRule | null {
   return modelRule(def, model);

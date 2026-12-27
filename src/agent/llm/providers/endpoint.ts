@@ -21,7 +21,24 @@ import type { AuthSpec, ModelRule, ProviderDef, ProtocolId } from './types';
 const CANONICAL_PATH: Record<ProtocolId, string> = {
   openai: '/chat/completions',
   anthropic: '/messages',
+  gemini: '/models/{model}:streamGenerateContent',
 };
+
+/** 计算替换 `{model}` 的有效模型名：必要时剥掉网关前缀或重复的 `models/`。 */
+export function effectiveModelName(
+  model: string,
+  rule?: ModelRule | null,
+  protocol?: ProtocolId,
+): string {
+  let out = model;
+  if (rule?.stripPrefix && rule.prefix && out.startsWith(rule.prefix)) {
+    out = out.slice(rule.prefix.length);
+  }
+  if (protocol === 'gemini' && out.startsWith('models/')) {
+    out = out.slice('models/'.length);
+  }
+  return out;
+}
 
 /** `{model}` 占位符替换。模型名里的 `/` 保留（网关的 `anthropic/claude...` 需要）。 */
 export function fillPath(template: string, model: string): string {
@@ -52,12 +69,29 @@ export function endpointTail(def: ProviderDef, model: string, rule?: ModelRule |
     effective?.endpointPath ??
     (protocol === def.protocol ? def.endpointPath : CANONICAL_PATH[protocol]);
   const path = `${effective?.pathPrefix ?? ''}${base}`;
-  return `${fillPath(path, model)}${queryString(def.query)}`;
+  const query: Record<string, string> = { ...(def.query ?? {}), ...(effective?.query ?? {}) };
+  if (protocol === 'gemini' && query.alt === undefined) query.alt = 'sse';
+  const modelName = effectiveModelName(model, effective, protocol);
+  return `${fillPath(path, modelName)}${queryString(query)}`;
 }
 
 /** 绝对端点。`baseUrl` 允许带尾斜杠。 */
 export function endpointFor(baseUrl: string, def: ProviderDef, model: string, rule?: ModelRule | null): string {
   return `${baseUrl.trim().replace(/\/+$/, '')}${endpointTail(def, model, rule)}`;
+}
+
+/** 鉴权 + 协议头 + 模型级头部叠加的唯一解析点。 */
+export function resolveAuthHeaders(
+  baseHeaders: Readonly<Record<string, string | null>>,
+  config: { apiKey: string },
+  def: ProviderDef,
+  model: string,
+): Record<string, string> {
+  const rule = modelRule(def, model);
+  const auth = rule?.auth ?? def.auth;
+  const primaryKey = config.apiKey.trim();
+  const primary = primaryKey ? authHeaders(auth, primaryKey) : undefined;
+  return mergeHeaders(baseHeaders, primary, def.headers, rule?.headers);
 }
 
 /** `AuthSpec` → 头部。`scheme` 缺省：对象形态是原始值（Azure 的 `api-key`）。 */

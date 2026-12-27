@@ -18,17 +18,17 @@ export function createLlmProxyHandler(
 /** `scripts/llm-proxy.mjs` 的类型声明（给 vite.config.ts 用）。 */
 export function llmProxy(options: LlmProxyOptions): Plugin;
 
-/** `/__llm/<providerId>/<tail>` 的解析（纯函数，单测直接喂字符串）。 */
+/** `/__llm/<providerId>/<tail>[?search]` 的解析（纯函数，单测直接喂字符串）。 */
 export function parseProxyPath(
   url: string,
   prefix?: string,
-): { providerId: string; tail: string } | null;
+): { providerId: string; tail: string; search?: string } | null;
 
 /** 只透传白名单请求头。 */
 export function pickForwardHeaders(headers: Record<string, unknown>): Record<string, string>;
 
-/** 上游 URL = `baseUrl` + `tail`（纯拼接：保留 baseUrl 自带的路径）。 */
-export function proxyTargetUrl(base: string, tail: string): URL;
+/** 上游 URL = `baseUrl` + `tail` + 可选 `search`（纯拼接：保留 baseUrl 自带的路径）。 */
+export function proxyTargetUrl(base: string, tail: string, search?: string): URL;
 
 /** 「代理要转发到哪」的请求头（`custom` 专用）。 */
 export const UPSTREAM_HEADER: string;

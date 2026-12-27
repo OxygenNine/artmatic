@@ -14,7 +14,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { anthropicAdapter, markCacheBreakpoint, normalizeSchemaForAnthropic, serializeAnthropicMessages, validateAnthropicMessages, anthropicTools } from '../../src/agent/llm/protocol/anthropic';
+import { geminiAdapter, geminiTools, normalizeSchemaForGemini, serializeGeminiMessages } from '../../src/agent/llm/protocol/gemini';
+import { createGeminiReducer } from '../../src/agent/llm/protocol/gemini-stream';
 import { createAnthropicReducer } from '../../src/agent/llm/protocol/anthropic-stream';
+import { cacheStatsOf } from '../../src/agent/llm/usage';
 import { buildOpenAiBody, serializeOpenAiMessages } from '../../src/agent/llm/protocol/openai';
 import { createOpenAiReducer } from '../../src/agent/llm/protocol/openai-stream';
 import { providerOf } from '../../src/agent/llm/providers/registry';
@@ -23,6 +26,7 @@ import { AGENT_TOOLS, type ToolSpec } from '../../src/agent/tools';
 
 const deepseek = providerOf('deepseek');
 const anthropic = providerOf('anthropic');
+const gemini = providerOf('gemini');
 const openrouter = providerOf('openrouter');
 
 const config = { ...DEFAULT_LLM_CONFIG, providerId: 'deepseek', apiKey: 'sk-test', maxTokens: 8192 };
@@ -323,6 +327,27 @@ describe('Anthropic 消息序列化', () => {
     expect(body).not.toHaveProperty('temperature');
     expect(body.system).toBeUndefined();
   });
+
+  it('stripPrefix 规则在 Anthropic 请求体里也剥除 anthropic/ 前缀', () => {
+    const azureFoundry = {
+      ...providerOf('azure'),
+      modelRules: [
+        {
+          prefix: 'anthropic/',
+          stripPrefix: true,
+          protocol: 'anthropic' as const,
+          endpointPath: '/anthropic/v1/messages',
+          auth: 'anthropic' as const,
+        },
+      ],
+    };
+    const body = anthropicAdapter.buildBody({
+      config: { ...config, providerId: 'azure', model: 'anthropic/claude-sonnet-4-5', effort: 'off' },
+      provider: azureFoundry,
+      messages: [{ role: 'user', content: 'hi' }],
+    });
+    expect(body.model).toBe('claude-sonnet-4-5');
+  });
 });
 
 /* ------------------------------------------------------------ 流式归约 */
@@ -420,5 +445,152 @@ describe('Anthropic 流归约', () => {
   it('error 事件按 type 归类', () => {
     const r = createAnthropicReducer(anthropic, {});
     expect(() => r.push(ev({ type: 'error', error: { type: 'overloaded_error', message: 'busy' } }))).toThrow(/busy/);
+  });
+});
+
+/* -------------------------------------------------------- Gemini 原生协议 */
+
+describe('Gemini 原生消息序列化与 schema 清洗', () => {
+  it('system 提到 systemInstruction，图片转 inlineData', () => {
+    const payload = serializeGeminiMessages(fixture(), gemini);
+    expect(payload.systemInstruction).toEqual({ parts: [{ text: 'SYSTEM PROMPT' }] });
+    expect(payload.contents[0]!.role).toBe('user');
+    expect(payload.contents[0]!.parts[1]).toEqual({
+      inlineData: { mimeType: 'image/png', data: 'AAAA' },
+    });
+  });
+
+  it('thought 与 thoughtSignature 原样回传', () => {
+    const parts = [
+      { text: '先想一步', thought: true, thoughtSignature: 'SIG-G1' },
+      { functionCall: { id: 'fc_1', name: 'get_scene', args: {} }, thoughtSignature: 'SIG-FC' },
+    ];
+    const payload = serializeGeminiMessages(
+      [
+        { role: 'user', content: '看看场景' },
+        {
+          role: 'assistant',
+          content: null,
+          tool_calls: [{ id: 'fc_1', type: 'function', function: { name: 'get_scene', arguments: '{}' } }],
+          providerMeta: { providerId: 'gemini', reasoning: { kind: 'gemini-parts', parts } },
+        },
+        { role: 'tool', tool_call_id: 'fc_1', content: '{"ok":true}' },
+      ],
+      gemini,
+    );
+    expect(payload.contents[1]).toEqual({ role: 'model', parts });
+    expect(payload.contents[2]).toEqual({
+      role: 'user',
+      parts: [{ functionResponse: { id: 'fc_1', name: 'get_scene', response: { ok: true } } }],
+    });
+  });
+
+  it('孤立 functionCall 自动补 functionResponse', () => {
+    const payload = serializeGeminiMessages(
+      [
+        { role: 'user', content: '来' },
+        {
+          role: 'assistant',
+          content: null,
+          tool_calls: [{ id: 'c1', type: 'function', function: { name: 'get_scene', arguments: '{}' } }],
+        },
+      ],
+      gemini,
+    );
+    expect(payload.contents[2]!.role).toBe('user');
+    expect(payload.contents[2]!.parts[0]).toMatchObject({
+      functionResponse: { name: 'get_scene', response: { ok: false } },
+    });
+  });
+
+  it('清洗全部 AGENT_TOOLS：无 additionalProperties / $schema / default / const / 数组 type', () => {
+    const tools = geminiTools(AGENT_TOOLS);
+    const decls = (tools[0] as { functionDeclarations: Record<string, unknown>[] }).functionDeclarations;
+    expect(decls.length).toBe(AGENT_TOOLS.length);
+    for (const d of decls) {
+      const json = JSON.stringify(d.parameters ?? {});
+      expect(json, String(d.name)).not.toMatch(/"(additionalProperties|\$schema|default|const)":/);
+      expect(json, String(d.name)).not.toMatch(/"type":\[/);
+    }
+    expect(normalizeSchemaForGemini({ type: ['object', 'null'], properties: { a: { type: 'string' } } })).toEqual({
+      type: 'object',
+      properties: { a: { type: 'string' } },
+      nullable: true,
+    });
+    expect(normalizeSchemaForGemini({ type: ['object', 'array', 'null'] })).toEqual({});
+    expect(normalizeSchemaForGemini({ type: 'object', properties: {}, required: ['x'] })).toEqual({
+      type: 'object',
+    });
+  });
+
+  it('buildGeminiBody 组装 thinkingConfig 与 maxOutputTokens', () => {
+    const body = geminiAdapter.buildBody({
+      config: { ...config, providerId: 'gemini', model: 'gemini-4-argon', effort: 'high', maxTokens: 4096 },
+      provider: gemini,
+      messages: [{ role: 'user', content: 'hi' }],
+      tools: TOOLS,
+    });
+    expect(body.generationConfig).toMatchObject({
+      temperature: 0.3,
+      maxOutputTokens: 4096,
+      thinkingConfig: { includeThoughts: true, thinkingBudget: 8_192 },
+    });
+    expect(body.toolConfig).toEqual({ functionCallingConfig: { mode: 'AUTO' } });
+  });
+});
+
+describe('Gemini 原生流归约', () => {
+  it('合并思考/正文分片、保留 thoughtSignature 并映射 cachedContentTokenCount', () => {
+    const seenReasoning: string[] = [];
+    const seenText: string[] = [];
+    const seenTools: string[] = [];
+    const r = createGeminiReducer(gemini, {
+      onReasoning: (d) => seenReasoning.push(d),
+      onText: (d) => seenText.push(d),
+      onToolStart: (c) => seenTools.push(c.name),
+    });
+    r.push(JSON.stringify({ candidates: [{ content: { parts: [{ text: '想1', thought: true }] } }] }));
+    r.push(JSON.stringify({ candidates: [{ content: { parts: [{ text: '想2', thought: true, thoughtSignature: 'S1' }] } }] }));
+    r.push(JSON.stringify({ candidates: [{ content: { parts: [{ text: '答' }] } }] }));
+    r.push(
+      JSON.stringify({
+        candidates: [
+          {
+            content: { parts: [{ functionCall: { name: 'get_scene', args: { detail: 'ids' } }, thoughtSignature: 'S2' }] },
+            finishReason: 'STOP',
+          },
+        ],
+        usageMetadata: {
+          promptTokenCount: 1_000,
+          candidatesTokenCount: 50,
+          thoughtsTokenCount: 150,
+          totalTokenCount: 1_200,
+          cachedContentTokenCount: 800,
+        },
+      }),
+    );
+    const out = r.finish();
+    expect(out.reasoning).toBe('想1想2');
+    expect(out.content).toBe('答');
+    expect(seenReasoning).toEqual(['想1', '想2']);
+    expect(seenText).toEqual(['答']);
+    expect(seenTools).toEqual(['get_scene']);
+    expect(out.toolCalls[0]).toMatchObject({ name: 'get_scene', arguments: '{"detail":"ids"}' });
+    expect(out.reasoningRaw).toEqual({
+      kind: 'gemini-parts',
+      parts: [
+        { text: '想1', thought: true },
+        { text: '想2', thought: true, thoughtSignature: 'S1' },
+        { text: '答' },
+        { functionCall: { name: 'get_scene', args: { detail: 'ids' } }, thoughtSignature: 'S2' },
+      ],
+    });
+    expect(out.usage).toEqual({
+      prompt_tokens: 1_000,
+      completion_tokens: 200,
+      total_tokens: 1_200,
+      prompt_tokens_details: { cached_tokens: 800 },
+    });
+    expect(cacheStatsOf(out.usage)?.rate).toBeCloseTo(0.8);
   });
 });
