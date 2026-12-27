@@ -113,6 +113,7 @@ export const errors = {
   /* 有 WebCodecs、但四档 H.264 profile 全被拒——
      不要与上一条混用：那是「编不了」，这是「编不动这个 profile」。 */
   'err.export.noH264': '本机没有可用的 H.264 编码器（Main / Baseline 均被拒），只能导出 PNG 序列',
+  'err.export.noAudioEncoder': '本机没有可用的 MP4 音频编码器（AAC / Opus 均被拒）',
   /* 导出前会先保存工程。还没落地到目录时只提示，不拦导出。 */
   'err.export.saveFirstHint': '工程尚未保存到目录：导出期间崩溃可能导致未保存的改动丢失，建议先保存。',
   'err.export.silentAudio': '音轨混流结果是静音，本次只导出画面',

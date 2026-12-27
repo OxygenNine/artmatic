@@ -1,28 +1,41 @@
 /**
- * capability-gate.ts — 启动能力闸门（可选）。
+ * capability-gate.ts — 启动能力闸门。
  *
- * 只查两件事，而且都是**没有它就没法工作**的硬能力：
- *  · `showDirectoryPicker` —— 没有它，工程只能活在内存里，保存会静默失败；
- *  · WebGL2 —— 没有它，预览与导出都是一张空白。
+ * 拦截缺少硬能力（WebGL2 / OPFS / WebCodecs）或低于支持基线（Firefox < 130）
+ * 的浏览器。缺任一项就在 `#app` 里渲染一段静态说明，**不加载主应用**。
  *
- * 缺任一项就在 `#app` 里渲染一段静态说明，**不加载主应用**。这正是为了避开
- * 那种最糟的形态：界面看起来正常、也能点，但保存与渲染全都不工作 —— 用户会
- * 先以为是自己操作错了。
- *
- * 桌面壳落地后这个闸门可以删；在那之前它让 Web 版不至于假装能用。
  * 这里刻意**不 import** `appState` / 组件 / 渲染层：能力不够的浏览器不该为
  * 它们付一次下载与解析。
  */
 
 import { tr } from '../i18n/index.svelte';
 
-export type CapabilityGap = 'no-webgl2' | 'no-dir-picker';
+export const FIREFOX_MIN_VERSION = 130;
 
-/** 当前环境缺哪一项；null = 两项都在。 */
+export type CapabilityGap = 'no-webgl2' | 'no-opfs' | 'no-webcodecs' | 'firefox-outdated';
+
+/** 从 UA 中提取 Firefox 主版本号；非 Firefox 返回 null。 */
+export function parseFirefoxVersion(ua: string): number | null {
+  const m = /Firefox\/(\d+)/i.exec(ua);
+  if (!m) return null;
+  const ver = Number(m[1]);
+  return Number.isFinite(ver) ? ver : null;
+}
+
+/** 是否为 Firefox 浏览器。 */
+export function isFirefox(ua?: string): boolean {
+  const target = ua ?? (typeof navigator !== 'undefined' ? navigator.userAgent : '');
+  return parseFirefoxVersion(target) !== null;
+}
+
+/** 当前环境缺哪一项；null = 通过闸门。 */
 export function detectCapabilityGap(): CapabilityGap | null {
-  if (typeof (globalThis as { showDirectoryPicker?: unknown }).showDirectoryPicker !== 'function') {
-    return 'no-dir-picker';
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const ffVer = parseFirefoxVersion(ua);
+  if (ffVer !== null && ffVer < FIREFOX_MIN_VERSION) {
+    return 'firefox-outdated';
   }
+
   const probe = document.createElement('canvas');
   try {
     if (!probe.getContext('webgl2')) return 'no-webgl2';
@@ -30,6 +43,21 @@ export function detectCapabilityGap(): CapabilityGap | null {
     // 某些环境（禁用硬件加速 + 黑名单）取上下文会直接抛。
     return 'no-webgl2';
   }
+
+  const hasOpfs =
+    typeof navigator !== 'undefined' &&
+    typeof (navigator as Navigator & { storage?: { getDirectory?: unknown } }).storage?.getDirectory ===
+      'function';
+  if (!hasOpfs) {
+    return ffVer !== null ? 'firefox-outdated' : 'no-opfs';
+  }
+
+  const g = globalThis as { VideoDecoder?: unknown; VideoEncoder?: unknown };
+  const hasWebCodecs = typeof g.VideoDecoder !== 'undefined' && typeof g.VideoEncoder !== 'undefined';
+  if (!hasWebCodecs) {
+    return ffVer !== null ? 'firefox-outdated' : 'no-webcodecs';
+  }
+
   return null;
 }
 
@@ -43,6 +71,19 @@ const BOX_STYLE = [
   'color: #e8e8ec',
   'font: 14px/1.7 system-ui, -apple-system, "Segoe UI", sans-serif',
 ].join(';');
+
+const GAP_MESSAGE_KEYS: Record<
+  CapabilityGap,
+  | 'app.capabilityGate.noWebgl2'
+  | 'app.capabilityGate.noOpfs'
+  | 'app.capabilityGate.noWebCodecs'
+  | 'app.capabilityGate.firefoxOutdated'
+> = {
+  'no-webgl2': 'app.capabilityGate.noWebgl2',
+  'no-opfs': 'app.capabilityGate.noOpfs',
+  'no-webcodecs': 'app.capabilityGate.noWebCodecs',
+  'firefox-outdated': 'app.capabilityGate.firefoxOutdated',
+};
 
 /**
  * 画出说明。全部走 `textContent`（不拼 HTML）：这段代码要在「浏览器可能很旧」
@@ -62,13 +103,16 @@ export function renderCapabilityNotice(gap: CapabilityGap): void {
   title.style.cssText = 'margin: 0 0 12px; font-size: 18px; font-weight: 600';
 
   const body = document.createElement('p');
-  body.textContent = tr(
-    gap === 'no-webgl2' ? 'app.capabilityGate.noWebgl2' : 'app.capabilityGate.noDirPicker',
-  );
+  body.textContent = tr(GAP_MESSAGE_KEYS[gap], { min: FIREFOX_MIN_VERSION });
   body.style.margin = '0 0 10px';
 
   const hint = document.createElement('p');
-  hint.textContent = tr('app.capabilityGate.hint');
+  hint.textContent = tr(
+    gap === 'firefox-outdated'
+      ? 'app.capabilityGate.firefoxHint'
+      : 'app.capabilityGate.hint',
+    { min: FIREFOX_MIN_VERSION },
+  );
   hint.style.cssText = 'margin: 0; color: #9a9aa4; font-size: 12px';
 
   box.append(title, body, hint);

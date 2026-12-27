@@ -34,14 +34,20 @@ import { attachProjectSession, primeProjectSession } from './project-session';
 import { notifyProjectSaved } from './plugins/plugin-bridge';
 import { markPanelStateReady } from './plugins/plugin-panels';
 import {
+  OPFS_PROJECTS_KEY_PREFIX,
   adoptFileHandle,
   adoptNativeDir,
+  createManagedProjectDir,
   hasDirectoryPicker,
+  hasOpfs,
+  isManagedOpfsMode,
   isNativeBacked,
+  opfsProjectsRoot,
   pickDirectory,
   queryPermission,
   readTextIfExists,
   requestPermission,
+  resolveDir,
   type FsDirHandle,
 } from '../project/fs';
 import {
@@ -180,6 +186,29 @@ async function admitNativePath(p: string): Promise<boolean> {
   }
 }
 
+let persistRequested = false;
+
+/** 首次向 OPFS 托管目录保存时静默申请持久化存储（避免 Firefox 启动期弹气泡）。 */
+export function requestPersistentStorageOnce(): void {
+  if (persistRequested) return;
+  persistRequested = true;
+  const sm = (navigator as Navigator & { storage?: StorageManager }).storage;
+  void sm?.persist?.();
+}
+
+/** 读取浏览器存储已用/可用估算；不支持时返回 null。 */
+export async function getStorageEstimate(): Promise<{ usage: number; quota: number } | null> {
+  const sm = (navigator as Navigator & { storage?: StorageManager }).storage;
+  if (!sm?.estimate) return null;
+  try {
+    const est = await sm.estimate();
+    if (typeof est.usage !== 'number' || typeof est.quota !== 'number') return null;
+    return { usage: est.usage, quota: est.quota };
+  } catch {
+    return null;
+  }
+}
+
 /** 从 key 拿回目录句柄（最近工程用）。权限**不在这里申请** —— 那需要用户手势。 */
 async function dirForKey(key: string): Promise<FsDirHandle | null> {
   const raw = await getHandle(key);
@@ -191,7 +220,8 @@ async function dirForKey(key: string): Promise<FsDirHandle | null> {
     if (!(await admitNativePath(p))) return null;
     return pathDir(p, nodeFs);
   }
-  return adoptNativeDir(raw);
+  const lockPrefix = key.startsWith('opfs:') ? key.replace(/^opfs:/, 'opfs/') : undefined;
+  return adoptNativeDir(raw, lockPrefix);
 }
 
 /** 选一个工程目录。桌面壳走原生对话框（返回路径），其余宿主走 FSA。 */
@@ -265,6 +295,13 @@ export async function deleteProjectFromDisk(ref: ProjectRef): Promise<boolean> {
   try {
     if (ref.path && platform.fs && (await admitNativePath(ref.path))) {
       await platform.fs.remove(ref.path, true);
+    } else if (ref.key.startsWith(OPFS_PROJECTS_KEY_PREFIX)) {
+      const dirName = ref.key.slice(OPFS_PROJECTS_KEY_PREFIX.length);
+      if (!dirName || dirName.includes('/')) {
+        throw new Error(tr('proj.credentialExpired', { name: ref.name }));
+      }
+      const projectsRoot = await opfsProjectsRoot();
+      await projectsRoot.remove(dirName, { recursive: true });
     } else {
       const dir = await dirForKey(ref.key);
       // 老条目可能没记 `path`，但句柄本身是路径句柄 —— 那也走得到真删。
@@ -583,10 +620,87 @@ async function openAt(
   }
 }
 
+/** 通过 `<input type="file" webkitdirectory>` 导入本地工程文件夹到 OPFS 托管目录。 */
+async function importLocalProjectFolder(): Promise<boolean> {
+  const files = await new Promise<File[] | null>((resolve) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.multiple = true;
+    input.setAttribute('webkitdirectory', '');
+    let settled = false;
+    const finish = (v: File[] | null): void => {
+      if (settled) return;
+      settled = true;
+      resolve(v);
+    };
+    input.onchange = () => {
+      const list = Array.from(input.files ?? []);
+      finish(list.length ? list : null);
+    };
+    input.addEventListener('cancel', () => finish(null), { once: true });
+    window.addEventListener('focus', () => setTimeout(() => finish(null), 500), { once: true });
+    input.click();
+  });
+  if (!files) return false;
+
+  const entries = files
+    .map((file) => {
+      const rel = ((file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name)
+        .replace(/\\/g, '/')
+        .split('/')
+        .filter(Boolean);
+      return { file, rel };
+    })
+    .filter((e) => e.rel.length >= 2);
+  const rootName = entries[0]?.rel[0] ?? 'project';
+  const hasProjectJson = entries.some((e) => e.rel.length === 2 && e.rel[1] === 'project.json');
+  if (!hasProjectJson) {
+    appState.flash(tr('err.io.notAProject', { name: rootName }), 'error');
+    return false;
+  }
+
+  const dest = await createManagedProjectDir(rootName);
+  appState.projectBusy = true;
+  try {
+    for (const { file, rel } of entries) {
+      const segs = rel.slice(1);
+      const fileName = segs.pop();
+      if (!fileName) continue;
+      const targetDir = await resolveDir(dest.dir, segs, true);
+      const fh = await targetDir.openFile(fileName, { create: true });
+      const w = await fh.openWrite();
+      try {
+        const reader = file.stream().getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          await w.write(value);
+        }
+        await w.close();
+      } catch (e) {
+        await w.abort(e).catch(() => {});
+        throw e;
+      }
+    }
+    requestPersistentStorageOnce();
+    appState.projectBusy = false;
+    return await openAt(dest.dir, dest.raw, dest.key);
+  } catch (e) {
+    await opfsProjectsRoot()
+      .then((r) => r.remove(dest.dir.name, { recursive: true }))
+      .catch(() => {});
+    appState.flash(tr('err.io.openFailed', { detail: msg(e) }), 'error');
+    return false;
+  } finally {
+    appState.projectBusy = false;
+  }
+}
+
 /** 选一个目录打开（新开一份，不关掉现有的）。 */
 export async function openProjectPicker(): Promise<boolean> {
   if (appState.projectBusy) return false;
   if (!platform.fs && !hasDirectoryPicker()) {
+    if (hasOpfs()) return importLocalProjectFolder();
     appState.flash(tr('err.platform.openDirUnsupported'), 'error');
     return false;
   }
@@ -869,12 +983,17 @@ export async function saveProjectAs(): Promise<boolean> {
     appState.flash(tr('app.demoSaveAsCustomOnly'));
     return false;
   }
+  const p = appState.activeProject;
   if (!platform.fs && !hasDirectoryPicker()) {
-    appState.flash(tr('err.platform.saveDirUnsupported'), 'error');
-    return false;
+    if (!hasOpfs()) {
+      appState.flash(tr('err.platform.saveDirUnsupported'), 'error');
+      return false;
+    }
+    const created = await createManagedProjectDir(p.store.project.name);
+    requestPersistentStorageOnce();
+    return writeTo(p, created.dir, created.key);
   }
   // 选择器可能开着很久；先固定「这次保存的是哪一份」。
-  const p = appState.activeProject;
   const picked = await pickProjectDirectory('artmatic-save');
   if (!picked) return false;
   return writeTo(p, picked.dir, picked.key);
@@ -906,8 +1025,13 @@ export async function saveProjectById(id: string): Promise<boolean> {
   if (p.demo?.kind === 'builtin') return false;
   if (p.dir && p.key) return writeTo(p, p.dir, p.key);
   if (!platform.fs && !hasDirectoryPicker()) {
-    appState.flash(tr('err.platform.saveDirUnsupported'), 'error');
-    return false;
+    if (!hasOpfs()) {
+      appState.flash(tr('err.platform.saveDirUnsupported'), 'error');
+      return false;
+    }
+    const created = await createManagedProjectDir(p.store.project.name);
+    requestPersistentStorageOnce();
+    return writeTo(p, created.dir, created.key);
   }
   const picked = await pickProjectDirectory('artmatic-save');
   if (!picked) return false;

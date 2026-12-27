@@ -51,6 +51,7 @@
     deleteProjectFromDisk,
     deleteUnusedAsset,
     getProjectUsage,
+    getStorageEstimate,
     newProject,
     openProjectPicker,
     openRecentProject,
@@ -63,6 +64,8 @@
   } from './project-actions';
   import { importProjectPackage, packProjectNow, pickProjectPackage, type PickedPackage } from './package-actions';
   import { isPathDir } from '../project/path-dir';
+  import { OPFS_PROJECTS_KEY_PREFIX, isManagedOpfsMode } from '../project/fs';
+  import { platform } from '../platform/index';
 
   interface Props {
     onclose: () => void;
@@ -117,6 +120,9 @@
     void appState.projectDir;
     return appState.projectDir?.name ?? '';
   });
+  const managedMode = isManagedOpfsMode(Boolean(platform.fs));
+  const isManagedProject = $derived(appState.projectKey?.startsWith(OPFS_PROJECTS_KEY_PREFIX) === true);
+  let storageEst = $state<{ usage: number; quota: number } | null>(null);
 
   /* ------------------------------------------------------- 素材审计 */
 
@@ -173,6 +179,9 @@
   let pendingCleanup = $state<'trash-all' | 'delete-all' | 'clear-trash' | 'orphans' | null>(null);
 
   async function refreshUsage(): Promise<void> {
+    if (managedMode) {
+      storageEst = await getStorageEstimate();
+    }
     if (!appState.hasProject) {
       usage = null;
       return;
@@ -349,7 +358,12 @@
 
   async function beginImportPack(): Promise<void> {
     const pack = await pickProjectPackage();
-    if (pack) pendingPack = pack;
+    if (!pack) return;
+    if (managedMode) {
+      void importProjectPackage(pack);
+      return;
+    }
+    pendingPack = pack;
   }
 
   function confirmImportPack(): void {
@@ -416,7 +430,7 @@
                 onclick={() => void copyPathText(projectPath)}
               />
             {:else if appState.projectDir}
-              {tr('app.dirConnected')}{#if projectDirName}<span class="mono dim"> · {projectDirName}</span>{/if}
+              {tr(isManagedProject ? 'app.dirManagedOpfs' : 'app.dirConnected')}{#if projectDirName}<span class="mono dim"> · {projectDirName}</span>{/if}
             {:else}
               {tr('app.dirNotChosen')}
             {/if}
@@ -479,6 +493,12 @@
               <span>{tr('app.usageOrphans')}</span>
               <span class="mono" data-testid="usage-orphans">
                 {tr('app.assetCount', { n: usage.orphanCount, size: formatBytes(usage.orphanBytes) })}
+              </span>
+            {/if}
+            {#if managedMode && storageEst}
+              <span>{tr('app.browserStorage')}</span>
+              <span class="mono" data-testid="browser-storage-estimate">
+                {formatBytes(storageEst.usage)} / {formatBytes(storageEst.quota)}
               </span>
             {/if}
           </div>
@@ -691,9 +711,14 @@
 {#if pendingDeleteRecent}
   <ConfirmDialog
     title={tr('proj.deleteTitle')}
-    message={tr(pendingDeleteRecent.path ? 'proj.deleteBodyPath' : 'proj.deleteBody', {
-      name: pendingDeleteRecent.name,
-    })}
+    message={tr(
+      pendingDeleteRecent.path || pendingDeleteRecent.key.startsWith(OPFS_PROJECTS_KEY_PREFIX)
+        ? 'proj.deleteBodyPath'
+        : 'proj.deleteBody',
+      {
+        name: pendingDeleteRecent.name,
+      },
+    )}
     confirmLabel={tr('proj.menuDelete')}
     danger
     testid="confirm-delete-project"
