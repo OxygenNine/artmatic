@@ -100,6 +100,8 @@ export type {
   AuthSpec,
   Compat,
   CompatOverrides,
+  EndpointFieldDef,
+  EndpointModeDef,
   ModelRule,
   ProviderDef,
   ProtocolId,
@@ -108,6 +110,7 @@ export type {
 /* 方言 / 端点 / 分流的解析点：测试与设置面板都用这里，不要各自重算。 */
 export { DEFAULT_COMPAT, detectCompat, endpointIsCustom, mergeCompat, resolveCompat } from './providers/compat';
 export {
+  assembleBaseUrl,
   authHeaders,
   effectiveModelName,
   endpointFor,
@@ -115,7 +118,7 @@ export {
   mergeHeaders,
   resolveAuthHeaders,
 } from './providers/endpoint';
-export { protocolFor, resolveProviderDef, ruleFor, thinkingPolicyFor } from './providers/routing';
+export { protocolFor, resolveEndpointMode, resolveProviderDef, ruleFor, thinkingPolicyFor } from './providers/routing';
 
 export type {
   AgentStatus,

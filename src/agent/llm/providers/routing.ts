@@ -46,11 +46,33 @@ const CUSTOM_GEMINI_DEFAULTS: Partial<ProviderDef> = {
   },
 };
 
-/** 派生运行期有效的 `ProviderDef`（`custom` 切换 OpenAI / Anthropic / Gemini）。 */
+/** 推导当前配置实际生效的端点模式（旧 Azure `.openai.azure.com` 自动识别为 `classic`）。 */
+export function resolveEndpointMode(
+  def: ProviderDef,
+  config?: Partial<Pick<LlmConfig, 'endpointMode' | 'baseUrl'>>,
+): string | undefined {
+  const modes = def.endpointModes;
+  if (!modes?.length) return undefined;
+  const requested = config?.endpointMode?.trim();
+  if (requested && modes.some((m) => m.id === requested)) return requested;
+  const url = (config?.baseUrl ?? '').toLowerCase();
+  if (def.id === 'azure' && url.includes('.openai.azure.com') && !url.includes('/openai/v1')) {
+    if (modes.some((m) => m.id === 'classic')) return 'classic';
+  }
+  return def.defaultEndpointMode ?? modes[0]!.id;
+}
+
+/**
+ * 派生运行期有效的 `ProviderDef`：
+ * - `custom` 切换协议（OpenAI / Anthropic / Gemini）
+ * - `azure` 切换端点模式（Foundry v1 / Azure OpenAI Classic）并应用 `apiVersion`
+ */
 export function resolveProviderDef(
   def: ProviderDef,
-  config?: Partial<Pick<LlmConfig, 'protocol'>>,
+  config?: Partial<Pick<LlmConfig, 'protocol' | 'endpointMode' | 'fields' | 'baseUrl'>>,
 ): ProviderDef {
+  let out = def;
+
   if (def.protocolSelectable && config?.protocol && config.protocol !== def.protocol) {
     const patch =
       config.protocol === 'anthropic'
@@ -58,9 +80,29 @@ export function resolveProviderDef(
         : config.protocol === 'gemini'
           ? CUSTOM_GEMINI_DEFAULTS
           : null;
-    if (patch) return { ...def, ...patch };
+    if (patch) out = { ...out, ...patch };
   }
-  return def;
+
+  if (out.endpointModes?.length) {
+    const modeId = resolveEndpointMode(out, config);
+    const mode = out.endpointModes.find((m) => m.id === modeId);
+    if (mode) {
+      const baseQuery = mode.query ?? out.query;
+      const apiVersion = config?.fields?.apiVersion?.trim();
+      const query =
+        mode.id === 'classic' && apiVersion
+          ? { ...(baseQuery ?? {}), 'api-version': apiVersion }
+          : baseQuery;
+      out = {
+        ...out,
+        ...(mode.endpointPath !== undefined ? { endpointPath: mode.endpointPath } : {}),
+        ...(query !== undefined ? { query } : {}),
+        ...(mode.modelRules !== undefined ? { modelRules: mode.modelRules } : {}),
+      };
+    }
+  }
+
+  return out;
 }
 
 export function ruleFor(def: ProviderDef, model: string): ModelRule | null {

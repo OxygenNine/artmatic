@@ -49,6 +49,10 @@ export interface LlmConfig {
   model: string;
   /** 可选协议覆写（仅 `protocolSelectable` 的提供商生效，如 `custom`）。 */
   protocol?: 'openai' | 'anthropic' | 'gemini';
+  /** 可选端点模式（如 `azure` 的 `foundry` / `classic`）。 */
+  endpointMode?: string;
+  /** 结构化端点/凭证附加字段（如 `accountId` / `gatewayId` / `upstreamApiKey` / `resourceName` / `apiVersion`）。 */
+  fields?: Readonly<Record<string, string>>;
   /** 采样温度。部分推理模型会忽略或拒绝（见 `ModelRule.temperature`）。 */
   temperature: number;
   /** 输出上限。省略 = 服务端默认（Anthropic 例外：它是必填项）。 */

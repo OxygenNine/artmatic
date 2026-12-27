@@ -12,7 +12,9 @@
  * 所以 key / 模型 / 端点都按 provider 各存一份，只覆盖**与注册表不同**的部分。
  */
 
+import { assembleBaseUrl } from '../../agent/llm/providers/endpoint';
 import { DEFAULT_PROVIDER_ID, PROVIDER_BY_ID, PROVIDERS } from '../../agent/llm/providers/registry';
+import { resolveEndpointMode } from '../../agent/llm/providers/routing';
 import type { ProtocolId, ProviderDef } from '../../agent/llm/providers/types';
 import { DEFAULT_LLM_CONFIG, type LlmConfig, type ReasoningEffort } from '../../agent/llm/types';
 import { isAgentMode, type AgentMode } from '../../agent/mode';
@@ -21,12 +23,16 @@ import { isAgentMode, type AgentMode } from '../../agent/mode';
 export const PREFS_REV = 4;
 
 export interface ProviderOverride {
-  /** 只在用户改过端点时才存（缺省 = 跟随注册表）。 */
+  /** 只在用户改过端点时才存（缺省 = 跟随拼接结果或注册表）。 */
   baseUrl?: string;
   model?: string;
   apiKey?: string;
   /** 可选协议覆写（`custom` 用）。 */
   protocol?: ProtocolId;
+  /** 可选端点模式（`azure` 的 `foundry` / `classic`）。 */
+  endpointMode?: string;
+  /** 结构化端点/凭证字段（`accountId` / `gatewayId` / `upstreamApiKey` / `resourceName` / `apiVersion`）。 */
+  fields?: Record<string, string>;
 }
 
 /** 输入框的发送键：`enter` = Enter 发送 / Shift+Enter 换行；`shift-enter` 反之。 */
@@ -136,10 +142,27 @@ export function activeModel(prefs: AgentPrefs): string {
   return text(prefs.overrides[def.id]?.model) || def.models[0] || '';
 }
 
-/** 当前 provider + 覆盖表 → 有效端点（`custom` 未填时是空串）。 */
-export function activeBaseUrl(prefs: AgentPrefs): string {
+/** 当前 provider + 覆盖表 → 结构化字段（含注册表默认值）。 */
+export function activeProviderFields(prefs: AgentPrefs): Record<string, string> {
   const def = providerOfPrefs(prefs);
-  return trimSlash(text(prefs.overrides[def.id]?.baseUrl)) || def.baseUrl;
+  const out: Record<string, string> = {};
+  for (const field of def.endpointFields ?? []) {
+    if (field.defaultValue !== undefined) out[field.key] = field.defaultValue;
+  }
+  const stored = prefs.overrides[def.id]?.fields;
+  if (stored) {
+    for (const [k, v] of Object.entries(stored)) {
+      if (v) out[k] = v;
+    }
+  }
+  return out;
+}
+
+/** 当前 provider 生效的端点模式（旧 Azure `.openai.azure.com` 自动判 `classic`）。 */
+export function activeEndpointMode(prefs: AgentPrefs): string | undefined {
+  const def = providerOfPrefs(prefs);
+  const ov = prefs.overrides[def.id];
+  return resolveEndpointMode(def, { endpointMode: ov?.endpointMode, baseUrl: ov?.baseUrl });
 }
 
 /** 当前 provider 生效的协议（仅 `protocolSelectable` 可覆写）。 */
@@ -150,8 +173,31 @@ export function activeProtocol(prefs: AgentPrefs): ProtocolId {
   return def.protocol;
 }
 
+/** 按声明式字段与端点模式拼接出的预览端点（未覆写 `baseUrl` 时即实际端点）。 */
+export function activeAssembledBaseUrl(prefs: AgentPrefs): string {
+  const def = providerOfPrefs(prefs);
+  return assembleBaseUrl(def, activeProviderFields(prefs), activeEndpointMode(prefs));
+}
+
+/** 当前 provider + 覆盖表 → 有效端点（手动覆写 > 自动拼接 > 注册表默认）。 */
+export function activeBaseUrl(prefs: AgentPrefs): string {
+  const def = providerOfPrefs(prefs);
+  const manual = trimSlash(text(prefs.overrides[def.id]?.baseUrl));
+  if (manual) return manual;
+  const assembled = assembleBaseUrl(def, activeProviderFields(prefs), activeEndpointMode(prefs));
+  if (assembled) return assembled;
+  return def.baseUrl;
+}
+
 export function activeApiKey(prefs: AgentPrefs): string {
   return text(prefs.overrides[prefs.providerId]?.apiKey);
+}
+
+/** 凭证是否够用：主 `apiKey` 非空，或 `keyOptional` 下填了 `upstreamApiKey`。 */
+export function activeHasCredentials(prefs: AgentPrefs): boolean {
+  if (activeApiKey(prefs)) return true;
+  const def = providerOfPrefs(prefs);
+  return def.keyOptional === true && Boolean(activeProviderFields(prefs).upstreamApiKey?.trim());
 }
 
 /* --------------------------------------------------------------- 迁移 */
@@ -178,10 +224,19 @@ function sanitizeOverrides(raw: unknown): Partial<Record<string, ProviderOverrid
     const baseUrl = text(value.baseUrl);
     const model = text(value.model);
     const apiKey = typeof value.apiKey === 'string' ? value.apiKey : '';
+    const endpointMode = text(value.endpointMode);
     if (baseUrl) entry.baseUrl = baseUrl;
     if (model) entry.model = model;
     if (apiKey) entry.apiKey = apiKey;
     if (isProtocolId(value.protocol)) entry.protocol = value.protocol;
+    if (endpointMode) entry.endpointMode = endpointMode;
+    if (isRecord(value.fields)) {
+      const fields: Record<string, string> = {};
+      for (const [fk, fv] of Object.entries(value.fields)) {
+        if (typeof fv === 'string' && fv) fields[fk] = fv;
+      }
+      if (Object.keys(fields).length) entry.fields = fields;
+    }
     if (Object.keys(entry).length) out[id] = entry;
   }
   return out;
@@ -250,6 +305,8 @@ export function resolveLlmConfig(
   proxyPath: string | null = DEFAULT_LLM_CONFIG.proxyPath,
 ): LlmConfig {
   const def = providerOfPrefs(prefs);
+  const endpointMode = activeEndpointMode(prefs);
+  const fields = activeProviderFields(prefs);
   return {
     providerId: def.id,
     baseUrl: activeBaseUrl(prefs),
@@ -259,16 +316,30 @@ export function resolveLlmConfig(
     effort: prefs.effort,
     proxyPath,
     ...(def.protocolSelectable ? { protocol: activeProtocol(prefs) } : {}),
+    ...(endpointMode ? { endpointMode } : {}),
+    ...(Object.keys(fields).length ? { fields } : {}),
   };
 }
 
-/** 落盘用：`sessionOnly` 时把所有 key 剥掉（内存里仍保留）。 */
+/** 落盘用：`sessionOnly` 时把所有 key 与标了 `secret` 的附加字段一并剥掉（内存里仍保留）。 */
 export function prefsForStorage(prefs: AgentPrefs): AgentPrefs {
   if (!prefs.sessionOnly) return prefs;
   const overrides: Partial<Record<string, ProviderOverride>> = {};
   for (const [id, value] of Object.entries(prefs.overrides)) {
-    const { apiKey: _drop, ...rest } = value ?? {};
-    if (Object.keys(rest).length) overrides[id] = rest;
+    if (!value) continue;
+    const { apiKey: _drop, fields, ...rest } = value;
+    const next: ProviderOverride = { ...rest };
+    if (fields) {
+      const secretKeys = new Set(
+        (PROVIDER_BY_ID.get(id)?.endpointFields ?? []).filter((f) => f.secret).map((f) => f.key),
+      );
+      const cleanFields: Record<string, string> = {};
+      for (const [fk, fv] of Object.entries(fields)) {
+        if (!secretKeys.has(fk) && fv) cleanFields[fk] = fv;
+      }
+      if (Object.keys(cleanFields).length) next.fields = cleanFields;
+    }
+    if (Object.keys(next).length) overrides[id] = next;
   }
   return { ...prefs, overrides };
 }

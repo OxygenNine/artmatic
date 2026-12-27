@@ -36,6 +36,8 @@ import { LOCALES } from '../../src/i18n/locales';
 import {
   activeApiKey,
   activeBaseUrl,
+  activeEndpointMode,
+  activeHasCredentials,
   activeModel,
   inferProviderId,
   migratePrefs,
@@ -56,7 +58,14 @@ describe('提供商注册表', () => {
 
   it('协议合法且都有适配器', () => {
     for (const def of PROVIDERS) {
-      const protocols = [def.protocol, ...(def.modelRules ?? []).map((r) => r.protocol ?? def.protocol)];
+      const modeProtocols = (def.endpointModes ?? []).flatMap((m) =>
+        (m.modelRules ?? []).map((r) => r.protocol ?? def.protocol),
+      );
+      const protocols = [
+        def.protocol,
+        ...(def.modelRules ?? []).map((r) => r.protocol ?? def.protocol),
+        ...modeProtocols,
+      ];
       for (const protocol of protocols) {
         expect(['openai', 'anthropic', 'gemini']).toContain(protocol);
         expect(() => adapterFor(protocol)).not.toThrow();
@@ -234,7 +243,52 @@ describe('代理路由（由注册表派生）', () => {
     ).toBe('https://api.deepseek.com');
   });
 
-  it('parseProxyPath 认合法路径、挡穿越与未知形状', () => {
+  it('azure 与 cloudflare 走动态上游但严格限制域名白名单', () => {
+    expect(
+      resolveUpstream({
+        routes: {},
+        providerId: 'azure',
+        headers: { [UPSTREAM_HEADER]: 'https://my-res.services.ai.azure.com' },
+      }),
+    ).toBe('https://my-res.services.ai.azure.com');
+    expect(
+      resolveUpstream({
+        routes: {},
+        providerId: 'azure',
+        headers: { [UPSTREAM_HEADER]: 'https://my-res.openai.azure.com/' },
+      }),
+    ).toBe('https://my-res.openai.azure.com');
+    expect(
+      resolveUpstream({
+        routes: {},
+        providerId: 'azure',
+        headers: { [UPSTREAM_HEADER]: 'https://evil.example.com' },
+      }),
+    ).toBeNull();
+    expect(
+      resolveUpstream({
+        routes: {},
+        providerId: 'azure',
+        headers: { [UPSTREAM_HEADER]: 'http://my-res.openai.azure.com' },
+      }),
+    ).toBeNull();
+    expect(
+      resolveUpstream({
+        routes: {},
+        providerId: 'cloudflare',
+        headers: { [UPSTREAM_HEADER]: 'https://gateway.ai.cloudflare.com/v1/acc/gw' },
+      }),
+    ).toBe('https://gateway.ai.cloudflare.com/v1/acc/gw');
+    expect(
+      resolveUpstream({
+        routes: {},
+        providerId: 'cloudflare',
+        headers: { [UPSTREAM_HEADER]: 'https://evil.cloudflare.com/v1/acc/gw' },
+      }),
+    ).toBeNull();
+  });
+
+  it('parseProxyPath 认合法路径、保留查询串、挡穿越与未知形状', () => {
     expect(parseProxyPath('/__llm/deepseek/chat/completions')).toEqual({
       providerId: 'deepseek',
       tail: '/chat/completions',
@@ -259,11 +313,13 @@ describe('代理路由（由注册表派生）', () => {
     });
   });
 
-  it('转发头只走白名单（cookie / origin 一律不带）', () => {
+  it('转发头只走白名单（含 x-goog-api-key / api-key / cf-aig-authorization，不含 cookie / origin）', () => {
     const picked = pickForwardHeaders({
       authorization: 'Bearer sk-x',
       'x-api-key': 'k',
       'x-goog-api-key': 'AIza-x',
+      'api-key': 'az-k',
+      'cf-aig-authorization': 'Bearer cf-k',
       'anthropic-version': '2023-06-01',
       cookie: 'session=1',
       origin: 'http://localhost:5173',
@@ -273,6 +329,8 @@ describe('代理路由（由注册表派生）', () => {
       authorization: 'Bearer sk-x',
       'x-api-key': 'k',
       'x-goog-api-key': 'AIza-x',
+      'api-key': 'az-k',
+      'cf-aig-authorization': 'Bearer cf-k',
       'anthropic-version': '2023-06-01',
     });
   });
@@ -580,18 +638,51 @@ describe('配置迁移', () => {
     ).toBe('enter');
   });
 
-  it('sessionOnly 落盘时剥掉所有 key（内存不受影响）', () => {
+  it('sessionOnly 落盘时剥掉所有 key 与 secret 字段（内存不受影响）', () => {
     const prefs = migratePrefs({
       prefsRev: 4,
-      providerId: 'deepseek',
-      overrides: { deepseek: { apiKey: 'sk-a' }, openai: { apiKey: 'sk-b', model: 'gpt-5' } },
+      providerId: 'cloudflare',
+      overrides: {
+        deepseek: { apiKey: 'sk-a' },
+        openai: { apiKey: 'sk-b', model: 'gpt-5' },
+        cloudflare: {
+          apiKey: 'cf-tok',
+          fields: { accountId: 'acc', gatewayId: 'gw', upstreamApiKey: 'sk-up' },
+        },
+      },
       sessionOnly: true,
     });
     const stored = prefsForStorage(prefs);
     expect(stored.overrides.deepseek).toBeUndefined();
     expect(stored.overrides.openai).toEqual({ model: 'gpt-5' });
+    expect(stored.overrides.cloudflare).toEqual({
+      fields: { accountId: 'acc', gatewayId: 'gw' },
+    });
     // 原对象仍带着 key
-    expect(activeApiKey(prefs)).toBe('sk-a');
+    expect(activeApiKey(prefs)).toBe('cf-tok');
+    expect(prefs.overrides.cloudflare?.fields?.upstreamApiKey).toBe('sk-up');
+  });
+
+  it('旧 Azure 配置含 .openai.azure.com 且无 endpointMode 时自动识别为 classic', () => {
+    const prefs = migratePrefs({
+      prefsRev: 4,
+      providerId: 'azure',
+      overrides: { azure: { baseUrl: 'https://legacy.openai.azure.com', apiKey: 'k' } },
+    });
+    expect(activeEndpointMode(prefs)).toBe('classic');
+    expect(resolveLlmConfig(prefs).endpointMode).toBe('classic');
+  });
+
+  it('Cloudflare 仅填 upstreamApiKey 也视为凭证充足', () => {
+    const prefs = migratePrefs({
+      prefsRev: 4,
+      providerId: 'cloudflare',
+      overrides: {
+        cloudflare: { fields: { accountId: 'acc', gatewayId: 'gw', upstreamApiKey: 'sk-up' } },
+      },
+    });
+    expect(activeHasCredentials(prefs)).toBe(true);
+    expect(activeBaseUrl(prefs)).toBe('https://gateway.ai.cloudflare.com/v1/acc/gw');
   });
 });
 

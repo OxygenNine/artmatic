@@ -302,8 +302,6 @@ test('自定义端点没有 CORS 时经 /__llm 转发（目标由请求头带）
     const key = page.getByTestId('agent-key');
     await key.fill('sk-local');
     await key.press('Tab');
-    // baseUrl 在「模型」那一页（与模型名 / 思考档位放一起），不在「接入」页。
-    await page.getByTestId('agent-settings-nav-model').click();
     const base = page.getByTestId('agent-base-url');
     await base.fill(`http://127.0.0.1:${port}/v1`);
     await base.press('Tab');
@@ -322,4 +320,30 @@ test('自定义端点没有 CORS 时经 /__llm 转发（目标由请求头带）
   } finally {
     server.close();
   }
+});
+
+test('Cloudflare 与 Microsoft Foundry / Azure 自动拼接完整端点预览', async ({ page }) => {
+  await openPanel(page);
+  await page.getByTestId('agent-settings').click();
+
+  // Cloudflare AI Gateway
+  await page.getByTestId('agent-provider-cloudflare').click();
+  await page.getByTestId('agent-field-accountId').fill('acc-42');
+  await page.getByTestId('agent-field-gatewayId').fill('artmatic-gw');
+  await expect(page.getByTestId('agent-assembled-url')).toHaveText(
+    'https://gateway.ai.cloudflare.com/v1/acc-42/artmatic-gw',
+  );
+
+  // Microsoft Foundry / Azure
+  await page.getByTestId('agent-provider-azure').click();
+  await page.getByTestId('agent-field-resourceName').fill('my-demo');
+  await expect(page.getByTestId('agent-assembled-url')).toHaveText(
+    'https://my-demo.services.ai.azure.com',
+  );
+  await page.getByTestId('agent-endpoint-mode').click();
+  await page.getByTestId('agent-endpoint-mode-opt-classic').click();
+  await expect(page.getByTestId('agent-assembled-url')).toHaveText(
+    'https://my-demo.openai.azure.com',
+  );
+  await expect(page.getByTestId('agent-field-apiVersion')).toBeVisible();
 });

@@ -85,9 +85,13 @@ import { exportOwner } from '../../exporters/export-gate';
 import {
   PREFS_REV,
   activeApiKey,
+  activeAssembledBaseUrl,
   activeBaseUrl,
+  activeEndpointMode,
+  activeHasCredentials,
   activeModel,
   activeProtocol,
+  activeProviderFields,
   defaultPrefs,
   migratePrefs,
   prefsForStorage,
@@ -523,7 +527,7 @@ class AgentChannel {
       this.push({ id: nextId(), role: 'error', text: tr('agent.llm.notReady') });
       return;
     }
-    if (!host.apiKey.trim()) {
+    if (!host.hasCredentials) {
       this.push({ id: nextId(), role: 'error', text: tr('agent.llm.noKey') });
       return;
     }
@@ -615,7 +619,7 @@ class AgentChannel {
       this.push({ id: nextId(), role: 'error', text: tr('agent.llm.notReady') });
       return;
     }
-    if (!this.host.apiKey.trim()) {
+    if (!this.host.hasCredentials) {
       this.push({ id: nextId(), role: 'error', text: tr('agent.llm.noKey') });
       return;
     }
@@ -1322,7 +1326,7 @@ class AgentUiState {
     return providerOfPrefs(this.prefs);
   }
 
-  /** 派生后的有效提供商定义（反映 `custom` 协议切换）。 */
+  /** 派生后的有效提供商定义（反映 `custom` 协议切换与 `azure` 端点模式）。 */
   get effectiveProvider(): ProviderDef {
     return resolveProviderDef(this.provider, this.cfg);
   }
@@ -1342,6 +1346,11 @@ class AgentUiState {
     return activeApiKey(this.prefs);
   }
 
+  /** 当前凭证是否充足（兼容 Cloudflare 仅填上游 Key）。 */
+  get hasCredentials(): boolean {
+    return activeHasCredentials(this.prefs);
+  }
+
   get model(): string {
     return activeModel(this.prefs);
   }
@@ -1350,8 +1359,20 @@ class AgentUiState {
     return activeBaseUrl(this.prefs);
   }
 
+  get assembledBaseUrl(): string {
+    return activeAssembledBaseUrl(this.prefs);
+  }
+
   get customProtocol(): ProtocolId {
     return activeProtocol(this.prefs);
+  }
+
+  get endpointMode(): string | undefined {
+    return activeEndpointMode(this.prefs);
+  }
+
+  get providerFields(): Record<string, string> {
+    return activeProviderFields(this.prefs);
   }
 
   get contextLimit(): number {
@@ -1754,6 +1775,19 @@ class AgentUiState {
     this.patchOverride({ protocol });
   }
 
+  setEndpointMode(endpointMode: string): void {
+    this.patchOverride({ endpointMode: endpointMode || undefined });
+  }
+
+  setProviderField(key: string, value: string): void {
+    const id = this.prefs.providerId;
+    const prevFields = { ...(this.prefs.overrides[id]?.fields ?? {}) };
+    const trimmed = value.trim();
+    if (trimmed) prevFields[key] = trimmed;
+    else delete prevFields[key];
+    this.patchOverride({ fields: Object.keys(prevFields).length ? prevFields : undefined });
+  }
+
   clearApiKey(): void {
     this.patchOverride({ apiKey: undefined });
   }
@@ -1801,10 +1835,14 @@ class AgentUiState {
     this.cfg.proxyPath = next.proxyPath;
     if (next.protocol) this.cfg.protocol = next.protocol;
     else delete this.cfg.protocol;
+    if (next.endpointMode) this.cfg.endpointMode = next.endpointMode;
+    else delete this.cfg.endpointMode;
+    if (next.fields) this.cfg.fields = next.fields;
+    else delete this.cfg.fields;
   }
 
   get ready(): boolean {
-    return this.controlReady && this.apiKey.trim().length > 0;
+    return this.controlReady && this.hasCredentials;
   }
 
   /** 当前提供商可用的申请地址（`custom` 没有）。 */

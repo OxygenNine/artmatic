@@ -176,6 +176,28 @@ export interface TransportPolicy {
   proxy: boolean;
 }
 
+/** 声明式结构化端点字段（Cloudflare Account/Gateway ID、Azure Resource Name 等）。 */
+export interface EndpointFieldDef {
+  key: string;
+  labelKey: MessageKey;
+  placeholder: string;
+  required?: boolean;
+  defaultValue?: string;
+  /** 敏感凭证（`sessionOnly` 落盘时一并剥离，UI 使用密码框）。 */
+  secret?: boolean;
+  /** 仅在这些 `endpointModes` 下显示；省略 = 所有模式均显示。 */
+  modes?: readonly string[];
+}
+
+/** 声明式端点模式（Microsoft Foundry v1 / Azure OpenAI 经典部署）。 */
+export interface EndpointModeDef {
+  id: string;
+  labelKey: MessageKey;
+  endpointPath?: string;
+  query?: Readonly<Record<string, string>>;
+  modelRules?: readonly ModelRule[];
+}
+
 export interface ProviderDef {
   id: ProviderId;
   /** i18n 键 `agent.provider.<id>`（品牌名进语言表，`src/` 不许有中文）。 */
@@ -189,10 +211,19 @@ export interface ProviderDef {
   /** `/chat/completions`、`/messages` 或 `/models/{model}:streamGenerateContent`。 */
   endpointPath: string;
   auth: AuthSpec;
+  /** 主密钥输入标签（缺省 = `agent.key`）。 */
+  keyLabelKey?: MessageKey;
+  /** 主密钥可留空（如 Cloudflare 仅填上游 Key 而不使用网关 Token）。 */
+  keyOptional?: boolean;
   /** 协议固定头（不含鉴权）。值为 `null` 时**删掉**同名默认头。 */
   headers?: Readonly<Record<string, string | null>>;
-  /** 固定查询串（Azure 的 `api-version` 这类）。 */
+  /** 固定查询串（Azure 的 `api-version`、Gemini 的 `alt=sse`）。 */
   query?: Readonly<Record<string, string>>;
+  /** 结构化端点/凭证字段（用于自动拼接 `baseUrl`）。 */
+  endpointFields?: readonly EndpointFieldDef[];
+  /** 可选端点模式（如 Foundry v1 / Azure Classic）。 */
+  endpointModes?: readonly EndpointModeDef[];
+  defaultEndpointMode?: string;
   /** 请求体方言。与 `ModelRule.compat` 合并，后者优先。 */
   compat?: CompatOverrides;
   /** 这一家的固定请求参数（合并顺序在 thinking 之后，可被模型规则覆盖）。 */

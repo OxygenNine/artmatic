@@ -88,6 +88,16 @@
     { value: 'gemini', labelKey: 'agent.protocol.gemini' },
   ];
 
+  const manualBaseUrl = $derived(agentState.prefs.overrides[agentState.prefs.providerId]?.baseUrl ?? '');
+  const visibleEndpointFields = $derived(
+    (agentState.provider.endpointFields ?? []).filter(
+      (f) => !f.modes?.length || (agentState.endpointMode ? f.modes.includes(agentState.endpointMode) : false),
+    ),
+  );
+  const endpointConfigFields = $derived(visibleEndpointFields.filter((f) => !f.secret));
+  const endpointSecretFields = $derived(visibleEndpointFields.filter((f) => f.secret));
+  const hasEndpointBuilder = $derived(Boolean(agentState.provider.endpointFields?.length));
+
   function close(): void {
     agentState.closeSettings();
   }
@@ -162,7 +172,42 @@
           </div>
         {/if}
 
-        <Field label={tr('agent.key')}>
+        {#if agentState.provider.endpointModes?.length}
+          <div class="agent-row">
+            <span class="agent-lbl">{tr('agent.endpointMode')}</span>
+            <div class="agent-ctl">
+              <Select
+                value={agentState.endpointMode ?? agentState.provider.defaultEndpointMode ?? agentState.provider.endpointModes[0]!.id}
+                options={agentState.provider.endpointModes.map((m) => ({ value: m.id, label: tr(m.labelKey) }))}
+                onchange={(v) => agentState.setEndpointMode(String(v))}
+                ariaLabel={tr('agent.endpointMode')}
+                testid="agent-endpoint-mode"
+                optionTestidPrefix="agent-endpoint-mode-opt"
+              />
+            </div>
+          </div>
+        {/if}
+
+        {#each endpointConfigFields as field (field.key)}
+          <div class="agent-row">
+            <span class="agent-lbl">{tr(field.labelKey)}</span>
+            <div class="agent-ctl">
+              <input
+                class="agent-key-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                data-exempt
+                data-testid={`agent-field-${field.key}`}
+                placeholder={field.placeholder}
+                value={agentState.prefs.overrides[agentState.prefs.providerId]?.fields?.[field.key] ?? field.defaultValue ?? ''}
+                oninput={(e) => agentState.setProviderField(field.key, (e.currentTarget as HTMLInputElement).value)}
+              />
+            </div>
+          </div>
+        {/each}
+
+        <Field label={tr(agentState.provider.keyLabelKey ?? 'agent.key')}>
           <input
             class="agent-key-input"
             type="password"
@@ -175,7 +220,58 @@
             onchange={(e) => agentState.setApiKey((e.currentTarget as HTMLInputElement).value)}
           />
         </Field>
+
+        {#each endpointSecretFields as field (field.key)}
+          <Field label={tr(field.labelKey)}>
+            <input
+              class="agent-key-input"
+              type="password"
+              autocomplete="off"
+              spellcheck="false"
+              data-exempt
+              data-testid={`agent-field-${field.key}`}
+              placeholder={field.placeholder}
+              value={agentState.prefs.overrides[agentState.prefs.providerId]?.fields?.[field.key] ?? ''}
+              onchange={(e) => agentState.setProviderField(field.key, (e.currentTarget as HTMLInputElement).value)}
+            />
+          </Field>
+        {/each}
         <p class="agent-hint">{tr('agent.keyHint')}</p>
+
+        {#if agentState.assembledBaseUrl && !manualBaseUrl}
+          <div class="agent-row">
+            <span class="agent-lbl">{tr('agent.assembledUrl')}</span>
+            <div class="agent-ctl">
+              <div class="agent-url-preview" data-testid="agent-assembled-url">{agentState.assembledBaseUrl}</div>
+            </div>
+          </div>
+        {/if}
+
+        <div class="agent-row">
+          <span class="agent-lbl">{tr('agent.baseUrl')}</span>
+          <div class="agent-ctl">
+            <input
+              class="agent-key-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              data-exempt
+              data-testid="agent-base-url"
+              placeholder={agentState.assembledBaseUrl || agentState.provider.baseUrl || 'https://…'}
+              value={manualBaseUrl}
+              onchange={(e) => agentState.setBaseUrl((e.currentTarget as HTMLInputElement).value)}
+            />
+          </div>
+        </div>
+        <p class="agent-hint">
+          {tr(
+            hasEndpointBuilder
+              ? 'agent.baseUrlOverrideHint'
+              : agentState.provider.baseUrlRequired
+                ? 'agent.baseUrlRequired'
+                : 'agent.baseUrlHint',
+          )}
+        </p>
         {#if agentState.provider.apis?.balance}
           <div class="agent-row">
             <span class="agent-lbl">{tr('agent.balanceLabel')}</span>
@@ -269,26 +365,6 @@
           </div>
         </div>
         <p class="agent-hint">{tr('agent.temperatureHint')}</p>
-
-        <div class="agent-row">
-          <span class="agent-lbl">{tr('agent.baseUrl')}</span>
-          <div class="agent-ctl">
-            <input
-              class="agent-key-input"
-              type="text"
-              autocomplete="off"
-              spellcheck="false"
-              data-exempt
-              data-testid="agent-base-url"
-              placeholder={agentState.provider.baseUrl || 'https://…'}
-              value={agentState.prefs.overrides[agentState.prefs.providerId]?.baseUrl ?? ''}
-              onchange={(e) => agentState.setBaseUrl((e.currentTarget as HTMLInputElement).value)}
-            />
-          </div>
-        </div>
-        <p class="agent-hint">
-          {tr(agentState.provider.baseUrlRequired ? 'agent.baseUrlRequired' : 'agent.baseUrlHint')}
-        </p>
 
         <div class="agent-row">
           <span class="agent-lbl">{tr('agent.maxSteps')}</span>
@@ -476,6 +552,18 @@
   .agent-key-input:focus {
     outline: none;
     border-color: var(--accent);
+  }
+  .agent-url-preview {
+    padding: 4px var(--sp-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .agent-spacer {
     flex: 1;
