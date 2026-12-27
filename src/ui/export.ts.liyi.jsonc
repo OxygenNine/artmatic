@@ -8,8 +8,8 @@
       "reviewed": true,
       "intent": "=self-doc",
       "source_span": [
-        45,
-        45
+        52,
+        52
       ],
       "tree_path": "type.ExportFormat",
       "source_hash": "sha256:7ba7e3f11ac93c77815890cc286cef043d6f2ae8839833b78afc50584b5d3fb9",
@@ -20,8 +20,8 @@
       "reviewed": true,
       "intent": "按当前工程 duration 与 fps 计算至少为 1 的导出总帧数。",
       "source_span": [
-        48,
-        51
+        55,
+        58
       ],
       "tree_path": "fn.totalFrames",
       "source_hash": "sha256:3c4124e31c25dd07d4d62e8d1f037aeda37343c253fe82a10500238035083b23",
@@ -32,8 +32,8 @@
       "reviewed": true,
       "intent": "扫描可见视觉轨上的文本片段，判断是否存在已启用且非空的排版脚本。",
       "source_span": [
-        59,
-        71
+        66,
+        78
       ],
       "tree_path": "fn.hasRunnableTypoScripts",
       "source_hash": "sha256:385c3bf59d73b5b5e61c9af7415b2d08ab3683d22592b0200caf1ac755bcaf32",
@@ -44,8 +44,8 @@
       "reviewed": true,
       "intent": "导出前置脚本总开关检查：工程含可运行排版脚本但 appState.runTypoScripts 为 false 时提示并拦下导出。",
       "source_span": [
-        79,
-        83
+        86,
+        90
       ],
       "tree_path": "fn.blockedByTypoScripts",
       "source_hash": "sha256:fd9b856af1a8215e4554897617170fc1bb2e25e1850340dff1203f524b119a7a",
@@ -56,8 +56,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        91,
-        93
+        98,
+        100
       ],
       "tree_path": "fn.mp4Supported",
       "source_hash": "sha256:d9b7c8acf8e5f238ddaf691804acfbdb2585e2884c5424adda9765e13b704fc6",
@@ -68,32 +68,30 @@
       "reviewed": true,
       "intent": "=self-doc",
       "source_span": [
-        96,
-        99
+        102,
+        105
       ],
-      "tree_path": "type.Mp4Availability",
-      "source_hash": "sha256:edee37c474a3c80bdc908b204dd0d4fd3845593e72e6da57ca8b2193479a7771",
-      "source_anchor": "export type Mp4Availability ="
+      "source_hash": "sha256:ecedc87a0da3446fa74b60c451cd35d9a41938896f0552a2f900b0ebe4ba2b45",
+      "source_anchor": "/** MP4 三态：可用（硬件 / 软件路径）/ 没有 WebCodecs / 没有可用 H.264 profile。 */"
     },
     {
       "item": "probeMp4Availability",
       "reviewed": true,
-      "intent": "结合 WebCodecs 可用性与当前工程分辨率/帧率探测 H.264 编码能力，返回可用编码器信息或明确缺失原因。",
+      "intent": "结合 WebCodecs 可用性与当前工程分辨率/帧率并行探测 H.264 编码与 AAC/Opus 音频编码能力，返回可用编码器信息或明确缺失原因。",
       "source_span": [
-        110,
-        116
+        116,
+        125
       ],
-      "tree_path": "fn.probeMp4Availability",
-      "source_hash": "sha256:fb0917f732b071734ad7227b127ca0d9fe93a77386d732d5e9d3e54ed7a75281",
-      "source_anchor": "export async function probeMp4Availability(): Promise<Mp4Availability> {"
+      "source_hash": "sha256:3168f7a1cd625cf6f0d8773d42820aa87a529b0f966b2da8cbc8e292256687b9",
+      "source_anchor": " */"
     },
     {
       "item": "saveBeforeExport",
       "reviewed": true,
       "intent": "导出前尽力保存已挂接目录的工程以保护未保存编辑；无目录仅提示不弹窗，忙锁或保存失败均不阻塞导出。",
       "source_span": [
-        135,
-        143
+        145,
+        153
       ],
       "tree_path": "fn.saveBeforeExport",
       "source_hash": "sha256:3172007ea9b0b3cdc8abb397aa176e6a066a8d0838a6f0c1e2f18cb6bfe8d2ae",
@@ -104,8 +102,8 @@
       "reviewed": true,
       "intent": "按像素分档视频码率（8/16/32 Mbps）、启用音轨 192 kbps 码率、工程时长及 1 MB 容器余量估算 MP4 输出字节数。",
       "source_span": [
-        152,
-        159
+        162,
+        169
       ],
       "tree_path": "fn.estimateMp4Bytes",
       "source_hash": "sha256:82870f7b59835bf3fa40ce08e896b5792e750652c22bebe4c40595e4d158bb22",
@@ -116,8 +114,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        161,
-        163
+        171,
+        173
       ],
       "tree_path": "fn.hasAudioClips",
       "source_hash": "sha256:fc9d99a6a5dcc266d76ab38a74cb3bbfcf7c609dfd8100dfe2a36fd00195b985",
@@ -128,8 +126,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        171,
-        171
+        181,
+        181
       ],
       "source_hash": "sha256:738423887cda4e63ddd345bd1b88928d2548daf737d178822a13251fd70ddc11",
       "source_anchor": "export const fmtSize = formatBytes;"
@@ -139,8 +137,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        173,
-        175
+        183,
+        185
       ],
       "tree_path": "fn.baseName",
       "source_hash": "sha256:499486a433229226038da1c35e64b596a29645851cd3987a471fe1887f6af375",
@@ -151,8 +149,8 @@
       "reviewed": true,
       "intent": "比较预估峰值内存与 exportMemoryMB 预算：超预算时在用户手势失效前尽早请求 platform.saveStream 流式写盘，拿不到流时提示风险并回退内存导出。",
       "source_span": [
-        203,
-        235
+        213,
+        245
       ],
       "tree_path": "fn.pickOutput",
       "source_hash": "sha256:caa6487ea7189422885b9c068ec4883447b5db300b54cef1d4b26ccb2e78736b",
@@ -163,8 +161,8 @@
       "reviewed": true,
       "intent": "导出中止或报错时安全调用 stream.abort() 丢弃未完成流式写入（异常静默吞掉以免覆盖主错误）。",
       "source_span": [
-        247,
-        253
+        257,
+        263
       ],
       "tree_path": "fn.discardStream",
       "source_hash": "sha256:f4fe2ff71e2c8e05c42d809d97147c16fd782484eaeb4dbcd6eef3feee3b3f46",
@@ -175,8 +173,8 @@
       "reviewed": true,
       "intent": "优先采样单帧真实 PNG 大小（回退 0.5 B/px）乘以总帧数及 3 倍峰值系数，估算 PNG 序列内存占用。",
       "source_span": [
-        270,
-        275
+        280,
+        285
       ],
       "tree_path": "fn.estimatePngBytes",
       "source_hash": "sha256:633ace305d65c0df038d3e360c85f84427ae19af538daee0b7c14219ee21b79c",
@@ -187,8 +185,8 @@
       "reviewed": true,
       "intent": "按预估 MP4 体积乘 1.2 倍编码缓冲余量估算峰值内存（字节）。",
       "source_span": [
-        283,
-        285
+        293,
+        295
       ],
       "tree_path": "fn.estimateMp4PeakBytes",
       "source_hash": "sha256:6a8674a7855f1e772e0f8a88aa10c3a4061a57f5c400974c0058adfc1248e7b4",
@@ -199,8 +197,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        294,
-        297
+        304,
+        307
       ],
       "tree_path": "fn.safeBase",
       "source_hash": "sha256:cd9908e581bc8fac980e372ee7d9643677ef46385d75f8dccb52535af9eb42ea",
@@ -211,8 +209,8 @@
       "reviewed": true,
       "intent": "非导出期间借用 withExportFrame（关闭反馈重放）在工程分辨率下采样单帧 PNG 真实字节数，并在 finally 中恢复预览尺寸与重绘。",
       "source_span": [
-        319,
-        347
+        329,
+        357
       ],
       "tree_path": "fn.samplePngFrameBytes",
       "source_hash": "sha256:6185adc9645afeab96be9a5e40277e4ed1ac768aa24a640926c046618b93d1cf",
@@ -221,34 +219,32 @@
     {
       "item": "exportMp4",
       "reviewed": true,
-      "intent": "同步通过 tryAcquireExport('ui') 获取导出互斥锁后执行 MP4 导出并在结束时释放。",
+      "intent": "同步通过 tryAcquireExport('ui') 获取导出互斥锁后执行 MP4 导出（可指定音频编码偏好）并在结束时释放。",
       "source_span": [
-        355,
-        364
+        364,
+        377
       ],
-      "tree_path": "fn.exportMp4",
-      "source_hash": "sha256:af48564e6a36881aeff1aea8b880035e1b62cb4e0d79aeba2f1d96107fe09041",
-      "source_anchor": "export async function exportMp4(name?: string, onlyTrackId?: string): Promise<void> {"
+      "source_hash": "sha256:7b7183a01f90115bd19bcc1fb2506c3d4f0d7862f511c3cfb562befe7f69c9cd",
+      "source_anchor": " */"
     },
     {
       "item": "exportMp4Inner",
       "reviewed": true,
-      "intent": "执行 MP4 导出：校验脚本开关与 WebCodecs，先确定流式保存目标（失败/取消必 abort 流），再预保存、探测 H.264、预解音轨混流并驱动 Mp4Sink 写出或下载，finally 清空进度。",
+      "intent": "执行 MP4 导出：校验脚本开关与 WebCodecs，先确定流式保存目标（失败/取消必 abort 流），再预保存、探测 H.264、预解音轨混流并探测/选择可用音频编码（AAC/Opus），驱动 Mp4Sink 写出或下载，finally 清空进度。",
       "source_span": [
-        366,
-        457
+        379,
+        476
       ],
-      "tree_path": "fn.exportMp4Inner",
-      "source_hash": "sha256:0b628d6dce67ccf8db4675f2862e0d2fd69faf5af15e963e6c423539038a089f",
-      "source_anchor": "async function exportMp4Inner(name?: string, onlyTrackId?: string): Promise<void> {"
+      "source_hash": "sha256:c62362c1b4701d31b243626b21c22a4aba268e3213c1767ec1d9b96972393af7",
+      "source_anchor": ""
     },
     {
       "item": "exportPngSequence",
       "reviewed": true,
       "intent": "通过 tryAcquireExport('ui') 加锁执行 PNG 序列 zip 导出并保证释放。",
       "source_span": [
-        460,
-        468
+        489,
+        497
       ],
       "tree_path": "fn.exportPngSequence",
       "source_hash": "sha256:6f7cd06a955e00a5d51deff4e19be35639cdd0da53fc1097f936ddf612137cea",
@@ -259,8 +255,8 @@
       "reviewed": true,
       "intent": "执行 PNG 序列导出：通过脚本闸门后先完成峰值估算与流式保存目标选择（失败/取消必 abort 流），再预保存并驱动 PngSequenceSink 写出或下载，finally 清空进度。",
       "source_span": [
-        470,
-        511
+        499,
+        540
       ],
       "tree_path": "fn.exportPngSequenceInner",
       "source_hash": "sha256:ee530cf4c0d591bc074001a949e578ebb19929a67df0984b2f2a26a25bcd1bfc",
@@ -271,8 +267,8 @@
       "reviewed": true,
       "intent": "可整除 100 的 GIF 帧率预设表（保证厘秒帧延迟不漂移）。",
       "source_span": [
-        522,
-        522
+        551,
+        551
       ],
       "source_hash": "sha256:186e7971e218af0b10ea59fb182661267eb2d0b03d1ad7f6d14ca8d311913a0c",
       "source_anchor": "export const GIF_FPS_CHOICES = [10, 12.5, 20, 25] as const;"
@@ -282,8 +278,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        531,
-        531
+        560,
+        560
       ],
       "source_hash": "sha256:5d26824abdcec78947616a869358b8d304bdb56acc3850e3c782367e768a3fc1",
       "source_anchor": "export const GIF_WIDTH_CHOICES = [240, 360, 480, 640] as const;"
@@ -293,8 +289,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        534,
-        534
+        563,
+        563
       ],
       "source_hash": "sha256:be0bc4839ec33ac26ae249d5c316e3cda22ef227c23ace32af60f594af5bdc49",
       "source_anchor": "export const GIF_DEFAULT_FPS = 12.5;"
@@ -304,8 +300,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        535,
-        535
+        564,
+        564
       ],
       "source_hash": "sha256:4d0c25afe06edd665a0da6622daa3619044a09180ac05059286443f162200585",
       "source_anchor": "export const GIF_DEFAULT_WIDTH = 480;"
@@ -315,8 +311,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        538,
-        538
+        567,
+        567
       ],
       "source_hash": "sha256:03a5cb1f6e4f646f7ab0b0bbb1b09139697625192999b0d5ed1efb44b4605032",
       "source_anchor": "export const GIF_MAX_COLORS = 256;"
@@ -326,8 +322,8 @@
       "reviewed": true,
       "intent": "=self-doc",
       "source_span": [
-        541,
-        553
+        570,
+        582
       ],
       "tree_path": "interface.GifOptions",
       "source_hash": "sha256:9b56b53f53f6564e67ec825c2b1d8db2499314be74a9195012d03a942f3b0cab",
@@ -338,8 +334,8 @@
       "reviewed": true,
       "intent": "基于当前工程尺寸、帧率、时长与传入参数生成 GIF 导出计划，保证预览读数与实际导出同源一致。",
       "source_span": [
-        561,
-        571
+        590,
+        600
       ],
       "tree_path": "fn.gifPlan",
       "source_hash": "sha256:4db2cace9745c6ef1af68c76fc044b27f61f7bf984b3ce80f068c6a8368545f7",
@@ -350,8 +346,8 @@
       "reviewed": true,
       "intent": "按 gifPlan 配置 GifSink 并以 yieldEvery:1 驱动 runExport 生成 GIF Blob，不直接修改 appState 进度或触发下载。",
       "source_span": [
-        580,
-        607
+        609,
+        636
       ],
       "tree_path": "fn.gifBlob",
       "source_hash": "sha256:802a9e3c3570ffe1f93da6c081e4d9319c22d5cb81ad9f0d70753a68b70b9b9d",
@@ -362,8 +358,8 @@
       "reviewed": true,
       "intent": "通过 tryAcquireExport('ui') 加锁执行 GIF 导出并保证释放。",
       "source_span": [
-        610,
-        622
+        639,
+        651
       ],
       "tree_path": "fn.exportGif",
       "source_hash": "sha256:57a090616ae0028343908bc87e024043ce827ff02e33c0c64a187d301ed3ba58",
@@ -374,8 +370,8 @@
       "reviewed": true,
       "intent": "执行 GIF 导出：校验脚本闸门并预保存（期间若已起导出则退出），维护取消控制器与进度生成产物并触发下载，finally 清空进度。",
       "source_span": [
-        624,
-        659
+        653,
+        688
       ],
       "tree_path": "fn.exportGifInner",
       "source_hash": "sha256:d7c4060affd762b9f1f1fa3ee0be5bef20bd052d3891179b4f7d27a29dce05f9",
@@ -386,8 +382,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        661,
-        663
+        690,
+        692
       ],
       "tree_path": "fn.cancelExport",
       "source_hash": "sha256:ecb595708c8de70ab9643c5d8ef583aeb7e7e98375712acf1b9cd8db121187fb",

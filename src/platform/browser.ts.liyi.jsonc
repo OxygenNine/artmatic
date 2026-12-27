@@ -90,37 +90,37 @@
     {
       "item": "pickFileHandle",
       "reviewed": true,
-      "intent": "弹出单文件选择器并返回保留的 File 句柄（不读字节）；借 window focus 后 400ms 兜底判定取消并返回 null。",
+      "intent": "弹出单文件选择器并返回保留的 File 句柄（不读字节）；监听 cancel 事件并辅以 window focus 后 500ms 兜底判定取消并返回 null（settled 防重复）。",
       "source_span": [
         62,
-        72
+        80
       ],
       "tree_path": "fn.pickFileHandle",
-      "source_hash": "sha256:9262aa85dcf1a7ed7d4ca0d7037cc1d1f8a3e65db57328d9e31160a9e4db8b07",
+      "source_hash": "sha256:96659a31cbb75ae116d5062fb5d57d831a4e93a852fb72a3ae84165de56106f1",
       "source_anchor": "function pickFileHandle(accept: string): Promise<File | null> {"
     },
     {
       "item": "pick",
       "reviewed": true,
-      "intent": "弹出单文件选择器并完整读取字节返回 { name, data }，取消或未选中时返回 null。",
+      "intent": "弹出单文件选择器并完整读取字节返回 { name, data }；监听 cancel 事件并辅以 focus 500ms 兜底判定取消，未选中返回 null。",
       "source_span": [
-        74,
-        88
+        81,
+        104
       ],
       "tree_path": "fn.pick",
-      "source_hash": "sha256:483d213f55d35023ef9e785d950fa7eaa4340f9e31966fc1caea7804a4bdc570",
+      "source_hash": "sha256:83e9d096ff09aa712894c7ecac29ce0d8feaa65c2dbb8abb3f59e67cd975b961",
       "source_anchor": "function pick(accept: string): Promise<PickedFile | null> {"
     },
     {
       "item": "pickMany",
       "reviewed": true,
-      "intent": "弹出多文件选择器并依次读取各文件字节数组，取消或未选中时返回 null。",
+      "intent": "弹出多文件选择器并依次读取各文件字节数组；监听 cancel 事件并辅以 focus 500ms 兜底判定取消，未选中返回 null。",
       "source_span": [
-        91,
-        107
+        105,
+        130
       ],
       "tree_path": "fn.pickMany",
-      "source_hash": "sha256:5c20c6bb8017b271fc8960dd358b77a1841414f1de02d0e1d32fb884325eb306",
+      "source_hash": "sha256:890b4b47633347e90e0a7635375006bc50619f74b38ed8cf9af14c3817805c9b",
       "source_anchor": "function pickMany(accept: string): Promise<PickedFile[] | null> {"
     },
     {
@@ -128,8 +128,8 @@
       "reviewed": true,
       "intent": "=self-doc",
       "source_span": [
-        111,
-        114
+        132,
+        135
       ],
       "tree_path": "interface.OpenFileHandleLike",
       "source_hash": "sha256:d0882b95be16b89a8e027b203fe79537863d0b3afe8e19eef4098ab87d87f085",
@@ -140,8 +140,8 @@
       "reviewed": true,
       "intent": "=self-doc",
       "source_span": [
-        115,
-        115
+        136,
+        136
       ],
       "tree_path": "type.OpenFilePicker",
       "source_hash": "sha256:075ceba0d1ef443d65cebe6d0953784dd3aa6eab7df75a0068119d036d0bf869",
@@ -152,8 +152,8 @@
       "reviewed": true,
       "intent": "=trivial",
       "source_span": [
-        117,
-        120
+        138,
+        141
       ],
       "tree_path": "fn.openFilePicker",
       "source_hash": "sha256:0587dcb7bd7d73442a3add3a16418b635fcb13df7c5b34552877349ac650c1d6",
@@ -164,8 +164,8 @@
       "reviewed": true,
       "intent": "调用 showOpenFilePicker 选取引用式素材并返回携带持久化句柄的 PickedLinked；不支持或取消返回 null，其它异常继续上抛。",
       "source_span": [
-        128,
-        149
+        149,
+        170
       ],
       "tree_path": "fn.pickLinked",
       "source_hash": "sha256:4cff4c369c840ce5b4d02baf954ec9e572238b69f635a506baba875e19d57b0c",
@@ -174,13 +174,13 @@
     {
       "item": "browserPlatform",
       "reviewed": true,
-      "intent": "基于标准 Web API 的默认浏览器 Platform 实现，在 webdriver 自动化下禁用 supportsLinked 以走受控 input 选择链路。",
+      "intent": "基于标准 Web API 的默认浏览器 Platform 实现：在 webdriver 自动化下禁用 supportsLinked；无 showSaveFilePicker 时 saveStream 降级为 OPFS .tmp-exports 临时文件中转后下载。",
       "source_span": [
-        151,
-        333
+        172,
+        360
       ],
       "tree_path": "method.saveStream",
-      "source_hash": "sha256:92048217879f7901d2671db5656e0b4821cdde196b9192ce6a4728169575ebd2",
+      "source_hash": "sha256:3ac73e4baab3c6c86a53fc0a9c7ac93e93e71063e6d86b3256a8e9e10cf32f08",
       "source_anchor": "export const browserPlatform: Platform = {"
     },
     {
@@ -188,8 +188,8 @@
       "reviewed": true,
       "intent": "选取视频文件并仅封装 File 句柄与大小返回 PickedVideo，不预读视频内容。",
       "source_span": [
-        165,
-        168
+        186,
+        189
       ],
       "tree_path": "method.pickVideoFile",
       "source_hash": "sha256:447eb8d283a9357db3fa059d0bbfd9034743389edeb6c352531697bd930fbba6",
@@ -200,8 +200,8 @@
       "reviewed": true,
       "intent": "为 Blob 创建临时 ObjectURL 并触发下载，10 秒后自动撤销 URL 避免泄漏。",
       "source_span": [
-        184,
-        191
+        212,
+        219
       ],
       "tree_path": "method.download",
       "source_hash": "sha256:6ee743d78de304a8646b0ffad4b05218c6bb0618dd91e448e305a325e43fa09c",
@@ -212,8 +212,8 @@
       "reviewed": true,
       "intent": "须在用户手势上下文写入 image/png 到系统剪贴板；不自行回退下载，严格区分 ok、unsupported、denied 与 failed。",
       "source_span": [
-        205,
-        215
+        233,
+        243
       ],
       "tree_path": "method.writeImageToClipboard",
       "source_hash": "sha256:2a0be7a9f758fd57e6358b6543663a5366901b7d7be638f7eaac3c55367569ec",
@@ -224,8 +224,8 @@
       "reviewed": true,
       "intent": "须在用户手势上下文写入纯文本到系统剪贴板，严格区分 ok、unsupported、denied 与 failed。",
       "source_span": [
-        224,
-        233
+        252,
+        261
       ],
       "tree_path": "method.writeTextToClipboard",
       "source_hash": "sha256:a8a0e922db95b465ea46489d736b86704b81a9c9da6bd9f7f9c1178465471fe8",
@@ -236,8 +236,8 @@
       "reviewed": true,
       "intent": "优先用 showSaveFilePicker 写出工程 JSON（用户取消则静默结束），不支持该 API 时回退为浏览器下载。",
       "source_span": [
-        235,
-        253
+        263,
+        281
       ],
       "tree_path": "method.saveProject",
       "source_hash": "sha256:d30647881ff782b8f34e49462a6b3dae0102c3509b052c1f447939680bdcca99",
@@ -248,8 +248,8 @@
       "reviewed": true,
       "intent": "选择 .json 工程文件并按 UTF-8 解码返回文件名与文本，取消返回 null。",
       "source_span": [
-        255,
-        259
+        283,
+        287
       ],
       "tree_path": "method.openProject",
       "source_hash": "sha256:6e546aa57591c481227c80f0504e6f459e1ff35fd029159925412003ac115cf9",
@@ -260,8 +260,8 @@
       "reviewed": true,
       "intent": "以 2 秒超时向 /__capacity.json 请求宿主硬件容量；超时、非 2xx、异常或缺少 machine 字段时静默返回 null。",
       "source_span": [
-        269,
-        287
+        297,
+        315
       ],
       "tree_path": "method.probeCapacity",
       "source_hash": "sha256:6ffffac942507a984a674ec6919666211d2f705813598fe0824fb7ac543b5ad6",
@@ -270,13 +270,13 @@
     {
       "item": "saveStream",
       "reviewed": true,
-      "intent": "弹出 FSA 保存对话框并包装可写流，确保 close/abort 幂等且未 close 前不破坏已有目标文件；不支持、取消或拒权返回 null。",
+      "intent": "优先弹出 FSA 保存对话框并包装可写流（close/abort 幂等，未 close 前不破坏目标文件）；无 showSaveFilePicker 但支持 OPFS 时降级为 .tmp-exports/ 临时文件中转（检查剩余配额 ≥16 MiB），close 后触发 download 并延时清理；不支持或取消返回 null。",
       "source_span": [
-        299,
-        332
+        327,
+        360
       ],
       "tree_path": "method.saveStream",
-      "source_hash": "sha256:96e80c07b6562b940e9e2ee792621fca92f99315cd601c6c7ec4721379e06737",
+      "source_hash": "sha256:feec4b74b877dd555822df73d2db9c231fd92d3809f60e6b6d4ecc51e01d50b4",
       "source_anchor": "  async saveStream(opts): Promise<SaveStream | null> {"
     }
   ]
