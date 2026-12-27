@@ -348,11 +348,12 @@ export const PROVIDERS: readonly ProviderDef[] = [
     labelKey: 'agent.provider.gemini',
     group: 'intl',
     protocol: 'gemini',
-    // 走原生 v1beta 端点：thoughtSignature 回传、thinkingConfig 与缓存命中。
+    // 走原生 v1beta 端点：thoughtSignature 回传、thinkingConfig、缓存命中与原生 /models。
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
     endpointPath: '/models/{model}:streamGenerateContent',
     query: { alt: 'sse' },
     auth: { header: 'x-goog-api-key' },
+    modelsPath: '/models',
     models: ['gemini-4-argon', 'gemini-3.8-flash', 'gemini-flash-latest'],
     contextWindow: 1_048_576,
     thinking: {
@@ -428,6 +429,7 @@ export const PROVIDERS: readonly ProviderDef[] = [
     baseUrl: '',
     baseUrlRequired: true,
     endpointPath: '/openai/v1/chat/completions',
+    modelsPath: '/openai/v1/models',
     defaultEndpointMode: 'foundry',
     endpointFields: [
       { key: 'resourceName', labelKey: 'agent.field.azureResource', placeholder: 'my-foundry-resource', required: true },
@@ -439,6 +441,7 @@ export const PROVIDERS: readonly ProviderDef[] = [
         labelKey: 'agent.mode.azureFoundry',
         endpointPath: '/openai/v1/chat/completions',
         query: {},
+        modelsPath: '/openai/v1/models',
         modelRules: [
           {
             prefix: 'claude-',
@@ -489,6 +492,7 @@ export const PROVIDERS: readonly ProviderDef[] = [
         labelKey: 'agent.mode.azureClassic',
         endpointPath: '/openai/deployments/{model}/chat/completions',
         query: { 'api-version': '2024-10-21' },
+        modelsPath: '/openai/models',
         modelRules: [
           { prefix: 'gpt-4', maxTokensField: 'max_tokens' },
           { prefix: 'gpt-6', temperature: 'omit' },
@@ -534,6 +538,7 @@ export const PROVIDERS: readonly ProviderDef[] = [
     baseUrlRequired: true,
     protocol: 'openai',
     endpointPath: '/compat/chat/completions',
+    modelsPath: '/compat/models',
     keyLabelKey: 'agent.field.cfToken',
     keyOptional: true,
     endpointFields: [

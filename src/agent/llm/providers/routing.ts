@@ -22,6 +22,7 @@ const CUSTOM_ANTHROPIC_DEFAULTS: Partial<ProviderDef> = {
     'anthropic-version': '2023-06-01',
     'anthropic-dangerous-direct-browser-access': 'true',
   },
+  modelsPath: '/models',
   defaultMaxTokens: 16_384,
   thinking: {
     style: 'anthropic',
@@ -37,6 +38,7 @@ const CUSTOM_GEMINI_DEFAULTS: Partial<ProviderDef> = {
   endpointPath: '/models/{model}:streamGenerateContent',
   query: { alt: 'sse' },
   auth: { header: 'x-goog-api-key' },
+  modelsPath: '/models',
   thinking: {
     style: 'gemini',
     field: 'gemini_parts',
@@ -98,6 +100,7 @@ export function resolveProviderDef(
         ...(mode.endpointPath !== undefined ? { endpointPath: mode.endpointPath } : {}),
         ...(query !== undefined ? { query } : {}),
         ...(mode.modelRules !== undefined ? { modelRules: mode.modelRules } : {}),
+        ...(mode.modelsPath !== undefined ? { modelsPath: mode.modelsPath } : {}),
       };
     }
   }

@@ -623,10 +623,12 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
   网关 / 自定义）把 `baseUrl` 留空并标 `baseUrlRequired: true`，由用户填。
   端点 / 思考形态 / 回传策略 / 方言 / 代理白名单 / UI 下拉全部由这条数据派生。
   自检：`tests/unit/agent-providers.test.ts` 的注册表守卫。
-- **`models` 是离线兜底，不是真源**：打开设置时会把 models.dev 的目录并到这些
-  预设前面（`providers/models-dev.ts` 解析 + `ui/agent/model-catalog.svelte.ts`
-  取一次缓存 24h）。新增一家必须在 `MODELS_DEV_SOURCE` 或 `MODELS_DEV_UNMAPPED`
-  里登记，否则那一家永远只显示快照 —— 而快照一定会腐烂（单测会红）。
+- **上游 `/models` 探测优先于 `models.dev` 与静态预设**：`providers/model-probe.ts`
+  统一解析 OpenAI / Anthropic / Gemini / 裸数组响应（Gemini `/models` 剥掉 `alt=sse` 与
+  `models/` 前缀，并按 `generateContent` 过滤）。`ui/agent/model-catalog.svelte.ts` 按
+  `(providerId, baseUrl, protocol, endpointMode)` 缓存 6h；探测成功时不截断为 16 条（下拉可搜索），
+  失败或未探测时回落到 `models.dev`（缓存 24h）+ 静态预设。新增一家必须在 `MODELS_DEV_SOURCE`
+  或 `MODELS_DEV_UNMAPPED` 里登记，否则单测会红。
 - **方言（`compat`）是数据，不是分支**：`maxTokensField` / `streamUsage` /
   `supportsReasoningEffort` / `requiresToolResultName` /
   `requiresAssistantAfterToolResult` / `temperature`。来源三层：默认 →
@@ -645,7 +647,7 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
   不要为了一个参数在适配器里开分支。
 - **手写 SSE**（不引 SDK）：`delta.tool_calls[i].function.arguments` 是**分片**，
   按 `index` 累积再拼。Anthropic 的 `partial_json` / `signature` 同理，
-  且 `signature` 是**追加到块上**而不是拼进正文。
+  且 `signature` 是**追加到块上**而不是拼进正文；Gemini 的 `thoughtSignature` 随原 part 保留。
 - **思考参数有六形态**（`thinking` / `enable_thinking`+`thinking_budget` /
   `reasoning_effort` / `reasoning.effort` / `thinking.budget_tokens` / `thinkingConfig`），
   翻译**只在** `providers/reasoning.ts::thinkingParamsFor`。UI 档位固定四档，

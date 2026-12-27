@@ -95,6 +95,13 @@ export {
   apisOf,
 } from './providers/registry';
 export { canDisableThinking, thinkingParamsFor } from './providers/reasoning';
+export {
+  modelsEndpointTail,
+  modelsHeaders,
+  parseProbedModels,
+  probeCacheKey,
+  probeProviderModels,
+} from './providers/model-probe';
 export type { ProviderId } from './providers/ids';
 export type {
   AuthSpec,

@@ -100,7 +100,7 @@ import {
   type AgentPrefs,
   type ProviderOverride,
 } from './agent-prefs';
-import { modelCatalog } from './model-catalog.svelte';
+import { modelCatalog, type ProbeStatus } from './model-catalog.svelte';
 import { appState } from '../app-state.svelte';
 
 /*
@@ -1389,11 +1389,14 @@ class AgentUiState {
   /**
    * 这一家的预设模型（手填仍然允许）。
    *
-   * models.dev 的实时目录排前面、注册表快照垫后（`model-catalog.svelte.ts`）——
-   * 目录没取到时这里就是注册表那一份，不会变成空下拉。
+   * 优先级：上游 `/models` 探测 > models.dev 实时目录 > 注册表快照。
    */
   get modelPresets(): readonly string[] {
-    return modelCatalog.presetsFor(this.provider);
+    return modelCatalog.presetsFor(this.provider, this.cfg);
+  }
+
+  get probeStatus(): ProbeStatus {
+    return modelCatalog.probeStatusFor(this.provider, this.cfg);
   }
 
   /* ---------------------------------------------- 当前工程的只读视图 */
@@ -1634,8 +1637,18 @@ class AgentUiState {
     this.settingsOpen = true;
     // 顺手刷一次模型目录：设置面板一打开就该有几分钟内的模型列表。
     void modelCatalog.ensureFresh();
+    // 有凭证且端点就绪时自动探测一次上游 `/models`（缓存 6h）。
+    if (this.hasCredentials && this.baseUrl.trim()) {
+      void modelCatalog.probe(this.cfg, { force: false });
+    }
     // 余额也顺手查一次（没有余额接口的提供商直接空着，不报错）。
     void this.refreshBalance();
+  }
+
+  /** 探测当前提供商上游 API 的 `/models` 列表。 */
+  probeModels(force = true): Promise<string[]> {
+    this.syncConfig();
+    return modelCatalog.probe(this.cfg, { force });
   }
 
   /**

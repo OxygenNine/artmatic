@@ -98,6 +98,17 @@
   const endpointSecretFields = $derived(visibleEndpointFields.filter((f) => f.secret));
   const hasEndpointBuilder = $derived(Boolean(agentState.provider.endpointFields?.length));
 
+  const probeStatusText = $derived.by(() => {
+    const st = agentState.probeStatus;
+    if (st.busy) return tr('agent.probe.busy');
+    if (st.error === 'empty') return tr('agent.probe.empty');
+    if (st.error === 'no-base-url') return tr('agent.probe.noBaseUrl');
+    if (st.error === 'no-key') return tr('agent.probe.noKey');
+    if (st.error) return tr('agent.probe.failed', { detail: st.error });
+    if (st.source === 'upstream') return tr('agent.probe.upstream', { n: st.count });
+    return null;
+  });
+
   function close(): void {
     agentState.closeSettings();
   }
@@ -322,17 +333,35 @@
       {:else if section === 'model'}
         <div class="agent-row">
           <span class="agent-lbl">{tr('agent.modelName')}</span>
-          <div class="agent-ctl">
-            <Select
-              value={agentState.model}
-              options={agentState.modelPresets.map((m) => ({ value: m, label: m }))}
-              onchange={(v) => agentState.setModel(String(v))}
-              editable
-              ariaLabel={tr('agent.modelName')}
-              testid="agent-model"
+          <div class="agent-ctl agent-model-row">
+            <div class="agent-model-sel">
+              <Select
+                value={agentState.model}
+                options={agentState.modelPresets.map((m) => ({ value: m, label: m }))}
+                onchange={(v) => agentState.setModel(String(v))}
+                editable
+                filterable
+                allowCustom
+                filterPlaceholder={tr('agent.modelFilterPlaceholder')}
+                ariaLabel={tr('agent.modelName')}
+                testid="agent-model"
+              />
+            </div>
+            <IconButton
+              icon="rotate-cw"
+              label={tr('agent.probeModels')}
+              size="sm"
+              testid="agent-probe-models"
+              disabled={agentState.probeStatus.busy}
+              onclick={() => void agentState.probeModels(true)}
             />
           </div>
         </div>
+        {#if probeStatusText}
+          <p class="agent-hint" class:risk={Boolean(agentState.probeStatus.error)} data-testid="agent-probe-status">
+            {probeStatusText}
+          </p>
+        {/if}
         <p class="agent-hint">{tr('agent.modelHint')}</p>
 
         <div class="agent-row">
@@ -552,6 +581,15 @@
   .agent-key-input:focus {
     outline: none;
     border-color: var(--accent);
+  }
+  .agent-model-row {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  .agent-model-sel {
+    flex: 1;
+    min-width: 0;
   }
   .agent-url-preview {
     padding: 4px var(--sp-2);

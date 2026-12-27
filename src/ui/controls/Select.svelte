@@ -53,6 +53,8 @@
     editable?: boolean;
     /** editable 时，输入非预设值也按数字提交（字号允许 37 这种值）。 */
     numeric?: boolean;
+    /** editable 且非 numeric 时，允许直接提交不在预设列表中的自由文本（如模型名）。 */
+    allowCustom?: boolean;
   }
   const {
     value,
@@ -68,6 +70,7 @@
     filterPlaceholder = '',
     editable = false,
     numeric = false,
+    allowCustom = false,
   }: Props = $props();
 
   /** 弹层 id，供 aria-controls 指向。 */
@@ -124,7 +127,10 @@
       if (byValue.value !== value) onchange(byValue.value);
       return;
     }
-    if (!numeric) return;
+    if (!numeric) {
+      if (allowCustom && raw !== String(value)) onchange(raw as T);
+      return;
+    }
     const n = Number(raw);
     if (!Number.isFinite(n)) return;
     const next = (typeof value === 'string' ? String(n) : n) as T;

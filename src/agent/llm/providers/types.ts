@@ -196,6 +196,7 @@ export interface EndpointModeDef {
   endpointPath?: string;
   query?: Readonly<Record<string, string>>;
   modelRules?: readonly ModelRule[];
+  modelsPath?: string;
 }
 
 export interface ProviderDef {
@@ -219,6 +220,8 @@ export interface ProviderDef {
   headers?: Readonly<Record<string, string | null>>;
   /** 固定查询串（Azure 的 `api-version`、Gemini 的 `alt=sse`）。 */
   query?: Readonly<Record<string, string>>;
+  /** 模型列表探测端点路径（缺省 `/models`）。 */
+  modelsPath?: string;
   /** 结构化端点/凭证字段（用于自动拼接 `baseUrl`）。 */
   endpointFields?: readonly EndpointFieldDef[];
   /** 可选端点模式（如 Foundry v1 / Azure Classic）。 */
