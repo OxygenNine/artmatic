@@ -139,7 +139,9 @@ export const app = {
   'app.framesSeconds': '{n} 帧（{sec} 秒）',
   'app.resolution': '分辨率',
   'app.exportMp4': 'MP4',
-  'app.exportMp4Hint': 'H.264 + AAC · 约 {size}',
+  'app.exportMp4Hint': 'H.264 + {codec} · 约 {size}',
+  'app.exportAudioCodec': '音频编码',
+  'app.exportAudioNoAac': '当前浏览器不支持 AAC，已切换为 Opus',
   'app.exportMp4Unsupported': '当前浏览器不支持 WebCodecs，只能导出 PNG 序列。',
   /* 有 WebCodecs 但没有可用 H.264 profile：诊断与上一条不同。 */
   'app.exportMp4NoH264': '当前没有可用的 H.264 编码器，只能导出 PNG 序列。',
@@ -190,6 +192,8 @@ export const app = {
   'app.status': '状态',
   'app.assets': '素材',
   'app.dirConnected': '已连接磁盘目录',
+  'app.dirManagedOpfs': '浏览器内部空间',
+  'app.browserStorage': '浏览器空间',
   'app.dirNotChosen': '尚未选择',
   'app.savedAgo': '已保存 · {ago}',
   'app.notSavedYet': '尚未保存',
@@ -459,10 +463,19 @@ export const app = {
   'app.accentAmber': '琥珀',
 
   /* ------------------------------------------------ 启动能力闸门（main.ts） */
-  /* 缺 WebGL2 / 目录选择时只渲染这段说明，不挂主应用。 */
+  /* 缺 WebGL2 / OPFS / WebCodecs 或旧版 Firefox 时只渲染这段说明，不挂主应用。 */
   'app.capabilityGate.title': '当前浏览器无法完整运行 Artmatic',
   'app.capabilityGate.noWebgl2': 'Artmatic 依赖 WebGL2 来做预览与导出，而当前浏览器没有可用的 WebGL2 上下文。',
-  'app.capabilityGate.noDirPicker':
-    'Artmatic 依赖 File System Access 选择本地目录保存工程，当前浏览器不支持。',
-  'app.capabilityGate.hint': '请改用桌面版，或最新版 Chrome / Edge。',
+  'app.capabilityGate.noOpfs': 'Artmatic 依赖 OPFS 来保存工程，而当前浏览器不支持。',
+  'app.capabilityGate.noWebCodecs': 'Artmatic 依赖 WebCodecs 来解码视频与导出 MP4，而当前浏览器不支持。',
+  'app.capabilityGate.firefoxOutdated': '当前 Firefox 版本过低，请升级至 Firefox {min} 及以上版本。',
+  'app.capabilityGate.firefoxHint': '请更新 Firefox，或改用桌面版 / 最新版 Chrome / Edge。',
+  'app.capabilityGate.hint': '请改用桌面版，或最新版 Chrome / Edge / Firefox {min}+。',
+
+  /* ------------------------------------------------ Firefox 提示弹窗 */
+  'app.firefoxNotice.title': '浏览器兼容性提示',
+  'app.firefoxNotice.body': 'Artmatic 主要针对 Chromium 内核与桌面版优化；建议使用 Chrome、Edge 或桌面版以获得最佳体验。',
+  'app.firefoxNotice.hint': '在 Firefox 中，工程将托管在浏览器内部空间，导出音频默认使用 Opus，可随时打包为 .artmatic 备份。',
+  'app.firefoxNotice.dismiss': '不再提示',
+  'app.firefoxNotice.continue': '继续使用',
 } as const;

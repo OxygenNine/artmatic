@@ -177,7 +177,7 @@ Artmatic 面向用户与模型的所有文案（界面文案、工具描述、De
 `src/platform/electron.ts` 只覆盖浏览器做不到的事（原生路径、按范围读、文件监视、窗口级动作），
 其余直接复用 `browserPlatform`；页面拿不到 `fs`，主进程只认用户选过的路径 + token。
 结论见 `docs/electron-compat.md`（官方构建自带专有编解码器，**不需要**塞 ffmpeg）。
-Web 版（`pnpm run build` 的 `dist/`）自此定位为**开发与试玩**，不再追 Firefox / Safari 适配。
+Web 版（`pnpm run build` 的 `dist/`）自此定位为**开发与试玩**，主目标仍是 Chromium；**Firefox 130+ 提供 OPFS 托管工作区与 Opus-in-MP4 适配**（低于 130 或缺少 WebGL2 / OPFS / WebCodecs 时由启动闸门拦截），不再追 Safari 适配。
 
 窗口**没有原生菜单，也没有原生标题栏**：`.topbar` 就是标题栏，右侧让给系统窗口按钮的宽度由
 `navigator.windowControlsOverlay` 量（写死 px 必错位）。**改顶栏或往里加控件必须看 TopBar 里

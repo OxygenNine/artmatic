@@ -237,6 +237,8 @@
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar) transparent;
   }
   /* 细滚动条：只在真的溢出时才出现（auto），高度 6px，不抢视觉。 */
   .ribbon-body::-webkit-scrollbar {

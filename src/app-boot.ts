@@ -20,12 +20,19 @@ import { computeWaveform } from './audio/decode';
 import { appState } from './ui/app-state.svelte';
 import { layoutUi } from './ui/layout3d/layout-state.svelte';
 import { platform } from './platform/index';
+import { cleanupTempExports } from './platform/browser';
+import { isFirefox } from './ui/capability-gate';
 import { theme } from './ui/theme.svelte';
 import { installTheme, applyFontScale, applyMotion } from './ui/theme-apply';
 import { installWindowChrome } from './ui/titlebar';
 import { runExport } from './exporters/export-runner';
 import { PngSequenceSink } from './exporters/png-sequence';
-import { Mp4Sink, probeMp4Codec } from './exporters/mp4-sink';
+import {
+  Mp4Sink,
+  pickMp4AudioCodec,
+  probeMp4AudioSupport,
+  probeMp4Codec,
+} from './exporters/mp4-sink';
 import { mixdown } from './exporters/mixdown';
 import { unzipSync } from 'fflate';
 import { opfsRoot, readBytesIfExists, resolveDir, writeBytesAtomic } from './project/fs';
@@ -153,12 +160,16 @@ refreshRecentProjects();
 
 /*
  * 句柄与封面都在 IndexedDB 里（`project/handles.ts`）。它默认是 best-effort：
- * 浏览器在磁盘压力下可以整片回收 —— 症状与「最近工程全部失效、缩略图全没」
- * 完全一样，且不会有任何报错。申请持久化是唯一能阻止它的动作；授不授予由浏览器
- * 自己判断，拿不到就维持原状（这里不需要也不该弹任何东西）。
+ * 浏览器在磁盘压力下可以整片回收 —— 申请持久化是唯一能阻止它的动作。
+ * Firefox 启动期调用会弹顶部权限气泡，因此延后至首次保存 OPFS 工程时触发。
  */
-const storageManager = (navigator as Navigator & { storage?: StorageManager }).storage;
-void storageManager?.persist?.();
+if (!isFirefox()) {
+  const storageManager = (navigator as Navigator & { storage?: StorageManager }).storage;
+  void storageManager?.persist?.();
+}
+
+// 清理上次异常退出遗留的 OPFS 临时导出文件中转目录。
+void cleanupTempExports();
 
 /*
  * 存储被别的标签页挡住（升级停在 `blocked`）必须说出来：那期间首页不会有缩略图、
@@ -988,9 +999,13 @@ void appState.plugins.attachRuntime(createPluginRuntime());
       (id) => appState.player.buffer(id),
       (t) => appState.audio.musicAt(t),
     );
+    const audioCodec = audio
+      ? (pickMp4AudioCodec(await probeMp4AudioSupport()) ?? 'aac')
+      : 'aac';
     const blob = (await runExport(appState.renderer, project, {
       sink: new Mp4Sink({
         audio,
+        audioCodec,
         ...(opts.hardwareAcceleration ? { hardwareAcceleration: opts.hardwareAcceleration } : {}),
       }),
       codec: choice.codec,
@@ -1035,7 +1050,11 @@ void appState.plugins.attachRuntime(createPluginRuntime());
       decodable,
       ftyp: latin.slice(4, 8),
       hasMoov: latin.includes('moov'),
-      hasAudio: latin.includes('mp4a') || latin.includes('soun'),
+      hasAudio:
+        latin.includes('mp4a') ||
+        latin.includes('Opus') ||
+        latin.includes('opus') ||
+        latin.includes('soun'),
       hasVideo: latin.includes('avc1') || latin.includes('vide'),
       audioPeak: audio ? audio.peak : null,
     };

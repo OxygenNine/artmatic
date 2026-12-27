@@ -35,6 +35,9 @@
   import PasteAssetsModal from './PasteAssetsModal.svelte';
   import BigAssetPrompt from './BigAssetPrompt.svelte';
   import OpeningOverlay from './OpeningOverlay.svelte';
+  import FirefoxNoticeModal from './FirefoxNoticeModal.svelte';
+  import { isFirefox } from './capability-gate';
+  import { platform } from '../platform/index';
   import CurveEditor from './curve-editor/CurveEditor.svelte';
   import DockStack from './plugins/DockStack.svelte';
   import PluginPanelLayer from './plugins/PluginPanelLayer.svelte';
@@ -65,6 +68,7 @@
    * 可读（同步、零权限），而 keydown 里只能去够 navigator.clipboard（要授权）。
    */
   let pendingPaste = $state<ClipboardAsset[] | null>(null);
+  let showFirefoxNotice = $state(false);
 
   function resolvePaste(target: 'timeline' | 'pool'): void {
     const assets = pendingPaste;
@@ -554,6 +558,18 @@
       e.returnValue = '';
     };
 
+    try {
+      if (
+        isFirefox() &&
+        !platform.shell &&
+        localStorage.getItem('artmatic.firefoxNoticeDismissed') !== '1'
+      ) {
+        showFirefoxNotice = true;
+      }
+    } catch {
+      if (isFirefox() && !platform.shell) showFirefoxNotice = true;
+    }
+
     /**
      * Space 的第二次拦截（见 `spaceTaken` 的注释）。
      * 只在全局接管了那次 keydown 时生效：它取消的是浏览器内建的按钮激活，
@@ -975,6 +991,10 @@
   自己不拦点击 —— 打开是再开一份，原来那份还开着（见组件自己的说明）。
 -->
 <OpeningOverlay />
+
+{#if showFirefoxNotice}
+  <FirefoxNoticeModal onclose={() => (showFirefoxNotice = false)} />
+{/if}
 
 <style>
   .shell {
