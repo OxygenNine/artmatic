@@ -2,7 +2,7 @@
 title: 接入 Agent
 description: 新功能为什么必须在控制平面里有对应方法，以及那五步分别落在哪个文件。
 sidebar:
-  order: 9
+  order: 10
 ---
 
 用户能在界面里做的事，Agent 也要能做。这条不是收尾工作，是功能定义的一部分。

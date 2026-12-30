@@ -7,23 +7,28 @@ the page realm, but execution happens later, inside the renderer).
 ```js
 export const plugin = {
   format: 'artmatic-plugin',
-  apiVersion: 4,
+  apiVersion: 5,
   id: 'my-plugin',                 // [a-z0-9][a-z0-9._-]*, <= 64
   name: 'My plugin',
   author: 'you', version: '1.0.0', license: 'MIT',
-  effects: [ /* see section 3 */ ],
-  generators: [ /* see section 4 */ ],
-  three: [ /* see section 4.2 */ ],
-  typography: { hooks: [ /* see section 6 */ ] },
+  permissions: [],                 // 'timeline:write' | 'typography:write' | 'export:fs' | 'import:file'
+  effects: [ /* effect defs */ ],
+  generators: [ /* realtime generator defs */ ],
+  three: [ /* three.js program pool */ ],
+  typography: { hooks: [ /* open / save / render hooks */ ] },
+  panels: [ /* Shadow DOM panels */ ],
+  actions: [ /* panel + Agent actions */ ],
+  exporters: [ /* custom exporters (needs export:fs) */ ],
+  importers: [ /* custom importers (needs import:file) */ ],
 };
 ```
 
-`apiVersion` is always `4` (3 and below are still accepted; `three` needs 4).
-`effects`, `generators`, `three`, `typography.hooks`, `panels`, `actions` may all
-be omitted, but at least one of them (or `activate`) must be present.
-Every `id` inside the arrays is **local**; the host exposes it as
-`"<plugin id>/<local id>"`. Use local ids inside the source, qualified ids when
-you call `artmatic_add_effect` / `artmatic_add_clip`.
+`apiVersion` is `5` for new plugins (v1–v4 remain accepted; `three` needs >= 4; `permissions`,
+`exporters`, `importers`, reference params, `api.transaction`, `api.assets`, and `api.eval` need 5).
+At least one extension entry or `activate` must be present.
+Every `id` across all extension arrays shares one **local** namespace and must be unique;
+the host exposes it as `"<plugin id>/<local id>"`. Use local ids inside the source, qualified ids
+when calling `artmatic_add_effect` / `artmatic_add_clip`.
 
 ## 2. Parameters (`params`)
 
@@ -491,12 +496,16 @@ host: an expensive shader compiles fine and only shows up as a stuttering editor
   Calling write commands or `api.transaction()` inside `api.on(...)` listeners throws.
 - **Reference params** (v5): `asset` (`kind?`), `clip` (`kind?`, `sourceType?`), `track` (`kind?`),
   default `''`, optional `required`. Validated by `action-args.ts`.
-- **Read-only helpers**: `api.assets.list()/meta(id)`, `api.eval.curveAt/clipAt/typographyAt`,
+- **Assets & read-only helpers**: `api.assets.list()/meta(id)`, `api.assets.import(file | { name, data, mime? })` (requires `import:file`), `api.eval.curveAt/clipAt/typographyAt`,
   `api.ui.theme()` + `api.on('theme', fn)`.
 - **`exporters[]`**: `{ id, name, desc?, extensions, outputModes?, params, preflight?, run(api, args, ctx) }`.
-  `outputModes` defaults to `['file']` (supports `'file' | 'zip' | 'directory'`). Host pre-opens the
+  `outputModes` defaults to `['file']` (`'file' | 'zip' | 'directory'`). Host pre-opens the
   save/directory picker inside the click gesture before entering `run`. `ctx` exposes `signal`,
-  `reportProgress`, `assets.readBlob`, `typography.rasterizeElement`, `eval`, `renderFrame`, `output`.
+  `reportProgress`, `assets.readBlob`, `typography.rasterizeElement` (supports `opts.static` to strip animations/opacity/rotation/flip/camera), `eval`, `renderFrame`,
+  `renderVideo` (WebCodecs MP4 baking; returns `null` when unavailable), and `output`:
+  - `output.writeFile(name, data)` (`mode === 'file'`, name first)
+  - `output.writeZip(name, entries)` (`mode === 'zip'`, call once with all entries)
+  - `output.writeDirectory(entries)` (`mode === 'directory'`)
 - **`importers[]`**: `{ id, name, desc?, extensions, params, targetProject?, run(api, file, args) }`.
   Built-in media/subtitle/font/project extensions are never hijacked. Runs inside `api.transaction()`.
   When `targetProject: true` and a project is open, the import dialog asks whether to import into the

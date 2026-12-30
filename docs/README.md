@@ -27,8 +27,8 @@
 | `three-clips.md` | three 片段：契约、信任模型、三条刻意例外、实测（含「为什么不内置」的倍率） | **现行** |
 | `npm-publish.md` | npm 包形态与五条约束（**发版时**看，日常开发不用） | **现行** |
 | `open-issues.md` | 未决问题（原根 `AGENTS.md` 的 §7），编号稳定、只改内容不重排 | **现行** |
-| `plugin-v5.md` | 插件系统 v5 演进建议：导出/导入扩展、ExportContext 边界、受控写与事务、全局插件源与工程可移植性、面板主题与引用参数 | **设计稿，未实现** |
-| `osu-storyboard-export.md` | osu! Storyboard（`.osb`）导出可行性与方案选型：数据映射、架构对比、plugin-v5 依赖与坑位 | **调研稿，未实现** |
+| `plugin-v5.md` | 插件系统 v5 演进建议：导出/导入扩展、ExportContext 边界、受控写与事务、全局插件源与工程可移植性、面板主题与引用参数 | **已实现**（使用与接口文档见官网 `dev/plugins`、`dev/plugin-api`） |
+| `osu-storyboard-export.md` | osu! Storyboard（`.osb`）导出可行性与方案选型：数据映射、架构对比、plugin-v5 依赖与坑位 | **已实现**（示例插件见 `examples/plugins/osu-storyboard.js`） |
 
 ## 已迁官网（仓库里只留内部笔记）
 
