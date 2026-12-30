@@ -20,7 +20,7 @@
  * 主应用在自己的 attachPreview 里对返回的 renderer/sources 继续装它们。
  */
 
-import { Renderer } from '../engine/renderer';
+import { Renderer, type ExportSurface } from '../engine/renderer';
 import { SourceManager } from '../engine/sources';
 import { SpectrumTextures, type SpectrumSource } from '../engine/spectrum-texture';
 import { WaveformTextures, type WaveformSource } from '../engine/waveform-texture';
@@ -36,6 +36,7 @@ import { createEffectRunner } from '../effects/runner';
 import { createTransitionRunner } from '../effects/transitions/runner';
 import { createRecallService, type RecallService } from './recall';
 import { createBakeSurface, type BakeSurface } from './bake-surface';
+import { createExportSurface } from './export-surface';
 import { createCaptureSurface, type CaptureSurface } from './capture-surface';
 import { createThreeRuntime, type ThreeRuntime } from '../three/runtime';
 import { createLayoutRuntime, type LayoutRuntime } from '../layout3d/runtime';
@@ -156,6 +157,8 @@ export interface RenderCore {
    * 与可见画布、预览那台合成器、主算法运行时全都互不干扰。
    */
   bakeSurface: BakeSurface;
+  /** 项目导出的离屏面（`export-surface.ts`）：不占可见画布，支持真透明 Alpha。 */
+  exportSurface: ExportSurface;
   /**
    * Agent 取帧的**离屏面**（`capture-surface.ts`）：任意尺寸出一帧，可见画布
    * 不动。取帧不再走 `setExportSize`，否则预览会在取帧期间变成一张放大的小图。
@@ -383,6 +386,26 @@ export function createRenderCore(
     layout: layout.bind('bake'),
   });
 
+  const exportSurface = createExportSurface({
+    kit: renderer.kit,
+    getProject: () => renderer.currentProject,
+    sources,
+    bake,
+    features: opts.features ?? null,
+    spectrum: spectrumTextures,
+    wave: waveformTextures,
+    glyphs,
+    curves,
+    luts,
+    runEffect,
+    runTransition,
+    recall: recall.provider,
+    three: three.bind('export'),
+    layout: layout.bind('export'),
+    music: musicSampler,
+  });
+  renderer.setExportSurface(exportSurface);
+
   return {
     renderer,
     sources,
@@ -399,6 +422,7 @@ export function createRenderCore(
     layout,
     recall,
     bakeSurface,
+    exportSurface,
     capture: createCaptureSurface({
       kit: renderer.kit,
       // 主链那一份 resolver：与预览看到的是同一批纹理（见 capture-surface 文件头）。

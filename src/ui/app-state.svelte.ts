@@ -1745,6 +1745,8 @@ class AppState {
           this.recall?.forget(clip.id);
           // 第三份在**烘焙侧**（预览缓存的离屏烘焙面），同样只能显式回收。
           this.bakeSurface?.forget(clip.id);
+          // 第四份在**离屏导出面**（export-surface.ts）。
+          this.renderer?.exportSurface?.forget(clip.id);
         }
         // three 片段：场景（几何 / 材质 / 贴图）与每消费方一张纹理。
         if (clip.kind === 'source' && clip.source.type === 'three') {
@@ -3423,14 +3425,15 @@ class AppState {
      * **它要回放的那个过去帧**里的视频也解到精确帧（见 `render/recall.ts`）。
      * 必须都 await —— 排版缺席只是少几个字，视频缺席就是一帧错画面。
      */
-    this.renderer.setPrewarm(async (p, t) => {
-      await this.textRaster.prewarmFrame(p, t);
-      await this.video.prepareProject(p, t, this.renderer.kit.w);
-      await core.recall.prepare(p, t, this.renderer.kit.w);
+    this.renderer.setPrewarm(async (p, t, size) => {
+      const targetW = size?.w ?? this.renderer.kit.w;
+      await this.textRaster.prewarmFrame(p, t, size);
+      await this.video.prepareProject(p, t, targetW);
+      await core.recall.prepare(p, t, targetW);
     });
     this.renderer.setFontPrewarm((p) => this.textRaster.prewarmFonts(p));
     this.renderer.setExportLifecycle(
-      () => this.textRaster.enterExportMode(),
+      (size) => this.textRaster.enterExportMode(size),
       () => this.textRaster.exitExportMode(),
     );
 

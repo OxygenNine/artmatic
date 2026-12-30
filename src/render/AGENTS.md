@@ -76,6 +76,23 @@ AlgoRuntime.resolve → RecallProvider(provider) → 独立 Compositor 重渲 �
 `ui/preview-cache.ts::pump` 与 `core/preview-cache.ts::PREVIEW_BAKE_MAX_FPS`。
 回收：`forget(clipId)` 要接到关工程那条路上（第三份 sim 状态纹理）。
 
+### `export-surface.ts` —— 项目导出的离屏面
+
+与 `bake-surface.ts` 同一套隔离手法（独立 `Compositor` + 独立 `AlgoRuntime` + 独立
+`three.bind('export')` / `layout.bind('export')`），输出到一张 RGBA8 `Target` 再经
+`finalizeExportRgba` 回读到离屏 2D `<canvas>`。
+
+- **预览画布绝不被占用**：`runExport` 与 `withExportFrame` 在 `renderer.exportSurface`
+  就绪时不再调用 `setExportSize` / `onSeek()`。
+- **Alpha 语义单一真源**（`export-alpha.ts`）：PNG 与 `onlyTrackId` 单轨导出默认
+  `transparent = true`（反预乘回直通 Alpha）；MP4 / GIF 默认 `transparent = false`
+  （保留已预乘到纯黑底的 RGB，并将 Alpha 置 255）。
+- **尺寸传导出目标尺寸**：`resolve` 里把 `curW / curH` 交给 `algos.resolve` 与
+  `sources.resolveAt`（排版位图预热同样经 `enterExportMode(size)` / `prepareFrame(..., size)`
+  读取目标尺寸），禁止回退读 `kit.w / kit.h`。
+- **`flipY = true`**：回读已是自上而下，不要二次翻转。
+- 回收：`forget(clipId)` 要接到关工程路径上（第四份 sim 状态纹理）。
+
 
 ### 新形态 runtime 的注入点（v21）
 

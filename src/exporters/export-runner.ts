@@ -65,6 +65,10 @@ export interface ExportOptions {
    */
   onlyTrackId?: string;
   /**
+   * 是否保留真透明通道（直通 Alpha）。缺省按 `codec === 'png' || onlyTrackId !== undefined` 自动判定。
+   */
+  transparent?: boolean;
+  /**
    * 每渲多少帧让渡一次给 UI（`setTimeout(0)`），默认 10。
    *
    * 默认值是按「每帧几毫秒」的 GPU 路径定的 —— 让渡本身有 1–4ms 的 clamp，
@@ -100,19 +104,29 @@ export async function runExport(
   const yieldEvery = Math.max(1, Math.floor(opts.yieldEvery ?? 10));
   // 「只导某轨」的渲染参数。循环外建一次，别每帧现造对象。
   const renderOpts = opts.onlyTrackId !== undefined ? { onlyTrackId: opts.onlyTrackId } : undefined;
+  const transparent = opts.transparent ?? (opts.codec === 'png' || opts.onlyTrackId !== undefined);
   // 真正会渲的帧数。进度分母必须用它 —— 用 total 的话 step > 1 时进度条
   // 永远到不了 100%（抽帧导出会"卡在 25%"然后突然结束）。
   const passes = Math.max(1, Math.ceil((to - from) / step));
 
+  const surface = renderer.exportSurface;
+  const outCanvas = surface ? surface.canvas : renderer.kit.canvas;
+  const targetSize = { w, h };
+
   // 尺寸必须先切到导出分辨率，才能把正确尺寸的 canvas 交给 sink：
   // mediabunny 的 CanvasSource 在构造时读尺寸并缓存 VideoFrame 工厂，
   // 顺序反了会产出一个错尺寸的文件且控制台无提示（见 mp4-sink.ts）。
-  renderer.setExportSize(w, h);
-  renderer.onSeek();
-  renderer.enterExportMode();
+  // 有离屏导出面时不再占用或 resize 可见预览画布。
+  if (surface) {
+    surface.prepare(w, h);
+  } else {
+    renderer.setExportSize(w, h);
+    renderer.onSeek();
+  }
+  renderer.enterExportMode(targetSize);
   try {
     await opts.sink.configure({ w, h }, project.fps, opts.codec ?? 'png', {
-      canvas: renderer.kit.canvas,
+      canvas: outCanvas,
     });
     // ADR-003 规则 ③：字体没就绪就开渲，首帧会用回落字体量度，
     // 导出与预览不一致，而且「看起来都正常」，极难定位。
@@ -125,9 +139,13 @@ export async function runExport(
       // 本帧的文字层预热到导出分辨率。命中缓存时是一次 Map 查询，
       // 未命中才真的光栅化 —— 静态文档整个片段只会在这里付一次代价。
       const frameStart = opts.onFrame ? performance.now() : 0;
-      await renderer.prepareFrame(project, t);
-      renderer.renderFrame(project, t, renderOpts);
-      await opts.sink.submit(i, renderer.kit.canvas);
+      await renderer.prepareFrame(project, t, targetSize);
+      if (surface) {
+        surface.renderFrame(project, t, renderOpts, transparent);
+      } else {
+        renderer.renderFrame(project, t, renderOpts);
+      }
+      await opts.sink.submit(i, outCanvas);
       if (opts.onFrame) opts.onFrame(performance.now() - frameStart, i);
       opts.onProgress?.((pass + 1) / passes);
       if (pass % yieldEvery === yieldEvery - 1) {
@@ -139,8 +157,12 @@ export async function runExport(
     await opts.sink.cancel?.();
     throw e;
   } finally {
-    renderer.clearExportSize();
-    renderer.onSeek();
+    if (surface) {
+      surface.release();
+    } else {
+      renderer.clearExportSize();
+      renderer.onSeek();
+    }
     renderer.exitExportMode();
   }
   // finalize 失败也要 cancel，否则编码器会话 / 流式写入不会释放。
