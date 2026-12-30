@@ -680,6 +680,8 @@ export const agent = {
   'agent.toolName.pluginSource': '读取插件源码',
   'agent.toolName.pluginUi': '插件面板',
   'agent.toolName.pluginInvoke': '执行插件动作',
+  'agent.toolName.pluginExportPreflight': '插件导出预检',
+  'agent.toolName.pluginImport': '执行插件导入',
   'agent.toolName.uiScreenshot': '界面截图',
   'agent.toolName.export': '导出',
 

@@ -550,6 +550,11 @@ skills/         内置技能（builtin/<name>/SKILL.md + references，见 skills
     模块级 `getCapabilities` 拿不到插件宿主）。
   - 宿主视图要 `Label` → 字符串，翻译在 `ui/plugins/plugin-agent-view.ts`；
     控制平面不 import `ui/`，`plugins/` 也不 import `agent/`。
+- **v5 扩展**：`plugin_export_preflight`（只读预检导出器警告与文件数/体积估算）、
+  `plugin_import`（事务包裹执行导入器，MCP 侧另收 `path` 从盘读取），
+  以及 `plugin_list` / `plugin_install` / `plugin_remove` 的可选 `scope`（`project` 缺省 / `global`）。
+  最终导出落盘仍属壳层例外，不交给 Agent。`getCapabilities().plugins` 同步列出
+  `exporters` 与 `importers`。
 - 只写 `plugins/<合法 id>.js`（`isValidPluginSegment`），没有任意路径写、没有 eval。
 - `plugin-spec.ts` 的说明书由 `EFFECT_HEAD` / `ALGO_HEAD` 常量拼出 ——
   加 uniform 时文档自动跟上；单测断言「两个头的每个 uniform 都出现在文档里」。

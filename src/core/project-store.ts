@@ -192,8 +192,8 @@ export class ProjectStore {
 
   private stack: CommandStack;
   private listeners = new Set<() => void>();
-  /** 事务起点时的内容版本（见 `cancelTx` / `endTx`）。 */
-  private txDocVersion: number | null = null;
+  /** 各层事务起点时的内容版本栈（配合 `CommandStack` savepoint，见 `cancelTx` / `endTx`）。 */
+  private txDocVersions: number[] = [];
 
   constructor(project: Project) {
     this.project = project;
@@ -236,12 +236,18 @@ export class ProjectStore {
   /* ------------------------------------------------------------ 原语 */
 
   commit(label: string, fn: (p: Project) => void): boolean {
-    return this.stack.commit(label, () => fn(this.project));
+    const changed = this.stack.commit(label, () => fn(this.project));
+    if (changed && this.stack.inBatchTx) {
+      // 批处理事务内推进版本号（确保事务内快照缓存与 changed 判断准确），但不逐条触发 UI 订阅。
+      this.version++;
+      this.docVersion++;
+    }
+    return changed;
   }
 
-  beginTx(): void {
-    this.txDocVersion = this.docVersion;
-    this.stack.beginTx();
+  beginTx(opts?: { batch?: boolean }): void {
+    this.txDocVersions.push(this.docVersion);
+    this.stack.beginTx(opts);
   }
 
   /**
@@ -279,26 +285,26 @@ export class ProjectStore {
 
   endTx(label: string): boolean {
     const changed = this.stack.endTx(label);
+    const startDocVersion = this.txDocVersions.pop();
     /*
-     * 手势结束且内容回到起点（结算被钳回原位、或只是点了一下）：内容版本也退回
-     * 事务起点。不退回的话这段「最终什么都没改」的手势会留下一个永久的脏标记
+     * 本层结束且内容回到起点（结算被钳回原位、或只是点了一下）：内容版本也退回
+     * 本层事务起点。不退回的话这段「最终什么都没改」的手势会留下一个永久的脏标记
      * —— 而用户在顶栏看到的是一个再也不会消失的圆点。
      */
-    if (!changed && this.txDocVersion !== null) {
-      this.docVersion = this.txDocVersion;
+    if (!changed && startDocVersion !== undefined) {
+      this.docVersion = startDocVersion;
       // 回退必须通知出去：拖动期间 `touch()` 已经把「脏」推给界面了，
       // 不通知的话那个圆点要等下一次无关的重绘才会消失。
       this.emit();
     }
-    this.txDocVersion = null;
     return changed;
   }
 
-  /** 手势中止：回滚到事务起点（内容版本一起退回，见 `beginTx`）。 */
+  /** 手势/savepoint 中止：回滚到本层事务起点（内容版本一起退回，见 `beginTx`）。 */
   cancelTx(): void {
     this.stack.cancelTx();
-    if (this.txDocVersion !== null) this.docVersion = this.txDocVersion;
-    this.txDocVersion = null;
+    const startDocVersion = this.txDocVersions.pop();
+    if (startDocVersion !== undefined) this.docVersion = startDocVersion;
     // 只重绘：内容已经回到起点，这一次不是改动。
     this.bump();
   }
@@ -2099,7 +2105,7 @@ export class ProjectStore {
   replaceProject(project: Project): void {
     this.project = cloneProject(project);
     this.stack.reset();
-    this.txDocVersion = null;
+    this.txDocVersions.length = 0;
     this.bump(true);
   }
 }

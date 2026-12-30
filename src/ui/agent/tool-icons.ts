@@ -167,6 +167,8 @@ const TOOL_ICONS: Record<string, IconName> = {
   plugin_source: 'file-braces-corner',
   plugin_ui: 'layout-grid',
   plugin_invoke: 'play',
+  plugin_export_preflight: 'search',
+  plugin_import: 'file-braces-corner',
   export: 'download',
 };
 

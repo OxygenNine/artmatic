@@ -468,8 +468,9 @@ host: an expensive shader compiles fine and only shows up as a stuttering editor
 
 ## 9. Minimal checklist before calling `plugin_try`
 
-- [ ] `format: 'artmatic-plugin'`, `apiVersion: 4`, lowercase `id`
-- [ ] at least one effect, generator, three program, typography hook, panel, action or `activate`
+- [ ] `format: 'artmatic-plugin'`, `apiVersion: 5` (v1–v4 still accepted), lowercase `id`
+- [ ] at least one effect, generator, three program, typography hook, panel, action, exporter, importer or `activate`
+- [ ] v5 plugins declare required `permissions` (`timeline:write`, `typography:write`, `export:fs`, `import:file`)
 - [ ] every `params[].key` is unique and (except the host-read `intRes`) matches
       a `u_<key>` used in `setUniforms`
 - [ ] fragment does **not** redeclare any uniform from the shared head
@@ -480,3 +481,41 @@ host: an expensive shader compiles fine and only shows up as a stuttering editor
 - [ ] no `Math.random()`, no `Date.now()`, no state kept between frames
 - [ ] 3D content exposes `intRes` with the lowest default (`'240'`)
 - [ ] `aa` only when the rendered frame needed it - and then `defaultValue: 'off'`
+
+## 10. API v5 additions
+
+- **`permissions`**: `['timeline:write', 'typography:write', 'export:fs', 'import:file']`.
+  Required for v5 write commands, `exporters[]` (`export:fs`), and `importers[]` (`import:file`).
+  Declarative only (not a JS sandbox).
+- **`api.transaction(label, fn)`**: savepoint-nested atomic transaction; rolls back cleanly on error.
+  Calling write commands or `api.transaction()` inside `api.on(...)` listeners throws.
+- **Reference params** (v5): `asset` (`kind?`), `clip` (`kind?`, `sourceType?`), `track` (`kind?`),
+  default `''`, optional `required`. Validated by `action-args.ts`.
+- **Read-only helpers**: `api.assets.list()/meta(id)`, `api.eval.curveAt/clipAt/typographyAt`,
+  `api.ui.theme()` + `api.on('theme', fn)`.
+- **`exporters[]`**: `{ id, name, desc?, extensions, outputModes?, params, preflight?, run(api, args, ctx) }`.
+  `outputModes` defaults to `['file']` (supports `'file' | 'zip' | 'directory'`). Host pre-opens the
+  save/directory picker inside the click gesture before entering `run`. `ctx` exposes `signal`,
+  `reportProgress`, `assets.readBlob`, `typography.rasterizeElement`, `eval`, `renderFrame`, `output`.
+- **`importers[]`**: `{ id, name, desc?, extensions, params, targetProject?, run(api, file, args) }`.
+  Built-in media/subtitle/font/project extensions are never hijacked. Runs inside `api.transaction()`.
+  When `targetProject: true` and a project is open, the import dialog asks whether to import into the
+  current project or create a new blank project first.
+- **Expanded write commands** (1:1 with Agent tools):
+  - Timeline (`timeline:write`): `set_params`, `set_clip_props`, `set_generator`, `add_track`,
+    `remove_track`, `add_clip` (also supports `kind: 'audio'` on audio tracks), `add_effect_clip`,
+    `remove_clip`, `move_clip`, `resize_clip`, `add_effect`, `remove_effect`, `set_curve`,
+    `set_beat_marks`, `edit_sections`, `set_project`, `set_transition`.
+  - Typography (`typography:write`): `typo_add_element`, `typo_add_elements`, `typo_update_element`,
+    `typo_update_elements`, `typo_remove_element`, `typo_set_canvas_size`, `typo_set_theme`,
+    `typo_set_animation`, `typo_set_camera`, `typo_set_camera_animation`, `typo_layout`,
+    `typo_reorder_element`.
+- **Shadow DOM semantic CSS token whitelist**:
+  `--surface-0`..`--surface-3`, `--surface-hover`, `--surface-active`,
+  `--text-primary`, `--text-secondary`, `--text-muted`, `--text-disabled`,
+  `--border`, `--border-strong`, `--border-control`, `--border-focus`,
+  `--accent`, `--accent-strong`, `--accent-weak`, `--accent-border`, `--accent-on`,
+  `--danger`, `--success`, `--warning`,
+  `--font-ui`, `--font-mono`, `--fs-xs`, `--fs-sm`, `--fs-md`,
+  `--radius-sm`, `--radius-md`, `--sp-1`..`--sp-6`.
+  `:host` automatically receives reactive `color-scheme: light | dark` from `themeFamily(mode)`.

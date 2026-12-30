@@ -29,35 +29,13 @@ export interface MissingPluginRef {
   defIds: string[];
 }
 
-/**
- * 找出工程里引用了、但当前没有挂载的插件。
- *
- * 结果按「引用次数降序、id 升序」排列：引用最多的是用户最可能在找的那个。
- *
- * `loaded` 传**插件 id 的集合**（不是 def id）—— 因为判定的是插件级缺失，
- * 「同一插件有一半特效编译失败」属于该插件自己的 issue（见 `host.ts`），
- * 不是缺失。
- */
-export function findMissingPlugins(project: Project, loaded: ReadonlySet<string>): MissingPluginRef[] {
-  /** pluginId → { count, defIds } */
-  const acc = new Map<string, { count: number; defIds: Set<string> }>();
-
-  const bump = (pluginId: string, defId: string): void => {
-    if (!pluginId || loaded.has(pluginId)) return;
-    let rec = acc.get(pluginId);
-    if (!rec) {
-      rec = { count: 0, defIds: new Set() };
-      acc.set(pluginId, rec);
-    }
-    rec.count++;
-    rec.defIds.add(defId);
-  };
-
+/** 遍历工程中全部画面侧插件引用（算法生成器、three 程序引用、特效链）。 */
+function visitPluginRefs(project: Project, visit: (pluginId: string, defId: string) => void): void {
   const use = (defId: unknown): void => {
     if (!isPluginDefId(defId)) return;
     const pluginId = pluginIdOf(defId);
     if (!pluginId) return;
-    bump(pluginId, defId as string);
+    visit(pluginId, defId as string);
   };
 
   const tracks = Array.isArray(project?.tracks) ? project.tracks : [];
@@ -74,13 +52,47 @@ export function findMissingPlugins(project: Project, loaded: ReadonlySet<string>
          * 漏了这一条的表现：工程只引用了插件的 three 程序时，「缺少插件」
          * 的提示永远不出现，而画面是一块空白。
          */
-        if (src && src.type === 'three' && src.ref) bump(src.ref.plugin, `${src.ref.plugin}/${src.ref.name}`);
+        if (src && src.type === 'three' && src.ref) visit(src.ref.plugin, `${src.ref.plugin}/${src.ref.name}`);
       } else if (clip.kind === 'effect') {
         const chain = Array.isArray(clip.chain) ? clip.chain : [];
         for (const inst of chain) use(inst?.defId);
       }
     }
   }
+}
+
+/** 返回工程引用的全部画面插件 id 集合（用于手动保存自动拷贝与打包提示）。 */
+export function referencedPluginIds(project: Project): Set<string> {
+  const ids = new Set<string>();
+  visitPluginRefs(project, (pluginId) => {
+    if (pluginId) ids.add(pluginId);
+  });
+  return ids;
+}
+
+/**
+ * 找出工程里引用了、但当前没有挂载的插件。
+ *
+ * 结果按「引用次数降序、id 升序」排列：引用最多的是用户最可能在找的那个。
+ *
+ * `loaded` 传**插件 id 的集合**（不是 def id）—— 因为判定的是插件级缺失，
+ * 「同一插件有一半特效编译失败」属于该插件自己的 issue（见 `host.ts`），
+ * 不是缺失。
+ */
+export function findMissingPlugins(project: Project, loaded: ReadonlySet<string>): MissingPluginRef[] {
+  /** pluginId → { count, defIds } */
+  const acc = new Map<string, { count: number; defIds: Set<string> }>();
+
+  visitPluginRefs(project, (pluginId, defId) => {
+    if (!pluginId || loaded.has(pluginId)) return;
+    let rec = acc.get(pluginId);
+    if (!rec) {
+      rec = { count: 0, defIds: new Set() };
+      acc.set(pluginId, rec);
+    }
+    rec.count++;
+    rec.defIds.add(defId);
+  });
 
   return [...acc.entries()]
     .map(([pluginId, rec]) => ({

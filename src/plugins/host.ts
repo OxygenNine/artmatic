@@ -1,44 +1,25 @@
 /**
- * host.ts — 插件的**运行期宿主**：加载、注册、编译校验、引用计数、卸载。
+ * host.ts — 插件的**运行期宿主**：双层池（全局 + 工程覆盖）、注册投影、编译校验、引用计数与卸载。
  *
- * 它是插件系统里唯一持有可变状态的地方，所以职责边界要划清楚：
+ *   `project/plugins.ts`        字节怎么进出插件目录（工程 `plugins/` 或全局目录）
+ *   `project/global-plugins.ts` 应用级全局插件目录解析
+ *   `plugins/manifest.ts`       一个导出物是不是合法的插件清单
+ *   `plugins/loader.ts`         字节 → ES 模块
+ *   **`plugins/host.ts`**       把上面接起来，并维护「当前激活工程」的生效视图
  *
- *   `project/plugins.ts`   字节怎么进出工程目录
- *   `plugins/manifest.ts`  一个导出物是不是合法的插件清单
- *   `plugins/loader.ts`    字节 → ES 模块
- *   **`plugins/host.ts`**  把上面三件事接起来，并决定**谁在什么时候被卸载**
+ * ## 双层池与冲突投影（v5）
  *
- * ## 引用计数：为什么必须有
+ * - `globalRecords`：应用级全局插件（跨工程复用）。
+ * - `projectRecords`：按 `projectKey` 隔离的工程级副本（`open:<n>` 或工程 id）。
+ * - 同 id 共存时**工程副本优先**（保证旧工程渲染逐帧稳定）。
+ * - 全局渲染注册表（effects / algos / hooks）是进程级单例，因此始终投影
+ *   `activeProjectKey` 的生效视图（`projected`）；切标签页时仅对同 id 生效记录
+ *   发生变化的插件执行「先按前缀清 Kit program → 摘表 → 重放新记录」。
  *
- * 顶栏选项卡就是工程，一个页面可以同时开多份工程，而插件是
- * **工程级**的。注册表却是**进程级单例**。于是：
+ * ## 编译校验
  *
- *   工程 A 打开 → 挂上 my-plugin      （注册表：有）
- *   工程 B 打开 → 也挂 my-plugin      （注册表：已经有，什么都不用做）
- *   工程 A 关闭 → **不能卸载**         （B 还在用）
- *   工程 B 关闭 → 这时候才能卸载
- *
- * 按 pluginId 记账而不是按工程整体记账：两个工程可以各自带一份插件集，
- * 交集部分共用同一份注册。
- *
- * ## 编译校验：错误必须落在「加载」这一刻
- *
- * 着色器是惰性编译的 —— 语法错误在你点到它之前不报（见 `compile-all.ts` 的
- * 文件头）。对内置特效那只意味着「晚一点发现」，对插件却**不可接受**：
- * 用户装了一个坏插件，表现会是「这个特效没反应」，而他没有任何线索指向插件。
- * 所以挂载时就用**与运行期同名**的 `Kit.quad` 编一遍，编不过的 def
- * **直接从注册表里撤掉** —— 渲染层的既有降级（passthrough / null）会自动接管，
- * 画面不会崩，而问题清清楚楚落在插件面板上。
- *
- * **校验在后台队列里跑，不是挂载的一部分。** 一个 SDF 生成器的同步 `linkProgram`
- * 在 D3D11 上实测 4–7 s（`kit.ts` 的 `Program` 注释记着同一条），五个插件就是
- * 三十秒；它以前整段压在 `openAt` 的同步栈上，症状是「打开工程时整个浏览器冻住、
- * 和死了一样」。现在走 `async: true` 的异步链接：编译在驱动线程上跑，主线程每帧
- * 只查一次状态，缺的 def 由渲染层「这一帧缺席」的既有语义兜住，校验完再剔除。
- * 所以 `mountFromDirectory` 返回时 `verified` 还是 false 是**正常状态**。
- *
- * Kit 是预览时才有的（`appState.attachPreview` 惰性装配），所以校验分两段：
- * 挂载时若还没有 Kit 就标成「待校验」，`attachKit()` 时补做。
+ * 校验在后台串行队列里跑（不阻塞工程打开）。需要当场读 `status` 的调用方
+ * （如 Agent `plugin_try` / `plugin_install`）必须 `await host.verifyNow(id)`。
  */
 
 import {
@@ -62,10 +43,13 @@ import {
   pluginIdFromFileName,
   pluginsDir,
   readPluginFileByName,
+  readPluginFileInDir,
   readPluginFiles,
-  removePluginFile,
+  readPluginFilesFromDir,
   removePluginFileByName,
+  removePluginFileInDir,
   renamePluginFile,
+  renamePluginFileInDir,
   writePluginFile,
 } from '../project/plugins';
 import { pluginFileName } from '../project/layout';
@@ -92,128 +76,109 @@ import type {
   PluginActivate,
   PluginApi,
   PluginApiHandle,
+  PluginExporterDef,
+  PluginExportPreflight,
+  PluginImporterDef,
   PluginPanelDef,
+  PluginPermission,
   PluginRuntime,
 } from './api-types';
 
 /** 停用的插件文件后缀。与 `project/plugins.ts` 的 `PLUGIN_DISABLED_EXT` 一致。 */
 export const DISABLED_EXT = '.disabled';
 
+export type PluginScope = 'global' | 'project';
+
 export interface PluginFailure {
   code: 'import-failed' | 'timeout' | 'not-a-plugin' | 'invalid-manifest' | 'read-failed';
-  /** 非文案的细节（错误名、超时毫秒数、字段名）。句子由 UI 按 code 拼。 */
   detail: string;
 }
 
 export type PluginStatus = 'ok' | 'partial' | 'failed' | 'disabled';
 
+export interface PluginGlobalUpdate {
+  version: string | null;
+  sourceKey: number;
+}
+
 export interface LoadedPlugin {
   id: string;
-  /** 清单里的展示名。加载失败 / 停用时为 null（那时没有清单可读）。 */
+  scope: PluginScope;
+  apiVersion: number;
+  permissions: PluginPermission[];
+  /** 源码指纹（失败/停用为 null）。用于热重载与全局更新比对。 */
+  sourceKey: number | null;
+  /** 工程副本与全局同 id 版本/指纹不同时给出提示。 */
+  globalUpdateAvailable?: PluginGlobalUpdate;
   name: string | null;
   author: string | null;
   version: string | null;
   license: string | null;
-  /**
-   * **磁盘上的**文件名（含扩展名）。
-   *
-   * `null` = 还没有写进磁盘（内存导入、还没保存过工程）。
-   *
-   * ⚠️ 停用 / 启用 / 移除**必须按它来寻址**，不能按 `${id}.js` 拼：
-   * 磁盘上的文件名可以与插件 id 不同（外部放进去的文件、用户改过名、
-   * 我们自己写进去时用的是 id 而用户选的文件叫别的）。按 id 拼的表现是
-   * 「点了停用，文件没改名，重开工程又回来了」—— 而且没有任何报错。
-   * 见 `findFile`。
-   */
+  /** 磁盘上的真实文件名（含扩展名）。停用/启用/移除/读源码按它寻址。 */
   fileName: string | null;
   enabled: boolean;
   status: PluginStatus;
-  /** 真正进了注册表的条目数（编译失败的已剔除）。 */
   effectCount: number;
   generatorCount: number;
-  /** 真正进了注册表的排版文档钩子数（校验失败的已剔除）。 */
   hookCount: number;
-  /**
-   * three 代码池（API v4）。**不进注册表**：片段按 `{ plugin, name }` 反查，
-   * 查的就是这份数组。改插件 → 数组换一份 → 引用它的片段下一帧就是新代码。
-   */
+  exporterCount: number;
+  importerCount: number;
   three: PluginThreeDef[];
-  /**
-   * 面板与动作（API v3）。面板带 `render`，UI 那一层要直接用它。
-   *
-   * 它们**不进任何注册表**：面板是 UI 消费的，动作是 `run()` 直接调的，
-   * 都不需要在渲染路径上按 id 反查。少一张注册表就少一处「卸载时漏清」。
-   */
   panels: PluginPanelDef[];
   actions: PluginActionDef[];
-  /** 有没有至少一个 (插件, 工程) 实例真的激活成功（Rail 图标灰显的判据）。 */
+  exporters: PluginExporterDef[];
+  importers: PluginImporterDef[];
   activated: boolean;
-  /** 被降级 / 被丢掉的条目，以及加载失败的原因。 */
   issues: PluginIssue[];
   failure: PluginFailure | null;
-  /** 有没有跑过着色器编译校验（没有 Kit 时会推迟到 `attachKit`）。 */
   verified: boolean;
 }
 
-/** 一份 (插件, 工程) 运行期实例。 */
 interface PluginInstance {
   handle: PluginApiHandle;
-  /** `activate(api)` 的返回值（如果它是函数）。 */
   dispose: (() => void) | null;
 }
 
 export interface PluginImportOutcome {
-  /** 失败时也会给一个 id（由文件名推出来），好让面板上有一行可看。 */
   pluginId: string;
   ok: boolean;
   issues: PluginIssue[];
 }
 
-/** 一次动作调用的结果。失败也**不抛** —— 面板与 Agent 都要一句可展示的原因。 */
 export type PluginActionOutcome =
   | { ok: true; value: unknown; truncated: boolean }
+  | { ok: false; detail: string };
+
+export type PluginPreflightOutcome =
+  | { ok: true; preflight: PluginExportPreflight }
   | { ok: false; detail: string };
 
 function errText(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-/** 内部记录：比 `LoadedPlugin` 多出「重放注册需要的东西」。 */
 interface PluginRecord {
   info: LoadedPlugin;
-  /**
-   * 源码指纹（`sourceFingerprint`）。同一个 id 再导入时靠它区分
-   * 「两个工程带了同一份插件」与「作者改了源码，要重载」。
-   *
-   * 加载失败 / 停用的记录没有源码，给 `null`（永远不会命中）。
-   */
+  scope: PluginScope;
+  /** 若为工程级记录，记录其所属 projectKey；全局记录为 null。 */
+  ownerKey: string | null;
   sourceKey: number | null;
-  /** 实际进了注册表的那部分。停用 / 重新启用时用它重放。 */
+  rawBytes: Uint8Array | null;
   registeredEffects: PluginEffectInput[];
   registeredGenerators: PluginGeneratorInput[];
   registeredHooks: TypoHookDef[];
   panels: PluginPanelDef[];
   actions: PluginActionDef[];
+  exporters: PluginExporterDef[];
+  importers: PluginImporterDef[];
   activate: PluginActivate | null;
-  /**
-   * 引用计数。值 = `true` 表示**临时键**（打开工程时为了让 `open` 钩子生效
-   * 先挂的那一次，键形如 `open:<n>`）—— 临时键不激活插件，只共享注册表。
-   */
+  /** 引用计数：值 = true 表示临时键（`open:<n>`，不激活）。 */
   holders: Map<string, boolean>;
-  /** 每个真实工程一份运行期实例（`activate` 只在这些键上跑）。 */
   instances: Map<string, PluginInstance>;
-  /** 激活失败过的工程键：不反复重试（同一份源码会以同样的方式再失败）。 */
   activationFailed: Set<string>;
-  /** 图标白名单校验过没有（`setRuntime` 晚于安装时要补一次）。 */
   iconsChecked: boolean;
 }
 
-/**
- * 源码指纹（FNV-1a 32 位）。
- *
- * 不能用引用比较：`mountFromDirectory` 每次读盘、`importBytes` 每次编码
- * 都是新的 `Uint8Array`。只用来回答「是不是同一份源码」，碰撞概率够了。
- */
 function sourceFingerprint(bytes: Uint8Array): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < bytes.length; i++) {
@@ -223,16 +188,30 @@ function sourceFingerprint(bytes: Uint8Array): number {
   return h >>> 0;
 }
 
+function extOf(fileName: string): string {
+  const dot = fileName.lastIndexOf('.');
+  return dot >= 0 ? fileName.slice(dot).toLowerCase() : '';
+}
+
 export class PluginHost {
-  private readonly records = new Map<string, PluginRecord>();
+  private readonly globalRecords = new Map<string, PluginRecord>();
+  private readonly projectRecords = new Map<string, Map<string, PluginRecord>>();
+  /** 当前已投影进全局渲染注册表（effects/algos/hooks）的记录视图。 */
+  private readonly projected = new Map<string, PluginRecord>();
+  private activeProjectKey: string | null = null;
+  private globalDir: FsDirHandle | null = null;
+  /** 已注册过全局插件实例的真实工程键集合（切换或打开时登记）。 */
+  private readonly knownProjects = new Map<string, boolean>();
+
   private kit: Kit | null = null;
   private runtime: PluginRuntime | null = null;
   private listeners = new Set<() => void>();
   private rev = 0;
+  private verifyChain: Promise<void> = Promise.resolve();
+  private readonly verifyJobs = new WeakMap<PluginRecord, Promise<void>>();
 
   /* --------------------------------------------------------- 订阅 */
 
-  /** 版本号。UI 把它镜像进 `$state` 即可获得响应式（见 `ui/registry-revision`）。 */
   revision(): number {
     return this.rev;
   }
@@ -249,73 +228,248 @@ export class PluginHost {
     for (const fn of [...this.listeners]) fn();
   }
 
+  /* --------------------------------------------------------- 池与投影 */
+
+  private projectPool(projectKey: string, create = false): Map<string, PluginRecord> | null {
+    let pool = this.projectRecords.get(projectKey);
+    if (!pool && create) {
+      pool = new Map();
+      this.projectRecords.set(projectKey, pool);
+    }
+    return pool ?? null;
+  }
+
+  private effectiveRecord(pluginId: string, projectKey: string | null = this.activeProjectKey): PluginRecord | null {
+    if (projectKey !== null) {
+      const local = this.projectRecords.get(projectKey)?.get(pluginId);
+      if (local) return local;
+    } else {
+      // 无活跃工程键时（兼容未调 setActiveProject 的单测/早期调用）：优先查唯一工程池。
+      for (const pool of this.projectRecords.values()) {
+        const local = pool.get(pluginId);
+        if (local) return local;
+      }
+    }
+    return this.globalRecords.get(pluginId) ?? null;
+  }
+
+  private effectiveMap(projectKey: string | null = this.activeProjectKey): Map<string, PluginRecord> {
+    const out = new Map<string, PluginRecord>();
+    for (const [id, rec] of this.globalRecords) out.set(id, rec);
+    if (projectKey !== null) {
+      const pool = this.projectRecords.get(projectKey);
+      if (pool) {
+        for (const [id, rec] of pool) out.set(id, rec);
+      }
+    } else {
+      for (const pool of this.projectRecords.values()) {
+        for (const [id, rec] of pool) out.set(id, rec);
+      }
+    }
+    return out;
+  }
+
+  private withUpdateInfo(rec: PluginRecord): LoadedPlugin {
+    if (rec.scope === 'project') {
+      const globalRec = this.globalRecords.get(rec.info.id);
+      if (
+        globalRec &&
+        globalRec.info.enabled &&
+        !globalRec.info.failure &&
+        globalRec.sourceKey !== null &&
+        rec.sourceKey !== null &&
+        globalRec.sourceKey !== rec.sourceKey
+      ) {
+        return {
+          ...rec.info,
+          globalUpdateAvailable: {
+            version: globalRec.info.version,
+            sourceKey: globalRec.sourceKey,
+          },
+        };
+      }
+      if (rec.info.globalUpdateAvailable !== undefined) {
+        const copy = { ...rec.info };
+        delete copy.globalUpdateAvailable;
+        return copy;
+      }
+    }
+    return rec.info;
+  }
+
+  /**
+   * 切换当前激活工程并增量更新全局渲染注册表投影。
+   * 仅对同 id 生效记录发生变化（工程覆盖 vs 全局 / 不同工程副本）的插件执行热切。
+   */
+  setActiveProject(projectKey: string | null): void {
+    this.activeProjectKey = projectKey;
+    const next = this.effectiveMap(projectKey);
+    let changed = false;
+
+    for (const [id, oldRec] of [...this.projected]) {
+      const newRec = next.get(id) ?? null;
+      if (newRec === oldRec) continue;
+      this.unregisterRegistries(id);
+      this.projected.delete(id);
+      changed = true;
+    }
+
+    for (const [id, newRec] of next) {
+      if (this.projected.get(id) === newRec) continue;
+      this.projectRecord(newRec);
+      changed = true;
+    }
+
+    if (changed) this.bump();
+  }
+
+  /**
+   * 在不扰动当前 WebGL 注册表投影（effects / algos / Kit program）的前提下，
+   * 临时按指定工程（如 `open:<k>` 临时挂载或后台工程 `save`）切换排版文档钩子，
+   * 执行完 `fn` 后立即还原（含抛错路径）。
+   */
+  withTypoHooksFor<T>(projectKey: string, fn: () => T): T {
+    if (projectKey === this.activeProjectKey) return fn();
+    const target = this.effectiveMap(projectKey);
+    const ids = new Set<string>([...this.projected.keys(), ...target.keys()]);
+    const swapped: string[] = [];
+
+    for (const id of ids) {
+      const curRec = this.projected.get(id) ?? null;
+      const tgtRec = target.get(id) ?? null;
+      if (curRec === tgtRec) continue;
+      if ((curRec?.registeredHooks.length ?? 0) === 0 && (tgtRec?.registeredHooks.length ?? 0) === 0) {
+        continue;
+      }
+      swapped.push(id);
+      if (tgtRec && tgtRec.info.enabled && !tgtRec.info.failure && tgtRec.registeredHooks.length > 0) {
+        registerPluginTypoHooks(id, tgtRec.registeredHooks);
+      } else {
+        unregisterPluginTypoHooks(id);
+      }
+    }
+
+    try {
+      return fn();
+    } finally {
+      for (const id of swapped) {
+        const curRec = this.projected.get(id) ?? null;
+        if (curRec && curRec.info.enabled && !curRec.info.failure && curRec.registeredHooks.length > 0) {
+          registerPluginTypoHooks(id, curRec.registeredHooks);
+        } else {
+          unregisterPluginTypoHooks(id);
+        }
+      }
+    }
+  }
+
+  /** 仅当 `rec` 就是当前激活工程应生效的记录时，把它投影进全局渲染注册表。 */
+  private syncProjectionIfEffective(pluginId: string): void {
+    const want = this.effectiveRecord(pluginId, this.activeProjectKey);
+    const cur = this.projected.get(pluginId) ?? null;
+    if (want === cur) return;
+    if (cur) {
+      this.unregisterRegistries(pluginId);
+      this.projected.delete(pluginId);
+    }
+    if (want) this.projectRecord(want);
+  }
+
+  private projectRecord(rec: PluginRecord): void {
+    const id = rec.info.id;
+    this.projected.set(id, rec);
+    if (!rec.info.enabled || rec.info.failure) return;
+    registerPluginEffects(id, rec.registeredEffects);
+    registerPluginGenerators(id, rec.registeredGenerators);
+    registerPluginTypoHooks(id, rec.registeredHooks);
+    this.scheduleVerify(rec);
+  }
+
+  /** 只清理全局渲染注册表与 Kit program（不影响实例与持有者）。 */
+  private unregisterRegistries(pluginId: string): void {
+    this.dropPluginPrograms(pluginId);
+    unregisterPlugin(pluginId);
+    unregisterPluginGenerators(pluginId);
+    unregisterPluginTypoHooks(pluginId);
+  }
+
+  private dropRecordInstances(rec: PluginRecord): void {
+    for (const key of [...rec.instances.keys()]) this.deactivate(rec, key);
+  }
+
   /* --------------------------------------------------------- 查询 */
 
-  list(): LoadedPlugin[] {
-    return [...this.records.values()]
+  list(projectKey: string | null = this.activeProjectKey): LoadedPlugin[] {
+    return [...this.effectiveMap(projectKey).values()]
+      .map((r) => this.withUpdateInfo(r))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  }
+
+  listGlobal(): LoadedPlugin[] {
+    return [...this.globalRecords.values()]
       .map((r) => r.info)
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   }
 
-  get(pluginId: string): LoadedPlugin | null {
-    return this.records.get(pluginId)?.info ?? null;
+  listProject(projectKey: string): LoadedPlugin[] {
+    const pool = this.projectRecords.get(projectKey);
+    if (!pool) return [];
+    return [...pool.values()]
+      .map((r) => this.withUpdateInfo(r))
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   }
 
-  /**
-   * 插件提供的 three 代码（片段引用的解析口）。
-   *
-   * 停用 / 加载失败 / 没这个程序都返回 null —— 调用方（渲染侧、检查器、控制平面）
-   * 拿到 null 时按「这一层没有画面」处理。**停用的插件不提供代码**：three 程序
-   * 是会被执行的 JS，停用就该真的停。
-   */
-  threeCode(pluginId: string, name: string): string | null {
-    const info = this.records.get(pluginId)?.info;
+  get(pluginId: string, projectKey: string | null = this.activeProjectKey): LoadedPlugin | null {
+    const rec = this.effectiveRecord(pluginId, projectKey);
+    return rec ? this.withUpdateInfo(rec) : null;
+  }
+
+  getGlobal(pluginId: string): LoadedPlugin | null {
+    return this.globalRecords.get(pluginId)?.info ?? null;
+  }
+
+  getActiveProjectKey(): string | null {
+    return this.activeProjectKey;
+  }
+
+  threeCode(
+    pluginId: string,
+    name: string,
+    projectKey: string | null = this.activeProjectKey,
+  ): string | null {
+    const info = this.effectiveRecord(pluginId, projectKey)?.info;
     if (!info || !info.enabled) return null;
     return info.three.find((p) => p.name === name)?.code ?? null;
   }
 
-  /**
-   * 已**安装**的插件 id（含加载失败与停用的）。
-   *
-   * 与「已注册进注册表」是两件事，别混：缺失提示问的是「用户装没装这个插件」。
-   * 装了一个坏插件不该提示「请导入插件」—— 那会把人引到完全错误的方向。
-   */
-  installedIds(): Set<string> {
-    return new Set(this.records.keys());
+  installedIds(projectKey: string | null = this.activeProjectKey): Set<string> {
+    return new Set(this.effectiveMap(projectKey).keys());
   }
 
-  /** 某个工程引用了、但没装的插件。 */
-  missing(project: Project): MissingPluginRef[] {
-    return findMissingPlugins(project, this.installedIds());
+  missing(project: Project, projectKey: string | null = this.activeProjectKey): MissingPluginRef[] {
+    return findMissingPlugins(project, this.installedIds(projectKey));
+  }
+
+  /** 判断某个插件在指定工程下是否正由全局池提供（用于手动保存自动拷贝）。 */
+  isServedFromGlobal(pluginId: string, projectKey: string | null = this.activeProjectKey): boolean {
+    if (projectKey !== null && this.projectRecords.get(projectKey)?.has(pluginId)) return false;
+    const g = this.globalRecords.get(pluginId);
+    return Boolean(g && g.info.enabled && !g.info.failure);
   }
 
   /* --------------------------------------------------------- 校验 */
 
-  /**
-   * 接上渲染上下文。装配完预览后调用一次；此后挂载的插件立即校验，
-   * 之前挂载过的补做。
-   *
-   * 传 `null` 表示预览被销毁：已校验的状态保留，之后的挂载重新变成「待校验」。
-   */
   attachKit(kit: Kit | null): void {
-    /*
-     * 换了一台 Kit：旧上下文里的 program 已经随它一起没了，之前校验通过的状态
-     * 不再成立，得重编一遍。实践中几乎不会发生（Kit 与 canvas 同生共死，
-     * 而主界面的 canvas 不卸载），但把判据写在这里比「相信它不会发生」便宜。
-     *
-     * 之前**被剔除**的 def 不在这里复位：同一份源码在同一个实现上还会编不过，
-     * 重试只会让它们重新污染注册表。
-     */
     const swapped = kit !== null && this.kit !== null && kit !== this.kit;
     this.kit = kit;
     if (!kit) return;
     if (swapped) {
-      for (const rec of this.records.values()) {
+      for (const rec of this.allRecords()) {
         if (rec.info.enabled) rec.info.verified = false;
       }
     }
     let changed = false;
-    for (const rec of this.records.values()) {
+    for (const rec of this.projected.values()) {
       if (rec.info.verified || !rec.info.enabled) continue;
       this.scheduleVerify(rec);
       changed = true;
@@ -323,73 +477,42 @@ export class PluginHost {
     if (changed) this.bump();
   }
 
-  /**
-   * 排一次着色器校验。**立即返回** —— 结果体现为 `verified` / `status` /
-   * 注册表剔除，UI 靠 `bump()` 之后的 `revision` 重算。
-   *
-   * 串行：一个 def 一次链接，前一个没好不排下一个。并行会把驱动的编译线程
-   * 塞满，而收益只是让本来就不挡人的活早几秒做完。
-   */
+  private *allRecords(): Iterable<PluginRecord> {
+    yield* this.globalRecords.values();
+    for (const pool of this.projectRecords.values()) yield* pool.values();
+  }
+
   private scheduleVerify(rec: PluginRecord): void {
     const kit = this.kit;
     if (!kit || rec.info.verified || !rec.info.enabled || rec.info.failure) return;
-    // 已经排过一次就别重复排（`verifyNow` 与 `install` 可能都调它）。
+    if (this.projected.get(rec.info.id) !== rec) return;
     if (this.verifyJobs.has(rec)) return;
     const job = this.verifyChain
       .then(() => this.verify(rec, kit))
       .catch((e) => {
-        // 队列不能被一次异常毒死：后面的插件还要校验。
         console.error('[plugins] shader verify failed', e);
       })
-      /*
-       * 跑完就摘掉登记：留着它，`disable` → `enable` 那条路（`replay` 会把
-       * `verified` 复位并要求重验）会被这个残留挡住，插件从此永远停在「待校验」。
-       */
       .finally(() => this.verifyJobs.delete(rec));
     this.verifyJobs.set(rec, job);
     this.verifyChain = job;
   }
 
-  /**
-   * 等到这个插件的着色器校验跑完。**只有「必须当场拿到一句真话」的调用方用它**：
-   * Agent 的 `plugin_try` / `plugin_install` 要把编译结果写进回执，模型据此决定
-   * 下一步改哪一行。工程打开那条路**绝对不许**等 —— 那份等待正是过去「打开工程
-   * 三十秒白屏」的来源。
-   */
   async verifyNow(pluginId: string): Promise<void> {
-    const rec = this.records.get(pluginId);
+    const rec = this.effectiveRecord(pluginId, this.activeProjectKey);
     if (!rec || !this.kit) return;
     this.scheduleVerify(rec);
     await this.verifyJobs.get(rec);
   }
 
-  /** 排队中的校验链（串行）。见 `scheduleVerify`。 */
-  private verifyChain: Promise<void> = Promise.resolve();
-  /** 每个记录在飞的那一次校验（去重 + `verifyNow` 的等待点）。 */
-  private readonly verifyJobs = new WeakMap<PluginRecord, Promise<void>>();
-
-  /**
-   * 记录还是不是「原来那一个」：校验期间可能被热重载 / 停用 / 卸载，
-   * 那时把结果写回去会污染新记录（甚至把它标成 verified、剔掉新 def）。
-   */
   private stillCurrent(rec: PluginRecord, kit: Kit): boolean {
     return (
-      this.records.get(rec.info.id) === rec &&
+      this.projected.get(rec.info.id) === rec &&
       this.kit === kit &&
       rec.info.enabled &&
       !rec.info.failure
     );
   }
 
-  /**
-   * 用真 GL 编译这个插件带来的每一个 def。
-   *
-   * 名字走 `effectProgramName` / `algoProgramName`（与运行期同源），所以这里
-   * 编好的就是运行期要用的那一份 program —— 不是「另编一份看看」。
-   *
-   * 每一步之间都让出主线程（`compileXxxAsync` 内部轮询），所以一个 6 s 的
-   * SDF 链接不会把这一帧卡住。
-   */
   private async verify(rec: PluginRecord, kit: Kit): Promise<void> {
     if (!this.stillCurrent(rec, kit)) return;
 
@@ -416,17 +539,6 @@ export class PluginHost {
       if (!this.stillCurrent(rec, kit)) return;
       if (r.ok) {
         okGenerators.push(def);
-        /*
-         * `dropped` 是「声明了但被链接器丢掉」的 uniform。**只报参数对应的那些**。
-         *
-         * `compileAlgoShaderAsync` 原本把 head 自己提供的 `u_time` / `u_delta` /
-         * `u_seed` / `u_resolution` / `u_aspect` 也算进去，那对**内置**生成器是有
-         * 意义的（它们总会读其中几个，一个都没读说明写错了）。但一个插件生成器
-         * 完全可以合法地什么都不读（比如纯色、纯程序化图案）—— 那样会凭空得到
-         * 5 条「参数不会有反应」，把状态打成「部分可用」。
-         *
-         * 这条检查的本意是「**参数**拨了没反应」，所以判据就是参数名。
-         */
         const paramUniforms = new Set(def.params.map((p) => `u_${p.key}`));
         for (const d of r.dropped ?? []) {
           if (!paramUniforms.has(d)) continue;
@@ -438,7 +550,6 @@ export class PluginHost {
     }
 
     rec.info.verified = true;
-    // 有 def 被剔除 ⇒ 重新灌一遍（注册表是「整插件替换」语义）。
     if (okEffects.length !== rec.registeredEffects.length) {
       registerPluginEffects(rec.info.id, okEffects);
     }
@@ -453,14 +564,6 @@ export class PluginHost {
     this.bump();
   }
 
-  /**
-   * 文档钩子校验：在一份**合成小文档**上真跑一次，抛错 / 返回不是对象的
-   * 直接剔除（与 `compile-failed` 同口径）。
-   *
-   * 它不需要 GL，所以不像着色器那样等 `attachKit`：插件一挂上就能给出结论。
-   * 输入用 `frozenHookInput`，与运行期完全一致 —— 只读输入下会抛的钩子
-   * 必须在**挂载时**就暴露，而不是等用户打开某个工程时才炸。
-   */
   private verifyHooks(rec: PluginRecord): void {
     const ok: TypoHookDef[] = [];
     if (rec.registeredHooks.length) {
@@ -488,7 +591,9 @@ export class PluginHost {
         }
       }
     }
-    registerPluginTypoHooks(rec.info.id, ok);
+    if (this.projected.get(rec.info.id) === rec) {
+      registerPluginTypoHooks(rec.info.id, ok);
+    }
     rec.registeredHooks = ok;
     rec.info.hookCount = ok.length;
     rec.info.status = this.statusOf(rec);
@@ -497,81 +602,63 @@ export class PluginHost {
   private statusOf(rec: PluginRecord): PluginStatus {
     if (!rec.info.enabled) return 'disabled';
     if (rec.info.failure) return 'failed';
-    /*
-     * 「有东西」的判据把面板 / 动作 / activate 也算上：只有面板的插件是合法的
-     * （它的可见产出就是那个窗口），不能因为特效与生成器都是 0 就打成 failed。
-     *
-     * **`three` 代码池必须一起算**：它不进注册表，所以 `effectCount` /
-     * `generatorCount` 对只带代码池的插件恒为 0；漏算的表现是这条插件被判定成
-     * `failed` —— 而 `importBytes` 的 `ok` 从这个 status 派生，于是「加载失败、
-     * issues 是空数组」，`plugin_install` 拒收、UI 也不写盘。磁盘上的插件文件
-     * 反而是好的，同一段代码写进内联片段也照常出图，所以症状看起来像「插件
-     * 永远解析不了」。
-     */
     const defs =
       rec.info.effectCount +
       rec.info.generatorCount +
       rec.info.hookCount +
       rec.info.three.length +
       rec.info.panels.length +
-      rec.info.actions.length;
+      rec.info.actions.length +
+      rec.info.exporters.length +
+      rec.info.importers.length;
     if (defs === 0 && !rec.activate) return 'failed';
     return rec.info.issues.length > 0 ? 'partial' : 'ok';
   }
 
-  /* --------------------------------------------- 运行期 API（v3） */
+  /* --------------------------------------------- 运行期 API（v3/v5） */
 
-  /**
-   * 接上 UI 那一侧的实现（`ui/plugins/plugin-bridge.ts`）。
-   *
-   * 与 `attachKit` 同构：装配晚于插件安装是常态（先读工程、后接 UI），所以
-   * 这里对**已经挂着的**插件补做一次激活。传 `null` 表示 UI 拆了 —— 所有实例
-   * 先 dispose 再摘掉引用（插件的 dispose 里可能有 DOM / 定时器）。
-   */
   async attachRuntime(runtime: PluginRuntime): Promise<void> {
     this.runtime = runtime;
     let changed = false;
-    for (const rec of this.records.values()) {
+    for (const rec of this.allRecords()) {
       if (this.checkIcons(rec)) changed = true;
       if (await this.activateHolders(rec)) changed = true;
     }
     if (changed) this.bump();
   }
 
-  /** UI 拆了：所有实例先 dispose（插件的收尾里可能有 DOM / 定时器），再摘引用。 */
   detachRuntime(): void {
-    for (const rec of this.records.values()) {
-      for (const key of [...rec.instances.keys()]) this.deactivate(rec, key);
+    for (const rec of this.allRecords()) {
+      this.dropRecordInstances(rec);
     }
     this.runtime = null;
   }
 
-  /**
-   * 面板 / 动作拿 API 的入口（同步）。
-   *
-   * 只返回**已经激活**的实例；没激活时返回 null，调用方走 `ensureActive()`。
-   * 不在这里顺手激活是因为 `createApi` 是异步的（要读插件状态）。
-   */
   apiFor(pluginId: string, projectKey: string): PluginApi | null {
-    return this.records.get(pluginId)?.instances.get(projectKey)?.handle.api ?? null;
+    return this.effectiveRecord(pluginId, projectKey)?.instances.get(projectKey)?.handle.api ?? null;
   }
 
-  /** 确保 (plugin, project) 已激活。面板第一次打开时用。 */
   async ensureActive(pluginId: string, projectKey: string): Promise<boolean> {
-    const rec = this.records.get(pluginId);
+    const rec = this.effectiveRecord(pluginId, projectKey);
     if (!rec) return false;
     if (rec.instances.has(projectKey)) return true;
-    if (!rec.holders.has(projectKey)) return false;
+    if (!rec.holders.has(projectKey)) {
+      if (rec.scope === 'global' && this.knownProjects.get(projectKey) === false) {
+        rec.holders.set(projectKey, false);
+      } else {
+        return false;
+      }
+    }
     const created = await this.activate(rec, projectKey);
     if (created) this.bump();
     return rec.instances.has(projectKey);
   }
 
-  /** 这个工程能用的全局面板（Rail 与面板层都读它）。 */
   panelsFor(projectKey: string): { pluginId: string; panel: PluginPanelDef }[] {
     const out: { pluginId: string; panel: PluginPanelDef }[] = [];
-    for (const rec of this.records.values()) {
-      if (!rec.info.enabled || !rec.holders.has(projectKey)) continue;
+    for (const rec of this.effectiveMap(projectKey).values()) {
+      if (!rec.info.enabled || rec.info.failure) continue;
+      if (rec.scope === 'project' && !rec.holders.has(projectKey)) continue;
       for (const panel of rec.panels) out.push({ pluginId: rec.info.id, panel });
     }
     return out.sort((a, b) =>
@@ -579,26 +666,54 @@ export class PluginHost {
     );
   }
 
-  /**
-   * 执行一个动作（面板与 Agent 共用）。
-   *
-   * 参数在这里补齐 / 拒绝未知键 / 校验类型（`resolveActionArgs`），
-   * 失败**不抛**：调用方要拿到一句可展示的原因，而不是一个异常。
-   */
+  exportersFor(projectKey: string): { pluginId: string; exporter: PluginExporterDef }[] {
+    const out: { pluginId: string; exporter: PluginExporterDef }[] = [];
+    for (const rec of this.effectiveMap(projectKey).values()) {
+      if (!rec.info.enabled || rec.info.failure) continue;
+      if (rec.scope === 'project' && !rec.holders.has(projectKey)) continue;
+      for (const exporter of rec.exporters) out.push({ pluginId: rec.info.id, exporter });
+    }
+    return out.sort((a, b) =>
+      `${a.pluginId}/${a.exporter.id}` < `${b.pluginId}/${b.exporter.id}` ? -1 : 1,
+    );
+  }
+
+  importersFor(projectKey: string): { pluginId: string; importer: PluginImporterDef }[] {
+    const out: { pluginId: string; importer: PluginImporterDef }[] = [];
+    for (const rec of this.effectiveMap(projectKey).values()) {
+      if (!rec.info.enabled || rec.info.failure) continue;
+      if (rec.scope === 'project' && !rec.holders.has(projectKey)) continue;
+      for (const importer of rec.importers) out.push({ pluginId: rec.info.id, importer });
+    }
+    return out.sort((a, b) =>
+      `${a.pluginId}/${a.importer.id}` < `${b.pluginId}/${b.importer.id}` ? -1 : 1,
+    );
+  }
+
+  importersMatchingExtension(
+    projectKey: string,
+    filename: string,
+  ): { pluginId: string; importer: PluginImporterDef }[] {
+    const ext = extOf(filename);
+    if (!ext) return [];
+    return this.importersFor(projectKey).filter((item) => item.importer.extensions.includes(ext));
+  }
+
   async invokeAction(
     pluginId: string,
     actionId: string,
     rawArgs: unknown,
     projectKey: string,
+    project?: Project | null,
   ): Promise<PluginActionOutcome> {
-    const rec = this.records.get(pluginId);
+    const rec = this.effectiveRecord(pluginId, projectKey);
     if (!rec || !rec.info.enabled) return { ok: false, detail: 'not-installed' };
     const def = rec.actions.find((a) => a.id === actionId);
     if (!def) return { ok: false, detail: `unknown-action:${actionId}` };
     await this.ensureActive(pluginId, projectKey);
     const api = this.apiFor(pluginId, projectKey);
     if (!api) return { ok: false, detail: 'not-active' };
-    const resolved = resolveActionArgs(def, rawArgs);
+    const resolved = resolveActionArgs(def, rawArgs, project);
     if (!resolved.ok) return { ok: false, detail: resolved.detail };
     try {
       const value = await def.run(api, resolved.args);
@@ -611,9 +726,85 @@ export class PluginHost {
     }
   }
 
-  /** 面板渲染抛错时由 UI 调一次（面板体内还会显示同一句话）。 */
-  reportPanelFailure(pluginId: string, panelId: string, detail: string): void {
-    const rec = this.records.get(pluginId);
+  async runExporterPreflight(
+    pluginId: string,
+    exporterId: string,
+    rawArgs: unknown,
+    projectKey: string,
+    project?: Project | null,
+  ): Promise<PluginPreflightOutcome> {
+    const rec = this.effectiveRecord(pluginId, projectKey);
+    if (!rec || !rec.info.enabled) return { ok: false, detail: 'not-installed' };
+    const def = rec.exporters.find((e) => e.id === exporterId);
+    if (!def) return { ok: false, detail: `unknown-exporter:${exporterId}` };
+    await this.ensureActive(pluginId, projectKey);
+    const api = this.apiFor(pluginId, projectKey);
+    if (!api) return { ok: false, detail: 'not-active' };
+    const resolved = resolveActionArgs(def, rawArgs, project);
+    if (!resolved.ok) return { ok: false, detail: resolved.detail };
+    if (!def.preflight) return { ok: true, preflight: { warnings: [] } };
+    try {
+      const out = await def.preflight(api, resolved.args);
+      const warnings = Array.isArray(out?.warnings) ? out.warnings : [];
+      return {
+        ok: true,
+        preflight: {
+          warnings,
+          ...(typeof out?.estimatedBytes === 'number' ? { estimatedBytes: out.estimatedBytes } : {}),
+          ...(typeof out?.estimatedFiles === 'number' ? { estimatedFiles: out.estimatedFiles } : {}),
+        },
+      };
+    } catch (err) {
+      const detail = errText(err);
+      this.noteIssue(rec, { code: 'exporter-failed', path: `exporters:${exporterId}`, detail });
+      this.bump();
+      return { ok: false, detail };
+    }
+  }
+
+  /**
+   * 执行导入器。宿主自动包一层 `api.transaction(...)`（与内部显式 savepoint 兼容，
+   * 保证任何失败都会精准回滚，不留半截工程）。
+   */
+  async runImporter(
+    pluginId: string,
+    importerId: string,
+    file: File,
+    rawArgs: unknown,
+    projectKey: string,
+    project?: Project | null,
+  ): Promise<PluginActionOutcome> {
+    const rec = this.effectiveRecord(pluginId, projectKey);
+    if (!rec || !rec.info.enabled) return { ok: false, detail: 'not-installed' };
+    const def = rec.importers.find((imp) => imp.id === importerId);
+    if (!def) return { ok: false, detail: `unknown-importer:${importerId}` };
+    await this.ensureActive(pluginId, projectKey);
+    const api = this.apiFor(pluginId, projectKey);
+    if (!api) return { ok: false, detail: 'not-active' };
+    const resolved = resolveActionArgs(def, rawArgs, project);
+    if (!resolved.ok) return { ok: false, detail: resolved.detail };
+    try {
+      const value = await api.transaction(`import:${pluginId}/${importerId}`, () =>
+        def.run(api, file, resolved.args),
+      );
+      return { ok: true, ...formatActionResult(value) };
+    } catch (err) {
+      const detail = errText(err);
+      this.noteIssue(rec, { code: 'importer-failed', path: `importers:${importerId}`, detail });
+      this.bump();
+      return { ok: false, detail };
+    }
+  }
+
+  reportExporterFailure(pluginId: string, exporterId: string, detail: string, projectKey: string | null = this.activeProjectKey): void {
+    const rec = this.effectiveRecord(pluginId, projectKey);
+    if (!rec) return;
+    this.noteIssue(rec, { code: 'exporter-failed', path: `exporters:${exporterId}`, detail });
+    this.bump();
+  }
+
+  reportPanelFailure(pluginId: string, panelId: string, detail: string, projectKey: string | null = this.activeProjectKey): void {
+    const rec = this.effectiveRecord(pluginId, projectKey);
     if (!rec) return;
     this.noteIssue(rec, { code: 'panel-failed', path: `panels:${panelId}`, detail });
     this.bump();
@@ -628,29 +819,27 @@ export class PluginHost {
     return changed;
   }
 
-  /**
-   * 激活一个 (插件, 工程) 实例。
-   *
-   * 失败**不重试**：同一份源码在同一个宿主上会以同样的方式再失败，反复重试
-   * 只会让 Rail 图标一直在灰与不灰之间跳。想重来就重新导入 / 改源码。
-   */
+  private isRecordLive(rec: PluginRecord): boolean {
+    if (rec.scope === 'global') return this.globalRecords.get(rec.info.id) === rec;
+    if (rec.ownerKey === null) return false;
+    return this.projectRecords.get(rec.ownerKey)?.get(rec.info.id) === rec;
+  }
+
   private async activate(rec: PluginRecord, projectKey: string): Promise<boolean> {
     if (rec.instances.has(projectKey) || rec.activationFailed.has(projectKey)) return false;
     if (!rec.info.enabled || rec.info.failure) return false;
     const runtime = this.runtime;
     if (!runtime) return false;
-    const handle = await runtime.createApi(rec.info.id, projectKey);
+    const handle = await runtime.createApi(rec.info.id, projectKey, {
+      apiVersion: rec.info.apiVersion,
+      permissions: rec.info.permissions,
+    });
     if (!handle) return false;
-    /*
-     * `await` 期间可能有人把这条记录换掉（热重载 / 停用）：实例挂到一个已经
-     * 不在表里的 record 上是**永远不会被 dispose** 的泄漏，还会让新的那版
-     * 插件拿到一个指向旧源码的 API。所以这里再确认一次。
-     */
-    if (this.records.get(rec.info.id) !== rec) {
+    if (!this.isRecordLive(rec)) {
       try {
         handle.dispose();
       } catch {
-        /* 见下：卸载路径不抛 */
+        /* 卸载路径不抛 */
       }
       return false;
     }
@@ -664,7 +853,7 @@ export class PluginHost {
       try {
         handle.dispose();
       } catch {
-        /* 卸载期的失败只能吞掉：这里已经在报告第一条了 */
+        /* 卸载路径不抛 */
       }
       this.noteIssue(rec, { code: 'activate-failed', path: 'activate', detail: errText(err) });
       return true;
@@ -676,7 +865,6 @@ export class PluginHost {
     return true;
   }
 
-  /** 拆一个实例：**先让插件自己收尾，再退订 API**（顺序反了会调已失效的订阅）。 */
   private deactivate(rec: PluginRecord, projectKey: string): boolean {
     const inst = rec.instances.get(projectKey);
     if (!inst) return false;
@@ -689,14 +877,13 @@ export class PluginHost {
     try {
       inst.handle.dispose();
     } catch {
-      /* 同上：卸载路径不抛 */
+      /* 卸载路径不抛 */
     }
     rec.info.activated = rec.instances.size > 0;
     rec.info.status = this.statusOf(rec);
     return true;
   }
 
-  /** 未知图标降级成一条警告（白名单在 `ui/icons.ts`，走注入的 runtime 问）。 */
   private checkIcons(rec: PluginRecord): boolean {
     if (rec.iconsChecked || !this.runtime) return false;
     rec.iconsChecked = true;
@@ -714,12 +901,6 @@ export class PluginHost {
     return changed;
   }
 
-  /**
-   * 运行期问题去重后落进 `issues`。
-   *
-   * 必须去重：一个每次变化都重渲染的面板 / 一个被 Agent 反复调的动作，
-   * 能把 issue 数组撑到几万条（面板会因此卡死）。计数走 `PluginIssue.repeats`。
-   */
   private noteIssue(rec: PluginRecord, issue: PluginIssue): void {
     const prev = rec.info.issues.find(
       (i) => i.code === issue.code && i.path === issue.path && i.detail === issue.detail,
@@ -734,12 +915,44 @@ export class PluginHost {
 
   /* ----------------------------------------------------- 挂载 / 卸载 */
 
-  /**
-   * 把 `plugins/` 下的全部插件挂到一个工程上。
-   *
-   * **不抛**：单个文件失败只记在那个 id 上（见 `readPluginFiles` 的注释），
-   * 打开工程这条路上不允许出现「一个坏插件毁掉一次打开」。
-   */
+  /** 挂接应用级全局插件目录。 */
+  async mountGlobalFromDir(dir: FsDirHandle | null): Promise<void> {
+    this.globalDir = dir;
+    if (!dir) return;
+    const res = await readPluginFilesFromDir(dir);
+    for (const f of res.files) {
+      const rec = await this.importRecord(f.name, f.bytes, true, 'global', null);
+      for (const [pkey, transient] of this.knownProjects) {
+        if (this.projectRecords.get(pkey)?.has(rec.info.id)) continue;
+        await this.hold(rec, pkey, transient);
+      }
+      this.syncProjectionIfEffective(rec.info.id);
+    }
+    for (const f of res.failed) {
+      const rec = this.recordFailure(pluginIdFromFileName(f.name), f.name, {
+        code: 'read-failed',
+        detail: f.detail,
+      }, 'global', null);
+      this.syncProjectionIfEffective(rec.info.id);
+    }
+    for (const name of res.disabled) {
+      const rec = this.recordDisabled(pluginIdFromFileName(name), name, 'global', null);
+      this.syncProjectionIfEffective(rec.info.id);
+    }
+    if (res.files.length + res.failed.length + res.disabled.length > 0) this.bump();
+  }
+
+  /** 为一个打开的工程登记全局插件持有（跳过被工程副本遮蔽的插件）。 */
+  async bindGlobalToProject(projectKey: string, opts: { transient?: boolean } = {}): Promise<void> {
+    const transient = opts.transient === true;
+    this.knownProjects.set(projectKey, transient);
+    for (const rec of this.globalRecords.values()) {
+      if (this.projectRecords.get(projectKey)?.has(rec.info.id)) continue;
+      await this.hold(rec, projectKey, transient);
+    }
+    if (!transient && this.activeProjectKey === null) this.setActiveProject(projectKey);
+  }
+
   async mountFromDirectory(
     dir: FsDirHandle,
     projectKey: string,
@@ -747,158 +960,259 @@ export class PluginHost {
   ): Promise<void> {
     const res = await readPluginFiles(dir);
     const transient = opts.transient === true;
+    this.knownProjects.set(projectKey, transient);
+    if (!transient && this.activeProjectKey === null) this.activeProjectKey = projectKey;
 
     for (const f of res.files) {
-      const rec = await this.importRecord(f.name, f.bytes, true);
+      const rec = await this.importRecord(f.name, f.bytes, true, 'project', projectKey);
+      // 若全局同 id 曾被此工程持有，工程副本覆盖后立即拆除全局实例。
+      const globalRec = this.globalRecords.get(rec.info.id);
+      if (globalRec) {
+        globalRec.holders.delete(projectKey);
+        this.deactivate(globalRec, projectKey);
+      }
       await this.hold(rec, projectKey, transient);
+      if (this.activeProjectKey === projectKey) {
+        this.syncProjectionIfEffective(rec.info.id);
+      }
     }
     for (const f of res.failed) {
       const rec = this.recordFailure(pluginIdFromFileName(f.name), f.name, {
         code: 'read-failed',
         detail: f.detail,
-      });
+      }, 'project', projectKey);
       await this.hold(rec, projectKey, transient);
+      if (this.activeProjectKey === projectKey) {
+        this.syncProjectionIfEffective(rec.info.id);
+      }
     }
     for (const name of res.disabled) {
-      const rec = this.recordDisabled(pluginIdFromFileName(name), name);
+      const rec = this.recordDisabled(pluginIdFromFileName(name), name, 'project', projectKey);
       await this.hold(rec, projectKey, transient);
+      if (this.activeProjectKey === projectKey) {
+        this.syncProjectionIfEffective(rec.info.id);
+      }
     }
+    await this.bindGlobalToProject(projectKey, { transient });
     if (res.files.length + res.failed.length + res.disabled.length > 0) this.bump();
   }
 
-  /**
-   * 记一个持有者。**临时键不激活**：`open:<n>` 那一次挂载只是为了 `open`
-   * 钩子能跑（见 `ui/project-actions.ts`），此时工程还没进 store，
-   * 插件的 `activate` 拿不到任何可用的 API。
-   */
   private async hold(rec: PluginRecord, projectKey: string, transient: boolean): Promise<void> {
     rec.holders.set(projectKey, transient);
     if (!transient) await this.activate(rec, projectKey);
   }
 
-  /**
-   * 导入一个插件文件（用户从本地选的）。**只加载，不落盘** ——
-   * 落盘由调用方决定（`ui/plugin-actions.ts`），因为「有没有工程目录」
-   * 只有 UI 知道，而「先挂到内存里看看它是不是好的」在任何情况下都成立。
-   */
+  /** 导入工程级插件（若传入 `persist`，在清单校验通过后、进入池与可见列表前先完成落盘）。 */
   async importBytes(
     fileName: string,
     bytes: Uint8Array,
     projectKey: string | null,
+    persist?: (pluginId: string) => Promise<string | null>,
   ): Promise<PluginImportOutcome> {
-    // `onDisk: false` —— 此刻磁盘上还没有它。文件名只用来在**加载失败**时
-    // 给面板一行可看的 id（那时读不到清单里的 id）。
-    const rec = await this.importRecord(fileName, bytes, false);
-    if (projectKey) await this.hold(rec, projectKey, false);
+    const owner = projectKey ?? this.activeProjectKey ?? '__memory__';
+    if (this.activeProjectKey === null) this.activeProjectKey = owner;
+    const rec = await this.importRecord(fileName, bytes, false, 'project', owner, persist);
+    const globalRec = this.globalRecords.get(rec.info.id);
+    if (globalRec && projectKey) {
+      globalRec.holders.delete(projectKey);
+      this.deactivate(globalRec, projectKey);
+    }
+    if (projectKey) {
+      this.knownProjects.set(projectKey, false);
+      await this.hold(rec, projectKey, false);
+    }
+    this.syncProjectionIfEffective(rec.info.id);
     this.bump();
     const ok = rec.info.status === 'ok' || rec.info.status === 'partial';
     return { pluginId: rec.info.id, ok, issues: rec.info.issues };
   }
 
-  /**
-   * 告诉宿主「这个插件刚被写进磁盘，叫这个名字」。
-   *
-   * 调用点在 `ui/plugin-actions.ts::confirmImport`：那里才知道磁盘名
-   * （`plugins/<清单 id>.js`，而用户选的文件可能叫别的）。不调这一下的后果
-   * 不是「插件不能用」，而是**停用 / 移除找不到文件** —— 见 `fileName` 的注释。
-   */
-  markPersisted(pluginId: string, fileName: string): void {
-    const rec = this.records.get(pluginId);
+  /** 导入全局插件（若传入 `persist`，在清单校验通过后、进入池与可见列表前先完成落盘）。 */
+  async importGlobalBytes(
+    fileName: string,
+    bytes: Uint8Array,
+    persist?: (pluginId: string) => Promise<string | null>,
+  ): Promise<PluginImportOutcome> {
+    const rec = await this.importRecord(fileName, bytes, false, 'global', null, persist);
+    for (const [pkey, transient] of this.knownProjects) {
+      if (this.projectRecords.get(pkey)?.has(rec.info.id)) continue;
+      await this.hold(rec, pkey, transient);
+    }
+    this.syncProjectionIfEffective(rec.info.id);
+    this.bump();
+    const ok = rec.info.status === 'ok' || rec.info.status === 'partial';
+    return { pluginId: rec.info.id, ok, issues: rec.info.issues };
+  }
+
+  markPersisted(
+    pluginId: string,
+    fileName: string,
+    scope: PluginScope = 'project',
+    projectKey: string | null = this.activeProjectKey,
+  ): void {
+    const rec =
+      scope === 'global'
+        ? this.globalRecords.get(pluginId)
+        : (projectKey !== null ? this.projectRecords.get(projectKey)?.get(pluginId) : null) ??
+          this.effectiveRecord(pluginId, projectKey);
     if (rec) rec.info.fileName = fileName;
   }
 
-  /**
-   * 释放一个工程持有的全部插件；没人再持有时真正卸载。
-   *
-   * 关闭工程时调用。**不删磁盘上的文件** —— 插件属于工程，关掉工程不等于
-   * 卸载插件。
-   */
   release(projectKey: string): void {
     let changed = false;
-    for (const [id, rec] of [...this.records]) {
+    this.knownProjects.delete(projectKey);
+
+    for (const rec of this.globalRecords.values()) {
       if (!rec.holders.delete(projectKey)) continue;
       changed = true;
-      // 先收实例（插件的 dispose 里可能还在读这个工程），再决定要不要整条卸载。
       this.deactivate(rec, projectKey);
       rec.activationFailed.delete(projectKey);
-      if (rec.holders.size > 0) continue;
-      this.unregister(id);
-      this.records.delete(id);
+    }
+
+    const pool = this.projectRecords.get(projectKey);
+    if (pool) {
+      this.projectRecords.delete(projectKey);
+      for (const [id, rec] of pool) {
+        changed = true;
+        this.dropRecordInstances(rec);
+        if (this.projected.get(id) === rec) {
+          this.unregisterRegistries(id);
+          this.projected.delete(id);
+        }
+      }
+    }
+
+    if (this.activeProjectKey === projectKey) {
+      this.activeProjectKey = null;
+    } else if (this.activeProjectKey !== null) {
+      this.setActiveProject(this.activeProjectKey);
     }
     if (changed) this.bump();
   }
 
-  /**
-   * 把一个插件彻底移除：注册表 + 记录 + （有目录时）磁盘上的文件。
-   *
-   * 顺序是刻意的：**先摘注册表再删文件**。反过来的话，删文件失败会留下
-   * 「记录还在、文件没了」的状态 —— 下次打开工程时它要么又冒出来，
-   * 要么更糟：记录还在注册表里，而用户以为删掉了。先摘注册表的话，
-   * 最坏结果是磁盘上留一个孤儿文件（无害，下次打开会照常加载，用户可再删）。
-   */
-  async remove(pluginId: string, dir: FsDirHandle | null): Promise<void> {
-    const rec = this.records.get(pluginId);
-    this.unregister(pluginId);
-    this.records.delete(pluginId);
+  /** 移除插件（默认针对当前工程生效作用域；显式传 `scope` 可精确操作全局或工程副本）。 */
+  async remove(pluginId: string, dir: FsDirHandle | null, scope?: PluginScope): Promise<void> {
+    const targetScope: PluginScope =
+      scope ??
+      (this.activeProjectKey !== null && this.projectRecords.get(this.activeProjectKey)?.has(pluginId)
+        ? 'project'
+        : this.globalRecords.has(pluginId)
+          ? 'global'
+          : 'project');
+
+    if (targetScope === 'global') {
+      await this.removeGlobal(pluginId, dir ?? this.globalDir);
+      return;
+    }
+
+    const owner = this.activeProjectKey;
+    const pool = owner !== null ? this.projectRecords.get(owner) : null;
+    const rec = pool?.get(pluginId) ?? this.effectiveRecord(pluginId, owner);
+    if (pool) pool.delete(pluginId);
+    if (rec) this.dropRecordInstances(rec);
+    if (rec && this.projected.get(pluginId) === rec) {
+      this.unregisterRegistries(pluginId);
+      this.projected.delete(pluginId);
+    }
     if (dir) {
-      /*
-       * 删**所有可能的**名字：记录里那个（外部放进来 / 用户改过名）、
-       * `<id>.js` 与 `<id>.js.disabled`（我们自己写的两种形态）。
-       * 多试几个名字的代价是一次多余的 NotFound，而漏掉一个的代价是
-       * 「点了移除，重开工程它又回来了」—— 后者会被当成「移除坏了」。
-       */
       const names = new Set<string>([pluginFileName(pluginId)]);
       if (rec?.info.fileName) names.add(rec.info.fileName);
       for (const n of names) {
         await removePluginFileByName(dir, n).catch(() => {});
         await removePluginFileByName(dir, n + DISABLED_EXT).catch(() => {});
       }
-      // 插件自己的状态一起删：它只对这份插件有意义，留着就是孤儿文件。
       await removePluginState(dir, pluginId);
     }
+    // 删掉工程副本后，若全局存在同 id 插件，自动切回全局版本。
+    const globalRec = this.globalRecords.get(pluginId);
+    if (globalRec && owner !== null && this.knownProjects.has(owner)) {
+      await this.hold(globalRec, owner, this.knownProjects.get(owner) === true);
+    }
+    this.syncProjectionIfEffective(pluginId);
     this.bump();
   }
 
-  /**
-   * 停用一个插件（保留文件）。
-   *
-   * **实现方式是把文件改名成 `<id>.js.disabled`**，而不是在工程 json 里记一份
-   * 停用清单。理由：停用是「这个工程用哪些扩展」的一部分，而工程目录里已经
-   * 有一个天然的真源 —— 文件在不在。另记一份 json 会立刻带来「两边不一致时
-   * 听谁的」的问题，那正是最难查的一类 bug。
-   *
-   * 代价（面板上要写明）：停用后再打开工程，那一行只剩 id —— 因为**不导入**
-   * 它就读不到它的名字。这是刻意的：用户停用插件，本来就不该再执行它的代码。
-   */
-  async disable(pluginId: string, dir: FsDirHandle | null): Promise<void> {
-    const rec = this.records.get(pluginId);
+  async removeGlobal(pluginId: string, gdir: FsDirHandle | null = this.globalDir): Promise<void> {
+    const rec = this.globalRecords.get(pluginId);
+    this.globalRecords.delete(pluginId);
+    if (rec) this.dropRecordInstances(rec);
+    if (rec && this.projected.get(pluginId) === rec) {
+      this.unregisterRegistries(pluginId);
+      this.projected.delete(pluginId);
+    }
+    if (gdir) {
+      const names = new Set<string>([pluginFileName(pluginId)]);
+      if (rec?.info.fileName) names.add(rec.info.fileName);
+      for (const n of names) {
+        await removePluginFileInDir(gdir, n).catch(() => {});
+        await removePluginFileInDir(gdir, n + DISABLED_EXT).catch(() => {});
+      }
+    }
+    this.syncProjectionIfEffective(pluginId);
+    this.bump();
+  }
+
+  async disable(pluginId: string, dir: FsDirHandle | null, scope?: PluginScope): Promise<void> {
+    const targetScope: PluginScope =
+      scope ??
+      (this.activeProjectKey !== null && this.projectRecords.get(this.activeProjectKey)?.has(pluginId)
+        ? 'project'
+        : this.globalRecords.has(pluginId)
+          ? 'global'
+          : 'project');
+    if (targetScope === 'global') {
+      await this.disableGlobal(pluginId, dir ?? this.globalDir);
+      return;
+    }
+    const rec = this.effectiveRecord(pluginId, this.activeProjectKey);
     if (!rec) return;
-    // 按**记录里的**磁盘名寻址；没有（内存导入）就退回 `<id>.js` 猜一次。
     const from = rec.info.fileName ?? pluginFileName(pluginId);
-    // 先改盘、成功后才改内存；失败时不能留下「界面已停用、文件还是 .js」。
     if (dir && (await this.hasFile(dir, from))) {
       await renamePluginFile(dir, from, from + DISABLED_EXT);
     }
-    this.unregister(pluginId);
+    this.dropRecordInstances(rec);
+    if (this.projected.get(pluginId) === rec) {
+      this.unregisterRegistries(pluginId);
+    }
     rec.info.fileName = from + DISABLED_EXT;
     rec.info.enabled = false;
     rec.info.status = 'disabled';
     this.bump();
   }
 
-  /**
-   * 重新启用。
-   *
-   * 停用期间被改过的文件**不会**被重新导入（我们手上只有当初那份清单）——
-   * 想换版本就走「移除 + 重新导入」。理由：重新导入要再执行一次插件代码，
-   * 而用户没要求重新加载。
-   */
-  async enable(pluginId: string, dir: FsDirHandle | null): Promise<void> {
-    const rec = this.records.get(pluginId);
+  async disableGlobal(pluginId: string, gdir: FsDirHandle | null = this.globalDir): Promise<void> {
+    const rec = this.globalRecords.get(pluginId);
+    if (!rec) return;
+    const from = rec.info.fileName ?? pluginFileName(pluginId);
+    if (gdir && (await this.hasFileInDir(gdir, from))) {
+      await renamePluginFileInDir(gdir, from, from + DISABLED_EXT);
+    }
+    this.dropRecordInstances(rec);
+    if (this.projected.get(pluginId) === rec) {
+      this.unregisterRegistries(pluginId);
+    }
+    rec.info.fileName = from + DISABLED_EXT;
+    rec.info.enabled = false;
+    rec.info.status = 'disabled';
+    this.bump();
+  }
+
+  async enable(pluginId: string, dir: FsDirHandle | null, scope?: PluginScope): Promise<void> {
+    const targetScope: PluginScope =
+      scope ??
+      (this.activeProjectKey !== null && this.projectRecords.get(this.activeProjectKey)?.has(pluginId)
+        ? 'project'
+        : this.globalRecords.has(pluginId)
+          ? 'global'
+          : 'project');
+    if (targetScope === 'global') {
+      await this.enableGlobal(pluginId, dir ?? this.globalDir);
+      return;
+    }
+    const rec = this.effectiveRecord(pluginId, this.activeProjectKey);
     if (!rec || rec.info.enabled) return;
     const current = rec.info.fileName ?? pluginFileName(pluginId) + DISABLED_EXT;
     const target = current.endsWith(DISABLED_EXT) ? current.slice(0, -DISABLED_EXT.length) : current;
-    // 同 disable：磁盘先成功，内存后改。
     if (dir && (await this.hasFile(dir, current))) {
       await renamePluginFile(dir, current, target);
     }
@@ -909,53 +1223,99 @@ export class PluginHost {
       (i) => i.code !== 'compile-failed' && i.code !== 'dropped-uniform',
     );
     rec.info.verified = false;
-    this.replay(rec);
-    // 停用期间实例已经被拆掉了；重新启用后按现有的持有者重来一遍。
+    if (this.projected.get(pluginId) === rec) {
+      this.projectRecord(rec);
+    } else {
+      this.syncProjectionIfEffective(pluginId);
+    }
+    rec.info.status = this.statusOf(rec);
     await this.activateHolders(rec);
     this.bump();
   }
 
-  /** 把（已校验的）清单重新灌进注册表。 */
-  private replay(rec: PluginRecord): void {
-    const id = rec.info.id;
-    registerPluginEffects(id, rec.registeredEffects);
-    registerPluginGenerators(id, rec.registeredGenerators);
-    registerPluginTypoHooks(id, rec.registeredHooks);
-    this.scheduleVerify(rec);
-    rec.info.status = this.statusOf(rec);
-  }
-
-  /**
-   * 卸载的唯一入口（install / remove / disable / release / 失败记录都经过它）。
-   *
-   * 顺序刻意如此：**先让插件自己收尾（实例 dispose）→ 再摘 def 注册表 →
-   * 最后丢 program**。反过来会留下「面板还在、def 已经没了」的中间态，
-   * 而画面只是某一层静默透传。
-   */
-  private unregister(pluginId: string): void {
-    const rec = this.records.get(pluginId);
-    if (rec) {
-      for (const key of [...rec.instances.keys()]) this.deactivate(rec, key);
+  async enableGlobal(pluginId: string, gdir: FsDirHandle | null = this.globalDir): Promise<void> {
+    const rec = this.globalRecords.get(pluginId);
+    if (!rec || rec.info.enabled) return;
+    const current = rec.info.fileName ?? pluginFileName(pluginId) + DISABLED_EXT;
+    const target = current.endsWith(DISABLED_EXT) ? current.slice(0, -DISABLED_EXT.length) : current;
+    if (gdir && (await this.hasFileInDir(gdir, current))) {
+      await renamePluginFileInDir(gdir, current, target);
     }
-    this.dropPluginPrograms(pluginId);
-    unregisterPlugin(pluginId);
-    unregisterPluginGenerators(pluginId);
-    unregisterPluginTypoHooks(pluginId);
+    rec.info.fileName = target;
+    rec.info.enabled = true;
+    rec.info.failure = null;
+    rec.info.issues = rec.info.issues.filter(
+      (i) => i.code !== 'compile-failed' && i.code !== 'dropped-uniform',
+    );
+    rec.info.verified = false;
+    if (this.projected.get(pluginId) === rec) {
+      this.projectRecord(rec);
+    } else {
+      this.syncProjectionIfEffective(pluginId);
+    }
+    rec.info.status = this.statusOf(rec);
+    await this.activateHolders(rec);
+    this.bump();
+  }
+
+  /** 读取全局插件原始字节（供自动拷贝与手动同步到本工程）。 */
+  async readGlobalBytes(pluginId: string): Promise<Uint8Array | null> {
+    const rec = this.globalRecords.get(pluginId);
+    if (!rec) return null;
+    if (rec.rawBytes) return rec.rawBytes;
+    if (!this.globalDir || !rec.info.fileName) return null;
+    try {
+      return await readPluginFileInDir(this.globalDir, rec.info.fileName);
+    } catch {
+      return null;
+    }
   }
 
   /**
-   * 丢掉这个插件在 `Kit` 里留下的 program。
-   *
-   * **必须由卸载路径调**，否则同一个 plugin id 重新挂载时命中的是上一版
-   * 编出来的 program：`Kit.quad` 只按名字缓存，而插件 def 的名字只由
-   * `${pluginId}/${localId}` 决定 —— 换了源码、名字不变，`compileEffect`
-   * 直接返回 `ok`，画面却还是旧的（换一个新的 plugin id 才会重编）。
-   *
-   * 按**前缀**扫而不是按 def 记名单：`prePasses` 的 `:preN`、以及旧版本里
-   * 存在而新版本没有的 def 都要一起清掉（留着就是显存泄漏）。前缀用
-   * `effectProgramName` 等命名函数加一个以 `/` 结尾的命名空间拼出来 ——
-   * 不要把 `fx-${pluginId}` 写死，否则 `foo` 会误伤 `foobar`。
+   * 将指定工程中已加载的插件拷贝挂入另一个工程键（供「新建空白工程并导入」沿用工程级导入器与重连面板）。
+   * 若目标工程已有同名可用记录（含全局池）则直接返回 `true`。
    */
+  async cloneProjectPluginTo(
+    pluginId: string,
+    fromProjectKey: string,
+    toProjectKey: string,
+  ): Promise<boolean> {
+    const existing = this.effectiveRecord(pluginId, toProjectKey);
+    if (existing && existing.info.enabled && !existing.info.failure) return true;
+    const fromRec = this.effectiveRecord(pluginId, fromProjectKey);
+    if (!fromRec || !fromRec.rawBytes) return false;
+    const out = await this.importBytes(
+      fromRec.info.fileName ?? pluginFileName(pluginId),
+      fromRec.rawBytes,
+      toProjectKey,
+    );
+    return out.ok;
+  }
+
+  /** 将全局插件显式同步（拷贝并重载）到指定工程目录。 */
+  async syncGlobalToProject(
+    pluginId: string,
+    projectKey: string,
+    projectDir: FsDirHandle | null,
+  ): Promise<boolean> {
+    const bytes = await this.readGlobalBytes(pluginId);
+    if (!bytes) return false;
+    const fileName = pluginFileName(pluginId);
+    if (projectDir) {
+      await writePluginFile(projectDir, pluginId, bytes);
+    }
+    const rec = await this.importRecord(fileName, bytes, Boolean(projectDir), 'project', projectKey);
+    const globalRec = this.globalRecords.get(pluginId);
+    if (globalRec) {
+      globalRec.holders.delete(projectKey);
+      this.deactivate(globalRec, projectKey);
+    }
+    await this.hold(rec, projectKey, false);
+    this.syncProjectionIfEffective(pluginId);
+    this.bump();
+    return rec.info.status === 'ok' || rec.info.status === 'partial';
+  }
+
   private dropPluginPrograms(pluginId: string): void {
     const kit = this.kit;
     if (!kit) return;
@@ -967,77 +1327,104 @@ export class PluginHost {
 
   /* --------------------------------------------------------- 内部 */
 
-  /**
-   * @param onDisk 这个文件此刻**已经在工程目录里**了吗。
-   *   挂载时有（`mountFromDirectory`），用户在文件选择器里挑的没有 ——
-   *   后者要等 `confirmImport` 写盘成功之后调 `markPersisted` 才知道磁盘名。
-   */
-  private async importRecord(fileName: string, bytes: Uint8Array, onDisk: boolean): Promise<PluginRecord> {
+  private async importRecord(
+    fileName: string,
+    bytes: Uint8Array,
+    onDisk: boolean,
+    scope: PluginScope,
+    ownerKey: string | null,
+    persist?: (pluginId: string) => Promise<string | null>,
+  ): Promise<PluginRecord> {
     const fallbackId = pluginIdFromFileName(fileName);
     const diskName = onDisk ? fileName : null;
     const sourceKey = sourceFingerprint(bytes);
 
-    /*
-     * 同一个 id + **同一份源码**：只挂到新工程上，不重新导入。
-     * 两个工程带了同一份插件时走的就是这条路。重新注册虽然结果相同，
-     * 但会白白让注册表 revision 增长一次（所有选择器重算一遍），
-     * 还会把用户正在用的那份 program 丢掉重编。
-     *
-     * **源码变了就必须重导**（`plugin_try` 改一版再试、外部编辑插件文件后
-     * 重开工程都走这里）。只看 id 的短路会让新源码永远进不来：返回的是旧
-     * 记录、旧 def、旧 program，而调用方看到的还是 `status: ok`。
-     *
-     * 失败记录**重试**：上一次失败可能是「预览还没装配、Kit 还没接上」之外的
-     * 偶发原因（比如文件正被写到一半），重开工程时再试一次是划算的。
-     */
-    const existing = this.records.get(fallbackId);
-    if (existing && existing.info.status !== 'failed' && existing.sourceKey === sourceKey) return existing;
+    const pool = scope === 'global' ? this.globalRecords : this.projectPool(ownerKey!, true)!;
+    const existing = pool.get(fallbackId);
+    if (
+      existing &&
+      existing.info.status !== 'failed' &&
+      existing.sourceKey === sourceKey &&
+      (!persist || existing.info.fileName !== null)
+    ) {
+      return existing;
+    }
 
     const imported = await importPluginModule(bytes);
     if (!imported.ok) {
-      return this.recordFailure(fallbackId, diskName, { code: imported.code, detail: imported.detail });
+      return this.recordFailure(
+        fallbackId,
+        diskName,
+        { code: imported.code, detail: imported.detail },
+        scope,
+        ownerKey,
+      );
     }
 
     const raw = manifestFromModule(imported.mod);
     if (raw === null) {
-      return this.recordFailure(fallbackId, diskName, { code: 'not-a-plugin', detail: 'plugin|default' });
+      return this.recordFailure(
+        fallbackId,
+        diskName,
+        { code: 'not-a-plugin', detail: 'plugin|default' },
+        scope,
+        ownerKey,
+      );
     }
 
     const validated = validateManifest(raw);
     if (!validated.ok) {
-      const rec = this.recordFailure(fallbackId, diskName, {
-        code: 'invalid-manifest',
-        detail: String(validated.issues[0]?.code ?? ''),
-      });
+      const rec = this.recordFailure(
+        fallbackId,
+        diskName,
+        { code: 'invalid-manifest', detail: String(validated.issues[0]?.code ?? '') },
+        scope,
+        ownerKey,
+      );
       rec.info.issues = validated.issues;
       return rec;
     }
 
-    return await this.install(validated.manifest, diskName, validated.warnings, sourceKey);
+    const finalDiskName = persist ? await persist(validated.manifest.id) : diskName;
+    return await this.install(
+      validated.manifest,
+      finalDiskName,
+      validated.warnings,
+      sourceKey,
+      bytes,
+      scope,
+      ownerKey,
+    );
   }
 
-  /** 清单合法：注册 + 校验 + 建档。 */
   private async install(
     manifest: PluginManifest,
     fileName: string | null,
     warnings: PluginIssue[],
     sourceKey: number,
+    bytes: Uint8Array,
+    scope: PluginScope,
+    ownerKey: string | null,
   ): Promise<PluginRecord> {
     const id = manifest.id;
-    /*
-     * 重载 / 重试时继承引用计数：两个工程都挂着它，其中一个重新导入了一版，
-     * holders 被清空的话，关掉另一个工程时 `release` 找不到持有者 ——
-     * 插件会在还有人用的时候被卸掉（或者反过来，永远不卸载）。
-     */
-    const holders = new Map(this.records.get(id)?.holders ?? []);
-    this.unregister(id);
-
-    const eff = registerPluginEffects(id, manifest.effects);
-    const gen = registerPluginGenerators(id, manifest.generators);
+    const pool = scope === 'global' ? this.globalRecords : this.projectPool(ownerKey!, true)!;
+    const old = pool.get(id);
+    const holders = new Map(old?.holders ?? []);
+    if (old) {
+      this.dropRecordInstances(old);
+      if (this.projected.get(id) === old) {
+        this.unregisterRegistries(id);
+        this.projected.delete(id);
+      }
+    }
 
     const rec: PluginRecord = {
       info: {
         id,
+        scope,
+        apiVersion: manifest.apiVersion,
+        permissions: manifest.permissions,
+        sourceKey,
         name: manifest.name,
         author: manifest.author,
         version: manifest.version,
@@ -1045,56 +1432,91 @@ export class PluginHost {
         fileName,
         enabled: true,
         status: 'ok',
-        effectCount: eff.added.length,
-        generatorCount: gen.added.length,
+        effectCount: manifest.effects.length,
+        generatorCount: manifest.generators.length,
         hookCount: 0,
+        exporterCount: manifest.exporters.length,
+        importerCount: manifest.importers.length,
         three: manifest.three,
         panels: manifest.panels,
         actions: manifest.actions,
+        exporters: manifest.exporters,
+        importers: manifest.importers,
         activated: false,
-        issues: [
-          ...warnings,
-          ...eff.issues.map((i) => ({ code: 'bad-def' as const, path: `effects:${i.id}`, detail: i.code })),
-          ...gen.issues.map((i) => ({ code: 'bad-def' as const, path: `generators:${i.id}`, detail: i.code })),
-        ],
+        issues: [...warnings],
         failure: null,
         verified: false,
       },
+      scope,
+      ownerKey,
       sourceKey,
+      rawBytes: bytes.slice(),
       registeredEffects: manifest.effects,
       registeredGenerators: manifest.generators,
       registeredHooks: manifest.hooks,
       panels: manifest.panels,
       actions: manifest.actions,
+      exporters: manifest.exporters,
+      importers: manifest.importers,
       activate: manifest.activate,
       holders,
       instances: new Map(),
       activationFailed: new Set(),
       iconsChecked: false,
     };
-    this.records.set(id, rec);
+    pool.set(id, rec);
 
-    // 文档钩子不依赖 GL：挂载时就在合成文档上跑一次，坏钩子直接剔除。
+    const isEffective = this.effectiveRecord(id, this.activeProjectKey) === rec;
+    if (isEffective) {
+      this.projected.set(id, rec);
+      const eff = registerPluginEffects(id, manifest.effects);
+      const gen = registerPluginGenerators(id, manifest.generators);
+      rec.info.effectCount = eff.added.length;
+      rec.info.generatorCount = gen.added.length;
+      rec.info.issues.push(
+        ...eff.issues.map((i) => ({ code: 'bad-def' as const, path: `effects:${i.id}`, detail: i.code })),
+        ...gen.issues.map((i) => ({ code: 'bad-def' as const, path: `generators:${i.id}`, detail: i.code })),
+      );
+    }
+
     this.verifyHooks(rec);
-    // 着色器校验排进后台队列（有 Kit 的话）；没有就留给 `attachKit` 补做。
-    this.scheduleVerify(rec);
+    if (isEffective) this.scheduleVerify(rec);
     this.checkIcons(rec);
-    // 热重载：老实例已经在 `unregister` 里 dispose 了，这里给现有的持有者重建一份。
     await this.activateHolders(rec);
     rec.info.status = this.statusOf(rec);
     return rec;
   }
 
-  private recordFailure(id: string, fileName: string | null, failure: PluginFailure): PluginRecord {
-    this.unregister(id);
-    const rec = this.record(id, fileName, { enabled: true, failure });
-    this.records.set(id, rec);
+  private recordFailure(
+    id: string,
+    fileName: string | null,
+    failure: PluginFailure,
+    scope: PluginScope,
+    ownerKey: string | null,
+  ): PluginRecord {
+    const pool = scope === 'global' ? this.globalRecords : this.projectPool(ownerKey!, true)!;
+    const old = pool.get(id);
+    if (old) {
+      this.dropRecordInstances(old);
+      if (this.projected.get(id) === old) {
+        this.unregisterRegistries(id);
+        this.projected.delete(id);
+      }
+    }
+    const rec = this.record(id, fileName, { enabled: true, failure }, scope, ownerKey);
+    pool.set(id, rec);
     return rec;
   }
 
-  private recordDisabled(id: string, fileName: string | null): PluginRecord {
-    const rec = this.record(id, fileName, { enabled: false, failure: null });
-    this.records.set(id, rec);
+  private recordDisabled(
+    id: string,
+    fileName: string | null,
+    scope: PluginScope,
+    ownerKey: string | null,
+  ): PluginRecord {
+    const pool = scope === 'global' ? this.globalRecords : this.projectPool(ownerKey!, true)!;
+    const rec = this.record(id, fileName, { enabled: false, failure: null }, scope, ownerKey);
+    pool.set(id, rec);
     return rec;
   }
 
@@ -1102,10 +1524,16 @@ export class PluginHost {
     id: string,
     fileName: string | null,
     opts: { enabled: boolean; failure: PluginFailure | null },
+    scope: PluginScope,
+    ownerKey: string | null,
   ): PluginRecord {
     return {
       info: {
         id,
+        scope,
+        apiVersion: 1,
+        permissions: [],
+        sourceKey: null,
         name: null,
         author: null,
         version: null,
@@ -1116,20 +1544,29 @@ export class PluginHost {
         effectCount: 0,
         generatorCount: 0,
         hookCount: 0,
+        exporterCount: 0,
+        importerCount: 0,
         three: [],
         panels: [],
         actions: [],
+        exporters: [],
+        importers: [],
         activated: false,
         issues: [],
         failure: opts.failure,
         verified: true,
       },
+      scope,
+      ownerKey,
       sourceKey: null,
+      rawBytes: null,
       registeredEffects: [],
       registeredGenerators: [],
       registeredHooks: [],
       panels: [],
       actions: [],
+      exporters: [],
+      importers: [],
       activate: null,
       holders: new Map(),
       instances: new Map(),
@@ -1140,29 +1577,37 @@ export class PluginHost {
 
   /* --------------------------------------------------- 磁盘（薄封装） */
 
-  /**
-   * 读一个已安装插件的源码（Agent 的 `plugin_view` / `plugin_edit` 用）。
-   *
-   * 按**记录里的磁盘名**寻址，不按 `${id}.js` 拼 —— 与停用 / 移除同一条纪律。
-   * 返回 null 覆盖三种情况：没有这条记录、没有磁盘名（纯内存导入）、读不到。
-   * 读源码**不执行**任何插件代码，所以不需要确认门。
-   */
-  async readSource(pluginId: string, dir: FsDirHandle | null): Promise<string | null> {
-    if (!dir) return null;
-    const fileName = this.records.get(pluginId)?.info.fileName;
-    if (!fileName) return null;
+  async readSource(pluginId: string, dir: FsDirHandle | null, scope?: PluginScope): Promise<string | null> {
+    if (scope === 'global') {
+      const bytes = await this.readGlobalBytes(pluginId);
+      return bytes ? new TextDecoder().decode(bytes) : null;
+    }
+    const localRec =
+      this.activeProjectKey !== null ? this.projectRecords.get(this.activeProjectKey)?.get(pluginId) : null;
+    if (localRec && dir && localRec.info.fileName) {
+      try {
+        const bytes = await readPluginFileByName(dir, localRec.info.fileName);
+        return bytes ? new TextDecoder().decode(bytes) : null;
+      } catch {
+        return null;
+      }
+    }
+    const eff = this.effectiveRecord(pluginId, this.activeProjectKey);
+    if (!eff) return null;
+    if (eff.scope === 'global') {
+      const bytes = await this.readGlobalBytes(pluginId);
+      return bytes ? new TextDecoder().decode(bytes) : null;
+    }
+    if (!dir || !eff.info.fileName) return null;
     try {
-      const bytes = await readPluginFileByName(dir, fileName);
+      const bytes = await readPluginFileByName(dir, eff.info.fileName);
       return bytes ? new TextDecoder().decode(bytes) : null;
     } catch {
       return null;
     }
   }
 
-  /** `plugins/` 下有没有这个文件（停用/启用时判断用，避免无谓报错）。 */
-  async hasFile(dir: FsDirHandle, fileName: string): Promise<boolean> {
-    const pdir = await pluginsDir(dir, false);
-    if (!pdir) return false;
+  async hasFileInDir(pdir: FsDirHandle, fileName: string): Promise<boolean> {
     try {
       const items = await pdir.list();
       return items.some((i) => i.name === fileName && i.kind === 'file');
@@ -1170,7 +1615,12 @@ export class PluginHost {
       return false;
     }
   }
+
+  async hasFile(dir: FsDirHandle, fileName: string): Promise<boolean> {
+    const pdir = await pluginsDir(dir, false);
+    if (!pdir) return false;
+    return this.hasFileInDir(pdir, fileName);
+  }
 }
 
-/** 复导出：UI 侧写盘时要用（避免它再 import 一次 `project/plugins`）。 */
 export { writePluginFile };

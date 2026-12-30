@@ -108,11 +108,15 @@ function qualifiedIds(
   };
 }
 
-function infoOf(host: AgentPluginHost, pluginId: string): PluginInfoView | null {
-  const info = host.get(pluginId);
-  if (!info) return null;
+function toInfoView(
+  info: NonNullable<ReturnType<AgentPluginHost['get']>>,
+  draft: boolean,
+): PluginInfoView {
   return {
     id: info.id,
+    ...(info.scope ? { scope: info.scope } : {}),
+    ...(info.apiVersion !== undefined ? { apiVersion: info.apiVersion } : {}),
+    ...(info.permissions ? { permissions: info.permissions } : {}),
     name: info.name,
     enabled: info.enabled,
     status: info.status,
@@ -123,8 +127,13 @@ function infoOf(host: AgentPluginHost, pluginId: string): PluginInfoView | null 
     issues: mergeIssues(info.issues),
     failure: info.failure ?? null,
     fileName: info.fileName,
-    draft: false,
+    draft,
   };
+}
+
+function infoOf(host: AgentPluginHost, pluginId: string): PluginInfoView | null {
+  const info = host.get(pluginId);
+  return info ? toInfoView(info, false) : null;
 }
 
 /* --------------------------------------------------------------- 源码 */
@@ -444,12 +453,15 @@ export async function installPlugin(opts: {
   drafts: DraftStore;
   projectKey: string | null;
   persist: ((pluginId: string, source: string) => Promise<boolean>) | null;
+  persistGlobal?: ((pluginId: string, source: string) => Promise<boolean>) | null;
   pluginId: string;
   confirm: boolean;
   /** 当前会话 Profile；minimal 时拒绝 generators / typography 块。 */
   profile?: AgentProfileId;
+  scope?: 'project' | 'global';
 }): Promise<InstallResult> {
   const { host, drafts, pluginId, confirm } = opts;
+  const scope = opts.scope ?? 'project';
   if (!host) throw new ControlFailure('not-ready', tr('agent.plugin.noHost'));
   const draft = drafts.get(pluginId);
   if (!draft) throw new ControlFailure('not-found', tr('agent.plugin.noDraft', { id: pluginId }), { pluginId });
@@ -470,6 +482,7 @@ export async function installPlugin(opts: {
   if (!confirm) {
     throw new ControlFailure('needs-approval', tr('agent.plugin.needsApproval'), {
       kind: 'install',
+      scope,
       pluginId,
       name: draft.name,
       effectCount: info.effectCount,
@@ -477,15 +490,23 @@ export async function installPlugin(opts: {
       sourceBytes: draft.bytes.byteLength,
     });
   }
-  if (!opts.projectKey) throw new ControlFailure('no-project', tr('agent.plugin.noProject'));
 
   let persisted = false;
-  if (opts.persist) persisted = await opts.persist(pluginId, draft.source);
-  /*
-   * 只有真写进磁盘才 `markPersisted`。内存安装也记成「有文件名」的话，
-   * `plugin_discard` 会以为它已经装过而拒绝卸载（表现是「丢弃了但还在」）。
-   */
-  if (persisted) host.markPersisted(pluginId, `${pluginId}.js`);
+  if (scope === 'global') {
+    if (host.importGlobalBytes) {
+      await host.importGlobalBytes(`${pluginId}.js`, draft.bytes);
+    }
+    if (opts.persistGlobal) persisted = await opts.persistGlobal(pluginId, draft.source);
+    if (persisted) host.markPersisted(pluginId, `${pluginId}.js`, 'global');
+  } else {
+    if (!opts.projectKey) throw new ControlFailure('no-project', tr('agent.plugin.noProject'));
+    if (opts.persist) persisted = await opts.persist(pluginId, draft.source);
+    /*
+     * 只有真写进磁盘才 `markPersisted`。内存安装也记成「有文件名」的话，
+     * `plugin_discard` 会以为它已经装过而拒绝卸载（表现是「丢弃了但还在」）。
+     */
+    if (persisted) host.markPersisted(pluginId, `${pluginId}.js`, 'project');
+  }
 
   const registered = qualifiedIds(pluginId, info);
   return {
@@ -519,19 +540,37 @@ export async function removePlugin(opts: {
   host: AgentPluginHost | null;
   drafts: DraftStore;
   remove: ((pluginId: string) => Promise<void>) | null;
+  removeGlobal?: ((pluginId: string) => Promise<void>) | null;
   pluginId: string;
+  scope?: 'project' | 'global';
 }): Promise<{ removed: boolean }> {
   const { host, drafts, pluginId } = opts;
-  if (!host?.get(pluginId) && !drafts.has(pluginId)) {
+  const scope = opts.scope ?? 'project';
+  const found =
+    scope === 'global'
+      ? host?.listGlobal?.().some((p) => p.id === pluginId) ?? false
+      : Boolean(host?.get(pluginId));
+  if (!found && !drafts.has(pluginId)) {
     throw new ControlFailure('not-found', tr('agent.plugin.notFound', { id: pluginId }));
   }
   drafts.delete(pluginId);
-  if (opts.remove) await opts.remove(pluginId);
+  if (scope === 'global') {
+    if (opts.removeGlobal) await opts.removeGlobal(pluginId);
+  } else if (opts.remove) {
+    await opts.remove(pluginId);
+  }
   return { removed: true };
 }
 
-export function listPlugins(host: AgentPluginHost | null, drafts: DraftStore): PluginInfoView[] {
+export function listPlugins(
+  host: AgentPluginHost | null,
+  drafts: DraftStore,
+  scope: 'project' | 'global' = 'project',
+): PluginInfoView[] {
   if (!host) return [];
+  if (scope === 'global') {
+    return (host.listGlobal?.() ?? []).map((p) => toInfoView(p, drafts.has(p.id)));
+  }
   const out: PluginInfoView[] = [];
   for (const p of host.list()) {
     const info = infoOf(host, p.id);

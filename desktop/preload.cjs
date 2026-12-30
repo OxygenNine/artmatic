@@ -66,6 +66,7 @@ const api = {
      * 只在主进程的账本里有这条路径时才为 true —— 它不是「任意路径可读」的开关。
      */
     admitRoot: (p) => ipcRenderer.invoke('artmatic:fsAdmitRoot', p),
+    globalPluginsDir: () => ipcRenderer.invoke('artmatic:globalPluginsDir'),
     list: (dir) => ipcRenderer.invoke('artmatic:fsList', dir),
     read: (file, start, end) => ipcRenderer.invoke('artmatic:fsRead', file, start, end),
     stat: (p) => ipcRenderer.invoke('artmatic:fsStat', p),

@@ -1063,16 +1063,30 @@ async function dispatch(name, args, extra) {
       return unwrap(await bridge.call('pluginCheck', [args.pluginId]));
 
     case 'artmatic_plugin_install':
-      return unwrap(await bridge.call('pluginInstall', [args.pluginId, args.confirm === true, PROFILE]));
+      return unwrap(
+        await bridge.call('pluginInstall', [
+          args.pluginId,
+          args.confirm === true,
+          PROFILE,
+          args.scope === 'global' ? 'global' : 'project',
+        ]),
+      );
 
     case 'artmatic_plugin_list':
-      return unwrap(await bridge.call('pluginList'));
+      return unwrap(
+        await bridge.call('pluginList', [args.scope === 'global' ? 'global' : 'project']),
+      );
 
     case 'artmatic_plugin_discard':
       return unwrap(await bridge.call('pluginDiscard', [args.pluginId]));
 
     case 'artmatic_plugin_remove':
-      return unwrap(await bridge.call('pluginRemove', [args.pluginId]));
+      return unwrap(
+        await bridge.call('pluginRemove', [
+          args.pluginId,
+          args.scope === 'global' ? 'global' : 'project',
+        ]),
+      );
 
     case 'artmatic_plugin_source':
       return unwrap(await bridge.call('pluginSource', [args.pluginId]));
@@ -1095,6 +1109,34 @@ async function dispatch(name, args, extra) {
       return unwrap(
         await bridge.call('invokePluginAction', [args.pluginId, args.actionId, args.args]),
       );
+
+    case 'artmatic_plugin_export_preflight':
+      return unwrap(
+        await bridge.call('pluginExportPreflight', [args.pluginId, args.exporterId, args.args]),
+      );
+
+    case 'artmatic_plugin_import': {
+      let content = args.content ?? '';
+      let encoding = args.encoding === 'base64' ? 'base64' : 'utf8';
+      if (!content && args.path) {
+        const fsMod = await import('node:fs/promises');
+        const buf = await fsMod.readFile(String(args.path));
+        content = buf.toString('base64');
+        encoding = 'base64';
+      }
+      return unwrap(
+        await bridge.call('pluginImport', [
+          {
+            pluginId: args.pluginId,
+            importerId: args.importerId,
+            filename: args.filename,
+            content,
+            encoding,
+            args: args.args,
+          },
+        ]),
+      );
+    }
 
     default:
       return errResult({ code: 'not-found', message: `没有工具 ${name}` });

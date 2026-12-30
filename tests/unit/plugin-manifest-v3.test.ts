@@ -117,7 +117,7 @@ describe('版本：能力按 apiVersion 解析', () => {
   });
 
   it('宿主认识的最高版本是 PLUGIN_API_VERSION（写更高的整份拒收）', () => {
-    expect(PLUGIN_API_VERSION).toBe(4);
+    expect(PLUGIN_API_VERSION).toBe(5);
     const beyond = PLUGIN_API_VERSION + 1;
     expect(validateManifest(good({ apiVersion: beyond, panels: [goodPanel()] })).ok).toBe(false);
   });

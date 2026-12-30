@@ -209,9 +209,15 @@ export function installHost({ app, protocol, ipcMain, dialog, shell }) {
    * `artmatic:fsAdmitRoot` —— 它只认账本里有的路径，所以仍然不是「页面自己声明」。
    */
   const projectRoots = new Set()
+  /** 非工程目录的受保护根（如 userData/plugins）：允许读写子项，禁止 fsRemove 删除根自身。 */
+  const protectedRoots = new Set()
   const withinRoots = (p) => {
     const abs = trim(p)
     for (const root of projectRoots) {
+      if (abs === root) return true
+      if (abs.startsWith(root.endsWith(path.sep) ? root : root + path.sep)) return true
+    }
+    for (const root of protectedRoots) {
       if (abs === root) return true
       if (abs.startsWith(root.endsWith(path.sep) ? root : root + path.sep)) return true
     }
@@ -419,6 +425,14 @@ export function installHost({ app, protocol, ipcMain, dialog, shell }) {
     return true
   })
 
+  /** 应用级全局插件目录（固定落在 userData/plugins）：只读/写子项，不允许删根。 */
+  ipcMain.handle('artmatic:globalPluginsDir', async () => {
+    const abs = trim(path.join(app.getPath('userData'), 'plugins'))
+    await fsp.mkdir(abs, { recursive: true })
+    protectedRoots.add(abs)
+    return abs
+  })
+
   ipcMain.handle('artmatic:fsList', async (_e, dir) => {
     try {
       const entries = await fsp.readdir(guard(dir), { withFileTypes: true })
@@ -465,6 +479,7 @@ export function installHost({ app, protocol, ipcMain, dialog, shell }) {
       await fsp.rm(abs, { force: false })
       return
     }
+    if (protectedRoots.has(abs)) throw new Error('cannot remove protected directory')
     // 删根自己 = 删除工程：只认「目录里真有 project.json」的目录。
     if (projectRoots.has(abs)) {
       const isProject = await fsp

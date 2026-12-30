@@ -63,6 +63,7 @@
     type ProjectUsage,
   } from './project-actions';
   import { importProjectPackage, packProjectNow, pickProjectPackage, type PickedPackage } from './package-actions';
+  import { handlePluginImportFile } from './plugins/plugin-import.svelte';
   import { isPathDir } from '../project/path-dir';
   import { OPFS_PROJECTS_KEY_PREFIX, isManagedOpfsMode } from '../project/fs';
   import { platform } from '../platform/index';
@@ -356,6 +357,27 @@
    */
   let pendingPack = $state<PickedPackage | null>(null);
 
+  const pluginImporterAccept = $derived.by(() => {
+    void appState.pluginRevision;
+    void appState.hasProject;
+    void appState.activeProjectId;
+    const exts = new Set<string>();
+    for (const item of appState.plugins.importersFor(appState.hasProject ? appState.activeProjectId : '')) {
+      for (const ext of item.importer.extensions) exts.add(ext);
+    }
+    return [...exts].join(',');
+  });
+  let pluginFileInput: HTMLInputElement | undefined = $state();
+
+  async function onPluginFilePicked(e: Event): Promise<void> {
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    onclose();
+    await handlePluginImportFile(file);
+  }
+
   async function beginImportPack(): Promise<void> {
     const pack = await pickProjectPackage();
     if (!pack) return;
@@ -629,7 +651,30 @@
               <span class="act-go"><Icon name="chevron-right" size={12} /></span>
             </button>
           {/each}
+          {#if pluginImporterAccept}
+            <button
+              type="button"
+              class="act"
+              data-testid="project-plugin-import"
+              disabled={appState.projectBusy}
+              onclick={() => pluginFileInput?.click()}
+            >
+              <span class="act-ic"><Icon name="puzzle" size={14} /></span>
+              <span class="act-body">
+                <span class="act-name">{tr('pl.import.title')}</span>
+                <span class="act-desc">{pluginImporterAccept.split(',').join(' / ')}</span>
+              </span>
+              <span class="act-go"><Icon name="chevron-right" size={12} /></span>
+            </button>
+          {/if}
         </div>
+        <input
+          bind:this={pluginFileInput}
+          type="file"
+          accept={pluginImporterAccept}
+          hidden
+          onchange={(e) => void onPluginFilePicked(e)}
+        />
       {:else}
         {#if appState.recentProjects.length}
           {#each appState.recentProjects as r (r.key)}

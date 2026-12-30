@@ -33,7 +33,10 @@ const MIN_KEPT_STEPS = 2;
 export class CommandStack {
   private undoStack: string[] = [];
   private redoStack: string[] = [];
-  private txSnapshot: string | null = null;
+  /** 事务起点快照栈：支持 savepoint 嵌套（如 Agent 外层事务内嵌套插件事务）。 */
+  private txStack: string[] = [];
+  /** 与 `txStack` 等长：标记对应层是否开启批处理（跳过逐笔快照与中间通知）。 */
+  private txBatchStack: boolean[] = [];
   /* 两个栈的估算字节数，入栈 / 出栈时增量维护 —— 每次裁栈都全量重算会让
    * 大工程的每次 commit 多扫一遍所有快照。 */
   private undoBytes = 0;
@@ -64,39 +67,56 @@ export class CommandStack {
  * 与「是否入栈」是两件事。事务里也必须让界面跟着动。
  */
   commit(label: string, fn: () => void): boolean {
+    if (this.inBatchTx) {
+      fn();
+      return true;
+    }
     const before = this.snapshot();
     fn();
     if (this.snapshot() === before) return false;
-    if (this.txSnapshot === null) this.pushUndo(before);
+    if (this.txStack.length === 0) this.pushUndo(before);
     this.onChange(label);
     return true;
   }
 
-  /** 手势事务开始（拖拽 / 连续调参）。返回事务快照。 */
-  beginTx(): string {
-    this.txSnapshot = this.snapshot();
-    return this.txSnapshot;
+  /** 手势或复合事务开始（支持 savepoint 嵌套）。`batch: true` 时跳过逐笔快照与中间通知，在最外层 `endTx` 统一结算。 */
+  beginTx(opts?: { batch?: boolean }): string {
+    const snap = this.snapshot();
+    this.txStack.push(snap);
+    this.txBatchStack.push(opts?.batch === true);
+    return snap;
   }
 
-  /** 手势事务结束：整段手势算一条撤销。无变化则不入栈。 */
+  /**
+   * 结束当前事务：
+   * - 最外层：若终态相对起点有变化则合并为一条撤销记录并通知变更；
+   * - 嵌套层（savepoint）：仅弹出起点而不入栈（撤销记录归外层事务），仍返回是否有变化。
+   */
   endTx(label: string): boolean {
-    const before = this.txSnapshot;
-    this.txSnapshot = null;
-    if (!before) return false;
+    const before = this.txStack.pop();
+    this.txBatchStack.pop();
+    if (before === undefined) return false;
     if (this.snapshot() === before) return false;
-    this.pushUndo(before);
-    this.onChange(label);
+    if (this.txStack.length === 0) {
+      this.pushUndo(before);
+      this.onChange(label);
+    }
     return true;
   }
 
-  /** 手势中止（如 Esc 取消拖拽）：回滚到事务起点。 */
+  /** 中止当前事务（或嵌套 savepoint）：回滚到本层 `beginTx` 的起点快照。 */
   cancelTx(): void {
-    if (this.txSnapshot) this.restore(this.txSnapshot);
-    this.txSnapshot = null;
+    const before = this.txStack.pop();
+    this.txBatchStack.pop();
+    if (before !== undefined) this.restore(before);
   }
 
   get inTx(): boolean {
-    return this.txSnapshot !== null;
+    return this.txStack.length > 0;
+  }
+
+  get inBatchTx(): boolean {
+    return this.txBatchStack.some(Boolean);
   }
 
   /**
@@ -110,7 +130,8 @@ export class CommandStack {
     this.redoStack.length = 0;
     this.undoBytes = 0;
     this.redoBytes = 0;
-    this.txSnapshot = null;
+    this.txStack.length = 0;
+    this.txBatchStack.length = 0;
   }
 
   canUndo(): boolean {

@@ -55,6 +55,11 @@ export interface ExportFrameOptions {
   /** 只渲这条视觉轨（与导出同参数）；省略 = 全部视觉轨。 */
   onlyTrackId?: string;
   /**
+   * 自定义取材分辨率（默认工程分辨率）。用于插件烘焙降采样序列帧。
+   * 仅接受有限正整数（`1..4096`）。
+   */
+  size?: { w: number; h: number };
+  /**
    * 反馈类特效是否走顺序重放（默认 true）。
    *
    * 体积采样传 false：为一次「大约多少 MB」的估算重放上千帧不值，而单帧字节数
@@ -99,7 +104,10 @@ async function withExportFrameNow<T>(
   fn: (canvas: HTMLCanvasElement, info: ExportFrameInfo) => T | Promise<T>,
   opts: ExportFrameOptions,
 ): Promise<T> {
-  const { w, h } = project.resolution;
+  const rawW = opts.size ? opts.size.w : project.resolution.w;
+  const rawH = opts.size ? opts.size.h : project.resolution.h;
+  const w = Number.isFinite(rawW) ? Math.max(1, Math.min(4096, Math.round(rawW))) : project.resolution.w;
+  const h = Number.isFinite(rawH) ? Math.max(1, Math.min(4096, Math.round(rawH))) : project.resolution.h;
   const fps = project.fps;
   const target = frameAtTime(t, fps);
   const renderOpts = opts.onlyTrackId !== undefined ? { onlyTrackId: opts.onlyTrackId } : undefined;

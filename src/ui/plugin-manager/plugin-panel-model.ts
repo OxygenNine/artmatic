@@ -14,9 +14,9 @@
  */
 
 import type { PluginDefIssue } from '../../core/plugin-id';
-import type { LoadedPlugin, PluginFailure } from '../../plugins/host';
+import type { LoadedPlugin, PluginFailure, PluginScope } from '../../plugins/host';
 import type { PluginIssue, PluginIssueCode } from '../../plugins/manifest';
-import type { PluginPanelKind } from '../../plugins/api-types';
+import type { PluginPanelKind, PluginPermission } from '../../plugins/api-types';
 import { resolveLabel } from '../../i18n/label';
 import type { MessageVars } from '../../i18n/format';
 import type { MessageKey } from '../../i18n/locales';
@@ -49,7 +49,24 @@ const ISSUE_KEY: Record<PluginIssueCode, MessageKey> = {
   'panel-failed': 'pl.issue.panelFailed',
   'action-failed': 'pl.issue.actionFailed',
   'activate-failed': 'pl.issue.activateFailed',
+  'bad-permission': 'pl.issue.badPermission',
+  'missing-permission': 'pl.issue.missingPermission',
+  'bad-exporter': 'pl.issue.badExporter',
+  'bad-importer': 'pl.issue.badImporter',
+  'exporter-failed': 'pl.issue.exporterFailed',
+  'importer-failed': 'pl.issue.importerFailed',
 };
+
+const PERMISSION_KEY: Record<PluginPermission, MessageKey> = {
+  'timeline:write': 'pl.perm.timelineWrite',
+  'typography:write': 'pl.perm.typographyWrite',
+  'export:fs': 'pl.perm.exportFs',
+  'import:file': 'pl.perm.importFile',
+};
+
+export function permissionLabel(perm: string, tr: Translate): string {
+  return perm in PERMISSION_KEY ? tr(PERMISSION_KEY[perm as PluginPermission]) : perm;
+}
 
 const HOOK_PHASE_KEY: Record<TypoHookPhase, MessageKey> = {
   open: 'pl.hookPhase.open',
@@ -89,6 +106,10 @@ const STATUS_TONE: Record<LoadedPlugin['status'], PluginTone> = {
 
 export interface PluginRow {
   id: string;
+  scope: PluginScope;
+  scopeLabel: string;
+  permissions: string[];
+  updateLabel: string | null;
   /** 展示名。停用 / 加载失败时回落到 id（那时读不到清单）。 */
   name: string;
   /** 版本 · 作者 · 许可，有哪项写哪项。都没有时是空串。 */
@@ -151,6 +172,8 @@ function countsOf(p: LoadedPlugin, tr: Translate): string {
   if (p.hookCount > 0) parts.push(tr('pl.countHooks', { n: p.hookCount }));
   if (p.panels.length > 0) parts.push(tr('pl.countPanels', { n: p.panels.length }));
   if (p.actions.length > 0) parts.push(tr('pl.countActions', { n: p.actions.length }));
+  if (p.exporterCount > 0) parts.push(tr('pl.countExporters', { n: p.exporterCount }));
+  if (p.importerCount > 0) parts.push(tr('pl.countImporters', { n: p.importerCount }));
   return parts.join(' · ');
 }
 
@@ -192,8 +215,17 @@ export function buildPluginRows(
           n: f.repeats,
         }),
       );
+    const updateLabel = p.globalUpdateAvailable
+      ? p.globalUpdateAvailable.version
+        ? tr('pl.updateAvailable', { version: p.globalUpdateAvailable.version })
+        : tr('pl.updateAvailableNoVer')
+      : null;
     return {
       id: p.id,
+      scope: p.scope,
+      scopeLabel: tr(p.scope === 'global' ? 'pl.scope.global' : 'pl.scope.project'),
+      permissions: p.permissions.map((perm) => permissionLabel(perm, tr)),
+      updateLabel,
       name: p.name ?? p.id,
       meta: metaOf(p, tr),
       counts: countsOf(p, tr),

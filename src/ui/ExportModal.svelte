@@ -38,6 +38,15 @@
   } from './export';
   import type { Mp4AudioCodec } from '../exporters/mp4-sink';
   import { tr } from '../i18n/index.svelte';
+  import { resolveLabel } from '../i18n/label';
+  import PluginParamForm from './plugins/PluginParamForm.svelte';
+  import { runPluginExporter, supportsDirectoryExport } from './plugins/plugin-export';
+  import type {
+    PluginActionArg,
+    PluginActionArgs,
+    PluginExportOutputMode,
+    PluginExportPreflight,
+  } from '../plugins/api-types';
 
   interface Props {
     onclose: () => void;
@@ -189,6 +198,89 @@
     }
     return opts;
   });
+
+  /* ------------------------------------------------------------ 插件导出（v5） */
+  const pluginExporters = $derived.by(() => {
+    void appState.pluginRevision;
+    return appState.plugins.exportersFor(appState.activeProjectId);
+  });
+  let selectedExporterKey = $state('');
+  const activeExporter = $derived.by(() => {
+    if (pluginExporters.length === 0) return null;
+    return (
+      pluginExporters.find((item) => `${item.pluginId}/${item.exporter.id}` === selectedExporterKey) ??
+      pluginExporters[0]!
+    );
+  });
+  let expArgs = $state<PluginActionArgs>({});
+  let expOutputMode = $state<PluginExportOutputMode>('file');
+  let preflightBusy = $state(false);
+  let preflightResult = $state<PluginExportPreflight | null>(null);
+  let preflightError = $state<string | null>(null);
+  const canDirExport = supportsDirectoryExport();
+
+  $effect(() => {
+    const cur = activeExporter;
+    if (!cur) return;
+    const defaults: PluginActionArgs = {};
+    for (const p of cur.exporter.params) {
+      defaults[p.key] = p.type === 'checkbox' ? (p.defaultValue ? 1 : 0) : p.defaultValue;
+    }
+    expArgs = defaults;
+    const modes = cur.exporter.outputModes;
+    if (!modes.includes(expOutputMode)) {
+      expOutputMode = modes[0] === 'directory' && !canDirExport && modes.length > 1 ? modes[1]! : modes[0]!;
+    }
+    preflightResult = null;
+    preflightError = null;
+  });
+
+  const exporterOptions = $derived<SelectOption<string>[]>(
+    pluginExporters.map((item) => ({
+      value: `${item.pluginId}/${item.exporter.id}`,
+      label: resolveLabel(item.exporter.name, tr),
+    })),
+  );
+
+  const outputModeOptions = $derived<SelectOption<PluginExportOutputMode>[]>(
+    (activeExporter?.exporter.outputModes ?? ['file']).map((m) => ({
+      value: m,
+      label: tr(
+        m === 'zip'
+          ? 'pl.export.modeZip'
+          : m === 'directory'
+            ? 'pl.export.modeDirectory'
+            : 'pl.export.modeFile',
+      ),
+      disabled: m === 'directory' && !canDirExport,
+    })),
+  );
+
+  function setExpArg(key: string, value: PluginActionArg): void {
+    expArgs = { ...expArgs, [key]: value };
+    preflightResult = null;
+    preflightError = null;
+  }
+
+  async function onRunPreflight(): Promise<void> {
+    const cur = activeExporter;
+    if (!cur || preflightBusy) return;
+    preflightBusy = true;
+    preflightError = null;
+    try {
+      const r = await appState.plugins.runExporterPreflight(
+        cur.pluginId,
+        cur.exporter.id,
+        expArgs,
+        appState.activeProjectId,
+        appState.store.project,
+      );
+      if (r.ok) preflightResult = r.preflight;
+      else preflightError = r.detail;
+    } finally {
+      preflightBusy = false;
+    }
+  }
 
   /**
    * PNG 体积估算的采样结果（单帧真实 PNG 字节数）。`null` = 还没采到 / 采样失败。
@@ -456,6 +548,100 @@
         </p>
       </div>
     </div>
+
+    {#if activeExporter}
+      <div class="exp-plugin" data-testid="export-plugin-section">
+        <div class="exp-plugin-head">
+          <span class="exp-gif-title">{tr('pl.export.section')}</span>
+          {#if exporterOptions.length > 1}
+            <div class="exp-plugin-sel">
+              <Select
+                options={exporterOptions}
+                value={`${activeExporter.pluginId}/${activeExporter.exporter.id}`}
+                onchange={(v) => (selectedExporterKey = v)}
+              />
+            </div>
+          {:else}
+            <span class="exp-val">{resolveLabel(activeExporter.exporter.name, tr)}</span>
+          {/if}
+        </div>
+
+        {#if activeExporter.exporter.desc}
+          <p class="exp-plugin-desc">{resolveLabel(activeExporter.exporter.desc, tr)}</p>
+        {/if}
+
+        <PluginParamForm
+          params={activeExporter.exporter.params}
+          values={expArgs}
+          disabled={exporting}
+          onchange={setExpArg}
+        />
+
+        {#if outputModeOptions.length > 1 || (!canDirExport && activeExporter.exporter.outputModes.includes('directory'))}
+          <div class="exp-plugin-mode">
+            <span class="exp-lbl">{tr('pl.export.outputMode')}</span>
+            <div class="exp-gif-sel">
+              <Select
+                options={outputModeOptions}
+                value={expOutputMode}
+                onchange={(v) => (expOutputMode = v)}
+              />
+            </div>
+            {#if !canDirExport && activeExporter.exporter.outputModes.includes('directory')}
+              <span class="exp-audio-note">{tr('pl.export.dirUnsupported')}</span>
+            {/if}
+          </div>
+        {/if}
+
+        {#if preflightError}
+          <p class="exp-plugin-err">{preflightError}</p>
+        {:else if preflightResult}
+          <div class="exp-plugin-preflight" data-testid="export-plugin-preflight">
+            {#if preflightResult.estimatedFiles !== undefined || preflightResult.estimatedBytes !== undefined}
+              <p class="exp-audio-note">
+                {tr('pl.export.preflightEstimate', {
+                  files: preflightResult.estimatedFiles ?? 0,
+                  size: fmtSize(preflightResult.estimatedBytes ?? 0),
+                })}
+              </p>
+            {/if}
+            {#if preflightResult.warnings.length === 0}
+              <p class="exp-plugin-ok">{tr('pl.export.preflightOk')}</p>
+            {:else}
+              <ul class="exp-plugin-warns">
+                {#each preflightResult.warnings as w, i (i)}
+                  <li>{w.message}</li>
+                {/each}
+              </ul>
+            {/if}
+          </div>
+        {/if}
+
+        <div class="exp-plugin-actions">
+          {#if activeExporter.exporter.preflight}
+            <Button
+              label={tr('pl.export.preflight')}
+              variant="outline"
+              disabled={preflightBusy || exporting}
+              testid="export-plugin-preflight-btn"
+              onclick={() => void onRunPreflight()}
+            />
+          {/if}
+          <Button
+            label={tr('pl.export.run')}
+            icon="download"
+            variant="accent"
+            disabled={exporting || (expOutputMode === 'directory' && !canDirExport)}
+            testid="export-plugin-run"
+            onclick={() =>
+              void runPluginExporter(activeExporter.pluginId, activeExporter.exporter.id, expArgs, {
+                outputMode: expOutputMode,
+                suggestedName: name,
+              })}
+          />
+        </div>
+      </div>
+    {/if}
   {/if}
 </Modal>
 
@@ -641,5 +827,55 @@
   .exp-fill {
     height: 100%;
     background: var(--accent);
+  }
+  .exp-plugin {
+    margin-top: var(--sp-5);
+    padding-top: var(--sp-5);
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--sp-3);
+  }
+  .exp-plugin-head,
+  .exp-plugin-mode {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  .exp-plugin-mode .exp-lbl {
+    width: 84px;
+    flex-shrink: 0;
+  }
+  .exp-plugin-sel {
+    width: 220px;
+  }
+  .exp-plugin-sel :global(.sel) {
+    width: 100%;
+  }
+  .exp-plugin-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+  }
+  .exp-plugin-err {
+    margin: 0;
+    color: var(--danger);
+    font-size: var(--fs-xs);
+  }
+  .exp-plugin-ok {
+    margin: 0;
+    color: var(--success);
+    font-size: var(--fs-xs);
+  }
+  .exp-plugin-warns {
+    margin: 0;
+    padding-left: 1.2em;
+    color: var(--warning);
+    font-size: var(--fs-xs);
+  }
+  .exp-plugin-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--sp-2);
   }
 </style>

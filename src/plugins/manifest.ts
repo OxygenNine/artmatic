@@ -80,14 +80,19 @@ import {
   type TypoHookPhase,
   type TypoHookRun,
 } from '../typography/hook-types';
-import type {
-  PluginActionDef,
-  PluginActionParam,
-  PluginActionParamType,
-  PluginActivate,
-  PluginDockSide,
-  PluginPanelDef,
-  PluginPanelKind,
+import {
+  PLUGIN_PERMISSIONS,
+  type PluginActionDef,
+  type PluginActionParam,
+  type PluginActionParamType,
+  type PluginActivate,
+  type PluginDockSide,
+  type PluginExportOutputMode,
+  type PluginExporterDef,
+  type PluginImporterDef,
+  type PluginPanelDef,
+  type PluginPanelKind,
+  type PluginPermission,
 } from './api-types';
 
 /** 清单里的格式标记。写错一律拒收（避免把别的 JSON 当插件喂进来）。 */
@@ -103,7 +108,7 @@ export const PLUGIN_FORMAT = 'artmatic-plugin';
  * `validateManifest` 末尾）。v1 / v2 的插件是项目还没发布时的测试产物，
  * 不值得为它们写一套兼容分支与提示。
  */
-export const PLUGIN_API_VERSION = 4;
+export const PLUGIN_API_VERSION = 5;
 
 /** 每块能力从哪一版开始存在。低于它的声明**直接不解析**，不产生 issue。 */
 const MIN_VERSION = {
@@ -113,6 +118,11 @@ const MIN_VERSION = {
   activate: 3,
   /** `three` 代码池（v4）：片段可以引用插件提供的 three 程序。 */
   three: 4,
+  /** v5：声明式权限、导出器、导入器、引用型参数。 */
+  permissions: 5,
+  exporters: 5,
+  importers: 5,
+  refParams: 5,
 } as const;
 
 /* ------------------------------------------------------------- 问题码 */
@@ -168,7 +178,19 @@ export type PluginIssueCode =
   /** 动作执行时抛错（面板与 Agent 两条路共用这个码）。 */
   | 'action-failed'
   /** `activate(api)` 抛错，或返回了一个不可用的东西。 */
-  | 'activate-failed';
+  | 'activate-failed'
+  /** v5 `permissions` 结构不合法或包含未知权限。 */
+  | 'bad-permission'
+  /** v5 能力缺少对应的 `permissions` 声明（如 `exporters` 缺 `export:fs`）。 */
+  | 'missing-permission'
+  /** v5 `exporters[]` 结构不合法。 */
+  | 'bad-exporter'
+  /** v5 `importers[]` 结构不合法。 */
+  | 'bad-importer'
+  /** v5 导出器预检或执行抛错。 */
+  | 'exporter-failed'
+  /** v5 导入器执行抛错。 */
+  | 'importer-failed';
 
 export interface PluginIssue {
   code: PluginIssueCode;
@@ -251,6 +273,12 @@ export interface PluginManifest {
   actions: PluginActionDef[];
   /** 激活钩子（API v3）。每个 (插件, 工程) 实例调用一次，返回值当 dispose。 */
   activate: PluginActivate | null;
+  /** 声明式权限（API v5）。v1–v4 为空数组（沿用既有隐式兼容）。 */
+  permissions: PluginPermission[];
+  /** 导出器（API v5）。挂进 ExportModal 并共享导出互斥锁与进度条。 */
+  exporters: PluginExporterDef[];
+  /** 导入器（API v5）。按扩展名挂入导入菜单与拖拽落点。 */
+  importers: PluginImporterDef[];
 }
 
 export type ValidateResult =
@@ -657,18 +685,39 @@ function checkPanel(raw: unknown, path: string): PluginIssue | null {
   return null;
 }
 
-/** 动作参数的窄集合。`range` / `select` 的必填项在各自分支里。 */
-const ACTION_PARAM_TYPES = new Set<PluginActionParamType>(['range', 'select', 'checkbox', 'color', 'text']);
+/** 动作参数的窄集合。v5 追加引用型参数 `asset` / `clip` / `track`。 */
+const ACTION_PARAM_TYPES_V3 = new Set<PluginActionParamType>(['range', 'select', 'checkbox', 'color', 'text']);
+const ACTION_PARAM_TYPES_V5 = new Set<PluginActionParamType>([
+  'range',
+  'select',
+  'checkbox',
+  'color',
+  'text',
+  'asset',
+  'clip',
+  'track',
+]);
+const PERMISSION_SET = new Set<string>(PLUGIN_PERMISSIONS);
+const EXPORT_OUTPUT_MODES = new Set<PluginExportOutputMode>(['file', 'zip', 'directory']);
+const ASSET_REF_KINDS = new Set(['image', 'audio', 'video']);
+const CLIP_REF_KINDS = new Set(['source', 'effect', 'audio']);
+const TRACK_REF_KINDS = new Set(['visual', 'audio']);
 
-function checkActionParam(raw: unknown, path: string): PluginIssue | null {
-  if (!isObject(raw)) return { code: 'bad-action', path, detail: 'not-object' };
+function checkActionParam(
+  raw: unknown,
+  path: string,
+  apiVersion: number,
+  issueCode: 'bad-action' | 'bad-exporter' | 'bad-importer' = 'bad-action',
+): PluginIssue | null {
+  if (!isObject(raw)) return { code: issueCode, path, detail: 'not-object' };
   const key = str(raw.key);
-  if (!key) return { code: 'bad-action', path, detail: 'key' };
-  if (!normalizeLabel(raw.labelKey)) return { code: 'bad-action', path, detail: 'labelKey' };
+  if (!key) return { code: issueCode, path, detail: 'key' };
+  if (!normalizeLabel(raw.labelKey)) return { code: issueCode, path, detail: 'labelKey' };
   const type = str(raw.type);
-  if (!type) return { code: 'bad-action', path, detail: 'type' };
-  if (!ACTION_PARAM_TYPES.has(type as PluginActionParamType)) {
-    return { code: 'bad-action', path, detail: `type:${type}` };
+  if (!type) return { code: issueCode, path, detail: 'type' };
+  const allowed = apiVersion >= MIN_VERSION.refParams ? ACTION_PARAM_TYPES_V5 : ACTION_PARAM_TYPES_V3;
+  if (!allowed.has(type as PluginActionParamType)) {
+    return { code: issueCode, path, detail: `type:${type}` };
   }
   switch (type) {
     case 'range': {
@@ -678,22 +727,22 @@ function checkActionParam(raw: unknown, path: string): PluginIssue | null {
       const max = num(raw.max);
       const step = num(raw.step);
       const def = num(raw.defaultValue);
-      if (min === null) return { code: 'bad-action', path, detail: 'min' };
-      if (max === null || max <= min) return { code: 'bad-action', path, detail: 'max' };
-      if (step === null || step <= 0) return { code: 'bad-action', path, detail: 'step' };
+      if (min === null) return { code: issueCode, path, detail: 'min' };
+      if (max === null || max <= min) return { code: issueCode, path, detail: 'max' };
+      if (step === null || step <= 0) return { code: issueCode, path, detail: 'step' };
       if (def === null || def < min || def > max) {
-        return { code: 'bad-action', path, detail: 'defaultValue' };
+        return { code: issueCode, path, detail: 'defaultValue' };
       }
       return null;
     }
     case 'select': {
-      if (str(raw.defaultValue) === null) return { code: 'bad-action', path, detail: 'defaultValue' };
+      if (str(raw.defaultValue) === null) return { code: issueCode, path, detail: 'defaultValue' };
       if (!Array.isArray(raw.options) || raw.options.length === 0) {
-        return { code: 'bad-action', path, detail: 'options' };
+        return { code: issueCode, path, detail: 'options' };
       }
       for (const [i, o] of raw.options.entries()) {
         if (!isObject(o) || str(o.value) === null || !normalizeLabel(o.labelKey)) {
-          return { code: 'bad-action', path: `${path}.options[${i}]`, detail: 'option' };
+          return { code: issueCode, path: `${path}.options[${i}]`, detail: 'option' };
         }
       }
       return null;
@@ -701,21 +750,45 @@ function checkActionParam(raw: unknown, path: string): PluginIssue | null {
     case 'checkbox': {
       const def = num(raw.defaultValue);
       if (def === null || (def !== 0 && def !== 1)) {
-        return { code: 'bad-action', path, detail: 'defaultValue' };
+        return { code: issueCode, path, detail: 'defaultValue' };
       }
       return null;
     }
     case 'color': {
-      if (str(raw.defaultValue) === null) return { code: 'bad-action', path, detail: 'defaultValue' };
+      if (str(raw.defaultValue) === null) return { code: issueCode, path, detail: 'defaultValue' };
       return null;
     }
     case 'text': {
-      if (typeof raw.defaultValue !== 'string') return { code: 'bad-action', path, detail: 'defaultValue' };
+      if (typeof raw.defaultValue !== 'string') return { code: issueCode, path, detail: 'defaultValue' };
       if (raw.maxLength !== undefined && num(raw.maxLength) === null) {
-        return { code: 'bad-action', path, detail: 'maxLength' };
+        return { code: issueCode, path, detail: 'maxLength' };
       }
       if (raw.placeholderKey !== undefined && !normalizeLabel(raw.placeholderKey)) {
-        return { code: 'bad-action', path, detail: 'placeholderKey' };
+        return { code: issueCode, path, detail: 'placeholderKey' };
+      }
+      return null;
+    }
+    case 'asset':
+    case 'clip':
+    case 'track': {
+      if (raw.defaultValue !== undefined && typeof raw.defaultValue !== 'string') {
+        return { code: issueCode, path, detail: 'defaultValue' };
+      }
+      if (raw.required !== undefined && typeof raw.required !== 'boolean') {
+        return { code: issueCode, path, detail: 'required' };
+      }
+      if (raw.kind !== undefined) {
+        const k = str(raw.kind);
+        const okKind =
+          type === 'asset'
+            ? k !== null && ASSET_REF_KINDS.has(k)
+            : type === 'clip'
+              ? k !== null && CLIP_REF_KINDS.has(k)
+              : k !== null && TRACK_REF_KINDS.has(k);
+        if (!okKind) return { code: issueCode, path, detail: `kind:${String(raw.kind)}` };
+      }
+      if (raw.sourceType !== undefined && (type !== 'clip' || !str(raw.sourceType))) {
+        return { code: issueCode, path, detail: 'sourceType' };
       }
       return null;
     }
@@ -724,31 +797,253 @@ function checkActionParam(raw: unknown, path: string): PluginIssue | null {
   }
 }
 
+/** 校验并归一化参数表（动作 / 导出器 / 导入器共用）。 */
+function checkActionParamList(
+  raw: unknown,
+  path: string,
+  apiVersion: number,
+  issueCode: 'bad-action' | 'bad-exporter' | 'bad-importer',
+): PluginIssue | null {
+  if (!Array.isArray(raw)) return { code: issueCode, path, detail: 'params' };
+  const seen = new Set<string>();
+  for (const [i, p] of raw.entries()) {
+    const issue = checkActionParam(p, `${path}[${i}]`, apiVersion, issueCode);
+    if (issue) return issue;
+    const key = (p as { key: string }).key;
+    if (seen.has(key)) return { code: issueCode, path: `${path}[${i}]`, detail: `dup-key:${key}` };
+    seen.add(key);
+  }
+  return null;
+}
+
 /**
  * 校验一个动作。
  *
  * 参数表比 `ParamDef` 窄（见 `api-types.ts`）：这些类型能无损序列化进工具
  * schema，Agent 才看得见「这个动作要什么」。
  */
-function checkAction(raw: unknown, path: string): PluginIssue | null {
+function checkAction(raw: unknown, path: string, apiVersion: number): PluginIssue | null {
   if (!isObject(raw)) return { code: 'bad-action', path, detail: 'not-object' };
   const id = str(raw.id);
   if (!id || !isValidPluginSegment(id)) {
     return { code: 'bad-action', path, detail: `id:${String(raw.id ?? '')}` };
   }
   if (!normalizeLabel(raw.name)) return { code: 'bad-action', path, detail: 'name' };
-  const params = raw.params ?? [];
-  if (!Array.isArray(params)) return { code: 'bad-action', path, detail: 'params' };
-  const seen = new Set<string>();
-  for (const [i, p] of params.entries()) {
-    const issue = checkActionParam(p, `${path}.params[${i}]`);
-    if (issue) return issue;
-    const key = (p as { key: string }).key;
-    if (seen.has(key)) return { code: 'bad-action', path: `${path}.params[${i}]`, detail: `dup-key:${key}` };
-    seen.add(key);
-  }
+  const paramIssue = checkActionParamList(raw.params ?? [], `${path}.params`, apiVersion, 'bad-action');
+  if (paramIssue) return paramIssue;
   if (typeof raw.run !== 'function') return { code: 'bad-action', path, detail: 'run' };
   return null;
+}
+
+/** 校验并归一化文件扩展名数组（统一小写且以 `.` 开头）。 */
+function normalizeExtensions(raw: unknown): string[] | null {
+  if (!Array.isArray(raw) || raw.length === 0) return null;
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const item of raw) {
+    if (typeof item !== 'string') return null;
+    const clean = item.trim().toLowerCase();
+    if (!clean || /[/\\\s]/.test(clean)) return null;
+    const ext = clean.startsWith('.') ? clean : `.${clean}`;
+    if (ext.length < 2) return null;
+    if (!seen.has(ext)) {
+      seen.add(ext);
+      out.push(ext);
+    }
+  }
+  return out.length > 0 ? out : null;
+}
+
+function normalizeOutputModes(raw: unknown): PluginExportOutputMode[] | null {
+  if (raw === undefined) return ['file'];
+  const list = typeof raw === 'string' ? [raw] : Array.isArray(raw) ? raw : null;
+  if (!list || list.length === 0) return null;
+  const out: PluginExportOutputMode[] = [];
+  const seen = new Set<PluginExportOutputMode>();
+  for (const item of list) {
+    if (typeof item !== 'string' || !EXPORT_OUTPUT_MODES.has(item as PluginExportOutputMode)) {
+      return null;
+    }
+    const mode = item as PluginExportOutputMode;
+    if (!seen.has(mode)) {
+      seen.add(mode);
+      out.push(mode);
+    }
+  }
+  return out.length > 0 ? out : null;
+}
+
+function checkPermissions(raw: unknown): { issues: PluginIssue[]; permissions: PluginPermission[] } {
+  const issues: PluginIssue[] = [];
+  const permissions: PluginPermission[] = [];
+  if (raw === undefined || raw === null) return { issues, permissions };
+  if (!Array.isArray(raw)) {
+    issues.push({ code: 'bad-permission', path: 'permissions', detail: 'not-array' });
+    return { issues, permissions };
+  }
+  const seen = new Set<PluginPermission>();
+  for (const [i, item] of raw.entries()) {
+    if (typeof item !== 'string' || !PERMISSION_SET.has(item)) {
+      issues.push({
+        code: 'bad-permission',
+        path: `permissions[${i}]`,
+        detail: String(item ?? ''),
+      });
+      continue;
+    }
+    const perm = item as PluginPermission;
+    if (!seen.has(perm)) {
+      seen.add(perm);
+      permissions.push(perm);
+    }
+  }
+  return { issues, permissions };
+}
+
+function checkExporterList(
+  raw: unknown,
+  seen: Set<string>,
+  apiVersion: number,
+  permSet: ReadonlySet<PluginPermission>,
+): { issues: PluginIssue[]; exporters: PluginExporterDef[] } {
+  const issues: PluginIssue[] = [];
+  const exporters: PluginExporterDef[] = [];
+  if (raw === undefined) return { issues, exporters };
+  if (!Array.isArray(raw)) {
+    issues.push({ code: 'bad-list', path: 'exporters' });
+    return { issues, exporters };
+  }
+  if (raw.length > 0 && !permSet.has('export:fs')) {
+    issues.push({ code: 'missing-permission', path: 'exporters', detail: 'export:fs' });
+    return { issues, exporters };
+  }
+  for (const [i, item] of raw.entries()) {
+    const at = `exporters[${i}]`;
+    if (!isObject(item)) {
+      issues.push({ code: 'bad-exporter', path: at, detail: 'not-object' });
+      continue;
+    }
+    const id = str(item.id);
+    if (!id || !isValidPluginSegment(id)) {
+      issues.push({ code: 'bad-exporter', path: at, detail: `id:${String(item.id ?? '')}` });
+      continue;
+    }
+    const name = normalizeLabel(item.name);
+    if (!name) {
+      issues.push({ code: 'bad-exporter', path: at, detail: 'name' });
+      continue;
+    }
+    const extensions = normalizeExtensions(item.extensions);
+    if (!extensions) {
+      issues.push({ code: 'bad-exporter', path: at, detail: 'extensions' });
+      continue;
+    }
+    const outputModes = normalizeOutputModes(item.outputModes);
+    if (!outputModes) {
+      issues.push({ code: 'bad-exporter', path: at, detail: 'outputModes' });
+      continue;
+    }
+    const paramIssue = checkActionParamList(item.params ?? [], `${at}.params`, apiVersion, 'bad-exporter');
+    if (paramIssue) {
+      issues.push(paramIssue);
+      continue;
+    }
+    if (item.preflight !== undefined && typeof item.preflight !== 'function') {
+      issues.push({ code: 'bad-exporter', path: at, detail: 'preflight' });
+      continue;
+    }
+    if (typeof item.run !== 'function') {
+      issues.push({ code: 'bad-exporter', path: at, detail: 'run' });
+      continue;
+    }
+    if (seen.has(id)) {
+      issues.push({ code: 'duplicate-id', path: at, detail: id });
+      continue;
+    }
+    seen.add(id);
+    exporters.push({
+      id,
+      name,
+      desc: normalizeLabel(item.desc),
+      extensions,
+      outputModes,
+      params: (item.params ?? []) as PluginActionParam[],
+      ...(typeof item.preflight === 'function'
+        ? { preflight: item.preflight as PluginExporterDef['preflight'] }
+        : {}),
+      run: item.run as PluginExporterDef['run'],
+    });
+  }
+  return { issues, exporters };
+}
+
+function checkImporterList(
+  raw: unknown,
+  seen: Set<string>,
+  apiVersion: number,
+  permSet: ReadonlySet<PluginPermission>,
+): { issues: PluginIssue[]; importers: PluginImporterDef[] } {
+  const issues: PluginIssue[] = [];
+  const importers: PluginImporterDef[] = [];
+  if (raw === undefined) return { issues, importers };
+  if (!Array.isArray(raw)) {
+    issues.push({ code: 'bad-list', path: 'importers' });
+    return { issues, importers };
+  }
+  if (raw.length > 0 && !permSet.has('import:file')) {
+    issues.push({ code: 'missing-permission', path: 'importers', detail: 'import:file' });
+    return { issues, importers };
+  }
+  for (const [i, item] of raw.entries()) {
+    const at = `importers[${i}]`;
+    if (!isObject(item)) {
+      issues.push({ code: 'bad-importer', path: at, detail: 'not-object' });
+      continue;
+    }
+    const id = str(item.id);
+    if (!id || !isValidPluginSegment(id)) {
+      issues.push({ code: 'bad-importer', path: at, detail: `id:${String(item.id ?? '')}` });
+      continue;
+    }
+    const name = normalizeLabel(item.name);
+    if (!name) {
+      issues.push({ code: 'bad-importer', path: at, detail: 'name' });
+      continue;
+    }
+    const extensions = normalizeExtensions(item.extensions);
+    if (!extensions) {
+      issues.push({ code: 'bad-importer', path: at, detail: 'extensions' });
+      continue;
+    }
+    const paramIssue = checkActionParamList(item.params ?? [], `${at}.params`, apiVersion, 'bad-importer');
+    if (paramIssue) {
+      issues.push(paramIssue);
+      continue;
+    }
+    if (item.targetProject !== undefined && typeof item.targetProject !== 'boolean') {
+      issues.push({ code: 'bad-importer', path: at, detail: 'targetProject' });
+      continue;
+    }
+    if (typeof item.run !== 'function') {
+      issues.push({ code: 'bad-importer', path: at, detail: 'run' });
+      continue;
+    }
+    if (seen.has(id)) {
+      issues.push({ code: 'duplicate-id', path: at, detail: id });
+      continue;
+    }
+    seen.add(id);
+    importers.push({
+      id,
+      name,
+      desc: normalizeLabel(item.desc),
+      extensions,
+      params: (item.params ?? []) as PluginActionParam[],
+      ...(item.targetProject === true ? { targetProject: true } : {}),
+      run: item.run as PluginImporterDef['run'],
+    });
+  }
+  return { issues, importers };
 }
 
 /** 面板与动作的 id 共用一个命名空间（面板里写的 `api.ui.openPanel(id)` 只可能是面板）。 */
@@ -795,6 +1090,7 @@ function checkPanelList(
 function checkActionList(
   raw: unknown,
   seen: Set<string>,
+  apiVersion: number,
 ): { issues: PluginIssue[]; actions: PluginActionDef[] } {
   const issues: PluginIssue[] = [];
   const actions: PluginActionDef[] = [];
@@ -805,7 +1101,7 @@ function checkActionList(
   }
   for (const [i, item] of raw.entries()) {
     const at = `actions[${i}]`;
-    const issue = checkAction(item, at);
+    const issue = checkAction(item, at, apiVersion);
     if (issue) {
       issues.push(issue);
       continue;
@@ -1038,10 +1334,32 @@ export function validateManifest(raw: unknown): ValidateResult {
   issues.push(...panelCheck.issues);
   const panels = panelCheck.panels;
 
+  const permCheck =
+    apiVersion >= MIN_VERSION.permissions ? checkPermissions(raw.permissions) : { issues: [], permissions: [] };
+  issues.push(...permCheck.issues);
+  const permissions = permCheck.permissions;
+  const permSet = new Set<PluginPermission>(permissions);
+
   const actionCheck =
-    apiVersion >= MIN_VERSION.actions ? checkActionList(raw.actions, seen) : { issues: [], actions: [] };
+    apiVersion >= MIN_VERSION.actions
+      ? checkActionList(raw.actions, seen, apiVersion)
+      : { issues: [], actions: [] };
   issues.push(...actionCheck.issues);
   const actions = actionCheck.actions;
+
+  const exporterCheck =
+    apiVersion >= MIN_VERSION.exporters
+      ? checkExporterList(raw.exporters, seen, apiVersion, permSet)
+      : { issues: [], exporters: [] };
+  issues.push(...exporterCheck.issues);
+  const exporters = exporterCheck.exporters;
+
+  const importerCheck =
+    apiVersion >= MIN_VERSION.importers
+      ? checkImporterList(raw.importers, seen, apiVersion, permSet)
+      : { issues: [], importers: [] };
+  issues.push(...importerCheck.issues);
+  const importers = importerCheck.importers;
 
   let activate: PluginActivate | null = null;
   if (
@@ -1064,6 +1382,8 @@ export function validateManifest(raw: unknown): ValidateResult {
     hooks.length === 0 &&
     panels.length === 0 &&
     actions.length === 0 &&
+    exporters.length === 0 &&
+    importers.length === 0 &&
     activate === null
   ) {
     return { ok: false, issues: [{ code: 'no-defs' }] };
@@ -1087,6 +1407,9 @@ export function validateManifest(raw: unknown): ValidateResult {
       panels,
       actions,
       activate,
+      permissions,
+      exporters,
+      importers,
     },
   };
 }

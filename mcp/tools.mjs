@@ -626,7 +626,7 @@ export const TOOLS = [
       'params / 特效参数都会用**出厂默认值**补齐，只给想改的那几个。',
     args: {
       trackId: ID('轨道'),
-      kind: F.string({ required: true, enum: ['algo', 'solid', 'image', 'video', 'text', 'subtitle', 'three', 'effect'] }),
+      kind: F.string({ required: true, enum: ['algo', 'solid', 'image', 'video', 'text', 'subtitle', 'three', 'effect', 'audio'] }),
       start: t({ required: true }),
       end: t({ required: true }),
       id: F.string({ description: '显式 id（重放脚本的前提）。省略则生成。' }),
@@ -2252,18 +2252,19 @@ export const TOOLS = [
     name: 'artmatic_plugin_install',
     kind: 'write',
     description:
-      '把试挂中的插件写进工程 plugins/。**需要用户确认**：不传 confirm 时返回 code=needs-approval，' +
-      '面板上点「安装」之后页面内会带 confirm=true 再调一次。',
+      '把试挂中的插件写进工程 plugins/ 或全局插件目录（scope:"global"）。**需要用户确认**：' +
+      '不传 confirm 时返回 code=needs-approval，面板上点「安装」之后页面内会带 confirm=true 再调一次。',
     args: {
       pluginId: F.string({ required: true }),
+      scope: F.string({ description: 'project（默认） | global' }),
       confirm: F.boolean({ description: '页面内审批后由界面传 true；MCP 客户端不要自己传。' }),
     },
   },
   {
     name: 'artmatic_plugin_list',
     kind: 'read',
-    description: '已安装插件（状态 / 条目数 / issue / 是否有草稿）。',
-    args: {},
+    description: '已安装插件（状态 / 作用域 / 权限 / 条目数 / issue / 是否有草稿）。',
+    args: { scope: F.string({ description: 'project（默认） | global' }) },
   },
   {
     name: 'artmatic_plugin_discard',
@@ -2274,8 +2275,11 @@ export const TOOLS = [
   {
     name: 'artmatic_plugin_remove',
     kind: 'write',
-    description: '摘注册表 + 删工程目录里的插件文件。',
-    args: { pluginId: F.string({ required: true }) },
+    description: '摘注册表 + 删工程目录或全局目录里的插件文件。',
+    args: {
+      pluginId: F.string({ required: true }),
+      scope: F.string({ description: 'project（默认） | global' }),
+    },
   },
   {
     name: 'artmatic_plugin_source',
@@ -2315,6 +2319,30 @@ export const TOOLS = [
     args: {
       pluginId: F.string({ required: true }),
       actionId: F.string({ required: true }),
+      args: F.actionArgs(),
+    },
+  },
+  {
+    name: 'artmatic_plugin_export_preflight',
+    kind: 'read',
+    description: '执行插件导出器预检（只读兼容性警告与文件数/体积估算）。',
+    args: {
+      pluginId: F.string({ required: true }),
+      exporterId: F.string({ required: true }),
+      args: F.actionArgs(),
+    },
+  },
+  {
+    name: 'artmatic_plugin_import',
+    kind: 'write',
+    description: '执行插件导入器（manifest v5，自动包事务）。支持 content/encoding 或本机 path。',
+    args: {
+      pluginId: F.string({ required: true }),
+      importerId: F.string({ required: true }),
+      filename: F.string({ required: true }),
+      content: F.string(),
+      encoding: F.string(),
+      path: F.string(),
       args: F.actionArgs(),
     },
   },

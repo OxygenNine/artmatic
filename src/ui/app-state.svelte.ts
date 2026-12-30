@@ -1545,6 +1545,7 @@ class AppState {
       ...(init.demo ? { demo: init.demo } : {}),
     };
     this.projects.push(p);
+    void this.plugins.bindGlobalToProject(p.id);
     if (init.activate !== false) this.activateProject(p.id);
     this.syncOpenTabs();
     return p;
@@ -1634,6 +1635,8 @@ class AppState {
     this.onProjectSwitch?.();
 
     this.activeProjectId = id;
+    // 切换工程时增量投影该工程生效的插件视图（仅对同 id 冲突项热切注册表与 Kit program）。
+    this.plugins.setActiveProject(id);
     // 打开 / 切到任何工程都离开画廊页。
     this.galleryOpen = false;
     this.subscribeActive();
@@ -1708,7 +1711,9 @@ class AppState {
 
     if (wasActive) {
       // 落在原来那个位置（删掉末尾就往前退一个）。
-      this.activeProjectId = this.projects[Math.min(i, this.projects.length - 1)]!.id;
+      const nextId = this.projects[Math.min(i, this.projects.length - 1)]!.id;
+      this.activeProjectId = nextId;
+      this.plugins.setActiveProject(nextId);
       this.subscribeActive();
       this.refreshPreview();
       this.player?.stop();

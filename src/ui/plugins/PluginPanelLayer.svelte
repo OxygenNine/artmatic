@@ -12,6 +12,7 @@
   import Modal from '../controls/Modal.svelte';
   import PluginFloatingFrame from './PluginFloatingFrame.svelte';
   import PluginPanelMount from './PluginPanelMount.svelte';
+  import PluginImportRunModal from './PluginImportRunModal.svelte';
   import { appState } from '../app-state.svelte';
   import { resolveLabel } from '../../i18n/label';
   import { tr } from '../../i18n/index.svelte';
@@ -80,6 +81,8 @@
     </div>
   </Modal>
 {/each}
+
+<PluginImportRunModal />
 
 <style>
   .modal-body {

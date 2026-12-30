@@ -32,6 +32,7 @@ import {
 import { resolveDir, writeBytesAtomic, writeStreamAtomic, type FsDirHandle } from './fs';
 import { migrateProject, type Project } from '../core/schema';
 import { parseProject, stringifyProject } from '../core/project-json';
+import { referencedPluginIds } from '../plugins/missing';
 import { formatBytes } from '../core/format';
 import { tr } from '../i18n/index.svelte';
 
@@ -72,6 +73,8 @@ export interface PackReport {
   bytes: number;
   /** 素材有台账、但拿不到字节（linked 的来源丢了）。 */
   missing: string[];
+  /** 工程引用但未打入包的插件 id（安全边界：包不携带可执行 JS）。 */
+  referencedPlugins: string[];
 }
 
 /**
@@ -196,7 +199,12 @@ export async function packProject(input: PackInput): Promise<PackReport> {
     total += a.bytes;
   }
   await writer.close();
-  return { assets: assets.length - missing.length, bytes: total, missing };
+  return {
+    assets: assets.length - missing.length,
+    bytes: total,
+    missing,
+    referencedPlugins: [...referencedPluginIds(input.project)].sort(),
+  };
 }
 
 async function* one(bytes: Uint8Array): AsyncGenerator<Uint8Array> {

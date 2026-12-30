@@ -1721,7 +1721,14 @@ export class AgentSession {
                 ),
               );
             } else if (approved && pluginId) {
-              out = outcomeOf(await this.opts.control.pluginInstall(pluginId, true, this.profile));
+              out = outcomeOf(
+                await this.opts.control.pluginInstall(
+                  pluginId,
+                  true,
+                  this.profile,
+                  args.scope === 'global' ? 'global' : 'project',
+                ),
+              );
             }
             this.ensureCurrent(generation);
           }

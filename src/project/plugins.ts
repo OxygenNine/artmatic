@@ -65,15 +65,13 @@ export function isDisabledPluginFileName(name: string): boolean {
 }
 
 /**
- * 读出 `plugins/` 下的全部插件文件。
+ * 直接从指定的插件目录句柄读取全部插件文件（不拼 `plugins/` 子目录）。
  *
- * 逐个 try/catch：某个文件读不出来（权限、坏扇区、写到一半断电）只记一条，
- * 其余的照常返回。目录本身不存在时返回空集 —— 那是**正常状态**
- * （从没导入过插件的工程）。
+ * 供应用级全局插件目录（桌面壳直接准入 `userData/plugins`，不暴露整个 `userData`）
+ * 与工程目录（先经 `pluginsDir(projectDir)`）共用同一套读取与容错逻辑。
  */
-export async function readPluginFiles(dir: FsDirHandle): Promise<ReadPluginsResult> {
+export async function readPluginFilesFromDir(pdir: FsDirHandle | null): Promise<ReadPluginsResult> {
   const out: ReadPluginsResult = { files: [], disabled: [], failed: [] };
-  const pdir = await pluginsDir(dir, false);
   if (!pdir) return out;
 
   let entries;
@@ -98,11 +96,29 @@ export async function readPluginFiles(dir: FsDirHandle): Promise<ReadPluginsResu
       out.failed.push({ name: entry.name, detail: errText(e) });
     }
   }
-  // 目录项顺序由文件系统给，各平台不一致 —— 排序让「同一工程两次打开」的
-  // 加载顺序稳定（插件之间没有依赖，但日志与 issue 顺序要可复现）。
   out.files.sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
   out.disabled.sort();
   return out;
+}
+
+/**
+ * 读出 `plugins/` 下的全部插件文件。
+ *
+ * 逐个 try/catch：某个文件读不出来（权限、坏扇区、写到一半断电）只记一条，
+ * 其余的照常返回。目录本身不存在时返回空集 —— 那是**正常状态**
+ * （从没导入过插件的工程）。
+ */
+export async function readPluginFiles(dir: FsDirHandle): Promise<ReadPluginsResult> {
+  return readPluginFilesFromDir(await pluginsDir(dir, false));
+}
+
+/** 直接在插件目录句柄内按文件名原子写入。 */
+export async function writePluginFileInDir(
+  pdir: FsDirHandle,
+  fileName: string,
+  bytes: Uint8Array,
+): Promise<void> {
+  await writeBytesAtomic(pdir, fileName, bytes, { verify: true });
 }
 
 /**
@@ -117,7 +133,7 @@ export async function writePluginFileByName(
   bytes: Uint8Array,
 ): Promise<void> {
   const pdir = await resolveDir(dir, [PLUGINS_DIR], true);
-  await writeBytesAtomic(pdir, fileName, bytes, { verify: true });
+  await writePluginFileInDir(pdir, fileName, bytes);
 }
 
 /** 把一个插件写进 `plugins/<id>.js`。 */
@@ -125,15 +141,8 @@ export async function writePluginFile(dir: FsDirHandle, pluginId: string, bytes:
   await writePluginFileByName(dir, pluginFileName(pluginId), bytes);
 }
 
-/**
- * 按文件名读一个插件文件。返回 null = 目录 / 文件不存在。
- *
- * 不存在**不是错误**：Agent 的 `plugin_view` 既要能看已安装的插件，也要能看
- * 只在内存里试挂过的草稿 —— 后者本来就没有文件，空白回答比抛错更有用。
- * 停用的插件（`.js.disabled`）也能读：源码没变，只是不挂载。
- */
-export async function readPluginFileByName(dir: FsDirHandle, fileName: string): Promise<Uint8Array | null> {
-  const pdir = await pluginsDir(dir, false);
+/** 直接从插件目录句柄内按文件名读取（缺失返回 null）。 */
+export async function readPluginFileInDir(pdir: FsDirHandle | null, fileName: string): Promise<Uint8Array | null> {
   if (!pdir) return null;
   try {
     const fh = await pdir.openFile(fileName, { create: false });
@@ -144,21 +153,44 @@ export async function readPluginFileByName(dir: FsDirHandle, fileName: string): 
   }
 }
 
-/** 删掉 `plugins/` 下的某个文件。文件不存在算成功（幂等）。 */
-export async function removePluginFileByName(dir: FsDirHandle, fileName: string): Promise<void> {
-  const pdir = await pluginsDir(dir, false);
+/**
+ * 按文件名读一个插件文件。返回 null = 目录 / 文件不存在。
+ *
+ * 不存在**不是错误**：Agent 的 `plugin_view` 既要能看已安装的插件，也要能看
+ * 只在内存里试挂过的草稿 —— 后者本来就没有文件，空白回答比抛错更有用。
+ * 停用的插件（`.js.disabled`）也能读：源码没变，只是不挂载。
+ */
+export async function readPluginFileByName(dir: FsDirHandle, fileName: string): Promise<Uint8Array | null> {
+  return readPluginFileInDir(await pluginsDir(dir, false), fileName);
+}
+
+/** 直接在插件目录句柄内幂等删除文件。 */
+export async function removePluginFileInDir(pdir: FsDirHandle | null, fileName: string): Promise<void> {
   if (!pdir) return;
   try {
     await pdir.remove(fileName);
   } catch (e) {
-    // 不存在的文件不是错误：用户可能已经在资源管理器里删掉了。
     if (!isMissing(e)) throw e;
   }
+}
+
+/** 删掉 `plugins/` 下的某个文件。文件不存在算成功（幂等）。 */
+export async function removePluginFileByName(dir: FsDirHandle, fileName: string): Promise<void> {
+  await removePluginFileInDir(await pluginsDir(dir, false), fileName);
 }
 
 /** 删掉 `plugins/<id>.js`。 */
 export async function removePluginFile(dir: FsDirHandle, pluginId: string): Promise<void> {
   await removePluginFileByName(dir, pluginFileName(pluginId));
+}
+
+/** 直接在插件目录句柄内安全重命名（先原子写新名再删旧名）。 */
+export async function renamePluginFileInDir(pdir: FsDirHandle | null, from: string, to: string): Promise<void> {
+  if (!pdir) return;
+  const fh = await pdir.openFile(from, { create: false });
+  const bytes = await (await fh.get()).readBytes();
+  await writePluginFileInDir(pdir, to, bytes);
+  await removePluginFileInDir(pdir, from);
 }
 
 /**
@@ -169,12 +201,7 @@ export async function removePluginFile(dir: FsDirHandle, pluginId: string): Prom
  * 旧文件（无害，下次打开会照常加载），而不是两边都没有。
  */
 export async function renamePluginFile(dir: FsDirHandle, from: string, to: string): Promise<void> {
-  const pdir = await pluginsDir(dir, false);
-  if (!pdir) return;
-  const fh = await pdir.openFile(from, { create: false });
-  const bytes = await (await fh.get()).readBytes();
-  await writePluginFileByName(dir, to, bytes);
-  await removePluginFileByName(dir, from);
+  await renamePluginFileInDir(await pluginsDir(dir, false), from, to);
 }
 
 /**

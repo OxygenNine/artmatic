@@ -1,29 +1,12 @@
 /**
  * plugin-commands.ts — 插件**唯一**的写入口：命令名 → 控制平面方法。
  *
- * ## 为什么是白名单而不是「给个 store 句柄」
- *
- * 插件要「控制排版编辑器」，但它不能自己改 `project`：
- *  - 撤销栈只认 `store.commit`，裸改之后 Ctrl+Z 会把工程退回到一个**从未存在过**
- *    的状态（撤销的是别人那一笔）；
- *  - 脏标记（`docVersion`）不会前进，用户以为没改，关闭时不提示保存；
- *  - `coerceDocument` 是文档唯一校验处，绕过它等于允许插件写出一份打不开的工程。
- *
- * 所以写操作一律映射到控制平面的既有方法：校验前置、`beforeWrite()`、一笔撤销、
- * 与 Agent 工具**同一份实现**。这里只做「参数形状 → 方法参数」的翻译。
- *
- * ## 名字与形状
- *
  * 命令名与 Agent 工具同名（`typo_add_element` / `set_params` …），参数形状也一致
  * —— 插件作者与模型看的是同一套文档。两个命名空间：排版（`PLUGIN_COMMANDS`）
- * 与时间轴（`PLUGIN_TIMELINE_COMMANDS`）。**加一条命令**要同时改三处：
- * `plugins/api-types.ts` 的清单、本文件的映射与参数表、`agent/plugin-spec.ts`。
- * `tests/unit/plugin-commands.test.ts` 会断言两张表与工具表对得上。
+ * 与时间轴（`PLUGIN_TIMELINE_COMMANDS`）。`tests/unit/plugin-commands.test.ts`
+ * 断言两张表与 `src/agent/tools.ts` 对齐。
  *
- * ## 失败
- *
- * **抛 `Error`**（消息来自 `ControlError.message`）。调用方是插件自己的代码，
- * 它需要一条能显示在面板上的原因；静默吞掉会让「点了没反应」变成唯一线索。
+ * 失败一律抛 `Error`（消息来自 `ControlError.message`）。
  */
 
 import type { AgentControlPlane } from '../../agent/control-plane';
@@ -60,6 +43,13 @@ export async function runPluginCommand(
       return unwrap(
         await control.addTypographyElement(clipArg(args), asRecord(args.element) as never),
       );
+    case 'typo_add_elements':
+      return unwrap(
+        await control.addTypographyElements(
+          clipArg(args),
+          (Array.isArray(args.elements) ? args.elements : []) as never,
+        ),
+      );
     case 'typo_update_element':
       return unwrap(
         await control.updateTypographyElement(
@@ -68,10 +58,16 @@ export async function runPluginCommand(
           asRecord(args.patch) as never,
         ),
       );
+    case 'typo_update_elements':
+      return unwrap(
+        await control.updateTypographyElements(
+          clipArg(args),
+          (Array.isArray(args.updates) ? args.updates : []) as never,
+        ),
+      );
     case 'typo_remove_element':
       return unwrap(await control.removeTypographyElement(clipArg(args), String(args.elementId ?? '')));
     case 'typo_set_canvas_size': {
-      // 形状与 Agent 工具一致：`size: { w, h }`（不是两个平铺的键）。
       const size = asRecord(args.size);
       return unwrap(
         await control.setTypographyCanvasSize(
@@ -86,12 +82,56 @@ export async function runPluginCommand(
         await control.setTypographyTheme(
           clipArg(args),
           typeof args.theme === 'string' ? args.theme : null,
-          // 三档（clip / default / project）的判据只有一处：`agent/typography.ts`
           typo.themeScopeOf(args.scope),
         ),
       );
+    case 'typo_set_animation':
+      return unwrap(
+        await control.setTypographyAnimation(
+          clipArg(args),
+          String(args.elementId ?? ''),
+          args.animation ?? null,
+          args.mode === 'add' ? 'add' : 'replace',
+        ),
+      );
+    case 'typo_set_camera':
+      return unwrap(
+        await control.setTypographyCamera(
+          clipArg(args),
+          (args.camera === null ? null : asRecord(args.camera)) as never,
+        ),
+      );
+    case 'typo_set_camera_animation':
+      return unwrap(
+        await control.setTypographyCameraAnimation(
+          clipArg(args),
+          String(args.channel ?? '') as never,
+          (Array.isArray(args.keys) ? args.keys : args.keys === null ? null : []) as never,
+        ),
+      );
+    case 'typo_layout':
+      return unwrap(
+        await control.layoutTypography(clipArg(args), {
+          op: String(args.op ?? '') as never,
+          ...(typeof args.axis === 'string' ? { axis: args.axis as never } : {}),
+          ...(typeof args.target === 'string' ? { target: args.target as never } : {}),
+          ...(Array.isArray(args.elementIds) ? { elementIds: args.elementIds.map(String) } : {}),
+          ...(typeof args.cols === 'number' ? { cols: args.cols } : {}),
+          ...(typeof args.rows === 'number' ? { rows: args.rows } : {}),
+          ...(typeof args.gap === 'number' ? { gap: args.gap } : {}),
+          ...(typeof args.margin === 'number' ? { margin: args.margin } : {}),
+        }),
+      );
+    case 'typo_reorder_element':
+      return unwrap(
+        await control.reorderTypographyElement(
+          clipArg(args),
+          String(args.elementId ?? ''),
+          String(args.op ?? '') as never,
+          typeof args.index === 'number' ? args.index : undefined,
+        ),
+      );
     default: {
-      // 穷尽性检查：`PLUGIN_COMMANDS` 多一条而这里没分支时编译报错。
       const never: never = name;
       throw new Error(`unknown command: ${String(never)}`);
     }
@@ -101,10 +141,17 @@ export async function runPluginCommand(
 /** 每条命令的必需参数键。给 Agent 工具描述与 `plugin-spec.ts` 共用一份。 */
 export const PLUGIN_COMMAND_ARGS: Record<PluginCommandName, { required: string[]; optional: string[] }> = {
   typo_add_element: { required: ['element'], optional: ['clipId'] },
+  typo_add_elements: { required: ['elements'], optional: ['clipId'] },
   typo_update_element: { required: ['elementId', 'patch'], optional: ['clipId'] },
+  typo_update_elements: { required: ['updates'], optional: ['clipId'] },
   typo_remove_element: { required: ['elementId'], optional: ['clipId'] },
   typo_set_canvas_size: { required: ['size'], optional: ['clipId', 'scaleContent'] },
   typo_set_theme: { required: [], optional: ['clipId', 'theme', 'scope'] },
+  typo_set_animation: { required: ['elementId'], optional: ['clipId', 'animation', 'mode'] },
+  typo_set_camera: { required: ['camera'], optional: ['clipId'] },
+  typo_set_camera_animation: { required: ['channel', 'keys'], optional: ['clipId'] },
+  typo_layout: { required: ['op'], optional: ['clipId', 'axis', 'target', 'elementIds', 'cols', 'rows', 'gap', 'margin'] },
+  typo_reorder_element: { required: ['elementId', 'op'], optional: ['clipId', 'index'] },
 };
 
 /* --------------------------------------------------------------- 时间轴 */
@@ -122,6 +169,19 @@ function asScalars(v: unknown, what: string): Record<string, number | string> {
   for (const [k, x] of Object.entries(rec)) {
     if (typeof x !== 'number' && typeof x !== 'string') {
       throw new Error(`${what}.${k}: expected number or string`);
+    }
+    out[k] = x;
+  }
+  return out;
+}
+
+/** `Record<string, number>`；供转场参数校验。 */
+function asNumbers(v: unknown, what: string): Record<string, number> {
+  const rec = asRecord(v);
+  const out: Record<string, number> = {};
+  for (const [k, x] of Object.entries(rec)) {
+    if (typeof x !== 'number' || !Number.isFinite(x)) {
+      throw new Error(`${what}.${k}: expected finite number`);
     }
     out[k] = x;
   }
@@ -170,6 +230,128 @@ export async function runPluginTimelineCommand(
           args.params === undefined ? undefined : asScalars(args.params, 'params'),
         ),
       );
+    case 'add_track':
+      return unwrap(
+        await control.addTrack(
+          args.kind === 'audio' ? 'audio' : 'visual',
+          typeof args.name === 'string' ? args.name : undefined,
+          typeof args.index === 'number' ? args.index : undefined,
+        ),
+      );
+    case 'remove_track':
+      return unwrap(await control.removeTrack(String(args.trackId ?? '')));
+    case 'add_clip':
+      return unwrap(
+        await control.addClip(String(args.trackId ?? ''), {
+          kind: args.kind as never,
+          start: Number(args.start),
+          end: Number(args.end),
+          ...(typeof args.id === 'string' ? { id: args.id } : {}),
+          ...(typeof args.label === 'string' ? { label: args.label } : {}),
+          ...(typeof args.generator === 'string' ? { generator: args.generator } : {}),
+          ...(args.params ? { params: asScalars(args.params, 'params') } : {}),
+          ...(typeof args.color === 'string' ? { color: args.color } : {}),
+          ...(typeof args.assetId === 'string' ? { assetId: args.assetId } : {}),
+          ...(typeof args.srcIn === 'number' ? { srcIn: args.srcIn } : {}),
+          ...(typeof args.speed === 'number' ? { speed: args.speed } : {}),
+          ...(args.doc !== undefined ? { doc: args.doc as never } : {}),
+          ...(typeof args.text === 'string' ? { text: args.text } : {}),
+          ...(args.subtitleStyle !== undefined ? { subtitleStyle: args.subtitleStyle as never } : {}),
+          ...(typeof args.code === 'string' ? { code: args.code } : {}),
+          ...(args.ref !== undefined ? { ref: args.ref as never } : {}),
+          ...(typeof args.blend === 'string' ? { blend: args.blend as never } : {}),
+          ...(typeof args.opacity === 'number' ? { opacity: args.opacity } : {}),
+          ...(typeof args.fit === 'string' ? { fit: args.fit as never } : {}),
+          ...(typeof args.fadeSec === 'number' ? { fadeSec: args.fadeSec } : {}),
+        }),
+      );
+    case 'add_effect_clip':
+      return unwrap(
+        await control.addEffectClip(String(args.trackId ?? ''), {
+          start: Number(args.start),
+          end: Number(args.end),
+          ...(Array.isArray(args.chain) ? { chain: args.chain as never } : {}),
+          ...(typeof args.label === 'string' ? { label: args.label } : {}),
+          ...(typeof args.fadeSec === 'number' ? { fadeSec: args.fadeSec } : {}),
+          ...(typeof args.affectDepth === 'number' ? { affectDepth: args.affectDepth } : {}),
+          ...(typeof args.boundClipId === 'string' ? { boundClipId: args.boundClipId } : {}),
+        }),
+      );
+    case 'remove_clip':
+      return unwrap(await control.removeClip(needClipId(args)));
+    case 'move_clip':
+      return unwrap(
+        await control.moveClip(
+          needClipId(args),
+          String(args.targetTrackId ?? ''),
+          Number(args.newStart),
+        ),
+      );
+    case 'resize_clip':
+      return unwrap(
+        await control.resizeClip(
+          needClipId(args),
+          args.edge === 'start' ? 'start' : 'end',
+          Number(args.time),
+        ),
+      );
+    case 'add_effect':
+      return unwrap(
+        await control.addEffect(
+          needClipId(args),
+          String(args.defId ?? ''),
+          args.values === undefined ? undefined : asScalars(args.values, 'values'),
+          typeof args.index === 'number' ? args.index : undefined,
+          typeof args.enabled === 'boolean' ? args.enabled : undefined,
+        ),
+      );
+    case 'remove_effect':
+      return unwrap(await control.removeEffect(needClipId(args), Number(args.chainIndex)));
+    case 'set_curve':
+      return unwrap(
+        await control.setCurve(
+          needClipId(args),
+          String(args.param ?? ''),
+          (args.curve === undefined ? null : args.curve) as never,
+        ),
+      );
+    case 'set_beat_marks':
+      return unwrap(
+        await control.setBeatMarks(
+          Array.isArray(args.marks) ? args.marks.map(Number) : [],
+        ),
+      );
+    case 'edit_sections':
+      return unwrap(
+        await control.editSections({
+          op: String(args.op ?? ''),
+          ...(typeof args.sectionId === 'string' ? { sectionId: args.sectionId } : {}),
+          ...(typeof args.start === 'number' ? { start: args.start } : {}),
+          ...(typeof args.at === 'number' ? { at: args.at } : {}),
+          ...(typeof args.name === 'string' ? { name: args.name } : {}),
+        } as never),
+      );
+    case 'set_project':
+      return unwrap(
+        await control.setProject({
+          ...(typeof args.name === 'string' ? { name: args.name } : {}),
+          ...(typeof args.fps === 'number' ? { fps: args.fps } : {}),
+          ...(args.resolution !== undefined ? { resolution: asRecord(args.resolution) as never } : {}),
+          ...(typeof args.duration === 'number' ? { duration: args.duration } : {}),
+          ...(args.beatGrid !== undefined ? { beatGrid: asRecord(args.beatGrid) as never } : {}),
+          ...(typeof args.overlapBehavior === 'string' ? { overlapBehavior: args.overlapBehavior as never } : {}),
+        }),
+      );
+    case 'set_transition':
+      return unwrap(
+        await control.setTransition(
+          needClipId(args),
+          String(args.defId ?? ''),
+          Number(args.duration),
+          args.values === undefined ? undefined : asNumbers(args.values, 'values'),
+          args.side === 'in' ? 'in' : 'out',
+        ),
+      );
     default: {
       const never: never = name;
       throw new Error(`unknown timeline command: ${String(never)}`);
@@ -185,4 +367,42 @@ export const PLUGIN_TIMELINE_COMMAND_ARGS: Record<
   set_params: { required: ['clipId', 'target'], optional: ['chainIndex', 'params', 'enabled', 'mask'] },
   set_clip_props: { required: ['clipId', 'patch'], optional: [] },
   set_generator: { required: ['clipId', 'generator'], optional: ['params'] },
+  add_track: { required: ['kind'], optional: ['name', 'index'] },
+  remove_track: { required: ['trackId'], optional: [] },
+  add_clip: {
+    required: ['trackId', 'kind', 'start', 'end'],
+    optional: [
+      'id',
+      'label',
+      'generator',
+      'params',
+      'color',
+      'assetId',
+      'srcIn',
+      'speed',
+      'doc',
+      'text',
+      'subtitleStyle',
+      'code',
+      'ref',
+      'blend',
+      'opacity',
+      'fit',
+      'fadeSec',
+    ],
+  },
+  add_effect_clip: {
+    required: ['trackId', 'start', 'end'],
+    optional: ['chain', 'label', 'fadeSec', 'affectDepth', 'boundClipId'],
+  },
+  remove_clip: { required: ['clipId'], optional: [] },
+  move_clip: { required: ['clipId', 'targetTrackId', 'newStart'], optional: [] },
+  resize_clip: { required: ['clipId', 'edge', 'time'], optional: [] },
+  add_effect: { required: ['clipId', 'defId'], optional: ['values', 'index', 'enabled'] },
+  remove_effect: { required: ['clipId', 'chainIndex'], optional: [] },
+  set_curve: { required: ['clipId', 'param'], optional: ['curve'] },
+  set_beat_marks: { required: ['marks'], optional: [] },
+  edit_sections: { required: ['op'], optional: ['sectionId', 'start', 'at', 'name'] },
+  set_project: { required: [], optional: ['name', 'fps', 'resolution', 'duration', 'beatGrid', 'overlapBehavior'] },
+  set_transition: { required: ['clipId', 'defId', 'duration'], optional: ['values', 'side'] },
 };

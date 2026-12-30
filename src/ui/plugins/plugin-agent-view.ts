@@ -1,24 +1,36 @@
 /**
  * plugin-agent-view.ts — `LoadedPlugin` → `AgentLoadedPlugin` 的**形状翻译**。
- *
- * 为什么需要这一层：插件清单里的 `name` / `labelKey` 是 `Label`（运行期字符串，
- * 可能是 `{ text }`），而 Agent 面要的是已经翻好的纯字符串 —— 模型不解析
- * `Label`，也不会自己去查 i18n。两边**结构不同**（不是「多一个字段」），
- * 所以只能在装配点转一次。
- *
- * `AgentPluginHost` 的 `list()` / `get()` 由 `app-boot.ts` 用这里的函数包一层；
- * `plugins/` 自身不 import `agent/`（依赖方向），`agent/` 也不 import `plugins/`
- * （结构类型）—— 翻译发生在 `ui/`，正是两边都能看见的那一层。
  */
 
 import { resolveLabel } from '../../i18n/label';
 import { tr } from '../../i18n/index.svelte';
 import type { LoadedPlugin } from '../../plugins/host';
+import type { PluginActionParam } from '../../plugins/api-types';
 import type {
   AgentLoadedPlugin,
+  AgentPluginActionParamView,
   AgentPluginActionView,
+  AgentPluginExporterView,
+  AgentPluginImporterView,
   AgentPluginPanelView,
 } from '../../agent/types';
+
+function paramView(p: PluginActionParam): AgentPluginActionParamView {
+  return {
+    key: p.key,
+    label: resolveLabel(p.labelKey, tr),
+    type: p.type,
+    defaultValue: p.defaultValue,
+    ...(p.min === undefined ? {} : { min: p.min }),
+    ...(p.max === undefined ? {} : { max: p.max }),
+    ...(p.options
+      ? { options: p.options.map((o) => ({ value: o.value, label: resolveLabel(o.labelKey, tr) })) }
+      : {}),
+    ...(p.kind === undefined ? {} : { kind: p.kind }),
+    ...(p.sourceType === undefined ? {} : { sourceType: p.sourceType }),
+    ...(p.required === undefined ? {} : { required: p.required }),
+  };
+}
 
 function panelView(panel: LoadedPlugin['panels'][number]): AgentPluginPanelView {
   return {
@@ -35,23 +47,39 @@ function actionView(action: LoadedPlugin['actions'][number]): AgentPluginActionV
     id: action.id,
     name: resolveLabel(action.name, tr),
     desc: action.desc ? resolveLabel(action.desc, tr) : null,
-    params: action.params.map((p) => ({
-      key: p.key,
-      label: resolveLabel(p.labelKey, tr),
-      type: p.type,
-      defaultValue: p.defaultValue,
-      ...(p.min === undefined ? {} : { min: p.min }),
-      ...(p.max === undefined ? {} : { max: p.max }),
-      ...(p.options
-        ? { options: p.options.map((o) => ({ value: o.value, label: resolveLabel(o.labelKey, tr) })) }
-        : {}),
-    })),
+    params: action.params.map(paramView),
+  };
+}
+
+function exporterView(exp: LoadedPlugin['exporters'][number]): AgentPluginExporterView {
+  return {
+    id: exp.id,
+    name: resolveLabel(exp.name, tr),
+    desc: exp.desc ? resolveLabel(exp.desc, tr) : null,
+    extensions: [...exp.extensions],
+    outputModes: [...exp.outputModes],
+    hasPreflight: typeof exp.preflight === 'function',
+    params: exp.params.map(paramView),
+  };
+}
+
+function importerView(imp: LoadedPlugin['importers'][number]): AgentPluginImporterView {
+  return {
+    id: imp.id,
+    name: resolveLabel(imp.name, tr),
+    desc: imp.desc ? resolveLabel(imp.desc, tr) : null,
+    extensions: [...imp.extensions],
+    params: imp.params.map(paramView),
+    ...(imp.targetProject === true ? { targetProject: true } : {}),
   };
 }
 
 export function agentPluginView(p: LoadedPlugin): AgentLoadedPlugin {
   return {
     id: p.id,
+    scope: p.scope,
+    apiVersion: p.apiVersion,
+    permissions: [...p.permissions],
     name: p.name,
     author: p.author,
     version: p.version,
@@ -69,6 +97,8 @@ export function agentPluginView(p: LoadedPlugin): AgentLoadedPlugin {
     })),
     panels: p.panels.map(panelView),
     actions: p.actions.map(actionView),
+    exporters: p.exporters.map(exporterView),
+    importers: p.importers.map(importerView),
     activated: p.activated,
     issues: p.issues.map((i) => ({ code: i.code, path: i.path, detail: i.detail })),
     verified: p.verified,

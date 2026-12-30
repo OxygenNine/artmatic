@@ -40,7 +40,7 @@ import { onStorageBlocked } from './project/handles';
 import { tr } from './i18n/index.svelte';
 import { pathDir } from './project/path-dir';
 import { splitRelPath, pluginFileName } from './project/layout';
-import { writePluginFile } from './project/plugins';
+import { writePluginFile, writePluginFileInDir } from './project/plugins';
 import { packProject, unpackProject } from './project/package';
 import { editorState } from './ui/typography/editor-state.svelte';
 import { outlineTextElement } from './typography/text-outline';
@@ -79,6 +79,7 @@ import { mascotStats } from './ui/mascot/squeak';
 import { createControlPlane } from './agent/index';
 import { createDemoAwareContext } from './demo/context';
 import { createPluginRuntime, setPluginControl } from './ui/plugins/plugin-bridge';
+import { openGlobalPluginsDir } from './project/global-plugins';
 import { agentPluginView } from './ui/plugins/plugin-agent-view';
 import { captureUiScreenshot } from './ui/ui-screenshot';
 import { closePanel, isPanelOpen, openPanel, panelKey } from './ui/plugins/plugin-panels';
@@ -583,12 +584,32 @@ const controlContext: ControlContext = {
     },
     threeCode: (pluginId, name) => appState.plugins.threeCode(pluginId, name),
     list: () => appState.plugins.list().map(agentPluginView),
-    markPersisted: (pluginId, fileName) => appState.plugins.markPersisted(pluginId, fileName),
+    listGlobal: () => appState.plugins.listGlobal().map(agentPluginView),
+    importGlobalBytes: (fileName, bytes) => appState.plugins.importGlobalBytes(fileName, bytes),
+    markPersisted: (pluginId, fileName, scope) =>
+      appState.plugins.markPersisted(pluginId, fileName, scope ?? 'project'),
     installedIds: () => appState.plugins.installedIds(),
     verifyNow: (pluginId) => appState.plugins.verifyNow(pluginId),
     ensureActive: (pluginId, projectKey) => appState.plugins.ensureActive(pluginId, projectKey),
     invokeAction: (pluginId, actionId, args, projectKey) =>
       appState.plugins.invokeAction(pluginId, actionId, args, projectKey),
+    runExporterPreflight: (pluginId, exporterId, args, projectKey) =>
+      appState.plugins.runExporterPreflight(
+        pluginId,
+        exporterId,
+        args,
+        projectKey,
+        appState.hasProject ? appState.store.project : null,
+      ),
+    runImporter: (pluginId, importerId, file, args, projectKey) =>
+      appState.plugins.runImporter(
+        pluginId,
+        importerId,
+        file,
+        args,
+        projectKey,
+        appState.hasProject ? appState.store.project : null,
+      ),
   }),
   getProjectKey: () => (appState.hasProject ? appState.activeProjectId : null),
   // 界面截图：DOM + snapDOM 只在 ui/ 里做（见 ui/ui-screenshot.ts）。
@@ -638,7 +659,15 @@ const controlContext: ControlContext = {
     const dir = appState.projectDir;
     if (!dir) return false;
     await writePluginFile(dir, pluginId, new TextEncoder().encode(source));
-    appState.plugins.markPersisted(pluginId, pluginFileName(pluginId));
+    appState.plugins.markPersisted(pluginId, pluginFileName(pluginId), 'project');
+    return true;
+  },
+  persistGlobalPlugin: async (pluginId, source) => {
+    const gdir = await openGlobalPluginsDir();
+    if (!gdir) return false;
+    const fileName = pluginFileName(pluginId);
+    await writePluginFileInDir(gdir, fileName, new TextEncoder().encode(source));
+    appState.plugins.markPersisted(pluginId, fileName, 'global');
     return true;
   },
   // 只读方向：`plugin_view` / `plugin_edit` 要看已安装插件的源码。
@@ -646,10 +675,14 @@ const controlContext: ControlContext = {
   readPluginSource: async (pluginId) => appState.plugins.readSource(pluginId, appState.projectDir),
   unloadPlugin: async (pluginId) => {
     // 只摘注册表与记录，不动磁盘（草稿丢弃走这条）。
-    await appState.plugins.remove(pluginId, null);
+    await appState.plugins.remove(pluginId, null, 'project');
   },
   removePlugin: async (pluginId) => {
-    await appState.plugins.remove(pluginId, appState.projectDir);
+    await appState.plugins.remove(pluginId, appState.projectDir, 'project');
+  },
+  removeGlobalPlugin: async (pluginId) => {
+    const gdir = await openGlobalPluginsDir();
+    await appState.plugins.removeGlobal(pluginId, gdir);
   },
 };
 
@@ -684,6 +717,7 @@ registerControlPlane(control);
  */
 setPluginControl(control);
 void appState.plugins.attachRuntime(createPluginRuntime());
+void openGlobalPluginsDir().then((gdir) => appState.plugins.mountGlobalFromDir(gdir));
 
 (window as unknown as Record<string, unknown>).__artmatic = {
   /**

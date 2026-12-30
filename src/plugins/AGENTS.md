@@ -116,11 +116,24 @@
   - **打开工程的挂载顺序有讲究**：插件必须在 `adoptProject` **之前**挂一次
     （引用计数用临时键 `open:<k>`），否则 `open` 钩子没有插件可用；`adoptProject`
     之后用工程 id 正式挂载，再释放临时键。放早了会卸载重导（代码执行两次）。
-  - `PLUGIN_API_VERSION = 4`；**能力按 `apiVersion` 解析**，低于引入版本的声明
-    （钩子 v2、面板 / 动作 / 激活 v3、three 代码池 v4）**整块静默忽略**，不报错、
-    不提示。v1–v3 插件全部是既有产物，不值得为它们写兼容分支与文案。
-    写**高于** 4 的版本仍然整份拒收（`bad-api-version`）——那是「用了宿主还没有
-    的能力」，半个插件挂上去最难查。
+  - `PLUGIN_API_VERSION = 5`；**能力按 `apiVersion` 解析**，低于引入版本的声明
+    （钩子 v2、面板 / 动作 / 激活 v3、three 代码池 v4、权限 / 导出器 / 导入器 / 引用型参数 v5）**整块静默忽略**，不报错、
+    不提示。写**高于** 5 的版本仍然整份拒收（`bad-api-version`）。
+  - **v5 演进要点**：
+    - **双层池（全局 + 工程覆盖）**：浏览器走 OPFS `global-plugins/`，桌面壳走受保护的
+      `userData/plugins` IPC；同 id 共存时工程副本优先，切标签页按生效视图热切注册表与
+      `Kit` program。手动保存 / 另存为时将工程引用的全局画面插件自动拷入 `<project>/plugins/`，
+      `.artmatic` 打包不打入可执行 JS（只报告 `referencedPlugins`）。
+    - **声明式权限（`permissions`）**：`timeline:write` / `typography:write` / `export:fs` /
+      `import:file`。v5 强制声明，v1–v4 沿用既有隐式兼容。`PluginImportDialog` 仅用
+      `static-peek.ts`（acorn AST）零执行预览权限。
+    - **事务与防重入**：`api.transaction(label, fn)` 基于 `CommandStack` savepoint 嵌套
+      并按 store 串行排队；`api.on(...)` 监听回调内禁止写命令或开启事务。
+    - **导出器（`exporters[]`）与导入器（`importers[]`）**：`ExportModal` 在手势内先
+      预授权目标（`file` / `zip` / `directory`）再占 `export-gate`；路径过 `sanitizeExportRelPath`；
+      `importers[]` 不劫持内置扩展名且自动包一层事务。
+    - **面板主题与引用型参数**：`PluginPanelFrame` 动态注入 `color-scheme`；
+      `api.ui.theme()` + `on('theme')` 同步主题族；`action-args.ts` 校验 `asset`/`clip`/`track`。
   - **three 代码池（v4）不是第三种 def**：它不进注册表，片段按
     `source.ref = { plugin, name }` 反查（`PluginHost.threeCode`）。四条纪律：
     ①装载时就编译（`bad-shader`），坏代码的表现是「一片空白」，用户没有任何线索；

@@ -627,11 +627,12 @@ export const WRITE_TARGETS: Record<string, (args: Record<string, unknown>) => st
     const id = argStr(a, 'pluginId') || argStr(a, 'id');
     return id ? [`plugin:${id}`] : [GLOBAL_DOMAIN];
   },
-  // 插件动作的副作用范围无法静态推断，只能按宿主粗粒度声明。
+  // 插件动作/导入器的副作用范围无法静态推断，只能按宿主粗粒度声明。
   plugin_invoke: (a) => {
     const id = argStr(a, 'pluginId') || argStr(a, 'id');
     return id ? [`plugin:${id}`] : [GLOBAL_DOMAIN];
   },
+  plugin_import: () => [GLOBAL_DOMAIN],
 
   export: GLOBAL_ONLY,
 

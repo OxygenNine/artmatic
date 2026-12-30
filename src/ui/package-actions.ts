@@ -71,6 +71,13 @@ export async function packProjectNow(): Promise<boolean> {
         }),
         'info',
       );
+    } else if (report.referencedPlugins.length) {
+      appState.flash(
+        tr('pl.flash.packPluginHint', {
+          ids: report.referencedPlugins.join('、'),
+        }),
+        'info',
+      );
     } else {
       appState.flash(tr('app.packed', { n: report.assets, size: formatBytes(report.bytes) }), 'success');
     }

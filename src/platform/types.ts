@@ -264,6 +264,11 @@ export interface NodeFs {
    * 可选：旧壳没有这条 IPC。
    */
   admitRoot?(path: string): Promise<boolean>;
+  /**
+   * 桌面壳：返回应用级全局插件目录（`userData/plugins`），确保存在并准入本会话
+   * 允许集合（受保护，不允许 `remove` 删除根自身）。旧壳缺席时退回 OPFS。
+   */
+  globalPluginsDir?(): Promise<string | null>;
   list(dir: string): Promise<NodeFsEntry[]>;
   /** 按范围读。文件不存在返回 null（不抛：IPC 会把错误名吃掉）。 */
   read(file: string, start: number, end: number): Promise<Uint8Array | null>;

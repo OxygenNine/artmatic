@@ -1608,16 +1608,27 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
 
         case 'plugin_install':
           // confirm:false → 未确认时返回 needs-approval，由面板弹确认卡。
-          return unwrap(await control.pluginInstall(String(args.pluginId ?? ''), false, profile));
+          return unwrap(
+            await (args.scope === 'global'
+              ? control.pluginInstall(String(args.pluginId ?? ''), false, profile, 'global')
+              : control.pluginInstall(String(args.pluginId ?? ''), false, profile)),
+          );
 
         case 'plugin_list':
-          return unwrap(await control.pluginList());
+          return unwrap(
+            await control.pluginList(args.scope === 'global' ? 'global' : 'project'),
+          );
 
         case 'plugin_discard':
           return unwrap(await control.pluginDiscard(String(args.pluginId ?? '')));
 
         case 'plugin_remove':
-          return unwrap(await control.pluginRemove(String(args.pluginId ?? '')));
+          return unwrap(
+            await control.pluginRemove(
+              String(args.pluginId ?? ''),
+              args.scope === 'global' ? 'global' : 'project',
+            ),
+          );
 
         case 'plugin_source':
           return unwrap(await control.pluginSource(String(args.pluginId ?? '')));
@@ -1649,6 +1660,27 @@ export function createToolExecutor(control: AgentControlPlane, deps: ExecutorDep
               String(args.actionId ?? ''),
               args.args === undefined ? undefined : (args.args as Record<string, unknown>),
             ),
+          );
+
+        case 'plugin_export_preflight':
+          return unwrap(
+            await control.pluginExportPreflight(
+              String(args.pluginId ?? ''),
+              String(args.exporterId ?? ''),
+              args.args === undefined ? undefined : (args.args as Record<string, unknown>),
+            ),
+          );
+
+        case 'plugin_import':
+          return unwrap(
+            await control.pluginImport({
+              pluginId: String(args.pluginId ?? ''),
+              importerId: String(args.importerId ?? ''),
+              filename: String(args.filename ?? ''),
+              content: String(args.content ?? ''),
+              encoding: args.encoding === 'base64' ? 'base64' : 'utf8',
+              args: args.args === undefined ? undefined : (args.args as Record<string, unknown>),
+            }),
           );
 
         /* -------------------------------------------------------- 联网检索 */

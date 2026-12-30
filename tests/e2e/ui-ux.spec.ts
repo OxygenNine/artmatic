@@ -89,10 +89,10 @@ test('首页：侧栏壳层动作可用，工程级动作禁用', async ({ page 
   await page.waitForFunction(() => (window as never as { __artmatic?: unknown }).__artmatic);
   await expect(page.getByTestId('empty-state')).toBeVisible();
 
-  for (const id of ['rail-logo', 'rail-shortcuts', 'rail-project', 'rail-settings', 'rail-lab', 'theme-toggle']) {
+  for (const id of ['rail-logo', 'rail-shortcuts', 'rail-project', 'rail-plugins', 'rail-settings', 'rail-lab', 'theme-toggle']) {
     await expect(page.getByTestId(id), `${id} 在首页应可用`).toBeEnabled();
   }
-  for (const id of ['rail-save', 'rail-media', 'rail-plugins', 'rail-agent', 'rail-export']) {
+  for (const id of ['rail-save', 'rail-media', 'rail-agent', 'rail-export']) {
     await expect(page.getByTestId(id), `${id} 在首页应禁用`).toBeDisabled();
   }
 

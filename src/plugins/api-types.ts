@@ -20,8 +20,9 @@
  */
 
 import type { Label } from '../i18n/label';
-import type { Project } from '../core/schema';
+import type { Asset, Project, SourceClip } from '../core/schema';
 import type { TypographyDocument } from '../typography/document';
+import type { ThemeFamily, ThemeMode } from '../ui/tokens';
 
 /* ------------------------------------------------------------ 只读视图 */
 
@@ -91,13 +92,21 @@ export interface PluginPanelDef {
 /* --------------------------------------------------------------- 动作 */
 
 /**
- * 动作参数的窄集合。
+ * 动作 / 导出器 / 导入器参数的窄集合。
  *
- * 比 `ParamDef` 窄是刻意的：这些类型能无损序列化进工具 schema（Agent 面要
- * 看见它们），而 `asset` / `pattern` / `bitmask` 依赖宿主控件与素材台账，
- * 留到下一轮。
+ * v5 新增三种引用型参数（`asset` / `clip` / `track`）：缺省值为 `''`，
+ * 可选 `required`（默认 false）与 `kind` / `sourceType` 过滤，非空时由
+ * `plugins/action-args.ts` 校验目标存在且类型匹配。
  */
-export type PluginActionParamType = 'range' | 'select' | 'checkbox' | 'color' | 'text';
+export type PluginActionParamType =
+  | 'range'
+  | 'select'
+  | 'checkbox'
+  | 'color'
+  | 'text'
+  | 'asset'
+  | 'clip'
+  | 'track';
 
 export interface PluginActionOption {
   value: string;
@@ -119,6 +128,12 @@ export interface PluginActionParam {
   maxLength?: number;
   /** `text` 可选。 */
   placeholderKey?: Label;
+  /** 引用型参数（`asset` / `clip` / `track`）可选过滤器。 */
+  kind?: 'image' | 'audio' | 'video' | 'source' | 'effect' | 'visual';
+  /** `clip` 可选源类型过滤。 */
+  sourceType?: SourceClip['source']['type'];
+  /** 引用型参数是否必填（空串视为缺失）。缺省 false。 */
+  required?: boolean;
 }
 
 /** 参数值：四种标量。缺省由宿主补齐，未知键在调用前拒绝。 */
@@ -142,6 +157,189 @@ export interface PluginActionDef {
   run: PluginActionRun;
 }
 
+/* ------------------------------------------------------------ 权限（v5） */
+
+/**
+ * 声明式能力权限（API v5）。
+ *
+ * 用于清单校验、运行期闸门与导入确认展示（**不构成 JS 沙箱**）。
+ * v1–v4 老插件沿用既有隐式行为；v5 插件未声明即拒绝相应能力/命令。
+ */
+export const PLUGIN_PERMISSIONS = [
+  'timeline:write',
+  'typography:write',
+  'export:fs',
+  'import:file',
+] as const;
+
+export type PluginPermission = (typeof PLUGIN_PERMISSIONS)[number];
+
+/* ----------------------------------------------------- 导出与导入（v5） */
+
+export type PluginExportOutputMode = 'file' | 'zip' | 'directory';
+
+export interface PluginExportPreflightWarning {
+  code: string;
+  message: string;
+  clipId?: string;
+}
+
+export interface PluginExportPreflight {
+  warnings: PluginExportPreflightWarning[];
+  estimatedBytes?: number;
+  estimatedFiles?: number;
+}
+
+export interface PluginExportEntry {
+  /** 包内或目录内相对路径，禁止 '..' 与绝对路径。 */
+  path: string;
+  data: Blob | Uint8Array | string;
+}
+
+export interface PluginExportOutput {
+  readonly mode: PluginExportOutputMode;
+  writeFile(name: string, data: Blob | Uint8Array | string): Promise<void>;
+  writeZip(
+    name: string,
+    entries: AsyncIterable<PluginExportEntry> | Iterable<PluginExportEntry>,
+  ): Promise<void>;
+  writeDirectory(
+    entries: AsyncIterable<PluginExportEntry> | Iterable<PluginExportEntry>,
+  ): Promise<void>;
+}
+
+export interface PluginAssetMeta {
+  readonly id: string;
+  readonly kind: Asset['kind'];
+  readonly name: string;
+  readonly size?: DeepReadonly<Asset['size']>;
+  readonly durationSec?: number;
+  readonly hasAudio?: boolean;
+}
+
+export interface PluginEvaluatedClip {
+  readonly clipId: string;
+  readonly active: boolean;
+  readonly localT: number;
+  readonly opacity: number;
+  readonly fade: number;
+  readonly transform: {
+    readonly x: number;
+    readonly y: number;
+    readonly sx: number;
+    readonly sy: number;
+    readonly rot: number;
+  };
+  readonly sourceParams: Readonly<Record<string, number | string>>;
+  readonly effects: ReadonlyArray<{
+    readonly id: string;
+    readonly defId: string;
+    readonly enabled: boolean;
+    readonly params: Readonly<Record<string, number | string>>;
+  }>;
+}
+
+export interface PluginEvaluatedTypographyElement {
+  readonly id: string;
+  readonly kind: string;
+  readonly visible: boolean;
+  readonly opacity: number;
+  readonly frame: {
+    readonly x: number;
+    readonly y: number;
+    readonly w: number;
+    readonly h: number;
+    readonly rot: number;
+  };
+}
+
+export interface PluginEvaluatedTypography {
+  readonly clipId: string;
+  readonly localT: number;
+  readonly size: { readonly w: number; readonly h: number };
+  readonly elements: ReadonlyArray<PluginEvaluatedTypographyElement>;
+}
+
+export interface PluginEvalApi {
+  curveAt(clipId: string, paramKey: string, tSec: number, baseValue?: number): number | null;
+  clipAt(clipId: string, tSec: number): PluginEvaluatedClip | null;
+  typographyAt(clipId: string, tSec: number): PluginEvaluatedTypography | null;
+}
+
+export interface PluginExportResult {
+  files?: number;
+  bytes?: number;
+  message?: string;
+}
+
+export interface PluginExportContext {
+  readonly signal: AbortSignal;
+  reportProgress(ratio: number, label?: string): void;
+  assets: {
+    meta(assetId: string): PluginAssetMeta | null;
+    readBlob(assetId: string): Promise<Blob | null>;
+  };
+  typography: {
+    rasterizeElement(
+      clipId: string,
+      elementId: string,
+      opts?: { t?: number; scale?: number; static?: boolean; size?: { w: number; h: number } },
+    ): Promise<{ blob: Blob; box: { x: number; y: number; w: number; h: number } } | null>;
+  };
+  eval: PluginEvalApi;
+  renderFrame(
+    tSec: number,
+    opts?: {
+      onlyTrackId?: string;
+      size?: { w: number; h: number };
+      replay?: boolean;
+      format?: 'png' | 'webp';
+      quality?: number;
+    },
+  ): Promise<Blob>;
+  renderVideo(
+    range: { fromSec: number; toSec: number },
+    opts?: {
+      onlyTrackId?: string;
+      size?: { w: number; h: number };
+      fps?: number;
+      bitrate?: number;
+      onProgress?: (ratio: number) => void;
+    },
+  ): Promise<Blob | null>;
+  output: PluginExportOutput;
+}
+
+export interface PluginExporterDef {
+  id: string;
+  name: Label;
+  desc: Label | null;
+  extensions: string[];
+  /** 支持的落盘目标形态，归一后至少含一项，缺省 `['file']`。 */
+  outputModes: PluginExportOutputMode[];
+  params: PluginActionParam[];
+  preflight?(
+    api: PluginApi,
+    args: PluginActionArgs,
+  ): PluginExportPreflight | Promise<PluginExportPreflight>;
+  run(
+    api: PluginApi,
+    args: PluginActionArgs,
+    ctx: PluginExportContext,
+  ): Promise<PluginExportResult | void>;
+}
+
+export interface PluginImporterDef {
+  id: string;
+  name: Label;
+  desc: Label | null;
+  extensions: string[];
+  params: PluginActionParam[];
+  /** 为 true 且前台已有工程时，导入弹窗会询问导入到当前工程或新建空白工程。 */
+  targetProject?: boolean;
+  run(api: PluginApi, file: File, args: PluginActionArgs): Promise<unknown>;
+}
+
 /* ------------------------------------------------------------ 宿主 API */
 
 /** 命令白名单。新增一条要同时改 `ui/plugins/plugin-commands.ts` 与 `agent/plugin-spec.ts`。 */
@@ -151,6 +349,14 @@ export const PLUGIN_COMMANDS = [
   'typo_remove_element',
   'typo_set_canvas_size',
   'typo_set_theme',
+  // v5 批量与编排命令（需 typography:write 权限）
+  'typo_add_elements',
+  'typo_update_elements',
+  'typo_set_animation',
+  'typo_set_camera',
+  'typo_set_camera_animation',
+  'typo_layout',
+  'typo_reorder_element',
 ] as const;
 
 export type PluginCommandName = (typeof PLUGIN_COMMANDS)[number];
@@ -158,17 +364,36 @@ export type PluginCommandName = (typeof PLUGIN_COMMANDS)[number];
 /**
  * 时间轴命令白名单（`api.timeline.command()`）。
  *
- * 与 Agent 工具同名同形状，写法与排版那组一致。三条覆盖「改片段」的现状：
- * 源参数 / 片段属性 / 换生成器。特效实例的参数走 `set_params({ target:'effect' })`。
+ * 与 Agent 工具同名同形状，写法与排版那组一致。v5 补齐高频编排命令
+ * （均需 `timeline:write` 权限，v3/v4 仅保留原有三条）。
  */
-export const PLUGIN_TIMELINE_COMMANDS = ['set_params', 'set_clip_props', 'set_generator'] as const;
+export const PLUGIN_TIMELINE_COMMANDS = [
+  'set_params',
+  'set_clip_props',
+  'set_generator',
+  // v5 高频编排命令
+  'add_track',
+  'remove_track',
+  'add_clip',
+  'add_effect_clip',
+  'remove_clip',
+  'move_clip',
+  'resize_clip',
+  'add_effect',
+  'remove_effect',
+  'set_curve',
+  'set_beat_marks',
+  'edit_sections',
+  'set_project',
+  'set_transition',
+] as const;
 
 export type PluginTimelineCommandName = (typeof PLUGIN_TIMELINE_COMMANDS)[number];
 
 export type PluginNotifyKind = 'info' | 'success' | 'error';
 
-/** 只在发生**内容变化**时触发；播放头 / 选中 / 视图切换不算（见文件头第 3 条）。 */
-export type PluginEventType = 'project' | 'typography' | 'save';
+/** 只在发生内容或主题变化时触发；播放头 / 选中 / 视图切换不算（见文件头第 3 条）。 */
+export type PluginEventType = 'project' | 'typography' | 'save' | 'theme';
 
 export interface PluginTextClip {
   clipId: string;
@@ -176,10 +401,15 @@ export interface PluginTextClip {
   name: string;
 }
 
+export interface PluginThemeInfo {
+  mode: ThemeMode;
+  family: ThemeFamily;
+}
+
 /**
  * 插件拿到的全部宿主能力。
  *
- * 这个对象是**按 (plugin, project) 一份**的：插件是工程级的，同一个插件在
+ * 这个对象是**按 (plugin, project) 一份**的：同一个插件在
  * 两个工程标签页里各有一份实例，`snapshot()` 永远只看到**自己那个工程**。
  */
 export interface PluginApi {
@@ -187,6 +417,12 @@ export interface PluginApi {
 
   /** `console` 的宿主侧收集（进插件面板的诊断，限长）。 */
   log(...args: unknown[]): void;
+
+  /**
+   * 原子事务（savepoint）：回调内所有写命令合并为一笔撤销，抛错精准回滚到本层起点。
+   * 禁止在 `api.on(...)` 监听回调内开启。
+   */
+  transaction<T>(label: string, fn: () => T | Promise<T>): Promise<T>;
 
   project: {
     /** 内容版本号（`docVersion`）。插件缓存快照时用它当判据。 */
@@ -197,6 +433,18 @@ export interface PluginApi {
     textClips(): PluginTextClip[];
   };
 
+  /** 工程素材元数据读取与受控导入（v5，`import` 需 `import:file` 权限）。 */
+  assets: {
+    list(): ReadonlyArray<PluginAssetMeta>;
+    meta(assetId: string): PluginAssetMeta | null;
+    import(
+      input: File | { name: string; data: Blob | Uint8Array; mime?: string },
+    ): Promise<PluginAssetMeta | null>;
+  };
+
+  /** 复用宿主求值逻辑（曲线 / 调制器 / 排版镜头，v5）。 */
+  eval: PluginEvalApi;
+
   typography: {
     /** 只读冻结文档；片段不存在 / 不是文本片段时 null。 */
     doc(clipId: string): PluginDocSnapshot | null;
@@ -204,16 +452,16 @@ export interface PluginApi {
     selection(): { clipId: string; elementIds: string[] } | null;
     /**
      * 受控写入。参数形状与同名 Agent 工具一致（`clipId` 可省略 = 当前文档）。
-     * **一次调用 = 一笔撤销**；校验在写之前，失败时抛错且不改文档。
+     * **一次调用 = 一笔撤销**（事务内合并）；校验在写之前，失败时抛错且不改文档。
      */
     command(name: PluginCommandName, args?: Record<string, unknown>): Promise<unknown>;
   };
 
   /**
-   * 时间轴的受控写入。`clipId` 必填（时间轴没有「当前片段」这个概念）。
+   * 时间轴的受控写入。`clipId` 视命令要求（时间轴没有「当前片段」这个概念）。
    *
    * 与 `typography.command()` 同一套纪律：参数形状 = 同名 Agent 工具，
-   * 一次调用 = 一笔撤销，校验在写之前。读用 `project.snapshot()` 找片段与
+   * 一次调用 = 一笔撤销（事务内合并），校验在写之前。读用 `project.snapshot()` 找片段与
    * 特效实例（`chain[].id` / `chainIndex`）。
    */
   timeline: {
@@ -226,6 +474,8 @@ export interface PluginApi {
     /** 切到排版页并打开这个片段。 */
     openTypography(clipId: string): void;
     notify(text: string, kind?: PluginNotifyKind): void;
+    /** 当前界面主题模式与亮暗族（供 Canvas2D 绘图同步，v5）。 */
+    theme(): PluginThemeInfo;
   };
 
   state: {
@@ -258,6 +508,11 @@ export interface PluginApiHandle {
  * `plugins/` 里不许 import `ui/`（依赖方向），所以这里只有接口：
  * 装配点在 `app-boot.ts`，实现是 `ui/plugins/plugin-bridge.ts`。
  */
+export interface PluginApiMeta {
+  apiVersion: number;
+  permissions: readonly PluginPermission[];
+}
+
 export interface PluginRuntime {
   /**
    * 为 (plugin, project) 造一份 API。工程没开 / 装配未完成时返回 null。
@@ -266,7 +521,7 @@ export interface PluginRuntime {
    * 否则 `activate(api)` 里的第一次 `api.state.get()` 永远拿到 undefined
    * （而作者会以为是自己的键名写错了）。所以宿主那边的激活也是异步的。
    */
-  createApi(pluginId: string, projectKey: string): Promise<PluginApiHandle | null>;
+  createApi(pluginId: string, projectKey: string, meta?: PluginApiMeta): Promise<PluginApiHandle | null>;
   /** 图标名是否在本版本的图标表里（决定 `unknown-meta` 警告）。 */
   hasIcon(name: string): boolean;
 }
