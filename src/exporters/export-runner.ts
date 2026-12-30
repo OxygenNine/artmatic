@@ -19,6 +19,7 @@ import { timeOf } from '../engine/clock';
 import type { Renderer } from '../engine/renderer';
 import type { Project } from '../core/schema';
 import type { FrameSink } from './frame-sink';
+import { MP4_CODEC_LADDER } from './mp4-sink';
 
 export class ExportCancelled extends Error {
   constructor() {
@@ -104,33 +105,49 @@ export async function runExport(
   const yieldEvery = Math.max(1, Math.floor(opts.yieldEvery ?? 10));
   // 「只导某轨」的渲染参数。循环外建一次，别每帧现造对象。
   const renderOpts = opts.onlyTrackId !== undefined ? { onlyTrackId: opts.onlyTrackId } : undefined;
-  const transparent = opts.transparent ?? (opts.codec === 'png' || opts.onlyTrackId !== undefined);
+  const effectiveCodec = opts.codec ?? 'png';
+  const isMp4 = (MP4_CODEC_LADDER as readonly string[]).includes(effectiveCodec);
+  const transparent =
+    opts.transparent ??
+    (effectiveCodec === 'png' || (!isMp4 && effectiveCodec !== 'gif' && opts.onlyTrackId !== undefined));
+  const wantOpaqueWebgl = !transparent && isMp4;
   // 真正会渲的帧数。进度分母必须用它 —— 用 total 的话 step > 1 时进度条
   // 永远到不了 100%（抽帧导出会"卡在 25%"然后突然结束）。
   const passes = Math.max(1, Math.ceil((to - from) / step));
 
-  const surface = renderer.exportSurface;
-  const outCanvas = surface ? surface.canvas : renderer.kit.canvas;
   const targetSize = { w, h };
+  // 不透明 MP4 优先走独立离屏 WebGL2 会话直通 VideoFrame（免 readPixels）；
+  // 创建失败时直接回退可见预览画布，不经 FBO 回读。
+  const opaque = wantOpaqueWebgl ? (renderer.createOpaqueExportSession?.(w, h, project) ?? null) : null;
+  const surface = wantOpaqueWebgl ? null : renderer.exportSurface;
+  const outCanvas = opaque ? opaque.canvas : surface ? surface.canvas : renderer.kit.canvas;
 
   // 尺寸必须先切到导出分辨率，才能把正确尺寸的 canvas 交给 sink：
   // mediabunny 的 CanvasSource 在构造时读尺寸并缓存 VideoFrame 工厂，
   // 顺序反了会产出一个错尺寸的文件且控制台无提示（见 mp4-sink.ts）。
-  // 有离屏导出面时不再占用或 resize 可见预览画布。
-  if (surface) {
+  // 有离屏会话或离屏导出面时不再占用或 resize 可见预览画布。
+  if (opaque) {
+    // 会话已按导出目标尺寸独立创建。
+  } else if (surface) {
     surface.prepare(w, h);
+    renderer.enterExportMode(targetSize);
   } else {
     renderer.setExportSize(w, h);
     renderer.onSeek();
+    renderer.enterExportMode(targetSize);
   }
-  renderer.enterExportMode(targetSize);
   try {
-    await opts.sink.configure({ w, h }, project.fps, opts.codec ?? 'png', {
+    await opts.sink.configure({ w, h }, project.fps, effectiveCodec, {
       canvas: outCanvas,
     });
-    // ADR-003 规则 ③：字体没就绪就开渲，首帧会用回落字体量度，
-    // 导出与预览不一致，而且「看起来都正常」，极难定位。
-    await renderer.prewarmFonts(project);
+    if (opaque) {
+      await opaque.prewarm?.(project);
+      await opaque.prewarmFonts(project);
+    } else {
+      // ADR-003 规则 ③：字体没就绪就开渲，首帧会用回落字体量度，
+      // 导出与预览不一致，而且「看起来都正常」，极难定位。
+      await renderer.prewarmFonts(project);
+    }
     // i 是**源帧号**（决定 t），pass 是**本次第几个被渲的帧**（决定进度与让渡）。
     // 两者在 step > 1 或指定了区间时必须分开：sink 收到的帧号仍要能对上工程时间轴。
     for (let i = from, pass = 0; i < to; i += step, pass++) {
@@ -139,11 +156,16 @@ export async function runExport(
       // 本帧的文字层预热到导出分辨率。命中缓存时是一次 Map 查询，
       // 未命中才真的光栅化 —— 静态文档整个片段只会在这里付一次代价。
       const frameStart = opts.onFrame ? performance.now() : 0;
-      await renderer.prepareFrame(project, t, targetSize);
-      if (surface) {
-        surface.renderFrame(project, t, renderOpts, transparent);
+      if (opaque) {
+        await opaque.prepareFrame(project, t);
+        opaque.renderFrame(project, t, renderOpts);
       } else {
-        renderer.renderFrame(project, t, renderOpts);
+        await renderer.prepareFrame(project, t, targetSize);
+        if (surface) {
+          surface.renderFrame(project, t, renderOpts, transparent);
+        } else {
+          renderer.renderFrame(project, t, renderOpts);
+        }
       }
       await opts.sink.submit(i, outCanvas);
       if (opts.onFrame) opts.onFrame(performance.now() - frameStart, i);
@@ -157,13 +179,16 @@ export async function runExport(
     await opts.sink.cancel?.();
     throw e;
   } finally {
-    if (surface) {
+    if (opaque) {
+      opaque.dispose();
+    } else if (surface) {
       surface.release();
+      renderer.exitExportMode();
     } else {
       renderer.clearExportSize();
       renderer.onSeek();
+      renderer.exitExportMode();
     }
-    renderer.exitExportMode();
   }
   // finalize 失败也要 cancel，否则编码器会话 / 流式写入不会释放。
   try {

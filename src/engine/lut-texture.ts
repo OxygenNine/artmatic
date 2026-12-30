@@ -19,6 +19,7 @@
 
 import type { Kit, Program } from './kit';
 import { parseCubeLut } from '../core/lut-cube';
+import type { Project } from '../core/schema';
 
 /** 取 LUT 字节：同步（已在内存）或异步（要读盘）。 */
 export type LutLoader = (assetId: string) => Uint8Array | null | Promise<Uint8Array | null>;
@@ -34,7 +35,7 @@ const MAX_ENTRIES = 4;
 export class LutTextures {
   private readonly scratchUnit: number;
   private readonly cache = new Map<string, Entry>();
-  private readonly pending = new Set<string>();
+  private readonly pending = new Map<string, Promise<void>>();
   /** 载入失败的素材（面板要据此说「这条 LUT 读不了」）。 */
   private readonly failed = new Map<string, string>();
   private clock = 0;
@@ -101,10 +102,33 @@ export class LutTextures {
     this.pending.clear();
   }
 
-  private request(assetId: string): void {
-    if (this.pending.has(assetId)) return;
-    this.pending.add(assetId);
-    void (async () => {
+  /** 预热单条 LUT 资产（导出首帧前避免先绑恒等表）。 */
+  async prewarm(assetId: string): Promise<void> {
+    if (!assetId || this.cache.has(assetId) || this.failed.has(assetId)) return;
+    await this.request(assetId);
+  }
+
+  /** 扫描工程中启用视觉轨上的特效实例并预热其 `.cube` LUT。 */
+  async prewarmProject(project: Project): Promise<void> {
+    const ids = new Set<string>();
+    for (const track of project.tracks) {
+      if (track.kind !== 'visual' || !track.enabled) continue;
+      for (const clip of track.clips) {
+        if (clip.kind !== 'effect' || clip.hidden) continue;
+        for (const inst of clip.chain) {
+          if (inst.enabled === false) continue;
+          const id = inst.values['lutAssetId'];
+          if (typeof id === 'string' && id) ids.add(id);
+        }
+      }
+    }
+    await Promise.all([...ids].map((id) => this.prewarm(id)));
+  }
+
+  private request(assetId: string): Promise<void> {
+    const existing = this.pending.get(assetId);
+    if (existing) return existing;
+    const job = (async () => {
       try {
         const bytes = await this.load(assetId);
         if (!bytes) {
@@ -128,6 +152,8 @@ export class LutTextures {
         this.pending.delete(assetId);
       }
     })();
+    this.pending.set(assetId, job);
+    return job;
   }
 
   private upload(data: Float32Array, size: number): WebGLTexture {

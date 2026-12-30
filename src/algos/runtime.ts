@@ -12,12 +12,12 @@
  * placement 层看到的是已经适配好的整帧画面。
  */
 
-import { resolveParam, type ModTable, type MusicSampler, type ResolveCtx } from '../core/modulation';
+import { modTable, resolveParam, type ModTable, type MusicSampler, type ResolveCtx } from '../core/modulation';
 import { getLimits, mbToBytes } from '../core/capacity';
 import { hashSeed } from '../core/prng';
 import { colorVec3 } from '../core/color';
 import type { BeatGrid } from '../core/time';
-import type { SourceClip } from '../core/schema';
+import type { Project, SourceClip } from '../core/schema';
 import type { Kit, Program, Target } from '../engine/kit';
 import type { SourceTexture } from '../engine/compositor';
 import type { SpectrumTextures } from '../engine/spectrum-texture';
@@ -1063,6 +1063,43 @@ export class AlgoRuntime {
       outBytes,
       budgetMB: getLimits().simStateMB,
     };
+  }
+
+  /**
+   * 导出前预热：提交工程用到的烘焙生成器请求并排入异步 `realtime` 着色器编译，
+   * 等待两者全部就绪，避免独立离屏上下文首帧缺层。
+   */
+  async prewarmProject(project: Project): Promise<void> {
+    const rbase: Omit<ResolveCtx, 'clipStart'> = {
+      grid: project.beatGrid,
+      fps: project.fps,
+      seed: project.seed,
+      mods: modTable(project.modulators),
+      music: null,
+    };
+    for (const track of project.tracks) {
+      if (track.kind !== 'visual' || !track.enabled) continue;
+      for (const clip of track.clips) {
+        if (clip.kind !== 'source' || clip.hidden || clip.source.type !== 'algo') continue;
+        const def = getGenerator(clip.source.generator);
+        if (!def) continue;
+        if (def.kind === 'bake') {
+          const bakeParams = this.evalParams(clip, def.params, clip.start, rbase);
+          const hash = cacheHash(def.id, bakeParams, def.volatile, project.seed);
+          this.bake.request(hash, def.id, bakeParams, project.seed);
+        } else if (def.kind === 'realtime') {
+          const params = this.evalParams(clip, def.params, clip.start, rbase);
+          const built = def.build?.(params);
+          this.kit.quad(
+            ALGO_HEAD + (built?.fragment ?? def.fragment),
+            built?.name ?? algoProgramName(def.id),
+            undefined,
+            { async: true },
+          );
+        }
+      }
+    }
+    await Promise.all([this.bake.waitPending(), this.kit.whenProgramsReady()]);
   }
 
   /**

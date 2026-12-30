@@ -70,6 +70,8 @@ export interface ThreeRuntime {
   bind(consumer: string): ThreeResolver;
   /** 带渲染的试跑：编译 + 建场景 + 渲一帧（不上传纹理）。给写入回执用。 */
   probe(clip: SourceClip, w: number, h: number): Promise<ThreeProbe>;
+  /** 预载 three 模块（离屏导出首帧前避免异步载入导致缺层）。 */
+  prewarm(): Promise<void>;
   /** 片段被删 / 关工程时回收它的纹理与场景资源。 */
   forget(clipId: string): void;
   /** 丢掉整个上下文（换 canvas / 关工程）。 */
@@ -634,6 +636,9 @@ export function createThreeRuntime(
        */
       const { drawCalls, filled } = sampleFrame(pw, ph);
       return { ok: true, error: null, checked: 'render', drawCalls, filled };
+    },
+    async prewarm() {
+      await ensureModule();
     },
     forget(clipId) {
       const inst = instances.get(clipId);

@@ -19,16 +19,22 @@ export interface BakedTexture {
   frontMax: number;
 }
 
+/** 跨上下文共享的 CPU 侧烘焙结果缓存（不含 GL 纹理对象）。 */
+export type BakeResultCache = Map<string, BakeResult>;
+
 interface Pending {
   hash: string;
-  resolve: (t: BakedTexture) => void;
+  promise: Promise<void>;
+  resolve: () => void;
 }
 
 export class BakeClient {
-  private worker: Worker;
+  private worker: Worker | null = null;
   private reqId = 0;
   private readonly pending = new Map<number, Pending>();
   private readonly cache = new Map<string, BakedTexture>();
+  /** CPU 侧烘焙原始字节缓存，可由主渲染核心传入以在离屏导出时免启 Worker。 */
+  readonly results: BakeResultCache;
   /** 同一键的失败是确定性的；不记下来就会每帧重发。 */
   private readonly failed = new Set<string>();
   private disposed = false;
@@ -36,15 +42,24 @@ export class BakeClient {
   constructor(
     private readonly kit: Kit,
     private readonly onReady: () => void,
+    sharedResults?: BakeResultCache,
   ) {
-    this.worker = new Worker(new URL('./bake.worker.ts', import.meta.url), { type: 'module' });
-    this.worker.onerror = (e) => {
+    this.results = sharedResults ?? new Map();
+  }
+
+  private ensureWorker(): Worker {
+    if (this.worker) return this.worker;
+    const worker = new Worker(new URL('./bake.worker.ts', import.meta.url), { type: 'module' });
+    worker.onerror = (e) => {
       console.error('[bake] worker error', e.message);
       // 崩溃时不清理，请求会永远挂在 pending；顺手把在飞的都记为失败。
-      for (const p of this.pending.values()) this.failed.add(p.hash);
+      for (const p of this.pending.values()) {
+        this.failed.add(p.hash);
+        p.resolve();
+      }
       this.pending.clear();
     };
-    this.worker.onmessage = (e: MessageEvent) => {
+    worker.onmessage = (e: MessageEvent) => {
       const msg = e.data as
         | { type: 'done'; reqId: number; result: BakeResult }
         | { type: 'error'; reqId: number; message: string };
@@ -54,30 +69,52 @@ export class BakeClient {
       if (msg.type === 'error') {
         this.failed.add(p.hash);
         console.error(`[bake] ${msg.message}`);
+        p.resolve();
+        return;
+      }
+      this.results.set(p.hash, msg.result);
+      if (this.disposed) {
+        p.resolve();
         return;
       }
       const tex = this.uploadR8(msg.result);
       this.cache.set(p.hash, tex);
-      p.resolve(tex);
+      p.resolve();
       this.onReady();
     };
+    this.worker = worker;
+    return worker;
   }
 
-  /** 请求烘焙结果：命中缓存直接返回，未命中启动 Worker 并返回 null。 */
+  /** 请求烘焙结果：命中纹理缓存或共享 CPU 缓存直接上传返回，否则懒启 Worker。 */
   request(hash: string, genId: string, params: Record<string, number | string>, seed: number): BakedTexture | null {
     if (this.disposed || this.failed.has(hash)) return null;
     const hit = this.cache.get(hash);
     if (hit) return hit;
+    const raw = this.results.get(hash);
+    if (raw) {
+      const tex = this.uploadR8(raw);
+      this.cache.set(hash, tex);
+      return tex;
+    }
     const already = [...this.pending.values()].some((p) => p.hash === hash);
     if (!already) {
       const reqId = ++this.reqId;
-      this.pending.set(reqId, {
-        hash,
-        resolve: () => {},
+      let resolve!: () => void;
+      const promise = new Promise<void>((r) => {
+        resolve = r;
       });
-      this.worker.postMessage({ type: 'bake', reqId, genId, params, seed });
+      this.pending.set(reqId, { hash, promise, resolve });
+      this.ensureWorker().postMessage({ type: 'bake', reqId, genId, params, seed });
     }
     return null;
+  }
+
+  /** 等待所有在飞的烘焙请求完成（导出首帧预热用）。 */
+  async waitPending(): Promise<void> {
+    while (this.pending.size > 0) {
+      await Promise.all([...this.pending.values()].map((p) => p.promise));
+    }
   }
 
   private uploadR8(result: BakeResult): BakedTexture {
@@ -94,8 +131,10 @@ export class BakeClient {
 
   dispose(): void {
     this.disposed = true;
-    this.worker.terminate();
+    for (const p of this.pending.values()) p.resolve();
     this.pending.clear();
+    this.worker?.terminate();
+    this.worker = null;
     for (const tex of this.cache.values()) this.kit.gl.deleteTexture(tex.tex);
     this.cache.clear();
     this.failed.clear();

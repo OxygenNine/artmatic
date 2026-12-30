@@ -54,11 +54,15 @@
   （`tests/e2e/export-gif.spec.ts` 的 `parseGif`，顺带也证明了结构合法）。
 - **纯 CPU 编码的路径要把 `yieldEvery` 调小**（GIF 传 1）：量化一帧就是几十毫秒，
   默认的「10 帧让渡一次」会让取消按钮半秒才响应。默认值 10 是给 GPU 路径定的。
-- **顺序纪律：`runExport` 里 `setExportSize` 必须早于 `configure`。**
+- **顺序纪律：`runExport` 里 `setExportSize`（或离屏导出面 / 离屏 WebGL2 会话的尺寸准备）必须早于 `configure`。**
   `configure` 需要 `opts.canvas` —— `Output` 只有 `addVideoTrack`、**没有
   `removeVideoTrack`**，而 mediabunny 的 `CanvasSource` 在**构造时**读 canvas 尺寸并缓存
   `VideoFrame` 工厂，所以不可能「先建源、事后再换 canvas」。顺序反了会产出错尺寸文件
   且控制台无提示。`Mp4Sink.configure` 会**交叉校验** `canvas.width/height` 与声明的 `size`。
+- **不透明 MP4（含单轨 `onlyTrackId` MP4）走独立离屏 WebGL2 `<canvas>` 直通**
+  （`Renderer.createOpaqueExportSession`）：避免 `readPixels` 且不碰可见预览画布；若离屏
+  上下文创建失败则回退至可见预览画布（`setExportSize`），不经 `exportSurface` 的 FBO 回读。
+  PNG、GIF 及显式 `transparent: true` 的导出继续走 `exportSurface`。
 - mediabunny 生命周期：加轨（`addVideoTrack` / `addAudioTrack`）→ `output.start()` →
   源 `.add(样本)` → `finalize()`。音频**建源 + 加轨**在 `configure`（start 前必须建好），
   灌 PCM 在第一次 `submit` 之前（`add()` 断言已 started）。灌早了报 `Output has not started`。

@@ -40,6 +40,22 @@ export interface ExportSurface {
   forget(clipId: string): void;
 }
 
+/** 不透明 MP4 专用的独立离屏 WebGL2 导出会话（直通 VideoFrame，免 readPixels）。 */
+export interface OpaqueExportSession {
+  readonly canvas: HTMLCanvasElement;
+  prewarm?(project: Project): Promise<void>;
+  prewarmFonts(project: Project): Promise<void>;
+  prepareFrame(project: Project, t: number): Promise<void>;
+  renderFrame(project: Project, t: number, opts?: BuildStackOptions): void;
+  dispose(): void;
+}
+
+export type OpaqueExportFactory = (
+  w: number,
+  h: number,
+  project: Project,
+) => OpaqueExportSession | null;
+
 export class Renderer {
   readonly kit: Kit;
   private readonly compositor: Compositor;
@@ -371,9 +387,25 @@ export class Renderer {
   private exportEnterFn: ((size?: { w: number; h: number }) => void) | null = null;
   private exportExitFn: (() => void) | null = null;
   exportSurface: ExportSurface | null = null;
+  private opaqueExportFactory: OpaqueExportFactory | null = null;
 
   setExportSurface(surface: ExportSurface | null): void {
     this.exportSurface = surface;
+  }
+
+  setOpaqueExportFactory(fn: OpaqueExportFactory | null): void {
+    this.opaqueExportFactory = fn;
+  }
+
+  /** 创建独立离屏 WebGL2 导出会话；未装配或创建失败时返回 null 以触发可见画布回退。 */
+  createOpaqueExportSession(w: number, h: number, project: Project): OpaqueExportSession | null {
+    if (!this.opaqueExportFactory) return null;
+    try {
+      return this.opaqueExportFactory(w, h, project);
+    } catch (e) {
+      console.warn('[export] failed to create offscreen WebGL2 export context; falling back to visible preview canvas', e);
+      return null;
+    }
   }
   /**
    * 把一张现成的纹理原样铺到屏幕上（**不经过 buildStack**）。

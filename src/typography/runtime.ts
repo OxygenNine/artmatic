@@ -763,7 +763,7 @@ export class TypographyRuntime {
     this.evict(MAX_RASTER_ENTRIES, mbToBytes(getLimits().textRasterMB));
   }
 
-  dispose(): void {
+  dispose(opts?: { keepBackends?: boolean }): void {
     this.disposed = true;
     for (const e of this.entries.values()) this.kit.gl.deleteTexture(e.tex);
     this.entries.clear();
@@ -772,7 +772,7 @@ export class TypographyRuntime {
     this.inflightSlots.clear();
     this.live.clear();
     this.livePrev.clear();
-    this.backends.dispose();
+    if (!opts?.keepBackends) this.backends.dispose();
   }
 
   /** 测试钩子（`overBudget` / `live` 让「预算不够」这件事可见，而不是静默缺层）。 */

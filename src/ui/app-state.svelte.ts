@@ -20,12 +20,13 @@ import {
   SCRUB_CATCHUP_BUDGET_MS,
   SCRUB_STEP_BUDGET_MS,
 } from '../algos/runtime';
+import { getGenerator } from '../algos/registry';
 import type { SourceManager } from '../engine/sources';
 import { AudioPlayer } from '../audio/player';
 import { Metronome } from '../audio/metronome';
 import { ProjectAudio } from './project-audio';
 // 源/算法/特效的装配收口在 render-core（与 lab 试炼场同一份实现）。
-import { createRenderCore } from '../render/render-core';
+import { createExportCore, createRenderCore } from '../render/render-core';
 import type { RecallService } from '../render/recall';
 import type { BakeSurface } from '../render/bake-surface';
 import type { CaptureSurface } from '../render/capture-surface';
@@ -3436,6 +3437,101 @@ class AppState {
       (size) => this.textRaster.enterExportMode(size),
       () => this.textRaster.exitExportMode(),
     );
+
+    // 不透明 MP4 专用离屏 WebGL2 会话：免 readPixels 直通 VideoFrame，不碰可见预览画布。
+    this.renderer.setOpaqueExportFactory((w, h, exportProject) => {
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = w;
+      exportCanvas.height = h;
+      const exportCore = createExportCore(exportCanvas, {
+        getProject: () => exportProject,
+        onAlgoReady: () => {},
+        spectrum: this.audio,
+        waveform: this.audio,
+        features: this.audio,
+        isAssetOffline: (id) => this.isAssetOffline(id),
+        getThreeCode: (plugin, name) => this.plugins.threeCode(plugin, name),
+        onVideoFailure: (assetId, reason) => this.noteVideoFailure(assetId, reason),
+        sharedBakeResults: core.bake.results,
+      });
+      exportCore.luts.setLoader((id) => this.assets.bytesOf(id) ?? this.assets.readAll(id));
+      exportCore.sources.setOfflineLabel(tr('pool.offline'));
+      const exportTextRaster = new TypographyRuntime(
+        exportCore.kit,
+        this.textBackends,
+        this.fonts,
+        {
+          onReady: () => {},
+          fps: () => exportProject.fps,
+          projectSeed: () => exportProject.seed,
+          scriptsEnabled: () => this.runTypoScripts,
+          isPlaying: () => false,
+        },
+      );
+      exportTextRaster.resolveImage = resolveImageAsset;
+      exportTextRaster.isImageOffline = (id) => this.isAssetOffline(id);
+      exportTextRaster.offlineLabel = tr('pool.offline');
+      exportTextRaster.customThemes = () => exportProject.customThemes ?? [];
+      exportTextRaster.defaultTheme = () => exportProject.typographyTheme;
+      exportCore.sources.setTextResolver(exportTextRaster.resolve);
+      exportTextRaster.enterExportMode({ w, h });
+      exportCore.renderer.setExportSize(w, h);
+
+      let disposed = false;
+      return {
+        canvas: exportCanvas,
+        async prewarm(p) {
+          let needsThree = false;
+          let needsLayout = false;
+          for (const track of p.tracks) {
+            if (track.kind !== 'visual' || !track.enabled) continue;
+            for (const clip of track.clips) {
+              if (clip.kind !== 'source' || clip.hidden) continue;
+              if (clip.source.type === 'three') needsThree = true;
+              else if (clip.source.type === 'layout') needsLayout = true;
+              else if (clip.source.type === 'algo') {
+                const def = getGenerator(clip.source.generator);
+                if (def?.kind === 'three') needsThree = true;
+              }
+            }
+          }
+          await Promise.all([
+            exportCore.luts.prewarmProject(p),
+            exportCore.algos.prewarmProject(p),
+            needsThree ? exportCore.three.prewarm() : Promise.resolve(),
+            needsLayout ? exportCore.layout.prewarm() : Promise.resolve(),
+          ]);
+        },
+        prewarmFonts(p) {
+          return exportTextRaster.prewarmFonts(p);
+        },
+        async prepareFrame(p, t) {
+          await exportCore.kit.whenProgramsReady();
+          await exportTextRaster.prewarmFrame(p, t, { w, h });
+          await exportCore.video.prepareProject(p, t, w);
+          await exportCore.recall.prepare(p, t, w);
+        },
+        renderFrame(p, t, renderOpts) {
+          exportCore.renderer.renderFrame(p, t, renderOpts);
+        },
+        dispose() {
+          if (disposed) return;
+          disposed = true;
+          try {
+            exportTextRaster.exitExportMode();
+          } catch {
+            /* 清理失败不能阻止上下文释放 */
+          }
+          try {
+            // 复用宿主共享的 textBackends，必须保留它以免破坏主预览排版。
+            exportTextRaster.dispose({ keepBackends: true });
+          } catch {
+            /* 同上 */
+          }
+          exportCore.dispose();
+        },
+      };
+    });
 
     // 素材登记处就绪/变化 → 下一帧重绘（视频新帧解出来就靠这条推画面）。
     // 播放时每解出一帧都会走到这里 —— 必须是 invalidate，不能是 touch。
