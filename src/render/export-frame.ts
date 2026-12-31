@@ -61,6 +61,10 @@ export interface ExportFrameOptions {
    * 与重放后的字节数只差一点内容，估算精度足够。
    */
   replay?: boolean;
+  /**
+   * 是否保留真透明通道（直通 Alpha）。缺省按 `onlyTrackId !== undefined` 自动判定。
+   */
+  transparent?: boolean;
 }
 
 /** 重放时每多少帧让渡一次给 UI（进度条的取消按钮要能点）。 */
@@ -103,11 +107,42 @@ async function withExportFrameNow<T>(
   const fps = project.fps;
   const target = frameAtTime(t, fps);
   const renderOpts = opts.onlyTrackId !== undefined ? { onlyTrackId: opts.onlyTrackId } : undefined;
+  const transparent = opts.transparent ?? opts.onlyTrackId !== undefined;
   const info: ExportFrameInfo = { replayed: 0, truncated: false };
+  const surface = renderer.exportSurface;
+  const targetSize = { w, h };
+
+  if (surface) {
+    surface.prepare(w, h);
+    renderer.enterExportMode(targetSize);
+    try {
+      await renderer.prewarmFonts(project);
+      const replay = opts.replay !== false && stackNeedsReplay(project, t, opts.onlyTrackId);
+      if (replay && target + 1 <= getLimits().snapshotReplayMaxFrames) {
+        for (let i = 0; i <= target; i++) {
+          const ti = timeOf(i, fps);
+          await renderer.prepareFrame(project, ti, targetSize);
+          surface.renderFrame(project, ti, renderOpts, transparent);
+          if (i % REPLAY_YIELD === REPLAY_YIELD - 1) await new Promise((r) => setTimeout(r, 0));
+        }
+        info.replayed = target + 1;
+      } else {
+        info.truncated = replay;
+        await renderer.prepareFrame(project, t, targetSize);
+        surface.renderFrame(project, t, renderOpts, transparent);
+        await renderer.prepareFrame(project, t, targetSize);
+        surface.renderFrame(project, t, renderOpts, transparent);
+      }
+      return await fn(surface.canvas, info);
+    } finally {
+      surface.release();
+      renderer.exitExportMode();
+    }
+  }
 
   renderer.setExportSize(w, h);
   renderer.onSeek();
-  renderer.enterExportMode();
+  renderer.enterExportMode(targetSize);
   try {
     // ADR-003 规则 ③：字体没就绪就开渲，首帧会用回落字体量度 ——
     // 那一帧看起来「也正常」，但和预览不是同一张图。
@@ -119,7 +154,7 @@ async function withExportFrameNow<T>(
         const ti = timeOf(i, fps);
         // 逐帧 prepareFrame 与导出循环一致：文字位图是异步光栅化的，
         // 而重放的意义就在于「每一帧都与导出时那一帧走同一条路」。
-        await renderer.prepareFrame(project, ti);
+        await renderer.prepareFrame(project, ti, targetSize);
         renderer.renderFrame(project, ti, renderOpts);
         if (i % REPLAY_YIELD === REPLAY_YIELD - 1) await new Promise((r) => setTimeout(r, 0));
       }
@@ -134,9 +169,9 @@ async function withExportFrameNow<T>(
        * 与「截图偶尔和预览差一点点」相比完全划得来。
        * 无跨帧历史时两次渲染在数学上等价，所以这一步是纯收益。
        */
-      await renderer.prepareFrame(project, t);
+      await renderer.prepareFrame(project, t, targetSize);
       renderer.renderFrame(project, t, renderOpts);
-      await renderer.prepareFrame(project, t);
+      await renderer.prepareFrame(project, t, targetSize);
       renderer.renderFrame(project, t, renderOpts);
     }
 

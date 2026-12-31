@@ -20,12 +20,13 @@ import {
   SCRUB_CATCHUP_BUDGET_MS,
   SCRUB_STEP_BUDGET_MS,
 } from '../algos/runtime';
+import { getGenerator } from '../algos/registry';
 import type { SourceManager } from '../engine/sources';
 import { AudioPlayer } from '../audio/player';
 import { Metronome } from '../audio/metronome';
 import { ProjectAudio } from './project-audio';
 // 源/算法/特效的装配收口在 render-core（与 lab 试炼场同一份实现）。
-import { createRenderCore } from '../render/render-core';
+import { createExportCore, createRenderCore } from '../render/render-core';
 import type { RecallService } from '../render/recall';
 import type { BakeSurface } from '../render/bake-surface';
 import type { CaptureSurface } from '../render/capture-surface';
@@ -1745,6 +1746,8 @@ class AppState {
           this.recall?.forget(clip.id);
           // 第三份在**烘焙侧**（预览缓存的离屏烘焙面），同样只能显式回收。
           this.bakeSurface?.forget(clip.id);
+          // 第四份在**离屏导出面**（export-surface.ts）。
+          this.renderer?.exportSurface?.forget(clip.id);
         }
         // three 片段：场景（几何 / 材质 / 贴图）与每消费方一张纹理。
         if (clip.kind === 'source' && clip.source.type === 'three') {
@@ -2299,8 +2302,8 @@ class AppState {
    *  - `editingKey` 且**被编辑的片段正是这个切点的上游或下游**（自动出现，停止设值收起）。
    */
   private splitSpec(): { leftT: number; rightT: number } | null {
-    // 导出/截图期间渲染器被钉在工程分辨率上，额外取帧会按那个尺寸再来两遍 —— 停手。
-    if (this.playing || !this.hasProject || this.exportProgress !== null || this.snapshotting) {
+    // 只有回退到可见预览画布导出或截图期间才钉住主渲染器；离屏导出不占用主画布。
+    if (this.playing || !this.hasProject || this.renderer?.isExportSizePinned() === true || this.snapshotting) {
       return null;
     }
     const p = this.store.project;
@@ -3423,16 +3426,112 @@ class AppState {
      * **它要回放的那个过去帧**里的视频也解到精确帧（见 `render/recall.ts`）。
      * 必须都 await —— 排版缺席只是少几个字，视频缺席就是一帧错画面。
      */
-    this.renderer.setPrewarm(async (p, t) => {
-      await this.textRaster.prewarmFrame(p, t);
-      await this.video.prepareProject(p, t, this.renderer.kit.w);
-      await core.recall.prepare(p, t, this.renderer.kit.w);
+    this.renderer.setPrewarm(async (p, t, size) => {
+      const targetW = size?.w ?? this.renderer.kit.w;
+      await this.textRaster.prewarmFrame(p, t, size);
+      await this.video.prepareProject(p, t, targetW);
+      await core.recall.prepare(p, t, targetW);
     });
     this.renderer.setFontPrewarm((p) => this.textRaster.prewarmFonts(p));
     this.renderer.setExportLifecycle(
-      () => this.textRaster.enterExportMode(),
+      (size) => this.textRaster.enterExportMode(size),
       () => this.textRaster.exitExportMode(),
     );
+
+    // 不透明 MP4 专用离屏 WebGL2 会话：免 readPixels 直通 VideoFrame，不碰可见预览画布。
+    this.renderer.setOpaqueExportFactory((w, h, exportProject) => {
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = w;
+      exportCanvas.height = h;
+      const exportCore = createExportCore(exportCanvas, {
+        getProject: () => exportProject,
+        onAlgoReady: () => {},
+        spectrum: this.audio,
+        waveform: this.audio,
+        features: this.audio,
+        isAssetOffline: (id) => this.isAssetOffline(id),
+        getThreeCode: (plugin, name) => this.plugins.threeCode(plugin, name),
+        onVideoFailure: (assetId, reason) => this.noteVideoFailure(assetId, reason),
+        sharedBakeResults: core.bake.results,
+      });
+      exportCore.luts.setLoader((id) => this.assets.bytesOf(id) ?? this.assets.readAll(id));
+      exportCore.sources.setOfflineLabel(tr('pool.offline'));
+      const exportTextRaster = new TypographyRuntime(
+        exportCore.kit,
+        this.textBackends,
+        this.fonts,
+        {
+          onReady: () => {},
+          fps: () => exportProject.fps,
+          projectSeed: () => exportProject.seed,
+          scriptsEnabled: () => this.runTypoScripts,
+          isPlaying: () => false,
+        },
+      );
+      exportTextRaster.resolveImage = resolveImageAsset;
+      exportTextRaster.isImageOffline = (id) => this.isAssetOffline(id);
+      exportTextRaster.offlineLabel = tr('pool.offline');
+      exportTextRaster.customThemes = () => exportProject.customThemes ?? [];
+      exportTextRaster.defaultTheme = () => exportProject.typographyTheme;
+      exportCore.sources.setTextResolver(exportTextRaster.resolve);
+      exportTextRaster.enterExportMode({ w, h });
+      exportCore.renderer.setExportSize(w, h);
+
+      let disposed = false;
+      return {
+        canvas: exportCanvas,
+        async prewarm(p) {
+          let needsThree = false;
+          let needsLayout = false;
+          for (const track of p.tracks) {
+            if (track.kind !== 'visual' || !track.enabled) continue;
+            for (const clip of track.clips) {
+              if (clip.kind !== 'source' || clip.hidden) continue;
+              if (clip.source.type === 'three') needsThree = true;
+              else if (clip.source.type === 'layout') needsLayout = true;
+              else if (clip.source.type === 'algo') {
+                const def = getGenerator(clip.source.generator);
+                if (def?.kind === 'three') needsThree = true;
+              }
+            }
+          }
+          await Promise.all([
+            exportCore.luts.prewarmProject(p),
+            exportCore.algos.prewarmProject(p),
+            needsThree ? exportCore.three.prewarm() : Promise.resolve(),
+            needsLayout ? exportCore.layout.prewarm() : Promise.resolve(),
+          ]);
+        },
+        prewarmFonts(p) {
+          return exportTextRaster.prewarmFonts(p);
+        },
+        async prepareFrame(p, t) {
+          await exportCore.kit.whenProgramsReady();
+          await exportTextRaster.prewarmFrame(p, t, { w, h });
+          await exportCore.video.prepareProject(p, t, w);
+          await exportCore.recall.prepare(p, t, w);
+        },
+        renderFrame(p, t, renderOpts) {
+          exportCore.renderer.renderFrame(p, t, renderOpts);
+        },
+        dispose() {
+          if (disposed) return;
+          disposed = true;
+          try {
+            exportTextRaster.exitExportMode();
+          } catch {
+            /* 清理失败不能阻止上下文释放 */
+          }
+          try {
+            // 复用宿主共享的 textBackends，必须保留它以免破坏主预览排版。
+            exportTextRaster.dispose({ keepBackends: true });
+          } catch {
+            /* 同上 */
+          }
+          exportCore.dispose();
+        },
+      };
+    });
 
     // 素材登记处就绪/变化 → 下一帧重绘（视频新帧解出来就靠这条推画面）。
     // 播放时每解出一帧都会走到这里 —— 必须是 invalidate，不能是 touch。
@@ -3658,7 +3757,7 @@ class AppState {
     const lag = this.algos.takeSimLag();
     if (lag !== this.simLag) this.simLag = lag;
     const ms =
-      this.exportProgress !== null || this.playing
+      this.renderer?.isExportSizePinned() === true || this.playing
         ? 0
         : this.scrubActive
           ? SCRUB_STEP_BUDGET_MS
@@ -3758,12 +3857,14 @@ class AppState {
   tick(): void {
     this.syncSimBudget();
 
-    // 导出期间预览循环停手：rAF 在预览尺寸下渲染会重排反馈历史
-    // （feedbackFor 按尺寸重建目标），污染正在进行的顺序导出。
-    if (this.exportProgress !== null) {
+    // 只有回退至可见预览画布导出时才钉住导出尺寸并暂停预览循环；
+    // 离屏导出不碰可见画布，预览可保持响应。
+    if (this.renderer.isExportSizePinned()) {
       this.setSplitVisible(false);
       return;
     }
+    const exporting = this.exportProgress !== null;
+    if (!exporting) this.lastExportIdleSig = '';
 
     /*
      * 预览缓存生成中：**照常渲染**。烘焙走的是离屏目标（`render/bake-surface.ts`），
@@ -3852,6 +3953,7 @@ class AppState {
      */
     const split = this.splitSpec();
     if (split) {
+      this.lastExportIdleSig = '';
       this.renderSplit(split);
     } else {
       this.setSplitVisible(false);
@@ -3865,7 +3967,24 @@ class AppState {
         (this.playing && this.previewCacheCtl?.draw(this.renderer, renderT)) ||
         (scrubbing && this.previewCacheCtl?.scrubbing(this.renderer, renderT)) ||
         false;
-      if (!cached) this.renderer.renderFrame(this.store.project, renderT);
+      if (!cached) {
+        if (
+          exporting &&
+          !this.playing &&
+          !scrubbing &&
+          this.renderer.kit.pendingCompiles === 0
+        ) {
+          // 离屏导出期间暂停静止时跳过重复主画布渲染，避免与导出争抢 GPU。
+          const sig = `${this.activeProjectId}|${this.version}|${renderT}|${this.effectivePreviewScale}|${this.gradeBypass ? 1 : 0}|${this.previewHost?.clientWidth ?? 0}x${this.previewHost?.clientHeight ?? 0}`;
+          if (sig !== this.lastExportIdleSig) {
+            this.renderer.renderFrame(this.store.project, renderT);
+            this.lastExportIdleSig = sig;
+          }
+        } else {
+          this.lastExportIdleSig = '';
+          this.renderer.renderFrame(this.store.project, renderT);
+        }
+      }
     }
     /*
      * **暂停时也 `prime`**：它只在「换了一段」时真的去开解码器。
@@ -3880,11 +3999,14 @@ class AppState {
      * 后台烘焙：**排在预览之后**，每帧至多推进一帧，按实测成本让路
      * （见 `PreviewCacheController.pump`）。放在这里而不是自己开一个 rAF：
      * 它必须和预览共享同一帧预算，否则又变成两个互不知情的循环。
+     * 离屏导出期间暂停后台烘焙，避免与导出争抢 GPU 与主线程。
      */
-    this.previewCacheCtl?.pump(performance.now());
+    if (!exporting) this.previewCacheCtl?.pump(performance.now());
     this.countFrame();
   }
 
+  /** 离屏导出期间静止预览的去重签名。 */
+  private lastExportIdleSig = '';
   /** 上一次预览渲染的墙钟时刻（只用于降帧率节流）。 */
   private lastPreviewRender = 0;
   /**

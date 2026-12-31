@@ -174,6 +174,7 @@ export class TypographyRuntime {
    */
   private rasters = 0;
   private exportMode = false;
+  private exportSize: { w: number; h: number } | null = null;
   /** `dispose()` 之后不再上传：在飞的捕获回来时 GL 上下文可能已经换掉了。 */
   private disposed = false;
   /**
@@ -649,15 +650,17 @@ export class TypographyRuntime {
    * `t ∈ [clip.start, clip.end)` 筛会漏掉它，而导出态没有「缺帧顶上」那条回退，
    * 漏掉就是那一侧真的没有（动画文档每帧都是新键，等异步光栅化回来时这一帧早过去了）。
    */
-  async prewarmFrame(project: Project, t: number): Promise<void> {
+  async prewarmFrame(project: Project, t: number, targetSize?: { w: number; h: number }): Promise<void> {
+    const rw = targetSize?.w ?? this.exportSize?.w ?? this.kit.w;
+    const rh = targetSize?.h ?? this.exportSize?.h ?? this.kit.h;
     const jobs: Promise<void>[] = [];
     const keys = new Set<string>();
     const bake = (clip: SourceClip): void => {
-      const composed = docOfClip(clip, this.kit.w, this.kit.h);
+      const composed = docOfClip(clip, rw, rh);
       if (!composed) return;
       const localSec = t - clip.start;
       const doc = withCameraAt(composed, localSec);
-      const size = this.rasterSizeFor(clip, doc.size.w, doc.size.h, this.kit.w, this.kit.h);
+      const size = this.rasterSizeFor(clip, doc.size.w, doc.size.h, rw, rh);
       const key = this.keyFor(doc, localSec, size.w, size.h);
       if (keys.has(key)) return;
       keys.add(key);
@@ -745,8 +748,9 @@ export class TypographyRuntime {
       .rasterize(this.requestFor(withCameraAt(doc, localSec), width, height, localSec, duration, false));
   }
 
-  enterExportMode(): void {
+  enterExportMode(size?: { w: number; h: number }): void {
     this.exportMode = true;
+    this.exportSize = size ?? null;
     // 从这里到第一帧 `prewarmFrame` 之间没有「本帧要画的层」这个概念，
     // 先用下限清一遍历史；真正的上限由 prewarmFrame 按帧抬高。
     this.exportKeep = EXPORT_ENTRIES;
@@ -755,10 +759,11 @@ export class TypographyRuntime {
 
   exitExportMode(): void {
     this.exportMode = false;
+    this.exportSize = null;
     this.evict(MAX_RASTER_ENTRIES, mbToBytes(getLimits().textRasterMB));
   }
 
-  dispose(): void {
+  dispose(opts?: { keepBackends?: boolean }): void {
     this.disposed = true;
     for (const e of this.entries.values()) this.kit.gl.deleteTexture(e.tex);
     this.entries.clear();
@@ -767,7 +772,7 @@ export class TypographyRuntime {
     this.inflightSlots.clear();
     this.live.clear();
     this.livePrev.clear();
-    this.backends.dispose();
+    if (!opts?.keepBackends) this.backends.dispose();
   }
 
   /** 测试钩子（`overBudget` / `live` 让「预算不够」这件事可见，而不是静默缺层）。 */

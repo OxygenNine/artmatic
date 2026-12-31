@@ -26,6 +26,36 @@ import { evenDims } from '../core/dims';
 import type { Project } from '../core/schema';
 import type { MusicSampler } from '../core/modulation';
 
+/** 离屏导出面接口（实现在 `src/render/export-surface.ts`，避免 `engine -> render` 倒挂）。 */
+export interface ExportSurface {
+  readonly canvas: HTMLCanvasElement;
+  prepare(w: number, h: number): void;
+  renderFrame(
+    project: Project,
+    t: number,
+    opts?: BuildStackOptions,
+    transparent?: boolean,
+  ): HTMLCanvasElement;
+  release(): void;
+  forget(clipId: string): void;
+}
+
+/** 不透明 MP4 专用的独立离屏 WebGL2 导出会话（直通 VideoFrame，免 readPixels）。 */
+export interface OpaqueExportSession {
+  readonly canvas: HTMLCanvasElement;
+  prewarm?(project: Project): Promise<void>;
+  prewarmFonts(project: Project): Promise<void>;
+  prepareFrame(project: Project, t: number): Promise<void>;
+  renderFrame(project: Project, t: number, opts?: BuildStackOptions): void;
+  dispose(): void;
+}
+
+export type OpaqueExportFactory = (
+  w: number,
+  h: number,
+  project: Project,
+) => OpaqueExportSession | null;
+
 export class Renderer {
   readonly kit: Kit;
   private readonly compositor: Compositor;
@@ -228,6 +258,11 @@ export class Renderer {
     this.exportSize = null;
   }
 
+  /** 当前是否钉住了可见画布的导出尺寸（回退可见画布导出时为 true）。 */
+  isExportSizePinned(): boolean {
+    return this.exportSize !== null;
+  }
+
   /**
    * 渲染一帧到画布。
    *
@@ -352,10 +387,31 @@ export class Renderer {
    * 没有引入第二个时钟。见 ADR-009。
    */
 
-  private prewarmFrameFn: ((p: Project, t: number) => Promise<void>) | null = null;
+  private prewarmFrameFn: ((p: Project, t: number, size?: { w: number; h: number }) => Promise<void>) | null = null;
   private prewarmFontsFn: ((p: Project) => Promise<void>) | null = null;
-  private exportEnterFn: (() => void) | null = null;
+  private exportEnterFn: ((size?: { w: number; h: number }) => void) | null = null;
   private exportExitFn: (() => void) | null = null;
+  exportSurface: ExportSurface | null = null;
+  private opaqueExportFactory: OpaqueExportFactory | null = null;
+
+  setExportSurface(surface: ExportSurface | null): void {
+    this.exportSurface = surface;
+  }
+
+  setOpaqueExportFactory(fn: OpaqueExportFactory | null): void {
+    this.opaqueExportFactory = fn;
+  }
+
+  /** 创建独立离屏 WebGL2 导出会话；未装配或创建失败时返回 null 以触发可见画布回退。 */
+  createOpaqueExportSession(w: number, h: number, project: Project): OpaqueExportSession | null {
+    if (!this.opaqueExportFactory) return null;
+    try {
+      return this.opaqueExportFactory(w, h, project);
+    } catch (e) {
+      console.warn('[export] failed to create offscreen WebGL2 export context; falling back to visible preview canvas', e);
+      return null;
+    }
+  }
   /**
    * 把一张现成的纹理原样铺到屏幕上（**不经过 buildStack**）。
    *
@@ -386,7 +442,7 @@ void main() { outColor = texture(u_texture, vUv); }`,
   /** `onSeek()` 的附加动作。见 `setSeekExtra`。 */
   private seekExtraFn: (() => void) | null = null;
 
-  setPrewarm(fn: ((p: Project, t: number) => Promise<void>) | null): void {
+  setPrewarm(fn: ((p: Project, t: number, size?: { w: number; h: number }) => Promise<void>) | null): void {
     this.prewarmFrameFn = fn;
   }
 
@@ -394,20 +450,20 @@ void main() { outColor = texture(u_texture, vUv); }`,
     this.prewarmFontsFn = fn;
   }
 
-  setExportLifecycle(enter: (() => void) | null, exit: (() => void) | null): void {
+  setExportLifecycle(enter: ((size?: { w: number; h: number }) => void) | null, exit: (() => void) | null): void {
     this.exportEnterFn = enter;
     this.exportExitFn = exit;
   }
 
   /**
-   * 本帧的文字层预热到当前渲染尺寸。没装排版运行时就是 no-op。
+   * 本帧的文字层预热到当前渲染尺寸（离屏导出时显式传入 `size`）。没装排版运行时就是 no-op。
    *
    * 顺带等异步链接的着色器就绪：导出是紧循环，**没有「这一帧缺席」的余地**
    * （预览可以少画一层，导出会把空白帧写进文件）。正常路径上这里零等待。
    */
-  async prepareFrame(project: Project, t: number): Promise<void> {
+  async prepareFrame(project: Project, t: number, size?: { w: number; h: number }): Promise<void> {
     await this.kit.whenProgramsReady();
-    await this.prewarmFrameFn?.(project, t);
+    await this.prewarmFrameFn?.(project, t, size);
   }
 
   /** ADR-003 规则 ③：等字体就绪。必须在导出循环之前调用。 */
@@ -415,8 +471,8 @@ void main() { outColor = texture(u_texture, vUv); }`,
     await this.prewarmFontsFn?.(project);
   }
 
-  enterExportMode(): void {
-    this.exportEnterFn?.();
+  enterExportMode(size?: { w: number; h: number }): void {
+    this.exportEnterFn?.(size);
   }
 
   exitExportMode(): void {

@@ -28,6 +28,8 @@ export type LayoutResolver = (clip: SourceClip, t: number, frame: number) => Sou
 
 export interface LayoutRuntime {
   bind(consumer: string): LayoutResolver;
+  /** 预载 three 与布局构建模块（离屏导出首帧前避免异步载入导致缺层）。 */
+  prewarm(): Promise<void>;
   /** 片段被删 / 关工程时回收它的场景与几何缓存。 */
   forget(clipId: string): void;
   dispose(): void;
@@ -219,6 +221,9 @@ export function createLayoutRuntime(kit: Kit, opts: { onReady: () => void }): La
 
   return {
     bind,
+    async prewarm() {
+      await ensure();
+    },
     forget(clipId) {
       const inst = instances.get(clipId);
       if (!inst) return;

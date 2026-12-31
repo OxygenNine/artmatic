@@ -185,7 +185,16 @@ export class SourceManager {
     this.imageResolver = r;
   }
 
-  readonly resolve: SourceResolver = (clip, t, frame) => {
+  readonly resolve: SourceResolver = (clip, t, frame) =>
+    this.resolveAt(clip, t, frame, this.kit.w, this.kit.h);
+
+  resolveAt(
+    clip: Parameters<SourceResolver>[0],
+    t: number,
+    frame: number,
+    w: number,
+    h: number,
+  ): ReturnType<SourceResolver> {
     switch (clip.source.type) {
       case 'solid':
         return this.solid(clip.source.color);
@@ -211,11 +220,11 @@ export class SourceManager {
         // 多传 kit.w / kit.h：光栅化要照着「这一层会被画多大」出图，
         // 而渲染尺寸是 renderer 的状态（预览 ≈960、导出 1920）。
         // 字幕走同一条排版管线（文档在 `typography/subtitle-doc.ts` 里合成）。
-        return this.textResolver?.(clip, t, this.kit.w, this.kit.h) ?? null;
+        return this.textResolver?.(clip, t, w, h) ?? null;
       default:
         return null;
     }
-  };
+  }
 
   private solid(color: string): SourceTexture {
     const hit = this.solidCache.get(color);

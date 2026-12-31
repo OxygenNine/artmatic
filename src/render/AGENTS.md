@@ -76,6 +76,39 @@ AlgoRuntime.resolve → RecallProvider(provider) → 独立 Compositor 重渲 �
 `ui/preview-cache.ts::pump` 与 `core/preview-cache.ts::PREVIEW_BAKE_MAX_FPS`。
 回收：`forget(clipId)` 要接到关工程那条路上（第三份 sim 状态纹理）。
 
+### `export-surface.ts` —— 项目导出的离屏面（透明 / 像素回读）
+
+与 `bake-surface.ts` 同一套隔离手法（独立 `Compositor` + 独立 `AlgoRuntime` + 独立
+`three.bind('export')` / `layout.bind('export')`），输出到一张 RGBA8 `Target` 再经
+`finalizeExportRgba` 回读到离屏 2D `<canvas>`。
+
+- **预览画布绝不被占用**：`withExportFrame` 以及 PNG / GIF（或显式 `transparent: true`）
+  导出在 `renderer.exportSurface` 就绪时不再调用 `setExportSize` / `onSeek()`。
+- **Alpha 语义单一真源**（`export-alpha.ts`）：PNG 与未指定 MP4/GIF 的单轨导出默认
+  `transparent = true`（反预乘回直通 Alpha）；MP4 / GIF 默认 `transparent = false`
+  （保留已预乘到纯黑底的 RGB，并将 Alpha 置 255）。
+- **尺寸传导出目标尺寸**：`resolve` 里把 `curW / curH` 交给 `algos.resolve` 与
+  `sources.resolveAt`（排版位图预热同样经 `enterExportMode(size)` / `prepareFrame(..., size)`
+  读取目标尺寸），禁止回退读 `kit.w / kit.h`。
+- **`flipY = true`**：回读已是自上而下，不要二次翻转。
+- 回收：`forget(clipId)` 要接到关工程路径上。
+
+### `createExportCore` —— 不透明 MP4 的独立离屏 WebGL2 会话
+
+WebGL2 上下文之间无法共享纹理或跨上下文 blit。为在不占用可见预览画布的前提下消除
+`readPixels`，不透明 MP4（含单轨 `onlyTrackId` MP4）通过 `Renderer.createOpaqueExportSession`
+按次创建一块不可见 WebGL2 `<canvas>`，并走精简装配 `createExportCore`（与 `createRenderCore`
+共用同一套内部装配函数，省略 `bakeSurface` / `exportSurface` / `capture`）直接交给
+`Mp4Sink` 的 `CanvasSource` 做纯 GPU `VideoFrame` 直通。
+
+- **预热先于首帧**：全新 GL 上下文启动时显存缓存为空，`session.prewarm(project)` 须在
+  首帧前等待 LUT、烘焙生成器（可复用宿主共享的 `BakeResultCache` 并懒启 Worker）、
+  异步链接的 `realtime` 着色器以及工程实际用到的 `three` / `layout` 动态模块就绪。
+- **共享宿主非 GL 服务**：`TypographyRuntime` 复用宿主 `textBackends` / `fonts`，导出结束
+  释放时必须传 `dispose({ keepBackends: true })`，避免销毁主预览的 DOM 光栅化宿主。
+- **结束即回收**：`finally` 中幂等释放排版纹理、子运行时并调用 `WEBGL_lose_context`。
+  创建离屏上下文失败时由 `runExport` 回退至可见预览画布（`setExportSize`），不经 FBO 回读。
+
 
 ### 新形态 runtime 的注入点（v21）
 

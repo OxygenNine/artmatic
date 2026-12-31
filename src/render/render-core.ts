@@ -20,7 +20,7 @@
  * 主应用在自己的 attachPreview 里对返回的 renderer/sources 继续装它们。
  */
 
-import { Renderer } from '../engine/renderer';
+import { Renderer, type ExportSurface } from '../engine/renderer';
 import { SourceManager } from '../engine/sources';
 import { SpectrumTextures, type SpectrumSource } from '../engine/spectrum-texture';
 import { WaveformTextures, type WaveformSource } from '../engine/waveform-texture';
@@ -29,13 +29,14 @@ import { GlyphAtlases } from '../engine/glyph-atlas';
 import { CurveTextures } from '../engine/curve-texture';
 import { LutTextures } from '../engine/lut-texture';
 import { createVideoSourceManager, type VideoSourceManager } from '../engine/video-source';
-import { BakeClient } from '../algos/bake-client';
+import { BakeClient, type BakeResultCache } from '../algos/bake-client';
 import { AlgoRuntime } from '../algos/runtime';
 import { modTable } from '../core/modulation';
 import { createEffectRunner } from '../effects/runner';
 import { createTransitionRunner } from '../effects/transitions/runner';
 import { createRecallService, type RecallService } from './recall';
 import { createBakeSurface, type BakeSurface } from './bake-surface';
+import { createExportSurface } from './export-surface';
 import { createCaptureSurface, type CaptureSurface } from './capture-surface';
 import { createThreeRuntime, type ThreeRuntime } from '../three/runtime';
 import { createLayoutRuntime, type LayoutRuntime } from '../layout3d/runtime';
@@ -102,6 +103,28 @@ export interface RenderCoreOpts {
    * 不传 = 只记进 `stats().failures`（诊断用），界面沉默。
    */
   onVideoFailure?: (assetId: string, reason: string) => void;
+  /** 可选共享的 CPU 侧烘焙缓存（离屏导出会话复用主预览结果，免重跑 Worker）。 */
+  sharedBakeResults?: BakeResultCache;
+}
+
+export interface ExportRenderCore {
+  renderer: Renderer;
+  sources: SourceManager;
+  video: VideoSourceManager;
+  kit: Kit;
+  spectrumTextures: SpectrumTextures;
+  waveformTextures: WaveformTextures;
+  tracker: BoxTracker;
+  glyphs: GlyphAtlases;
+  curves: CurveTextures;
+  luts: LutTextures;
+  bake: BakeClient;
+  algos: AlgoRuntime;
+  three: ThreeRuntime;
+  layout: LayoutRuntime;
+  recall: RecallService;
+  /** 释放所有子运行时并显式丢失该离屏 WebGL2 上下文。 */
+  dispose(): void;
 }
 
 export interface RenderCore {
@@ -134,6 +157,8 @@ export interface RenderCore {
    * `luts.setLoader(...)`；没设之前所有 LUT 都退化成「没载入」，画面原样。
    */
   luts: LutTextures;
+  /** 烘焙客户端。暴露 `results` 供独立离屏导出核心复用 CPU 缓存。 */
+  bake: BakeClient;
   /** 算法运行时。暴露出来是为了宿主能换特征来源（`setFeatureSource`）。 */
   algos: AlgoRuntime;
   /**
@@ -156,6 +181,8 @@ export interface RenderCore {
    * 与可见画布、预览那台合成器、主算法运行时全都互不干扰。
    */
   bakeSurface: BakeSurface;
+  /** 项目导出的离屏面（`export-surface.ts`）：不占可见画布，支持真透明 Alpha。 */
+  exportSurface: ExportSurface;
   /**
    * Agent 取帧的**离屏面**（`capture-surface.ts`）：任意尺寸出一帧，可见画布
    * 不动。取帧不再走 `setExportSize`，否则预览会在取帧期间变成一张放大的小图。
@@ -163,16 +190,16 @@ export interface RenderCore {
   capture: CaptureSurface;
 }
 
-export function createRenderCore(
+function assembleRenderCore(
   canvas: HTMLCanvasElement,
   opts: RenderCoreOpts,
-): RenderCore {
+) {
   // resolve / runEffect 先给空实现：Renderer 的构造要求它们在场，
   // 真正的实现在下面几行装配完才有（renderFrame 之前必须装完）。
   const renderer = new Renderer(canvas, () => null, () => {});
   const sources = new SourceManager(renderer.kit);
   sources.setAssetOfflineProbe(opts.isAssetOffline ?? null);
-  const bake = new BakeClient(renderer.kit, opts.onAlgoReady);
+  const bake = new BakeClient(renderer.kit, opts.onAlgoReady, opts.sharedBakeResults);
   const algos = new AlgoRuntime(renderer.kit, bake);
   // 音频特征：与频谱同一条注入路径（见 RenderCoreOpts 的两条注释）。
   algos.setFeatureSource(opts.features ?? null);
@@ -358,6 +385,54 @@ export function createRenderCore(
   });
   algos.setRecallProvider(recall.provider);
 
+  return {
+    renderer,
+    sources,
+    video,
+    kit: renderer.kit,
+    spectrumTextures,
+    waveformTextures,
+    tracker,
+    glyphs,
+    curves,
+    luts,
+    bake,
+    algos,
+    three,
+    layout,
+    recall,
+    runEffect,
+    runTransition,
+    musicSampler,
+  };
+}
+
+export function createRenderCore(
+  canvas: HTMLCanvasElement,
+  opts: RenderCoreOpts,
+): RenderCore {
+  const base = assembleRenderCore(canvas, opts);
+  const {
+    renderer,
+    sources,
+    video,
+    kit,
+    spectrumTextures,
+    waveformTextures,
+    tracker,
+    glyphs,
+    curves,
+    luts,
+    bake,
+    algos,
+    three,
+    layout,
+    recall,
+    runEffect,
+    runTransition,
+    musicSampler,
+  } = base;
+
   /*
    * 预览缓存的离屏烘焙面。**必须排在 recall 之后**：它要把闪回出口传给自己的
    * 那台独立运行时（烘焙帧里也可能有闪回片段）。
@@ -366,7 +441,7 @@ export function createRenderCore(
    * 求值上下文（beatGrid / seed / fps / modulators），不是「这一帧渲哪份工程」。
    */
   const bakeSurface = createBakeSurface({
-    kit: renderer.kit,
+    kit,
     getProject: () => renderer.currentProject,
     sources,
     bake,
@@ -383,24 +458,46 @@ export function createRenderCore(
     layout: layout.bind('bake'),
   });
 
+  const exportSurface = createExportSurface({
+    kit,
+    getProject: () => renderer.currentProject,
+    sources,
+    bake,
+    features: opts.features ?? null,
+    spectrum: spectrumTextures,
+    wave: waveformTextures,
+    glyphs,
+    curves,
+    luts,
+    runEffect,
+    runTransition,
+    recall: recall.provider,
+    three: three.bind('export'),
+    layout: layout.bind('export'),
+    music: musicSampler,
+  });
+  renderer.setExportSurface(exportSurface);
+
   return {
     renderer,
     sources,
     video,
-    kit: renderer.kit,
+    kit,
     spectrumTextures,
     waveformTextures,
     tracker,
     glyphs,
     curves,
     luts,
+    bake,
     algos,
     three,
     layout,
     recall,
     bakeSurface,
+    exportSurface,
     capture: createCaptureSurface({
-      kit: renderer.kit,
+      kit,
       // 主链那一份 resolver：与预览看到的是同一批纹理（见 capture-surface 文件头）。
       resolve: sources.resolve,
       sources,
@@ -412,5 +509,69 @@ export function createRenderCore(
       runTransition,
       music: musicSampler,
     }),
+  };
+}
+
+/** 精简的离屏导出核心：与 `createRenderCore` 共用装配，但跳过烘焙/导出/取帧辅助面。 */
+export function createExportCore(
+  canvas: HTMLCanvasElement,
+  opts: RenderCoreOpts,
+): ExportRenderCore {
+  const {
+    renderer,
+    sources,
+    video,
+    kit,
+    spectrumTextures,
+    waveformTextures,
+    tracker,
+    glyphs,
+    curves,
+    luts,
+    bake,
+    algos,
+    three,
+    layout,
+    recall,
+  } = assembleRenderCore(canvas, opts);
+
+  let disposed = false;
+  return {
+    renderer,
+    sources,
+    video,
+    kit,
+    spectrumTextures,
+    waveformTextures,
+    tracker,
+    glyphs,
+    curves,
+    luts,
+    bake,
+    algos,
+    three,
+    layout,
+    recall,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      const safe = (fn: () => void) => {
+        try {
+          fn();
+        } catch {
+          /* 单项清理失败不能阻止后续 GL 上下文释放 */
+        }
+      };
+      safe(() => three.dispose());
+      safe(() => layout.dispose());
+      safe(() => video.dispose());
+      safe(() => bake.dispose());
+      safe(() => tracker.clear());
+      safe(() => luts.clear());
+      safe(() => curves.clear());
+      safe(() => glyphs.clear());
+      safe(() => spectrumTextures.clear());
+      safe(() => renderer.kit.gl.getExtension('WEBGL_lose_context')?.loseContext());
+    },
   };
 }
