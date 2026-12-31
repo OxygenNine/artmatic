@@ -90,6 +90,9 @@ export interface ExportOptions {
   signal?: AbortSignal;
 }
 
+/** 导出循环单次让渡前的时间预算（ms）。超过后即便未满 `yieldEvery` 也让渡一次以保 UI 响应。 */
+const YIELD_BUDGET_MS = 16;
+
 export async function runExport(
   renderer: Renderer,
   project: Project,
@@ -150,6 +153,7 @@ export async function runExport(
     }
     // i 是**源帧号**（决定 t），pass 是**本次第几个被渲的帧**（决定进度与让渡）。
     // 两者在 step > 1 或指定了区间时必须分开：sink 收到的帧号仍要能对上工程时间轴。
+    let lastYield = performance.now();
     for (let i = from, pass = 0; i < to; i += step, pass++) {
       if (opts.signal?.aborted) throw new ExportCancelled();
       const t = timeOf(i, project.fps);
@@ -170,8 +174,9 @@ export async function runExport(
       await opts.sink.submit(i, outCanvas);
       if (opts.onFrame) opts.onFrame(performance.now() - frameStart, i);
       opts.onProgress?.((pass + 1) / passes);
-      if (pass % yieldEvery === yieldEvery - 1) {
+      if (pass % yieldEvery === yieldEvery - 1 || performance.now() - lastYield >= YIELD_BUDGET_MS) {
         await new Promise((r) => setTimeout(r, 0));
+        lastYield = performance.now();
       }
     }
   } catch (e) {

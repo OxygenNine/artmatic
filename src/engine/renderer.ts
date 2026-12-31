@@ -258,6 +258,11 @@ export class Renderer {
     this.exportSize = null;
   }
 
+  /** 当前是否钉住了可见画布的导出尺寸（回退可见画布导出时为 true）。 */
+  isExportSizePinned(): boolean {
+    return this.exportSize !== null;
+  }
+
   /**
    * 渲染一帧到画布。
    *

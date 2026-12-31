@@ -2302,8 +2302,8 @@ class AppState {
    *  - `editingKey` 且**被编辑的片段正是这个切点的上游或下游**（自动出现，停止设值收起）。
    */
   private splitSpec(): { leftT: number; rightT: number } | null {
-    // 导出/截图期间渲染器被钉在工程分辨率上，额外取帧会按那个尺寸再来两遍 —— 停手。
-    if (this.playing || !this.hasProject || this.exportProgress !== null || this.snapshotting) {
+    // 只有回退到可见预览画布导出或截图期间才钉住主渲染器；离屏导出不占用主画布。
+    if (this.playing || !this.hasProject || this.renderer?.isExportSizePinned() === true || this.snapshotting) {
       return null;
     }
     const p = this.store.project;
@@ -3757,7 +3757,7 @@ class AppState {
     const lag = this.algos.takeSimLag();
     if (lag !== this.simLag) this.simLag = lag;
     const ms =
-      this.exportProgress !== null || this.playing
+      this.renderer?.isExportSizePinned() === true || this.playing
         ? 0
         : this.scrubActive
           ? SCRUB_STEP_BUDGET_MS
@@ -3857,12 +3857,14 @@ class AppState {
   tick(): void {
     this.syncSimBudget();
 
-    // 导出期间预览循环停手：rAF 在预览尺寸下渲染会重排反馈历史
-    // （feedbackFor 按尺寸重建目标），污染正在进行的顺序导出。
-    if (this.exportProgress !== null) {
+    // 只有回退至可见预览画布导出时才钉住导出尺寸并暂停预览循环；
+    // 离屏导出不碰可见画布，预览可保持响应。
+    if (this.renderer.isExportSizePinned()) {
       this.setSplitVisible(false);
       return;
     }
+    const exporting = this.exportProgress !== null;
+    if (!exporting) this.lastExportIdleSig = '';
 
     /*
      * 预览缓存生成中：**照常渲染**。烘焙走的是离屏目标（`render/bake-surface.ts`），
@@ -3951,6 +3953,7 @@ class AppState {
      */
     const split = this.splitSpec();
     if (split) {
+      this.lastExportIdleSig = '';
       this.renderSplit(split);
     } else {
       this.setSplitVisible(false);
@@ -3964,7 +3967,24 @@ class AppState {
         (this.playing && this.previewCacheCtl?.draw(this.renderer, renderT)) ||
         (scrubbing && this.previewCacheCtl?.scrubbing(this.renderer, renderT)) ||
         false;
-      if (!cached) this.renderer.renderFrame(this.store.project, renderT);
+      if (!cached) {
+        if (
+          exporting &&
+          !this.playing &&
+          !scrubbing &&
+          this.renderer.kit.pendingCompiles === 0
+        ) {
+          // 离屏导出期间暂停静止时跳过重复主画布渲染，避免与导出争抢 GPU。
+          const sig = `${this.activeProjectId}|${this.version}|${renderT}|${this.effectivePreviewScale}|${this.gradeBypass ? 1 : 0}|${this.previewHost?.clientWidth ?? 0}x${this.previewHost?.clientHeight ?? 0}`;
+          if (sig !== this.lastExportIdleSig) {
+            this.renderer.renderFrame(this.store.project, renderT);
+            this.lastExportIdleSig = sig;
+          }
+        } else {
+          this.lastExportIdleSig = '';
+          this.renderer.renderFrame(this.store.project, renderT);
+        }
+      }
     }
     /*
      * **暂停时也 `prime`**：它只在「换了一段」时真的去开解码器。
@@ -3979,11 +3999,14 @@ class AppState {
      * 后台烘焙：**排在预览之后**，每帧至多推进一帧，按实测成本让路
      * （见 `PreviewCacheController.pump`）。放在这里而不是自己开一个 rAF：
      * 它必须和预览共享同一帧预算，否则又变成两个互不知情的循环。
+     * 离屏导出期间暂停后台烘焙，避免与导出争抢 GPU 与主线程。
      */
-    this.previewCacheCtl?.pump(performance.now());
+    if (!exporting) this.previewCacheCtl?.pump(performance.now());
     this.countFrame();
   }
 
+  /** 离屏导出期间静止预览的去重签名。 */
+  private lastExportIdleSig = '';
   /** 上一次预览渲染的墙钟时刻（只用于降帧率节流）。 */
   private lastPreviewRender = 0;
   /**
