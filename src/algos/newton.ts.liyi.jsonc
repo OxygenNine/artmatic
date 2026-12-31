@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/newton.ts",
+  "specs": [
+    {
+      "item": "NEWTON_FRAG",
+      "reviewed": true,
+      "intent": "牛顿分形着色器：对 z^n-1 执行松弛牛顿迭代，cdiv 与 cpow 对零分母或 r<1e-12 截断防 NaN 并于导数趋零时早退；按幅角归类单位根，支持吸引域/收敛速度/平滑距离着色与多调色板，发散像素落回 u_colorA。",
+      "source_span": [
+        41,
+        130
+      ],
+      "source_hash": "sha256:50e8b29ad447d2d45d89d0027c2b27e97622965bdcb3c8269209dae5d6c6d098",
+      "source_anchor": "export const NEWTON_FRAG = `"
+    },
+    {
+      "item": "newtonDef",
+      "reviewed": true,
+      "intent": "注册牛顿分形 realtime(newton)：u_zoom=2^zoom，钳制 u_power[2,8]、u_tol[1e-6,0.25]、u_bail>=1.5、u_relax>=0.05、u_maxIter>=4，枚举转整型。",
+      "source_span": [
+        135,
+        227
+      ],
+      "source_hash": "sha256:2c18f59d595d915242119f76dab256be13b268badde579a9bdf78cdf20288391",
+      "source_anchor": "export const newtonDef: GeneratorDef = {"
+    }
+  ]
+}

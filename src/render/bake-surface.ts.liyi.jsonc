@@ -1,0 +1,55 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/render/bake-surface.ts",
+  "specs": [
+    {
+      "item": "BakeSurfaceArgs",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        45,
+        66
+      ],
+      "tree_path": "interface.BakeSurfaceArgs",
+      "source_hash": "sha256:5c2b0440677af4a3cf79098590319734b8210ce6c705ca5ace5b0969c871b7e0",
+      "source_anchor": "export interface BakeSurfaceArgs {"
+    },
+    {
+      "item": "BakedFrame",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        69,
+        73
+      ],
+      "tree_path": "interface.BakedFrame",
+      "source_hash": "sha256:9011c3ad2d83c43fc501874dfc6b98e9622ef8d0ea20050064cb951f1a63b139",
+      "source_anchor": "export interface BakedFrame {"
+    },
+    {
+      "item": "BakeSurface",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        75,
+        99
+      ],
+      "tree_path": "interface.BakeSurface",
+      "source_hash": "sha256:4d3b0b615ab483d09491003ba282a37c6679045b81883544dcf9248ae192eb11",
+      "source_anchor": "export interface BakeSurface {"
+    },
+    {
+      "item": "createBakeSurface",
+      "reviewed": true,
+      "intent": "创建离屏烘焙面：独立 AlgoRuntime 与 Compositor（置空 tracker），共享无状态源与纹理并绑专属 three/layout/recall；flipY 回读帧，支持 begin/release/forget。",
+      "source_span": [
+        101,
+        193
+      ],
+      "tree_path": "fn.createBakeSurface",
+      "source_hash": "sha256:42fcc85a20c806835144e211309288c01c30ece02eff8af762e9814647648e96",
+      "source_anchor": "export function createBakeSurface(a: BakeSurfaceArgs): BakeSurface {"
+    }
+  ]
+}

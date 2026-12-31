@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/audio-bars.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 频谱柱：读 u_spectrum（偏重低频峰值）按锚点与实心/分段样式绘制高亮竖条叠回输入；u_opacity 或 u_height 归零退化透传，alpha 取原图与柱覆盖较大者以兼容透明底。",
+      "source_span": [
+        21,
+        84
+      ],
+      "source_hash": "sha256:61075893715661333bdab02812d9f089ac690671eb87c626b110ec8f21af6ce2",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

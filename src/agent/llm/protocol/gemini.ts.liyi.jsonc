@@ -1,0 +1,115 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/agent/llm/protocol/gemini.ts",
+  "specs": [
+    {
+      "item": "toolMetaById",
+      "reviewed": true,
+      "intent": "从历史 assistant 消息的 tool_calls 与 gemini-parts 建立调用 id 到函数名及原生 id 的映射，避免无原生 id 的 functionCall 在回传时伪造 id。",
+      "source_span": [
+        83,
+        103
+      ],
+      "tree_path": "fn.toolMetaById",
+      "source_hash": "sha256:453d5ce032a9dc4b44976af93d4a3ba48df18c3a8d27c52508a7ba4a2b9f09d2",
+      "source_anchor": "function toolMetaById(messages: readonly WireMessage[]): Map<string, { name: string; origId?: string }> {"
+    },
+    {
+      "item": "userParts",
+      "reviewed": true,
+      "intent": "将内部 user content 转为 Gemini parts：data URL 转为 inlineData，其余 URL 转为 fileData，Files API file 块降级为 [image] 占位文本。",
+      "source_span": [
+        105,
+        126
+      ],
+      "tree_path": "fn.userParts",
+      "source_hash": "sha256:6b9f43eaf4eeb474fd8b6b32da7fcdc7320bb0896d6bc73009aca9eb52bababd",
+      "source_anchor": "function userParts(content: WireMessage['content']): GeminiPart[] {"
+    },
+    {
+      "item": "modelParts",
+      "reviewed": true,
+      "intent": "序列化 assistant 回合为 Gemini model parts：策略允许回传且同 provider 且存在 gemini-parts 时深拷贝原序列以保留 thought 与 thoughtSignature，否则仅由正文与 tool_calls 重建。",
+      "source_span": [
+        128,
+        143
+      ],
+      "tree_path": "fn.modelParts",
+      "source_hash": "sha256:90a2b7a9fbead1f13abbc2e5d35eb611c8642cd66e2b0781c7b2b9f2163fcb2d",
+      "source_anchor": "function modelParts(m: WireMessage, def: ProviderDef, policy: ThinkingPolicy): GeminiPart[] {"
+    },
+    {
+      "item": "pairGeminiToolResults",
+      "reviewed": true,
+      "intent": "为每个缺少对应 functionResponse 的 model functionCall 补齐 interrupted 错误结果，防止中途停止后历史被永久污染导致后续请求 400。",
+      "source_span": [
+        156,
+        196
+      ],
+      "tree_path": "fn.pairGeminiToolResults",
+      "source_hash": "sha256:377225f4d8b007e0a8d005b85e385c78391c0e748e888fd38f05c9e2cf6fef59",
+      "source_anchor": "function pairGeminiToolResults(contents: GeminiContent[]): void {"
+    },
+    {
+      "item": "serializeGeminiMessages",
+      "reviewed": true,
+      "intent": "将内部 WireMessage 历史折叠为 Gemini 原生 systemInstruction 与 contents：合并相邻同角色、将工具结果折进 user functionResponse 并补齐孤立调用。",
+      "source_span": [
+        198,
+        240
+      ],
+      "tree_path": "fn.serializeGeminiMessages",
+      "source_hash": "sha256:3107414fac704a191463acf4449f1c1833d07803bac7063c72436d7253a6e24b",
+      "source_anchor": "export function serializeGeminiMessages("
+    },
+    {
+      "item": "normalizeSchemaForGemini",
+      "reviewed": true,
+      "intent": "清洗 JSON Schema 为 Gemini 原生 API 可接受的子集：剔除 additionalProperties/$schema/default/const，将单类型 nullable 数组拍平为 nullable:true，多具体类型省略 type，并移除空 properties 及悬空 required。",
+      "source_span": [
+        253,
+        288
+      ],
+      "tree_path": "fn.normalizeSchemaForGemini",
+      "source_hash": "sha256:7d503398f73c6c15c517b845891e6f877a8c0f1f37f2313c8ef791cb56d8c6dc",
+      "source_anchor": "export function normalizeSchemaForGemini(node: unknown): unknown {"
+    },
+    {
+      "item": "geminiTools",
+      "reviewed": true,
+      "intent": "把中性工具表转换为 Gemini functionDeclarations 数组；无有效 properties 的工具省略 parameters。",
+      "source_span": [
+        290,
+        307
+      ],
+      "tree_path": "fn.geminiTools",
+      "source_hash": "sha256:9e7beca12a01f5f38a27e0c372245c524632044caf2f9941156c12d4661374c4",
+      "source_anchor": "export function geminiTools(tools: readonly ToolSpec[]): Record<string, unknown>[] {"
+    },
+    {
+      "item": "buildGeminiBody",
+      "reviewed": true,
+      "intent": "组装 Gemini 原生请求体：包含 contents、systemInstruction、tools/toolConfig 与 generationConfig（temperature、maxOutputTokens、thinkingConfig），最后按 provider→model→extraBody 合并。",
+      "source_span": [
+        309,
+        331
+      ],
+      "tree_path": "fn.buildGeminiBody",
+      "source_hash": "sha256:f6b7d587d196298812e6787f63bae54223ceb156a55eccc0335ad9e0bb839c51",
+      "source_anchor": "export function buildGeminiBody({ config, provider, messages, tools }: BuildBodyArgs): Record<string, unknown> {"
+    },
+    {
+      "item": "geminiAdapter",
+      "reviewed": true,
+      "intent": "Gemini 原生 ProtocolAdapter 实现：复用 endpointFor 与 resolveAuthHeaders，对接 buildGeminiBody、createGeminiReducer 与 classifyHttpError。",
+      "source_span": [
+        333,
+        353
+      ],
+      "tree_path": "method.classify",
+      "source_hash": "sha256:aea8bfb6e5104dade48a107eff6a7f7257a7bb683222fd504034ffdc6a108ae9",
+      "source_anchor": "export const geminiAdapter: ProtocolAdapter = {"
+    }
+  ]
+}

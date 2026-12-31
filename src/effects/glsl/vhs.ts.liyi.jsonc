@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/vhs.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "闭式时变 VHS 磁带仿真（参数 static 映射至 u_noise）：叠加热点静态条带、拖尾丢包、行抖动与跟踪噪点条并分离水平 RGB 采样，RGB 限幅、alpha 取红蓝通道最大值；静噪与跟踪皆零时透传。",
+      "source_span": [
+        15,
+        114
+      ],
+      "source_hash": "sha256:144fe2adabdb45042266fd391a84437082c40d3bd89395534c908d9fafddd811",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

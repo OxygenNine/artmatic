@@ -1,0 +1,78 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/typography/icon-library.ts",
+  "specs": [
+    {
+      "item": "baseName",
+      "reviewed": true,
+      "intent": "从路径末段文件名提取去掉 .svelte 后缀的图标名。",
+      "source_span": [
+        49,
+        52
+      ],
+      "tree_path": "fn.baseName",
+      "source_hash": "sha256:ee6f91b73463701ad613a293fb387122dc83cf3f97951d055264d2af43e4db5f",
+      "source_anchor": "function baseName(path: string): string {"
+    },
+    {
+      "item": "ICON_NAMES",
+      "reviewed": true,
+      "intent": "全量 Lucide 图标名列表，按字母序排列（不含图标数据）。",
+      "source_span": [
+        59,
+        59
+      ],
+      "source_hash": "sha256:ce52a9494dad97bbf21ac20577df6d216b9a54f2d91325465202b21eb8b30901",
+      "source_anchor": "export const ICON_NAMES: readonly string[] = [...loaders.keys()].sort();"
+    },
+    {
+      "item": "compact",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        69,
+        71
+      ],
+      "tree_path": "fn.compact",
+      "source_hash": "sha256:aaf27e6f9fc9bcac1029eb2135b06b95f19a48d403265ee38d87f9fe8f5d021d",
+      "source_anchor": "function compact(s: string): string {"
+    },
+    {
+      "item": "searchIcons",
+      "reviewed": true,
+      "intent": "纯函数搜索过滤图标名：空白查询返回全部；按非字母数字分词执行 AND 匹配（忽略分隔符）；查询不含任何字母数字时直接返回空数组；结果按首词前缀命中、名字长度、字母序排序。",
+      "source_span": [
+        83,
+        97
+      ],
+      "tree_path": "fn.searchIcons",
+      "source_hash": "sha256:d969f9852350cab14c1a301c297c946aa437a8b764b9ceceddd8d3a6b22f0183",
+      "source_anchor": "export function searchIcons(names: readonly string[], query: string): string[] {"
+    },
+    {
+      "item": "parseIconData",
+      "reviewed": true,
+      "intent": "从 @lucide/svelte 源码文本中正则提取 iconData/__iconData JSON 并取出 node 图元数组，解析失败返回 null。",
+      "source_span": [
+        108,
+        117
+      ],
+      "tree_path": "fn.parseIconData",
+      "source_hash": "sha256:a81fd17f75421d19edd57f7d0a5a9dbd10362bc77c37f95ab61569b9d9b1d601",
+      "source_anchor": "function parseIconData(raw: string): IconNode | null {"
+    },
+    {
+      "item": "loadIconPath",
+      "reviewed": true,
+      "intent": "懒加载指定图标并转换为 0..100 authored 路径字符串；去重共享并发请求并缓存结果（含 null），图标不存在或解析失败返回 null（模板异常仅首次告警）。",
+      "source_span": [
+        125,
+        153
+      ],
+      "tree_path": "fn.loadIconPath",
+      "source_hash": "sha256:21313fb4b175b80884458b120b5e55ca4f7f6aa358b6b6ef0b52bb3d75e48001",
+      "source_anchor": "export function loadIconPath(name: string): Promise<string | null> {"
+    }
+  ]
+}

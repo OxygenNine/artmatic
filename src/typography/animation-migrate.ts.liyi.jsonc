@@ -1,0 +1,223 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/typography/animation-migrate.ts",
+  "specs": [
+    {
+      "item": "MigrationReport",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        41,
+        46
+      ],
+      "tree_path": "interface.MigrationReport",
+      "source_hash": "sha256:5f5d572e0cca6985bfa0e16d0a77ed8e5bf13ee5aa64a17ee22d3fc6cb315c2c",
+      "source_anchor": "export interface MigrationReport {"
+    },
+    {
+      "item": "Frame",
+      "reviewed": true,
+      "intent": "迁移中间帧结构：t 为相对片段起点的绝对秒，decls 映射 kebab-case CSS 属性名与值，ease 为出向缓动（null 继承条目缓动）。",
+      "source_span": [
+        48,
+        55
+      ],
+      "tree_path": "interface.Frame",
+      "source_hash": "sha256:eaaa099ea8dcfc394dcb1fce757855210112c6abf4fb1e22edae8a6f4890746b",
+      "source_anchor": "interface Frame {"
+    },
+    {
+      "item": "offsetOf",
+      "reviewed": true,
+      "intent": "将关键帧选择器（忽略首尾空白与大小写）解析为百分比数值：from 为 0、to 为 100、% 结尾解析有限数值（不钳位 0..100），否则返回 null。",
+      "source_span": [
+        60,
+        69
+      ],
+      "tree_path": "fn.offsetOf",
+      "source_hash": "sha256:ca7f3053ff0fd3ee0d8d3a3fcf2b1b810a669b6e6d3adf0f86e4fb90570d044a",
+      "source_anchor": "function offsetOf(sel: string): number | null {"
+    },
+    {
+      "item": "splitTop",
+      "reviewed": true,
+      "intent": "按顶层字符 sep 切分字符串，忽略 () 与 [] 内部（未匹配右括号深度钳至 0）并保留空段。",
+      "source_span": [
+        72,
+        87
+      ],
+      "tree_path": "fn.splitTop",
+      "source_hash": "sha256:10875151ee74fb7825483b455aefd070185bc7038b5fa517fe907d9ff8d8e4d0",
+      "source_anchor": "function splitTop(s: string, sep: string): string[] {"
+    },
+    {
+      "item": "parseEase",
+      "reviewed": true,
+      "intent": "将 CSS animation-timing-function 字符串解析为缓动关键字或 cubic-bezier 四元组，无法结构化表达返回 null。",
+      "source_span": [
+        92,
+        100
+      ],
+      "tree_path": "fn.parseEase",
+      "source_hash": "sha256:fe0c0631637d6c650770a36ecd0e4e46f059ddc23603780074926968f2d34053",
+      "source_anchor": "export function parseEase(value: string): Easing | null {"
+    },
+    {
+      "item": "parseKeyframeBody",
+      "reviewed": true,
+      "intent": "将 @keyframes 体解析为帧数组（逗号选择器展开为多帧，提取末条 animation-timing-function 为帧级缓动并小写化属性名）；任一选择器或花括号非法时整块返回 null。",
+      "source_span": [
+        108,
+        159
+      ],
+      "tree_path": "fn.parseKeyframeBody",
+      "source_hash": "sha256:f2cd61fd08ac4a58ef7a37b5a3076c3bafa46adc31163b6b9d6971515aec975b",
+      "source_anchor": "export function parseKeyframeBody(body: string): { offset: number; decls: [string, string][]; ease: Easing | null }[] | null {"
+    },
+    {
+      "item": "ChannelMap",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        163,
+        163
+      ],
+      "tree_path": "type.ChannelMap",
+      "source_hash": "sha256:66bbf7a2a3408f435992e5b828c1b31969f0b5933bc760bab765953115921085",
+      "source_anchor": "type ChannelMap = Partial<Record<AnimChannel, number>>;"
+    },
+    {
+      "item": "numberOf",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        166,
+        169
+      ],
+      "tree_path": "fn.numberOf",
+      "source_hash": "sha256:7d8e23a00713be3141efd5b56625b2c48f8c922593b5b817d3a1ec7820595dd3",
+      "source_anchor": "function numberOf(text: string): number | null {"
+    },
+    {
+      "item": "decomposeTransform",
+      "reviewed": true,
+      "intent": "将 CSS transform 拆解为 x/y/sx/sy/rot 映射（translate 含 % 的第二参按 0 计）；函数过多、含 none 或未知语法时返回 null。",
+      "source_span": [
+        175,
+        240
+      ],
+      "tree_path": "fn.decomposeTransform",
+      "source_hash": "sha256:01a4e6ef63cef7520628505a583e34afbc117d456d713c8f50559275d8954307",
+      "source_anchor": "function decomposeTransform(value: string): ChannelMap | null {"
+    },
+    {
+      "item": "blurOf",
+      "reviewed": true,
+      "intent": "仅识别单一 blur(...) 滤镜函数并经 numberOf 解析其半径数值，包含其余滤镜函数或非法格式时返回 null。",
+      "source_span": [
+        243,
+        247
+      ],
+      "tree_path": "fn.blurOf",
+      "source_hash": "sha256:1a85bee07fe2042f7269be8b9fe0ccb0461d3adcbe017b2b4be703cc6118f89e",
+      "source_anchor": "function blurOf(value: string): number | null {"
+    },
+    {
+      "item": "tracksFromFrames",
+      "reviewed": true,
+      "intent": "将关键帧序列按 t 升序拆为每属性一条 TracksAnimation（确定性 id）；transform/opacity/纯 blur 拆通道并在缺失帧补恒等值（拆不动时整条回退原始属性），其余属性经名称与值闸门过滤，非法项记入 report.dropProps。",
+      "source_span": [
+        258,
+        365
+      ],
+      "tree_path": "fn.tracksFromFrames",
+      "source_hash": "sha256:6d9362e28c75149f9cb850331fee5458bfe0be1fdf5bf36941662f46f59f5bd6",
+      "source_anchor": "function tracksFromFrames("
+    },
+    {
+      "item": "timingOf",
+      "reviewed": true,
+      "intent": "提取迁移后轨道继承的共享字段（经 iterationsOf 归一化的 iterations、easing、direction、fill，以及显式存在时的 target），不含 delay 与 duration。",
+      "source_span": [
+        369,
+        379
+      ],
+      "tree_path": "fn.timingOf",
+      "source_hash": "sha256:2d9e2a40c4516a0a85e5cb5cae639970152bab7dd3650df3d57273b179e7f9ea",
+      "source_anchor": "function timingOf(anim: AnimTiming): Partial<AnimTiming> {"
+    },
+    {
+      "item": "presetToTracks",
+      "reviewed": true,
+      "intent": "将 PresetAnimation 展开为 TracksAnimation 数组：按 delay + (offset/100)*max(1e-3, duration) 计算绝对秒，关键帧体解析失败时记入 report.dropAnimations 并返回空数组。",
+      "source_span": [
+        382,
+        394
+      ],
+      "tree_path": "fn.presetToTracks",
+      "source_hash": "sha256:c0334ac8f974a36e3d39b35fa203c79f8db724b8feb7b471c0155b924ef38cc3",
+      "source_anchor": "export function presetToTracks(anim: PresetAnimation, report: MigrationReport): TracksAnimation[] {"
+    },
+    {
+      "item": "customToTracks",
+      "reviewed": true,
+      "intent": "将 CustomAnimation（多段 @keyframes+animation 简写（可引用内置预设）或旧单 body）拆分为 TracksAnimation 数组；简写或帧体非法时记入 report.dropAnimations 并跳过对应段。",
+      "source_span": [
+        402,
+        448
+      ],
+      "tree_path": "fn.customToTracks",
+      "source_hash": "sha256:485aa5bdbae6fd1ac4af698556152726b01e41888985e1dd1000a6aad0110cb6",
+      "source_anchor": "export function customToTracks(anim: CustomAnimation, report: MigrationReport): TracksAnimation[] {"
+    },
+    {
+      "item": "isPresetName",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        455,
+        457
+      ],
+      "tree_path": "fn.isPresetName",
+      "source_hash": "sha256:c54d032eeacf11611140fdb74706cc0cdc3a0a757bc35236abb1b59596a9cac3",
+      "source_anchor": "function isPresetName(name: string): name is Parameters<typeof presetKeyframes>[0] {"
+    },
+    {
+      "item": "migrateAnimations",
+      "reviewed": true,
+      "intent": "将动画数组幂等迁移为 tracks：非对象跳过、tracks 原样保留，缺 kind 依 preset 判定并经 parseCustomCss 校验后展开，非法项记入 report.dropAnimations。",
+      "source_span": [
+        465,
+        512
+      ],
+      "tree_path": "fn.migrateAnimations",
+      "source_hash": "sha256:e426b65bdb8d4c1fe2d2bbd83d49f8bd443b3a4a83dc550a223ebbecf8e1e3d6",
+      "source_anchor": "export function migrateAnimations(raw: unknown[], report: MigrationReport): unknown[] {"
+    },
+    {
+      "item": "migrateProjectAnimations",
+      "reviewed": true,
+      "intent": "非破坏性迁移整份 raw 工程中所有 text 片段文档元素的旧动画为 tracks；无变化时原样返回 raw 并标 changed: false。",
+      "source_span": [
+        520,
+        565
+      ],
+      "tree_path": "fn.migrateProjectAnimations",
+      "source_hash": "sha256:10f983ed59a243c5573d6023210412e9c6faab744d395724cb75ff2438275cf9",
+      "source_anchor": "export function migrateProjectAnimations(raw: Record<string, unknown>): {"
+    },
+    {
+      "item": "pinAnimationTargets",
+      "reviewed": true,
+      "intent": "v17→v18 幂等迁移：为未显式声明 target 的历史动画条目补写 target: 'content'，防止默认作用层改为 'box' 后改变老工程视觉行为。",
+      "source_span": [
+        578,
+        627
+      ],
+      "tree_path": "fn.pinAnimationTargets",
+      "source_hash": "sha256:24f61d4ece12bba1959febeaeb34b2b6e8e1540efd0e0c059ff673036a3fa82b",
+      "source_anchor": "export function pinAnimationTargets(raw: Record<string, unknown>): {"
+    }
+  ]
+}

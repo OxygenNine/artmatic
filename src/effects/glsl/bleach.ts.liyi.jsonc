@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/bleach.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 去饱和：将输入转为对比拉伸后的高反差灰度并钳制至 [0,1]，按 u_amount 在原色与灰度间混合；u_amount 归零时恒等透传，完整保留输入 alpha。",
+      "source_span": [
+        10,
+        20
+      ],
+      "source_hash": "sha256:7355393b70392700661b70af496d06edaf9c98e6e4bee3d9cad2885b5be56921",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

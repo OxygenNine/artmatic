@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/bars.ts",
+  "specs": [
+    {
+      "item": "FRAG",
+      "reviewed": true,
+      "intent": "彩条实时着色器：底部带区应渲染 16 级横向灰阶用于量化检验，其余区域按条目数等分 HSV 色相环并随确定性时间与滚动速率平移，支持相位、饱和度与增益调节。",
+      "source_span": [
+        18,
+        46
+      ],
+      "source_hash": "sha256:c1e8c5dfc85b267a11b34a6c518f3a190c713a1fe7ecf5b15a78a578d97f6a01",
+      "source_anchor": "const FRAG = `"
+    },
+    {
+      "item": "barsDef",
+      "reviewed": true,
+      "intent": "彩条实时生成器定义：声明条数、相位、灰阶带高度、滚动、饱和度、增益及内部分辨率参数，将全部数值参数同步至对应着色器 uniform。",
+      "source_span": [
+        48,
+        65
+      ],
+      "source_hash": "sha256:130197e7cf42fc6f489136e83ea82dda43e264c125657b31d54c20dcdddc9285",
+      "source_anchor": "export const barsDef: GeneratorDef = {"
+    }
+  ]
+}

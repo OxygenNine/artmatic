@@ -1,0 +1,76 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/capability-gate.ts",
+  "specs": [
+    {
+      "item": "FIREFOX_MIN_VERSION",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        13,
+        13
+      ],
+      "source_hash": "sha256:264ce3ef4be333fe9f318978cf75bb4baeedb7f2c7d6bfebaa68b009b8c07471",
+      "source_anchor": "export const FIREFOX_MIN_VERSION = 130;"
+    },
+    {
+      "item": "CapabilityGap",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        15,
+        15
+      ],
+      "tree_path": "type.CapabilityGap",
+      "source_hash": "sha256:07a33c3a695e2a026e4d09d26be37c64d15642b221eae3ec195159cd631091d8",
+      "source_anchor": "export type CapabilityGap = 'no-webgl2' | 'no-opfs' | 'no-webcodecs' | 'firefox-outdated';"
+    },
+    {
+      "item": "parseFirefoxVersion",
+      "reviewed": true,
+      "intent": "从 User-Agent 提取 Firefox 主版本号整数；非 Firefox 返回 null。",
+      "source_span": [
+        18,
+        23
+      ],
+      "tree_path": "fn.parseFirefoxVersion",
+      "source_hash": "sha256:34042e459bd8c2721e5289dfe64e5b8492b688c2d7a779d73a8289f230d19a52",
+      "source_anchor": "export function parseFirefoxVersion(ua: string): number | null {"
+    },
+    {
+      "item": "isFirefox",
+      "reviewed": true,
+      "intent": "根据给定或当前 navigator.userAgent 判断是否为 Firefox 浏览器。",
+      "source_span": [
+        26,
+        29
+      ],
+      "tree_path": "fn.isFirefox",
+      "source_hash": "sha256:d6e8b41ad510aceb6ddc2f1b9ec723e4fc002c5e274d4931184ca8886d1a1a98",
+      "source_anchor": "export function isFirefox(ua?: string): boolean {"
+    },
+    {
+      "item": "detectCapabilityGap",
+      "reviewed": true,
+      "intent": "启动能力闸门检测：拦截 Firefox < 130，依次检查 WebGL2、OPFS、WebCodecs（VideoDecoder/VideoEncoder），缺失时返回对应缺口（Firefox 下缺 OPFS/WebCodecs 归一为 firefox-outdated），均通过返回 null。",
+      "source_span": [
+        32,
+        61
+      ],
+      "source_hash": "sha256:b6434b33e3cfc0439c08d73183d2ce3e0ea195edd545155e56eceaef6da7711b",
+      "source_anchor": "export function detectCapabilityGap(): CapabilityGap | null {"
+    },
+    {
+      "item": "renderCapabilityNotice",
+      "reviewed": true,
+      "intent": "清空 #app 并设置 data-capability-gap 标记后，仅用 DOM API 与 textContent 渲染对应缺口或 Firefox 升级提示卡片，禁止拼接 HTML；无 #app 时静默返回。",
+      "source_span": [
+        90,
+        118
+      ],
+      "source_hash": "sha256:feef159efd915384f8130c37ca79b1cd1bb2f9679f8a8591e07e3d9fabfc26bd",
+      "source_anchor": " * 的前提下运行，`innerHTML` 在这里没有任何好处。"
+    }
+  ]
+}

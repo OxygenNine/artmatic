@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/cyclic-ca.ts",
+  "specs": [
+    {
+      "item": "CyclicRule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        39,
+        46
+      ],
+      "tree_path": "interface.CyclicRule",
+      "source_hash": "sha256:e6a086c1a6be6ca4c1ceecaadf3c71a31938164a9cd40f61de6762c866c1a27d",
+      "source_anchor": "export interface CyclicRule {"
+    },
+    {
+      "item": "cyclicStep",
+      "reviewed": true,
+      "intent": "循环元胞自动机同步单步更新：读旧态写新缓冲以避免顺序依赖，统计 4 或 8 邻域（支持环面两轴分别回绕或截断边界）中下一循环态邻居数，达阈值即进位。",
+      "source_span": [
+        54,
+        101
+      ],
+      "tree_path": "fn.cyclicStep",
+      "source_hash": "sha256:496b61d59165a23e898a8429d70e8583f4409c15d160e631ab5a1727249353aa",
+      "source_anchor": "export function cyclicStep("
+    },
+    {
+      "item": "createCyclicCa",
+      "reviewed": true,
+      "intent": "构建循环 CA 模拟句柄：采用双缓冲与抽稀快照环保证回退确定性；支持带种子随机初始化，或以随机底噪叠加手绘图案以免零态独大导致螺旋停滞。",
+      "source_span": [
+        103,
+        172
+      ],
+      "tree_path": "fn.createCyclicCa",
+      "source_hash": "sha256:eea52f17b8257a5864bb15c381016364367a4b1d24e072e131ff0ca64abe62dd",
+      "source_anchor": "export function createCyclicCa(params: Record<string, number | string>, seed: number): SimHandle {"
+    },
+    {
+      "item": "createCyclicCa::seek",
+      "reviewed": true,
+      "intent": "定位至目标模拟步：回退时先恢复不晚于目标的最近快照再顺序补齐，确保任意跳帧与从零顺序演化等价。",
+      "source_span": [
+        157,
+        165
+      ],
+      "tree_path": "fn.createCyclicCa::method.seek",
+      "source_hash": "sha256:3cc2c12d6b2c274b767c78a4fc4b369d0b083d4676de33736015ed8ebf210635",
+      "source_anchor": "    seek(simFrame: number): void {"
+    },
+    {
+      "item": "createCyclicCa::current",
+      "reviewed": true,
+      "intent": "将 0..K-1 离散状态线性量化为 R8 字节输出（只读映射不改内部状态）。",
+      "source_span": [
+        166,
+        170
+      ],
+      "tree_path": "fn.createCyclicCa::method.current",
+      "source_hash": "sha256:cbad3e7c39fbe62191f97eb31772429a77562fc973a706dd4d2e222d520e451b",
+      "source_anchor": "    current(): Uint8Array {"
+    },
+    {
+      "item": "fillRandom",
+      "reviewed": true,
+      "intent": "按给定比例与带种子确定性 PRNG 为网格随机分配 0..K-1 初始状态，未中选格保持状态 0。",
+      "source_span": [
+        174,
+        181
+      ],
+      "tree_path": "fn.fillRandom",
+      "source_hash": "sha256:d5b8320b0a263bfe2d98baece682795ead9faa0b67ae542380e0b679e580aefb",
+      "source_anchor": "function fillRandom(g: Uint8Array, seed: number, k: number, ratio: number): void {"
+    },
+    {
+      "item": "CYCLIC_TINT_FRAG",
+      "reviewed": true,
+      "intent": "循环 CA 自定义着色片元（不含头）：按 u_states 将 R8 采样还原回离散状态号再映射色环或相位调色，透明底模式输出不掺底色的纯墨色与归一化直通 alpha。",
+      "source_span": [
+        189,
+        222
+      ],
+      "source_hash": "sha256:281b15b7e66eeaf12e026e013b789c53a0f86b3aa30ef45b817249a4fe243046",
+      "source_anchor": "export const CYCLIC_TINT_FRAG = `"
+    },
+    {
+      "item": "cyclicCaDef",
+      "reviewed": true,
+      "intent": "循环元胞自动机模拟生成器定义：出厂默认 K=8 与 θ=2（避免高状态数一步冻死），支持矩形网格、邻域/边界切换及自定义着色，渲染期参数列入 volatile。",
+      "source_span": [
+        226,
+        316
+      ],
+      "source_hash": "sha256:61c75ee0649b5f05fcc8b176c49c8e764640f78a0f4426b511b2816a8b7dbaf5",
+      "source_anchor": "export const cyclicCaDef: GeneratorDef = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/tunnel.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "带跨帧反馈（feedback）的无限缩放隧道：将上一帧按 u_delta 帧率无关地向内缩放与旋转并施以指数衰减，与当前帧 RGBA 取逐分量最大值且钳位至 [0,1]；默认支持链上蒙版。",
+      "source_span": [
+        13,
+        32
+      ],
+      "source_hash": "sha256:896a37dd1eb11c01079f8d5919b5d2eaee06a18c31cc208971b23a56eb90c8ea",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

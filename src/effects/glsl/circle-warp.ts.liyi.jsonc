@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/circle-warp.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "linearFilter 单 pass 圆形弦长变形：经宽高比归一化、宽度缩放与旋转后，圆外裁为全透明黑，圆内按弦长重映射纵坐标采样（含下限保护）并保留采样 alpha。",
+      "source_span": [
+        15,
+        42
+      ],
+      "source_hash": "sha256:12772afe1908359c5b53d9a446dc2359f9a431ece814b2ae9cd3e9258b027906",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

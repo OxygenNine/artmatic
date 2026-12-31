@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/smear.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "自驱动颜色流场涂抹：将采样 RG 通道旋转为位移场并经 bounce 边界折返迭代步进，按拖尾权重在单次位移与整条路径均值间过渡并保留加权 alpha；幅度为零时透传输入，默认支持链上蒙版。",
+      "source_span": [
+        10,
+        40
+      ],
+      "source_hash": "sha256:eb38beb3cd54fa65f081b5c8ca485e19ce2e7954c41de548f5d089528c7cb7e7",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

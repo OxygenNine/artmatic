@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/fisheye.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:57d8da2517a0d76636c17ca69e8c55682501a77471d2db37eda3a3e498b98ad2",
+      "source_anchor": "export const id = 'fisheye';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:320849d7992c4b3ef5a88944c092c9bcb226a41c514503b630fe6979a98b6560",
+      "source_anchor": "export const nameKey = 'fx.fisheye';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明满幅桶形鱼眼畸变参数表：crop 为采样半径除数（大于 1 放大裁去四角黑边，小于 1 暴露更多边角），reverse 切换凹陷模式。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:9f417576e2f6f4414e290e39296905f9921c78f1637fa238f1587d466e194aba",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

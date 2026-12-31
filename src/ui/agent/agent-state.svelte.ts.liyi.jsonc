@@ -1,0 +1,1434 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/agent/agent-state.svelte.ts",
+  "specs": [
+    {
+      "item": "AgentEffort",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        120,
+        120
+      ],
+      "tree_path": "type.AgentEffort",
+      "source_hash": "sha256:1c701c8b5799095771d09297956708f770ad4a5ea426181baeb5c7a3e68efd78",
+      "source_anchor": "export type AgentEffort = ReasoningEffort;"
+    },
+    {
+      "item": "ReviewState",
+      "reviewed": true,
+      "intent": "轮末自动验收结论状态，记录验收进度、通过判定、裁决档位、缺陷列表与对应用户原话（不进对话历史）。",
+      "source_span": [
+        138,
+        148
+      ],
+      "tree_path": "interface.ReviewState",
+      "source_hash": "sha256:bd799cc537231419fc2c24d190d19e4988662c68d43324935caff8972f80ad5c",
+      "source_anchor": "export interface ReviewState {"
+    },
+    {
+      "item": "AgentMessageRole",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        150,
+        160
+      ],
+      "tree_path": "type.AgentMessageRole",
+      "source_hash": "sha256:6b80cdcc800316cbfbb348c29669ba803ced662814efd33722c70a099e4f1d9a",
+      "source_anchor": "export type AgentMessageRole ="
+    },
+    {
+      "item": "AgentMessage",
+      "reviewed": true,
+      "intent": "对话流消息视图模型，按角色承载正文及工具状态、计时、来源、附图文件引用、问答载荷或子代理转录时间线。",
+      "source_span": [
+        162,
+        216
+      ],
+      "tree_path": "interface.AgentMessage",
+      "source_hash": "sha256:6937cbf345409cf8152e424559425dcd6292f8beddd02ba59d65fe481059b2ce",
+      "source_anchor": "export interface AgentMessage {"
+    },
+    {
+      "item": "PendingApproval",
+      "reviewed": true,
+      "intent": "待用户确认的插件试挂、插件安装或媒体池危险操作审批请求载荷。",
+      "source_span": [
+        218,
+        229
+      ],
+      "tree_path": "interface.PendingApproval",
+      "source_hash": "sha256:365223aef5ca131d4e8cec80e5e5925027471c417786c02b2a9cd33471b78ce4",
+      "source_anchor": "export interface PendingApproval {"
+    },
+    {
+      "item": "AgentAttachment",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        232,
+        237
+      ],
+      "tree_path": "interface.AgentAttachment",
+      "source_hash": "sha256:a3d5c9a61f267e5331d0a054620e048b0e0f8c0e90bf5536309df142b070e877",
+      "source_anchor": "export interface AgentAttachment {"
+    },
+    {
+      "item": "PendingAsk",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        239,
+        241
+      ],
+      "tree_path": "interface.PendingAsk",
+      "source_hash": "sha256:f504aeba327f13669b6a7c9f64369706c23319005916a601716418a26ea7bb0f",
+      "source_anchor": "export interface PendingAsk {"
+    },
+    {
+      "item": "QueuedInterjection",
+      "reviewed": true,
+      "intent": "运行期间排队的插话载荷，随正文一并携带附图与点名技能，避免队列注入时丢失打法。",
+      "source_span": [
+        244,
+        250
+      ],
+      "tree_path": "interface.QueuedInterjection",
+      "source_hash": "sha256:d5725c1f793246f55c562c5408a1f1df9ab3e642a9c6908db9482cf5d95cd088",
+      "source_anchor": "export interface QueuedInterjection {"
+    },
+    {
+      "item": "restoredUiMessages",
+      "reviewed": true,
+      "intent": "将磁盘会话记录投影为面板消息列表：将残留 running 工具收敛为 ok，保留来源与文件引用，缺失结构以说明或错误呈现。",
+      "source_span": [
+        263,
+        302
+      ],
+      "tree_path": "fn.restoredUiMessages",
+      "source_hash": "sha256:ef16bcd5481d4ebacb2ffcc2dc3a794401d029e114341c255d62e9bd27deba3e",
+      "source_anchor": "function restoredUiMessages(record: AgentSessionRecord): AgentMessage[] {"
+    },
+    {
+      "item": "loadPrefs",
+      "reviewed": true,
+      "intent": "从本地存储读取并迁移 Agent 偏好；存储不可用或内容损坏时必须回落默认偏好而不阻断面板。",
+      "source_span": [
+        306,
+        314
+      ],
+      "tree_path": "fn.loadPrefs",
+      "source_hash": "sha256:5012f85a3bf929f156343825a3c599d77a5e85c084743bff6bb10678fd995dfa",
+      "source_anchor": "function loadPrefs(): AgentPrefs {"
+    },
+    {
+      "item": "AgentChannel",
+      "reviewed": true,
+      "intent": "单工程隔离的 Agent 运行态通道，持有独立消息流、帧级流式缓冲、会话与子代理宿主、审批/问答句柄、挂起闸门及草稿。",
+      "source_span": [
+        327,
+        1253
+      ],
+      "tree_path": "class.AgentChannel",
+      "source_hash": "sha256:ed4e9b7ff951868d29c9251cf49983bddb4add1f4f6122990eea02c75d69bc1b",
+      "source_anchor": "class AgentChannel {"
+    },
+    {
+      "item": "AgentChannel::constructor",
+      "reviewed": true,
+      "intent": "绑定所属工程 id 与宿主状态，并按宿主当前上下文上限初始化上下文用量。",
+      "source_span": [
+        425,
+        430
+      ],
+      "tree_path": "class.AgentChannel::method.constructor",
+      "source_hash": "sha256:2a055c0553f080bf6ba0dc67ed9dccfebe25ebc9ebe577d06502f6f983e72d26",
+      "source_anchor": "  constructor("
+    },
+    {
+      "item": "AgentChannel::ensureSession",
+      "reviewed": true,
+      "intent": "按当前通道代次惰性创建 AgentSession、父子共享写栅栏与子代理运行器，消费恢复历史起点并绑定挂起闸门。",
+      "source_span": [
+        435,
+        488
+      ],
+      "tree_path": "class.AgentChannel::method.ensureSession",
+      "source_hash": "sha256:f79216db95c73187291d881a58b66d4d701f085af70c6ba65902ccf8ec10be81",
+      "source_anchor": "  ensureSession(): AgentSession | null {"
+    },
+    {
+      "item": "AgentChannel::send",
+      "reviewed": true,
+      "intent": "发送消息或合成指令：忙碌时转为排队插话并收走技能；空闲且凭证充足（hasCredentials）时合并遗留队列、消耗标注与技能驱动会话，收尾保存历史、触发自动审查并在非用户停止时自动续发队列。",
+      "source_span": [
+        492,
+        603
+      ],
+      "tree_path": "class.AgentChannel::method.send",
+      "source_hash": "sha256:c21778f5fba780acaf0e86ccf565a2d2032049fc7e792398797600582c84d1ee",
+      "source_anchor": "  async send("
+    },
+    {
+      "item": "AgentChannel::compact",
+      "reviewed": true,
+      "intent": "在通道空闲且凭证充足（hasCredentials）时独占忙碌态执行上下文压缩，按结果分别提示并保存会话（异常静默收敛状态）。",
+      "source_span": [
+        611,
+        646
+      ],
+      "tree_path": "class.AgentChannel::method.compact",
+      "source_hash": "sha256:03516ae74ea587e005f8f19db95a44dad6373d4610c3805b0bf4106d541fb1b3",
+      "source_anchor": "  async compact(): Promise<void> {"
+    },
+    {
+      "item": "AgentChannel::stop",
+      "reviewed": true,
+      "intent": "置位用户主动停止标记，先取消全部运行中子代理再停止主会话。",
+      "source_span": [
+        648,
+        653
+      ],
+      "tree_path": "class.AgentChannel::method.stop",
+      "source_hash": "sha256:7053e2eb4ba47588d14e8604d0a58a106323a6f45b6b3962df04ea92e4f57447",
+      "source_anchor": "  stop(): void {"
+    },
+    {
+      "item": "AgentChannel::clear",
+      "reviewed": true,
+      "intent": "先保存当前会话再停止子代理与主会话，递增代次以隔离在途回调，并清空消息、队列、审批/问答与统计状态。",
+      "source_span": [
+        656,
+        681
+      ],
+      "tree_path": "class.AgentChannel::method.clear",
+      "source_hash": "sha256:b8a8e69d3c059b4ab83b515413267dc70eee1d4ef0f31c64aa903197e84295e4",
+      "source_anchor": "  clear(): void {"
+    },
+    {
+      "item": "AgentChannel::saveSession",
+      "reviewed": true,
+      "intent": "过滤运行中工具及系统通知并序列化消息流（折叠问答与子代理为摘要记录、剥离图片 base64 仅留文件引用与出处），按本通道 projectId 落盘。",
+      "source_span": [
+        692,
+        763
+      ],
+      "tree_path": "class.AgentChannel::method.saveSession",
+      "source_hash": "sha256:0dfe448e35671207d6e80ddd4e9ea2381168838dd765fc23313cfe8a39b03d6a",
+      "source_anchor": "  saveSession(): void {"
+    },
+    {
+      "item": "AgentChannel::resolveApproval",
+      "reviewed": true,
+      "intent": "结算当前审批请求并清空挂起状态；仅在批准 try 请求且勾选记住时开启本通道会话级试挂免确认，绝不顺带放行安装。",
+      "source_span": [
+        774,
+        781
+      ],
+      "tree_path": "class.AgentChannel::method.resolveApproval",
+      "source_hash": "sha256:f2d3ecc28595da5350f3b1028435d2fac4ab8c193c468178b50bc4cb8060aff5",
+      "source_anchor": "  resolveApproval(approved: boolean, rememberTry = false): void {"
+    },
+    {
+      "item": "AgentChannel::askApproval",
+      "reviewed": true,
+      "intent": "发起插件或媒体操作审批：已授权会话级试挂免确认的 try 请求直接放行，否则挂起等待用户决策并切至 awaiting-approval。",
+      "source_span": [
+        783,
+        797
+      ],
+      "tree_path": "class.AgentChannel::method.askApproval",
+      "source_hash": "sha256:5e9791eb1b83874c656ee16fde700c9d21a855f8ccad2e0c695968eca7ba6933",
+      "source_anchor": "  askApproval(req: {"
+    },
+    {
+      "item": "AgentChannel::resolveAsk",
+      "reviewed": true,
+      "intent": "结算模型发起的问答请求，将答案写回对应消息气泡并清空等待态。",
+      "source_span": [
+        800,
+        808
+      ],
+      "tree_path": "class.AgentChannel::method.resolveAsk",
+      "source_hash": "sha256:f6b0812716525b471ac59fc8861d13c9cd0f590d1b9d26a6cdaba35aed17970e",
+      "source_anchor": "  resolveAsk(answers: AskAnswer[] | null): void {"
+    },
+    {
+      "item": "AgentChannel::askUser",
+      "reviewed": true,
+      "intent": "向消息流插入问答卡片并挂起等待用户作答，将通道状态切至 awaiting-user。",
+      "source_span": [
+        810,
+        824
+      ],
+      "tree_path": "class.AgentChannel::method.askUser",
+      "source_hash": "sha256:f3adb6bd38f5f6fa93ecabf3a4a2c30b27038a32da60a85f7657fbb3426d0f6f",
+      "source_anchor": "  askUser(req: PendingAsk): Promise<AskAnswer[] | null> {"
+    },
+    {
+      "item": "AgentChannel::takeInterjections",
+      "reviewed": true,
+      "intent": "原子取出并清空当前全部排队插话（含附图与技能），供会话在下次模型调用前注入。",
+      "source_span": [
+        834,
+        843
+      ],
+      "tree_path": "class.AgentChannel::method.takeInterjections",
+      "source_hash": "sha256:66273081be5063ecff21358f63995b8a162bfbed83cfaac58d55957bc022c2a3",
+      "source_anchor": "  takeInterjections(): InterjectionInput[] {"
+    },
+    {
+      "item": "AgentChannel::removeQueued",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        845,
+        847
+      ],
+      "tree_path": "class.AgentChannel::method.removeQueued",
+      "source_hash": "sha256:5914ad13049a7370b9161235d334f27deefa5c711690e7026fe0258380db832c",
+      "source_anchor": "  removeQueued(id: string): void {"
+    },
+    {
+      "item": "AgentChannel::push",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        851,
+        853
+      ],
+      "tree_path": "class.AgentChannel::method.push",
+      "source_hash": "sha256:bd16d024fdab53958d46bc92516bc796c5ae23a26a9aca036ebdd538d7247522",
+      "source_anchor": "  private push(msg: AgentMessage): void {"
+    },
+    {
+      "item": "AgentChannel::patch",
+      "reviewed": true,
+      "intent": "优先按 callId 索引、否则按消息 id 定位目标消息并更新字段。",
+      "source_span": [
+        855,
+        861
+      ],
+      "tree_path": "class.AgentChannel::method.patch",
+      "source_hash": "sha256:d633f62bd505adc26d84be7ee458dacd4d034cbc9b07306dcac199ae271a0969",
+      "source_anchor": "  private patch(callId: string, patch: Partial<AgentMessage>): void {"
+    },
+    {
+      "item": "AgentChannel::patchMessage",
+      "reviewed": true,
+      "intent": "浅拷贝消息数组并不可变替换指定下标消息，确保 Svelte $state 追踪刷新。",
+      "source_span": [
+        864,
+        870
+      ],
+      "tree_path": "class.AgentChannel::method.patchMessage",
+      "source_hash": "sha256:cdd617b6050dd80273beb3acddc44935c362951ce7cc4a2a88e6ea69ac2b4205",
+      "source_anchor": "  private patchMessage(i: number, patch: Partial<AgentMessage>): void {"
+    },
+    {
+      "item": "AgentChannel::maybeAutoReview",
+      "reviewed": true,
+      "intent": "轮末满足审查门控且消息流非空时读取备忘并派生只读独立子代理验收，解析结果写入 review（失败静默不留红字）。",
+      "source_span": [
+        884,
+        927
+      ],
+      "tree_path": "class.AgentChannel::method.maybeAutoReview",
+      "source_hash": "sha256:7afa83ad1f3eecb20d4e2bbf853e6d413c6d7d022d6e3b4a1824ee0bdc9b4e4e",
+      "source_anchor": "  private maybeAutoReview(prompt: string, session: AgentSession): void {"
+    },
+    {
+      "item": "AgentChannel::continueFromReview",
+      "reviewed": true,
+      "intent": "审查未通过时清除审查卡、递增审查链计数并以 synthetic 模式将缺陷清单发回主会话（不弹用户气泡）。",
+      "source_span": [
+        935,
+        945
+      ],
+      "tree_path": "class.AgentChannel::method.continueFromReview",
+      "source_hash": "sha256:cb09a04ec19001f13f3c3e9160f91059ac1ab11019470789c185ad36d238bfc4",
+      "source_anchor": "  async continueFromReview(): Promise<void> {"
+    },
+    {
+      "item": "AgentChannel::dismissReview",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        947,
+        949
+      ],
+      "tree_path": "class.AgentChannel::method.dismissReview",
+      "source_hash": "sha256:681154f99097935c7a091533ecc0b6e375f0552df9c9ad78e03762479381b71f",
+      "source_anchor": "  dismissReview(): void {"
+    },
+    {
+      "item": "AgentChannel::onSubagentEvent",
+      "reviewed": true,
+      "intent": "消费子代理启停及内层事件，将连续思考过程、工具调用、分段正文、通知与图片归并进对应子代理卡片时间线，不污染主对话流。",
+      "source_span": [
+        958,
+        1093
+      ],
+      "tree_path": "class.AgentChannel::method.onSubagentEvent",
+      "source_hash": "sha256:5691997871c2f7860145ef20ce087b085eb93265c79630158ba4d6a836b2d463",
+      "source_anchor": "  private onSubagentEvent(e: Extract<SessionEvent, { kind: 'subagent' }>): void {"
+    },
+    {
+      "item": "AgentChannel::queueDelta",
+      "reviewed": true,
+      "intent": "将助手或思考流式文本增量合入帧级普通缓冲或新建尾部消息，并调度单次帧刷新。",
+      "source_span": [
+        1095,
+        1116
+      ],
+      "tree_path": "class.AgentChannel::method.queueDelta",
+      "source_hash": "sha256:77553954b44d3ac86a45ae7c88b11b02c16b1dbe933d4c0584c3d186bc36e4f1",
+      "source_anchor": "  private queueDelta(role: 'assistant' | 'reasoning', text: string): void {"
+    },
+    {
+      "item": "AgentChannel::scheduleDeltaFlush",
+      "reviewed": true,
+      "intent": "调度单次 rAF（非浏览器回退 16ms 定时器）批量提交流式增量，避免逐 token 重建消息数组。",
+      "source_span": [
+        1118,
+        1131
+      ],
+      "tree_path": "class.AgentChannel::method.scheduleDeltaFlush",
+      "source_hash": "sha256:51378bb03583b4c61b8be1b8515f1fc804f50bc5eec7de10c2eb2932c06cf4b4",
+      "source_anchor": "  private scheduleDeltaFlush(): void {"
+    },
+    {
+      "item": "AgentChannel::flushDelta",
+      "reviewed": true,
+      "intent": "取消挂起调度并将缓冲区内的流式文本一次性合并写入对应消息。",
+      "source_span": [
+        1133,
+        1150
+      ],
+      "tree_path": "class.AgentChannel::method.flushDelta",
+      "source_hash": "sha256:268c481bdc08adb3f91ba13400d68257fa61e4c8a093519c185d4d20a671bcdb",
+      "source_anchor": "  private flushDelta(): void {"
+    },
+    {
+      "item": "AgentChannel::cancelDelta",
+      "reviewed": true,
+      "intent": "丢弃未提交的流式增量缓冲并取消挂起的帧或定时器。",
+      "source_span": [
+        1152,
+        1162
+      ],
+      "tree_path": "class.AgentChannel::method.cancelDelta",
+      "source_hash": "sha256:e08328622d93b13b936f4e3ecc20f4dc37a42574775e6f72b30c3758e6fb5357",
+      "source_anchor": "  private cancelDelta(): void {"
+    },
+    {
+      "item": "AgentChannel::onEvent",
+      "reviewed": true,
+      "intent": "在非增量事件前先刷新流式缓冲以保序，再分派更新消息流、工具状态、步骤耗时、上下文用量、子代理及轮末缓存与费用。",
+      "source_span": [
+        1164,
+        1252
+      ],
+      "tree_path": "class.AgentChannel::method.onEvent",
+      "source_hash": "sha256:7391643b14d94d7a19049b0dffb77f37d3be0a889f54c2df01e4654a80624e35",
+      "source_anchor": "  onEvent(e: SessionEvent): void {"
+    },
+    {
+      "item": "AgentUiState",
+      "reviewed": true,
+      "intent": "全局 Agent UI 状态管理器：按工程隔离 AgentChannel、维护共享偏好、派生 effectiveProvider 与结构化端点字段/上游探测状态、管理账户余额、全局标注/点名技能及历史/设置弹窗。",
+      "source_span": [
+        1255,
+        2043
+      ],
+      "tree_path": "class.AgentUiState",
+      "source_hash": "sha256:c6150db5abc09cade91641e2d3a3c44338792bbac2dd0b1891535a125d090141",
+      "source_anchor": "class AgentUiState {"
+    },
+    {
+      "item": "AgentUiState::constructor",
+      "reviewed": true,
+      "intent": "加载本地偏好、初始化可变配置对象并同步、建好初始工程通道，并注册工程关闭回收钩子。",
+      "source_span": [
+        1310,
+        1320
+      ],
+      "tree_path": "class.AgentUiState::method.constructor",
+      "source_hash": "sha256:a0184366e8c02602c869905e68f80ac6fb1d27802bb2d203a8d4d7bdab766026",
+      "source_anchor": "  constructor() {"
+    },
+    {
+      "item": "AgentUiState::provider",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1325,
+        1327
+      ],
+      "tree_path": "class.AgentUiState::method.provider",
+      "source_hash": "sha256:42384e8174dd1e6c31620732dcc511f3ea1142c4dc4a9934dcdc32f59fb47a03",
+      "source_anchor": "  get provider(): ProviderDef {"
+    },
+    {
+      "item": "AgentUiState::mode",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1335,
+        1337
+      ],
+      "tree_path": "class.AgentUiState::method.mode",
+      "source_hash": "sha256:6499dfa3a6cb2e1cb3df1499c809e6c09f90fc16a27c491d1939c8f6d2645361",
+      "source_anchor": "  get mode(): AgentMode {"
+    },
+    {
+      "item": "AgentUiState::setMode",
+      "reviewed": true,
+      "intent": "切换自主度模式（wish/edit）并持久化（同值跳过）。",
+      "source_span": [
+        1339,
+        1342
+      ],
+      "tree_path": "class.AgentUiState::method.setMode",
+      "source_hash": "sha256:6ff213f5e7bd2e06752e50b97ca64f67791c24c03d7693aad1c287f45594e03e",
+      "source_anchor": "  setMode(mode: AgentMode): void {"
+    },
+    {
+      "item": "AgentUiState::apiKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1345,
+        1347
+      ],
+      "tree_path": "class.AgentUiState::method.apiKey",
+      "source_hash": "sha256:fa6e805fb9c76bbc63b7be8e65c34bfbf323ffd818bec3fb15b0fe2029a63c4b",
+      "source_anchor": "  get apiKey(): string {"
+    },
+    {
+      "item": "AgentUiState::model",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1354,
+        1356
+      ],
+      "tree_path": "class.AgentUiState::method.model",
+      "source_hash": "sha256:89caa83de66279648349da388942e3835c7df0b7b0d8e5e9cf39a773c3b84ebe",
+      "source_anchor": "  get model(): string {"
+    },
+    {
+      "item": "AgentUiState::baseUrl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1358,
+        1360
+      ],
+      "tree_path": "class.AgentUiState::method.baseUrl",
+      "source_hash": "sha256:7eb43706822254ee9317202a02bb383b594d06ec4f290ae045a7c5ddda6b437c",
+      "source_anchor": "  get baseUrl(): string {"
+    },
+    {
+      "item": "AgentUiState::contextLimit",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1378,
+        1380
+      ],
+      "tree_path": "class.AgentUiState::method.contextLimit",
+      "source_hash": "sha256:cb561c6d48404483bd4bd2bb047c49320ebd363ae52fec782882df5997055a98",
+      "source_anchor": "  get contextLimit(): number {"
+    },
+    {
+      "item": "AgentUiState::efforts",
+      "reviewed": true,
+      "intent": "按派生后的 effectiveProvider 与当前模型是否允许关闭思考返回可选推理强度档位列表。",
+      "source_span": [
+        1383,
+        1387
+      ],
+      "tree_path": "class.AgentUiState::method.efforts",
+      "source_hash": "sha256:49665dea5edf4262c2ba1bfe49c2591fab421a816f6883ba85a01b19c7dd75fb",
+      "source_anchor": "  get efforts(): readonly ReasoningEffort[] {"
+    },
+    {
+      "item": "AgentUiState::modelPresets",
+      "reviewed": true,
+      "intent": "获取当前配置的模型列表（优先级：上游 /models 探测 > models.dev 目录 > 注册表静态预设）。",
+      "source_span": [
+        1394,
+        1396
+      ],
+      "tree_path": "class.AgentUiState::method.modelPresets",
+      "source_hash": "sha256:be1eed25a076a0d1eed7b4f74d6439afe3243485b81d992b5d1e9d1a3114f4b5",
+      "source_anchor": "  get modelPresets(): readonly string[] {"
+    },
+    {
+      "item": "AgentUiState::messages",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1408,
+        1410
+      ],
+      "tree_path": "class.AgentUiState::method.messages",
+      "source_hash": "sha256:a4c6a6eefa648ef124c342daa2c1c9548284af5699258831019f6328a75ebbaf",
+      "source_anchor": "  get messages(): AgentMessage[] {"
+    },
+    {
+      "item": "AgentUiState::status",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1411,
+        1413
+      ],
+      "tree_path": "class.AgentUiState::method.status",
+      "source_hash": "sha256:81dd635d04eca29673fa00192c02618b701673dcb221968898d162ffdc891314",
+      "source_anchor": "  get status(): AgentStatus {"
+    },
+    {
+      "item": "AgentUiState::busy",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1414,
+        1416
+      ],
+      "tree_path": "class.AgentUiState::method.busy",
+      "source_hash": "sha256:11dadbccc342ba7be7634c5283d5b213c928194c65b29b2ce6168ff6db97b985",
+      "source_anchor": "  get busy(): boolean {"
+    },
+    {
+      "item": "AgentUiState::context",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1417,
+        1419
+      ],
+      "tree_path": "class.AgentUiState::method.context",
+      "source_hash": "sha256:ed5e1140ec44c7180d05d7702c68d4a919d129d45452d5a6b814135d4219614b",
+      "source_anchor": "  get context(): { tokens: number; limit: number } {"
+    },
+    {
+      "item": "AgentUiState::pending",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1420,
+        1422
+      ],
+      "tree_path": "class.AgentUiState::method.pending",
+      "source_hash": "sha256:cef756fe4c32fc023575674c7fe6bee9daff947f5a8c9695978fa4b0c47c4291",
+      "source_anchor": "  get pending(): PendingApproval | null {"
+    },
+    {
+      "item": "AgentUiState::pendingAsk",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1423,
+        1425
+      ],
+      "tree_path": "class.AgentUiState::method.pendingAsk",
+      "source_hash": "sha256:e891882f1a1286ec39439dfe2408b31cb569c8f220aa5c61c462e99fc61f1f33",
+      "source_anchor": "  get pendingAsk(): PendingAsk | null {"
+    },
+    {
+      "item": "AgentUiState::activeAskMessage",
+      "reviewed": true,
+      "intent": "按当前通道 activeAskId 查找正在等待回答的问答消息，无则返回 null。",
+      "source_span": [
+        1427,
+        1431
+      ],
+      "tree_path": "class.AgentUiState::method.activeAskMessage",
+      "source_hash": "sha256:7dee01d477f429128572e461e02527374ca42d1d0690934c91576ba881ca65ed",
+      "source_anchor": "  get activeAskMessage(): AgentMessage | null {"
+    },
+    {
+      "item": "AgentUiState::queued",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1432,
+        1434
+      ],
+      "tree_path": "class.AgentUiState::method.queued",
+      "source_hash": "sha256:2532e6ada6ceaaaa6ce9133d5daa013c323c604e86912ddf7c964ba3ad1d9b47",
+      "source_anchor": "  get queued(): QueuedInterjection[] {"
+    },
+    {
+      "item": "AgentUiState::toolCalls",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1435,
+        1437
+      ],
+      "tree_path": "class.AgentUiState::method.toolCalls",
+      "source_hash": "sha256:bf99b8c645360f5242fbb2165ec8f72d6d2185482087ee3c232a07be381e52ee",
+      "source_anchor": "  get toolCalls(): number {"
+    },
+    {
+      "item": "AgentUiState::lastWrites",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1438,
+        1440
+      ],
+      "tree_path": "class.AgentUiState::method.lastWrites",
+      "source_hash": "sha256:45daf097daf796add1890c64430a75e1f07b3f2c35e8d52e5ba3a5a070b94dc3",
+      "source_anchor": "  get lastWrites(): number {"
+    },
+    {
+      "item": "AgentUiState::lastMs",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1441,
+        1443
+      ],
+      "tree_path": "class.AgentUiState::method.lastMs",
+      "source_hash": "sha256:f6d098c7b9eec6e6da7d67e921a1daf5f034c35ce8a2c2b78a621d210c9346b6",
+      "source_anchor": "  get lastMs(): number {"
+    },
+    {
+      "item": "AgentUiState::lastCache",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1444,
+        1446
+      ],
+      "tree_path": "class.AgentUiState::method.lastCache",
+      "source_hash": "sha256:a0fad5a084a0abfd2276b68db82b89a611a097db465bd67c30241173a8d23c51",
+      "source_anchor": "  get lastCache(): CacheStats | null {"
+    },
+    {
+      "item": "AgentUiState::lastCost",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1447,
+        1449
+      ],
+      "tree_path": "class.AgentUiState::method.lastCost",
+      "source_hash": "sha256:e6cb900d57046acfa88f2fdb6639f0c3b28c72ce81fdcd1cc690154a33b0e2eb",
+      "source_anchor": "  get lastCost(): TurnCost | null {"
+    },
+    {
+      "item": "AgentUiState::usage",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1450,
+        1452
+      ],
+      "tree_path": "class.AgentUiState::method.usage",
+      "source_hash": "sha256:06822ce7ee1af1848a1654cda721b3cc84b4a6986ef6e184df8b75752a4a1b14",
+      "source_anchor": "  get usage(): { prompt: number; completion: number } | null {"
+    },
+    {
+      "item": "AgentUiState::allowTryThisSession",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1453,
+        1455
+      ],
+      "tree_path": "class.AgentUiState::method.allowTryThisSession",
+      "source_hash": "sha256:31ff52dbb7e099f06bf39e54ab3dbd401cd829df5dd479604ca5d06680b7d2a6",
+      "source_anchor": "  get allowTryThisSession(): boolean {"
+    },
+    {
+      "item": "AgentUiState::input",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1456,
+        1458
+      ],
+      "tree_path": "class.AgentUiState::method.input",
+      "source_hash": "sha256:c048fcae35be66843dc66f6750c8bbb2028bec12a10c610c0138a74bd21e37d8",
+      "source_anchor": "  get input(): string {"
+    },
+    {
+      "item": "AgentUiState::input",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1456,
+        1458
+      ],
+      "tree_path": "class.AgentUiState::method.input",
+      "source_hash": "sha256:c048fcae35be66843dc66f6750c8bbb2028bec12a10c610c0138a74bd21e37d8",
+      "source_anchor": "  get input(): string {"
+    },
+    {
+      "item": "AgentUiState::attachments",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1462,
+        1464
+      ],
+      "tree_path": "class.AgentUiState::method.attachments",
+      "source_hash": "sha256:37d0e9f29c1b120b11023ff153c370ffd59e7632a7954b0d6df625e7f509459d",
+      "source_anchor": "  get attachments(): AgentAttachment[] {"
+    },
+    {
+      "item": "AgentUiState::attachments",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1462,
+        1464
+      ],
+      "tree_path": "class.AgentUiState::method.attachments",
+      "source_hash": "sha256:37d0e9f29c1b120b11023ff153c370ffd59e7632a7954b0d6df625e7f509459d",
+      "source_anchor": "  get attachments(): AgentAttachment[] {"
+    },
+    {
+      "item": "AgentUiState::llmConfig",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1470,
+        1472
+      ],
+      "tree_path": "class.AgentUiState::method.llmConfig",
+      "source_hash": "sha256:bbc696808f84ff68fb7e47b970ecb94b6672627a754c8a0feda21bfdb2e5ef6f",
+      "source_anchor": "  get llmConfig(): LlmConfig {"
+    },
+    {
+      "item": "AgentUiState::plane",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1475,
+        1477
+      ],
+      "tree_path": "class.AgentUiState::method.plane",
+      "source_hash": "sha256:a8f1cc4d1b3bfa280a46e3f817d3becd4d6c1a60cd58d6f80441756d0b676e29",
+      "source_anchor": "  get plane(): AgentControlPlane | null {"
+    },
+    {
+      "item": "AgentUiState::channelFor",
+      "reviewed": true,
+      "intent": "按 projectId 懒创建或复用对应的工程 AgentChannel 实例。",
+      "source_span": [
+        1481,
+        1488
+      ],
+      "tree_path": "class.AgentUiState::method.channelFor",
+      "source_hash": "sha256:8810a1a0ea2a5d28ea6acf4d6c26ceed241c38879193176fa7689fcbe3a2e5f6",
+      "source_anchor": "  private channelFor(projectId: string): AgentChannel {"
+    },
+    {
+      "item": "AgentUiState::attachControl",
+      "reviewed": true,
+      "intent": "注入新控制平面并置为就绪，同时中止全部既有通道的会话与子代理、递增代次并清空会话级试挂授权。",
+      "source_span": [
+        1490,
+        1504
+      ],
+      "tree_path": "class.AgentUiState::method.attachControl",
+      "source_hash": "sha256:2f37513289a5b6a52af239aa5cb62b31211f89c3e9fd31a27167920208260e03",
+      "source_anchor": "  attachControl(control: AgentControlPlane): void {"
+    },
+    {
+      "item": "AgentUiState::onProjectChanged",
+      "reviewed": true,
+      "intent": "切换工程时仅挂起忙碌旧通道闸门而非中断任务，切到目标通道并开闸，清空跨工程标注与历史弹窗并回收已关工程通道。",
+      "source_span": [
+        1516,
+        1533
+      ],
+      "tree_path": "class.AgentUiState::method.onProjectChanged",
+      "source_hash": "sha256:e8507490a6e34965b6cd3d52714c587aaa5e8c394d7cdfb4eed2ed0ab8dfa0e4",
+      "source_anchor": "  onProjectChanged(): void {"
+    },
+    {
+      "item": "AgentUiState::pruneChannels",
+      "reviewed": true,
+      "intent": "停止并移除已不在打开工程列表且非当前激活工程的通道（保留当前回落通道）。",
+      "source_span": [
+        1535,
+        1545
+      ],
+      "tree_path": "class.AgentUiState::method.pruneChannels",
+      "source_hash": "sha256:81b3fc2e153f6ef544abd13541281d88020a43a5b54eb7705d6511c25651e919",
+      "source_anchor": "  private pruneChannels(): void {"
+    },
+    {
+      "item": "AgentUiState::hasActiveTask",
+      "reviewed": true,
+      "intent": "查询指定工程（默认当前工程）是否存在处于忙碌状态的 Agent 任务。",
+      "source_span": [
+        1555,
+        1558
+      ],
+      "tree_path": "class.AgentUiState::method.hasActiveTask",
+      "source_hash": "sha256:0f8e97ec741bb0fbbca6fbe7b6293e20de722b19039585f941369fd752da4cdc",
+      "source_anchor": "  hasActiveTask(projectId: string = appState.activeProjectId): boolean {"
+    },
+    {
+      "item": "AgentUiState::anyBusy",
+      "reviewed": true,
+      "intent": "判断全部已打开工程通道中是否存在任一运行中的 Agent 任务，用于关闭前拦截。",
+      "source_span": [
+        1566,
+        1569
+      ],
+      "tree_path": "class.AgentUiState::method.anyBusy",
+      "source_hash": "sha256:9b04d681bc77f88b616e230fc30a5c5c4bcadd6e72d12a2eddb00a72eb410a86",
+      "source_anchor": "  get anyBusy(): boolean {"
+    },
+    {
+      "item": "AgentUiState::review",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1573,
+        1575
+      ],
+      "tree_path": "class.AgentUiState::method.review",
+      "source_hash": "sha256:ef78de325dad7e15e2aaef34b3daa417811c443f413f23be868a87e81d553083",
+      "source_anchor": "  get review(): ReviewState | null {"
+    },
+    {
+      "item": "AgentUiState::continueFromReview",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1577,
+        1579
+      ],
+      "tree_path": "class.AgentUiState::method.continueFromReview",
+      "source_hash": "sha256:6d20a42c906a7ad9159809bab9091fc50db196a1c1e2d3d1305757df0d2b60e9",
+      "source_anchor": "  async continueFromReview(): Promise<void> {"
+    },
+    {
+      "item": "AgentUiState::dismissReview",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1581,
+        1583
+      ],
+      "tree_path": "class.AgentUiState::method.dismissReview",
+      "source_hash": "sha256:fca06c8697d13479d2c451b942111b7ca48f05916ea6be7423e346c3a6880342",
+      "source_anchor": "  dismissReview(): void {"
+    },
+    {
+      "item": "AgentUiState::backgroundTasks",
+      "reviewed": true,
+      "intent": "统计除当前激活工程外仍在后台运行中的 Agent 通道数量。",
+      "source_span": [
+        1585,
+        1591
+      ],
+      "tree_path": "class.AgentUiState::method.backgroundTasks",
+      "source_hash": "sha256:99fe1eacc925ae9899a7e4d74227094b1e25166629fa16a34c2e134bb47e214c",
+      "source_anchor": "  get backgroundTasks(): number {"
+    },
+    {
+      "item": "AgentUiState::stopProject",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1594,
+        1596
+      ],
+      "tree_path": "class.AgentUiState::method.stopProject",
+      "source_hash": "sha256:60baa360056bfe9e2abcb4b78851de5c5efc0722394b25d2960b2ecca1dd732a",
+      "source_anchor": "  stopProject(projectId: string): void {"
+    },
+    {
+      "item": "AgentUiState::dropProject",
+      "reviewed": true,
+      "intent": "工程关闭时立即停止其子代理与会话并开闸；若关闭当前工程则清空通道字段留空壳待切换后回收，否则直接删除通道。",
+      "source_span": [
+        1605,
+        1627
+      ],
+      "tree_path": "class.AgentUiState::method.dropProject",
+      "source_hash": "sha256:2d330f84ca06d2287b4f024b55415a79d9e18e7d98917c30a0b0fda81312e120",
+      "source_anchor": "  dropProject(projectId: string): void {"
+    },
+    {
+      "item": "AgentUiState::stop",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1630,
+        1632
+      ],
+      "tree_path": "class.AgentUiState::method.stop",
+      "source_hash": "sha256:84d260faf2930f7130897575010ce624fde3bc3139395d7c0402306997b15265",
+      "source_anchor": "  stop(): void {"
+    },
+    {
+      "item": "AgentUiState::openSettings",
+      "reviewed": true,
+      "intent": "打开 Agent 设置弹窗，后台触发 models.dev 目录刷新、余额查询，并在凭证与端点就绪时自动触发一次上游 /models 探测（非强制）。",
+      "source_span": [
+        1636,
+        1646
+      ],
+      "tree_path": "class.AgentUiState::method.openSettings",
+      "source_hash": "sha256:fb4d41988eebc12efd14b6a9ef736ffca5e2f5406506983febd51bf7e5c7d83d",
+      "source_anchor": "  openSettings(): void {"
+    },
+    {
+      "item": "AgentUiState::refreshBalance",
+      "reviewed": true,
+      "intent": "当提供商支持余额查询且密钥非空、未在查询中时异步拉取余额；失败仅记录截断错误文本而保留既有余额。",
+      "source_span": [
+        1661,
+        1673
+      ],
+      "tree_path": "class.AgentUiState::method.refreshBalance",
+      "source_hash": "sha256:255d78f59650343c5cd7c2e9ff772631be8d786dbc778c3cb736d07bd500f0ba",
+      "source_anchor": "  async refreshBalance(): Promise<void> {"
+    },
+    {
+      "item": "AgentUiState::closeSettings",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1675,
+        1677
+      ],
+      "tree_path": "class.AgentUiState::method.closeSettings",
+      "source_hash": "sha256:ede76a0e2cced3622c4233e402da7d79bd8fa1c0bd6417e7015421bd290e4bec",
+      "source_anchor": "  closeSettings(): void {"
+    },
+    {
+      "item": "AgentUiState::openHistory",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1679,
+        1681
+      ],
+      "tree_path": "class.AgentUiState::method.openHistory",
+      "source_hash": "sha256:67255d20eef5dc16dbdbd324851659b3f92ee54b0060ece18b373a46e08bbf9e",
+      "source_anchor": "  openHistory(): void {"
+    },
+    {
+      "item": "AgentUiState::closeHistory",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1683,
+        1685
+      ],
+      "tree_path": "class.AgentUiState::method.closeHistory",
+      "source_hash": "sha256:f15cb498502b002193b4f4ae61e85821f7f5ad50dc074ce1ecd5afd78680ee5f",
+      "source_anchor": "  closeHistory(): void {"
+    },
+    {
+      "item": "AgentUiState::exportLog",
+      "reviewed": true,
+      "intent": "导出含脱敏 API Key（仅保留首尾各 4 位）、配置、用量及剥离 base64 图片的 JSON 诊断日志并触发下载。",
+      "source_span": [
+        1691,
+        1745
+      ],
+      "tree_path": "class.AgentUiState::method.exportLog",
+      "source_hash": "sha256:a1b74fffd6567bf0ba4780504a5cc46fdbe34273697b520e4cd291b4e56e0bd5",
+      "source_anchor": "  exportLog(): void {"
+    },
+    {
+      "item": "AgentUiState::setPrefs",
+      "reviewed": true,
+      "intent": "合并偏好补丁、刷新当前上下文容量刻度、原地同步配置对象并持久化。",
+      "source_span": [
+        1747,
+        1753
+      ],
+      "tree_path": "class.AgentUiState::method.setPrefs",
+      "source_hash": "sha256:507435a5f1011952bfdadf33a3f457053fee349b5621e0ddea3f68b8763944ac",
+      "source_anchor": "  setPrefs(patch: Partial<AgentPrefs>): void {"
+    },
+    {
+      "item": "AgentUiState::setProvider",
+      "reviewed": true,
+      "intent": "切换提供商（保留各家独立覆盖）、重置上下文用量与余额/费用状态，同步配置、落盘并刷新余额。",
+      "source_span": [
+        1756,
+        1769
+      ],
+      "tree_path": "class.AgentUiState::method.setProvider",
+      "source_hash": "sha256:60cc2ff443fb5dac2ffa9a527fb4a9a4e271e0f293610c73f2e04fb8f5f6e741",
+      "source_anchor": "  setProvider(id: string): void {"
+    },
+    {
+      "item": "AgentUiState::setModel",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1771,
+        1773
+      ],
+      "tree_path": "class.AgentUiState::method.setModel",
+      "source_hash": "sha256:f797616d56326dc2b663ab2808f05dccc5fde1593990651041fb4e6bce14104c",
+      "source_anchor": "  setModel(model: string): void {"
+    },
+    {
+      "item": "AgentUiState::setBaseUrl",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1775,
+        1777
+      ],
+      "tree_path": "class.AgentUiState::method.setBaseUrl",
+      "source_hash": "sha256:56040cdf80225f2a7661356830fa8c12b72142b12264a659f88f87f5ac049fae",
+      "source_anchor": "  setBaseUrl(baseUrl: string): void {"
+    },
+    {
+      "item": "AgentUiState::setApiKey",
+      "reviewed": true,
+      "intent": "更新当前提供商密钥覆盖项，清空旧余额状态并异步重新查询余额。",
+      "source_span": [
+        1779,
+        1785
+      ],
+      "tree_path": "class.AgentUiState::method.setApiKey",
+      "source_hash": "sha256:78424c944d09d430cd9a7a6427a6fbb23f5577870ae625d2b92be0211a4730f5",
+      "source_anchor": "  setApiKey(key: string): void {"
+    },
+    {
+      "item": "AgentUiState::clearApiKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1804,
+        1806
+      ],
+      "tree_path": "class.AgentUiState::method.clearApiKey",
+      "source_hash": "sha256:40d73317741b245dc46c53390939f97c3d936f2f94f09362c4bdfc580a2ae12c",
+      "source_anchor": "  clearApiKey(): void {"
+    },
+    {
+      "item": "AgentUiState::patchOverride",
+      "reviewed": true,
+      "intent": "合并或删除当前提供商覆盖字段（支持 protocol/endpointMode/fields，全空时删除该条目），随后刷新上下文上限、同步配置并落盘。",
+      "source_span": [
+        1809,
+        1823
+      ],
+      "tree_path": "class.AgentUiState::method.patchOverride",
+      "source_hash": "sha256:e7e1dae35ed5f015c049e485aa66524c59b9a5a60df760e1934d50f9000cd3fa",
+      "source_anchor": "  private patchOverride(patch: Partial<ProviderOverride>): void {"
+    },
+    {
+      "item": "AgentUiState::persist",
+      "reviewed": true,
+      "intent": "将剥离 sessionOnly 密钥后的偏好与版本号写入本地存储，存储异常静默忽略。",
+      "source_span": [
+        1825,
+        1831
+      ],
+      "tree_path": "class.AgentUiState::method.persist",
+      "source_hash": "sha256:bb4dd5e9e95c550c96bff2542eff09ad9412c33bc4b671901ee626f87e62ff18",
+      "source_anchor": "  private persist(): void {"
+    },
+    {
+      "item": "AgentUiState::syncConfig",
+      "reviewed": true,
+      "intent": "从偏好解析配置并原地覆写可变 LlmConfig 字段（含可选 protocol、endpointMode、fields，缺失时显式删除），使既有会话无需重建即可生效新配置。",
+      "source_span": [
+        1839,
+        1855
+      ],
+      "tree_path": "class.AgentUiState::method.syncConfig",
+      "source_hash": "sha256:d5e32eb9de609fcf491df24c2f538f9da4a3e69d7e9b1afb42c49ad0722a0fa6",
+      "source_anchor": "  syncConfig(): void {"
+    },
+    {
+      "item": "AgentUiState::ready",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1857,
+        1859
+      ],
+      "tree_path": "class.AgentUiState::method.ready",
+      "source_hash": "sha256:52bbbfa28e6b3619969c0779192ccf2626ff3728753a92ae1fbb6c7a525d2236",
+      "source_anchor": "  get ready(): boolean {"
+    },
+    {
+      "item": "AgentUiState::needsProxy",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1862,
+        1864
+      ],
+      "tree_path": "class.AgentUiState::method.needsProxy",
+      "source_hash": "sha256:c8d8dacac97363600c1dc7b393491a4e8a84f586cddc89116037d9691042f08b",
+      "source_anchor": "  get needsProxy(): boolean {"
+    },
+    {
+      "item": "AgentUiState::addContextRefs",
+      "reviewed": true,
+      "intent": "去重合并用户标注的上下文对象，空列表忽略。",
+      "source_span": [
+        1874,
+        1877
+      ],
+      "tree_path": "class.AgentUiState::method.addContextRefs",
+      "source_hash": "sha256:d9b20ec10007f6427474d3e0f2a5b93d54a395ae36448b7772db5a1ba53711bb",
+      "source_anchor": "  addContextRefs(refs: readonly ContextRef[]): void {"
+    },
+    {
+      "item": "AgentUiState::removeContextRef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1879,
+        1881
+      ],
+      "tree_path": "class.AgentUiState::method.removeContextRef",
+      "source_hash": "sha256:583780fd3742a1bc7870ead5d943936feff4bab9d93dbe50d0d513047c067fde",
+      "source_anchor": "  removeContextRef(key: string): void {"
+    },
+    {
+      "item": "AgentUiState::clearContextRefs",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1883,
+        1885
+      ],
+      "tree_path": "class.AgentUiState::method.clearContextRefs",
+      "source_hash": "sha256:b1e441b4e7597855ee263f4b669e2353134489956ce7ebbafedcf66faca99403",
+      "source_anchor": "  clearContextRefs(): void {"
+    },
+    {
+      "item": "AgentUiState::attachSkill",
+      "reviewed": true,
+      "intent": "追加去重后的点名技能，达到 3 份上限时静默忽略。",
+      "source_span": [
+        1890,
+        1894
+      ],
+      "tree_path": "class.AgentUiState::method.attachSkill",
+      "source_hash": "sha256:2af0395afff65de37db24e9da1c687da5337d27b733f8d43bd4f63c510a65af7",
+      "source_anchor": "  attachSkill(name: string): void {"
+    },
+    {
+      "item": "AgentUiState::removeSkillRef",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1896,
+        1898
+      ],
+      "tree_path": "class.AgentUiState::method.removeSkillRef",
+      "source_hash": "sha256:1da19fe1a386118dcff5a3240b95ae4e7cc6ceba3eca4c4c0bc27d871c1b2c3d",
+      "source_anchor": "  removeSkillRef(name: string): void {"
+    },
+    {
+      "item": "AgentUiState::addSkillRefs",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1901,
+        1903
+      ],
+      "tree_path": "class.AgentUiState::method.addSkillRefs",
+      "source_hash": "sha256:325168cb84b98a7056a5a85fa689fe399f309f1725664ecd3cb05bc39350b1cb",
+      "source_anchor": "  addSkillRefs(names: readonly string[]): void {"
+    },
+    {
+      "item": "AgentUiState::takeSkillRefs",
+      "reviewed": true,
+      "intent": "原子取出并清空当前点名技能列表，避免跨消息残留。",
+      "source_span": [
+        1906,
+        1910
+      ],
+      "tree_path": "class.AgentUiState::method.takeSkillRefs",
+      "source_hash": "sha256:c584d34874a7e527a575b1dbe48dbec8bddd2e92c535f8c5acd8c38603c6cf20",
+      "source_anchor": "  takeSkillRefs(): string[] {"
+    },
+    {
+      "item": "AgentUiState::send",
+      "reviewed": true,
+      "intent": "将对话发送请求转发至当前激活工程通道。",
+      "source_span": [
+        1914,
+        1920
+      ],
+      "tree_path": "class.AgentUiState::method.send",
+      "source_hash": "sha256:40077e4627eec7b964f11575343adfc202c4ddcc4b68d6c8a60ef5726397eab6",
+      "source_anchor": "  async send("
+    },
+    {
+      "item": "AgentUiState::compact",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1922,
+        1924
+      ],
+      "tree_path": "class.AgentUiState::method.compact",
+      "source_hash": "sha256:807e303759e42eca4c3b55f0f16f70a94901cf6440ffc30574ba4ed6c22c08d4",
+      "source_anchor": "  async compact(): Promise<void> {"
+    },
+    {
+      "item": "AgentUiState::clear",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1926,
+        1928
+      ],
+      "tree_path": "class.AgentUiState::method.clear",
+      "source_hash": "sha256:5671d6663cb184c3968478dc2543ac66f48d9b558fcab5e8eeaa4db2b7240326",
+      "source_anchor": "  clear(): void {"
+    },
+    {
+      "item": "AgentUiState::removeQueued",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1930,
+        1932
+      ],
+      "tree_path": "class.AgentUiState::method.removeQueued",
+      "source_hash": "sha256:df80ec2b836800360be3ed83b849293e60cbbc435907e7eaa3547763be2c0896",
+      "source_anchor": "  removeQueued(id: string): void {"
+    },
+    {
+      "item": "AgentUiState::resolveApproval",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1934,
+        1936
+      ],
+      "tree_path": "class.AgentUiState::method.resolveApproval",
+      "source_hash": "sha256:a45dfb5ee42ccfd0a65e67ce7acee6277f386f3c064ba07177c0ae079ed74ba8",
+      "source_anchor": "  resolveApproval(approved: boolean, rememberTry = false): void {"
+    },
+    {
+      "item": "AgentUiState::resolveAsk",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1938,
+        1940
+      ],
+      "tree_path": "class.AgentUiState::method.resolveAsk",
+      "source_hash": "sha256:ca0de433d79273234aad56472f2c79ba942f5258477289e0abec9e7db8e53b28",
+      "source_anchor": "  resolveAsk(answers: AskAnswer[] | null): void {"
+    },
+    {
+      "item": "AgentUiState::undoTurn",
+      "reviewed": true,
+      "intent": "经控制平面执行单步 undo（对应整轮一笔撤销）并将当前通道改动计数归零。",
+      "source_span": [
+        1948,
+        1952
+      ],
+      "tree_path": "class.AgentUiState::method.undoTurn",
+      "source_hash": "sha256:5105a01cc09f9b1d155481678339d26015aeb5d32213fec5e9a88690be72cd54",
+      "source_anchor": "  async undoTurn(): Promise<void> {"
+    },
+    {
+      "item": "AgentUiState::history",
+      "reviewed": true,
+      "intent": "订阅 appState.version 并返回当前激活工程的会话历史列表。",
+      "source_span": [
+        1963,
+        1967
+      ],
+      "tree_path": "class.AgentUiState::method.history",
+      "source_hash": "sha256:421a24646765e6f2053c2a9b20c4d73ee758913f727409309146db301120d39d",
+      "source_anchor": "  get history(): AgentSessionRecord[] {"
+    },
+    {
+      "item": "AgentUiState::deleteSession",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1969,
+        1971
+      ],
+      "tree_path": "class.AgentUiState::method.deleteSession",
+      "source_hash": "sha256:9bbb9998d0205a336c2b8a0d51a3b05f9d7012d344c755224d0407196d067221",
+      "source_anchor": "  deleteSession(id: string): void {"
+    },
+    {
+      "item": "AgentUiState::clearHistory",
+      "reviewed": true,
+      "intent": "清空当前工程内存与磁盘上的全部会话历史，并清除当前会话 id 与恢复起点。",
+      "source_span": [
+        1973,
+        1978
+      ],
+      "tree_path": "class.AgentUiState::method.clearHistory",
+      "source_hash": "sha256:f12955f922577ff2990175ad49bf6f294a2d608c05000b6ce43d394200de8f35",
+      "source_anchor": "  clearHistory(): void {"
+    },
+    {
+      "item": "AgentUiState::restoreSession",
+      "reviewed": true,
+      "intent": "通道空闲时先保存当前会话，将选定历史投影为恢复摘要与 UI 消息并重建会话以立即更新上下文刻度、附带恢复说明并打开抽屉。",
+      "source_span": [
+        1991,
+        2035
+      ],
+      "tree_path": "class.AgentUiState::method.restoreSession",
+      "source_hash": "sha256:ec30cdc4042d91d990642fc95234f444846dcc314cdab1ed66c8e80dc25fca33",
+      "source_anchor": "  restoreSession(record: AgentSessionRecord): void {"
+    },
+    {
+      "item": "AgentUiState::pluginSource",
+      "reviewed": true,
+      "intent": "经控制平面按 pluginId 读取插件源码，失败时返回 null。",
+      "source_span": [
+        2038,
+        2042
+      ],
+      "tree_path": "class.AgentUiState::method.pluginSource",
+      "source_hash": "sha256:e24788da0529c072e7d482f64f441cd547810f122031a3ed0555afdfb83f244e",
+      "source_anchor": "  async pluginSource(pluginId: string): Promise<string | null> {"
+    },
+    {
+      "item": "agentState",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2045,
+        2045
+      ],
+      "source_hash": "sha256:57c7213285ea2de65a14c451a1413faee844e08198e659cb15e3654367f1634c",
+      "source_anchor": "export const agentState = new AgentUiState();"
+    },
+    {
+      "item": "registerControlPlane",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2048,
+        2050
+      ],
+      "tree_path": "fn.registerControlPlane",
+      "source_hash": "sha256:488caf32c3e7309067f5efcdff8348baf093a3cca03831564648964597262da1",
+      "source_anchor": "export function registerControlPlane(control: AgentControlPlane): void {"
+    }
+  ]
+}

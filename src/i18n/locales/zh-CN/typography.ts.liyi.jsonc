@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/typography.ts",
+  "specs": [
+    {
+      "item": "FONT_SAMPLE_CJK",
+      "reviewed": true,
+      "intent": "字体样张图渲染使用的默认中文示例文本常量，存放于语言目录以通过硬编码中文守卫。",
+      "source_span": [
+        12,
+        12
+      ],
+      "source_hash": "sha256:2c18c2349ea730d2353920c8ef980a6f368dc5a88fa8a73c451d0475a0a98c79",
+      "source_anchor": "export const FONT_SAMPLE_CJK = '永字八法 天地玄黄';"
+    },
+    {
+      "item": "typography",
+      "reviewed": true,
+      "intent": "排版编辑器中文文案表（typo.* / gen.*），其中默认元素名称与文案（typo.default*）会持久化写入工程文档并受单测契约约束。",
+      "source_span": [
+        14,
+        659
+      ],
+      "source_hash": "sha256:7ecb6258f48d5d47158ff496a68a735f8156bf764e7de47aa03a58d1295783fa",
+      "source_anchor": "export const typography = {"
+    }
+  ]
+}

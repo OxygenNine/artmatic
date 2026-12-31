@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/emboss.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 浮雕效果：沿指定角度采样亮度前后差分在中性灰底上生成浮雕并钳制至 [0,1]，按 u_mix 与原图混合；u_mix 归零时恒等透传，保留输入 alpha。",
+      "source_span": [
+        8,
+        26
+      ],
+      "source_hash": "sha256:eb89f0bb7a8841e4a344fd108585e22c8bfed77cd4067fe935cfbbf48697bf89",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

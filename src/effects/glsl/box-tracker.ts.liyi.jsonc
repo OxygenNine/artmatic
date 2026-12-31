@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/box-tracker.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "stateful 检测框合成：绑定 u_overlay 与框数组，在羽化矩形内随框淡入淡出施加选定观感并 straight alpha over 叠加；none 或零强度仅叠框，alpha 取较大者。",
+      "source_span": [
+        36,
+        137
+      ],
+      "source_hash": "sha256:9c9a5c5455a33f99728dfba71ad6385713bb7dd8aa20698a0dc77473aee2e5a0",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

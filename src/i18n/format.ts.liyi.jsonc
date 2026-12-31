@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/format.ts",
+  "specs": [
+    {
+      "item": "MessageVars",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        8,
+        8
+      ],
+      "tree_path": "type.MessageVars",
+      "source_hash": "sha256:8bc281c4bd309f8c1402045fd3d565fe4ceb448d502cb68cd607d11feae00edd",
+      "source_anchor": "export type MessageVars = Record<string, string | number>;"
+    },
+    {
+      "item": "interpolate",
+      "reviewed": true,
+      "intent": "以单遍替换将模板中匹配 \\w+ 标识符的 {name} 占位符替换为 vars 自有属性的字符串值；0 与空串须正常替换，vars 缺席、键不存在、继承自原型链或非标识符花括号须原样保留字面文本。",
+      "source_span": [
+        16,
+        21
+      ],
+      "tree_path": "fn.interpolate",
+      "source_hash": "sha256:6a379109cd1e69dd0d50d2bdcc98902d6bed985f32cf97b53b50f34efbd2a29a",
+      "source_anchor": "export function interpolate(template: string, vars?: MessageVars): string {"
+    },
+    {
+      "item": "placeholdersOf",
+      "reviewed": true,
+      "intent": "按首次出现顺序提取模板中所有匹配 \\w+ 标识符的 {name} 占位符名称并去重返回；非标识符花括号不计入。",
+      "source_span": [
+        26,
+        30
+      ],
+      "tree_path": "fn.placeholdersOf",
+      "source_hash": "sha256:539d2ee841405e4b03c77be841dd6f8bc4425e0aa1b9608767502060df65bd13",
+      "source_anchor": "export function placeholdersOf(template: string): string[] {"
+    }
+  ]
+}

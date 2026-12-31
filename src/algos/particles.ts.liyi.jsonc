@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/particles.ts",
+  "specs": [
+    {
+      "item": "particlesDef",
+      "reviewed": true,
+      "intent": "委托 createParticleGenerator 声明并注册内置 particles gpu-sim 生成器定义，继承粒子内核的参数、确定性快照与显存生命周期契约。",
+      "source_span": [
+        14,
+        17
+      ],
+      "source_hash": "sha256:2b2bbd62b331dc3b2171cd9ef55e3ea4206cc9ce3820a03fd0489a112a7945bb",
+      "source_anchor": "export const particlesDef: GeneratorDef = createParticleGenerator({"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/nested-shrink.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "启用 linearFilter 的多层缩小居中：在宽高比归一化空间按等比或等距及衰减生成至多 12 层同心框（跳过退化层），将命中之最内层单次映射回整帧并钳位采样；层数为零时透传且保留采样 alpha，支持链上蒙版。",
+      "source_span": [
+        28,
+        91
+      ],
+      "source_hash": "sha256:980121b5aaf2371b4f82b18c115f444a74b9b18a792adea2b41c771a2d0af2bf",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

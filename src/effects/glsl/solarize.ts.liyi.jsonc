@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/solarize.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "暗房曝光反折效果：在 HSV 空间对明度幂次整形并在枢轴点做 V 形反折，饱和度随原始明度与染色度缩放以保留暗房质感，RGB 限幅至 [0,1] 且保留输入 alpha；默认支持链上蒙版。",
+      "source_span": [
+        10,
+        31
+      ],
+      "source_hash": "sha256:f74080a7a72a46361b78b5c6fd806cc46afeec9500cea2ecc60782c66420f7f0",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/color-halves.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:ccae65c525fb9a67e4dee9e58e47de1b68cf4e2382844091f34050f862bb5341",
+      "source_anchor": "export const id = 'color-halves';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:17a8cf1b99f01e4b463a472f416ef1cfa98333fe01fb3c483f6179d3dcaa3661",
+      "source_anchor": "export const nameKey = 'fx.colorHalves';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        21
+      ],
+      "source_hash": "sha256:b9ecf3da2963ad7a17ef646567ab676f63f1abfaecc4fdba91cfa89d78743e9f",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

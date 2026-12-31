@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/melt.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "带跨帧反馈（feedback）的蜡质熔融效果：时间与步长同步按速度闭式缩放，亮部沿纵向噪声流场下淌软化并按指数恢复率向当前帧回渗，同步混合 alpha 并在强度为零时透传输入；默认支持链上蒙版。",
+      "source_span": [
+        17,
+        76
+      ],
+      "source_hash": "sha256:744edb9471c4f94e01183084d85f379416cdd6fab4fde3bd5303c90b20356ab9",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

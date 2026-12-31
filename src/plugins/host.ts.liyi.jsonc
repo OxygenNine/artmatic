@@ -1,0 +1,678 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/plugins/host.ts",
+  "specs": [
+    {
+      "item": "DISABLED_EXT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        100,
+        100
+      ],
+      "source_hash": "sha256:ebf94858b501e6c104547a2549f355002812fae93e1204a2c5994766aefea222",
+      "source_anchor": "export const DISABLED_EXT = '.disabled';"
+    },
+    {
+      "item": "PluginFailure",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        102,
+        106
+      ],
+      "tree_path": "interface.PluginFailure",
+      "source_hash": "sha256:2bd964bcd677b977f08a644aa6462d67561185a418dc03efab520aeea62e4190",
+      "source_anchor": "export interface PluginFailure {"
+    },
+    {
+      "item": "PluginStatus",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        108,
+        108
+      ],
+      "tree_path": "type.PluginStatus",
+      "source_hash": "sha256:73b20751723605191d091bc7adf3d2604d3a122a65e7ebb4542a1101230e1183",
+      "source_anchor": "export type PluginStatus = 'ok' | 'partial' | 'failed' | 'disabled';"
+    },
+    {
+      "item": "LoadedPlugin",
+      "reviewed": true,
+      "intent": "插件对外只读状态快照：汇总清单元信息、磁盘实际文件名 fileName（停用/移除的唯一寻址依据）、启用与校验状态、各类条目计数及问题列表。",
+      "source_span": [
+        110,
+        156
+      ],
+      "tree_path": "interface.LoadedPlugin",
+      "source_hash": "sha256:06cb81721c53cfb869a2b538a6ce0fdf4b7bbaa5a47083d8e3b62d3f9441aebd",
+      "source_anchor": "export interface LoadedPlugin {"
+    },
+    {
+      "item": "PluginInstance",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        159,
+        163
+      ],
+      "tree_path": "interface.PluginInstance",
+      "source_hash": "sha256:92098f76bf6ba7970c1adf431b5049bff66a24cc564e8f4fee039338a490ce6a",
+      "source_anchor": "interface PluginInstance {"
+    },
+    {
+      "item": "PluginImportOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        165,
+        170
+      ],
+      "tree_path": "interface.PluginImportOutcome",
+      "source_hash": "sha256:85471c37e959601a3c674b64f1fe30f0a81e0622f14ebdcdf2d241ac0a991ca5",
+      "source_anchor": "export interface PluginImportOutcome {"
+    },
+    {
+      "item": "PluginActionOutcome",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        173,
+        175
+      ],
+      "tree_path": "type.PluginActionOutcome",
+      "source_hash": "sha256:9dca970c52744d0afd6d694d8b03fa00e038d03db9119a542577e64929d3be6c",
+      "source_anchor": "export type PluginActionOutcome ="
+    },
+    {
+      "item": "errText",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        177,
+        179
+      ],
+      "tree_path": "fn.errText",
+      "source_hash": "sha256:87ebaf98de6a85d421e52de0e307f2ea1739527ed078b115381f51aac1c68202",
+      "source_anchor": "function errText(e: unknown): string {"
+    },
+    {
+      "item": "PluginRecord",
+      "reviewed": true,
+      "intent": "PluginHost 内部可变记录：在 LoadedPlugin 外保存源码指纹 sourceKey、已过检注册 def、多工程引用计数 holders 及活跃运行实例。",
+      "source_span": [
+        182,
+        209
+      ],
+      "tree_path": "interface.PluginRecord",
+      "source_hash": "sha256:6a0dbfcc831d961641d35395fd52af45fa679f84e0ed514979d880840f20096f",
+      "source_anchor": "interface PluginRecord {"
+    },
+    {
+      "item": "sourceFingerprint",
+      "reviewed": true,
+      "intent": "计算插件字节的 32 位 FNV-1a 哈希指纹，用于同 id 重载时判别源码是否变化。",
+      "source_span": [
+        217,
+        224
+      ],
+      "tree_path": "fn.sourceFingerprint",
+      "source_hash": "sha256:3becef2ec735b181ebce2daa7a6549af62adcfca5dcd070d80a64afb23bbf30c",
+      "source_anchor": "function sourceFingerprint(bytes: Uint8Array): number {"
+    },
+    {
+      "item": "PluginHost",
+      "reviewed": true,
+      "intent": "插件系统唯一可变状态宿主：协调按工程引用计数挂载/卸载、后台串行着色器编译校验、只读沙盒钩子校验、v3 实例生命周期及磁盘停用/启用/移除顺序。",
+      "source_span": [
+        226,
+        1173
+      ],
+      "tree_path": "class.PluginHost",
+      "source_hash": "sha256:7e4564c80125f00e2311fc7227b4af02e9d4ae137a1c2006c1c6a6a96e85fe63",
+      "source_anchor": "export class PluginHost {"
+    },
+    {
+      "item": "PluginHost::revision",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        236,
+        238
+      ],
+      "tree_path": "class.PluginHost::method.revision",
+      "source_hash": "sha256:ca9af6c7d9ccb3e940c8ce588c3db3bb77d31217850eca673c6b1f05c6ebe25b",
+      "source_anchor": "  revision(): number {"
+    },
+    {
+      "item": "PluginHost::subscribe",
+      "reviewed": true,
+      "intent": "注册宿主状态变更监听器并返回幂等退订函数。",
+      "source_span": [
+        240,
+        245
+      ],
+      "tree_path": "class.PluginHost::method.subscribe",
+      "source_hash": "sha256:ceba13394918bba63e82861aa86fc9871314a93e42c41645fe9fcc65027196cb",
+      "source_anchor": "  subscribe(fn: () => void): () => void {"
+    },
+    {
+      "item": "PluginHost::bump",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        247,
+        250
+      ],
+      "tree_path": "class.PluginHost::method.bump",
+      "source_hash": "sha256:c1058b0c6a014730e5822ccacd5026002ca910703be4a3e4972d3f61852e324a",
+      "source_anchor": "  private bump(): void {"
+    },
+    {
+      "item": "PluginHost::list",
+      "reviewed": true,
+      "intent": "返回按插件 id 字典序排列的所有已记录插件状态快照。",
+      "source_span": [
+        254,
+        258
+      ],
+      "tree_path": "class.PluginHost::method.list",
+      "source_hash": "sha256:827c6ec06db0135e2c1c2e4a22425119f0bdb16752027eebda647fff31cd996c",
+      "source_anchor": "  list(): LoadedPlugin[] {"
+    },
+    {
+      "item": "PluginHost::get",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        260,
+        262
+      ],
+      "tree_path": "class.PluginHost::method.get",
+      "source_hash": "sha256:2af6bd761164b4e33c233de978c8fea86d4614f7c9f3549df4fd0412d577f1cc",
+      "source_anchor": "  get(pluginId: string): LoadedPlugin | null {"
+    },
+    {
+      "item": "PluginHost::threeCode",
+      "reviewed": true,
+      "intent": "仅从已启用插件记录中按程序名返回 v4 three 源码，停用、失败或缺失返回 null。",
+      "source_span": [
+        271,
+        275
+      ],
+      "tree_path": "class.PluginHost::method.threeCode",
+      "source_hash": "sha256:f3db8415c23369531bb66185b349f8266bc7fd476fbe470adaa21f7eeaeca508",
+      "source_anchor": "  threeCode(pluginId: string, name: string): string | null {"
+    },
+    {
+      "item": "PluginHost::installedIds",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        283,
+        285
+      ],
+      "tree_path": "class.PluginHost::method.installedIds",
+      "source_hash": "sha256:ad8963c9e992365c8300e6ed7088b8b2b20a869bc21ca98145484390da034aba",
+      "source_anchor": "  installedIds(): Set<string> {"
+    },
+    {
+      "item": "PluginHost::missing",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        288,
+        290
+      ],
+      "tree_path": "class.PluginHost::method.missing",
+      "source_hash": "sha256:66300de08b112a341b634e95b27389421fb7a7ebec9eda76ed9d70e2e0b597dd",
+      "source_anchor": "  missing(project: Project): MissingPluginRef[] {"
+    },
+    {
+      "item": "PluginHost::attachKit",
+      "reviewed": true,
+      "intent": "绑定或更换预览 WebGL2 Kit：更换上下文时复位已启用插件 verified 标志（不复活已剔除 def），并调度后台着色器校验。",
+      "source_span": [
+        300,
+        324
+      ],
+      "tree_path": "class.PluginHost::method.attachKit",
+      "source_hash": "sha256:99d4bbfae042b900245867ddc9e403d5645a94e9525d2782e52b32b650977d9f",
+      "source_anchor": "  attachKit(kit: Kit | null): void {"
+    },
+    {
+      "item": "PluginHost::scheduleVerify",
+      "reviewed": true,
+      "intent": "将已启用且未验证插件的着色器校验任务按 WeakMap 去重排入串行链，异常不毒死后续任务，结束必清理在飞标记。",
+      "source_span": [
+        333,
+        351
+      ],
+      "tree_path": "class.PluginHost::method.scheduleVerify",
+      "source_hash": "sha256:d01e2db9b87b066a272f7e63e0661d26ab79826277df57a529f7b7d5e2adfb42",
+      "source_anchor": "  private scheduleVerify(rec: PluginRecord): void {"
+    },
+    {
+      "item": "PluginHost::verifyNow",
+      "reviewed": true,
+      "intent": "触发并等待指定插件的着色器校验完成，仅供须即刻读取编译结果的调用方使用，禁止用于工程打开路径。",
+      "source_span": [
+        359,
+        364
+      ],
+      "tree_path": "class.PluginHost::method.verifyNow",
+      "source_hash": "sha256:fa3fd8c21b14796899d2230ec6982230f0030a347cb79b976e0994b6d16cfa59",
+      "source_anchor": "  async verifyNow(pluginId: string): Promise<void> {"
+    },
+    {
+      "item": "PluginHost::stillCurrent",
+      "reviewed": true,
+      "intent": "确认异步校验期间记录未被热重载或停用替换，且 Kit 仍有效以防回写污染新记录。",
+      "source_span": [
+        375,
+        382
+      ],
+      "tree_path": "class.PluginHost::method.stillCurrent",
+      "source_hash": "sha256:347b23393afaf389783c1f042dd1ca55b5d00f2419a1d219fdce06fbe375d794",
+      "source_anchor": "  private stillCurrent(rec: PluginRecord, kit: Kit): boolean {"
+    },
+    {
+      "item": "PluginHost::verify",
+      "reviewed": true,
+      "intent": "用运行期同源命名在真 Kit 上异步编译特效与生成器着色器，仅对插件参数 uniform 报告 dropped-uniform，剔除失败条目后重刷注册表与状态。",
+      "source_span": [
+        393,
+        454
+      ],
+      "tree_path": "class.PluginHost::method.verify",
+      "source_hash": "sha256:b34a9f9d0de2eac6a7f5c68e726c2d7cb1385b846a94819b007c848970bb0c1c",
+      "source_anchor": "  private async verify(rec: PluginRecord, kit: Kit): Promise<void> {"
+    },
+    {
+      "item": "PluginHost::verifyHooks",
+      "reviewed": true,
+      "intent": "使用只读冻结合成文档试跑插件全部排版钩子，剔除抛错或返回值非法的钩子并将通过项写入钩子注册表。",
+      "source_span": [
+        464,
+        495
+      ],
+      "tree_path": "class.PluginHost::method.verifyHooks",
+      "source_hash": "sha256:eb5765c64065aeaaa5579fdb4df4b230f03bae38093b907f3e210d8f50be3420",
+      "source_anchor": "  private verifyHooks(rec: PluginRecord): void {"
+    },
+    {
+      "item": "PluginHost::statusOf",
+      "reviewed": true,
+      "intent": "综合启用状态、失败标记、全部能力总数（含 three 代码池/面板/动作/activate）与 issues 列表计算最终 PluginStatus。",
+      "source_span": [
+        497,
+        520
+      ],
+      "tree_path": "class.PluginHost::method.statusOf",
+      "source_hash": "sha256:102c7c8ae82830aa7964ce9b6e3297204b9a8329e9694a375ddc845385eb9b34",
+      "source_anchor": "  private statusOf(rec: PluginRecord): PluginStatus {"
+    },
+    {
+      "item": "PluginHost::attachRuntime",
+      "reviewed": true,
+      "intent": "注入 UI 侧 PluginRuntime，为已挂载插件补做面板图标白名单检查并激活全部非临时工程持有者。",
+      "source_span": [
+        531,
+        539
+      ],
+      "tree_path": "class.PluginHost::method.attachRuntime",
+      "source_hash": "sha256:bf53df9fcbbbe2ab93fd5eb3bd9c07944c6e86c6d60e385f8d965a41dd898663",
+      "source_anchor": "  async attachRuntime(runtime: PluginRuntime): Promise<void> {"
+    },
+    {
+      "item": "PluginHost::detachRuntime",
+      "reviewed": true,
+      "intent": "在 UI 卸载时先按序停用并销毁全部活跃工程实例，再清空 runtime 引用。",
+      "source_span": [
+        542,
+        547
+      ],
+      "tree_path": "class.PluginHost::method.detachRuntime",
+      "source_hash": "sha256:b68c780417761c7e60de0b84fc2386ccf51c716439f1c69edd11ab250ffceee5",
+      "source_anchor": "  detachRuntime(): void {"
+    },
+    {
+      "item": "PluginHost::apiFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        555,
+        557
+      ],
+      "tree_path": "class.PluginHost::method.apiFor",
+      "source_hash": "sha256:f89b505803703867f38140c7174ffbd88c9b10c59a74e368df130a9d50cf4781",
+      "source_anchor": "  apiFor(pluginId: string, projectKey: string): PluginApi | null {"
+    },
+    {
+      "item": "PluginHost::ensureActive",
+      "reviewed": true,
+      "intent": "确保已持有目标工程的插件完成运行期 API 激活，首次激活成功时通知订阅者。",
+      "source_span": [
+        560,
+        568
+      ],
+      "tree_path": "class.PluginHost::method.ensureActive",
+      "source_hash": "sha256:532d07167d5be6903b0262fea3f7a61696239fd01651c97907582dfc736d661e",
+      "source_anchor": "  async ensureActive(pluginId: string, projectKey: string): Promise<boolean> {"
+    },
+    {
+      "item": "PluginHost::panelsFor",
+      "reviewed": true,
+      "intent": "收集目标工程下已启用且持有该工程的插件面板定义，按 pluginId/panelId 排序返回。",
+      "source_span": [
+        571,
+        580
+      ],
+      "tree_path": "class.PluginHost::method.panelsFor",
+      "source_hash": "sha256:237bed4be3050af2c55152fe3b8225af3d532cadabd8c2bb2d8bc36470c14b60",
+      "source_anchor": "  panelsFor(projectKey: string): { pluginId: string; panel: PluginPanelDef }[] {"
+    },
+    {
+      "item": "PluginHost::invokeAction",
+      "reviewed": true,
+      "intent": "确保插件已激活并通过 resolveActionArgs 严格校验参数后执行动作（不抛错），返回值做体积限制而异常记录为去重 issue。",
+      "source_span": [
+        588,
+        612
+      ],
+      "tree_path": "class.PluginHost::method.invokeAction",
+      "source_hash": "sha256:5a8cd99fbc54da95353f4d6e2e03d3052e4d0bb7b72645a6ccb544ad8ed3f34f",
+      "source_anchor": "  async invokeAction("
+    },
+    {
+      "item": "PluginHost::reportPanelFailure",
+      "reviewed": true,
+      "intent": "记录 UI 面板渲染异常为按 code/path/detail 去重的 panel-failed issue 并通知订阅者。",
+      "source_span": [
+        615,
+        620
+      ],
+      "tree_path": "class.PluginHost::method.reportPanelFailure",
+      "source_hash": "sha256:2acb96aae29c38737be10a3b02182f0259a0e8d8a8a235ab741527833e8112bf",
+      "source_anchor": "  reportPanelFailure(pluginId: string, panelId: string, detail: string): void {"
+    },
+    {
+      "item": "PluginHost::activateHolders",
+      "reviewed": true,
+      "intent": "为全部非临时（transient: false）工程持有者触发插件激活。",
+      "source_span": [
+        622,
+        629
+      ],
+      "tree_path": "class.PluginHost::method.activateHolders",
+      "source_hash": "sha256:038c743fbe52306a94f70b1a36d14db8d450c6e8a32dda4856d7416bd57032b9",
+      "source_anchor": "  private async activateHolders(rec: PluginRecord): Promise<boolean> {"
+    },
+    {
+      "item": "PluginHost::activate",
+      "reviewed": true,
+      "intent": "为 (plugin, project) 异步创建 API 句柄并执行 activate 钩子；等待期间若记录已过期则立即释放句柄，激活失败则锁定该工程不重试。",
+      "source_span": [
+        637,
+        677
+      ],
+      "tree_path": "class.PluginHost::method.activate",
+      "source_hash": "sha256:b16f1a80fd3ab7f03c4f239630876309e7bd56e4b4bf4d9a0dc551a356fc7a86",
+      "source_anchor": "  private async activate(rec: PluginRecord, projectKey: string): Promise<boolean> {"
+    },
+    {
+      "item": "PluginHost::deactivate",
+      "reviewed": true,
+      "intent": "拆除指定工程实例：先调用插件自身 dispose 再释放宿主 API 句柄，防止收尾期访问已退订事件，最后更新激活状态。",
+      "source_span": [
+        680,
+        697
+      ],
+      "tree_path": "class.PluginHost::method.deactivate",
+      "source_hash": "sha256:b5d42396d291e5ba02503102fa23c0fd43ef9ef6ebd1b5a460e5d1a5d9171412",
+      "source_anchor": "  private deactivate(rec: PluginRecord, projectKey: string): boolean {"
+    },
+    {
+      "item": "PluginHost::checkIcons",
+      "reviewed": true,
+      "intent": "通过注入的 runtime.hasIcon 校验面板图标名，不认识的图标记为 unknown-meta 警告（不阻断挂载）。",
+      "source_span": [
+        700,
+        715
+      ],
+      "tree_path": "class.PluginHost::method.checkIcons",
+      "source_hash": "sha256:a929a41a551db392dedbf90a48b1ec3faacd8b13395481a2a38743eecb34f74f",
+      "source_anchor": "  private checkIcons(rec: PluginRecord): boolean {"
+    },
+    {
+      "item": "PluginHost::noteIssue",
+      "reviewed": true,
+      "intent": "按 code/path/detail 对运行期 issue 去重累加 repeats，防止重复错误撑爆面板。",
+      "source_span": [
+        723,
+        733
+      ],
+      "tree_path": "class.PluginHost::method.noteIssue",
+      "source_hash": "sha256:2eb62a7802b332d18de61928bf8c2a826908e30a0c3575e8966d22b24e9aba36",
+      "source_anchor": "  private noteIssue(rec: PluginRecord, issue: PluginIssue): void {"
+    },
+    {
+      "item": "PluginHost::mountFromDirectory",
+      "reviewed": true,
+      "intent": "从工程目录加载全部启用、读失败与 .disabled 插件并记入 projectKey 持有（支持 transient 临时持有），单文件异常不阻断工程打开。",
+      "source_span": [
+        743,
+        767
+      ],
+      "tree_path": "class.PluginHost::method.mountFromDirectory",
+      "source_hash": "sha256:441715e3d78f0cb58afe062a9e90fdb51747efbb214ae8ab4c4f4d85061fdf0f",
+      "source_anchor": "  async mountFromDirectory("
+    },
+    {
+      "item": "PluginHost::hold",
+      "reviewed": true,
+      "intent": "登记工程对插件的持有关系，仅非临时持有时触发激活。",
+      "source_span": [
+        774,
+        777
+      ],
+      "tree_path": "class.PluginHost::method.hold",
+      "source_hash": "sha256:6801fe4861fc0b5553d6d94027499a2077798463eeefebaa8f0ba79eeb2669c4",
+      "source_anchor": "  private async hold(rec: PluginRecord, projectKey: string, transient: boolean): Promise<void> {"
+    },
+    {
+      "item": "PluginHost::importBytes",
+      "reviewed": true,
+      "intent": "从内存字节导入并校验挂载插件（不落盘），可选登记工程持有并返回导入结果与状态。",
+      "source_span": [
+        784,
+        796
+      ],
+      "tree_path": "class.PluginHost::method.importBytes",
+      "source_hash": "sha256:3329f597bf5101d9be4f23b7b922f8ea6ff903ec9ab6f9f31babbe8a5844249e",
+      "source_anchor": "  async importBytes("
+    },
+    {
+      "item": "PluginHost::markPersisted",
+      "reviewed": true,
+      "intent": "记录插件落盘后的真实文件名 fileName，供停用、启用、读源码与移除精确寻址。",
+      "source_span": [
+        805,
+        808
+      ],
+      "tree_path": "class.PluginHost::method.markPersisted",
+      "source_hash": "sha256:48c2684b48dcc6803832eb38398c35a449eca716b8b4d0755a201db3d4461f5e",
+      "source_anchor": "  markPersisted(pluginId: string, fileName: string): void {"
+    },
+    {
+      "item": "PluginHost::release",
+      "reviewed": true,
+      "intent": "释放指定工程持有的插件：先停用该工程运行实例并清除激活失败锁，仅当持有者归零时才卸载清理。",
+      "source_span": [
+        816,
+        829
+      ],
+      "tree_path": "class.PluginHost::method.release",
+      "source_hash": "sha256:49807fec424853ccfdf1d7c3cc703dc1e1c4433990c09941813980ccfa91251e",
+      "source_anchor": "  release(projectKey: string): void {"
+    },
+    {
+      "item": "PluginHost::remove",
+      "reviewed": true,
+      "intent": "先同步卸载注册表与内存记录再删除磁盘对应文件（含 .disabled 变体）及私有状态文件，防止幽灵挂载。",
+      "source_span": [
+        839,
+        860
+      ],
+      "tree_path": "class.PluginHost::method.remove",
+      "source_hash": "sha256:eb9e506222b64895b88b43764a11fdd67cd39c8b6ef3edd72e4f90842cbf6bc1",
+      "source_anchor": "  async remove(pluginId: string, dir: FsDirHandle | null): Promise<void> {"
+    },
+    {
+      "item": "PluginHost::disable",
+      "reviewed": true,
+      "intent": "先将磁盘插件文件重命名为 .disabled（成功后再改内存），随后同步反注册并置为 disabled。",
+      "source_span": [
+        873,
+        887
+      ],
+      "tree_path": "class.PluginHost::method.disable",
+      "source_hash": "sha256:37d3e77505d0dd2f24e92e87370a8588e3dfc451b1770add60e80019eb9db1ef",
+      "source_anchor": "  async disable(pluginId: string, dir: FsDirHandle | null): Promise<void> {"
+    },
+    {
+      "item": "PluginHost::enable",
+      "reviewed": true,
+      "intent": "先恢复磁盘 .disabled 文件原名，清除旧编译/uniform 问题并复位 verified 后重放注册项、调度校验及重新激活持有者（不重导磁盘源码）。",
+      "source_span": [
+        896,
+        916
+      ],
+      "tree_path": "class.PluginHost::method.enable",
+      "source_hash": "sha256:f03758ed1d635067655a1dbbc9616da61cdaadaba994559093047d01cf13c3a6",
+      "source_anchor": "  async enable(pluginId: string, dir: FsDirHandle | null): Promise<void> {"
+    },
+    {
+      "item": "PluginHost::replay",
+      "reviewed": true,
+      "intent": "将已校验的特效、生成器与排版钩子重新写入全局注册表，调度着色器校验并更新状态。",
+      "source_span": [
+        919,
+        926
+      ],
+      "tree_path": "class.PluginHost::method.replay",
+      "source_hash": "sha256:a97304a098cbc470df9c97067a6e3ea7fac7d57c82321519214100c883fe2110",
+      "source_anchor": "  private replay(rec: PluginRecord): void {"
+    },
+    {
+      "item": "PluginHost::unregister",
+      "reviewed": true,
+      "intent": "按固定顺序卸载插件：先停用全部工程实例、再按命名空间前缀清理 Kit program、最后从全部扩展注册表摘除。",
+      "source_span": [
+        935,
+        944
+      ],
+      "tree_path": "class.PluginHost::method.unregister",
+      "source_hash": "sha256:51358925da077547ea8c89600814f46842dfc281954a6a6f6dc781cb9649f7b7",
+      "source_anchor": "  private unregister(pluginId: string): void {"
+    },
+    {
+      "item": "PluginHost::dropPluginPrograms",
+      "reviewed": true,
+      "intent": "以含斜杠的命名空间前缀从 Kit 清理该插件缓存的全部特效、算法及着色 GL program，避免跨插件误伤或重载命中旧缓存。",
+      "source_span": [
+        959,
+        966
+      ],
+      "tree_path": "class.PluginHost::method.dropPluginPrograms",
+      "source_hash": "sha256:7868ebdbf54f73af9a5767656e52d7f19ecdbcd21ba971efc4b8340c21e6919c",
+      "source_anchor": "  private dropPluginPrograms(pluginId: string): void {"
+    },
+    {
+      "item": "PluginHost::importRecord",
+      "reviewed": true,
+      "intent": "校验源码指纹：非失败记录且源码未变直接复用；否则执行模块导入、清单提取、结构校验并安装或记为失败。",
+      "source_span": [
+        975,
+        1017
+      ],
+      "tree_path": "class.PluginHost::method.importRecord",
+      "source_hash": "sha256:d5f58ab01b81365b563207aab6400205a99bbcf42c4c369f0ddbb52431ec98f5",
+      "source_anchor": "  private async importRecord(fileName: string, bytes: Uint8Array, onDisk: boolean): Promise<PluginRecord> {"
+    },
+    {
+      "item": "PluginHost::install",
+      "reviewed": true,
+      "intent": "继承旧记录 holders 后先卸载旧版，再写入特效/生成器注册表、同步沙盒校验文档钩子、排入着色器校验、检查图标并重建持有者实例。",
+      "source_span": [
+        1020,
+        1086
+      ],
+      "tree_path": "class.PluginHost::method.install",
+      "source_hash": "sha256:47c203bb8e1dbcf7bbe008f78da4ff3088aa379dc34df4f63e37404f04b33964",
+      "source_anchor": "  private async install("
+    },
+    {
+      "item": "PluginHost::recordFailure",
+      "reviewed": true,
+      "intent": "先卸载同名旧记录，再登记一条状态为 failed 的插件记录。",
+      "source_span": [
+        1088,
+        1093
+      ],
+      "tree_path": "class.PluginHost::method.recordFailure",
+      "source_hash": "sha256:70c9206189f60a5af8a7f569edeff68b74cf2e3ecee6cde1575c7b7302da3d78",
+      "source_anchor": "  private recordFailure(id: string, fileName: string | null, failure: PluginFailure): PluginRecord {"
+    },
+    {
+      "item": "PluginHost::recordDisabled",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        1095,
+        1099
+      ],
+      "tree_path": "class.PluginHost::method.recordDisabled",
+      "source_hash": "sha256:9d897d594cde2c3023d55d49d1589e12bf188fb84976260ce2f190bc9b5a3e87",
+      "source_anchor": "  private recordDisabled(id: string, fileName: string | null): PluginRecord {"
+    },
+    {
+      "item": "PluginHost::record",
+      "reviewed": true,
+      "intent": "构造用于 failed 或 disabled 状态且不持有任何注册项的空壳 PluginRecord。",
+      "source_span": [
+        1101,
+        1139
+      ],
+      "tree_path": "class.PluginHost::method.record",
+      "source_hash": "sha256:622da9b5f191716f639056039553029cf7ab3d8ff9aa0b7aea1ef96ea77a5147",
+      "source_anchor": "  private record("
+    },
+    {
+      "item": "PluginHost::readSource",
+      "reviewed": true,
+      "intent": "严格按记录的 fileName 从工程目录只读读取源码文本并按 UTF-8 解码，不执行任何代码；缺失或无磁盘名返回 null。",
+      "source_span": [
+        1150,
+        1160
+      ],
+      "tree_path": "class.PluginHost::method.readSource",
+      "source_hash": "sha256:1592ea01d49c07859f775a0a9cf3f158bc7ecc13963c4625d9decc7a96ccc73e",
+      "source_anchor": "  async readSource(pluginId: string, dir: FsDirHandle | null): Promise<string | null> {"
+    },
+    {
+      "item": "PluginHost::hasFile",
+      "reviewed": true,
+      "intent": "安全检查工程 plugins/ 目录下是否存在指定普通文件，目录缺失或异常返回 false。",
+      "source_span": [
+        1163,
+        1172
+      ],
+      "tree_path": "class.PluginHost::method.hasFile",
+      "source_hash": "sha256:4c12f8e2638858c7610121a17d29f503a41407cf1753ed6dad2a226b83dea6e6",
+      "source_anchor": "  async hasFile(dir: FsDirHandle, fileName: string): Promise<boolean> {"
+    }
+  ]
+}

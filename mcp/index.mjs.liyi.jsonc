@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mcp/index.mjs",
+  "specs": [
+    {
+      "item": "capabilities",
+      "reviewed": true,
+      "intent": "按会话惰性拉取并缓存页面控制平面的 getCapabilities 清单。",
+      "source_span": [
+        94,
+        100
+      ],
+      "tree_path": "fn.capabilities",
+      "source_hash": "sha256:d5515177a9723053660299805706706f8c335255d53ba8b0efbaa61e0828b111",
+      "source_anchor": "async function capabilities() {"
+    },
+    {
+      "item": "unwrap",
+      "reviewed": true,
+      "intent": "将控制平面返回的 { ok, data, error } 透传为 MCP 文本响应或带 isError: true 的业务错误响应（不抛协议异常）。",
+      "source_span": [
+        103,
+        105
+      ],
+      "tree_path": "fn.unwrap",
+      "source_hash": "sha256:53136728df561d162c8c8f68d18ee578dfe1fcb8b85ea5f21eb68e943c8d1ec8",
+      "source_anchor": "function unwrap(r) {"
+    },
+    {
+      "item": "requireId",
+      "reviewed": true,
+      "intent": "对照缓存的能力清单校验特效/生成器/转场 ID 是否合法，不存在时返回标准 MCP 错误响应。",
+      "source_span": [
+        108,
+        112
+      ],
+      "tree_path": "fn.requireId",
+      "source_hash": "sha256:cfa22f7d72ef1d13d9f41b3e7e71b24df3d33fbaaac1f91589b300e032630743",
+      "source_anchor": "async function requireId(value, listName, what) {"
+    },
+    {
+      "item": "dispatch",
+      "reviewed": true,
+      "intent": "将已校验工具路由至工具集开关、ID 前置校验或 Bridge RPC 调用，并将图像与拼图类结果封装为文本加 PNG image content；未知工具返回 not-found。",
+      "source_span": [
+        116,
+        1067
+      ],
+      "tree_path": "fn.dispatch",
+      "source_hash": "sha256:de940a9f6d3d566e286ed5aca92c79b23725667b53c5e26e6f60ec2011ac3178",
+      "source_anchor": "async function dispatch(name, args, extra) {"
+    },
+    {
+      "item": "exportToDisk",
+      "reviewed": true,
+      "intent": "校验 frameRange 不越界后异步启动导出，每 200ms 轮询进度并发送 MCP progress notification，响应中止信号取消导出，最终将产物解码写入指定或临时路径。",
+      "source_span": [
+        1082,
+        1124
+      ],
+      "tree_path": "fn.exportToDisk",
+      "source_hash": "sha256:e1ab1cf715a09b712f54b91661293ddb9de20b23ec98736200d128447fa47647",
+      "source_anchor": "async function exportToDisk(args, extra) {"
+    },
+    {
+      "item": "serverSetup",
+      "reviewed": true,
+      "intent": "创建 MCP Server 并注册 tools/list（按 activeToolsets 过滤）与 tools/call（参数校验、异常兜底与 stderr 日志）处理器。",
+      "source_span": [
+        1128,
+        1164
+      ],
+      "source_hash": "sha256:82663bf12c88fcdcedd4b3492467959b31aa3e1a9240f704085264e5a1419da4",
+      "source_anchor": "const server = new Server("
+    },
+    {
+      "item": "shutdown",
+      "reviewed": true,
+      "intent": "关闭 Bridge 浏览器与服务子进程后以退出码 0 退出。",
+      "source_span": [
+        1166,
+        1169
+      ],
+      "tree_path": "fn.shutdown",
+      "source_hash": "sha256:187ee0f909ef2afbb68ff630e41ce73390617ee493e2e36398d688ba4a580289",
+      "source_anchor": "async function shutdown() {"
+    },
+    {
+      "item": "connectGateway",
+      "reviewed": true,
+      "intent": "绑定 SIGINT/SIGTERM 清理句柄并在 StdioServerTransport 上启动网关，保持 stdout 仅传 JSON-RPC 而日志走 stderr。",
+      "source_span": [
+        1170,
+        1174
+      ],
+      "source_hash": "sha256:ff6c9b7a922d234ef9830705b1b9e8a97166eacf6ed66c8ecf8785a9c81300cf",
+      "source_anchor": "process.on('SIGINT', shutdown);"
+    }
+  ]
+}

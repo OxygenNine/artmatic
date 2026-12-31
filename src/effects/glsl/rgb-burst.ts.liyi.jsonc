@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/rgb-burst.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "时钟驱动的 RGB 爆发：用高次幂平滑噪声将通道错位抑制为偶发尖峰，按振幅独立偏移 RGB 采样并保留原坐标 alpha，振幅为零时无偏移透传；默认支持链上蒙版。",
+      "source_span": [
+        10,
+        42
+      ],
+      "source_hash": "sha256:c29c65faae2daa8f17c5b4d0634ef73d5439e3d9c16c0a0e25dd7d7d403426e5",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/color-correction.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 基础调色：在编码域依次施加指数亮度、非对称对比、度数色相旋转与饱和度调节；各参数归零时恒等透传，输出 RGB 钳制至 [0,1] 并保留输入 alpha。",
+      "source_span": [
+        10,
+        28
+      ],
+      "source_hash": "sha256:49d51bf5b45df92c8aef63853fb2846561db1899f934d3f647e8087ec96b0798",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

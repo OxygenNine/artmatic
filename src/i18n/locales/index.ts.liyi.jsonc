@@ -1,0 +1,54 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/index.ts",
+  "specs": [
+    {
+      "item": "LOCALES",
+      "reviewed": true,
+      "intent": "所有已注册语言目录的只读映射表，作为运行期语言查找与合法语言集合的唯一真源；新增语言须在此登记。",
+      "source_span": [
+        9,
+        9
+      ],
+      "source_hash": "sha256:8c31b7c1ab2048e709237681b90700f2af086d839acf8a0995b59b6ad0aa635d",
+      "source_anchor": "export const LOCALES = { 'zh-CN': zhCN } as const;"
+    },
+    {
+      "item": "LocaleId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        11,
+        11
+      ],
+      "tree_path": "type.LocaleId",
+      "source_hash": "sha256:12132c4690530448075e335bd32642aef16c6144f93023a5dc534192b146191e",
+      "source_anchor": "export type LocaleId = keyof typeof LOCALES;"
+    },
+    {
+      "item": "MessageKey",
+      "reviewed": true,
+      "intent": "由基准语言表 zhCN 键集合派生的全部扁平文案键联合类型；强制编译期键名校验并要求其余语言目录完全覆盖该键集。",
+      "source_span": [
+        19,
+        19
+      ],
+      "tree_path": "type.MessageKey",
+      "source_hash": "sha256:d7034051d2135c601202d700e5ae660d4c4ff07897bfdb472e267f9b70580d42",
+      "source_anchor": "export type MessageKey = keyof typeof zhCN;"
+    },
+    {
+      "item": "Catalog",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        22,
+        22
+      ],
+      "tree_path": "type.Catalog",
+      "source_hash": "sha256:b9a1f8b2bb1078aff9525d34812e1e11a9f952126e45f9b71976d1d340bcd237",
+      "source_anchor": "export type Catalog = Record<MessageKey, string>;"
+    }
+  ]
+}

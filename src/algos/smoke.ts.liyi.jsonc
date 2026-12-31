@@ -1,0 +1,62 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/smoke.ts",
+  "specs": [
+    {
+      "item": "SMOKE_FRAG",
+      "reviewed": true,
+      "intent": "体积烟雾着色器：以羽流或边缘包络移动噪声阈值（0.42..0.92）切出 2.5D 烟团，经 3D 域扭曲、风向拉伸、旋流与 3 步自阴影估算后按 Beer-Lambert 输出直通 alpha。",
+      "source_span": [
+        55,
+        246
+      ],
+      "source_hash": "sha256:a1a51e5295ea1ad1c1e8da6e91b6a213a0f0ff7c13e50e4cc6175d9beb24c35a",
+      "source_anchor": "const SMOKE_FRAG = `"
+    },
+    {
+      "item": "MODES",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        250,
+        250
+      ],
+      "source_hash": "sha256:c328b9e6b246cfde97071ade05acdfd176f29b24080cb21cab5e4b0c58ac4803",
+      "source_anchor": "const MODES: Record<string, number> = { plume: 0, edge: 1 };"
+    },
+    {
+      "item": "EDGES",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        251,
+        251
+      ],
+      "source_hash": "sha256:0e1010a55baa76bbd5e7f21d34a9aa61ed4e42a125d34714b19c08adc46d8509",
+      "source_anchor": "const EDGES: Record<string, number> = { bottom: 0, top: 1, left: 2, right: 3 };"
+    },
+    {
+      "item": "OCTAVES",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        252,
+        252
+      ],
+      "source_hash": "sha256:a25a1a96b93f88b781401578ce22a18b966e320ce7ffdee64189c8811669defb",
+      "source_anchor": "const OCTAVES: Record<string, number> = { '2': 2, '3': 3, '4': 4 };"
+    },
+    {
+      "item": "smokeDef",
+      "reviewed": true,
+      "intent": "注册体积烟雾 realtime 生成器（id: smoke）：拼接 NOISE_GLSL+SMOKE_FRAG，默认透明底；setUniforms 非有限值归零并用 selectInt 与 uniform1i 派发枚举和步数(8..96)。",
+      "source_span": [
+        257,
+        442
+      ],
+      "source_hash": "sha256:9dbf6b9505aeab5bdd1c74ae363f35222664f4dc3070425590ccf641ee2d43bb",
+      "source_anchor": "export const smokeDef: GeneratorDef = {"
+    }
+  ]
+}

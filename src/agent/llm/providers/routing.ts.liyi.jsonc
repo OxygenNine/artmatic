@@ -1,0 +1,67 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/agent/llm/providers/routing.ts",
+  "specs": [
+    {
+      "item": "resolveEndpointMode",
+      "reviewed": true,
+      "intent": "解析当前配置实际生效的端点模式：显式有效 endpointMode 优先；旧 Azure baseUrl 含 .openai.azure.com 且不含 /openai/v1 时自动识别为 classic；否则取 defaultEndpointMode 或首项。",
+      "source_span": [
+        52,
+        65
+      ],
+      "tree_path": "fn.resolveEndpointMode",
+      "source_hash": "sha256:7e5588af721e46097c09b0ee57907ae725b4ec99f51c6584dbd0fd75f98ee09a",
+      "source_anchor": "export function resolveEndpointMode("
+    },
+    {
+      "item": "resolveProviderDef",
+      "reviewed": true,
+      "intent": "根据运行期配置派生有效 ProviderDef：支持 protocolSelectable（custom）切换 openai/anthropic/gemini，以及 endpointModes（azure）切换 foundry/classic 并用 fields.apiVersion 覆盖查询串 api-version。",
+      "source_span": [
+        72,
+        109
+      ],
+      "tree_path": "fn.resolveProviderDef",
+      "source_hash": "sha256:b336ccd48d959a7db0688109553b040776c496da8d7b488d4aa364b3074f1923",
+      "source_anchor": "export function resolveProviderDef("
+    },
+    {
+      "item": "ruleFor",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        111,
+        113
+      ],
+      "tree_path": "fn.ruleFor",
+      "source_hash": "sha256:a562fc6e2b5762944e1cf6a65e57f15e5067d352337637f717d4252ec27d0c8e",
+      "source_anchor": "export function ruleFor(def: ProviderDef, model: string): ModelRule | null {"
+    },
+    {
+      "item": "protocolFor",
+      "reviewed": true,
+      "intent": "解析指定模型使用的协议 id，模型规则覆写优先于提供商默认协议。",
+      "source_span": [
+        116,
+        118
+      ],
+      "tree_path": "fn.protocolFor",
+      "source_hash": "sha256:92aeb8e3484f06dec9980f3ed227110329e8105625c140f7e095d299250a7db0",
+      "source_anchor": "export function protocolFor(def: ProviderDef, model: string): ProtocolId {"
+    },
+    {
+      "item": "thinkingPolicyFor",
+      "reviewed": true,
+      "intent": "解析指定模型使用的思考策略，模型规则覆写优先于提供商默认策略。",
+      "source_span": [
+        121,
+        123
+      ],
+      "tree_path": "fn.thinkingPolicyFor",
+      "source_hash": "sha256:0fa47f8b87413092857ab449b5225f2cb4b606a7282a14e336acebce11f41700",
+      "source_anchor": "export function thinkingPolicyFor(def: ProviderDef, model: string): ThinkingPolicy {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/inspector.ts",
+  "specs": [
+    {
+      "item": "inspector",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        8,
+        324
+      ],
+      "source_hash": "sha256:20a6dcbbd951c9758e6e3849aa67c2ce300352eb049f840093eb0cd26f8d8786",
+      "source_anchor": "export const inspector = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/ripple.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "径向水波涟漪：在宽高比校正的中心坐标系下生成随距离衰减的闭式时变正弦波，沿径向（极点防除零）按像素幅度偏移采样，幅度为零时透传输入；默认支持链上蒙版。",
+      "source_span": [
+        8,
+        26
+      ],
+      "source_hash": "sha256:9a85981fbae5b0e58b11f9af483c7bdb3a6157128a75251f942e5e29370de60b",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

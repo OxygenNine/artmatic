@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/pixel-shifter.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "基于时间纯函数噪声与波形/斜切对坐标依次施加水平与垂直错位（垂直读取错位后的横坐标），支持镜像折返或环绕边界并确保采样落在 [0,1] 内，保留采样 alpha；默认支持链上蒙版。",
+      "source_span": [
+        13,
+        56
+      ],
+      "source_hash": "sha256:e8a90e40e029bfbfb5e96688c2968ea70fe3471f1d60b2e34a73dacd2ad5a826",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

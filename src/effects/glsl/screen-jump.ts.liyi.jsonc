@@ -1,0 +1,30 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/screen-jump.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "时钟驱动的画面滚卷：将 clockPhase 与 u_jump 叠加为滚动相位，按方向选轴回绕并依强度与原坐标混合后 fract 采样（强度为零时透传）；默认支持链上蒙版。",
+      "source_span": [
+        23,
+        51
+      ],
+      "source_hash": "sha256:3a2472492e8c642012a9d9b55997d9e7b5a3c70226e5e18c09bf37e906ff0b86",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    },
+    {
+      "item": "jumpUniform",
+      "reviewed": true,
+      "intent": "按当前时间、抽动频率、幅度及片段 ID（缺省回退默认种子）计算分段恒定的有界抽动位移，以 float 写入 u_jump；同片段多实例共享同一位移序列。",
+      "source_span": [
+        59,
+        69
+      ],
+      "tree_path": "fn.jumpUniform",
+      "source_hash": "sha256:ba316b729c7d085b7df01f0debb84a83bb946c1c7cc36dd48440371133ab6220",
+      "source_anchor": "function jumpUniform("
+    }
+  ]
+}

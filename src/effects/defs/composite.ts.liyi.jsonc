@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/composite.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:b765dac1f56d559df608c34d120851a23ec7c35bdae7c17587c14e0cfe626ac9",
+      "source_anchor": "export const id = 'composite';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:5fef919307388e4710ad000bec4809d86ddb6d6cf07498e0325b886e7c4a1e96",
+      "source_anchor": "export const nameKey = 'fx.composite';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:72ad010b023cd57b973d9f13d77b4f8ba9998d2e060f088067bd3d7c076e2788",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/runner.ts",
+  "specs": [
+    {
+      "item": "forceLinear",
+      "reviewed": true,
+      "intent": "若纹理当前过滤非 LINEAR，则临时将其 MIN/MAG_FILTER 设为 LINEAR 并返回还原原过滤参数的回调；调用方在 draw 后必须调用还原以免污染源纹理。",
+      "source_span": [
+        44,
+        56
+      ],
+      "tree_path": "fn.forceLinear",
+      "source_hash": "sha256:07ded331fa7d27fd4646f82928e9bda203d22ea7ea5da53644bcc126819126f2",
+      "source_anchor": "function forceLinear(gl: WebGL2RenderingContext, tex: WebGLTexture): () => void {"
+    },
+    {
+      "item": "createEffectRunner",
+      "reviewed": true,
+      "intent": "构造特效链执行器：随注册表变更清缓存；未知特效透传；仅调制 range 项并透传保留键；use() 前备好蒙版与探针，保持 u_original 为链输入跑通各 pass 并写回 delayedInput。",
+      "source_span": [
+        58,
+        324
+      ],
+      "tree_path": "fn.createEffectRunner",
+      "source_hash": "sha256:3c4c4b0d0b6787d127afcae1d6904755d293636af19e6e8b642b5ec3f3163005",
+      "source_anchor": "export function createEffectRunner(kit: Kit, projectSeed: () => number): EffectRunner {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/fast-mosh.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:dd63acd5951f665c581f886c4b34d6e586d5c124d3883d3e7d0aad5c70abff69",
+      "source_anchor": "export const id = 'fast-mosh';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f3f538e43da47bc7e110f48c9716d29694c772fc7b5163bf24f1958aa10b97c6",
+      "source_anchor": "export const nameKey = 'fx.fastMosh';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明双反馈融帧故障参数表（pre-pass 关键帧反馈与主 pass 差分反馈），控制关键帧冻结 hold、融合速率、分块尺寸、锐化模糊、色调分离与混合模式。",
+      "source_span": [
+        5,
+        23
+      ],
+      "source_hash": "sha256:410712996b73276c609b227e19b9dcb9370c0d741f8edbe2137ed9e755a498de",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

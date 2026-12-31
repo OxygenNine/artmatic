@@ -1,0 +1,113 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "mcp/tools.mjs",
+  "specs": [
+    {
+      "item": "fieldSchema",
+      "reviewed": true,
+      "intent": "由字段声明 spec 生成 JSON Schema 属性片段，统一处理嵌套 schema、enum 与数值上下界。",
+      "source_span": [
+        155,
+        171
+      ],
+      "tree_path": "fn.fieldSchema",
+      "source_hash": "sha256:1ba50ffbf91c1903cf46c6065fae691eba765b06a3b94d9b9269bc30d9dafa81",
+      "source_anchor": "export function fieldSchema(spec) {"
+    },
+    {
+      "item": "buildSchema",
+      "reviewed": true,
+      "intent": "从参数声明表构造带 required 与 additionalProperties: false 的对象 JSON Schema，拒绝未知字段静默生效。",
+      "source_span": [
+        173,
+        187
+      ],
+      "tree_path": "fn.buildSchema",
+      "source_hash": "sha256:675a71b2ba75294ce468cbc6e268b67aebfb8cf3634f22e1ee8ea54f49a2ed9a",
+      "source_anchor": "export function buildSchema(args) {"
+    },
+    {
+      "item": "bad",
+      "reviewed": true,
+      "intent": "构造 code 为 invalid-argument 的非抛出参数校验错误对象。",
+      "source_span": [
+        189,
+        191
+      ],
+      "tree_path": "fn.bad",
+      "source_hash": "sha256:abe69b229d954e08893ccd5564b811a63ef55da882fd260025e2db1bfc1003b6",
+      "source_anchor": "function bad(message, detail) {"
+    },
+    {
+      "item": "validateArgs",
+      "reviewed": true,
+      "intent": "依据字段声明对工具入参执行非抛出校验：拒绝未知键、检查必填项、类型、枚举与数值边界。",
+      "source_span": [
+        197,
+        230
+      ],
+      "tree_path": "fn.validateArgs",
+      "source_hash": "sha256:33fe54872b5296d5f9937b26a1f9cfba94bc90017eec7d997dd7a480332fb78f",
+      "source_anchor": "export function validateArgs(tool, raw) {"
+    },
+    {
+      "item": "checkIdInList",
+      "reviewed": true,
+      "intent": "校验输入 ID 是否命中能力清单白名单，未命中时返回含 validIds 的 not-found 错误。",
+      "source_span": [
+        241,
+        251
+      ],
+      "tree_path": "fn.checkIdInList",
+      "source_hash": "sha256:4ce14885c4f5046e96db72cea7c32021b47ad3a4953b0b88015b6f97ff68a398",
+      "source_anchor": "export function checkIdInList(value, list, what) {"
+    },
+    {
+      "item": "checkFrameRange",
+      "reviewed": true,
+      "intent": "校验导出帧区间是否越出工程总帧数，避免静默裁剪导致帧数预期偏差。",
+      "source_span": [
+        260,
+        283
+      ],
+      "tree_path": "fn.checkFrameRange",
+      "source_hash": "sha256:b64a25344f308d3caaf07e6ea84d54d7b5fc0b407a8c4a6e420dc48f50d8de79",
+      "source_anchor": "export function checkFrameRange(range, totalFrames) {"
+    },
+    {
+      "item": "TOOLS",
+      "reviewed": true,
+      "intent": "MCP 工具声明唯一真源：同时驱动 tools/list JSON Schema 与入参校验，统一采用秒制时间与整数帧号字段约定。",
+      "source_span": [
+        508,
+        2340
+      ],
+      "source_hash": "sha256:29f77d29f690d71a73874b4a8e45326c7441be2844a5be87ec8c7a1af777754a",
+      "source_anchor": "export const TOOLS = ["
+    },
+    {
+      "item": "TOOL_BY_NAME",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        2342,
+        2342
+      ],
+      "source_hash": "sha256:e68df9cb091149ae99aa787b358fb17a574a4dcd0e7cd391614278bfeaacdf26",
+      "source_anchor": "export const TOOL_BY_NAME = new Map(TOOLS.map((tool) => [tool.name, tool]));"
+    },
+    {
+      "item": "listToolDescriptors",
+      "reviewed": true,
+      "intent": "将 TOOLS 转换为符合 MCP tools/list 协议的 { name, description, inputSchema } 描述符列表。",
+      "source_span": [
+        2345,
+        2351
+      ],
+      "tree_path": "fn.listToolDescriptors",
+      "source_hash": "sha256:649457f0dcc796650735504e1b2c3864066ae114c382642caa7aafa100a9163d",
+      "source_anchor": "export function listToolDescriptors() {"
+    }
+  ]
+}

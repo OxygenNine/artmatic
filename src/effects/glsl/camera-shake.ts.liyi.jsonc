@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/camera-shake.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "linearFilter 单 pass 平滑机位摇晃：用连续值噪声闭式驱动帧高比例平移与旋转（不掺 u_seed），自动求防露边最小缩放并 clamp 采样；幅度全零时恒等透传，保留采样 alpha。",
+      "source_span": [
+        19,
+        72
+      ],
+      "source_hash": "sha256:657b2846b776e53b7bad772a981c07affd56bf96f25cf57fe94d1961553f6a28",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

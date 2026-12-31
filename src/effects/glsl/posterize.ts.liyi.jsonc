@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/posterize.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "色阶量化效果：将输入 RGB 各通道四舍五入量化为不少于 2 级的离散阶梯，完整保留输入 alpha；默认支持链上蒙版。",
+      "source_span": [
+        7,
+        16
+      ],
+      "source_hash": "sha256:e6beb139bae58d436c80852310387d081263d0b7f1f4d63de37d8f634e3da2e2",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

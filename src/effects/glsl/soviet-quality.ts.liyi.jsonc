@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/soviet-quality.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "低带宽模拟信号压缩：按扫描行数划定扁宽编码格并对格内亮度与横向宽域色度分别降阶量化（叠加 24Hz 块噪、可选抖动与偏色），双线性放大还原软边界并保留原分辨率 alpha；默认支持链上蒙版。",
+      "source_span": [
+        28,
+        103
+      ],
+      "source_hash": "sha256:07dfe3ea255e78aaf475767f3dd9a7f38eacd7b1f60252631cb0edbbe174ff23",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

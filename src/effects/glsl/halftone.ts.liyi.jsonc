@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/halftone.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 半调网屏（opaqueOutput）：按角度旋转屏幕坐标并依亮度与对比度绘制抗锯齿网点或刻线（可反相），以源色印在纯白纸底上；不保留输入 alpha（输出恒为 1.0）。",
+      "source_span": [
+        15,
+        58
+      ],
+      "source_hash": "sha256:09964da65d64b683967deb9a84b08244c08c1c0af27d9d5458da2c7c3af47e11",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/feedback-detect.ts",
+  "specs": [
+    {
+      "item": "stackNeedsReplay",
+      "reviewed": true,
+      "intent": "判定时刻 t 的渲染栈（指定 onlyTrackId 时仅限该轨）中是否存在启用的跨帧历史特效（shader.feedback、prePasses[].feedback 或 prePasses[].delayedInput），决定单帧取材是否必须从第 0 帧顺序重放。",
+      "source_span": [
+        42,
+        70
+      ],
+      "tree_path": "fn.stackNeedsReplay",
+      "source_hash": "sha256:fe4fa03a0dc2cea092cd6acf1edc2f3aeddcd6f85ae016109cb4b3e7b51b745b",
+      "source_anchor": "export function stackNeedsReplay(project: Project, t: number, onlyTrackId?: string): boolean {"
+    }
+  ]
+}

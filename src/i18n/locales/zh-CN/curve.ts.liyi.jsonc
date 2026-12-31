@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/curve.ts",
+  "specs": [
+    {
+      "item": "curve",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        9,
+        54
+      ],
+      "source_hash": "sha256:e43df5aae9294b56fdef4b6ad19f8738aec723fcc2ab4bade106e8941a236133",
+      "source_anchor": "export const curve = {"
+    }
+  ]
+}

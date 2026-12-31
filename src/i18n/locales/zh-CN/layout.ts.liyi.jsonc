@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/layout.ts",
+  "specs": [
+    {
+      "item": "layout",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        6,
+        287
+      ],
+      "source_hash": "sha256:9667fb87452bc24f8f17de735992714690bd8d9ebd0f1593bd9b9f3708f1b856",
+      "source_anchor": "export const layout = {"
+    }
+  ]
+}

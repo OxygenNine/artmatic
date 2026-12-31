@@ -1,0 +1,219 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/audio/tempo.ts",
+  "specs": [
+    {
+      "item": "N_FFT",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        33,
+        33
+      ],
+      "source_hash": "sha256:2b1a9103ab044d66da2b5e8104216cd402db3500bcd7b1c8d12ae5979addf34e",
+      "source_anchor": "export const N_FFT = 2048;"
+    },
+    {
+      "item": "FEATURE_FPS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        36,
+        36
+      ],
+      "source_hash": "sha256:1668b2b976179ac6ea063f4643c5d0085c0b141fba769e6b4c6570556c578161",
+      "source_anchor": "export const FEATURE_FPS = 100;"
+    },
+    {
+      "item": "BPM_LO",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:0c5a68b2fbe3e383efec55468ef73f4d96cd00eb3f6531619689239d5d3d8b85",
+      "source_anchor": "export const BPM_LO = 70;"
+    },
+    {
+      "item": "BPM_HI",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:9068381c64eac688003b888fd9cd57b71748ddf6ca07f9abb346c66f8cc27902",
+      "source_anchor": "export const BPM_HI = 180;"
+    },
+    {
+      "item": "TempoEstimate",
+      "reviewed": true,
+      "intent": "自动节拍估计结果：含 BPM、已对齐小节第一拍（下拍）的 offset 秒数、每小节拍数、相位得分、分析帧数及静音判定标记。",
+      "source_span": [
+        45,
+        59
+      ],
+      "tree_path": "interface.TempoEstimate",
+      "source_hash": "sha256:97e9835e32136cd97067c897dc33755a64acbd1ccd2ddea1df3fc88a5348aa94",
+      "source_anchor": "export interface TempoEstimate {"
+    },
+    {
+      "item": "FluxResult",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        61,
+        66
+      ],
+      "tree_path": "interface.FluxResult",
+      "source_hash": "sha256:c00c2bfe7a560275e12ba336156ac1aa0cea222f90a56f05623c34337496ce7e",
+      "source_anchor": "export interface FluxResult {"
+    },
+    {
+      "item": "yieldToUi",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        68,
+        70
+      ],
+      "tree_path": "fn.yieldToUi",
+      "source_hash": "sha256:0d00cb1358edd6dd5505312f67203a304c50ff182cb2e98d9ec4ca7cb483f25f",
+      "source_anchor": "function yieldToUi(): Promise<void> {"
+    },
+    {
+      "item": "toMono",
+      "reviewed": true,
+      "intent": "将 AudioBuffer 混合为单声道 Float32Array（单声道直接复制，多声道等权求均）。",
+      "source_span": [
+        73,
+        89
+      ],
+      "tree_path": "fn.toMono",
+      "source_hash": "sha256:99edb4759e8cb4cfc188a3572065feabec73e1bd894c5c4941d440d1df902f8d",
+      "source_anchor": "export function toMono(buffer: AudioBuffer): Float32Array {"
+    },
+    {
+      "item": "computeFlux",
+      "reviewed": true,
+      "intent": "以接近 100 Hz 整数步长与 2048 点 Hann 窗分块让出主线程计算相邻帧正向前半差分谱通量（首帧为 0），保证不同采样率落于同一时间尺度。",
+      "source_span": [
+        98,
+        142
+      ],
+      "tree_path": "fn.computeFlux",
+      "source_hash": "sha256:146a6312ad3e0665226245bd9ce98d6e3675d85890a351158299c24c0b252b60",
+      "source_anchor": "export async function computeFlux("
+    },
+    {
+      "item": "mean",
+      "reviewed": true,
+      "intent": "计算数组子区间 [from, to) 的算术均值，空区间返回 0。",
+      "source_span": [
+        145,
+        149
+      ],
+      "tree_path": "fn.mean",
+      "source_hash": "sha256:a3ceb35e18b5064bf80f7f4d6e878a0c1a8776d5bf27f0e7a343507fc52d3fc1",
+      "source_anchor": "function mean(a: Float32Array, from = 0, to = a.length): number {"
+    },
+    {
+      "item": "estimateLag",
+      "reviewed": true,
+      "intent": "在 [70, 180] BPM 对应 lag 区间计算去均值谱通量的归一化自相关，取最大正峰并抛物线插值至亚帧小数；零能量或无正峰返回 -1。",
+      "source_span": [
+        155,
+        197
+      ],
+      "tree_path": "fn.estimateLag",
+      "source_hash": "sha256:d1259e83795f23a8f3302b12d0c52113aaa8fbc639b7ea9afd1f9ca29cb9e043",
+      "source_anchor": "export function estimateLag(flux: Float32Array, fps: number): number {"
+    },
+    {
+      "item": "scanPhase",
+      "reviewed": true,
+      "intent": "以 0.25 帧步长在单拍周期内扫描相位（至少覆盖 8 拍），按 mean + 0.5 * p90 评估线性插值通量并返回最佳相位偏移与得分。",
+      "source_span": [
+        200,
+        226
+      ],
+      "tree_path": "fn.scanPhase",
+      "source_hash": "sha256:870791c29b2a249170a8fa8ee4ba672c66015136fe476032ed94ecf7c82541dc",
+      "source_anchor": "export function scanPhase(flux: Float32Array, fps: number, bpm: number): { offset: number; score: number } {"
+    },
+    {
+      "item": "pickDownbeat",
+      "reviewed": true,
+      "intent": "在候选拍位中选取通量均值最高者作为小节第一拍下标（每组至少需 4 拍样本，否则退回 0）。",
+      "source_span": [
+        232,
+        251
+      ],
+      "tree_path": "fn.pickDownbeat",
+      "source_hash": "sha256:123c0748150f0f78d2e1fa2dc5eb5a21c02d4f168596b2bdcdae05c87379a84c",
+      "source_anchor": "export function pickDownbeat(flux: Float32Array, fps: number, beatOffset: number, bpm: number): number {"
+    },
+    {
+      "item": "normalizeOffset",
+      "reviewed": true,
+      "intent": "将时间偏移模归约到单拍半开区间 [0, 60 / bpm)；无效 bpm 返回 0。",
+      "source_span": [
+        254,
+        260
+      ],
+      "tree_path": "fn.normalizeOffset",
+      "source_hash": "sha256:428da47b04c8d2a4215ce7fc0a98d6379e5cd91042ef2c81de9401664d3d68a5",
+      "source_anchor": "export function normalizeOffset(offset: number, bpm: number): number {"
+    },
+    {
+      "item": "snapOffsetToPeak",
+      "reviewed": true,
+      "intent": "在 offset 邻域（默认 ±0.06 s）内搜索最大通量峰并经抛物线插值精修为亚帧偏移，消除网格量化偏差。",
+      "source_span": [
+        274,
+        299
+      ],
+      "tree_path": "fn.snapOffsetToPeak",
+      "source_hash": "sha256:ec28036da68ee4fe72ddb21a7b0dacc0a22e56a8d30025e557250e2cd3d50582",
+      "source_anchor": "export function snapOffsetToPeak("
+    },
+    {
+      "item": "refineOnset",
+      "reviewed": true,
+      "intent": "在粗略偏移邻域（默认 ±0.08 s）内用 256 点短窗、1 ms 步长重算局部通量并抛物线精修非首帧最大峰，消除长窗超前偏差。",
+      "source_span": [
+        315,
+        369
+      ],
+      "tree_path": "fn.refineOnset",
+      "source_hash": "sha256:b35390a2e7e80c063610a14127bf51af6cfd19bffd434ad0c90886ad3bbd0432",
+      "source_anchor": "export function refineOnset("
+    },
+    {
+      "item": "EstimateOpts",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        371,
+        373
+      ],
+      "tree_path": "interface.EstimateOpts",
+      "source_hash": "sha256:9b5b6e422396ec04ed327d1f0ebfc1226c2c579089a7a3c4d67de70414baea24",
+      "source_anchor": "export interface EstimateOpts {"
+    },
+    {
+      "item": "estimateTempo",
+      "reviewed": true,
+      "intent": "对 >= 2 s 的非静音音频依次估计周期、相位、短窗起始沿与下拍位置，返回对齐小节第一拍的确定性节拍结果；过短返回 null，静音返回 silent: true。",
+      "source_span": [
+        376,
+        416
+      ],
+      "tree_path": "fn.estimateTempo",
+      "source_hash": "sha256:9ed4c2d8b69eef0cf33873804de7e6bd234917e908056623504a1827c1019249",
+      "source_anchor": "export async function estimateTempo("
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/kleinian.ts",
+  "specs": [
+    {
+      "item": "KLEINIAN_FRAG",
+      "reviewed": true,
+      "intent": "Kleinian 群极限集片元着色器：在标定有效域内执行平带折返、点对称与 Möbius 迭代，以 2×2 超采样计算边界覆盖度与判定深度，支持边界辉光与直通 alpha 透明底。",
+      "source_span": [
+        42,
+        148
+      ],
+      "source_hash": "sha256:2d6720b386c07a26c1feb78efa4789ba653655fb4bc2bf684eef68eeb4ab47ab",
+      "source_anchor": "export const KLEINIAN_FRAG = `"
+    },
+    {
+      "item": "kleinianDef",
+      "reviewed": true,
+      "intent": "Kleinian 极限集实时生成器定义：将群实部约束在有效标定区间 [1.8, 2.1] 以防退化为条纹，支持对数缩放、着色切换、辉光及透明底配色，按整型派发枚举。",
+      "source_span": [
+        152,
+        224
+      ],
+      "source_hash": "sha256:76afbf64bf308307cb8cba6b2fe20de2d480ccec462645575a41f21636cc57d1",
+      "source_anchor": "export const kleinianDef: GeneratorDef = {"
+    }
+  ]
+}

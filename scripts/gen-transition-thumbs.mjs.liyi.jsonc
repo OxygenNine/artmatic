@@ -1,0 +1,54 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scripts/gen-transition-thumbs.mjs",
+  "specs": [
+    {
+      "item": "run",
+      "reviewed": true,
+      "intent": "直接派生子进程并继承 stdio，退出码非零时 reject。",
+      "source_span": [
+        42,
+        48
+      ],
+      "tree_path": "fn.run",
+      "source_hash": "sha256:21febb432762b8a3ef9b05060bb24162b4d748c8901997995ae58de3727d610a",
+      "source_anchor": "function run(cmd, args, opts = {}) {"
+    },
+    {
+      "item": "waitForPort",
+      "reviewed": true,
+      "intent": "轮询等待目标 URL 返回 2xx，超时（默认 30s）报错。",
+      "source_span": [
+        50,
+        62
+      ],
+      "tree_path": "fn.waitForPort",
+      "source_hash": "sha256:3800662547acfb0f9777810e4e3ce517bb9a4def222b51ffd15f1c78a8c75fbb",
+      "source_anchor": "async function waitForPort(url, timeoutMs = 30_000) {"
+    },
+    {
+      "item": "decodeDataUrl",
+      "reviewed": true,
+      "intent": "校验并剥离 data URL 前缀，将 base64 负载解码为 Buffer。",
+      "source_span": [
+        65,
+        69
+      ],
+      "tree_path": "fn.decodeDataUrl",
+      "source_hash": "sha256:cb19c94fc0d3b1e60a899e85130419276cc3b746e62cd726d8a8091f93c714a2",
+      "source_anchor": "function decodeDataUrl(url) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "构建并起 preview 打开 /lab/，先探离屏渲染器就绪再同步导出全部转场缩略图至 src/assets/transition-thumbnails/；禁写编译回退 dissolve 的条目，清孤儿并关进程，失败退出 1。",
+      "source_span": [
+        71,
+        175
+      ],
+      "source_hash": "sha256:9df1dbc295502839300daa629ac2001e3ab1a0d2961921e9e67f74d7e5f2708d",
+      "source_anchor": "let server = null;"
+    }
+  ]
+}

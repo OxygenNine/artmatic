@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/echo.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "feedback 回声拖尾：围绕中心缩放旋转采样 u_feedback，先扣底噪再衰减并与当前帧逐通道取 max 防泛白；u_weight 归零时退化为当前帧透传，保留当前帧 alpha。",
+      "source_span": [
+        14,
+        33
+      ],
+      "source_hash": "sha256:9b13375ef3533345e46c06fc7984203c3bd7dbe7d784f107b46c08aabe9a9392",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

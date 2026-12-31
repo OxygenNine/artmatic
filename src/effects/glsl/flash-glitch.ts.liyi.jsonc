@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/flash-glitch.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 自动闪频故障：由 u_time 与 u_rate 闭式生成错相周期包络及离散种子，触发局部斜切、行错位与 HSV 偏色块并混回原图；未触发像素透传，保留输入 alpha。",
+      "source_span": [
+        20,
+        123
+      ],
+      "source_hash": "sha256:7b2498c3f29ebdec250336ef3639dfaea27a8401c8c5378c163c62d31faf1c51",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

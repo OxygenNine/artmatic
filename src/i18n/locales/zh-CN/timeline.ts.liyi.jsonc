@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/i18n/locales/zh-CN/timeline.ts",
+  "specs": [
+    {
+      "item": "timeline",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        8,
+        260
+      ],
+      "source_hash": "sha256:a711eef3fdc3bec924cf0deee737596770a1d33e0663ae8b1b06f1bcf16c964e",
+      "source_anchor": "export const timeline = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/radial-blur.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "中心清晰、外围发散的径向模糊：沿中心射线向内做距离衰减加权采样均值（含 alpha），强度为零时退化为原图采样透传；默认支持链上蒙版。",
+      "source_span": [
+        7,
+        23
+      ],
+      "source_hash": "sha256:74010414a3859f00f61cc909835099ccdc653d36ee1d8a89dadaed292752f01a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

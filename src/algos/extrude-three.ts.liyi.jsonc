@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/extrude-three.ts",
+  "specs": [
+    {
+      "item": "extrudeThreeDef",
+      "reviewed": true,
+      "intent": "新版 3D 格式化 three 生成器定义：以内置 three 程序实现并由其派生参数表，保持独立 id 以避免覆盖旧版归档 SDF 工程。",
+      "source_span": [
+        26,
+        30
+      ],
+      "source_hash": "sha256:f27a57f9108bd9009b923774c4d2ca7e9a8a702f393d66f3e522262ab3003818",
+      "source_anchor": "export const extrudeThreeDef: GeneratorDef = defineThreeGenerator({"
+    }
+  ]
+}

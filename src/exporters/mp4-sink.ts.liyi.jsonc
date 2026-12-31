@@ -1,0 +1,229 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/exporters/mp4-sink.ts",
+  "specs": [
+    {
+      "item": "MP4_CODEC_LADDER",
+      "reviewed": true,
+      "intent": "按 Main 4.0 → Main 3.1 → Baseline 4.0 → Baseline 3.1 降序排列的 H.264 探测阶梯，兼顾硬件主路径与软件 1080p 回退。",
+      "source_span": [
+        65,
+        70
+      ],
+      "source_hash": "sha256:f3251c223c6888f6f91288e193678e8da11848faaf351d468da88a8184c1d499",
+      "source_anchor": "export const MP4_CODEC_LADDER = ["
+    },
+    {
+      "item": "Mp4CodecString",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        72,
+        72
+      ],
+      "tree_path": "type.Mp4CodecString",
+      "source_hash": "sha256:0c76eafc59c0acdc77fb9c107107fc8499574d4f25ab3aa22b830ca294f6e22f",
+      "source_anchor": "export type Mp4CodecString = (typeof MP4_CODEC_LADDER)[number];"
+    },
+    {
+      "item": "MP4_CODEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        85,
+        85
+      ],
+      "source_hash": "sha256:b2ed697986fab1791539876341052340902324d13306ab2674c3da27870f109b",
+      "source_anchor": "export const MP4_CODEC = MP4_CODEC_LADDER[0];"
+    },
+    {
+      "item": "MP4_SINK_CODEC",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        87,
+        87
+      ],
+      "source_hash": "sha256:c31ff662e5cb9713b3e016bcd9cb3073b73afb71a1f51867bd56bf721924ddb3",
+      "source_anchor": "export const MP4_SINK_CODEC = MP4_CODEC;"
+    },
+    {
+      "item": "Mp4CodecChoice",
+      "reviewed": true,
+      "intent": "H.264 阶梯探测结果：记录命中的 codec 串、阶梯下标 rung 及是否回落至 Baseline 软件编码路径（rung >= 2）。",
+      "source_span": [
+        144,
+        150
+      ],
+      "tree_path": "interface.Mp4CodecChoice",
+      "source_hash": "sha256:407cbd5a501f3cf580694ac225fcb528798ea9234e225413a34731f1956968a9",
+      "source_anchor": "export interface Mp4CodecChoice {"
+    },
+    {
+      "item": "pickMp4Codec",
+      "reviewed": true,
+      "intent": "从各档支持布尔表中按阶梯顺序选出首个支持项，并将下标 >= 2 标为 software；全不支持返回 null。",
+      "source_span": [
+        158,
+        164
+      ],
+      "tree_path": "fn.pickMp4Codec",
+      "source_hash": "sha256:761556a7012d31faae41fed9f370d67c37610846a94971d164bf4e92b9a2211e",
+      "source_anchor": "export function pickMp4Codec(supported: readonly boolean[]): Mp4CodecChoice | null {"
+    },
+    {
+      "item": "Mp4ProbeOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        166,
+        171
+      ],
+      "tree_path": "interface.Mp4ProbeOptions",
+      "source_hash": "sha256:07632b85728338107923e9cc96202f8b869aa533087a1f81c0c44e7664e61543",
+      "source_anchor": "export interface Mp4ProbeOptions {"
+    },
+    {
+      "item": "probeMp4Codec",
+      "reviewed": true,
+      "intent": "在 WebCodecs 可用时结合 AVCC 格式配置逐档探测可用 H.264 codec，并按分辨率、帧率与硬件偏好缓存至多 8 条结果；异常视作不支持，全部不可用返回 null。",
+      "source_span": [
+        192,
+        223
+      ],
+      "tree_path": "fn.probeMp4Codec",
+      "source_hash": "sha256:d69e7dcd2aefb5edee830bb0f83ead7aa7ae5d55ac72af280e55ee79f4b3031d",
+      "source_anchor": "export async function probeMp4Codec(opts: Mp4ProbeOptions): Promise<Mp4CodecChoice | null> {"
+    },
+    {
+      "item": "Mp4SinkOptions",
+      "reviewed": true,
+      "intent": "MP4 导出后端配置：可选硬件偏好、预混流音频（null 不建音轨）、音频编码格式（aac/opus）、音视频码率、流式落盘 SaveStream 及离屏样本输入开关。",
+      "source_span": [
+        223,
+        261
+      ],
+      "source_hash": "sha256:289ba11013fb7dc3766a99d29ba7e340928a1047675a3678c54318f6dd063d1f",
+      "source_anchor": "}"
+    },
+    {
+      "item": "defaultBitrate",
+      "reviewed": true,
+      "intent": "按分辨率像素数分档提供默认视频码率：<=720p 为 8 Mbps，<=1080p 为 16 Mbps，更高为 32 Mbps。",
+      "source_span": [
+        266,
+        271
+      ],
+      "tree_path": "fn.defaultBitrate",
+      "source_hash": "sha256:6e1429dc5481a8b96ad88becba735bbadf665182b8f0e330f526640aa4f02070",
+      "source_anchor": "function defaultBitrate(w: number, h: number): number {"
+    },
+    {
+      "item": "Mp4Sink",
+      "reviewed": true,
+      "intent": "基于 WebCodecs 的 MP4 导出后端：强制透传阶梯选定 profile、执行背压送帧（支持画布或离屏样本源及可选 AAC/Opus 音轨），并支持内存或流式落盘双目标。",
+      "source_span": [
+        271,
+        473
+      ],
+      "tree_path": "class.Mp4Sink::method.configure",
+      "source_hash": "sha256:00d1567bb6b35bc4941dc465a592ebf4133f897eb356bdc8303ae38e2077ad51",
+      "source_anchor": "}"
+    },
+    {
+      "item": "Mp4Sink::constructor",
+      "reviewed": true,
+      "intent": "初始化并保存预混流音频、音频编码格式（缺省 aac）、音视频码率、流式写流句柄、硬件加速偏好与离屏样本模式标记。",
+      "source_span": [
+        292,
+        300
+      ],
+      "source_hash": "sha256:8d5a0ec9aeaa47c8f83f607511588fa1caff731872d77e3699905233bbea5d75",
+      "source_anchor": "  private written = 0;"
+    },
+    {
+      "item": "Mp4Sink::configure",
+      "reviewed": true,
+      "intent": "校验 codec 属于阶梯且非样本模式下画布尺寸与声明一致，构建内存或流式 MP4 容器目标并挂载透传 fullCodecString 的视频轨与可选 AAC/Opus 音轨（延后启动以保证生命周期顺序）。",
+      "source_span": [
+        302,
+        385
+      ],
+      "source_hash": "sha256:4b7c0aff5f4e81130d269b624dbd62020351c8cf01cb9387592c9d8b8eb2ba9b",
+      "source_anchor": "  }"
+    },
+    {
+      "item": "Mp4Sink::startIfNeeded",
+      "reviewed": true,
+      "intent": "幂等启动封装输出并在首次启动后将预混流音频以起点 0 写入音轨，严格满足先建轨、后启动、再灌入样本的生命周期顺序。",
+      "source_span": [
+        402,
+        415
+      ],
+      "tree_path": "class.Mp4Sink::method.startIfNeeded",
+      "source_hash": "sha256:14669e5f13808fa92fdc503bfbfb583ba45c6c1a0b86def237290eb2cb90f54b",
+      "source_anchor": "  private async startIfNeeded(): Promise<void> {"
+    },
+    {
+      "item": "Mp4Sink::submit",
+      "reviewed": true,
+      "intent": "画布模式下确保输出已启动后，按 frameIndex / fps 时间戳与 1 / fps 时长提交当前帧并等待编码器背压。",
+      "source_span": [
+        417,
+        422
+      ],
+      "tree_path": "class.Mp4Sink::method.submit",
+      "source_hash": "sha256:10ffbb88376717043584b740bd398321b44c9f1c2640a88bae4b0481da5d95ee",
+      "source_anchor": "  async submit(frameIndex: number, _source: HTMLCanvasElement): Promise<void> {"
+    },
+    {
+      "item": "Mp4Sink::submitSample",
+      "reviewed": true,
+      "intent": "离屏样本模式下确保输出已启动后提交外部 VideoSample 并等待编码器背压；不接管样本生命周期，调用方须自行关闭释放。",
+      "source_span": [
+        431,
+        435
+      ],
+      "tree_path": "class.Mp4Sink::method.submitSample",
+      "source_hash": "sha256:90c48609bd5e7e4a49a73999557fde2461c01a0d164ef5a8053a26d0ca28243e",
+      "source_anchor": "  async submitSample(sample: VideoSample): Promise<void> {"
+    },
+    {
+      "item": "Mp4Sink::finalize",
+      "reviewed": true,
+      "intent": "补齐未触发的启动并完成封装收尾；流式模式关闭写流后返回文件名，内存模式校验非空缓冲后返回 video/mp4 Blob。",
+      "source_span": [
+        437,
+        450
+      ],
+      "tree_path": "class.Mp4Sink::method.finalize",
+      "source_hash": "sha256:b33f4fd6c820f53f4acc839bf223e87639f1766e0cacadcfdad7d8d4db39f48b",
+      "source_anchor": "  async finalize(): Promise<Blob | string> {"
+    },
+    {
+      "item": "Mp4Sink::cancel",
+      "reviewed": true,
+      "intent": "中止流式写流以放弃未落盘目标，并在输出已启动时取消编码任务以释放硬件编码会话，避免资源泄漏。",
+      "source_span": [
+        459,
+        469
+      ],
+      "tree_path": "class.Mp4Sink::method.cancel",
+      "source_hash": "sha256:150e905c94ff4c219e04fb28b12196e624987895f622de0cd5d532660cfbf642",
+      "source_anchor": "  async cancel(): Promise<void> {"
+    },
+    {
+      "item": "Mp4Sink::byteLength",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        472,
+        474
+      ],
+      "tree_path": "class.Mp4Sink::method.byteLength",
+      "source_hash": "sha256:1d0f4ceb05f4958d08bf41028dadcbfa6a40c6901df5faa62cbddb0ca39322a6",
+      "source_anchor": "  byteLength(): number {"
+    }
+  ]
+}

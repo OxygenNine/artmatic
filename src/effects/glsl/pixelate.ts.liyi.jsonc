@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/pixelate.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "像素化效果（不启用 linearFilter）：将 UV 量化至按 u_size 划分的方形网格中心进行单次采样，保留采样 alpha；默认支持链上蒙版。",
+      "source_span": [
+        4,
+        13
+      ],
+      "source_hash": "sha256:c2d5861259ec30a6371ea1aab5ff74e2aa1b2659dcd7471ecc2a88b1936c56a1",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

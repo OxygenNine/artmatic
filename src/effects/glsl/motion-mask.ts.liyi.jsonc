@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/motion-mask.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "经多环 prePasses（首环 feedback 估计背景，后续半分辨率差分、最大半径 6 的可分离腐蚀与模糊）提取运动区；主 pass 按阈值在静默缩放的输入与前景（或纯白预览）间硬切或软混合，支持链上蒙版。",
+      "source_span": [
+        22,
+        120
+      ],
+      "source_hash": "sha256:f0655cd1809ed82ad09c6218a6c5ac423561fb7c1405b9c36201ef8eeb29c50f",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/shockwave.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "启用 linearFilter 与时钟驱动的环形冲击波：在等比中心空间以 clockPhase 向外扩散波环，仅在环带宽度内施加径向畸变（中心防除零），带外及零带宽透传输入；默认支持链上蒙版。",
+      "source_span": [
+        12,
+        41
+      ],
+      "source_hash": "sha256:009baf388035fc4bc965874cad5f0303452fb4cd6b00e465c0b416ab3b4f7790",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

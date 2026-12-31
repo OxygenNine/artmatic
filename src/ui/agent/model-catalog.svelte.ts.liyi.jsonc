@@ -1,0 +1,137 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/agent/model-catalog.svelte.ts",
+  "specs": [
+    {
+      "item": "CacheShape",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        33,
+        36
+      ],
+      "tree_path": "interface.CacheShape",
+      "source_hash": "sha256:3a5f41c1854b87ddc1baad6667bac291044dd7d232fdfb827065f22322bdeb85",
+      "source_anchor": "interface CacheShape {"
+    },
+    {
+      "item": "readCache",
+      "reviewed": true,
+      "intent": "从本地存储读取并校验模型目录缓存，过滤非字符串或空模型 id；存储异常、损坏或无有效数据时返回 null。",
+      "source_span": [
+        51,
+        69
+      ],
+      "tree_path": "fn.readCache",
+      "source_hash": "sha256:5b6fc76302d680db96b899eb244a0b5a87958f710e1c93b9045bfbb059e26c82",
+      "source_anchor": "function readCache(): CacheShape | null {"
+    },
+    {
+      "item": "ModelCatalog",
+      "reviewed": true,
+      "intent": "模型目录与上游 /models 探测缓存管理器：优先使用当前 (providerId, baseUrl, protocol, endpointMode) 的上游探测结果（不截断，TTL 6h，上限 32 键），未探测或失败时回落到 models.dev 目录（TTL 24h）与静态预设。",
+      "source_span": [
+        102,
+        283
+      ],
+      "tree_path": "class.ModelCatalog",
+      "source_hash": "sha256:31356cfffb15de8c9042b6b2f4f2f5de5787752792e710bdffe639b6db7ba43b",
+      "source_anchor": "class ModelCatalog {"
+    },
+    {
+      "item": "ModelCatalog::constructor",
+      "reviewed": true,
+      "intent": "构造时同步读取本地 models.dev 目录缓存与上游探测缓存。",
+      "source_span": [
+        114,
+        121
+      ],
+      "tree_path": "class.ModelCatalog::method.constructor",
+      "source_hash": "sha256:0e91681add9276dd2675aa782704ef6577207b121b6d620fc70ec591b8133031",
+      "source_anchor": "  constructor() {"
+    },
+    {
+      "item": "ModelCatalog::presetsFor",
+      "reviewed": true,
+      "intent": "返回指定提供商的模型列表：传入 config 且命中非空上游探测缓存时直接返回上游列表（不截断），否则回退 models.dev 合并或静态预设。",
+      "source_span": [
+        124,
+        131
+      ],
+      "tree_path": "class.ModelCatalog::method.presetsFor",
+      "source_hash": "sha256:f3ed0b40226912111d14db423d7811728204226ededc23308cc1221cc66c0991",
+      "source_anchor": "  presetsFor(def: ProviderDef, config?: LlmConfig): readonly string[] {"
+    },
+    {
+      "item": "ModelCatalog::probeStatusFor",
+      "reviewed": true,
+      "intent": "返回指定配置的当前模型列表来源（upstream/catalog/static）、探测运行态、错误码/信息、条数与更新时间。",
+      "source_span": [
+        133,
+        164
+      ],
+      "tree_path": "class.ModelCatalog::method.probeStatusFor",
+      "source_hash": "sha256:25b17928382072c9341801d6d159bfeb7153aab0ec1aa6c3786b979c9553c030",
+      "source_anchor": "  probeStatusFor(def: ProviderDef, config: LlmConfig): ProbeStatus {"
+    },
+    {
+      "item": "ModelCatalog::probe",
+      "reviewed": true,
+      "intent": "按 probeCacheKey 并发去重探测上游 /models：缺凭证或端点时非强制静默跳过、强制时记录错误；缓存未过期且非强制时直接返回；失败或空结果不清空既有预设回落。",
+      "source_span": [
+        167,
+        197
+      ],
+      "source_hash": "sha256:876b9f2c9bf5bc5bfff437c74a60e734bf0c2f6f57a18624ed2ac68c6efc1dee",
+      "source_anchor": "    const force = opts.force === true;"
+    },
+    {
+      "item": "ModelCatalog::ensureFresh",
+      "reviewed": true,
+      "intent": "复用进行中请求或校验 24 小时 TTL，仅在过期或强制刷新时发起后台拉取，且永不 reject。",
+      "source_span": [
+        244,
+        251
+      ],
+      "tree_path": "class.ModelCatalog::method.ensureFresh",
+      "source_hash": "sha256:147df5a37e839ae41aafe40f19f677880bb48f5dd8a60054d5f9ef2df1f74016",
+      "source_anchor": "  ensureFresh(force = false): Promise<void> {"
+    },
+    {
+      "item": "ModelCatalog::refresh",
+      "reviewed": true,
+      "intent": "带 20 秒超时拉取并解析在线目录，非空结果更新 live 与时间戳并尝试落盘；网络或解析失败静默保留现状。",
+      "source_span": [
+        253,
+        274
+      ],
+      "tree_path": "class.ModelCatalog::method.refresh",
+      "source_hash": "sha256:4180366cd86bb96e190f04b52fb86d69537e991ff78e05f0f7e31a3c588ebd3b",
+      "source_anchor": "  private async refresh(): Promise<void> {"
+    },
+    {
+      "item": "ModelCatalog::persist",
+      "reviewed": true,
+      "intent": "将时间戳与目录映射写入本地存储，配额或读写异常静默忽略而不影响使用。",
+      "source_span": [
+        276,
+        282
+      ],
+      "tree_path": "class.ModelCatalog::method.persist",
+      "source_hash": "sha256:566f895a63819c40ed2b1f43f6ece039b1cce26993753e038e7bf856d70051d3",
+      "source_anchor": "  private persist(providers: Record<string, readonly string[]>): void {"
+    },
+    {
+      "item": "modelCatalog",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        285,
+        285
+      ],
+      "source_hash": "sha256:a1742a7b2f1b91eba10124b9bdb0248b0d696069151236382b249622d0475c26",
+      "source_anchor": "export const modelCatalog = new ModelCatalog();"
+    }
+  ]
+}

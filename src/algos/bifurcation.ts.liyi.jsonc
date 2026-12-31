@@ -1,0 +1,115 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/algos/bifurcation.ts",
+  "specs": [
+    {
+      "item": "MapKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        42,
+        42
+      ],
+      "tree_path": "type.MapKind",
+      "source_hash": "sha256:037caf8ddf6acb944f0967ba6311b7cf8b7cc05f9cc2b43235ec896662ba0ec6",
+      "source_anchor": "export type MapKind = 'logistic' | 'sine' | 'tent' | 'cubic';"
+    },
+    {
+      "item": "mapStep",
+      "reviewed": true,
+      "intent": "按所选一维映射规则（logistic/sine/tent/cubic）计算状态 x 在参数 r 下的单步迭代输出。",
+      "source_span": [
+        52,
+        63
+      ],
+      "tree_path": "fn.mapStep",
+      "source_hash": "sha256:8ce0660fc1b8c81ff30a83cec00e27b06f2dc6fbf34d69c85da3bb777403bdf0",
+      "source_anchor": "export function mapStep(kind: MapKind, r: number, x: number): number {"
+    },
+    {
+      "item": "mapDeriv",
+      "reviewed": true,
+      "intent": "计算所选一维映射在 (r, x) 处对状态变量 x 的一阶解析导数，正负号与幅值须与对应迭代规则严格一致。",
+      "source_span": [
+        66,
+        77
+      ],
+      "tree_path": "fn.mapDeriv",
+      "source_hash": "sha256:76b7c5c0d6ba2e573d64121c7a5843080b7ee7a73d38ac93fa6a07ef04619f50",
+      "source_anchor": "export function mapDeriv(kind: MapKind, r: number, x: number): number {"
+    },
+    {
+      "item": "DiagramOptions",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        79,
+        92
+      ],
+      "tree_path": "interface.DiagramOptions",
+      "source_hash": "sha256:e28277b0cb120d04d72d41a2251545049f02ac5017d6f482106b8ac9ccc56637",
+      "source_anchor": "export interface DiagramOptions {"
+    },
+    {
+      "item": "mapDiagram",
+      "reviewed": true,
+      "intent": "沿横轴区间逐列迭代映射，跳过瞬态后将轨道落点饱和累加（封顶 255 禁止 Uint8 回绕）写入 R8 密度缓冲；发散至非有限值时重置为初值以防整列坏死。",
+      "source_span": [
+        95,
+        116
+      ],
+      "tree_path": "fn.mapDiagram",
+      "source_hash": "sha256:0ba0a45a11d142f6c22dbcc9117148524554a6816579a066b760f23fa4c5528b",
+      "source_anchor": "export function mapDiagram(o: DiagramOptions): { data: Uint8Array; w: number; h: number } {"
+    },
+    {
+      "item": "lyapunovMap",
+      "reviewed": true,
+      "intent": "沿横轴逐列跳过瞬态并统计保留步的平均对数导数，将李雅普诺夫指数自区间 [-2, 1] 钳制线性映射为 0..255 并整列填充灰度。",
+      "source_span": [
+        122,
+        146
+      ],
+      "tree_path": "fn.lyapunovMap",
+      "source_hash": "sha256:32f32df76d4b3993bc3e0138a24c56bb881f1f2750a6183021f48ba7fda4a831",
+      "source_anchor": "export function lyapunovMap(o: Omit<DiagramOptions, 'gain'>): { data: Uint8Array; w: number; h: number } {"
+    },
+    {
+      "item": "logisticMap",
+      "reviewed": true,
+      "intent": "固定参数版 logistic 分岔图：按给定步数与保留尾部生成默认区间（r∈[2.4, 4.0]、x0=0.4）的饱和累加密度图；keep 超出总步数时须钳制为全保留。",
+      "source_span": [
+        152,
+        172
+      ],
+      "tree_path": "fn.logisticMap",
+      "source_hash": "sha256:c2b2fa5be13b69da1107c25bc92243dbaf29498b05b9040e14ef96aebc2e4143",
+      "source_anchor": "export function logisticMap("
+    },
+    {
+      "item": "bifurcationDef",
+      "reviewed": true,
+      "intent": "分岔图 bake 生成器定义：采用横向渐进揭示（front-x），支持多类映射与密度/李雅普诺夫着色切换，仅非李雅普诺夫模式暴露增益，非透明底可配背景色，非演化显示参数列入 volatile 避免重烘。",
+      "source_span": [
+        174,
+        249
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:e0e17081df81f7b08fa0e558f01b385853d55922b73587c9c949c96b2493775d",
+      "source_anchor": "export const bifurcationDef: GeneratorDef = {"
+    },
+    {
+      "item": "bake",
+      "reviewed": true,
+      "intent": "分岔图烘焙入口：解析维度与区间参数并将保留步数钳制至不超过总步数，按着色模式生成 R8 数据并输出以图像宽度为揭示上限的结果，纯确定性无随机依赖。",
+      "source_span": [
+        231,
+        248
+      ],
+      "tree_path": "method.bake",
+      "source_hash": "sha256:6a9a4314110129c60c49e8048d0baa63395fddc70b77ce8aa6816d576d5c92bf",
+      "source_anchor": "  bake(params) {"
+    }
+  ]
+}

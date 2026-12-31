@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/kaleido.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 静态万花筒：在可选画幅校正的极坐标下旋转并对称折叠扇区，经 bounce 折返采样后按 u_amount 与原图混合；u_amount 归零时恒等透传，按同权混合 alpha。",
+      "source_span": [
+        19,
+        41
+      ],
+      "source_hash": "sha256:1052384741dd892685fbec0e0ffa54e1673fba8e96bad6ca4008665a0d1036bf",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

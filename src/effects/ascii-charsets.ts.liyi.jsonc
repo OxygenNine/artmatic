@@ -1,0 +1,53 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/ascii-charsets.ts",
+  "specs": [
+    {
+      "item": "ASCII_CHARSETS",
+      "reviewed": true,
+      "intent": "定义 ASCII 字符画预设字符集映射（键对应字符集选项值），仅声明字符集合而不按覆盖率排序。",
+      "source_span": [
+        19,
+        28
+      ],
+      "source_hash": "sha256:7c876a911e222de1b2e69c467add41cacd3440e2a11558d483ad48b1438293ea",
+      "source_anchor": "export const ASCII_CHARSETS: Record<string, string> = {"
+    },
+    {
+      "item": "MAX_CHARSET_LENGTH",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        31,
+        31
+      ],
+      "source_hash": "sha256:2f5f26bb6a11eb19c0de0faed2fc3d3e53e8c5a20c6cce58b32b584568eb62e8",
+      "source_anchor": "export const MAX_CHARSET_LENGTH = 64;"
+    },
+    {
+      "item": "asciiCharsetText",
+      "reviewed": true,
+      "intent": "按 values.charset（custom 时取 values.custom，未知或缺失回退 classic）选取字符集并经去白去重截断返回非空序列。",
+      "source_span": [
+        42,
+        47
+      ],
+      "tree_path": "fn.asciiCharsetText",
+      "source_hash": "sha256:a41305ca61f9c065766f188f768434ff42e8edc3bbbf438262a68f65bd51bfc2",
+      "source_anchor": "export function asciiCharsetText(values: Record<string, number | string>): string {"
+    },
+    {
+      "item": "compactChars",
+      "reviewed": true,
+      "intent": "按 Unicode 码点保序去除空白与重复字符并截断至 MAX_CHARSET_LENGTH，结果为空时回退 classic 预设。",
+      "source_span": [
+        49,
+        58
+      ],
+      "tree_path": "fn.compactChars",
+      "source_hash": "sha256:feef7be05fd9f27d97965988d84cab9d9b0865d82e260eec9e69e47b6d727832",
+      "source_anchor": "export function compactChars(raw: string): string {"
+    }
+  ]
+}

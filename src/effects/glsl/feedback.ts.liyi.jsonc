@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/feedback.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "feedback 视频反馈：以 u_delta 解耦帧率对历史做缩放、旋转与 fbm 扭曲（clamp 采样），叠色相复利偏移与指数衰减后按混合模式叠回当前帧，输出钳制并取两者最大 alpha。",
+      "source_span": [
+        15,
+        54
+      ],
+      "source_hash": "sha256:f9607e5c50423a9cc07b2d7714d8421045dcc7269eb1a97c87572f31c800ee95",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "desktop/main.mjs",
+  "specs": [
+    {
+      "item": "resolvePath",
+      "reviewed": true,
+      "intent": "解码 pathname 并解析至 DIST 目录内；凡经 path.relative 判定以 '..' 开头或为绝对路径的越界请求须返回 null。",
+      "source_span": [
+        97,
+        103
+      ],
+      "tree_path": "fn.resolvePath",
+      "source_hash": "sha256:75409fc67a9b776df9201892a1afef9d460a40779acc9f00993b5784a7d4c0a2",
+      "source_anchor": "function resolvePath(pathname) {"
+    },
+    {
+      "item": "serve",
+      "reviewed": true,
+      "intent": "处理 app://bundle/*：仅接受 host 为 bundle；优先转发 /__llm/ 至 handleLlmProxy 防 SPA 吞掉；目录补全 index.html，带扩展名缺失文件回 404，无扩展名路径回退 index.html。",
+      "source_span": [
+        105,
+        135
+      ],
+      "tree_path": "fn.serve",
+      "source_hash": "sha256:f0b834d341fa0aa47d3d157c077fe1162cffe5d4ecc232c604b34d2e0cb1fbc9",
+      "source_anchor": "async function serve(request) {"
+    },
+    {
+      "item": "allowPermissions",
+      "reviewed": true,
+      "intent": "为默认 session 设置白名单权限请求与同步校验（仅放行文件系统、本地字体、剪贴板、媒体、全屏、指针锁定），拒绝名单外权限并放行记录受限 FSA 访问。",
+      "source_span": [
+        250,
+        261
+      ],
+      "tree_path": "fn.allowPermissions",
+      "source_hash": "sha256:8e2da30889f28e256577a23b7755e44f65afc3caeeffcd78f5c44b7411260ba7",
+      "source_anchor": "function allowPermissions(ses) {"
+    },
+    {
+      "item": "runHostSmoke",
+      "reviewed": true,
+      "intent": "在打包产物执行宿主冒烟：验 preload 桥、readRange/stat、artmatic-asset:// 206/HEAD、路径工程读写及无 project.json 禁删守卫，可选验 ARTMATIC_SMOKE_VIDEO 导入打包，依结果退出 0/1。",
+      "source_span": [
+        269,
+        432
+      ],
+      "tree_path": "fn.runHostSmoke",
+      "source_hash": "sha256:38931606d175e80a81f0d1cc8db14589f220c0bfe517a9e95b82464df27de7c3",
+      "source_anchor": "async function runHostSmoke(win) {"
+    },
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "Electron 入口：非 macOS 隐藏菜单并补全快捷键，挂载 app://、宿主 IPC 与权限白名单，创建安全隔离窗口（8s 显示兜底），处理脏工程退出拦截与 2s 强退，依标志进入交互、冒烟或探针模式。",
+      "source_span": [
+        434,
+        723
+      ],
+      "tree_path": "fn.main",
+      "source_hash": "sha256:c315e9d848b6afdddbe554edea512eaf05dc461616570e46c7d2fa7be440fb09",
+      "source_anchor": "async function main() {"
+    },
+    {
+      "item": "driveExport",
+      "reviewed": true,
+      "intent": "在探针模式下打开导出面板并触发 MP4 导出，轮询等待下载完成事件（180s 超时）以验证导出整链。",
+      "source_span": [
+        732,
+        759
+      ],
+      "tree_path": "fn.driveExport",
+      "source_hash": "sha256:d4e95f47bbe3ed59ee99dd77e374b57c010124566c02670509d7aac290c29ad4",
+      "source_anchor": "async function driveExport(win) {"
+    },
+    {
+      "item": "watchDownloads",
+      "reviewed": true,
+      "intent": "仅在探针或冒烟模式下拦截 will-download 将产物定向至 test-results；产品模式禁止挂载以免吞掉保存对话框。",
+      "source_span": [
+        763,
+        773
+      ],
+      "tree_path": "fn.watchDownloads",
+      "source_hash": "sha256:9656c2a1c514ebb3894890e1fdc29857cd545b449fa8837ef507c003a3c02ef8",
+      "source_anchor": "function watchDownloads() {"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/trio-tone.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "三段色阶映射：将 Rec.709 亮度在暗部、中间调与高光目标色之间分段线性插值，按强度与原图 RGB 混合并保留输入 alpha，强度为零时透传；默认支持链上蒙版。",
+      "source_span": [
+        11,
+        36
+      ],
+      "source_hash": "sha256:5c221a9f2e31f60a5a867c391a63052aa3f475c7a49a8c792439a58320bd2f9c",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

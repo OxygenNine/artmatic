@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/hsv-swap.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 色彩空间分量互换：按 u_mode 将 RGB 重解释为 HSV 或反向转换，并按 u_amount 与原色线性混合；u_amount 归零时恒等透传，完整保留输入 alpha。",
+      "source_span": [
+        9,
+        23
+      ],
+      "source_hash": "sha256:8605bdc8060d29f44ec26a6f57313ace5e563ec2f9d0a761f9f8e9722281ed12",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

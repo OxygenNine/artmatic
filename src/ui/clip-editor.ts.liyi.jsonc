@@ -1,0 +1,43 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/clip-editor.ts",
+  "specs": [
+    {
+      "item": "ClipEditorKind",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        28,
+        28
+      ],
+      "tree_path": "type.ClipEditorKind",
+      "source_hash": "sha256:7147ec1c22ce06e1642a90e6436b01d47811b70e48e08afa0243367ecd5e37fe",
+      "source_anchor": "export type ClipEditorKind = 'grade' | 'typography' | 'particles' | 'layout3d';"
+    },
+    {
+      "item": "hasFullscreenEditor",
+      "reviewed": true,
+      "intent": "仅当生成器注册项为 gpu-sim 且显式声明 fullscreenEditor === true 时返回 true，否则返回 false。",
+      "source_span": [
+        31,
+        34
+      ],
+      "tree_path": "fn.hasFullscreenEditor",
+      "source_hash": "sha256:af6f467bbf2002966e811d6e1c4e392b93b993106ebfa103fcef1bd5e1beb5f1",
+      "source_anchor": "export function hasFullscreenEditor(generatorId: string): boolean {"
+    },
+    {
+      "item": "clipEditorOf",
+      "reviewed": true,
+      "intent": "返回片段对应的专用全屏编辑页（text 进排版、layout 进 3D 草稿、链含 grade-* 的 effect 进调色、声明全屏编辑器的 algo 进粒子），无专用页返回 null；停用的 grade 实例仍命中。",
+      "source_span": [
+        46,
+        56
+      ],
+      "tree_path": "fn.clipEditorOf",
+      "source_hash": "sha256:683d708f53d547301cd8b0d561d206582dd2e4a78d4ea8925a8385a6b180ef7e",
+      "source_anchor": "export function clipEditorOf(clip: AnyClip): ClipEditorKind | null {"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/audio-bars.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:66cf7841d424573ae76a3821e2066a8e51ecaf7323208759f08c56c22566c832",
+      "source_anchor": "export const id = 'audio-bars';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:9d6bd08a9dab949e1903c3cd75573a5b28f553f1c94a03f5e50e58590afba28a",
+      "source_anchor": "export const nameKey = 'fx.audioBars';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明已归档的音频频谱柱状图参数表（消费 u_spectrum）；gain 适配已归一化频谱 bin 范围，punch（0..1）在着色器 setUniforms 中换算为幂指数 0.5 + punch * 2.5。",
+      "source_span": [
+        5,
+        35
+      ],
+      "source_hash": "sha256:c985a738653b627a759f7396e82172ba20bc478e93dfddd5d23c8966cf80abc0",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

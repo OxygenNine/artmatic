@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/beat-pulse.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:c44f41c1d066ad3c2232e35f3a8abfbcb3e777a6e27dfeb5f6de33dbc69021e2",
+      "source_anchor": "export const id = 'beat-pulse';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:e98f0ef6a3bb9b06f3c84ae4efd4d6ee4df22ee523c800fb398e8a2f5d83fe16",
+      "source_anchor": "export const nameKey = 'fx.beatPulse';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明节奏脉冲参数表：由 clockParams 展开 sync/speed/division 条件显隐与闭式相位；decay 指数同时控制闪白与抖动衰减，offset 调节拍相位偏移。",
+      "source_span": [
+        6,
+        14
+      ],
+      "source_hash": "sha256:f94089c35c251ecf5f10c8ac86eecd3c99d00ad2e3571ae4d6263d6864177a09",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

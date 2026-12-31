@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/reflection.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:69de9da2f045e85d7fb3b91edc5e0ef470d063080200f3aed06516b54654985e",
+      "source_anchor": "export const id = 'reflection';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:fbd51dc7af6f86b78c1490bbfcb55a5a0474057e0197f79dccde4375f6a11f8f",
+      "source_anchor": "export const nameKey = 'fx.reflection';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        15
+      ],
+      "source_hash": "sha256:c095a37aef76528fe4bbfa1c38f5293e5b39d9ff0dbaacc7ed3d5ae681ad32a3",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

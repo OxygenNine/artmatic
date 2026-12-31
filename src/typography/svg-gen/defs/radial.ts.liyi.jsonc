@@ -1,0 +1,66 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/typography/svg-gen/defs/radial.ts",
+  "specs": [
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "生成同心弧带或整圈圆环，单圈带宽钳在 0.9× 环间距内且外沿不超 49.5，支持 taperWidth 逐圈缩放并声明 evenOdd: true。",
+      "source_span": [
+        52,
+        83
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:86fa6edad7b7ac29b68624043572d0ecdeca300f38a63a6a82e8eb698dc9b827",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "使射线长度独立随机采样并与等分角度解耦，生成闭合三角形或梯形射线多边形。",
+      "source_span": [
+        99,
+        130
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:ff907f98f6aa499cb69a3c69da39abe35e9fa2a835cdbae3a4176e2ba3eb2b0e",
+      "source_anchor": "  build(p, seed) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "生成可选同心环带与按居中/翻转规则锚定的闭合窄矩形刻度（钳至 [0.5, 49.5]），须使用 nonzero 规则使刻度与环带取并集而非挖空。",
+      "source_span": [
+        154,
+        227
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:fc4e3d41454789f14eb3d1648f3820b9557e45e0fc85f3f5e451516c702260f1",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "build",
+      "reviewed": true,
+      "intent": "沿阿基米德螺线采样内外边界点列，以单条闭合子路径拼装等宽填充螺旋带且外沿不超过 49.5。",
+      "source_span": [
+        242,
+        268
+      ],
+      "tree_path": "method.build",
+      "source_hash": "sha256:4a173e5e322d862135edbc9c8b25ca8c1795f38d9c87c32656c056db5065c754",
+      "source_anchor": "  build(p) {"
+    },
+    {
+      "item": "RADIAL_GENERATORS",
+      "reviewed": true,
+      "intent": "径向族 SVG 生成器导出列表。",
+      "source_span": [
+        271,
+        271
+      ],
+      "source_hash": "sha256:2a69480360084ac7df3d5ba57e0da535683a0ab28d09139a98d42f5b12ef8e6b",
+      "source_anchor": "export const RADIAL_GENERATORS: SvgGenSpec[] = [rings, rays, dial, spiral];"
+    }
+  ]
+}

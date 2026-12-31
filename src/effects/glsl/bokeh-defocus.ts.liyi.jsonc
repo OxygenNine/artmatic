@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/bokeh-defocus.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "linearFilter prePasses 失焦散景：模糊出失焦底，以 u_original 提取孤立高亮铺圆盘并磨边；主 pass 按 u_amount 混回原图，归零透传，clamp 采样并保留 alpha。",
+      "source_span": [
+        30,
+        146
+      ],
+      "source_hash": "sha256:a7c7f5adfd5214455c442005efd1673d2a153a5c42d98bcfdcf61a818d0639d8",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

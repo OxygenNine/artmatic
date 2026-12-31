@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/camera-shake.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        13,
+        13
+      ],
+      "source_hash": "sha256:102368231ddd6482c60dcbae25cbe479c119b8b2f41e4ae251618bd5a2b31a8e",
+      "source_anchor": "export const id = 'camera-shake';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        14,
+        14
+      ],
+      "source_hash": "sha256:ffd35304a196dc78cce325cefad5a5352af132a84fb3f49346f96c8720e257b5",
+      "source_anchor": "export const nameKey = 'fx.cameraShake';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明平滑镜头摇晃参数表：panX/panY 以帧高百分比而非像素计量以保持预览与导出晃动尺度一致，rot 为度数，配合一维平滑插值噪声频率 freq/rotFreq。",
+      "source_span": [
+        15,
+        21
+      ],
+      "source_hash": "sha256:507d0e93df9c2aee768ee66c964a0513a03c0ffdbd10120335141b565d22df13",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

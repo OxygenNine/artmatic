@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/data-bend.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 宏块数据弯折：按闭式量化时间生成光栅连续坏块段，驱动后续块持续侧移及块内搬运、拖尾涂抹或偏色，叠加水平通道错位；索引与 UV 均钳制防越界，保留采样 alpha。",
+      "source_span": [
+        14,
+        100
+      ],
+      "source_hash": "sha256:f7bdc4aa94d08f196783b2ace7cd45c48f62753e62b34188e15e48eb9c97c21a",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

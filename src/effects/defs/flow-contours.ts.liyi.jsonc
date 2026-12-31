@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/flow-contours.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:987105e802dc87a5b28da30f3827be6dbdc9921f8337af72e3dd21fb87c22843",
+      "source_anchor": "export const id = 'flow-contours';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:f8bba8a699bf99f11511f4721b80cede43ada1d045939492d19940a2a6cb01de",
+      "source_anchor": "export const nameKey = 'fx.flowContours';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明带跨帧反馈的流线等高参数表：控制亮度分层数 bands、切向流动平滑度 flow、色相循环及等高线高光。",
+      "source_span": [
+        5,
+        10
+      ],
+      "source_hash": "sha256:0feed82ecd70860f915e271086ccd1a544460baacdd92aa79d2f4b81b1fd8995",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

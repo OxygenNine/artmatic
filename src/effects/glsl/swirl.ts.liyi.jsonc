@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/swirl.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "启用 linearFilter 的中心漩涡扭曲：在等比空间内以二次衰减权重将中心旋转与闭式呼吸摆动叠加到坐标重采样（保留采样 alpha），半径之外权重归零透传输入；默认支持链上蒙版。",
+      "source_span": [
+        11,
+        32
+      ],
+      "source_hash": "sha256:be156d8cd25ecc5084af87606b67640916718f25705c4ea6047a6015d98cd6f6",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

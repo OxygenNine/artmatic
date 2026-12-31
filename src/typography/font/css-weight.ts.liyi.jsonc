@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/typography/font/css-weight.ts",
+  "specs": [
+    {
+      "item": "pickCssWeight",
+      "reviewed": true,
+      "intent": "按 CSS Fonts 4 规则从可用字重集合选取与 desired 最匹配的字重（空集合原样返回 desired），保证注册字体与本机字体挑面一致。",
+      "source_span": [
+        18,
+        36
+      ],
+      "tree_path": "fn.pickCssWeight",
+      "source_hash": "sha256:5c5941ad4f36ec10f0400a08816ad1ebb5c56e7017d9fd2759c45bb5431e395c",
+      "source_anchor": "export function pickCssWeight(desired: number, available: readonly number[]): number {"
+    }
+  ]
+}

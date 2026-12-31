@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/reflection.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "水面倒影效果：分界线以上透传输入，其下按深度线性插值振幅、波长与亮度衰减，依开关竖向镜像并施加闭式时变行波横向扰动（X 钳位至 [0,1]），保留原图 alpha 覆盖；默认支持链上蒙版。",
+      "source_span": [
+        17,
+        62
+      ],
+      "source_hash": "sha256:f1477ad4ea0a747103aa143dd60c29752a257b1c61a7a9bdbb73590739a38199",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

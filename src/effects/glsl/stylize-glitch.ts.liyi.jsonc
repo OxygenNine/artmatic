@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/stylize-glitch.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "时钟驱动的风格化矩形故障：按 clockPhase 量化帧拍生成至多 10 个随机矩形区域，对命中区域执行反相、位运算 8×8 Bayer 抖动或色相偏移并保留输入 alpha，幅度非正时透传；默认支持链上蒙版。",
+      "source_span": [
+        24,
+        82
+      ],
+      "source_hash": "sha256:d5da8084bbe8cb3a3fe9f80da6c4b6c46963055458b6eb43c2bb47e4bb33c737",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

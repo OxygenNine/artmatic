@@ -1,0 +1,173 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/agent/llm/providers/types.ts",
+  "specs": [
+    {
+      "item": "ProtocolId",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        14,
+        14
+      ],
+      "tree_path": "type.ProtocolId",
+      "source_hash": "sha256:612bcbcd34a5273fe0ddcf8a35327a37fba19d383da84011fcb7c1e3ff19c53d",
+      "source_anchor": "export type ProtocolId = 'openai' | 'anthropic' | 'gemini';"
+    },
+    {
+      "item": "ReasoningStyle",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        21,
+        35
+      ],
+      "tree_path": "type.ReasoningStyle",
+      "source_hash": "sha256:97dac99f0c3f2075d1b776b00b3dc591d531ee5f106bf5de830afb7f351f9aed",
+      "source_anchor": "export type ReasoningStyle ="
+    },
+    {
+      "item": "ReasoningField",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        38,
+        44
+      ],
+      "tree_path": "type.ReasoningField",
+      "source_hash": "sha256:911f19af87dc49407de1460b74ba7974292facbe81ccc323c3bbe046076091dd",
+      "source_anchor": "export type ReasoningField ="
+    },
+    {
+      "item": "EchoPolicy",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        53,
+        53
+      ],
+      "tree_path": "type.EchoPolicy",
+      "source_hash": "sha256:2eb1fc6bf0fd5736bce08e3b81265b2707b7c0de77492960189840cf0705ca2e",
+      "source_anchor": "export type EchoPolicy = 'required' | 'optional' | 'never';"
+    },
+    {
+      "item": "Compat",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        62,
+        75
+      ],
+      "tree_path": "interface.Compat",
+      "source_hash": "sha256:b008c58f4c6ca1449ef056bc8e3ce93d106522a52ea5fdf9f6ed813e284366e2",
+      "source_anchor": "export interface Compat {"
+    },
+    {
+      "item": "CompatOverrides",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        78,
+        78
+      ],
+      "tree_path": "type.CompatOverrides",
+      "source_hash": "sha256:a731a000a87b50119406c185ace242bfd39546cd2d2c97134d1451c6b3378c4f",
+      "source_anchor": "export type CompatOverrides = Partial<Compat>;"
+    },
+    {
+      "item": "AuthSpec",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        85,
+        88
+      ],
+      "tree_path": "type.AuthSpec",
+      "source_hash": "sha256:62aed34aa4488122a0c23ed14eb834371fff1bf9d3a0672d7d11fa34f6dce376",
+      "source_anchor": "export type AuthSpec ="
+    },
+    {
+      "item": "ModelRule",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        91,
+        128
+      ],
+      "tree_path": "interface.ModelRule",
+      "source_hash": "sha256:7ca6bd0ae6f02bc0fcc376f644c2e1318df9b57779d47a8834f0c9eaaf17e52c",
+      "source_anchor": "export interface ModelRule {"
+    },
+    {
+      "item": "ThinkingPolicy",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        130,
+        140
+      ],
+      "tree_path": "interface.ThinkingPolicy",
+      "source_hash": "sha256:6159b6efbae23aa2c8865e38452444381bb2fc89aad72526740d8276fe39bd0d",
+      "source_anchor": "export interface ThinkingPolicy {"
+    },
+    {
+      "item": "ProviderApis",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        154,
+        167
+      ],
+      "tree_path": "interface.ProviderApis",
+      "source_hash": "sha256:6f37055d379c0d2571183b7d4a1ccfe98e6ce614ba60f9ef1f2028b6b1cd971a",
+      "source_anchor": "export interface ProviderApis {"
+    },
+    {
+      "item": "TransportPolicy",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        169,
+        177
+      ],
+      "tree_path": "interface.TransportPolicy",
+      "source_hash": "sha256:9d7c7c176ffe2fb24986d84e002f3d8eb5be5b418b157e31089c144e5588f8ea",
+      "source_anchor": "export interface TransportPolicy {"
+    },
+    {
+      "item": "EndpointFieldDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        179,
+        189
+      ],
+      "source_hash": "sha256:c636f870f33d55a332ebef98b1bb4095fe1556a8425969f282fdf371e52267df",
+      "source_anchor": "/** 声明式结构化端点字段（Cloudflare Account/Gateway ID、Azure Resource Name 等）。 */"
+    },
+    {
+      "item": "EndpointModeDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        192,
+        199
+      ],
+      "source_hash": "sha256:bb9e26579fde6d7c6d090518d71966c7eea2efe9b6ad5e1caac4479c263ad9cc",
+      "source_anchor": "/** 声明式端点模式（Microsoft Foundry v1 / Azure OpenAI 经典部署）。 */"
+    },
+    {
+      "item": "ProviderDef",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        201,
+        253
+      ],
+      "tree_path": "interface.ProviderDef",
+      "source_hash": "sha256:cb164e52db8cc3a08961839edf105f6ab86aec079a407d9fa90b7c59cfeaff0d",
+      "source_anchor": ""
+    }
+  ]
+}

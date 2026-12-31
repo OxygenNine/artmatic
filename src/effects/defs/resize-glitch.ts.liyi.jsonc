@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/resize-glitch.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:b04ab461d0f3853f82c18ebdfab17fdf3a3b0e719a10e53a33350308abad1e14",
+      "source_anchor": "export const id = 'resize-glitch';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:6a2756072c2eabe2194435d171bc9a4e9770af3b8b79ed688c37ddbe207046a9",
+      "source_anchor": "export const nameKey = 'fx.resizeGlitch';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明缩放故障参数表：由 clockParams 展开速率/节拍条件显隐；randomCenter 开启时通过 visibleWhen 隐藏手动中心 centerX/centerY。",
+      "source_span": [
+        6,
+        35
+      ],
+      "source_hash": "sha256:45ff69e8fdd20dbe4fda3f0a0b1c8ea92434ef86e60da926874d85165bb07c66",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

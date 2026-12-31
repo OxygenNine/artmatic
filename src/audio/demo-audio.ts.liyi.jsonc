@@ -1,0 +1,101 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/audio/demo-audio.ts",
+  "specs": [
+    {
+      "item": "DEMO_BPM",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        18,
+        18
+      ],
+      "source_hash": "sha256:d79fccf1699596ebd425e8fe4e0a2051c3a9dd54cf18523cad13e5207cf7d1ee",
+      "source_anchor": "export const DEMO_BPM = 120;"
+    },
+    {
+      "item": "DEMO_BARS",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        19,
+        19
+      ],
+      "source_hash": "sha256:a73b592e6268a56850b775d615bf34e523ae65dbd0c5d5edae9eaf7a3137fd0b",
+      "source_anchor": "export const DEMO_BARS = 12;"
+    },
+    {
+      "item": "noiseBuffer",
+      "reviewed": true,
+      "intent": "基于确定性 PRNG 种子生成指定时长与采样率的 [-1, 1] 均匀白噪声单声道缓冲。",
+      "source_span": [
+        21,
+        28
+      ],
+      "tree_path": "fn.noiseBuffer",
+      "source_hash": "sha256:3845b51bb472868639afd816bd6987e4bf0fe54d60bb8067af3ea89ec145e736",
+      "source_anchor": "function noiseBuffer(ctx: OfflineAudioContext, seconds: number, seed: number): AudioBuffer {"
+    },
+    {
+      "item": "kick",
+      "reviewed": true,
+      "intent": "在指定时刻调度底鼓合成（160 Hz 扫频至 42 Hz 正弦波配指数衰减包络），输出确定。",
+      "source_span": [
+        30,
+        41
+      ],
+      "tree_path": "fn.kick",
+      "source_hash": "sha256:4726982398728d128f67f658c8e3904acc836145ed4aad5428c34db8b5721ff3",
+      "source_anchor": "function kick(ctx: OfflineAudioContext, at: number): void {"
+    },
+    {
+      "item": "hat",
+      "reviewed": true,
+      "intent": "在指定时刻基于噪声缓冲调度 7800 Hz 高通滤波踩镲短脉冲，输出确定。",
+      "source_span": [
+        43,
+        54
+      ],
+      "tree_path": "fn.hat",
+      "source_hash": "sha256:84b023a84b814d65a06a9869132cd51fc5ac413ad5f5d089209e22e657c22f53",
+      "source_anchor": "function hat(ctx: OfflineAudioContext, at: number, noise: AudioBuffer): void {"
+    },
+    {
+      "item": "snare",
+      "reviewed": true,
+      "intent": "在指定时刻基于噪声缓冲偏移调度 1900 Hz（Q=0.9）带通滤波军鼓脉冲，输出确定。",
+      "source_span": [
+        56,
+        68
+      ],
+      "tree_path": "fn.snare",
+      "source_hash": "sha256:98c465b6dd74f2ca3b037b6e72d02c1bf24a9b02fbb3c42bb4b5fdbec1c6ebf5",
+      "source_anchor": "function snare(ctx: OfflineAudioContext, at: number, noise: AudioBuffer): void {"
+    },
+    {
+      "item": "bass",
+      "reviewed": true,
+      "intent": "在指定时刻调度 320 Hz 低通滤波锯齿波贝斯音符，平台保持至 70% 时长后指数衰减。",
+      "source_span": [
+        70,
+        84
+      ],
+      "tree_path": "fn.bass",
+      "source_hash": "sha256:25a56db65b6f90047a65604a4aad193c9dc4e92b45f196f1d2ad37069118e0bf",
+      "source_anchor": "function bass(ctx: OfflineAudioContext, at: number, freq: number, dur: number): void {"
+    },
+    {
+      "item": "renderDemoAudio",
+      "reviewed": true,
+      "intent": "确定性离线合成 44.1 kHz 立体声、120 BPM 的 12 小节演示音频（前 2 小节不含军鼓，末小节补反拍底鼓），同输入逐样本一致。",
+      "source_span": [
+        87,
+        114
+      ],
+      "tree_path": "fn.renderDemoAudio",
+      "source_hash": "sha256:56455ee8630c845f13c0528b3e5570bfa8976341c404ea6ae1678a53b83bdd5b",
+      "source_anchor": "export async function renderDemoAudio(): Promise<AudioBuffer> {"
+    }
+  ]
+}

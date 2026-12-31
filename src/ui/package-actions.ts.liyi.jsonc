@@ -1,0 +1,78 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/ui/package-actions.ts",
+  "specs": [
+    {
+      "item": "msg",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        27,
+        29
+      ],
+      "tree_path": "fn.msg",
+      "source_hash": "sha256:af281344518de362877466c257f309ceb7899c5bce3c8fc509275ca3a66702a7",
+      "source_anchor": "function msg(e: unknown): string {"
+    },
+    {
+      "item": "safeName",
+      "reviewed": true,
+      "intent": "将工程名称中的文件路径非法字符替换为下划线并去首尾空白，空串回退为 'project'。",
+      "source_span": [
+        31,
+        34
+      ],
+      "tree_path": "fn.safeName",
+      "source_hash": "sha256:fade5af6353e67de103cc432de61729ed3c43f4410283829762fdcd3c3891eee",
+      "source_anchor": "function safeName(name: string): string {"
+    },
+    {
+      "item": "packProjectNow",
+      "reviewed": true,
+      "intent": "在存在工程且空闲时置位 projectBusy，通过流式保存句柄写出 .artmatic 工程包（含未移除素材，不先拼装整包 Blob），异常或缺失素材均闪现提示并确保释放忙状态。",
+      "source_span": [
+        42,
+        84
+      ],
+      "tree_path": "fn.packProjectNow",
+      "source_hash": "sha256:c65db415d9132260aa82237eaa62d6eda121ecce15ca79678d34fd5695f15a88",
+      "source_anchor": "export async function packProjectNow(): Promise<boolean> {"
+    },
+    {
+      "item": "PickedPackage",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        87,
+        90
+      ],
+      "tree_path": "interface.PickedPackage",
+      "source_hash": "sha256:386e5d5a22820fcb9f687bd6b5c4aba3ca41c4d2e5878f8fa0a6f01cd989faad",
+      "source_anchor": "export interface PickedPackage {"
+    },
+    {
+      "item": "pickProjectPackage",
+      "reviewed": true,
+      "intent": "检查非忙且宿主具备目录选择或 OPFS 托管能力后，仅选取 .artmatic 压缩包并返回句柄（不在此手势内开目录选择器），取消或不支持返回 null。",
+      "source_span": [
+        106,
+        113
+      ],
+      "source_hash": "sha256:b2b28f892551c473566b3d939beb8eaab33f97e337fd2603365a37b90106501b",
+      "source_anchor": " */"
+    },
+    {
+      "item": "importProjectPackage",
+      "reviewed": true,
+      "intent": "OPFS 托管模式下直接创建唯一托管目录解包并打开（静默申请持久化）；FSA 模式下须以 pickDirectory 作为首个 await 保住用户手势，拒绝覆盖已含 project.json 的目录，解包校验并按需持久化原生句柄后打开工程与展示前 2 条警告（不自动执行包内插件）。",
+      "source_span": [
+        125,
+        161
+      ],
+      "tree_path": "fn.importProjectPackage",
+      "source_hash": "sha256:da7850de8e47367cb3853dbe6532117eb03d4518733e46aa74bf8f3a2cbaf482",
+      "source_anchor": " */"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/grade-qualifier.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "限定器线性岛（mask: 'input'）：编码域按 HSV/亮度生成柔化选区（satMin<=0 短路全选）并与 u_mask 相乘收窄，线性域校正后按权重混回原色经 toSrgb 输出；u_amount 归零透传，保留 alpha。",
+      "source_span": [
+        31,
+        113
+      ],
+      "source_hash": "sha256:cba0cd475d09629c8862b925c8224cfe40dc27f067060dfe638c366a9f8fd2d3",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

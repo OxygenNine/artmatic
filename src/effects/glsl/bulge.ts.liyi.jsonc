@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/bulge.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 局部凸起/凹陷：仅在距中心 u_radius 内重映射半径重采样（正凸负凹），半径外保持原像素且不留黑边；u_amount 归零或半径非正时恒等透传，中心规避除零，保留采样 alpha。",
+      "source_span": [
+        18,
+        34
+      ],
+      "source_hash": "sha256:c412d84a75a933b7fb0508c16cf89a04b713a304d02f2b289e8e47dc19bd2ba3",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

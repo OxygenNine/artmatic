@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/ring-warp.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:ab52a6737aee27a738bf34633d882fbc1c8730886a920b660feaf7e5d128af5c",
+      "source_anchor": "export const id = 'ring-warp';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        5,
+        5
+      ],
+      "source_hash": "sha256:e789df34a05a4cd784bb8e8de340075c46c7820d782df5631d5703f22c62f822",
+      "source_anchor": "export const nameKey = 'fx.ringWarp';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明同心环扭曲参数表：由 clockParams 展开速度/节拍同步条件显隐；rings 滑杆设非线性映射 curve: 2（仅影响滑杆像素行程，不影响关键帧与落库值）。",
+      "source_span": [
+        6,
+        24
+      ],
+      "source_hash": "sha256:019d68587e11c23abb529b84f26150f523250d9c867e468cb188e35fe946e986",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

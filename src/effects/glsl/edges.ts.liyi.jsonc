@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/edges.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 边缘检测：基于真实纹理步长对邻域做梯度卷积提取彩色边缘，按 u_strength 缩放并以 u_mix 与原图混合；u_mix 归零时恒等透传，保留输入 alpha。",
+      "source_span": [
+        10,
+        31
+      ],
+      "source_hash": "sha256:1542c9d9531668508337555c026139ef3dcdf3f2830f8afb82df1c9eda0f6f4e",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

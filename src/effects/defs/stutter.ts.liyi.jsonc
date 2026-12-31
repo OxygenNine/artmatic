@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/stutter.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:2c6e0bc6cf7bcd106f374ce7c3378bc6194536d780264f54e1e7766cd8fc11dd",
+      "source_anchor": "export const id = 'stutter';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:9af3137d99c06bbd23509ec42a8b7e868395e693c704f42c7b55e47a33342872",
+      "source_anchor": "export const nameKey = 'fx.stutter';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明带跨帧反馈的抽帧参数表：rate 为每秒冻结步频，shutter 在纯定格（0）与窗口箱式平均（1）间插值。",
+      "source_span": [
+        5,
+        9
+      ],
+      "source_hash": "sha256:1cd358175c695a700303f68f5c8820e218e814dbf8b6e5a7c6e1ae8a641b08f1",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scripts/mutate-triage.mjs",
+  "specs": [
+    {
+      "item": "opt",
+      "reviewed": true,
+      "intent": "从 CLI 参数读取 --key value；缺失或紧邻下一标志时回退至默认值。",
+      "source_span": [
+        21,
+        26
+      ],
+      "tree_path": "fn.opt",
+      "source_hash": "sha256:ee2d3e2d27d179e3e957ada66ce0bd6f313ff2a731bdb0cf29292df7ce2d2f60",
+      "source_anchor": "function opt(name, dflt) {"
+    },
+    {
+      "item": "changedLines",
+      "reviewed": true,
+      "intent": "执行 git diff --unified=0 <ref> -- src 并解析 hunk，提取每个 src/ 文件的新增与修改行号集合。",
+      "source_span": [
+        42,
+        61
+      ],
+      "tree_path": "fn.changedLines",
+      "source_hash": "sha256:657aa25619123085c671c9ed9679d72e571b1702dc77487669886b743a9713bb",
+      "source_anchor": "function changedLines(ref) {"
+    },
+    {
+      "item": "triageReport",
+      "reviewed": true,
+      "intent": "读取 Stryker 报告（缺失时退出 2），汇总变异体得分并筛出 Survived/Timeout 项；--diff 模式下按变更行过滤（git 失败时降级不过滤），排序并按 --limit 截断后输出摘要或 JSON。",
+      "source_span": [
+        63,
+        114
+      ],
+      "source_hash": "sha256:dbe464fb1fb6bbce5593994c07d137fae0d2f914fe99e211cd3a5599db5032b7",
+      "source_anchor": "const report = JSON.parse(readFileSync(REPORT, 'utf8'));"
+    }
+  ]
+}

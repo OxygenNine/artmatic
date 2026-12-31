@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/fisheye.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "linearFilter 单 pass 满幅鱼眼：按最大半视角限制做正/反向桶形压缩或凹陷重投影并经 u_crop 缩放；强度归零且 crop 为 1 时透传，越界四角柔边裁为全透明（RGB 与 alpha 同乘）。",
+      "source_span": [
+        46,
+        82
+      ],
+      "source_hash": "sha256:6330a0e50a9644f047a172adceeb6c8539492cc4c6ed1a213c5380d4aacc8a37",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

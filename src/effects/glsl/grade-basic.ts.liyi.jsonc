@@ -1,0 +1,29 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/grade-basic.ts",
+  "specs": [
+    {
+      "item": "KEYS",
+      "reviewed": true,
+      "intent": "参数键名到 GLSL uniform 名称的映射表，将带 # 的色轮扁平键（如 offset#r、lift#m）映射到合法 uniform 标识符 u_offsetR、u_liftM 等。",
+      "source_span": [
+        45,
+        67
+      ],
+      "source_hash": "sha256:4e24605344a67167e2d3ca225b9ae522763189ab8bb8948f6dcb3f680996d345",
+      "source_anchor": "const KEYS: [param: string, uniform: string][] = ["
+    },
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "一级校色线性岛（toLinear→线性域→toSrgb）：依序执行偏移、色温色调、LGG、0.18 支点对比、Rec.709 饱和与 YIQ 旋色；gamma 设下限防 NaN，不夹上界保 16F 高光，中性默认恒等并保留 alpha。",
+      "source_span": [
+        69,
+        169
+      ],
+      "source_hash": "sha256:d10a37044e916472b8005fd4ca4b00d3952971929ea0224291493cef0fb38d42",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

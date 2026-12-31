@@ -1,0 +1,19 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "scripts/check-bundle.mjs",
+  "specs": [
+    {
+      "item": "main",
+      "reviewed": true,
+      "intent": "校验构建产物预算：dist/index.html 首屏 modulepreload ≤8、入口 module script ≤2、lucide-icon-*.js ≤30 且 dist/assets 文件总数 ≤450（低于 500 批量删限），超限即置退出码 1。",
+      "source_span": [
+        28,
+        68
+      ],
+      "tree_path": "fn.main",
+      "source_hash": "sha256:3e7caf0bb87423788eaf830b126be12afe0beb97cfa560acf936da6128916fc7",
+      "source_anchor": "function main() {"
+    }
+  ]
+}

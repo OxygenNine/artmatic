@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/feedback.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:8f3287691d84e1e35ea3498a73af0c98352f4cffd1e407c783c0fc76ea3ed63c",
+      "source_anchor": "export const id = 'feedback';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:7795f84aa305084bef758b37b97207e7d0dc9360b4fc4bc532e4e5ec1caf4d35",
+      "source_anchor": "export const nameKey = 'fx.feedbackLoop';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明带跨帧反馈循环参数表：decay 下限钳制在 0.02 以防衰减归零导致画面锁死，缩放/旋转/色相变换均为每秒速率。",
+      "source_span": [
+        5,
+        23
+      ],
+      "source_hash": "sha256:2bc146ddf72a28b463e5ebd12491be2649602ae985651e8b114bc5255423a5a4",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

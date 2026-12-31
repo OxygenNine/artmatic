@@ -1,0 +1,40 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/channel-split-prism.ts",
+  "specs": [
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        3,
+        3
+      ],
+      "source_hash": "sha256:d1fb18998c5745416d6de5ba1c55f862f12dabeda61f701e2d3b540e10e568e1",
+      "source_anchor": "export const id = 'channel-split-prism';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        4,
+        4
+      ],
+      "source_hash": "sha256:99ce6eb4aca612c942fab7b6af9960acbe4e38e408bf4d80db494d7d83e0d642",
+      "source_anchor": "export const nameKey = 'fx.channelSplitPrism';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明径向与棱镜错位参数表：mode 仅暴露 radial 与 prismatic（linear 作着色器回退），并按模式控制角度、衰减、速度与饱和度显隐。",
+      "source_span": [
+        5,
+        60
+      ],
+      "source_hash": "sha256:78dc5a445f38e38d8ce21162275129da2f4706d00be784cbdb438037b1ed3ed2",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/defs/grade-basic.ts",
+  "specs": [
+    {
+      "item": "WheelGroup",
+      "reviewed": true,
+      "intent": "=self-doc",
+      "source_span": [
+        5,
+        5
+      ],
+      "tree_path": "type.WheelGroup",
+      "source_hash": "sha256:cbb5d1a311601da38b7453780e894c5de3d406c6038655a779c2f0d607451cce",
+      "source_anchor": "export type WheelGroup = 'lift' | 'gamma' | 'gain' | 'offset';"
+    },
+    {
+      "item": "wheel",
+      "reviewed": true,
+      "intent": "将指定色轮组展开为 group#m（采用传入 range）与零亮度方向分量 group#r/#g/#b（-1..1）扁平 ParamDef 项，以 '#' 分隔键名使二维色轮操作落入标量 values。",
+      "source_span": [
+        26,
+        37
+      ],
+      "tree_path": "fn.wheel",
+      "source_hash": "sha256:9f822c8d7c3b4a9a38613c5c49c5349d835e2aa5313a37e016b604d531cc07a6",
+      "source_anchor": "function wheel("
+    },
+    {
+      "item": "id",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        39,
+        39
+      ],
+      "source_hash": "sha256:7dc756c31d73fbd84788bfff4f63b346c2ae9be77cf728de3a4438a1585fa905",
+      "source_anchor": "export const id = 'grade-basic';"
+    },
+    {
+      "item": "nameKey",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        40,
+        40
+      ],
+      "source_hash": "sha256:c6396828210c67b68673bc0ce1b7d6b4537c951ffc6d7306ec0834ad26efdfa9",
+      "source_anchor": "export const nameKey: MessageKey = 'fx.gradeBasic';"
+    },
+    {
+      "item": "params",
+      "reviewed": true,
+      "intent": "声明一级校色参数表（经 wheel 展开 lift/gamma/gain/offset 扁平键，及 contrast/saturation/hue/temp/tint）：gain#m 与 offset#m 以 EV 计，#r/#g/#b 为零亮度方向向量，在 grade-* 线性岛内按顺序求值。",
+      "source_span": [
+        41,
+        91
+      ],
+      "source_hash": "sha256:b9ba6084738d264859e6e6a464309825a9147cf84e0f738ace2ccc9ab24cd719",
+      "source_anchor": "export const params: ParamDef[] = ["
+    }
+  ]
+}

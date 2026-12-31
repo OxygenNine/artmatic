@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/ascii.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "单 pass 字符画：经 glyphs 钩子按覆盖率升序绑定 u_atlas，依列数与行高划分网格并支持闭式采样抖动，按亮度或边缘梯度选字渲染；边界 clamp 采样，keepOriginal 透出原底，保留输入 alpha。",
+      "source_span": [
+        32,
+        155
+      ],
+      "source_hash": "sha256:ea0d39b945ef6d4a885d2a1c1d0707cdff295a796b611a4dac6f747248d9003f",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

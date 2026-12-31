@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "playwright.config.ts",
+  "specs": [
+    {
+      "item": "default",
+      "reviewed": true,
+      "intent": "Playwright E2E 配置：指向 tests/e2e，使用系统 Chrome 单 worker 串行访问 localhost:4173，禁止配置 webServer 以规避沙箱进程树 SIGTERM。",
+      "source_span": [
+        6,
+        20
+      ],
+      "source_hash": "sha256:f062c421811828c49beda89bbe0fad9d627c4c2cc58bc2f710d2d5f52e3edbf4",
+      "source_anchor": "// 若 Chrome 装在非默认路径（如 /usr/bin/google-chrome-stable），可经 CHROME_BIN 指定。"
+    }
+  ]
+}

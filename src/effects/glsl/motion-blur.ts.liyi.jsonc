@@ -1,0 +1,18 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/effects/glsl/motion-blur.ts",
+  "specs": [
+    {
+      "item": "shader",
+      "reviewed": true,
+      "intent": "带 16F 跨帧反馈（feedback、hdrFeedback）的指数动态模糊：按长度反比权重平滑混合历史与当前帧 RGBA 以拉出运动拖影；长度为零或负值时权重归 1 透传当前帧，默认支持链上蒙版。",
+      "source_span": [
+        17,
+        30
+      ],
+      "source_hash": "sha256:ef644ed15228db5501356e79e1a452ec90546b935f62b724c5a641d5f51e11b3",
+      "source_anchor": "export const shader: EffectShaderDef = {"
+    }
+  ]
+}

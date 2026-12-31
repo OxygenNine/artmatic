@@ -1,0 +1,63 @@
+// liyi v0.1 spec file
+{
+  "version": "0.1",
+  "source": "src/agent/llm/protocol/index.ts",
+  "specs": [
+    {
+      "item": "ADAPTERS",
+      "reviewed": true,
+      "intent": "ProtocolId 到对应协议适配器实例（openAiAdapter、anthropicAdapter、geminiAdapter）的静态查找表。",
+      "source_span": [
+        16,
+        20
+      ],
+      "source_hash": "sha256:488311b647fe22adda1dda250ae7792e754fd4a87b11d244c348cc54d70fc1f7",
+      "source_anchor": "const ADAPTERS: Record<ProtocolId, ProtocolAdapter> = {"
+    },
+    {
+      "item": "adapterFor",
+      "reviewed": true,
+      "intent": "按 ProtocolId 从 ADAPTERS 查找并返回对应的协议适配器实例。",
+      "source_span": [
+        22,
+        24
+      ],
+      "tree_path": "fn.adapterFor",
+      "source_hash": "sha256:602181e2aec4389d02720b230a26005263712d759f656e986d6693acadcfd50f",
+      "source_anchor": "export function adapterFor(protocol: ProtocolId): ProtocolAdapter {"
+    },
+    {
+      "item": "anthropicAdapter",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:2980acb46eb1d56d66b1e6a7b14c26c9d3141d6a38d601d702f2f25c68eb5aaa",
+      "source_anchor": "export { anthropicAdapter, geminiAdapter, openAiAdapter };"
+    },
+    {
+      "item": "openAiAdapter",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:2980acb46eb1d56d66b1e6a7b14c26c9d3141d6a38d601d702f2f25c68eb5aaa",
+      "source_anchor": "export { anthropicAdapter, geminiAdapter, openAiAdapter };"
+    },
+    {
+      "item": "geminiAdapter",
+      "reviewed": true,
+      "intent": "=trivial",
+      "source_span": [
+        26,
+        26
+      ],
+      "source_hash": "sha256:2980acb46eb1d56d66b1e6a7b14c26c9d3141d6a38d601d702f2f25c68eb5aaa",
+      "source_anchor": "export { anthropicAdapter, geminiAdapter, openAiAdapter };"
+    }
+  ]
+}
