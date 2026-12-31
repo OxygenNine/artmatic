@@ -12,7 +12,8 @@
  *   - 越界值 **拒绝**，不 clamp（clamp 之后作者以为自己写的是另一个数）。
  */
 
-import type { PluginActionArgs, PluginActionDef, PluginActionParam, PluginActionParamType } from './api-types';
+import type { Project } from '../core/schema';
+import type { PluginActionArgs, PluginActionParam, PluginActionParamType } from './api-types';
 
 export type ResolveActionResult = { ok: true; args: PluginActionArgs } | { ok: false; detail: string };
 
@@ -27,10 +28,49 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 function defaultValueOf(p: PluginActionParam): PluginActionArgs[string] {
   if (p.type === 'checkbox') return p.defaultValue ? 1 : 0;
   if (p.type === 'range') return typeof p.defaultValue === 'number' ? p.defaultValue : 0;
-  if (p.type === 'select' || p.type === 'color' || p.type === 'text') {
+  if (
+    p.type === 'select' ||
+    p.type === 'color' ||
+    p.type === 'text' ||
+    p.type === 'asset' ||
+    p.type === 'clip' ||
+    p.type === 'track'
+  ) {
     return typeof p.defaultValue === 'string' ? p.defaultValue : '';
   }
   return '';
+}
+
+function checkRef(p: PluginActionParam, value: string, project?: Project | null): string | null {
+  if (value === '') {
+    return p.required ? `${p.key}:required` : null;
+  }
+  if (!project) return null;
+  if (p.type === 'asset') {
+    const asset = project.assets?.[value];
+    if (!asset) return `${p.key}:not-found`;
+    if (p.kind && asset.kind !== p.kind) return `${p.key}:kind-mismatch`;
+    return null;
+  }
+  if (p.type === 'track') {
+    const track = project.tracks.find((t) => t.id === value);
+    if (!track) return `${p.key}:not-found`;
+    if (p.kind && track.kind !== p.kind) return `${p.key}:kind-mismatch`;
+    return null;
+  }
+  if (p.type === 'clip') {
+    for (const track of project.tracks) {
+      const clip = track.clips.find((c) => c.id === value);
+      if (!clip) continue;
+      if (p.kind && clip.kind !== p.kind) return `${p.key}:kind-mismatch`;
+      if (p.sourceType && (clip.kind !== 'source' || clip.source.type !== p.sourceType)) {
+        return `${p.key}:kind-mismatch`;
+      }
+      return null;
+    }
+    return `${p.key}:not-found`;
+  }
+  return null;
 }
 
 function coerce(p: PluginActionParam, raw: unknown): { ok: true; value: PluginActionArgs[string] } | { ok: false } {
@@ -61,19 +101,28 @@ function coerce(p: PluginActionParam, raw: unknown): { ok: true; value: PluginAc
       if (p.maxLength !== undefined && raw.length > p.maxLength) return { ok: false };
       return { ok: true, value: raw };
     }
+    case 'asset':
+    case 'clip':
+    case 'track': {
+      if (typeof raw !== 'string') return { ok: false };
+      return { ok: true, value: raw };
+    }
     default:
       return { ok: false };
   }
 }
 
 /**
- * 解析一次动作调用的参数。
+ * 解析一次动作 / 导出器 / 导入器调用的参数。
  *
  * 结果里**一定包含全部参数键**（缺省补 `defaultValue`），调用方不需要再写
- * `args.x ?? 默认值` —— 那种写法在插件里散开之后，「默认值到底是谁的」
- * 就成了两个真相。
+ * `args.x ?? 默认值`。传入 `project` 时同时校验引用型参数的目标是否存在及类型匹配。
  */
-export function resolveActionArgs(def: PluginActionDef, raw: unknown): ResolveActionResult {
+export function resolveActionArgs(
+  def: { params: readonly PluginActionParam[] },
+  raw: unknown,
+  project?: Project | null,
+): ResolveActionResult {
   if (raw !== undefined && raw !== null && !isPlainObject(raw)) {
     return { ok: false, detail: 'not-object' };
   }
@@ -84,13 +133,19 @@ export function resolveActionArgs(def: PluginActionDef, raw: unknown): ResolveAc
   }
   const out: PluginActionArgs = {};
   for (const p of def.params) {
+    let value: PluginActionArgs[string];
     if (!(p.key in input)) {
-      out[p.key] = defaultValueOf(p);
-      continue;
+      value = defaultValueOf(p);
+    } else {
+      const coerced = coerce(p, input[p.key]);
+      if (!coerced.ok) return { ok: false, detail: `${p.key}:${p.type}` };
+      value = coerced.value;
     }
-    const coerced = coerce(p, input[p.key]);
-    if (!coerced.ok) return { ok: false, detail: `${p.key}:${p.type}` };
-    out[p.key] = coerced.value;
+    if (p.type === 'asset' || p.type === 'clip' || p.type === 'track') {
+      const refErr = checkRef(p, String(value), project);
+      if (refErr) return { ok: false, detail: refErr };
+    }
+    out[p.key] = value;
   }
   return { ok: true, args: out };
 }

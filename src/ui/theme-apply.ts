@@ -28,12 +28,29 @@ export function applyTokens(vars: Record<string, string>, el: HTMLElement | SVGE
  * 这些浏览器自己画的东西也跟着亮/暗——否则亮色主题里会突然冒出一块深色。
  * 值取**族**而不是 mode：`gray` / `contrast` 都是深底，浏览器那边只认 light/dark。
  */
+const themeListeners = new Set<(spec: ThemeSpec) => void>();
+
+/** 订阅主题模式/品牌色变更（供插件 `api.on('theme')` 使用）。返回退订函数。 */
+export function onThemeInstalled(fn: (spec: ThemeSpec) => void): () => void {
+  themeListeners.add(fn);
+  return () => {
+    themeListeners.delete(fn);
+  };
+}
+
 export function installTheme(spec: ThemeSpec, el?: HTMLElement): void {
   const target = el ?? document.documentElement;
   applyTokens(resolveTokens(spec), target);
   target.style.colorScheme = themeFamily(spec.mode);
   target.dataset.theme = spec.mode;
   installPaperScope();
+  for (const fn of [...themeListeners]) {
+    try {
+      fn(spec);
+    } catch {
+      /* 监听器异常不阻断主题切换 */
+    }
+  }
 }
 
 /**

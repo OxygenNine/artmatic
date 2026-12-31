@@ -162,6 +162,13 @@ export const plugin = {
 }
 
 async function boot(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('artmatic.firefoxNoticeDismissed', '1');
+    } catch {
+      /* ignore */
+    }
+  });
   await page.goto('/');
   await page.waitForFunction(() => (window as never as PageApi).__artmatic);
   await openDemo(page);

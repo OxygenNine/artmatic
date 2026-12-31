@@ -1,17 +1,18 @@
 <script lang="ts">
   /**
-   * PluginImportDialog — 导入插件的**风险确认**。
+   * PluginImportDialog — 导入插件的**风险确认** + 零执行权限预览 + 安装作用域选择。
    *
-   * 单独一个组件是因为它有两个入口（插件面板的「导入」按钮、缺失提示条的
-   * 「导入插件…」按钮），而这段话**必须一字不差地出现在两处**：它是
-   * 「插件会执行任意代码」这个安全模型唯一的告知点，各写一遍必然漂。
-   *
-   * 文案在 `pl.risk.*`。**别弱化它** —— 没有沙箱是用户明确选定的模型，
-   * 代价就是这一段必须说清楚。
+   * 风险提示文案在 `pl.risk.*`，不得弱化。确认前只用 acorn 静态解析顶层清单字面量，
+   * 绝不提前 `import()` 执行代码。
    */
-  import ConfirmDialog from '../ConfirmDialog.svelte';
+  import Modal from '../controls/Modal.svelte';
+  import Button from '../controls/Button.svelte';
+  import { appState } from '../app-state.svelte';
   import { tr } from '../../i18n/index.svelte';
   import { confirmImport, type PickedPlugin } from '../plugin-actions';
+  import { peekPluginSource, type PluginStaticPeek } from '../../plugins/static-peek';
+  import type { PluginScope } from '../../plugins/host';
+  import { permissionLabel } from './plugin-panel-model';
 
   interface Props {
     pick: PickedPlugin;
@@ -20,39 +21,135 @@
   }
   const { pick, ondone }: Props = $props();
 
-  /**
-   * **在初始化时就把清单取出来。**
-   *
-   * Svelte 5 的 props 不是快照，是父组件状态的 getter
-   * （`get pick() { return $.get(pending) }`）。而两个调用点的 `ondone` 干的
-   * 恰恰是把那个 `pending` 清成 null —— 于是：
-   *
-   *   ondone();              // pending = null
-   *   confirmImport(pick);   // 读到的 pick 是 null → pick.name 抛
-   *                          // TypeError: Cannot read properties of null
-   *
-   * 症状是「用面板的导入按钮一定失败，而把同一个文件拷进 plugins/ 却正常
-   * 加载」（后者根本不经过这个组件）。所以值必须在 `ondone` 之前就固定下来，
-   * 模板里的 `pick.name` 同理（清空后子组件还会再渲一次）。
-   */
-  // 固化初始值**正是目的**，不是漏了响应式。
+  // 固化初始值（Svelte 5 props 为 getter，ondone 会把父级 pending 置空）。
   // svelte-ignore state_referenced_locally
   const source: PickedPlugin = pick;
 
+  let scope = $state<PluginScope>(appState.hasProject && appState.projectDir ? 'project' : 'global');
+  let peek = $state<PluginStaticPeek | null>(null);
+
+  $effect(() => {
+    let live = true;
+    const text = new TextDecoder().decode(source.bytes);
+    void peekPluginSource(text).then((res) => {
+      if (live) peek = res;
+    });
+    return () => {
+      live = false;
+    };
+  });
+
   async function onConfirm(): Promise<void> {
-    // 先收起再导入：导入是异步的（可能几百毫秒），弹窗留在屏幕上会让人
-    // 以为没点上而再点一次。
+    const chosenScope = scope;
     ondone();
-    await confirmImport(source);
+    await confirmImport(source, chosenScope);
   }
 </script>
 
-<ConfirmDialog
-  title={tr('pl.risk.title')}
-  message={`${tr('pl.risk.body')}\n\n${tr('pl.risk.file', { name: source.name })}`}
-  confirmLabel={tr('pl.risk.ok')}
-  cancelLabel={tr('pl.risk.cancel')}
-  testid="plugin-risk"
-  onconfirm={() => void onConfirm()}
-  oncancel={ondone}
-/>
+<Modal title={tr('pl.risk.title')} testid="plugin-risk" onclose={ondone}>
+  <p class="risk-body">{tr('pl.risk.body')}</p>
+  <p class="risk-file">{tr('pl.risk.file', { name: source.name })}</p>
+
+  {#if peek}
+    <div class="perm-box" data-testid="plugin-risk-perms">
+      <div class="perm-title">{tr('pl.perm.title')}</div>
+      {#if peek.permissions === 'dynamic'}
+        <p class="perm-note warn">{tr('pl.perm.dynamic')}</p>
+      {:else if !peek.permissions || peek.permissions.length === 0}
+        <p class="perm-note">{tr('pl.perm.none')}</p>
+      {:else}
+        <div class="perm-chips">
+          {#each peek.permissions as perm (perm)}
+            <span class="perm-chip">{permissionLabel(perm, tr)}</span>
+          {/each}
+        </div>
+      {/if}
+    </div>
+  {/if}
+
+  <fieldset class="scope-box">
+    <legend class="scope-title">{tr('pl.scope.pickLabel')}</legend>
+    <label class="scope-opt" class:disabled={!appState.hasProject}>
+      <input type="radio" name="plugin-scope" value="project" bind:group={scope} disabled={!appState.hasProject} />
+      <span>{tr('pl.scope.project')}</span>
+      <span class="scope-hint">{tr('pl.scope.projectHint')}</span>
+    </label>
+    <label class="scope-opt">
+      <input type="radio" name="plugin-scope" value="global" bind:group={scope} />
+      <span>{tr('pl.scope.global')}</span>
+      <span class="scope-hint">{tr('pl.scope.globalHint')}</span>
+    </label>
+  </fieldset>
+
+  {#snippet footer()}
+    <Button label={tr('pl.risk.cancel')} variant="outline" testid="plugin-risk-cancel" onclick={ondone} />
+    <Button label={tr('pl.risk.ok')} variant="accent" testid="plugin-risk-ok" onclick={() => void onConfirm()} />
+  {/snippet}
+</Modal>
+
+<style>
+  .risk-body {
+    margin: 0 0 var(--sp-3);
+    color: var(--text-primary);
+    font-size: var(--fs-sm);
+    line-height: 1.6;
+  }
+  .risk-file {
+    margin: 0 0 var(--sp-4);
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-family: var(--font-mono);
+  }
+  .perm-box,
+  .scope-box {
+    margin: 0 0 var(--sp-4);
+    padding: var(--sp-3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+  }
+  .perm-title,
+  .scope-title {
+    margin: 0 0 var(--sp-2);
+    padding: 0;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .perm-note {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+  }
+  .perm-note.warn {
+    color: var(--warning);
+  }
+  .perm-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+  }
+  .perm-chip {
+    padding: 1px 6px;
+    border-radius: 2px;
+    background: var(--surface-active);
+    color: var(--text-primary);
+    font-size: var(--fs-xs);
+  }
+  .scope-opt {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sp-2);
+    margin-top: var(--sp-2);
+    color: var(--text-primary);
+    font-size: var(--fs-xs);
+    cursor: pointer;
+  }
+  .scope-opt.disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .scope-hint {
+    color: var(--text-muted);
+  }
+</style>

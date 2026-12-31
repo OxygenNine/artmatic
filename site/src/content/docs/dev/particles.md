@@ -2,7 +2,7 @@
 title: 粒子系统
 description: 第一个 gpu-sim 形态的生成器内核：分层、复用 API、确定性契约与素材语义。
 sidebar:
-  order: 10
+  order: 11
 ---
 
 `particles` 是 Artmatic 第一个 `gpu-sim` 形态的生成器。这一页讲内核怎么分层、

@@ -18,7 +18,13 @@
   import { appState } from '../app-state.svelte';
   import { tr } from '../../i18n/index.svelte';
   import { buildPluginRows, summaryText } from './plugin-panel-model';
-  import { beginImport, removePlugin, setPluginEnabled, type PickedPlugin } from '../plugin-actions';
+  import {
+    beginImport,
+    removePlugin,
+    setPluginEnabled,
+    syncPluginFromGlobal,
+    type PickedPlugin,
+  } from '../plugin-actions';
   import { openPanel } from '../plugins/plugin-panels';
   import { ICONS, type IconName } from '../icons';
   import {
@@ -44,7 +50,7 @@
   /** 选好了文件、等风险确认。 */
   let pending = $state<PickedPlugin | null>(null);
   /** 等移除确认的插件 id。 */
-  let removing = $state<string | null>(null);
+  let removing = $state<{ id: string; scope: 'global' | 'project' } | null>(null);
   /** 导入 / 移除进行中（按钮置灰，避免重复点）。 */
   let busy = $state(false);
 
@@ -60,15 +66,19 @@
   }
 
   async function onConfirmRemove(): Promise<void> {
-    const id = removing;
+    const target = removing;
     removing = null;
-    if (!id) return;
-    await removePlugin(id);
+    if (!target) return;
+    await removePlugin(target.id, target.scope);
   }
 
   /** 移除确认框上显示的名字（拿不到就退回 id）。 */
   const removingName = $derived(
-    removing ? (appState.plugins.get(removing)?.name ?? removing) : '',
+    removing
+      ? ((removing.scope === 'global'
+          ? appState.plugins.getGlobal(removing.id)?.name
+          : appState.plugins.get(removing.id)?.name) ?? removing.id)
+      : '',
   );
 </script>
 
@@ -89,8 +99,20 @@
         <div class="head">
           <span class="name" data-testid="plugin-name">{row.name}</span>
           <span class="chip tone-{row.tone}" data-testid="plugin-status">{row.statusLabel}</span>
+          <span class="chip scope-{row.scope}" data-testid="plugin-scope">{row.scopeLabel}</span>
+          {#if row.updateLabel}
+            <span class="chip tone-warn" data-testid="plugin-update">{row.updateLabel}</span>
+          {/if}
           <span class="id mono">{row.id}</span>
         </div>
+
+        {#if row.permissions.length > 0}
+          <div class="perms" data-testid="plugin-permissions">
+            {#each row.permissions as perm (perm)}
+              <span class="perm-chip">{perm}</span>
+            {/each}
+          </div>
+        {/if}
 
         {#if row.meta || row.counts}
           <div class="meta">
@@ -131,7 +153,7 @@
                 class="panel-open"
                 data-testid="plugin-panel-open"
                 data-plugin-panel={p.key}
-                disabled={!row.enabled}
+                disabled={!row.enabled || !appState.hasProject}
                 onclick={() => {
                   openPanel(p.key);
                   onclose();
@@ -145,17 +167,25 @@
         {/if}
 
         <div class="actions">
+          {#if row.updateLabel}
+            <Button
+              label={tr('pl.syncFromGlobal')}
+              variant="outline"
+              testid={`plugin-sync-${row.id}`}
+              onclick={() => void syncPluginFromGlobal(row.id)}
+            />
+          {/if}
           <Button
             label={tr(row.enabled ? 'pl.disable' : 'pl.enable')}
             variant="outline"
             testid={`plugin-toggle-${row.id}`}
-            onclick={() => void setPluginEnabled(row.id, !row.enabled)}
+            onclick={() => void setPluginEnabled(row.id, !row.enabled, row.scope)}
           />
           <Button
             label={tr('pl.remove')}
             variant="danger"
             testid={`plugin-remove-${row.id}`}
-            onclick={() => (removing = row.id)}
+            onclick={() => (removing = { id: row.id, scope: row.scope })}
           />
         </div>
       </li>
@@ -268,6 +298,22 @@
   }
   .chip.tone-error {
     color: var(--danger);
+  }
+  .chip.scope-global {
+    color: var(--accent);
+  }
+  .perms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-1);
+    margin-top: var(--sp-2);
+  }
+  .perm-chip {
+    padding: 0 5px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--text-secondary);
+    font-size: var(--fs-xs);
   }
   .id {
     margin-left: auto;

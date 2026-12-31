@@ -22,8 +22,10 @@
 
 import { appState } from './app-state.svelte';
 import { platform } from '../platform/index';
-import { writePluginFile } from '../project/plugins';
+import { writePluginFile, writePluginFileInDir } from '../project/plugins';
+import { openGlobalPluginsDir } from '../project/global-plugins';
 import { pluginFileName } from '../project/layout';
+import type { PluginScope } from '../plugins/host';
 import { tr } from '../i18n/index.svelte';
 import { issueText } from './plugin-manager/plugin-panel-model';
 
@@ -52,9 +54,60 @@ export async function pickPluginFile(): Promise<PickedPlugin | null> {
  * 会没有它。为此专门 flash 一句提示 —— 比起把用户刚看到的效果收回去，
  * 「这次能用、但没存住」是更好的一种失败。
  */
-export async function confirmImport(pick: PickedPlugin): Promise<void> {
+export async function confirmImport(
+  pick: PickedPlugin,
+  scope: PluginScope = 'project',
+): Promise<void> {
   const host = appState.plugins;
-  const outcome = await host.importBytes(pick.name, pick.bytes, appState.activeProjectId);
+  if (scope === 'global') {
+    const gdir = await openGlobalPluginsDir();
+    let writeErr: unknown = null;
+    const persist = gdir
+      ? async (pluginId: string): Promise<string | null> => {
+          const fileName = pluginFileName(pluginId);
+          try {
+            await writePluginFileInDir(gdir, fileName, pick.bytes);
+            return fileName;
+          } catch (e) {
+            writeErr = e;
+            return null;
+          }
+        }
+      : undefined;
+    const outcome = await host.importGlobalBytes(pick.name, pick.bytes, persist);
+    const info = host.getGlobal(outcome.pluginId);
+    const label = info?.name ?? outcome.pluginId;
+    if (!outcome.ok) {
+      const first = outcome.issues[0];
+      appState.flash(first ? issueText(first, tr) : tr('pl.fail.notAPlugin'), 'error');
+      return;
+    }
+    if (!gdir) {
+      appState.flash(tr('pl.flash.importedMemoryOnly', { name: label }), 'info');
+      return;
+    }
+    if (writeErr !== null) {
+      appState.flash(tr('pl.flash.writeFailed', { name: label, detail: errText(writeErr) }), 'error');
+      return;
+    }
+    appState.flash(tr('pl.flash.imported', { name: label }), 'success');
+    return;
+  }
+
+  const dir = appState.projectDir;
+  let writeErr: unknown = null;
+  const persist = dir
+    ? async (pluginId: string): Promise<string | null> => {
+        try {
+          await writePluginFile(dir, pluginId, pick.bytes);
+          return pluginFileName(pluginId);
+        } catch (e) {
+          writeErr = e;
+          return null;
+        }
+      }
+    : undefined;
+  const outcome = await host.importBytes(pick.name, pick.bytes, appState.activeProjectId || null, persist);
 
   const info = host.get(outcome.pluginId);
   const label = info?.name ?? outcome.pluginId;
@@ -67,38 +120,64 @@ export async function confirmImport(pick: PickedPlugin): Promise<void> {
     return;
   }
 
-  const dir = appState.projectDir;
   if (!dir) {
     appState.flash(tr('pl.flash.importedMemoryOnly', { name: label }), 'info');
     return;
   }
 
-  try {
-    await writePluginFile(dir, outcome.pluginId, pick.bytes);
-    // 告诉宿主磁盘名 —— 停用 / 移除按它寻址（用户选的文件可以叫别的名字）。
-    host.markPersisted(outcome.pluginId, pluginFileName(outcome.pluginId));
-    appState.flash(tr('pl.flash.imported', { name: label }), 'success');
-  } catch (e) {
+  if (writeErr !== null) {
     // 「能用但没存住」比「把用户刚看到的效果收回去」是更好的一种失败。
-    appState.flash(tr('pl.flash.writeFailed', { name: label, detail: errText(e) }), 'error');
+    appState.flash(tr('pl.flash.writeFailed', { name: label, detail: errText(writeErr) }), 'error');
+    return;
+  }
+  appState.flash(tr('pl.flash.imported', { name: label }), 'success');
+}
+
+/** 将全局插件显式同步（拷贝并重载）到当前工程。 */
+export async function syncPluginFromGlobal(pluginId: string): Promise<void> {
+  const info = appState.plugins.get(pluginId);
+  const label = info?.name ?? pluginId;
+  try {
+    const ok = await appState.plugins.syncGlobalToProject(
+      pluginId,
+      appState.activeProjectId,
+      appState.projectDir,
+    );
+    if (ok) appState.flash(tr('pl.flash.synced', { name: label }), 'success');
+    else appState.flash(tr('pl.flash.syncFailed', { name: label, detail: 'failed' }), 'error');
+  } catch (e) {
+    appState.flash(tr('pl.flash.syncFailed', { name: label, detail: errText(e) }), 'error');
   }
 }
 
 /** 移除一个插件：注册表 + 记录 + 磁盘文件。 */
-export async function removePlugin(pluginId: string): Promise<void> {
-  const info = appState.plugins.get(pluginId);
+export async function removePlugin(pluginId: string, scope?: PluginScope): Promise<void> {
+  const info = scope === 'global' ? appState.plugins.getGlobal(pluginId) : appState.plugins.get(pluginId);
   const label = info?.name ?? pluginId;
-  await appState.plugins.remove(pluginId, appState.projectDir);
+  const targetScope = scope ?? info?.scope ?? 'project';
+  if (targetScope === 'global') {
+    const gdir = await openGlobalPluginsDir();
+    await appState.plugins.removeGlobal(pluginId, gdir);
+  } else {
+    await appState.plugins.remove(pluginId, appState.projectDir, 'project');
+  }
   appState.flash(tr('pl.flash.removed', { name: label }), 'success');
 }
 
 /** 启用 / 停用。停用只改文件扩展名，不删文件（见 host.disable 的理由）。 */
-export async function setPluginEnabled(pluginId: string, enabled: boolean): Promise<void> {
-  const info = appState.plugins.get(pluginId);
+export async function setPluginEnabled(pluginId: string, enabled: boolean, scope?: PluginScope): Promise<void> {
+  const info = scope === 'global' ? appState.plugins.getGlobal(pluginId) : appState.plugins.get(pluginId);
   const label = info?.name ?? pluginId;
+  const targetScope = scope ?? info?.scope ?? 'project';
   try {
-    if (enabled) await appState.plugins.enable(pluginId, appState.projectDir);
-    else await appState.plugins.disable(pluginId, appState.projectDir);
+    if (targetScope === 'global') {
+      const gdir = await openGlobalPluginsDir();
+      if (enabled) await appState.plugins.enableGlobal(pluginId, gdir);
+      else await appState.plugins.disableGlobal(pluginId, gdir);
+    } else {
+      if (enabled) await appState.plugins.enable(pluginId, appState.projectDir, 'project');
+      else await appState.plugins.disable(pluginId, appState.projectDir, 'project');
+    }
   } catch (e) {
     // 改名失败时宿主保持原状态；界面必须说「没改成」，不能报成功。
     appState.flash(

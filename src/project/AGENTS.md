@@ -21,7 +21,10 @@
 ├── analysis/           可重算的离线分析缓存（音频波形 / BPM / 拍网格）
 ├── plugins/            这个工程挂的插件（一个插件 = 一个 .js）；`<id>.state.json` 是它自己的
 │                       小型状态（256 KB 上限、防抖 500 ms、移除插件时连带删），见
-│                       `src/plugins/AGENTS.md`
+│                       `src/plugins/AGENTS.md`。v5 起另有应用级全局插件目录（浏览器 OPFS
+│                       `global-plugins/`、桌面壳受保护根 `userData/plugins`），由
+│                       `project/global-plugins.ts` 解析；手动保存/另存为自动拷入工程引用的
+│                       全局画面插件，`.artmatic` 打包维持不打入可执行 JS（仅报 `referencedPlugins`）。
 ├── agent/sessions/     Agent 对话历史（一个会话 = 一个 <id>.json），见 `agent-history.ts`
 ├── agent/images/       Agent 渲染图片的持久化副本（`artmatic-image://<id>`），见 `agent-images.ts`
 ├── agent/project.md    Agent 的长期笔记（进度 / 色板 / 视觉约定 / 坑），见 `agent-memo.ts`

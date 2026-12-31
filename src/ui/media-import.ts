@@ -44,6 +44,7 @@ import { getLimits, mbToBytes } from '../core/capacity';
 import { formatBytes } from '../core/format';
 import { MAX_AGENT_IMPORT_BYTES, type ImportMediaOutcome, type ImportMediaRequest } from '../agent/types';
 import { appState } from './app-state.svelte';
+import { handlePluginImportFile } from './plugins/plugin-import.svelte';
 import { insertAssetClip, kindOfFile, type PoolItem, type PoolKind } from './media-pool';
 import { tr } from '../i18n/index.svelte';
 
@@ -594,14 +595,14 @@ export async function importFiles(
     const done = await importOne(files[i]!, paths[i] ?? null, { ...target, start });
     if (!done) continue;
     ok += 1;
-    if (done !== 'subtitle' && done.end !== null) start = done.end;
+    if (done !== 'subtitle' && done !== 'plugin' && done.end !== null) start = done.end;
   }
 
   return ok;
 }
 
-/** `importOne` 的三种结果：落成素材 / 落成字幕轨 / 什么都没发生。 */
-export type ImportOutcome = ImportedFile | 'subtitle' | null;
+/** `importOne` 的四种结果：落成素材 / 落成字幕轨 / 交由插件导入器 / 什么都没发生。 */
+export type ImportOutcome = ImportedFile | 'subtitle' | 'plugin' | null;
 
 /**
  * 落下一个文件。`importFiles` 与 Agent 的 `import_media` 共用这一份 —— 两条
@@ -622,6 +623,7 @@ export async function importOne(
   }
   const kind = kindOfFile(file.name, file.type);
   if (!kind) {
+    if (await handlePluginImportFile(file)) return 'plugin';
     appState.flash(tr('err.file.unsupported', { name: file.name }), 'error');
     return null;
   }
@@ -768,6 +770,13 @@ function settled(done: ImportOutcome, name: string, before?: Set<string>): Impor
       ok: false,
       code: 'invalid-argument',
       message: tr('agent.media.importSubtitle', { name }),
+    };
+  }
+  if (done === 'plugin') {
+    return {
+      ok: false,
+      code: 'invalid-argument',
+      message: tr('agent.media.importBadFile', { name }),
     };
   }
   if (!done) {

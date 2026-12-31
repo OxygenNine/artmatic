@@ -1201,8 +1201,8 @@ export const AGENT_TOOLS: ToolSpec[] = [
       'one-frame trial run; if ok is false, fix the code with set_three_code before doing anything else.',
     params: [
       req('trackId', 'string', 'Visual track id.'),
-      req('kind', 'string', 'solid | algo | image | video | text | subtitle | three', {
-        enum: ['solid', 'algo', 'image', 'video', 'text', 'subtitle', 'three', 'layout'],
+      req('kind', 'string', 'solid | algo | image | video | text | subtitle | three | audio', {
+        enum: ['solid', 'algo', 'image', 'video', 'text', 'subtitle', 'three', 'layout', 'audio'],
       }),
       req('start', 'number', 'Start time in seconds.'),
       req('end', 'number', 'End time in seconds (> start).'),
@@ -1211,8 +1211,8 @@ export const AGENT_TOOLS: ToolSpec[] = [
       p('generator', 'string', 'Generator id (kind=algo).'),
       p('params', 'scalars', 'Generator parameters (kind=algo); param values (kind=three, keys from params()).'),
       p('color', 'string', 'Hex color (kind=solid).'),
-      p('assetId', 'string', 'Asset id (kind=image | video).'),
-      p('srcIn', 'number', 'Source offset in seconds (kind=video).'),
+      p('assetId', 'string', 'Asset id (kind=image | video | audio).'),
+      p('srcIn', 'number', 'Source offset in seconds (kind=video | audio).'),
       p('speed', 'number', 'Playback speed (kind=video).'),
       p('doc', 'json', 'Typography document (kind=text). Omit for a blank document.'),
       p('text', 'string', 'Subtitle text, one or more lines (kind=subtitle). Required, non-empty.'),
@@ -2695,15 +2695,18 @@ export const AGENT_TOOLS: ToolSpec[] = [
   {
     name: 'plugin_install',
     description:
-      'Write the tried plugin into the project plugins/ directory. Requires explicit user approval: ' +
-      'without it this returns code=needs-approval and the panel asks the user.',
-    params: [req('pluginId', 'string', 'Plugin id from plugin_try.')],
+      'Write the tried plugin into the project plugins/ directory (or global plugin store when scope:"global"). ' +
+      'Requires explicit user approval: without it this returns code=needs-approval and the panel asks the user.',
+    params: [
+      req('pluginId', 'string', 'Plugin id from plugin_try.'),
+      p('scope', 'string', 'project (default) | global', { enum: ['project', 'global'] }),
+    ],
     writes: false,
   },
   {
     name: 'plugin_list',
-    description: 'Installed plugins with status, counts, issues and whether a draft exists.',
-    params: [],
+    description: 'Installed plugins with status, scope, permissions, counts, issues and whether a draft exists.',
+    params: [p('scope', 'string', 'project (default) | global', { enum: ['project', 'global'] })],
     writes: false,
   },
   {
@@ -2714,8 +2717,11 @@ export const AGENT_TOOLS: ToolSpec[] = [
   },
   {
     name: 'plugin_remove',
-    description: 'Unregister a plugin and delete its file from the project directory.',
-    params: [req('pluginId', 'string', 'Plugin id.')],
+    description: 'Unregister a plugin and delete its file from the project (or global) plugin directory.',
+    params: [
+      req('pluginId', 'string', 'Plugin id.'),
+      p('scope', 'string', 'project (default) | global', { enum: ['project', 'global'] }),
+    ],
     writes: false,
   },
   {
@@ -2756,6 +2762,33 @@ export const AGENT_TOOLS: ToolSpec[] = [
       req('pluginId', 'string', 'Plugin id.'),
       req('actionId', 'string', 'Action id from plugin_ui list.'),
       p('args', 'json', 'Action arguments keyed by param name.'),
+    ],
+    writes: true,
+  },
+  {
+    name: 'plugin_export_preflight',
+    description:
+      'Run a plugin exporter preflight check (read-only compatibility warnings and estimated files/bytes). ' +
+      'Final export disk write stays a user-triggered shell action.',
+    params: [
+      req('pluginId', 'string', 'Plugin id.'),
+      req('exporterId', 'string', 'Exporter id from plugin_ui list.'),
+      p('args', 'json', 'Exporter arguments keyed by param name.'),
+    ],
+    writes: false,
+  },
+  {
+    name: 'plugin_import',
+    description:
+      'Run a plugin importer (manifest v5) wrapped in an atomic transaction. Pass file text/base64 ' +
+      'content and filename; omitted params use defaultValue and unknown keys are rejected.',
+    params: [
+      req('pluginId', 'string', 'Plugin id.'),
+      req('importerId', 'string', 'Importer id from plugin_ui list.'),
+      req('filename', 'string', 'Logical file name including extension.'),
+      p('content', 'string', 'File content (utf8 text or base64).'),
+      p('encoding', 'string', 'utf8 (default) | base64', { enum: ['utf8', 'base64'] }),
+      p('args', 'json', 'Importer arguments keyed by param name.'),
     ],
     writes: true,
   },

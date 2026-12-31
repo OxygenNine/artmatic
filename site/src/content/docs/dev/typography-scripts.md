@@ -2,7 +2,7 @@
 title: 排版脚本与插件钩子
 description: doc.scripts 的求值顺序、回滚日志、缓存键、三种文档钩子与 Agent 可达面。
 sidebar:
-  order: 11
+  order: 12
 ---
 
 ## 1. 这是什么

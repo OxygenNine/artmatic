@@ -25,6 +25,10 @@ const tr = (key: MessageKey, vars?: MessageVars): string => interpolate(zh[key] 
 function plugin(overrides: Partial<LoadedPlugin> = {}): LoadedPlugin {
   return {
     id: 'demo',
+    scope: 'project',
+    apiVersion: 4,
+    permissions: [],
+    sourceKey: null,
     name: '演示插件',
     author: null,
     version: null,
@@ -35,9 +39,13 @@ function plugin(overrides: Partial<LoadedPlugin> = {}): LoadedPlugin {
     effectCount: 1,
     generatorCount: 0,
     hookCount: 0,
+    exporterCount: 0,
+    importerCount: 0,
     three: [],
     panels: [],
     actions: [],
+    exporters: [],
+    importers: [],
     activated: true,
     issues: [],
     failure: null,
@@ -147,6 +155,12 @@ describe('问题码 → 句子：一个都不能漏', () => {
     'panel-failed',
     'action-failed',
     'activate-failed',
+    'bad-permission',
+    'missing-permission',
+    'bad-exporter',
+    'bad-importer',
+    'exporter-failed',
+    'importer-failed',
   ];
 
   it('每个码都翻得出句子，且不是键名、不留占位符', () => {

@@ -1621,12 +1621,17 @@ export interface AgentPluginHost {
   ): Promise<{ pluginId: string; ok: boolean; issues: PluginIssueView[] }>;
   get(pluginId: string): AgentLoadedPlugin | null;
   list(): AgentLoadedPlugin[];
+  listGlobal?(): AgentLoadedPlugin[];
+  importGlobalBytes?(
+    fileName: string,
+    bytes: Uint8Array,
+  ): Promise<{ pluginId: string; ok: boolean; issues: PluginIssueView[] }>;
   /**
    * 插件提供的 three 代码（引用型片段的解析口）。
    * null = 没这个插件 / 被停用 / 没这个程序。
    */
   threeCode?(pluginId: string, name: string): string | null;
-  markPersisted(pluginId: string, fileName: string): void;
+  markPersisted(pluginId: string, fileName: string, scope?: 'global' | 'project'): void;
   installedIds?(): Set<string>;
   /**
    * 等着色器校验跑完（可选：没有预览时永远不会跑）。
@@ -1647,6 +1652,22 @@ export interface AgentPluginHost {
     args: unknown,
     projectKey: string,
   ): Promise<AgentPluginActionResult>;
+  runExporterPreflight?(
+    pluginId: string,
+    exporterId: string,
+    args: unknown,
+    projectKey: string,
+  ): Promise<
+    | { ok: true; preflight: { warnings: { code: string; message: string; clipId?: string }[]; estimatedBytes?: number; estimatedFiles?: number } }
+    | { ok: false; detail: string }
+  >;
+  runImporter?(
+    pluginId: string,
+    importerId: string,
+    file: File,
+    args: unknown,
+    projectKey: string,
+  ): Promise<AgentPluginActionResult>;
 }
 
 export interface AgentPluginPanelView {
@@ -1660,19 +1681,43 @@ export interface AgentPluginPanelView {
   side: 'left' | 'right';
 }
 
+export interface AgentPluginActionParamView {
+  key: string;
+  label: string;
+  type: 'range' | 'select' | 'checkbox' | 'color' | 'text' | 'asset' | 'clip' | 'track';
+  defaultValue: string | number | boolean;
+  min?: number;
+  max?: number;
+  options?: { value: string; label: string }[];
+  kind?: string;
+  sourceType?: string;
+  required?: boolean;
+}
+
 export interface AgentPluginActionView {
   id: string;
   name: string;
   desc: string | null;
-  params: {
-    key: string;
-    label: string;
-    type: 'range' | 'select' | 'checkbox' | 'color' | 'text';
-    defaultValue: string | number | boolean;
-    min?: number;
-    max?: number;
-    options?: { value: string; label: string }[];
-  }[];
+  params: AgentPluginActionParamView[];
+}
+
+export interface AgentPluginExporterView {
+  id: string;
+  name: string;
+  desc: string | null;
+  extensions: string[];
+  outputModes: ('file' | 'zip' | 'directory')[];
+  hasPreflight: boolean;
+  params: AgentPluginActionParamView[];
+}
+
+export interface AgentPluginImporterView {
+  id: string;
+  name: string;
+  desc: string | null;
+  extensions: string[];
+  params: AgentPluginActionParamView[];
+  targetProject?: boolean;
 }
 
 export type AgentPluginActionResult =
@@ -1703,6 +1748,8 @@ export interface PluginUiCapability {
   enabled: boolean;
   panels: AgentPluginPanelView[];
   actions: AgentPluginActionView[];
+  exporters?: AgentPluginExporterView[];
+  importers?: AgentPluginImporterView[];
 }
 
 export interface PluginIssueView {
@@ -1713,6 +1760,9 @@ export interface PluginIssueView {
 
 export interface AgentLoadedPlugin {
   id: string;
+  scope?: 'global' | 'project';
+  apiVersion?: number;
+  permissions?: string[];
   name: string | null;
   author?: string | null;
   version?: string | null;
@@ -1727,6 +1777,9 @@ export interface AgentLoadedPlugin {
   /** 面板与动作（apiVersion 3）。 */
   panels?: AgentPluginPanelView[];
   actions?: AgentPluginActionView[];
+  /** 导出器与导入器（apiVersion 5）。 */
+  exporters?: AgentPluginExporterView[];
+  importers?: AgentPluginImporterView[];
   /** three 代码池（apiVersion 4）。只给名字，代码走 `plugin_view`。 */
   three?: { name: string; label: string; desc: string | null }[];
   /** 有没有至少一个实例激活成功（v3）。 */
@@ -1770,6 +1823,9 @@ export interface PluginTryResult {
 
 export interface PluginInfoView {
   id: string;
+  scope?: 'global' | 'project';
+  apiVersion?: number;
+  permissions?: string[];
   name: string | null;
   enabled: boolean;
   status: AgentLoadedPlugin['status'];
@@ -2143,10 +2199,12 @@ export interface ControlContext {
    * 返回 false = 没有工程目录（只能本次会话内存可用）。
    */
   persistPlugin?: (pluginId: string, source: string) => Promise<boolean>;
+  persistGlobalPlugin?: (pluginId: string, source: string) => Promise<boolean>;
   /** 从注册表卸载（不删磁盘文件）。 */
   unloadPlugin?: (pluginId: string) => Promise<void>;
   /** 彻底移除：注册表 + 记录 + 磁盘文件。 */
   removePlugin?: (pluginId: string) => Promise<void>;
+  removeGlobalPlugin?: (pluginId: string) => Promise<void>;
   /**
    * 读一个**已安装**插件的源码（`plugin_view` / `plugin_edit` / `plugin_check`
    * 的只读来源）。返回 null = 没有这条记录 / 只在内存里 / 文件读不到。

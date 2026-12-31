@@ -157,7 +157,7 @@ import { clearMusicMaps, musicMapFor, pickAnalysisClip } from '../audio/music-st
 import { drawMusicMap, layoutMusicMap, MAP_COLORS } from './music-map-draw';
 import { createTypographyDocument } from '../typography/document';
 import type { TrackKey } from '../typography/animation-tracks';
-import { makeEffectClip, makeSourceClip, type EffectClipInput, type SourceClipInput } from './clip-factory';
+import { makeAudioClip, makeEffectClip, makeSourceClip, type EffectClipInput, type SourceClipInput } from './clip-factory';
 import { compileThreeCode, coerceThreeValue, readThreeParams, THREE_CODE_MAX_CHARS } from '../three/code';
 import { resolveThreeCode, threeRefOf } from '../three/ref';
 import { grepSource, viewSource } from './plugin-text';
@@ -820,7 +820,7 @@ export interface AgentControlPlane {
   ): Promise<ControlResult<{ changed: boolean; enabled: boolean; name: string; muted: boolean | null }>>;
   addClip(
     trackId: string,
-    input: SourceClipInput,
+    input: SourceClipInput | (Omit<SourceClipInput, 'kind'> & { kind: 'audio' }),
     profile?: AgentProfileId,
   ): Promise<ControlResult<{ clipId: string; start: number; end: number; three?: ThreeProbeView }>>;
   addEffectClip(trackId: string, input: EffectClipInput): Promise<ControlResult<{ clipId: string }>>;
@@ -1547,6 +1547,7 @@ export interface AgentControlPlane {
     pluginId: string,
     confirm?: boolean,
     profile?: AgentProfileId,
+    scope?: 'project' | 'global',
   ): Promise<
     ControlResult<{
       pluginId: string;
@@ -1558,9 +1559,12 @@ export interface AgentControlPlane {
       three: string[];
     }>
   >;
-  pluginList(): Promise<ControlResult<{ plugins: PluginInfoView[] }>>;
+  pluginList(scope?: 'project' | 'global'): Promise<ControlResult<{ plugins: PluginInfoView[] }>>;
   pluginDiscard(pluginId: string): Promise<ControlResult<{ discarded: boolean; stillInstalled: boolean }>>;
-  pluginRemove(pluginId: string): Promise<ControlResult<{ removed: boolean }>>;
+  pluginRemove(
+    pluginId: string,
+    scope?: 'project' | 'global',
+  ): Promise<ControlResult<{ removed: boolean }>>;
   /**
    * 面板审批卡用：拿要执行的源码（用户要能看一眼自己批准了什么）。
    *
@@ -1593,6 +1597,25 @@ export interface AgentControlPlane {
     actionId: string,
     args?: Record<string, unknown>,
   ): Promise<ControlResult<{ value: unknown; truncated: boolean }>>;
+  pluginExportPreflight(
+    pluginId: string,
+    exporterId: string,
+    args?: Record<string, unknown>,
+  ): Promise<
+    ControlResult<{
+      warnings: { code: string; message: string; clipId?: string }[];
+      estimatedBytes?: number;
+      estimatedFiles?: number;
+    }>
+  >;
+  pluginImport(input: {
+    pluginId: string;
+    importerId: string;
+    filename: string;
+    content: string;
+    encoding?: 'utf8' | 'base64';
+    args?: Record<string, unknown>;
+  }): Promise<ControlResult<{ value: unknown; truncated: boolean }>>;
 }
 
 /* ------------------------------------------------------------- 实现 */
@@ -2682,6 +2705,38 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         const prof = profile ?? 'full';
         const track = store.track(trackId);
         if (!track) throw new ControlFailure('not-found', tr('agent.track.notFound', { id: trackId }));
+        if ((input as { kind?: string }).kind === 'audio') {
+          if (track.kind !== 'audio') {
+            throw new ControlFailure('invalid-argument', tr('agent.track.cannotHost', { id: trackId, kind: 'audio' }));
+          }
+          const assetId = String(input.assetId ?? '');
+          const asset = store.project.assets[assetId];
+          if (!asset) {
+            throw new ControlFailure('not-found', tr('agent.asset.notFound', { id: assetId }), { assetId });
+          }
+          if (asset.kind !== 'audio' && !(asset.kind === 'video' && asset.hasAudio !== false)) {
+            throw new ControlFailure('invalid-argument', tr('agent.clip.needAsset', { kind: 'audio' }), { assetId });
+          }
+          const audioClip = makeAudioClip({
+            start: input.start,
+            end: input.end,
+            assetId,
+            ...(input.id !== undefined ? { id: input.id } : {}),
+            ...(input.label !== undefined ? { label: input.label } : {}),
+            ...(input.srcIn !== undefined ? { srcIn: input.srcIn } : {}),
+            ...(input.fadeSec !== undefined ? { fadeSec: input.fadeSec } : {}),
+            ...(input.curves !== undefined ? { curves: input.curves } : {}),
+          });
+          store.addClip(trackId, audioClip);
+          const placed = store.findClip(audioClip.id);
+          if (!placed) {
+            throw new ControlFailure('conflict', tr('agent.place.addFailed', { id: trackId }), {
+              start: audioClip.start,
+              end: audioClip.end,
+            });
+          }
+          return { clipId: audioClip.id, start: placed.clip.start, end: placed.clip.end };
+        }
         if (track.kind === 'audio') {
           throw new ControlFailure('invalid-argument', tr('agent.track.audioOnlyAudio'));
         }
@@ -2698,7 +2753,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
             { profile: prof, validIds: kinds },
           );
         }
-        const spec = validateSourceInput(store, input);
+        const spec = validateSourceInput(store, input as SourceClipInput);
         const clip = makeSourceClip(spec);
         store.addClip(trackId, clip);
         const placed = store.findClip(clip.id);
@@ -7093,6 +7148,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
     | 'openPluginPanel'
     | 'closePluginPanel'
     | 'invokePluginAction'
+    | 'pluginExportPreflight'
+    | 'pluginImport'
   > = {
     async pluginTry(input, profile) {
       return run(async () => {
@@ -7170,7 +7227,7 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       );
     },
 
-    async pluginInstall(pluginId, confirm, profile) {
+    async pluginInstall(pluginId, confirm, profile, scope) {
       return run(() => {
         assertHomeOnly('plugin_install');
         return installPlugin({
@@ -7178,15 +7235,23 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
           drafts: pluginDrafts,
           projectKey: ctx.getProjectKey?.() ?? null,
           persist: ctx.persistPlugin ?? null,
+          persistGlobal: ctx.persistGlobalPlugin ?? null,
           pluginId,
           profile: profile ?? 'full',
           confirm: confirm === true,
+          scope: scope === 'global' ? 'global' : 'project',
         });
       });
     },
 
-    async pluginList() {
-      return run(() => ({ plugins: listPlugins(ctx.getPluginHost?.() ?? null, pluginDrafts) }));
+    async pluginList(scope) {
+      return run(() => ({
+        plugins: listPlugins(
+          ctx.getPluginHost?.() ?? null,
+          pluginDrafts,
+          scope === 'global' ? 'global' : 'project',
+        ),
+      }));
     },
 
     async pluginDiscard(pluginId) {
@@ -7200,14 +7265,16 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       );
     },
 
-    async pluginRemove(pluginId) {
+    async pluginRemove(pluginId, scope) {
       return run(() => {
         assertHomeOnly('plugin_remove');
         return removePlugin({
           host: ctx.getPluginHost?.() ?? null,
           drafts: pluginDrafts,
           remove: ctx.removePlugin ?? null,
+          removeGlobal: ctx.removeGlobalPlugin ?? null,
           pluginId,
+          scope: scope === 'global' ? 'global' : 'project',
         });
       });
     },
@@ -7266,6 +7333,53 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
         return { value: out.value, truncated: out.truncated };
       });
     },
+    async pluginExportPreflight(pluginId, exporterId, rawArgs) {
+      return run(async () => {
+        const host = ctx.getPluginHost?.() ?? null;
+        if (!host?.runExporterPreflight) {
+          throw new ControlFailure('unsupported', tr('agent.plugin.noHost'));
+        }
+        const projectKey = ctx.getProjectKey?.() ?? null;
+        if (!projectKey) throw new ControlFailure('no-project', tr('agent.plugin.noProject'));
+        const out = await host.runExporterPreflight(pluginId, exporterId, rawArgs ?? {}, projectKey);
+        if (!out.ok) {
+          throw new ControlFailure('unsupported', tr('agent.plugin.actionFailed', { action: exporterId, detail: out.detail }));
+        }
+        return out.preflight;
+      });
+    },
+    async pluginImport(input) {
+      return run(async () => {
+        const host = ctx.getPluginHost?.() ?? null;
+        if (!host?.runImporter) {
+          throw new ControlFailure('unsupported', tr('agent.plugin.noHost'));
+        }
+        const projectKey = ctx.getProjectKey?.() ?? null;
+        if (!projectKey) throw new ControlFailure('no-project', tr('agent.plugin.noProject'));
+        let bytes: Uint8Array;
+        if (input.encoding === 'base64') {
+          const bin = atob(input.content);
+          bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        } else {
+          bytes = new TextEncoder().encode(input.content);
+        }
+        const ab = new ArrayBuffer(bytes.byteLength);
+        new Uint8Array(ab).set(bytes);
+        const file = new File([ab], input.filename);
+        const out = await host.runImporter(
+          input.pluginId,
+          input.importerId,
+          file,
+          input.args ?? {},
+          projectKey,
+        );
+        if (!out.ok) {
+          throw new ControlFailure('unsupported', tr('agent.plugin.actionFailed', { action: input.importerId, detail: out.detail }));
+        }
+        return { value: out.value, truncated: out.truncated };
+      });
+    },
   };
 
   /* ------------------------------------------------------- 插件（v3）辅助 */
@@ -7286,6 +7400,8 @@ export function createControlPlane(ctx: ControlContext): AgentControlPlane {
       enabled: p.enabled,
       panels: p.panels ?? [],
       actions: p.actions ?? [],
+      exporters: p.exporters ?? [],
+      importers: p.importers ?? [],
     }));
   }
 

@@ -82,6 +82,8 @@ import { registerImageBytes, registerVideoMedia } from '../engine/media-assets';
 import { formatBytes } from '../core/format';
 import { buildPoolItems, clipsUsingAsset, isPoolKind } from './media-pool';
 import type { MediaPoolOp, MediaPoolSnapshot } from '../agent/types';
+import { writePluginFile } from '../project/plugins';
+import { referencedPluginIds } from '../plugins/missing';
 import { tr } from '../i18n/index.svelte';
 
 function msg(e: unknown): string {
@@ -505,7 +507,9 @@ async function openAt(
     // `transient: true` —— 这一次挂载只为让 `open` 钩子跑起来：此刻工程还没进
     // store，插件的 `activate(api)` 拿不到任何可用的 API（见 `PluginHost.hold`）。
     await appState.plugins.mountFromDirectory(dir, openHolder, { transient: true });
-    const hooked = runProjectDocHooks(res.project, 'open', { seed: res.project.seed });
+    const hooked = appState.plugins.withTypoHooksFor(openHolder, () =>
+      runProjectDocHooks(res.project, 'open', { seed: res.project.seed }),
+    );
 
     // 先把素材读回来，再登记 —— 读盘失败时不会在顶栏留下一个半成品 tab。
     const store = new ProjectStore(res.project);
@@ -864,9 +868,11 @@ async function writeTo(p: OpenProject, dir: FsDirHandle, key: string): Promise<b
      * store 与撤销栈一个字都不动。钩子失败时返回原工程，保存照常继续 ——
      * 插件不能因为自己写坏了就把用户的保存卡住。
      */
-    const hooked = runProjectDocHooks(p.store.project, 'save', {
-      seed: p.store.project.seed,
-    });
+    const hooked = appState.plugins.withTypoHooksFor(p.id, () =>
+      runProjectDocHooks(p.store.project, 'save', {
+        seed: p.store.project.seed,
+      }),
+    );
     const report = await saveProject({
       dir,
       project: hooked.project,
@@ -875,6 +881,30 @@ async function writeTo(p: OpenProject, dir: FsDirHandle, key: string): Promise<b
     });
     if (hooked.appliedHooks > 0) {
       appState.flash(tr('pl.hookSaved', { n: hooked.changedClips }), 'success');
+    }
+    /*
+     * 手动保存 / 另存为时：工程若引用了全局画面插件（effects / generators / three）
+     * 且工程 plugins/ 尚无副本，自动拷贝一份随工程落盘，保证自包含（不抬 schemaVersion）。
+     * 自动保存不走这里，.artmatic 打包也不打入可执行 JS。
+     */
+    const copiedPlugins: string[] = [];
+    for (const pid of referencedPluginIds(hooked.project)) {
+      if (!appState.plugins.isServedFromGlobal(pid, p.id)) continue;
+      const bytes = await appState.plugins.readGlobalBytes(pid);
+      if (!bytes) continue;
+      try {
+        await writePluginFile(dir, pid, bytes);
+        await appState.plugins.syncGlobalToProject(pid, p.id, dir);
+        copiedPlugins.push(pid);
+      } catch {
+        /* 拷贝失败不阻断工程本身保存 */
+      }
+    }
+    if (copiedPlugins.length > 0) {
+      appState.flash(
+        tr('pl.flash.autoCopied', { n: copiedPlugins.length, ids: copiedPlugins.join('、') }),
+        'info',
+      );
     }
 
     // 让素材仓记住「这些字节确实在 assets/ 里」：之后移除时才知道有没有文件可保留。

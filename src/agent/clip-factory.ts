@@ -13,7 +13,7 @@
  */
 
 import { defaultTransform, newId } from '../core/schema';
-import type { BlendMode, EffectClip, EffectInstance, SourceClip } from '../core/schema';
+import type { AudioClip, BlendMode, EffectClip, EffectInstance, SourceClip } from '../core/schema';
 import type { Curve } from '../core/curve';
 import {
   defaultSubtitleStyle,
@@ -199,6 +199,44 @@ export function makeSourceClip(input: SourceClipInput): SourceClip {
     ...(input.transitionIn ? { transitionIn: input.transitionIn } : {}),
     ...(input.transitionOut ? { transitionOut: input.transitionOut } : {}),
     ...(input.kind === 'video' && input.audio ? { audio: { ...input.audio } } : {}),
+  };
+}
+
+export interface AudioClipInput {
+  start: number;
+  end: number;
+  assetId: string;
+  id?: string;
+  label?: string;
+  srcIn?: number;
+  fadeSec?: number;
+  fadeIn?: number;
+  fadeOut?: number;
+  gainDb?: number;
+  curves?: Record<string, Curve>;
+}
+
+/** 造一个字段完整的 `AudioClip`（用于音频轨）。 */
+export function makeAudioClip(input: AudioClipInput): AudioClip {
+  checkSpan(input.start, input.end);
+  if (typeof input.assetId !== 'string' || !input.assetId.trim()) {
+    throw new ControlFailure('invalid-argument', tr('agent.clip.needAsset', { kind: 'audio' }));
+  }
+  const srcIn = input.srcIn !== undefined && Number.isFinite(input.srcIn) ? Math.max(0, input.srcIn) : 0;
+  const fadeSec = input.fadeSec !== undefined && Number.isFinite(input.fadeSec) ? Math.max(0, input.fadeSec) : 0;
+  return {
+    kind: 'audio',
+    id: input.id ?? newId(),
+    start: input.start,
+    end: input.end,
+    label: input.label ?? 'audio',
+    fadeSec,
+    curves: { ...(input.curves ?? {}) },
+    assetId: input.assetId,
+    srcIn,
+    ...(input.fadeIn !== undefined && Number.isFinite(input.fadeIn) && input.fadeIn > 0 ? { fadeIn: input.fadeIn } : {}),
+    ...(input.fadeOut !== undefined && Number.isFinite(input.fadeOut) && input.fadeOut > 0 ? { fadeOut: input.fadeOut } : {}),
+    ...(input.gainDb !== undefined && Number.isFinite(input.gainDb) && input.gainDb !== 0 ? { gainDb: input.gainDb } : {}),
   };
 }
 

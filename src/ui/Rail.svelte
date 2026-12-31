@@ -167,14 +167,13 @@
       disabled={noProject}
       onclick={() => appState.toggleModulatorPanel()}
     />
-    <!-- 插件是**工程级**的扩展（每个工程一套，随工程目录走）。 -->
+    <!-- 全局插件零工程时也可管理与导入，工程级面板按钮在管理弹窗内按有无工程启停。 -->
     <IconButton
       icon="puzzle"
       label={tr('pl.title')}
       tipText={tr('pl.open')}
       testid="rail-plugins"
       active={panel === 'plugins'}
-      disabled={noProject}
       onclick={() => (panel = 'plugins')}
     />
 

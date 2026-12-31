@@ -13,6 +13,8 @@
    * 仍然能拿 `document` / `window`（见 `plugins/AGENTS.md` 的安全边界）。
    */
   import { tr } from '../../i18n/index.svelte';
+  import { theme } from '../theme.svelte';
+  import { themeFamily } from '../tokens';
   import type { PluginApi, PluginPanelDef } from '../../plugins/api-types';
 
   interface Props {
@@ -48,6 +50,14 @@
 *, *::before, *::after { box-sizing: border-box; }
 `;
 
+  let schemeStyleEl: HTMLStyleElement | null = null;
+  const colorScheme = $derived(themeFamily(theme.spec.mode));
+
+  $effect(() => {
+    const scheme = colorScheme;
+    if (schemeStyleEl) schemeStyleEl.textContent = `:host { color-scheme: ${scheme}; }`;
+  });
+
   $effect(() => {
     const host = hostEl;
     if (!host) return;
@@ -61,6 +71,11 @@
     const style = document.createElement('style');
     style.textContent = BASE_CSS;
     shadow.append(style);
+
+    const schemeStyle = document.createElement('style');
+    schemeStyle.textContent = `:host { color-scheme: ${colorScheme}; }`;
+    schemeStyleEl = schemeStyle;
+    shadow.append(schemeStyle);
 
     const mount = document.createElement('div');
     mount.setAttribute('data-plugin-root', '');
@@ -78,6 +93,7 @@
     }
 
     return () => {
+      schemeStyleEl = null;
       try {
         cleanup?.();
       } catch {

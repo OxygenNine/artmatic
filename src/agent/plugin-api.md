@@ -7,23 +7,28 @@ the page realm, but execution happens later, inside the renderer).
 ```js
 export const plugin = {
   format: 'artmatic-plugin',
-  apiVersion: 4,
+  apiVersion: 5,
   id: 'my-plugin',                 // [a-z0-9][a-z0-9._-]*, <= 64
   name: 'My plugin',
   author: 'you', version: '1.0.0', license: 'MIT',
-  effects: [ /* see section 3 */ ],
-  generators: [ /* see section 4 */ ],
-  three: [ /* see section 4.2 */ ],
-  typography: { hooks: [ /* see section 6 */ ] },
+  permissions: [],                 // 'timeline:write' | 'typography:write' | 'export:fs' | 'import:file'
+  effects: [ /* effect defs */ ],
+  generators: [ /* realtime generator defs */ ],
+  three: [ /* three.js program pool */ ],
+  typography: { hooks: [ /* open / save / render hooks */ ] },
+  panels: [ /* Shadow DOM panels */ ],
+  actions: [ /* panel + Agent actions */ ],
+  exporters: [ /* custom exporters (needs export:fs) */ ],
+  importers: [ /* custom importers (needs import:file) */ ],
 };
 ```
 
-`apiVersion` is always `4` (3 and below are still accepted; `three` needs 4).
-`effects`, `generators`, `three`, `typography.hooks`, `panels`, `actions` may all
-be omitted, but at least one of them (or `activate`) must be present.
-Every `id` inside the arrays is **local**; the host exposes it as
-`"<plugin id>/<local id>"`. Use local ids inside the source, qualified ids when
-you call `artmatic_add_effect` / `artmatic_add_clip`.
+`apiVersion` is `5` for new plugins (v1–v4 remain accepted; `three` needs >= 4; `permissions`,
+`exporters`, `importers`, reference params, `api.transaction`, `api.assets`, and `api.eval` need 5).
+At least one extension entry or `activate` must be present.
+Every `id` across all extension arrays shares one **local** namespace and must be unique;
+the host exposes it as `"<plugin id>/<local id>"`. Use local ids inside the source, qualified ids
+when calling `artmatic_add_effect` / `artmatic_add_clip`.
 
 ## 2. Parameters (`params`)
 
@@ -468,8 +473,9 @@ host: an expensive shader compiles fine and only shows up as a stuttering editor
 
 ## 9. Minimal checklist before calling `plugin_try`
 
-- [ ] `format: 'artmatic-plugin'`, `apiVersion: 4`, lowercase `id`
-- [ ] at least one effect, generator, three program, typography hook, panel, action or `activate`
+- [ ] `format: 'artmatic-plugin'`, `apiVersion: 5` (v1–v4 still accepted), lowercase `id`
+- [ ] at least one effect, generator, three program, typography hook, panel, action, exporter, importer or `activate`
+- [ ] v5 plugins declare required `permissions` (`timeline:write`, `typography:write`, `export:fs`, `import:file`)
 - [ ] every `params[].key` is unique and (except the host-read `intRes`) matches
       a `u_<key>` used in `setUniforms`
 - [ ] fragment does **not** redeclare any uniform from the shared head
@@ -480,3 +486,45 @@ host: an expensive shader compiles fine and only shows up as a stuttering editor
 - [ ] no `Math.random()`, no `Date.now()`, no state kept between frames
 - [ ] 3D content exposes `intRes` with the lowest default (`'240'`)
 - [ ] `aa` only when the rendered frame needed it - and then `defaultValue: 'off'`
+
+## 10. API v5 additions
+
+- **`permissions`**: `['timeline:write', 'typography:write', 'export:fs', 'import:file']`.
+  Required for v5 write commands, `exporters[]` (`export:fs`), and `importers[]` (`import:file`).
+  Declarative only (not a JS sandbox).
+- **`api.transaction(label, fn)`**: savepoint-nested atomic transaction; rolls back cleanly on error.
+  Calling write commands or `api.transaction()` inside `api.on(...)` listeners throws.
+- **Reference params** (v5): `asset` (`kind?`), `clip` (`kind?`, `sourceType?`), `track` (`kind?`),
+  default `''`, optional `required`. Validated by `action-args.ts`.
+- **Assets & read-only helpers**: `api.assets.list()/meta(id)`, `api.assets.import(file | { name, data, mime? })` (requires `import:file`), `api.eval.curveAt/clipAt/typographyAt`,
+  `api.ui.theme()` + `api.on('theme', fn)`.
+- **`exporters[]`**: `{ id, name, desc?, extensions, outputModes?, params, preflight?, run(api, args, ctx) }`.
+  `outputModes` defaults to `['file']` (`'file' | 'zip' | 'directory'`). Host pre-opens the
+  save/directory picker inside the click gesture before entering `run`. `ctx` exposes `signal`,
+  `reportProgress`, `assets.readBlob`, `typography.rasterizeElement` (supports `opts.static` to strip animations/opacity/rotation/flip/camera), `eval`, `renderFrame`,
+  `renderVideo` (WebCodecs MP4 baking; returns `null` when unavailable), and `output`:
+  - `output.writeFile(name, data)` (`mode === 'file'`, name first)
+  - `output.writeZip(name, entries)` (`mode === 'zip'`, call once with all entries)
+  - `output.writeDirectory(entries)` (`mode === 'directory'`)
+- **`importers[]`**: `{ id, name, desc?, extensions, params, targetProject?, run(api, file, args) }`.
+  Built-in media/subtitle/font/project extensions are never hijacked. Runs inside `api.transaction()`.
+  When `targetProject: true` and a project is open, the import dialog asks whether to import into the
+  current project or create a new blank project first.
+- **Expanded write commands** (1:1 with Agent tools):
+  - Timeline (`timeline:write`): `set_params`, `set_clip_props`, `set_generator`, `add_track`,
+    `remove_track`, `add_clip` (also supports `kind: 'audio'` on audio tracks), `add_effect_clip`,
+    `remove_clip`, `move_clip`, `resize_clip`, `add_effect`, `remove_effect`, `set_curve`,
+    `set_beat_marks`, `edit_sections`, `set_project`, `set_transition`.
+  - Typography (`typography:write`): `typo_add_element`, `typo_add_elements`, `typo_update_element`,
+    `typo_update_elements`, `typo_remove_element`, `typo_set_canvas_size`, `typo_set_theme`,
+    `typo_set_animation`, `typo_set_camera`, `typo_set_camera_animation`, `typo_layout`,
+    `typo_reorder_element`.
+- **Shadow DOM semantic CSS token whitelist**:
+  `--surface-0`..`--surface-3`, `--surface-hover`, `--surface-active`,
+  `--text-primary`, `--text-secondary`, `--text-muted`, `--text-disabled`,
+  `--border`, `--border-strong`, `--border-control`, `--border-focus`,
+  `--accent`, `--accent-strong`, `--accent-weak`, `--accent-border`, `--accent-on`,
+  `--danger`, `--success`, `--warning`,
+  `--font-ui`, `--font-mono`, `--fs-xs`, `--fs-sm`, `--fs-md`,
+  `--radius-sm`, `--radius-md`, `--sp-1`..`--sp-6`.
+  `:host` automatically receives reactive `color-scheme: light | dark` from `themeFamily(mode)`.
