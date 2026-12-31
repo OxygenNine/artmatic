@@ -24,12 +24,13 @@ import {
   endpointFor,
   endpointTail,
   mergeHeaders,
+  resolveAuthHeaders,
 } from '../../src/agent/llm/providers/endpoint';
 import { providerOf } from '../../src/agent/llm/providers/registry';
 import { thinkingBudgetFor, thinkingParamsFor } from '../../src/agent/llm/providers/reasoning';
-import { protocolFor, ruleFor, thinkingPolicyFor } from '../../src/agent/llm/providers/routing';
+import { protocolFor, resolveProviderDef, ruleFor, thinkingPolicyFor } from '../../src/agent/llm/providers/routing';
 import { DEFAULT_LLM_CONFIG, type LlmConfig, type WireMessage } from '../../src/agent/llm/types';
-import { planTransports } from '../../src/agent/llm/transport';
+import { auxPlans, planTransports } from '../../src/agent/llm/transport';
 
 const config = (patch: Partial<LlmConfig> = {}): LlmConfig => ({
   ...DEFAULT_LLM_CONFIG,
@@ -104,24 +105,62 @@ describe('compat：默认值 / 嗅探 / 覆盖', () => {
 /* ---------------------------------------------------------------- 端点 */
 
 describe('端点：模板 / 查询串 / 网关分流', () => {
-  it('Azure：部署名在路径里，版本在查询串里，鉴权头是 api-key', () => {
+  it('Azure Classic 与 Foundry v1 模式分流', () => {
     const azure = providerOf('azure');
-    const tail = endpointTail(azure, 'my-deployment');
+    const classic = resolveProviderDef(azure, { endpointMode: 'classic', baseUrl: '' });
+    const tail = endpointTail(classic, 'my-deployment');
     expect(tail).toBe('/openai/deployments/my-deployment/chat/completions?api-version=2024-10-21');
-    expect(endpointFor('https://res.openai.azure.com/', azure, 'my-deployment')).toBe(
+    expect(endpointFor('https://res.openai.azure.com/', classic, 'my-deployment')).toBe(
       `https://res.openai.azure.com${tail}`,
     );
-    expect(authHeaders(azure.auth, 'k')).toEqual({ 'api-key': 'k' });
+    expect(authHeaders(classic.auth, 'k')).toEqual({ 'api-key': 'k' });
+
+    const foundry = resolveProviderDef(azure, { endpointMode: 'foundry', baseUrl: '' });
+    expect(endpointTail(foundry, 'gpt-6.1-terra')).toBe('/openai/v1/chat/completions');
+    expect(protocolFor(foundry, 'claude-sonnet-4-5')).toBe('anthropic');
+    expect(endpointTail(foundry, 'claude-sonnet-4-5')).toBe('/anthropic/v1/messages');
+    expect(
+      resolveAuthHeaders({ 'Content-Type': 'application/json' }, config({ apiKey: 'az-k' }), foundry, 'claude-sonnet-4-5'),
+    ).toMatchObject({
+      'x-api-key': 'az-k',
+      'anthropic-version': '2023-06-01',
+    });
   });
 
-  it('网关：按模型前缀切协议与子路径', () => {
+  it('网关：按模型前缀切协议与子路径（含 google-ai-studio 剥前缀）', () => {
     const cf = providerOf('cloudflare');
     expect(protocolFor(cf, 'anthropic/claude-sonnet-4-5')).toBe('anthropic');
     expect(endpointTail(cf, 'anthropic/claude-sonnet-4-5')).toBe('/anthropic/v1/messages');
+    expect(protocolFor(cf, 'google-ai-studio/gemini-4-argon')).toBe('gemini');
+    expect(endpointTail(cf, 'google-ai-studio/gemini-4-argon')).toBe(
+      '/google-ai-studio/v1beta/models/gemini-4-argon:streamGenerateContent?alt=sse',
+    );
     expect(endpointTail(cf, 'openai/gpt-5')).toBe('/openai/v1/chat/completions');
     expect(endpointTail(cf, 'workers-ai/@cf/moonshotai/kimi-k2')).toBe('/compat/chat/completions');
     // 未知前缀落回提供商默认协议，而不是静默变成 Anthropic。
     expect(protocolFor(cf, 'mystery-model')).toBe('openai');
+  });
+
+  it('Cloudflare 双凭证：按协议发送上游鉴权头并保留网关 Token', () => {
+    const cf = providerOf('cloudflare');
+    const c = config({
+      providerId: 'cloudflare',
+      apiKey: 'cf-tok',
+      fields: { upstreamApiKey: 'up-key' },
+    });
+    expect(resolveAuthHeaders({}, c, cf, 'openai/gpt-5')).toEqual({
+      'cf-aig-authorization': 'Bearer cf-tok',
+      Authorization: 'Bearer up-key',
+    });
+    expect(resolveAuthHeaders({}, c, cf, 'anthropic/claude-sonnet-4-5')).toMatchObject({
+      'cf-aig-authorization': 'Bearer cf-tok',
+      'x-api-key': 'up-key',
+      'anthropic-version': '2023-06-01',
+    });
+    expect(resolveAuthHeaders({}, c, cf, 'google-ai-studio/gemini-4-argon')).toEqual({
+      'cf-aig-authorization': 'Bearer cf-tok',
+      'x-goog-api-key': 'up-key',
+    });
   });
 
   it('模型规则可以覆盖整条端点（含 {model}）', () => {
@@ -231,16 +270,44 @@ function supplier(compat: Record<string, unknown>) {
 /* ---------------------------------------------------------------- 分流 */
 
 describe('传输计划跟着模型走', () => {
-  it('Azure 直连 URL 带部署名与版本；不代转', () => {
-    const azure = providerOf('azure');
+  it('Azure Classic 与 Foundry 模式：直连在前，代理在后且带 upstream', () => {
+    const azure = resolveProviderDef(providerOf('azure'), { endpointMode: 'classic', baseUrl: '' });
     const plans = planTransports(
       config({ providerId: 'azure', baseUrl: 'https://res.openai.azure.com', model: 'gpt-5-deploy' }),
       azure,
     );
-    expect(plans).toHaveLength(1);
+    expect(plans.map((p) => p.kind)).toEqual(['direct', 'proxy']);
     expect(plans[0]!.url).toBe(
       'https://res.openai.azure.com/openai/deployments/gpt-5-deploy/chat/completions?api-version=2024-10-21',
     );
+    expect(plans[1]!.upstream).toBe('https://res.openai.azure.com');
+  });
+
+  it('custom 切换 anthropic / gemini 协议后 planTransports 与 auxPlans 跟着变', () => {
+    const ant = resolveProviderDef(providerOf('custom'), { protocol: 'anthropic' });
+    const antPlans = planTransports(
+      config({ providerId: 'custom', baseUrl: 'https://gw.example.com/v1', model: 'claude-x', protocol: 'anthropic' }),
+      ant,
+    );
+    expect(antPlans[0]!.url).toBe('https://gw.example.com/v1/messages');
+    expect(antPlans[1]!.url).toBe('/__llm/custom/messages');
+
+    const gem = resolveProviderDef(providerOf('custom'), { protocol: 'gemini' });
+    const gemPlans = planTransports(
+      config({ providerId: 'custom', baseUrl: 'https://gw.example.com/v1beta', model: 'gemini-x', protocol: 'gemini' }),
+      gem,
+    );
+    expect(gemPlans[0]!.url).toBe('https://gw.example.com/v1beta/models/gemini-x:streamGenerateContent?alt=sse');
+    const gemAux = auxPlans(
+      config({ providerId: 'custom', baseUrl: 'https://gw.example.com/v1beta', protocol: 'gemini' }),
+      gem,
+      '/models?pageSize=100',
+    );
+    expect(gemAux[1]).toEqual({
+      kind: 'proxy',
+      url: '/__llm/custom/models?pageSize=100',
+      upstream: 'https://gw.example.com/v1beta',
+    });
   });
 
   it('网关：Claude 模型直连 /messages，GPT 模型直连 /chat/completions', () => {

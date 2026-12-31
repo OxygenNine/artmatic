@@ -614,21 +614,32 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
 分层：`transport`（fetch / SSE 取帧 / 直连降级）→ `protocol/*`（请求体 · 鉴权 ·
 流式归约）→ `session`（工具循环）→ `executor`（控制平面）。
 
-- **协议只有两种**：`openai`（Chat Completions）与 `anthropic`（Messages）。
+- **协议有三种**：`openai`（Chat Completions）、`anthropic`（Messages）与 `gemini`
+  （原生 `v1beta/models/{model}:streamGenerateContent?alt=sse`）。
   差异全部在 `providers/registry.ts` 的数据里，别在适配器里写
   `if (providerId === ...)` —— **`session.ts` 里一个 provider 分支都不许有**。
-- **一家可以有多种路由**：`ModelRule.protocol / pathPrefix / endpointPath` 让网关
-  （Cloudflare AI Gateway、自建 one-api / LiteLLM）按模型前缀切协议与子路径。
-  问「这个模型走哪条路」只问 `providers/routing.ts::protocolFor`（连带
-  `thinkingPolicyFor`）—— `transport.ts` 不许读 `def.protocol`。
+  `gemini` 原生端点必须原样回传 `thought: true` 与 `thoughtSignature`（`gemini-parts`）、
+  思考参数走 `generationConfig.thinkingConfig`、工具 schema 清洗掉 Gemini 不认的键
+  （`additionalProperties` / `$schema` / `default` / `const` / 数组型 `type`）。
+- **一家可以有多种路由与模式**：`ModelRule.protocol / pathPrefix / endpointPath / stripPrefix / auth / query`
+  让网关（Cloudflare AI Gateway、Microsoft Foundry / Azure）按模型前缀切协议、子路径、
+  鉴权与查询串；`custom` 另支持在三种协议间切换。`resolveProviderDef(def, config)` 是
+  派生有效定义的唯一入口，问「这个模型走哪条路」只问 `providers/routing.ts::protocolFor`
+  （连带 `thinkingPolicyFor`）—— `transport.ts` 不许读 `def.protocol`。
+- **结构化端点字段与双凭证**：资源级 / 网关类端点（Cloudflare / Microsoft Foundry / Azure）
+  通过声明式 `endpointFields` / `endpointModes` 在「访问」页实时拼接 `baseUrl` 并展示预览，
+  同时保留手动覆写完整 URL 的入口；标了 `secret: true` 的扩展字段（如 Cloudflare 的可选
+  `upstreamApiKey`）在 `sessionOnly` 落盘时与 `apiKey` 一并剥离。
 - **新增一家 = 注册表一条 + 一张 logo + 一个 i18n 键**；资源级端点（Azure /
   网关 / 自定义）把 `baseUrl` 留空并标 `baseUrlRequired: true`，由用户填。
   端点 / 思考形态 / 回传策略 / 方言 / 代理白名单 / UI 下拉全部由这条数据派生。
   自检：`tests/unit/agent-providers.test.ts` 的注册表守卫。
-- **`models` 是离线兜底，不是真源**：打开设置时会把 models.dev 的目录并到这些
-  预设前面（`providers/models-dev.ts` 解析 + `ui/agent/model-catalog.svelte.ts`
-  取一次缓存 24h）。新增一家必须在 `MODELS_DEV_SOURCE` 或 `MODELS_DEV_UNMAPPED`
-  里登记，否则那一家永远只显示快照 —— 而快照一定会腐烂（单测会红）。
+- **上游 `/models` 探测优先于 `models.dev` 与静态预设**：`providers/model-probe.ts`
+  统一解析 OpenAI / Anthropic / Gemini / 裸数组响应（Gemini `/models` 剥掉 `alt=sse` 与
+  `models/` 前缀，并按 `generateContent` 过滤）。`ui/agent/model-catalog.svelte.ts` 按
+  `(providerId, baseUrl, protocol, endpointMode)` 缓存 6h；探测成功时不截断为 16 条（下拉可搜索），
+  失败或未探测时回落到 `models.dev`（缓存 24h）+ 静态预设。新增一家必须在 `MODELS_DEV_SOURCE`
+  或 `MODELS_DEV_UNMAPPED` 里登记，否则单测会红。
 - **方言（`compat`）是数据，不是分支**：`maxTokensField` / `streamUsage` /
   `supportsReasoningEffort` / `requiresToolResultName` /
   `requiresAssistantAfterToolResult` / `temperature`。来源三层：默认 →
@@ -637,28 +648,29 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
   危害：多发一个端点不认的键（例如 `reasoning_effort`）= 400，而且只在
   「开了思考」的那一轮出现。
 - **鉴权 / 端点 / 头部也是数据**：`AuthSpec`（`bearer` / `anthropic` /
-  `{header, scheme}`）覆盖 Azure 的 `api-key` 与网关的 `cf-aig-authorization`；
-  `endpointPath` 支持 `{model}` 占位符，`query` 拼固定查询串（Azure 的
-  `api-version`）；头部叠加顺序是适配器默认 → provider → model，值为 `null`
-  表示**删掉**同名头。三个解析点都在 `providers/endpoint.ts`。
+  `{header, scheme}`）覆盖 Azure 的 `api-key`、Gemini 的 `x-goog-api-key` 与网关的
+  `cf-aig-authorization`；`endpointPath` 支持 `{model}` 占位符，`query` 拼固定查询串
+  （Azure 的 `api-version`、Gemini 的 `alt=sse`）；Cloudflare 可同时携带网关 Token 与
+  按协议派生头的上游 `upstreamApiKey`；头部叠加顺序是适配器默认 → provider → model，
+  值为 `null` 表示**删掉**同名头。解析点都在 `providers/endpoint.ts`。
 - **厂商独有参数走 `body` / `extraBody`**，顺序 provider → model → 请求级；
   三者都空时**一个键都不加**（DeepSeek 的 golden 字节基线靠这个）。
   不要为了一个参数在适配器里开分支。
 - **手写 SSE**（不引 SDK）：`delta.tool_calls[i].function.arguments` 是**分片**，
   按 `index` 累积再拼。Anthropic 的 `partial_json` / `signature` 同理，
-  且 `signature` 是**追加到块上**而不是拼进正文。
-- **思考参数有五形态**（`thinking` / `enable_thinking`+`thinking_budget` /
-  `reasoning_effort` / `reasoning.effort` / `thinking.budget_tokens`），
+  且 `signature` 是**追加到块上**而不是拼进正文；Gemini 的 `thoughtSignature` 随原 part 保留。
+- **思考参数有六形态**（`thinking` / `enable_thinking`+`thinking_budget` /
+  `reasoning_effort` / `reasoning.effort` / `thinking.budget_tokens` / `thinkingConfig`），
   翻译**只在** `providers/reasoning.ts::thinkingParamsFor`。UI 档位固定四档，
   不要把档位写成提示词。
 - **「关不掉思考」是模型级的**（GLM 5.3 / MiniMax M3）：传 `disabled` 直接 400。
   写在 `ModelRule.alwaysThinking` 上，UI 据此隐藏「关闭」档。
 - **思维链回传策略是 per-provider 的** `thinking.echo`：
-  `required`（DeepSeek 带 tools 漏传 = 400、Anthropic 的 signature 必须原样）、
-  `optional`、`never`（智谱明确不回传）。判据在适配器的 `serializeMessages`，
-  session 只管把 `reasoning_content` 与 `providerMeta` 写进历史。
+  `required`（DeepSeek 带 tools 漏传 = 400、Anthropic 的 signature 与 Gemini 的
+  `thoughtSignature` 必须原样）、`optional`、`never`（智谱明确不回传）。判据在适配器的
+  `serializeMessages`，session 只管把 `reasoning_content` 与 `providerMeta` 写进历史。
 - **`WireMessage` 是内部表示**，`providerMeta`（Anthropic 的 thinking 块、
-  OpenRouter 的 `reasoning_details`）**绝不上线**，任何序列化器都要剥掉它。
+  OpenRouter 的 `reasoning_details`、Gemini 的 `gemini-parts`）**绝不上线**，任何序列化器都要剥掉它。
 - **图片只能出现在 user 消息**。不支持图片的模型（`ModelRule.noImages`）要
   **跳过注入**，否则模型会凭空描述画面。截图在工具轮结束后以一条 user 消息注入。
 - **图片走 Files API 的 `file_id`，不走 base64**（`llm/files.ts`）。一张 640px 截图
@@ -677,8 +689,10 @@ user 回合的最后一个可缓存块**上（每轮往后移；旧消息字节�
 - 传输：**先直连**，在收到第一个字节之前失败才切 `<proxyPath>/<providerId>/<端点>`。
   `preferProxy` 按 provider 记忆。已经吐过字之后**不重试**（会重放半截回答）。
   OpenAI 官方端点拒绝带 `Origin` 的请求，`transport.browserDirect: false` 只走代理。
-  代理的转发目标取自注册表 —— 所以 `baseUrl` 由用户填的端点（Azure / 网关）
-  `transport.proxy: false`，填多了只会打到默认 host 而静默串家。
+  代理的转发目标取自注册表 —— 端点由用户填的 `custom`、`azure` 与 `cloudflare`
+  通过 `x-artmatic-upstream` 带目标给 `/__llm` 代理；其中 `azure` 与 `cloudflare`
+  受严格域名白名单限制（仅 `https:` 及各自官方域名），`/__llm` 同时保留查询串并
+  透传 `x-goog-api-key` / `api-key` / `cf-aig-authorization`。
 - **断线重连**（`transport.ts::shouldReconnect`）：`network` / `server` 且**一个字节
   都没收到**时，整轮候选路径（直连 + 代理）失败后再来，最多 4 次尝试、退避
   0.8 / 1.6 / 3.2 s、**无抖动**（单用户没有雪崩可防，随机只会让复现变难）。

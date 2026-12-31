@@ -302,8 +302,6 @@ test('自定义端点没有 CORS 时经 /__llm 转发（目标由请求头带）
     const key = page.getByTestId('agent-key');
     await key.fill('sk-local');
     await key.press('Tab');
-    // baseUrl 在「模型」那一页（与模型名 / 思考档位放一起），不在「接入」页。
-    await page.getByTestId('agent-settings-nav-model').click();
     const base = page.getByTestId('agent-base-url');
     await base.fill(`http://127.0.0.1:${port}/v1`);
     await base.press('Tab');
@@ -322,4 +320,143 @@ test('自定义端点没有 CORS 时经 /__llm 转发（目标由请求头带）
   } finally {
     server.close();
   }
+});
+
+test('上游 /models 探测 + 自定义 Anthropic Messages 与 Gemini 原生流式', async ({ page }) => {
+  const http = await import('node:http');
+  const hits: { method: string; url: string; apiKey?: string; googKey?: string }[] = [];
+  const server = http.createServer((req, res) => {
+    const url = req.url ?? '';
+    hits.push({
+      method: req.method ?? '',
+      url,
+      apiKey: typeof req.headers['x-api-key'] === 'string' ? req.headers['x-api-key'] : undefined,
+      googKey: typeof req.headers['x-goog-api-key'] === 'string' ? req.headers['x-goog-api-key'] : undefined,
+    });
+    res.setHeader('access-control-allow-origin', '*');
+    res.setHeader('access-control-allow-headers', '*');
+    res.setHeader('access-control-allow-methods', 'GET, POST, OPTIONS');
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204);
+      res.end();
+      return;
+    }
+    if (req.method === 'GET' && url.startsWith('/v1/models')) {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ data: [{ id: 'custom-claude-1' }] }));
+      return;
+    }
+    if (req.method === 'GET' && url.startsWith('/v1beta/models')) {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          models: [{ name: 'models/custom-gemini-1', supportedGenerationMethods: ['generateContent'] }],
+        }),
+      );
+      return;
+    }
+    if (req.method === 'POST' && url === '/v1/messages') {
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
+      res.write(`event: message_start\ndata: ${JSON.stringify({ type: 'message_start', message: { usage: { input_tokens: 5 } } })}\n\n`);
+      res.write(`event: content_block_start\ndata: ${JSON.stringify({ type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } })}\n\n`);
+      res.write(`event: content_block_delta\ndata: ${JSON.stringify({ type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Anthropic通了' } })}\n\n`);
+      res.write(`event: message_stop\ndata: ${JSON.stringify({ type: 'message_stop' })}\n\n`);
+      res.end();
+      return;
+    }
+    if (req.method === 'POST' && url.startsWith('/v1beta/models/custom-gemini-1:streamGenerateContent?alt=sse')) {
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store' });
+      res.write(
+        `data: ${JSON.stringify({
+          candidates: [{ content: { parts: [{ text: 'Gemini原生通了' }] }, finishReason: 'STOP' }],
+        })}\n\n`,
+      );
+      res.end();
+      return;
+    }
+    res.writeHead(404);
+    res.end('not found');
+  });
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', () => r()));
+  const port = (server.address() as { port: number }).port;
+
+  try {
+    await openPanel(page);
+    await page.getByTestId('agent-settings').click();
+    await page.getByTestId('agent-provider-custom').click();
+
+    // 1. 切换 custom 为 Anthropic Messages，探测 /v1/models 并发送对话
+    await page.getByTestId('agent-custom-protocol').click();
+    await page.getByTestId('agent-custom-protocol-opt-anthropic').click();
+    await page.getByTestId('agent-key').fill('ant-local');
+    await page.getByTestId('agent-key').press('Tab');
+    await page.getByTestId('agent-base-url').fill(`http://127.0.0.1:${port}/v1`);
+    await page.getByTestId('agent-base-url').press('Tab');
+    await page.getByTestId('agent-settings-nav-model').click();
+    await page.getByTestId('agent-probe-models').click();
+    await expect(page.getByTestId('agent-probe-status')).toContainText('1');
+    await page.getByTestId('agent-model').locator('.sel-arrow').click();
+    await page.getByTestId('agent-model-pop').getByText('custom-claude-1').click();
+    await page.getByTestId('agent-settings-done').click();
+
+    await page.getByTestId('agent-input').fill('hi anthropic');
+    await page.getByTestId('agent-send').click();
+    await expect(page.getByTestId('agent-stream')).toContainText('Anthropic通了', { timeout: 20_000 });
+    expect(hits.some((h) => h.url === '/v1/messages' && h.apiKey === 'ant-local')).toBe(true);
+
+    // 2. 切换 custom 为 Gemini 原生，探测 /v1beta/models 并发送对话
+    await page.getByTestId('agent-settings').click();
+    await page.getByTestId('agent-settings-nav-access').click();
+    await page.getByTestId('agent-custom-protocol').click();
+    await page.getByTestId('agent-custom-protocol-opt-gemini').click();
+    await page.getByTestId('agent-key').fill('goog-local');
+    await page.getByTestId('agent-key').press('Tab');
+    await page.getByTestId('agent-base-url').fill(`http://127.0.0.1:${port}/v1beta`);
+    await page.getByTestId('agent-base-url').press('Tab');
+    await page.getByTestId('agent-settings-nav-model').click();
+    await page.getByTestId('agent-probe-models').click();
+    await expect(page.getByTestId('agent-probe-status')).toContainText('1');
+    await page.getByTestId('agent-model').locator('.sel-arrow').click();
+    await page.getByTestId('agent-model-pop').getByText('custom-gemini-1').click();
+    await page.getByTestId('agent-settings-done').click();
+
+    await page.getByTestId('agent-input').fill('hi gemini');
+    await page.getByTestId('agent-send').click();
+    await expect(page.getByTestId('agent-stream')).toContainText('Gemini原生通了', { timeout: 20_000 });
+    expect(
+      hits.some(
+        (h) =>
+          h.url.startsWith('/v1beta/models/custom-gemini-1:streamGenerateContent?alt=sse') &&
+          h.googKey === 'goog-local',
+      ),
+    ).toBe(true);
+  } finally {
+    server.close();
+  }
+});
+
+test('Cloudflare 与 Microsoft Foundry / Azure 自动拼接完整端点预览', async ({ page }) => {
+  await openPanel(page);
+  await page.getByTestId('agent-settings').click();
+
+  // Cloudflare AI Gateway
+  await page.getByTestId('agent-provider-cloudflare').click();
+  await page.getByTestId('agent-field-accountId').fill('acc-42');
+  await page.getByTestId('agent-field-gatewayId').fill('artmatic-gw');
+  await expect(page.getByTestId('agent-assembled-url')).toHaveText(
+    'https://gateway.ai.cloudflare.com/v1/acc-42/artmatic-gw',
+  );
+
+  // Microsoft Foundry / Azure
+  await page.getByTestId('agent-provider-azure').click();
+  await page.getByTestId('agent-field-resourceName').fill('my-demo');
+  await expect(page.getByTestId('agent-assembled-url')).toHaveText(
+    'https://my-demo.services.ai.azure.com',
+  );
+  await page.getByTestId('agent-endpoint-mode').click();
+  await page.getByTestId('agent-endpoint-mode-opt-classic').click();
+  await expect(page.getByTestId('agent-assembled-url')).toHaveText(
+    'https://my-demo.openai.azure.com',
+  );
+  await expect(page.getByTestId('agent-field-apiVersion')).toBeVisible();
 });

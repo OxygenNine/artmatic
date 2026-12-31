@@ -18,7 +18,7 @@
  */
 
 import { toolParameters, type ToolSpec } from '../../tools';
-import { authHeaders, endpointFor, mergeHeaders } from '../providers/endpoint';
+import { effectiveModelName, endpointFor, resolveAuthHeaders } from '../providers/endpoint';
 import { classifyHttpError } from '../providers/errors';
 import { outputTokensFor, temperatureFor, thinkingParamsFor } from '../providers/reasoning';
 import { ruleFor, thinkingPolicyFor } from '../providers/routing';
@@ -323,7 +323,9 @@ export function buildAnthropicBody({ config, provider, messages, tools }: BuildB
   // 显式缓存：断点打在尾部（见 `markCacheBreakpoint` 的注释）。
   markCacheBreakpoint(payload.messages);
 
-  const body: Record<string, unknown> = { model: config.model };
+  const body: Record<string, unknown> = {
+    model: effectiveModelName(config.model, ruleFor(provider, config.model), 'anthropic'),
+  };
   if (payload.system) body.system = payload.system;
   body.max_tokens = outputTokensFor(provider, config) ?? 8_192;
   body.messages = payload.messages;
@@ -351,12 +353,7 @@ export const anthropicAdapter: ProtocolAdapter = {
   },
 
   headers(config: LlmConfig, def: ProviderDef, model: string): Record<string, string> {
-    return mergeHeaders(
-      { 'Content-Type': 'application/json' },
-      authHeaders(def.auth, config.apiKey),
-      def.headers,
-      ruleFor(def, model)?.headers,
-    );
+    return resolveAuthHeaders({ 'Content-Type': 'application/json' }, config, def, model);
   },
 
   buildBody: buildAnthropicBody,

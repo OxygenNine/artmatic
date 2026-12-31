@@ -11,7 +11,7 @@ import type { MessageKey } from '../../../i18n/locales';
 import type { ReasoningEffort } from '../types';
 import type { ProviderId } from './ids';
 
-export type ProtocolId = 'openai' | 'anthropic';
+export type ProtocolId = 'openai' | 'anthropic' | 'gemini';
 
 /**
  * 思考开关的原生形态。响应里读哪个字段是另一件事（`field`），两者刻意分开：
@@ -30,7 +30,9 @@ export type ReasoningStyle =
   /** `reasoning:{effort}`（OpenRouter） */
   | 'openrouter'
   /** `thinking:{type:'enabled',budget_tokens:N}`（Anthropic） */
-  | 'anthropic';
+  | 'anthropic'
+  /** `generationConfig.thinkingConfig`（Gemini 原生） */
+  | 'gemini';
 
 /** 响应里思维链所在的位置。 */
 export type ReasoningField =
@@ -38,6 +40,7 @@ export type ReasoningField =
   | 'reasoning'
   | 'reasoning_details'
   | 'thinking_blocks'
+  | 'gemini_parts'
   | 'none';
 
 /**
@@ -95,6 +98,12 @@ export interface ModelRule {
   pathPrefix?: string;
   /** 完整端点路径覆盖，可含 `{model}` 占位符。 */
   endpointPath?: string;
+  /** 替换 `{model}` 前是否剥掉 `prefix`（如 Cloudflare 的 `google-ai-studio/`）。 */
+  stripPrefix?: boolean;
+  /** 覆盖鉴权形态（如 Foundry 下 `claude-*` 走 Anthropic `x-api-key`）。 */
+  auth?: AuthSpec;
+  /** 附加 / 覆盖查询串（如 Gemini 原生的 `alt=sse`）。 */
+  query?: Readonly<Record<string, string>>;
   /** 覆盖思考策略（同一个网关下 Claude 与 GPT 的形态不同）。 */
   thinking?: ThinkingPolicy;
   /** 该模型独有的静态请求参数（厂商参数的数据化出口）。 */
@@ -167,21 +176,57 @@ export interface TransportPolicy {
   proxy: boolean;
 }
 
+/** 声明式结构化端点字段（Cloudflare Account/Gateway ID、Azure Resource Name 等）。 */
+export interface EndpointFieldDef {
+  key: string;
+  labelKey: MessageKey;
+  placeholder: string;
+  required?: boolean;
+  defaultValue?: string;
+  /** 敏感凭证（`sessionOnly` 落盘时一并剥离，UI 使用密码框）。 */
+  secret?: boolean;
+  /** 仅在这些 `endpointModes` 下显示；省略 = 所有模式均显示。 */
+  modes?: readonly string[];
+}
+
+/** 声明式端点模式（Microsoft Foundry v1 / Azure OpenAI 经典部署）。 */
+export interface EndpointModeDef {
+  id: string;
+  labelKey: MessageKey;
+  endpointPath?: string;
+  query?: Readonly<Record<string, string>>;
+  modelRules?: readonly ModelRule[];
+  modelsPath?: string;
+}
+
 export interface ProviderDef {
   id: ProviderId;
   /** i18n 键 `agent.provider.<id>`（品牌名进语言表，`src/` 不许有中文）。 */
   labelKey: MessageKey;
   group: 'cn' | 'intl' | 'custom';
   protocol: ProtocolId;
+  /** 允许用户在「访问」页切换协议（目前只有 `custom`）。 */
+  protocolSelectable?: boolean;
   /** 不带尾斜杠、不含端点路径。 */
   baseUrl: string;
-  /** `/chat/completions` 或 `/messages`。 */
+  /** `/chat/completions`、`/messages` 或 `/models/{model}:streamGenerateContent`。 */
   endpointPath: string;
   auth: AuthSpec;
+  /** 主密钥输入标签（缺省 = `agent.key`）。 */
+  keyLabelKey?: MessageKey;
+  /** 主密钥可留空（如 Cloudflare 仅填上游 Key 而不使用网关 Token）。 */
+  keyOptional?: boolean;
   /** 协议固定头（不含鉴权）。值为 `null` 时**删掉**同名默认头。 */
   headers?: Readonly<Record<string, string | null>>;
-  /** 固定查询串（Azure 的 `api-version` 这类）。 */
+  /** 固定查询串（Azure 的 `api-version`、Gemini 的 `alt=sse`）。 */
   query?: Readonly<Record<string, string>>;
+  /** 模型列表探测端点路径（缺省 `/models`）。 */
+  modelsPath?: string;
+  /** 结构化端点/凭证字段（用于自动拼接 `baseUrl`）。 */
+  endpointFields?: readonly EndpointFieldDef[];
+  /** 可选端点模式（如 Foundry v1 / Azure Classic）。 */
+  endpointModes?: readonly EndpointModeDef[];
+  defaultEndpointMode?: string;
   /** 请求体方言。与 `ModelRule.compat` 合并，后者优先。 */
   compat?: CompatOverrides;
   /** 这一家的固定请求参数（合并顺序在 thinking 之后，可被模型规则覆盖）。 */

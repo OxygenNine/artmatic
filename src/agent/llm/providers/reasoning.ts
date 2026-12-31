@@ -57,7 +57,9 @@ export function thinkingParamsFor(
   if (effort === 'off') {
     if (alwaysThinking(def, model)) {
       // 关不掉：不发开关（服务端默认就是开），budget 形态显式 true 保证别被默认关掉。
-      return policy.style === 'budget' ? { enable_thinking: true } : {};
+      if (policy.style === 'budget') return { enable_thinking: true };
+      if (policy.style === 'gemini') return { thinkingConfig: { includeThoughts: true } };
+      return {};
     }
     switch (policy.style) {
       case 'deepseek':
@@ -65,6 +67,8 @@ export function thinkingParamsFor(
         return { thinking: { type: 'disabled' } };
       case 'budget':
         return { enable_thinking: false };
+      case 'gemini':
+        return { thinkingConfig: { thinkingBudget: 0 } };
       default:
         return {};
     }
@@ -89,6 +93,13 @@ export function thinkingParamsFor(
       return { reasoning: { effort: level } };
     case 'anthropic':
       return { thinking: { type: 'enabled', budget_tokens: policy.budgets?.[effort] ?? 2_048 } };
+    case 'gemini': {
+      const budget = policy.budgets?.[effort];
+      if (budget !== undefined) return { thinkingConfig: { includeThoughts: true, thinkingBudget: budget } };
+      const mapped = policy.effortMap?.[effort];
+      if (mapped) return { thinkingConfig: { includeThoughts: true, thinkingLevel: mapped } };
+      return { thinkingConfig: { includeThoughts: true, thinkingBudget: 8_192 } };
+    }
   }
 }
 

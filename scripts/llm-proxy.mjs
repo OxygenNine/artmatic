@@ -9,8 +9,8 @@
  *  1. **只转发注册表里的 provider**，路径 `/__llm/<providerId>/<端点>`。
  *     转发目标取自路由表（由 `providers/registry.ts` 派生），不是请求里带的 URL ——
  *     所以这不是通用反代，也就没有「拿它去刷别家站点」的口子。
- *     **唯一例外是 `custom`**：端点本来就是用户填的，路由表里不可能有它，目标
- *     由 `UPSTREAM_HEADER` 带过来，只对这一家生效（其余 id 带头也没用）。
+ *     **例外是 `custom` 及带域名白名单的 `azure` / `cloudflare`**：端点由用户填或按资源名拼接，
+ *     目标由 `UPSTREAM_HEADER` 带过来，代理按各自白名单校验（其余 id 带头无效）。
  *  2. **不落 key、不写日志**：鉴权头从请求头原样透传，进程里不留副本。
  *  3. **三个宿主都挂**：Vite dev / preview（`vite.config.ts`，路由表直接从 TS 注册表取）
  *     与 npm 版的本地服务（`server/serve.mjs`，路由表读生成的 `server/llm-routes.json` ——
@@ -33,8 +33,17 @@ const DEFAULT_PREFIX = '/__llm';
  */
 export const UPSTREAM_HEADER = 'x-artmatic-upstream';
 
-/** 端点由用户填的那一家。只有它会读 `UPSTREAM_HEADER`。 */
-const DYNAMIC_PROVIDER = 'custom';
+/** 端点由用户填 / 按资源名拼接、允许读 `UPSTREAM_HEADER` 的 provider 白名单规则。 */
+const DYNAMIC_HOST_RULES = {
+  custom: () => true,
+  azure: (url) =>
+    url.protocol === 'https:' &&
+    /(^|\.)(openai\.azure\.com|services\.ai\.azure\.com|cognitiveservices\.azure\.com|azure-api\.net)$/i.test(
+      url.hostname,
+    ),
+  cloudflare: (url) =>
+    url.protocol === 'https:' && url.hostname.toLowerCase() === 'gateway.ai.cloudflare.com',
+};
 
 /** 需要透传给上游的请求头。别的（cookie / referer / origin）一概不带。 */
 const FORWARD_HEADERS = [
@@ -42,17 +51,23 @@ const FORWARD_HEADERS = [
   'accept',
   'authorization',
   'x-api-key',
+  'x-goog-api-key',
+  'api-key',
+  'cf-aig-authorization',
   'anthropic-version',
   'anthropic-beta',
   'anthropic-dangerous-direct-browser-access',
 ];
 
 /**
- * `/__llm/deepseek/chat/completions` → `{ providerId:'deepseek', tail:'/chat/completions' }`。
+ * `/__llm/deepseek/chat/completions?alt=sse` → `{ providerId:'deepseek', tail:'/chat/completions', search:'?alt=sse' }`。
  * 解析不出（缺 id、缺端点）返回 `null`。
  */
 export function parseProxyPath(url, prefix = DEFAULT_PREFIX) {
-  const path = String(url ?? '').split('?')[0];
+  const raw = String(url ?? '');
+  const qIdx = raw.indexOf('?');
+  const path = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
+  const search = qIdx >= 0 ? raw.slice(qIdx) : '';
   if (!path.startsWith(`${prefix}/`)) return null;
   const rest = path.slice(prefix.length + 1);
   const slash = rest.indexOf('/');
@@ -60,7 +75,7 @@ export function parseProxyPath(url, prefix = DEFAULT_PREFIX) {
   const providerId = rest.slice(0, slash);
   const tail = rest.slice(slash);
   if (!providerId || tail === '/') return null;
-  return { providerId, tail };
+  return search ? { providerId, tail, search } : { providerId, tail };
 }
 
 /** 只放行白名单里的头，值必须是字符串。 */
@@ -101,7 +116,10 @@ function headerValue(headers, name) {
 export function resolveUpstream({ routes, providerId, headers }) {
   const fixed = routes?.[providerId];
   if (typeof fixed === 'string' && fixed) return fixed;
-  if (providerId !== DYNAMIC_PROVIDER) return null;
+  const hostRule = Object.prototype.hasOwnProperty.call(DYNAMIC_HOST_RULES, providerId)
+    ? DYNAMIC_HOST_RULES[providerId]
+    : null;
+  if (!hostRule) return null;
   const raw = headerValue(headers, UPSTREAM_HEADER);
   if (!raw) return null;
   let url;
@@ -113,6 +131,7 @@ export function resolveUpstream({ routes, providerId, headers }) {
   // 只收 http(s)，且不吃 URL 里的凭据 —— baseUrl 是根，查询串由尾巴自己带。
   if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
   if (url.username || url.password) return null;
+  if (!hostRule(url)) return null;
   url.search = '';
   url.hash = '';
   return url.toString().replace(/\/+$/, '');
@@ -140,8 +159,9 @@ function fail(res, status, code, message) {
  * 根下的 `/chat/completions`，16 家里有 15 家直接 404（只有 baseUrl 无路径的
  * deepseek 碰巧对）。纯函数，便于单测。
  */
-export function proxyTargetUrl(base, tail) {
-  return new URL(`${base.replace(/\/+$/, '')}${tail}`);
+export function proxyTargetUrl(base, tail, search = '') {
+  const suffix = search && !tail.includes('?') ? (search.startsWith('?') ? search : `?${search}`) : '';
+  return new URL(`${base.replace(/\/+$/, '')}${tail}${suffix}`);
 }
 
 /**
@@ -173,7 +193,7 @@ export function createLlmProxyHandler({ routes = {}, prefix = DEFAULT_PREFIX } =
 
     let target;
     try {
-      target = proxyTargetUrl(base, parsed.tail);
+      target = proxyTargetUrl(base, parsed.tail, parsed.search);
     } catch {
       return fail(res, 400, 'bad-path', 'malformed upstream path');
     }

@@ -47,6 +47,12 @@ export interface LlmConfig {
   baseUrl: string;
   apiKey: string;
   model: string;
+  /** 可选协议覆写（仅 `protocolSelectable` 的提供商生效，如 `custom`）。 */
+  protocol?: 'openai' | 'anthropic' | 'gemini';
+  /** 可选端点模式（如 `azure` 的 `foundry` / `classic`）。 */
+  endpointMode?: string;
+  /** 结构化端点/凭证附加字段（如 `accountId` / `gatewayId` / `upstreamApiKey` / `resourceName` / `apiVersion`）。 */
+  fields?: Readonly<Record<string, string>>;
   /** 采样温度。部分推理模型会忽略或拒绝（见 `ModelRule.temperature`）。 */
   temperature: number;
   /** 输出上限。省略 = 服务端默认（Anthropic 例外：它是必填项）。 */
@@ -117,9 +123,19 @@ export type AnthropicBlock =
   | { type: 'redacted_thinking'; data: string }
   | { type: 'tool_use'; id: string; name: string; input: unknown };
 
+/** Gemini 原生 `Content.parts` 片段（原样保留 `thought` 与 `thoughtSignature`）。 */
+export type GeminiPart =
+  | { text: string; thought?: boolean; thoughtSignature?: string }
+  | { inlineData: { mimeType: string; data: string } }
+  | { fileData: { fileUri: string; mimeType?: string } }
+  | { functionCall: { id?: string; name: string; args: Record<string, unknown> }; thoughtSignature?: string }
+  | { functionResponse: { id?: string; name: string; response: Record<string, unknown> } }
+  | { thoughtSignature: string };
+
 export type ReasoningRaw =
   | { kind: 'anthropic-blocks'; blocks: AnthropicBlock[] }
-  | { kind: 'openrouter-details'; details: unknown[] };
+  | { kind: 'openrouter-details'; details: unknown[] }
+  | { kind: 'gemini-parts'; parts: GeminiPart[] };
 
 /** 挂在消息上的内部元数据。**任何序列化器都必须剥掉它**。 */
 export interface WireProviderMeta {

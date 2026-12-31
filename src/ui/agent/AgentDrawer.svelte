@@ -62,6 +62,13 @@
   let fileInput = $state<HTMLInputElement | null>(null);
   let composerH = $state(96);
   let menuOpen = $state(false);
+  let modelFilter = $state('');
+  const showDrawerModelFilter = $derived(agentState.modelPresets.length > 12);
+  const drawerModels = $derived.by(() => {
+    const q = modelFilter.trim().toLowerCase();
+    if (!q) return agentState.modelPresets;
+    return agentState.modelPresets.filter((m) => m.toLowerCase().includes(q));
+  });
   /** 「新会话」在任务跑到一半时点：先弹确认（会中断这一轮）。 */
   let confirmNewChat = $state(false);
   let menuEl = $state<HTMLDivElement | null>(null);
@@ -1004,21 +1011,37 @@
 
     {#if menuOpen}
       <div class="agent-menu" bind:this={menuEl} data-testid="agent-composer-menu">
-        {#each agentState.modelPresets as m (m)}
-          <button
-            type="button"
-            class="agent-menu-item"
-            class:active={agentState.model === m}
-            data-testid={`agent-model-option-${m}`}
-            onclick={() => {
-              agentState.setModel(m);
-              menuOpen = false;
-            }}
-          >
-            <span class="agent-grow">{m}</span>
-            {#if agentState.model === m}<Icon name="check" size={11} />{/if}
-          </button>
-        {/each}
+        {#if showDrawerModelFilter}
+          <input
+            class="agent-menu-filter"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            data-exempt
+            data-testid="agent-drawer-model-filter"
+            placeholder={tr('agent.modelFilterPlaceholder')}
+            value={modelFilter}
+            oninput={(e) => (modelFilter = (e.currentTarget as HTMLInputElement).value)}
+          />
+        {/if}
+        <div class="agent-menu-models">
+          {#each drawerModels as m (m)}
+            <button
+              type="button"
+              class="agent-menu-item"
+              class:active={agentState.model === m}
+              data-testid={`agent-model-option-${m}`}
+              onclick={() => {
+                agentState.setModel(m);
+                modelFilter = '';
+                menuOpen = false;
+              }}
+            >
+              <span class="agent-grow">{m}</span>
+              {#if agentState.model === m}<Icon name="check" size={11} />{/if}
+            </button>
+          {/each}
+        </div>
         <div class="agent-menu-sep"></div>
         <div class="agent-menu-label">{tr('agent.composer.effort')}</div>
         {#each agentState.efforts as e (e)}
@@ -2259,6 +2282,25 @@
     height: 1px;
     margin: var(--sp-2) 0;
     background: var(--border);
+  }
+  .agent-menu-models {
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .agent-menu-filter {
+    width: 100%;
+    height: 22px;
+    margin-bottom: var(--sp-2);
+    padding: 0 var(--sp-2);
+    background: var(--surface-0);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 11px;
+  }
+  .agent-menu-filter:focus {
+    outline: none;
+    border-color: var(--accent);
   }
   .agent-grow {
     flex: 1;

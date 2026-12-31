@@ -60,9 +60,11 @@ import {
   fetchBalance,
   MAX_STEPS_LIMIT,
   providerOf,
+  resolveProviderDef,
   setAgentImageStorage,
   SuspendGate,
   type BalanceSnapshot,
+  type ProtocolId,
   type SubagentHost,
 } from '../../agent/llm/index';
 import type { ProviderDef } from '../../agent/llm/index';
@@ -89,16 +91,22 @@ import { exportOwner } from '../../exporters/export-gate';
 import {
   PREFS_REV,
   activeApiKey,
+  activeAssembledBaseUrl,
   activeBaseUrl,
+  activeEndpointMode,
+  activeHasCredentials,
   activeModel,
+  activeProtocol,
+  activeProviderFields,
   defaultPrefs,
   migratePrefs,
   prefsForStorage,
   providerOfPrefs,
   resolveLlmConfig,
   type AgentPrefs,
+  type ProviderOverride,
 } from './agent-prefs';
-import { modelCatalog } from './model-catalog.svelte';
+import { modelCatalog, type ProbeStatus } from './model-catalog.svelte';
 import { appState } from '../app-state.svelte';
 
 /*
@@ -527,7 +535,7 @@ class AgentChannel {
       this.push({ id: nextId(), role: 'error', text: tr('agent.llm.notReady') });
       return;
     }
-    if (!host.apiKey.trim()) {
+    if (!host.hasCredentials) {
       this.push({ id: nextId(), role: 'error', text: tr('agent.llm.noKey') });
       return;
     }
@@ -622,7 +630,7 @@ class AgentChannel {
       this.push({ id: nextId(), role: 'error', text: tr('agent.llm.notReady') });
       return;
     }
-    if (!this.host.apiKey.trim()) {
+    if (!this.host.hasCredentials) {
       this.push({ id: nextId(), role: 'error', text: tr('agent.llm.noKey') });
       return;
     }
@@ -1330,6 +1338,11 @@ class AgentUiState {
     return providerOfPrefs(this.prefs);
   }
 
+  /** 派生后的有效提供商定义（反映 `custom` 协议切换与 `azure` 端点模式）。 */
+  get effectiveProvider(): ProviderDef {
+    return resolveProviderDef(this.provider, this.cfg);
+  }
+
   /** 自主度：Wish（Agent 决定画面）/ Edit（用户决定画面）。 */
   get mode(): AgentMode {
     return this.prefs.mode;
@@ -1369,6 +1382,11 @@ class AgentUiState {
     return activeApiKey(this.prefs);
   }
 
+  /** 当前凭证是否充足（兼容 Cloudflare 仅填上游 Key）。 */
+  get hasCredentials(): boolean {
+    return activeHasCredentials(this.prefs);
+  }
+
   get model(): string {
     return activeModel(this.prefs);
   }
@@ -1377,13 +1395,29 @@ class AgentUiState {
     return activeBaseUrl(this.prefs);
   }
 
+  get assembledBaseUrl(): string {
+    return activeAssembledBaseUrl(this.prefs);
+  }
+
+  get customProtocol(): ProtocolId {
+    return activeProtocol(this.prefs);
+  }
+
+  get endpointMode(): string | undefined {
+    return activeEndpointMode(this.prefs);
+  }
+
+  get providerFields(): Record<string, string> {
+    return activeProviderFields(this.prefs);
+  }
+
   get contextLimit(): number {
     return contextLimitOf(this.cfg);
   }
 
   /** 这一家这一型能选的思考档位（有的模型关不掉思考）。 */
   get efforts(): readonly ReasoningEffort[] {
-    return canDisableThinking(this.provider, this.model)
+    return canDisableThinking(this.effectiveProvider, this.model)
       ? ALL_EFFORTS
       : ALL_EFFORTS.filter((e) => e !== 'off');
   }
@@ -1391,11 +1425,14 @@ class AgentUiState {
   /**
    * 这一家的预设模型（手填仍然允许）。
    *
-   * models.dev 的实时目录排前面、注册表快照垫后（`model-catalog.svelte.ts`）——
-   * 目录没取到时这里就是注册表那一份，不会变成空下拉。
+   * 优先级：上游 `/models` 探测 > models.dev 实时目录 > 注册表快照。
    */
   get modelPresets(): readonly string[] {
-    return modelCatalog.presetsFor(this.provider);
+    return modelCatalog.presetsFor(this.provider, this.cfg);
+  }
+
+  get probeStatus(): ProbeStatus {
+    return modelCatalog.probeStatusFor(this.provider, this.cfg);
   }
 
   /* ---------------------------------------------- 当前工程的只读视图 */
@@ -1636,8 +1673,18 @@ class AgentUiState {
     this.settingsOpen = true;
     // 顺手刷一次模型目录：设置面板一打开就该有几分钟内的模型列表。
     void modelCatalog.ensureFresh();
+    // 有凭证且端点就绪时自动探测一次上游 `/models`（缓存 6h）。
+    if (this.hasCredentials && this.baseUrl.trim()) {
+      void modelCatalog.probe(this.cfg, { force: false });
+    }
     // 余额也顺手查一次（没有余额接口的提供商直接空着，不报错）。
     void this.refreshBalance();
+  }
+
+  /** 探测当前提供商上游 API 的 `/models` 列表。 */
+  probeModels(force = true): Promise<string[]> {
+    this.syncConfig();
+    return modelCatalog.probe(this.cfg, { force });
   }
 
   /**
@@ -1774,17 +1821,34 @@ class AgentUiState {
     void this.refreshBalance();
   }
 
+  setCustomProtocol(protocol: ProtocolId): void {
+    this.patchOverride({ protocol });
+  }
+
+  setEndpointMode(endpointMode: string): void {
+    this.patchOverride({ endpointMode: endpointMode || undefined });
+  }
+
+  setProviderField(key: string, value: string): void {
+    const id = this.prefs.providerId;
+    const prevFields = { ...(this.prefs.overrides[id]?.fields ?? {}) };
+    const trimmed = value.trim();
+    if (trimmed) prevFields[key] = trimmed;
+    else delete prevFields[key];
+    this.patchOverride({ fields: Object.keys(prevFields).length ? prevFields : undefined });
+  }
+
   clearApiKey(): void {
     this.patchOverride({ apiKey: undefined });
   }
 
   /** 只改当前 provider 的覆盖项；清空即回到注册表默认。 */
-  private patchOverride(patch: { model?: string; baseUrl?: string; apiKey?: string }): void {
+  private patchOverride(patch: Partial<ProviderOverride>): void {
     const id = this.prefs.providerId;
     const current = { ...(this.prefs.overrides[id] ?? {}) };
-    for (const [key, value] of Object.entries(patch) as [keyof typeof patch, string | undefined][]) {
+    for (const [key, value] of Object.entries(patch) as [keyof ProviderOverride, unknown][]) {
       if (value === undefined) delete current[key];
-      else current[key] = value;
+      else (current as Record<string, unknown>)[key] = value;
     }
     const overrides = { ...this.prefs.overrides };
     if (Object.keys(current).length) overrides[id] = current;
@@ -1819,10 +1883,16 @@ class AgentUiState {
     // 强度是 UI 词汇，翻译成各家原生参数发生在 providers/reasoning.ts。
     this.cfg.effort = next.effort;
     this.cfg.proxyPath = next.proxyPath;
+    if (next.protocol) this.cfg.protocol = next.protocol;
+    else delete this.cfg.protocol;
+    if (next.endpointMode) this.cfg.endpointMode = next.endpointMode;
+    else delete this.cfg.endpointMode;
+    if (next.fields) this.cfg.fields = next.fields;
+    else delete this.cfg.fields;
   }
 
   get ready(): boolean {
-    return this.controlReady && this.apiKey.trim().length > 0;
+    return this.controlReady && this.hasCredentials;
   }
 
   /** 当前提供商可用的申请地址（`custom` 没有）。 */

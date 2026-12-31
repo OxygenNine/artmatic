@@ -21,7 +21,24 @@ import type { AuthSpec, ModelRule, ProviderDef, ProtocolId } from './types';
 const CANONICAL_PATH: Record<ProtocolId, string> = {
   openai: '/chat/completions',
   anthropic: '/messages',
+  gemini: '/models/{model}:streamGenerateContent',
 };
+
+/** 计算替换 `{model}` 的有效模型名：必要时剥掉网关前缀或重复的 `models/`。 */
+export function effectiveModelName(
+  model: string,
+  rule?: ModelRule | null,
+  protocol?: ProtocolId,
+): string {
+  let out = model;
+  if (rule?.stripPrefix && rule.prefix && out.startsWith(rule.prefix)) {
+    out = out.slice(rule.prefix.length);
+  }
+  if (protocol === 'gemini' && out.startsWith('models/')) {
+    out = out.slice('models/'.length);
+  }
+  return out;
+}
 
 /** `{model}` 占位符替换。模型名里的 `/` 保留（网关的 `anthropic/claude...` 需要）。 */
 export function fillPath(template: string, model: string): string {
@@ -52,12 +69,81 @@ export function endpointTail(def: ProviderDef, model: string, rule?: ModelRule |
     effective?.endpointPath ??
     (protocol === def.protocol ? def.endpointPath : CANONICAL_PATH[protocol]);
   const path = `${effective?.pathPrefix ?? ''}${base}`;
-  return `${fillPath(path, model)}${queryString(def.query)}`;
+  const query: Record<string, string> = { ...(def.query ?? {}), ...(effective?.query ?? {}) };
+  if (protocol === 'gemini' && query.alt === undefined) query.alt = 'sse';
+  const modelName = effectiveModelName(model, effective, protocol);
+  return `${fillPath(path, modelName)}${queryString(query)}`;
 }
 
 /** 绝对端点。`baseUrl` 允许带尾斜杠。 */
 export function endpointFor(baseUrl: string, def: ProviderDef, model: string, rule?: ModelRule | null): string {
   return `${baseUrl.trim().replace(/\/+$/, '')}${endpointTail(def, model, rule)}`;
+}
+
+/** 清洗 Azure 资源名：允许用户粘贴 `my-res` 或 `https://my-res.openai.azure.com`。 */
+function cleanAzureResource(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^https?:\/\//i, '')
+    .replace(/\/.*$/, '')
+    .replace(/\.(services\.ai\.azure\.com|openai\.azure\.com|cognitiveservices\.azure\.com|azure-api\.net)$/i, '')
+    .trim();
+}
+
+/** 根据声明式字段与端点模式自动拼接 `baseUrl`；字段不全时返回空串。 */
+export function assembleBaseUrl(
+  def: Pick<ProviderDef, 'id' | 'defaultEndpointMode'>,
+  fields: Readonly<Record<string, string>> | undefined,
+  endpointMode?: string,
+): string {
+  if (!fields) return '';
+  if (def.id === 'cloudflare') {
+    const accountId = (fields.accountId ?? '').trim();
+    const gatewayId = (fields.gatewayId ?? '').trim();
+    if (!accountId || !gatewayId) return '';
+    return `https://gateway.ai.cloudflare.com/v1/${encodeURIComponent(accountId)}/${encodeURIComponent(gatewayId)}`;
+  }
+  if (def.id === 'azure') {
+    const resource = cleanAzureResource(fields.resourceName ?? '');
+    if (!resource) return '';
+    const mode = endpointMode || def.defaultEndpointMode || 'foundry';
+    return mode === 'classic'
+      ? `https://${resource}.openai.azure.com`
+      : `https://${resource}.services.ai.azure.com`;
+  }
+  return '';
+}
+
+/**
+ * 鉴权 + 协议头 + 上游双凭证叠加的唯一解析点。
+ *
+ * 层序：baseHeaders → 主鉴权（apiKey 非空时）→ def.headers → 上游鉴权（upstreamApiKey 非空时）→ rule.headers。
+ * 这样 Cloudflare 在仅填网关 Token 时仍会用 `def.headers: { Authorization: null }` 掐掉默认头，
+ * 而同时填写 `upstreamApiKey` 时又会按有效协议把上游凭证送到对应头名。
+ */
+export function resolveAuthHeaders(
+  baseHeaders: Readonly<Record<string, string | null>>,
+  config: { apiKey: string; fields?: Readonly<Record<string, string>> },
+  def: ProviderDef,
+  model: string,
+): Record<string, string> {
+  const rule = modelRule(def, model);
+  const protocol = rule?.protocol ?? def.protocol;
+  const auth = rule?.auth ?? def.auth;
+  const primaryKey = config.apiKey.trim();
+  const primary = primaryKey ? authHeaders(auth, primaryKey) : undefined;
+  const upstreamKey = (config.fields?.upstreamApiKey ?? '').trim();
+  const upstream = upstreamKey
+    ? authHeaders(
+        protocol === 'anthropic'
+          ? 'anthropic'
+          : protocol === 'gemini'
+            ? { header: 'x-goog-api-key' }
+            : 'bearer',
+        upstreamKey,
+      )
+    : undefined;
+  return mergeHeaders(baseHeaders, primary, def.headers, upstream, rule?.headers);
 }
 
 /** `AuthSpec` → 头部。`scheme` 缺省：对象形态是原始值（Azure 的 `api-key`）。 */

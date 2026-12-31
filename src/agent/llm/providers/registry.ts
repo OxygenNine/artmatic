@@ -347,20 +347,21 @@ export const PROVIDERS: readonly ProviderDef[] = [
     id: 'gemini',
     labelKey: 'agent.provider.gemini',
     group: 'intl',
-    protocol: 'openai',
-    // 走官方 OpenAI 兼容层：tools / 图片 / 流式 / reasoning_effort 都有。
-    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
-    endpointPath: OPENAI_PATH,
-    auth: 'bearer',
+    protocol: 'gemini',
+    // 走原生 v1beta 端点：thoughtSignature 回传、thinkingConfig、缓存命中与原生 /models。
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta',
+    endpointPath: '/models/{model}:streamGenerateContent',
+    query: { alt: 'sse' },
+    auth: { header: 'x-goog-api-key' },
+    modelsPath: '/models',
     models: ['gemini-4-argon', 'gemini-3.8-flash', 'gemini-flash-latest'],
     contextWindow: 1_048_576,
     thinking: {
-      style: 'effort',
-      field: 'none',
-      echo: 'never',
+      style: 'gemini',
+      field: 'gemini_parts',
+      echo: 'required',
       canDisable: true,
-      // 官方映射表：minimal / low / medium / high；没有 max 档。
-      effortMap: { low: 'low', high: 'high', max: 'high' },
+      budgets: { low: 1_024, high: 8_192, max: 24_576 },
     },
     compat: openAiCompat,
     transport: { browserDirect: true, proxy: true },
@@ -420,18 +421,92 @@ export const PROVIDERS: readonly ProviderDef[] = [
     group: 'intl',
     protocol: 'openai',
     /*
-     * Azure OpenAI 是**资源级**端点：baseUrl 里带资源名，部署名在路径里，
-     * 版本在查询串里 —— 三样都不是全局统一的，所以 baseUrl 必须由用户填。
-     * 模型框里填的是**部署名**（默认与模型名一致）。
+     * Microsoft Foundry / Azure OpenAI（保留 id = 'azure' 兼容旧配置）：
+     * - foundry（默认）：https://{resource}.services.ai.azure.com/openai/v1/...
+     *   Claude 模型自动走 /anthropic/v1/messages（Anthropic 协议 + x-api-key）。
+     * - classic：https://{resource}.openai.azure.com/openai/deployments/{model}/chat/completions?api-version=...
      */
     baseUrl: '',
     baseUrlRequired: true,
-    endpointPath: '/openai/deployments/{model}/chat/completions',
-    query: { 'api-version': '2024-10-21' },
-    // Azure 不认 `Authorization: Bearer`，认 `api-key`。
+    endpointPath: '/openai/v1/chat/completions',
+    modelsPath: '/openai/v1/models',
+    defaultEndpointMode: 'foundry',
+    endpointFields: [
+      { key: 'resourceName', labelKey: 'agent.field.azureResource', placeholder: 'my-foundry-resource', required: true },
+      { key: 'apiVersion', labelKey: 'agent.field.azureApiVersion', placeholder: '2024-10-21', defaultValue: '2024-10-21', modes: ['classic'] },
+    ],
+    endpointModes: [
+      {
+        id: 'foundry',
+        labelKey: 'agent.mode.azureFoundry',
+        endpointPath: '/openai/v1/chat/completions',
+        query: {},
+        modelsPath: '/openai/v1/models',
+        modelRules: [
+          {
+            prefix: 'claude-',
+            protocol: 'anthropic',
+            endpointPath: '/anthropic/v1/messages',
+            auth: 'anthropic',
+            headers: {
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true',
+            },
+            contextWindow: 1_000_000,
+            thinking: {
+              style: 'anthropic',
+              field: 'thinking_blocks',
+              echo: 'required',
+              canDisable: true,
+              budgets: { low: 2_048, high: 8_192, max: 24_576 },
+            },
+          },
+          {
+            prefix: 'anthropic/',
+            stripPrefix: true,
+            protocol: 'anthropic',
+            endpointPath: '/anthropic/v1/messages',
+            auth: 'anthropic',
+            headers: {
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true',
+            },
+            contextWindow: 1_000_000,
+            thinking: {
+              style: 'anthropic',
+              field: 'thinking_blocks',
+              echo: 'required',
+              canDisable: true,
+              budgets: { low: 2_048, high: 8_192, max: 24_576 },
+            },
+          },
+          { prefix: 'gpt-4', maxTokensField: 'max_tokens' },
+          { prefix: 'gpt-6', temperature: 'omit' },
+          { prefix: 'o1', temperature: 'omit' },
+          { prefix: 'o3', temperature: 'omit' },
+          { prefix: 'o4', temperature: 'omit' },
+        ],
+      },
+      {
+        id: 'classic',
+        labelKey: 'agent.mode.azureClassic',
+        endpointPath: '/openai/deployments/{model}/chat/completions',
+        query: { 'api-version': '2024-10-21' },
+        modelsPath: '/openai/models',
+        modelRules: [
+          { prefix: 'gpt-4', maxTokensField: 'max_tokens' },
+          { prefix: 'gpt-6', temperature: 'omit' },
+          { prefix: 'o1', temperature: 'omit' },
+          { prefix: 'o3', temperature: 'omit' },
+          { prefix: 'o4', temperature: 'omit' },
+        ],
+      },
+    ],
+    // Azure / Foundry OpenAI 默认使用 `api-key` 头。
     auth: { header: 'api-key' },
     models: ['gpt-6.1-terra', 'gpt-6.1-sol', 'gpt-6-luna', 'gpt-5.6'],
     contextWindow: 1_050_000,
+    defaultMaxTokens: 16_384,
     thinking: {
       style: 'effort',
       field: 'none',
@@ -441,38 +516,44 @@ export const PROVIDERS: readonly ProviderDef[] = [
     },
     compat: { maxTokensField: 'max_completion_tokens' },
     modelRules: [
-      // 老模型仍用 max_tokens；推理模型不收 temperature。
       { prefix: 'gpt-4', maxTokensField: 'max_tokens' },
       { prefix: 'gpt-6', temperature: 'omit' },
       { prefix: 'o1', temperature: 'omit' },
       { prefix: 'o3', temperature: 'omit' },
       { prefix: 'o4', temperature: 'omit' },
     ],
-    // 资源域名的 CORS 由用户配置，无法预知；不代转（转发目标必须来自注册表）。
-    transport: { browserDirect: true, proxy: false },
+    // 资源域名的 CORS 受限于配置；代理侧已施加 Azure 域名白名单。
+    transport: { browserDirect: true, proxy: true },
   },
   {
     id: 'cloudflare',
     labelKey: 'agent.provider.cloudflare',
     group: 'intl',
     /*
-     * Cloudflare AI Gateway：一个 baseUrl 下按路径前缀分三条上游通道。
-     * baseUrl 填网关根 `https://gateway.ai.cloudflare.com/v1/<account>/<gateway>`，
-     * 前缀决定走哪家：`anthropic/*` → /anthropic/v1/messages，
-     * `openai/*` → /openai/v1/chat/completions，`workers-ai/*` → /compat/chat/completions。
-     * 这是**唯一**需要 per-model 协议分流的形态，规则全在 `modelRules` 里。
+     * Cloudflare AI Gateway：一个 baseUrl 下按路径前缀分多条上游通道。
+     * `accountId` + `gatewayId` 自动拼接 `https://gateway.ai.cloudflare.com/v1/<account>/<gateway>`。
+     * 支持双凭证：网关 Token（`cf-aig-authorization`）与可选上游 Key（按有效协议派发头名）。
      */
     baseUrl: '',
     baseUrlRequired: true,
     protocol: 'openai',
     endpointPath: '/compat/chat/completions',
-    // 网关自身用 `cf-aig-authorization`，上游 key 由控制台托管（统一计费 / BYOK）。
+    modelsPath: '/compat/models',
+    keyLabelKey: 'agent.field.cfToken',
+    keyOptional: true,
+    endpointFields: [
+      { key: 'accountId', labelKey: 'agent.field.cfAccountId', placeholder: '0123456789abcdef...', required: true },
+      { key: 'gatewayId', labelKey: 'agent.field.cfGatewayId', placeholder: 'my-gateway', required: true },
+      { key: 'upstreamApiKey', labelKey: 'agent.field.upstreamApiKey', placeholder: 'sk-… / AIza…', secret: true },
+    ],
+    // 网关自身用 `cf-aig-authorization`，上游 key 可由控制台托管（BYOK）或通过 `upstreamApiKey` 透传。
     auth: { header: 'cf-aig-authorization', scheme: 'bearer' },
-    // 掐掉默认的 Authorization：网关只认自己的头。
+    // 未提供 upstreamApiKey 时掐掉默认 Authorization，避免误把网关 Token 当成上游 Key。
     headers: { Authorization: null },
     models: [
       'anthropic/claude-fable-5-2',
       'openai/gpt-6.1-terra',
+      'google-ai-studio/gemini-4-argon',
       'workers-ai/@cf/deepseek-ai/deepseek-v4.1-flash-1017',
     ],
     contextWindow: 262_144,
@@ -491,6 +572,10 @@ export const PROVIDERS: readonly ProviderDef[] = [
         protocol: 'anthropic',
         pathPrefix: '/anthropic/v1',
         endpointPath: '/messages',
+        headers: {
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true',
+        },
         contextWindow: 1_000_000,
         // 走真 Anthropic 协议：thinking 块带 signature，必须原样回传。
         thinking: {
@@ -502,6 +587,22 @@ export const PROVIDERS: readonly ProviderDef[] = [
         },
       },
       {
+        prefix: 'google-ai-studio/',
+        stripPrefix: true,
+        protocol: 'gemini',
+        pathPrefix: '/google-ai-studio/v1beta',
+        endpointPath: '/models/{model}:streamGenerateContent',
+        query: { alt: 'sse' },
+        contextWindow: 1_048_576,
+        thinking: {
+          style: 'gemini',
+          field: 'gemini_parts',
+          echo: 'required',
+          canDisable: true,
+          budgets: { low: 1_024, high: 8_192, max: 24_576 },
+        },
+      },
+      {
         prefix: 'openai/',
         pathPrefix: '/openai/v1',
         endpointPath: '/chat/completions',
@@ -509,7 +610,8 @@ export const PROVIDERS: readonly ProviderDef[] = [
       },
       { prefix: 'workers-ai/', contextWindow: 1_048_576, endpointPath: '/compat/chat/completions' },
     ],
-    transport: { browserDirect: true, proxy: false },
+    // 代理侧已限制为 gateway.ai.cloudflare.com。
+    transport: { browserDirect: true, proxy: true },
   },
 
   /* ---------------------------------------------------------------- 兜底 */
@@ -518,6 +620,7 @@ export const PROVIDERS: readonly ProviderDef[] = [
     labelKey: 'agent.provider.custom',
     group: 'custom',
     protocol: 'openai',
+    protocolSelectable: true,
     // 用户必须自己填 baseUrl（设置里空值时也能用，请求会明确报「未填端点」）。
     baseUrl: '',
     baseUrlRequired: true,
@@ -536,8 +639,7 @@ export const PROVIDERS: readonly ProviderDef[] = [
     compat: openAiCompat,
     /*
      * 端点由用户填，所以转发目标也由请求带过去（`x-artmatic-upstream`）——
-     * 代理只对 `custom` 认这个头。不给它代理，等于「自建网关 / 中转站」这一类
-     * 端点只能直连，而那些站点通常不给 CORS，直连必然失败。
+     * 代理只对 `custom`（以及带域名白名单的 `azure` / `cloudflare`）认这个头。
      */
     transport: { browserDirect: true, proxy: true },
   },

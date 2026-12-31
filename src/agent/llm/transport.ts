@@ -28,7 +28,7 @@ import type { ProtocolAdapter, StreamHandlers } from './protocol/types';
 import { endpointTail } from './providers/endpoint';
 import { classifyHttpError } from './providers/errors';
 import { PROVIDER_BY_ID, providerOf } from './providers/registry';
-import { protocolFor, ruleFor } from './providers/routing';
+import { protocolFor, resolveProviderDef, ruleFor } from './providers/routing';
 import type { ProviderDef } from './providers/types';
 import { LlmError, type ChatResult, type LlmConfig, type WireMessage } from './types';
 
@@ -198,14 +198,25 @@ export function planTransports(config: LlmConfig, def: ProviderDef): TransportPl
  * 两处各写一份「stock 才给代理」的规则，迟早在某一家上分叉（表现是「对话能用、
  * 搜索永远 404」）。所以规则只在这里写一次，`planTransports` 是它的特例。
  */
+/** 凭证是否充足：主 `apiKey` 非空，或 `keyOptional` 下填写了上游 Key。 */
+export function hasCredentials(config: LlmConfig, def: ProviderDef): boolean {
+  if (config.apiKey.trim()) return true;
+  return def.keyOptional === true && Boolean(config.fields?.upstreamApiKey?.trim());
+}
+
 export function auxPlans(config: LlmConfig, def: ProviderDef, path: string): TransportPlan[] {
   const baseUrl = trimSlash(config.baseUrl);
   if (!baseUrl) return [];
   const stock = def.baseUrl !== '' && baseUrl === trimSlash(def.baseUrl);
+  const ownEndpoint = def.baseUrl === '' && def.transport.proxy;
   const plans: TransportPlan[] = [];
   if (def.transport.browserDirect || !stock) plans.push({ kind: 'direct', url: `${baseUrl}${path}` });
-  if (def.transport.proxy && config.proxyPath && stock) {
-    plans.push({ kind: 'proxy', url: `${trimSlash(config.proxyPath)}/${def.id}${path}` });
+  if (def.transport.proxy && config.proxyPath && (stock || ownEndpoint)) {
+    plans.push({
+      kind: 'proxy',
+      url: `${trimSlash(config.proxyPath)}/${def.id}${path}`,
+      ...(ownEndpoint ? { upstream: baseUrl } : {}),
+    });
   }
   return plans;
 }
@@ -322,8 +333,8 @@ export async function providerFetch(
   init: { method: 'GET' | 'POST'; headers?: Record<string, string>; body?: BodyInit | null },
   signal?: AbortSignal,
 ): Promise<Response> {
-  if (!config.apiKey.trim()) throw new LlmError('no-key', 'missing api key');
-  const def = providerOf(config.providerId);
+  const def = resolveProviderDef(providerOf(config.providerId), config);
+  if (!hasCredentials(config, def)) throw new LlmError('no-key', 'missing api key');
   const plans = orderPlans(await livePlans(auxPlans(config, def, path), config.proxyPath), def.id);
   if (!plans.length) {
     throw new LlmError('transport', `provider ${def.id} has no reachable endpoint for ${path}`);
@@ -561,10 +572,9 @@ export async function streamChat(
   signal: AbortSignal | undefined,
   handlers: StreamHandlers = {},
 ): Promise<ChatResult> {
-  if (!config.apiKey.trim()) throw new LlmError('no-key', 'missing api key');
-
   // 未知 provider 立刻炸：静默回落到某一家的后果是「配置没生效」看起来像「模型答得不对」。
-  const def = providerOf(config.providerId);
+  const def = resolveProviderDef(providerOf(config.providerId), config);
+  if (!hasCredentials(config, def)) throw new LlmError('no-key', 'missing api key');
   const plans = await livePlans(planTransports(config, def), config.proxyPath);
   if (!plans.length) {
     throw new LlmError(
